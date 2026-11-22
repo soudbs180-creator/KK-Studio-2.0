@@ -194,14 +194,20 @@ fn store_content(
             params![id, resource], |row| row.get(0),
         ).map_err(io::error)?;
         if same {
-            return Ok((id.to_owned(), json!({"type":"version","resourceId":resource,"versionId":version})));
+            return Ok((
+                id.to_owned(),
+                json!({"type":"version","resourceId":resource,"versionId":version}),
+            ));
         }
     }
     let composition = uuid::Uuid::new_v4().to_string();
     db.execute("INSERT INTO compositions(composition_id,name,lifecycle,created_at,updated_at,canvas_id) VALUES(?,?,'active',?,?,?)",params![composition,exchange::index::composition_name(db,&n.name,canvas_id)?,date,date,canvas_id]).map_err(io::error)?;
     db.execute("INSERT INTO composition_members(composition_id,member_id,role,resource_id,position) VALUES(?,?,'',?,0)",
         params![composition,uuid::Uuid::new_v4().to_string(),resource]).map_err(io::error)?;
-    Ok((composition, json!({"type":"version","resourceId":resource,"versionId":version})))
+    Ok((
+        composition,
+        json!({"type":"version","resourceId":resource,"versionId":version}),
+    ))
 }
 fn write_revision(
     tx: &rusqlite::Transaction<'_>,
@@ -377,7 +383,11 @@ fn save(dir: &Path, id: &str, project: Exchange, assets: &AssetRepository) -> Re
             // World-to-frame conversion can change an untouched coordinate by a fraction of a pixel.
             let mut position = node["position"].as_object().cloned().unwrap_or_default();
             for (axis, value) in [("x", n.x), ("y", n.y)] {
-                if position.get(axis).and_then(Value::as_f64).is_none_or(|old| (old - value).abs() > 1e-9) {
+                if position
+                    .get(axis)
+                    .and_then(Value::as_f64)
+                    .is_none_or(|old| (old - value).abs() > 1e-9)
+                {
                     position.insert(axis.into(), json!(value));
                 }
             }
@@ -398,7 +408,12 @@ fn save(dir: &Path, id: &str, project: Exchange, assets: &AssetRepository) -> Re
                     .is_none_or(|o| o["asset"] != json!(n.asset_id) || o["text"] != json!(n.text)))
         {
             let (composition, selection) = store_content(
-                &resources, &b, n, assets, &project.exported_at, &canvas_id,
+                &resources,
+                &b,
+                n,
+                assets,
+                &project.exported_at,
+                &canvas_id,
                 node["compositionId"].as_str(),
             )?;
             compositions.push(composition.clone());
@@ -408,13 +423,19 @@ fn save(dir: &Path, id: &str, project: Exchange, assets: &AssetRepository) -> Re
             node.as_object_mut().unwrap().remove("expectedKind");
         }
         if node["activeItem"]["type"] == "member" {
-            let member = node["activeItem"]["memberId"].as_str().ok_or("旧版素材引用缺少成员标识")?;
-            let (resource, version): (String, String) = resources.query_row(
-                "SELECT r.resource_id,r.current_version_id FROM composition_members m
+            let member = node["activeItem"]["memberId"]
+                .as_str()
+                .ok_or("旧版素材引用缺少成员标识")?;
+            let (resource, version): (String, String) = resources
+                .query_row(
+                    "SELECT r.resource_id,r.current_version_id FROM composition_members m
                  JOIN resources r USING(resource_id) WHERE m.composition_id=? AND m.member_id=?",
-                params![node["compositionId"].as_str(),member], |row| Ok((row.get(0)?,row.get(1)?)),
-            ).map_err(|_| "未能定位旧版素材引用，原工程已保留")?;
-            node["activeItem"] = json!({"type":"version","resourceId":resource,"versionId":version});
+                    params![node["compositionId"].as_str(), member],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .map_err(|_| "未能定位旧版素材引用，原工程已保留")?;
+            node["activeItem"] =
+                json!({"type":"version","resourceId":resource,"versionId":version});
         }
         if let Some(draft) = node.get_mut("draft").and_then(Value::as_object_mut) {
             draft.entry("modelId").or_insert(Value::Null);
@@ -556,13 +577,19 @@ mod tests {
         let mut legacy = read();
         legacy["nodes"]["empty"]["position"]["x"] = json!(22.000000000000004_f64);
         let db = Connection::open(root.join(".hilo/index.sqlite")).unwrap();
-        let member: String = db.query_row(
-            "SELECT member_id FROM composition_members WHERE composition_id=?",
-            [legacy["nodes"]["note2"]["compositionId"].as_str().unwrap()], |r| r.get(0),
-        ).unwrap();
+        let member: String = db
+            .query_row(
+                "SELECT member_id FROM composition_members WHERE composition_id=?",
+                [legacy["nodes"]["note2"]["compositionId"].as_str().unwrap()],
+                |r| r.get(0),
+            )
+            .unwrap();
         drop(db);
         legacy["nodes"]["note2"]["activeItem"] = json!({"type":"member","memberId":member});
-        Connection::open(&state).unwrap().execute("UPDATE document SET json=?", [legacy.to_string()]).unwrap();
+        Connection::open(&state)
+            .unwrap()
+            .execute("UPDATE document SET json=?", [legacy.to_string()])
+            .unwrap();
         let change = |key: &str| {
             let mut v = read();
             v["foreignProperty"] = json!(key);
@@ -631,25 +658,45 @@ mod tests {
         assert_eq!(once["nodes"]["note"]["position"]["x"], 84.0);
         assert_eq!(once["foreignProperty"], "keep");
         assert_eq!(once["nodes"]["empty"]["parentId"], "frame");
-        assert_eq!(once["nodes"]["empty"]["position"], legacy["nodes"]["empty"]["position"]);
+        assert_eq!(
+            once["nodes"]["empty"]["position"],
+            legacy["nodes"]["empty"]["position"]
+        );
         let original_node = &exported["nodes"]["note"];
         let updated_node = &once["nodes"]["note"];
         assert_eq!(original_node["id"], updated_node["id"]);
-        assert_ne!(original_node["compositionId"], updated_node["compositionId"]);
+        assert_ne!(
+            original_node["compositionId"],
+            updated_node["compositionId"]
+        );
         let index = Connection::open(root.join(".hilo/index.sqlite")).unwrap();
         for node in [original_node, updated_node] {
-            let members: Vec<String> = index.prepare("SELECT resource_id FROM composition_members WHERE composition_id=?").unwrap()
-                .query_map([node["compositionId"].as_str().unwrap()], |r| r.get(0)).unwrap()
-                .collect::<Result<_, _>>().unwrap();
-            assert_eq!(members, vec![node["activeItem"]["resourceId"].as_str().unwrap()]);
+            let members: Vec<String> = index
+                .prepare("SELECT resource_id FROM composition_members WHERE composition_id=?")
+                .unwrap()
+                .query_map([node["compositionId"].as_str().unwrap()], |r| r.get(0))
+                .unwrap()
+                .collect::<Result<_, _>>()
+                .unwrap();
+            assert_eq!(
+                members,
+                vec![node["activeItem"]["resourceId"].as_str().unwrap()]
+            );
         }
         drop(index);
         assert_eq!(once["nodes"]["note"]["activeItem"]["type"], "version");
-        assert_ne!(once["nodes"]["note"]["activeItem"], exported["nodes"]["note"]["activeItem"]);
+        assert_ne!(
+            once["nodes"]["note"]["activeItem"],
+            exported["nodes"]["note"]["activeItem"]
+        );
         assert_eq!(once["nodes"]["frame"], exported_frame);
         assert_eq!(once["nodes"]["note2"]["activeItem"]["type"], "version");
         let reopened = minimax_workspace::read(&root, "test", "Test", &store, DATE).unwrap();
-        let note = reopened[0].nodes.iter().find(|n| n["id"] == "note").unwrap();
+        let note = reopened[0]
+            .nodes
+            .iter()
+            .find(|n| n["id"] == "note")
+            .unwrap();
         assert_eq!(note["text"], "new content");
         assert_eq!(once["nodes"]["empty"]["kind"], "placeholder");
         assert_eq!(once["nodes"]["note"]["size"]["width"], 142.0);

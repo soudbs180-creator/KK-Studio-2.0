@@ -6,10 +6,17 @@ fn explicit_store_keeps_a_local_original_for_previously_linked_content() {
         let f = Fixture::new();
         let file = f.root.join("source.png");
         fs::write(&file, BYTES).unwrap();
-        let id = f.repo.link_original(
-            shared::SharedOriginal { root: f.root.clone(), relative: "source.png".into() },
-            "image/png", "2026-11-20T00:00:00Z",
-        ).unwrap();
+        let id = f
+            .repo
+            .link_original(
+                shared::SharedOriginal {
+                    root: f.root.clone(),
+                    relative: "source.png".into(),
+                },
+                "image/png",
+                "2026-11-20T00:00:00Z",
+            )
+            .unwrap();
         if disconnect_first {
             fs::remove_file(&file).unwrap();
         }
@@ -18,7 +25,10 @@ fn explicit_store_keeps_a_local_original_for_previously_linked_content() {
             fs::remove_file(&file).unwrap();
         }
         assert_eq!(fs::read(f.blob(&saved)).unwrap(), BYTES);
-        let reopened = AssetRepository::new(f.root.clone()).read(&id).unwrap().unwrap();
+        let reopened = AssetRepository::new(f.root.clone())
+            .read(&id)
+            .unwrap()
+            .unwrap();
         assert_eq!(reopened.data_base64, STANDARD.encode(BYTES));
     }
 }

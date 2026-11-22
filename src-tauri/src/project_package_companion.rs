@@ -210,9 +210,14 @@ pub(super) fn read(path: &Path, bytes: &[u8]) -> Result<ValidatedPackage, String
         }
     }
     let mut snapshot = snapshot.ok_or_else(|| failure("corrupt", "备份缺少项目快照"))?;
-    let by_id: BTreeMap<_, _> = records.iter().map(|(record, _, _)| (record["assetId"].as_str().unwrap(), record)).collect();
+    let by_id: BTreeMap<_, _> = records
+        .iter()
+        .map(|(record, _, _)| (record["assetId"].as_str().unwrap(), record))
+        .collect();
     legacy_desktop::normalize_previews(&mut snapshot, |id| {
-        by_id.get(id).map(|record| (*record).clone())
+        by_id
+            .get(id)
+            .map(|record| (*record).clone())
             .ok_or_else(|| failure("missing-asset", "备份缺少项目引用的素材记录"))
     })?;
     let mut references = BTreeSet::new();

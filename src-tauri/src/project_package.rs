@@ -21,14 +21,14 @@ use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
 #[path = "project_package_companion.rs"]
 mod companion;
-#[path = "project_package_legacy_desktop.rs"]
-mod legacy_desktop;
 #[cfg(test)]
 #[path = "project_package_companion_tests.rs"]
 mod companion_tests;
 #[cfg(test)]
 #[path = "project_package_failure_tests.rs"]
 mod failure_tests;
+#[path = "project_package_legacy_desktop.rs"]
+mod legacy_desktop;
 #[path = "project_package_snapshot.rs"]
 mod snapshot_schema;
 #[path = "project_package_json.rs"]
@@ -315,14 +315,24 @@ fn collect_references(snapshot: &Value, ids: &mut BTreeSet<String>) -> Result<()
         .ok_or_else(|| failure("corrupt", "项目集合无效"))?
     {
         if let Some(refs) = project.get("projectAssetRefs") {
-            for asset in refs.as_array().ok_or_else(|| failure("corrupt", "项目素材集合无效"))? {
+            for asset in refs
+                .as_array()
+                .ok_or_else(|| failure("corrupt", "项目素材集合无效"))?
+            {
                 optional_id(asset, "id", ids)?;
             }
         }
-        for group in project["projectRecords"]["compositions"].as_array().into_iter().flatten() {
+        for group in project["projectRecords"]["compositions"]
+            .as_array()
+            .into_iter()
+            .flatten()
+        {
             for revision in group["versions"].as_array().into_iter().flatten() {
                 for member in revision["members"].as_array().into_iter().flatten() {
-                    if member["versionId"].as_str().is_some_and(|id| id.starts_with("asset-")) {
+                    if member["versionId"]
+                        .as_str()
+                        .is_some_and(|id| id.starts_with("asset-"))
+                    {
                         optional_id(member, "versionId", ids)?;
                     }
                 }
@@ -818,7 +828,9 @@ pub fn export_package_at_revision(
         ));
     }
     legacy_desktop::normalize_previews(&mut snapshot, |id| {
-        assets_repo.read(id)?.map(|asset| asset.metadata)
+        assets_repo
+            .read(id)?
+            .map(|asset| asset.metadata)
             .ok_or_else(|| failure("missing-asset", "项目引用的素材不存在"))
     })?;
     let mut refs = BTreeSet::new();
@@ -1052,7 +1064,9 @@ mod tests {
         let blob = Path::new("assets/blobs").join(asset_validation::hash(&original));
         assert_eq!(fs::read(target.join(&blob)).unwrap(), original);
         fs::write(root.join(&blob), b"damaged").unwrap();
-        assert!(import_package(&source, &outside.join("failed")).unwrap_err().starts_with("asset-hash-mismatch"));
+        assert!(import_package(&source, &outside.join("failed"))
+            .unwrap_err()
+            .starts_with("asset-hash-mismatch"));
         assert!(!outside.join("failed").exists());
         fs::remove_dir_all(outside).unwrap();
         fs::remove_dir_all(root).unwrap();

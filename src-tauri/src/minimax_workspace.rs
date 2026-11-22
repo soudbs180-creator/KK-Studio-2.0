@@ -234,16 +234,19 @@ fn resources(root: &Path, archive_titles: bool) -> Result<Resources, String> {
     if archive_titles {
         // JOINs by resource version use resource titles, so track each
         // composition's own display name for the archive read path.
-        let has_names = db.query_row(
-            "SELECT EXISTS(SELECT 1 FROM pragma_table_info('compositions') WHERE name='name')",
-            [],
-            |row| row.get::<_, bool>(0),
-        ).map_err(io::error)?;
+        let has_names = db
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM pragma_table_info('compositions') WHERE name='name')",
+                [],
+                |row| row.get::<_, bool>(0),
+            )
+            .map_err(io::error)?;
         if has_names {
             let mut titles = db.prepare(
                 "SELECT composition_id, name FROM compositions WHERE typeof(name)='text' AND length(trim(name)) > 0",
             ).map_err(io::error)?;
-            let rows = titles.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+            let rows = titles
+                .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
                 .map_err(io::error)?;
             for row in rows {
                 let (id, name) = row.map_err(io::error)?;
@@ -268,13 +271,20 @@ fn resources(root: &Path, archive_titles: bool) -> Result<Resources, String> {
             .insert((id.clone(), member), (name.clone(), path.clone()));
         result.current.entry(id).or_insert((name, path));
     }
-    let mut versions = db.prepare(
-        "SELECT m.composition_id,r.resource_id,v.version_id,r.name,v.relative_path
+    let mut versions = db
+        .prepare(
+            "SELECT m.composition_id,r.resource_id,v.version_id,r.name,v.relative_path
          FROM composition_members m JOIN resources r USING(resource_id)
          JOIN resource_versions v USING(resource_id)
          WHERE r.lifecycle='active' AND v.status='ready' AND v.relative_path IS NOT NULL",
-    ).map_err(io::error)?;
-    for row in versions.query_map([], |r| Ok(((r.get(0)?,r.get(1)?,r.get(2)?),(r.get(3)?,r.get(4)?)))).map_err(io::error)? {
+        )
+        .map_err(io::error)?;
+    for row in versions
+        .query_map([], |r| {
+            Ok(((r.get(0)?, r.get(1)?, r.get(2)?), (r.get(3)?, r.get(4)?)))
+        })
+        .map_err(io::error)?
+    {
         let (selection, file) = row.map_err(io::error)?;
         result.versions.insert(selection, file);
     }
@@ -355,7 +365,10 @@ fn map_canvas(
             .filter(|s| !s.is_empty())
             .ok_or("节点缺少标识")?;
         if n["kind"] == "frame" || n["kind"] == "group" {
-            let name = n["title"].as_str().or_else(|| n["name"].as_str()).unwrap_or("分组");
+            let name = n["title"]
+                .as_str()
+                .or_else(|| n["name"].as_str())
+                .unwrap_or("分组");
             groups.push(json!({"id":id,"name":name,"position":n["position"],"size":n["size"],"parentId":n["parentId"],"hidden":n["hidden"],"zIndex":n["zIndex"],"collapsed":n["collapsed"],"backgroundColor":n["backgroundColor"]}));
             continue;
         }
@@ -466,7 +479,10 @@ fn map_canvas(
             node["text"] = json!(text);
         }
         if let Some(issue) = issue {
-            warnings.push(format!("{} · {issue}", display_name.map_or(title, String::as_str)));
+            warnings.push(format!(
+                "{} · {issue}",
+                display_name.map_or(title, String::as_str)
+            ));
         }
         nodes.push(node);
     }
@@ -630,15 +646,26 @@ fn read_workspace(
             first.tasks = task_history(&root)?;
             let db = database(&root, ".hilo/index.sqlite")?;
             let mut stmt = db.prepare("SELECT DISTINCT v.relative_path, r.name FROM resources r JOIN resource_versions v ON v.version_id=r.current_version_id AND v.resource_id=r.resource_id WHERE r.lifecycle='active' AND v.status='ready' AND v.relative_path IS NOT NULL ORDER BY v.relative_path, r.name").map_err(io::error)?;
-            let rows = stmt.query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))).map_err(io::error)?;
+            let rows = stmt
+                .query_map([], |row| {
+                    Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+                })
+                .map_err(io::error)?;
             let mut seen = std::collections::HashSet::new();
             for row in rows {
                 let (path, title) = row.map_err(io::error)?;
                 let raw = Path::new(&path);
                 let relative = raw.strip_prefix(&root).unwrap_or(raw);
-                let Some(mime) = supported_mime(relative) else { continue };
-                if !seen.insert(relative.to_owned()) { continue; }
-                let origin = SharedOriginal { root: root.clone(), relative: relative.to_owned() };
+                let Some(mime) = supported_mime(relative) else {
+                    continue;
+                };
+                if !seen.insert(relative.to_owned()) {
+                    continue;
+                }
+                let origin = SharedOriginal {
+                    root: root.clone(),
+                    relative: relative.to_owned(),
+                };
                 match assets.link_original(origin, mime, date) {
                     Ok(id) => first.library.push(json!({"id":id, "name":if title.is_empty() { relative.file_name().and_then(|v|v.to_str()).unwrap_or("素材") } else { &title }, "type":mime.split('/').next()})),
                     Err(_) => first.warnings.push(format!("素材库原件无法读取 · {title}")),

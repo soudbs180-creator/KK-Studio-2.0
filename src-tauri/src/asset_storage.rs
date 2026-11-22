@@ -67,7 +67,11 @@ impl AssetRepository {
     fn verified_blob(&self, metadata: &Value) -> Result<Vec<u8>, String> {
         let sha = metadata["sha256"].as_str().unwrap();
         let local = self.blob_path(sha);
-        let path = if local.exists() { local } else { self.shared_path(sha)?.unwrap_or(local) };
+        let path = if local.exists() {
+            local
+        } else {
+            self.shared_path(sha)?.unwrap_or(local)
+        };
         let bytes = io::read(&path, validation::MAX_BYTES)?
             .ok_or_else(|| "missing: 素材记录对应的原件丢失，未重置归档".to_string())?;
         if bytes.is_empty() || validation::hash(&bytes) != sha {
@@ -100,7 +104,8 @@ impl AssetRepository {
             if io::checked_metadata(&local)?.is_none() {
                 if let Some(reference) = io::read(&self.root.join("shared").join(&sha), 65536)? {
                     // An explicit upload owns its verified bytes even if the linked drive is offline.
-                    serde_json::from_slice::<shared::SharedOriginal>(&reference).map_err(io::error)?;
+                    serde_json::from_slice::<shared::SharedOriginal>(&reference)
+                        .map_err(io::error)?;
                     io::atomic_write(&local, &bytes, false)?;
                 }
             }
@@ -197,7 +202,8 @@ impl AssetRepository {
                     .as_str()
                     .ok_or_else(|| "corrupt: 素材记录缺少 SHA-256".to_string())?;
                 if !io::original_exists(&self.blob_path(sha), validation::MAX_BYTES)?
-                    && self.shared_path(sha)?.is_none() {
+                    && self.shared_path(sha)?.is_none()
+                {
                     return Err("missing: 素材记录对应的原件丢失，未重置归档".into());
                 }
             }

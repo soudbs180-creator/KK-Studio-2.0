@@ -10,8 +10,8 @@ use windows_sys::Win32::{
         Threading::{CreateMutexW, GetCurrentThreadId, WaitForSingleObject},
     },
     UI::WindowsAndMessaging::{
-        FindWindowW, FlashWindowEx, IsIconic, SetForegroundWindow, ShowWindowAsync,
-        FLASHWINFO, FLASHW_TRAY, SW_RESTORE,
+        FindWindowW, FlashWindowEx, IsIconic, SetForegroundWindow, ShowWindowAsync, FLASHWINFO,
+        FLASHW_TRAY, SW_RESTORE,
     },
 };
 
@@ -25,32 +25,53 @@ pub(crate) fn acquire(switching: bool) -> io::Result<Option<OwnedHandle>> {
     let mut name: Vec<u16> = "Local\\KKDesign.Workbench.".encode_utf16().collect();
     let prefix = name.len();
     name.resize(prefix + (bytes as usize).div_ceil(2), 0);
-    if unsafe { GetUserObjectInformationW(desktop, UOI_NAME, name[prefix..].as_mut_ptr().cast(), bytes, &mut bytes) } == 0 {
+    if unsafe {
+        GetUserObjectInformationW(
+            desktop,
+            UOI_NAME,
+            name[prefix..].as_mut_ptr().cast(),
+            bytes,
+            &mut bytes,
+        )
+    } == 0
+    {
         return Err(io::Error::last_os_error());
     }
     let raw = unsafe { CreateMutexW(null(), 0, name.as_ptr()) };
-    if raw.is_null() { return Err(io::Error::last_os_error()); }
+    if raw.is_null() {
+        return Err(io::Error::last_os_error());
+    }
     let mutex = unsafe { OwnedHandle::from_raw_handle(raw) };
     let class: Vec<u16> = "KKDesign.Workbench\0".encode_utf16().collect();
     let deadline = Instant::now() + Duration::from_secs(20);
     loop {
         match unsafe { WaitForSingleObject(mutex.as_raw_handle(), 50) } {
             WAIT_OBJECT_0 | WAIT_ABANDONED => return Ok(Some(mutex)),
-            WAIT_TIMEOUT => {},
+            WAIT_TIMEOUT => {}
             _ => return Err(io::Error::last_os_error()),
         }
         if !switching {
             let window = unsafe { FindWindowW(class.as_ptr(), null()) };
             if !window.is_null() {
                 unsafe {
-                    if IsIconic(window) != 0 { ShowWindowAsync(window, SW_RESTORE); }
+                    if IsIconic(window) != 0 {
+                        ShowWindowAsync(window, SW_RESTORE);
+                    }
                     if SetForegroundWindow(window) == 0 {
-                        FlashWindowEx(&FLASHWINFO { cbSize: size_of::<FLASHWINFO>() as u32, hwnd: window, dwFlags: FLASHW_TRAY, uCount: 2, dwTimeout: 0 });
+                        FlashWindowEx(&FLASHWINFO {
+                            cbSize: size_of::<FLASHWINFO>() as u32,
+                            hwnd: window,
+                            dwFlags: FLASHW_TRAY,
+                            uCount: 2,
+                            dwTimeout: 0,
+                        });
                     }
                 }
                 return Ok(None);
             }
         }
-        if Instant::now() >= deadline { return Err(io::Error::new(io::ErrorKind::TimedOut, "工作台尚未就绪")); }
+        if Instant::now() >= deadline {
+            return Err(io::Error::new(io::ErrorKind::TimedOut, "工作台尚未就绪"));
+        }
     }
 }

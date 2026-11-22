@@ -253,7 +253,11 @@ fn media_parameters(value: &Value) -> Result<(), String> {
                 &["kind", "voice", "format", "speed"],
                 &["kind", "voice", "format", "speed"],
             )?;
-            if !media.get("voice").and_then(Value::as_str).is_some_and(crate::task_host_media_voice_id) {
+            if !media
+                .get("voice")
+                .and_then(Value::as_str)
+                .is_some_and(crate::task_host_media_voice_id)
+            {
                 return Err(invalid("voice"));
             }
             enumeration(media, "format", &["mp3", "wav"])?;
@@ -1208,7 +1212,9 @@ fn canvas(value: &Value) -> Result<(), String> {
         {
             return Err(invalid("canvas.groups"));
         }
-        if group.get("collapsed").is_some_and(|v| !v.is_boolean()) { return Err(invalid("canvas.groups.collapsed")); }
+        if group.get("collapsed").is_some_and(|v| !v.is_boolean()) {
+            return Err(invalid("canvas.groups.collapsed"));
+        }
         enumeration(group, "collapseMode", &["info", "stack"])?;
         enumeration(
             group,
@@ -1319,10 +1325,15 @@ pub(super) fn validate(snapshot: &Value) -> Result<(), String> {
         text(project, "id", 1, 160)?;
         text(project, "importedWorkspaceId", 1, 160)?;
         for asset in array(project, "projectAssetRefs")? {
-            shape(asset, "projectAssetRefs", &["id","name","type"], &["id","name","type"])?;
-            text(asset,"id",1,160)?;
-            text(asset,"name",1,300)?;
-            enumeration(asset,"type",&["image","audio","video"])?;
+            shape(
+                asset,
+                "projectAssetRefs",
+                &["id", "name", "type"],
+                &["id", "name", "type"],
+            )?;
+            text(asset, "id", 1, 160)?;
+            text(asset, "name", 1, 300)?;
+            enumeration(asset, "type", &["image", "audio", "video"])?;
         }
         let generated = array(project, "agentGeneratedImageIds")?;
         if generated.len() > 5000

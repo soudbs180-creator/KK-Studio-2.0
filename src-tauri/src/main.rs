@@ -20,14 +20,16 @@ mod local_hardware;
 mod local_media;
 
 fn task_host_media_voice_id(id: &str) -> bool {
-    id.len() <= 120 && id.as_bytes().first().is_some_and(u8::is_ascii_alphanumeric)
-        && id.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b':' | b'-'))
+    id.len() <= 120
+        && id.as_bytes().first().is_some_and(u8::is_ascii_alphanumeric)
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b':' | b'-'))
 }
 mod code_project;
-mod presentation_preview;
-mod director_stage;
-mod director_pairing;
 mod desktop_update;
+mod director_pairing;
+mod director_stage;
 mod minimax_archive;
 mod minimax_chat;
 mod minimax_commands;
@@ -38,10 +40,9 @@ mod minimax_save;
 mod minimax_tests;
 mod minimax_workspace;
 mod native_activation;
-#[cfg(windows)]
-mod workbench_instance;
 mod native_repository_lock;
 mod native_root_authority;
+mod presentation_preview;
 mod project_package;
 mod provider_config;
 mod provider_model_requests;
@@ -51,6 +52,8 @@ mod secret_filter;
 mod storage_paths;
 mod system_preferences;
 mod task_host;
+#[cfg(windows)]
+mod workbench_instance;
 
 use futures_util::StreamExt;
 use serde::{Deserialize, Serialize};
@@ -730,7 +733,10 @@ fn open_restored_project_package(
     }
     let executable = std::env::current_exe().map_err(|_| "io: 无法定位桌面程序".to_string())?;
     let mut command = std::process::Command::new(executable);
-    command.arg("--data-dir").arg(target).arg("--switch-workspace");
+    command
+        .arg("--data-dir")
+        .arg(target)
+        .arg("--switch-workspace");
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -2052,7 +2058,10 @@ fn main() {
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--code-project")) {
         match code_project::from_args(std::env::args_os().skip(2).collect()) {
             Ok(result) => println!("{result}"),
-            Err(error) => { eprintln!("{error}"); std::process::exit(1); }
+            Err(error) => {
+                eprintln!("{error}");
+                std::process::exit(1);
+            }
         }
         return;
     }
@@ -2064,8 +2073,12 @@ fn main() {
         return;
     }
     #[cfg(windows)]
-    let Some(_workbench) = workbench_instance::acquire(std::env::args_os().any(|a| a == "--switch-workspace"))
-        .expect("无法激活工作台窗口") else { return; };
+    let Some(_workbench) =
+        workbench_instance::acquire(std::env::args_os().any(|a| a == "--switch-workspace"))
+            .expect("无法激活工作台窗口")
+    else {
+        return;
+    };
     let paths = storage_paths::AppPaths::initialize().expect("KK Design 无法初始化用户数据目录");
     let comfy_process = comfy_runtime::ComfyRuntime::with_logs(paths.root.join("logs/comfyui"));
     let authority = match native_root_authority::NativeRootAuthority::elect(&paths)

@@ -12,7 +12,10 @@ fn locally_edited_text_survives_native_package_restore() {
     let item = json!({"id":"note", "kind":"text", "title":"标题", "description":"",
         "result":{"id":"note", "kind":"text", "title":"标题", "description":"",
         "source":"local", "text":"原件已离线，中文仍可编辑。"}});
-    value["projects"][0]["items"].as_array_mut().unwrap().push(item.clone());
+    value["projects"][0]["items"]
+        .as_array_mut()
+        .unwrap()
+        .push(item.clone());
     value["projects"][0]["canvas"]["positions"]["note"] = json!({"x":90,"y":32});
     f.snapshots.write(value, Some(1)).unwrap();
     let target = f.root.join("local-text");
