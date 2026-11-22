@@ -151,12 +151,11 @@ jobs:
           set -euo pipefail
           if gh release view "$GITHUB_REF_NAME" --json tagName >/dev/null 2>&1; then
             mkdir "$RUNNER_TEMP/released"
-            gh release download "$GITHUB_REF_NAME" -p 'KK.Design_x64-setup.exe*' -p 'installer-receipt.json' -D "$RUNNER_TEMP/released"
+            gh release download "$GITHUB_REF_NAME" -p 'KK.Design_x64-setup.exe*' -D "$RUNNER_TEMP/released"
             cmp desktop-release/KK.Design_x64-setup.exe "$RUNNER_TEMP/released/KK.Design_x64-setup.exe"
             cmp desktop-release/KK.Design_x64-setup.exe.sig "$RUNNER_TEMP/released/KK.Design_x64-setup.exe.sig"
-            cmp desktop-release/installer-receipt.json "$RUNNER_TEMP/released/installer-receipt.json"
           else
-            gh release create "$GITHUB_REF_NAME" desktop-release/KK.Design_x64-setup.exe desktop-release/KK.Design_x64-setup.exe.sig desktop-release/installer-receipt.json --verify-tag --title "KK Design ${GITHUB_REF_NAME#v}" --generate-notes
+            gh release create "$GITHUB_REF_NAME" desktop-release/KK.Design_x64-setup.exe desktop-release/KK.Design_x64-setup.exe.sig --verify-tag --title "KK Design ${GITHUB_REF_NAME#v}" --generate-notes
           fi
       - name: Stream the verified archive to the restricted deploy account
         env:

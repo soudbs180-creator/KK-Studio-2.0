@@ -8,7 +8,7 @@
 
 ## 当前恢复入口（2026-11-23）
 
-从 `D:/KK Design` 读取 Git，使用 `.worktrees/TASK-KKD-RELEASE-2189` 和 `.worktrees/TASK-COORD-LEDGER`。先核对最新主线与承接分支，随后读取[本次验证](../changes/2026-11-22-release-2189-consolidation/verification.md)。旧工作树的未提交变更仍须单独核对与保全。以下为历史记录。
+从 `D:/KK Design` 读取 Git，使用 `.worktrees/TASK-KKD-RELEASE-2189` 和 `.worktrees/TASK-COORD-LEDGER`。先核对最新主线与承接分支，随后读取[本次验证](../changes/2026-11-22-release-2189-consolidation/verification.md)。先完成历史验收缺口核对和签名安装验证，再切换日用版。旧工作树的未提交变更仍须单独核对与保全。以下为历史记录。
 
 2026-11-09 历史恢复记录：先读[当前闭环需求](../changes/2026-11-09-local-closure/intent.md)、[验证](../changes/2026-11-09-local-closure/verification.md)和[审查](../changes/2026-11-09-local-closure/review.md)。主 checkout 为 cc222004 加未提交候选；恢复目标格式保护、迁移 origins 保留及 body-parser/qs 安全锁修复已经组合本地验证。verify-02 退出 0，像素因缺基线跳过；当前安装包另从隔离快照核验，不沿用旧安装收据。先核对源码指纹与 worktree，保留既有改动，不把本地内容审查当作正式 SHA 审批或主线合入。
 

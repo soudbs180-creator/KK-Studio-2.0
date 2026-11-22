@@ -68,22 +68,16 @@ try {
   } catch {
     ledgerError = "Cannot read task ledger at both base and HEAD.";
   }
-  const headExists = (file) => {
-    try {
-      git(["cat-file", "-e", `${head}:${file}`]);
-      return true;
-    } catch {
-      return false;
-    }
-  };
-  const baseExists = (file) => {
-    try {
-      git(["cat-file", "-e", `${base}:${file}`]);
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  const pathsAt = (revision) =>
+    new Set(
+      git(["ls-tree", "-r", "-t", "--name-only", "-z", revision])
+        .split("\0")
+        .filter(Boolean),
+    );
+  const headPaths = pathsAt(head);
+  const basePaths = pathsAt(base);
+  const headExists = (file) => headPaths.has(file);
+  const baseExists = (file) => basePaths.has(file);
   const issues = checkDeliveryFiles(
     [...changed, ...acceptanceHistoryPaths],
     headExists,
