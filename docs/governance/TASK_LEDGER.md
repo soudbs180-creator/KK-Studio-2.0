@@ -254,10 +254,10 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-GOV-DELEGATED-HANDOFF-20261112 | 受控委托交接 --by/--approval 审计支持 | DONE | 已完成 | P2 | none | Antigravity | 按验收条件完成实现、验证和文档同步 |
 | TASK-UI-DESIGN-FIRST-U15-20261112 | U1.5 C01-C04设计先行差量补图 | DONE | 已完成 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-GOV-OWNER-APPROVED-CLOSE-20261115 | 负责人批准的自审关单 | OBSOLETE | 未完成 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-UI-MODULE-ALIGN-U2-IMAGE-EDIT-20261112 | U2A 图像编辑插件化与当前 Pencil 对齐 | DONE | 已完成 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-UI-MODULE-ALIGN-U2-CREATION-20261112 | U2B 创作批次队列插件化与状态回写 | DONE | 已完成 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-UI-MODULE-ALIGN-U2-AGENT-20261112 | U2C Agent 参考图诊断、确认与项目上下文 | DONE | 已完成 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-UI-MODULE-ALIGN-U2-CANVAS-20261112 | U2D 画布图层、拆分契约与小屏边界 | DONE | 已完成 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-UI-MODULE-ALIGN-U2-IMAGE-EDIT-20261112 | U2A 图像编辑插件化与当前 Pencil 对齐 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-UI-MODULE-ALIGN-U2-CREATION-20261112 | U2B 创作批次队列插件化与状态回写 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-UI-MODULE-ALIGN-U2-AGENT-20261112 | U2C Agent 参考图诊断、确认与项目上下文 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-UI-MODULE-ALIGN-U2-CANVAS-20261112 | U2D 画布图层、拆分契约与小屏边界 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112 | U2E 设置、入站 MCP 和开源致谢汇流 | DONE | 已完成 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-U2E-INBOUND-HOST-20261115 | U2E 六入站 MCP 目标的本机配置宿主 | DONE | 已完成 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-U2E-SETTINGS-DEFERRED-20261115 | U2E 设置后续缺口：账号授权、Pencil 绑定和 Token | TODO | 未完成 | P2 | none | unallocated | 按验收条件完成实现、验证和文档同步 |
@@ -295,28 +295,28 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-KKD-MINIMAX-ZIP-20261119 | KK Design 可编辑 MiniMax ZIP | REVIEW | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-CANVAS-TOOLBAR-20261119 | KK Design 画布工具栏可替换 | REVIEW | 进行中 | P2 | none | Codex-Toolbar | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-EXECUTOR-GUARD-20261119 | KK Design 离线执行器输入校验 | REVIEW | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-FIRST-WAVE-20261119 | KK Design 首轮 A、B、D 装配与验证 | REVIEW | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-FIRST-WAVE-20261119 | KK Design 首轮 A、B、D 装配与验证 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-AOCI-INDEX-20261119 | KK Design AOCI-CODE 首版索引 | REVIEW | 进行中 | P2 | none | Codex-AOCI | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-EXCHANGE-HUD-20261119 | 画布内 MiniMax 导出入口可达性 | REVIEW | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-PROJECTS-BASELINE-20261119 | KK Design 项目模块公开导入修复 | REVIEW | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-EXCHANGE-HUD-20261119 | 画布内 MiniMax 导出入口可达性 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-PROJECTS-BASELINE-20261119 | KK Design 项目模块公开导入修复 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-PEN-FINAL-UI-20261119 | KK Design 直接采用最终Pen界面 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-CONNECTION-REFRACTOR-20261120 | 画布连线校验代码重构 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-PORTABLE-RESTORE-20261120 | KK Design 独立工程原件恢复 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-FULL-PRODUCT-20261120 | KK Design 完整覆盖 MiniMax Design 桌面功能 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-DESKTOP-PROXY-LOCAL-20261121 | KK Design 本机模型代理升级候选 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-71-COMFY-ESLINT-20261121 | 修复工作流测试 ESLint | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-71-MODELS-UI-20261121 | 模型选择器组件体积门禁 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-71-WEBDAV-BOUNDARY-20261121 | 项目包 WebDAV 依赖方向 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-71-DIRECTOR-UI-20261121 | 导演台独立入口及样式门禁 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-71-AGENT-UI-20261121 | Agent 消息组件行数门禁 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-71-COMFY-ESLINT-20261121 | 修复工作流测试 ESLint | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-71-MODELS-UI-20261121 | 模型选择器组件体积门禁 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-71-WEBDAV-BOUNDARY-20261121 | 项目包 WebDAV 依赖方向 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-71-DIRECTOR-UI-20261121 | 导演台独立入口及样式门禁 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-71-AGENT-UI-20261121 | Agent 消息组件行数门禁 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-DESKTOP-PROXY-PEN-20261121 | 按 Pen 完成桌面手动代理 | BLOCKED | 未完成 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-73-AGENT-FORMAT-20261121 | 恢复全量检查的组件边界 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-73-CANVAS-FORMAT-20261121 | 恢复全量检查的组件边界 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-DESKTOP-REDRAW-20261122 | 桌面图片编辑分区与真实回图 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-73-CANVAS-FORMAT-20261121 | 恢复全量检查的组件边界 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-DESKTOP-REDRAW-20261122 | 桌面图片编辑分区与真实回图 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-FIRST-RUN-UI-20261122 | 首次连接界面对齐 Pen | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-PROJECT-COVER-UI-20261122 | 约束项目库封面 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-PROJECT-COVER-UI-20261122 | 约束项目库封面 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-DESKTOP-PROXY-20261121 | 桌面模型代理与线路显示 | PARTIAL | 进行中 | P1 | none | root | 处理已在主线复现的 Agent 验证阻断后，复跑全量门禁并独立审核。 |
-| TASK-WHOLE-V1-20261121 | Desktop整包V1跑通、UI过关与基线迭代规矩 | IN_PROGRESS | 进行中 | P0 | T5, BACKEND-TEXT-NODE, BACKEND-CONVERSATION | root | 只用桌面KK Design安装包按walkthrough完成主路径与UI终验；禁止启动.tmp/quarantine旧EXE；通过后钉基线 |
+| TASK-WHOLE-V1-20261121 | Desktop整包V1跑通、UI过关与基线迭代规矩 | PARTIAL | 进行中 | P0 | T5, BACKEND-TEXT-NODE, BACKEND-CONVERSATION | root | 只用桌面KK Design安装包按walkthrough完成主路径与UI终验；禁止启动.tmp/quarantine旧EXE；通过后钉基线 |
 | T0 | 可复现候选源码与主线整合 | DONE | 已完成 | P3 | none | root | 保留当前证据，合并后按原验收范围回读主线 |
 | TASK-GOV-001 | 治理源、ESLint、架构门禁和 CI | DONE | 已完成 | P3 | T0 | root | 保留当前证据，合并后按原验收范围回读主线 |
 | TASK-PROV-001 | 冷却恢复与产品调度入口边界 | DONE | 已完成 | P3 | TASK-GOV-001 | root | 保留当前证据，合并后按原验收范围回读主线 |
@@ -5129,7 +5129,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 
 - Goal: 消费当前 Pencil C02 与已合入的 gridSplit/image.grid-split。范围 src/features/image-edit、src/components/image-edit、对应测试与模块说明；通过公开接口统一动作，app-shell 汇总留 M1。
 - Scope: 消费当前 Pencil C02 与已合入的 gridSplit/image.grid-split。范围 src/features/image-edit、src/components/image-edit、对应测试与模块说明；通过公开接口统一动作，app-shell 汇总留 M1。
-- Display status: 已完成
+- Display status: 进行中
 - Priority: P2 — 未记录
 - Requirement refs: none
 - Feature IDs: none
@@ -5142,13 +5142,13 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Evidence: `D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-IMAGE-EDIT-20261112/report.md`
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-15
-- Updated: 2026-11-16
+- Updated: 2026-11-22
 
 ## TASK-UI-MODULE-ALIGN-U2-CREATION-20261112 — U2B 创作批次队列插件化与状态回写
 
 - Goal: 消费 batchQueueRunner 和 ai-gateway 429 冷却。范围 src/features/creation、归属的队列视图、对应测试与模块说明；与 U2A 通过公开动作协作。
 - Scope: 消费 batchQueueRunner 和 ai-gateway 429 冷却。范围 src/features/creation、归属的队列视图、对应测试与模块说明；与 U2A 通过公开动作协作。
-- Display status: 已完成
+- Display status: 进行中
 - Priority: P2 — 未记录
 - Requirement refs: none
 - Feature IDs: none
@@ -5161,13 +5161,13 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Evidence: `D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-CREATION-20261112/report.md`
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-15
-- Updated: 2026-11-16
+- Updated: 2026-11-22
 
 ## TASK-UI-MODULE-ALIGN-U2-AGENT-20261112 — U2C Agent 参考图诊断、确认与项目上下文
 
 - Goal: 消费 referenceCritique，接 C03 单/多图入口及失败恢复；项目库 390 回收站和分页为同卡协作验收，跨 projects 写入先取得对应模块锁。
 - Scope: 消费 referenceCritique，接 C03 单/多图入口及失败恢复；项目库 390 回收站和分页为同卡协作验收，跨 projects 写入先取得对应模块锁。
-- Display status: 已完成
+- Display status: 进行中
 - Priority: P2 — 未记录
 - Requirement refs: none
 - Feature IDs: none
@@ -5180,13 +5180,13 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Evidence: `D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-AGENT-20261112/report.md`
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-15
-- Updated: 2026-11-16
+- Updated: 2026-11-22
 
 ## TASK-UI-MODULE-ALIGN-U2-CANVAS-20261112 — U2D 画布图层、拆分契约与小屏边界
 
 - Goal: 消费 LayeredSceneGraph 和 createComfyImageDecompositionPort，依当前 C04 实现图层及可用拆分能力，核对 320/390 和设备路由。
 - Scope: 消费 LayeredSceneGraph 和 createComfyImageDecompositionPort，依当前 C04 实现图层及可用拆分能力，核对 320/390 和设备路由。
-- Display status: 已完成
+- Display status: 进行中
 - Priority: P2 — 未记录
 - Requirement refs: none
 - Feature IDs: none
@@ -5199,7 +5199,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Evidence: `D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-CANVAS-20261112/report.md`
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-15
-- Updated: 2026-11-16
+- Updated: 2026-11-22
 
 ## TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112 — U2E 设置、入站 MCP 和开源致谢汇流
 
@@ -5934,7 +5934,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - External condition: 候选 c325ace，A/B 独审已通过，D 主机校验 P1。释放 canvas 后 capabilities 独占锁因 MiniMax ZIP 和索引任务在持锁而未获分配。整仓门禁仍有基线失败。
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-19
-- Updated: 2026-11-19
+- Updated: 2026-11-22
 
 ## TASK-KKD-AOCI-INDEX-20261119 — KK Design AOCI-CODE 首版索引
 
@@ -5972,7 +5972,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Evidence: `D:/kk-studio/output/kk-design-parallel-20261119/kk-hud-dialog-submit-wH5Tqh/receipt.json`
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-19
-- Updated: 2026-11-19
+- Updated: 2026-11-22
 
 ## TASK-KKD-PROJECTS-BASELINE-20261119 — KK Design 项目模块公开导入修复
 
@@ -5991,7 +5991,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Evidence: `D:/kk-studio/output/kk-design-parallel-20261119/baseline-fix-50de8ac.md`
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-19
-- Updated: 2026-11-19
+- Updated: 2026-11-22
 
 ## TASK-KKD-PEN-FINAL-UI-20261119 — KK Design 直接采用最终Pen界面
 
@@ -6060,8 +6060,8 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: task-owner:Codex
 - Acceptance: 逐项绑定可复验的桌面行为和真实产物，区分已实现、待实现、待实机或服务验证
-- Branch: `feat/TASK-KKD-FULL-PRODUCT-20261120`
-- Worktree: `D:/kk-studio/.worktrees/TASK-KKD-FULL-PRODUCT-20261120`
+- Branch: `codex/TASK-KKD-RELEASE-2189-source`
+- Worktree: `D:\KK Design\.worktrees\TASK-KKD-2189-SOURCE`
 - Modules: creation
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: NOT VERIFIED
@@ -6106,7 +6106,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Evidence: NOT VERIFIED
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-21
-- Updated: 2026-11-21
+- Updated: 2026-11-22
 
 ## TASK-KKD-71-MODELS-UI-20261121 — 模型选择器组件体积门禁
 
@@ -6125,7 +6125,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Evidence: NOT VERIFIED
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-21
-- Updated: 2026-11-21
+- Updated: 2026-11-22
 
 ## TASK-KKD-71-WEBDAV-BOUNDARY-20261121 — 项目包 WebDAV 依赖方向
 
@@ -6144,7 +6144,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Evidence: NOT VERIFIED
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-21
-- Updated: 2026-11-21
+- Updated: 2026-11-22
 
 ## TASK-KKD-71-DIRECTOR-UI-20261121 — 导演台独立入口及样式门禁
 
@@ -6163,7 +6163,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Evidence: NOT VERIFIED
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-21
-- Updated: 2026-11-21
+- Updated: 2026-11-22
 
 ## TASK-KKD-71-AGENT-UI-20261121 — Agent 消息组件行数门禁
 
@@ -6182,7 +6182,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Evidence: NOT VERIFIED
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-21
-- Updated: 2026-11-21
+- Updated: 2026-11-22
 
 ## TASK-KKD-DESKTOP-PROXY-PEN-20261121 — 按 Pen 完成桌面手动代理
 
@@ -6240,7 +6240,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Evidence: NOT VERIFIED
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-21
-- Updated: 2026-11-21
+- Updated: 2026-11-22
 
 ## TASK-KKD-DESKTOP-REDRAW-20261122 — 桌面图片编辑分区与真实回图
 
@@ -6252,8 +6252,8 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: task-owner:Codex
 - Acceptance: 对齐模式、选区和预览工具; 单次真实局部重绘后原图和结果可重开
-- Branch: `feat/TASK-KKD-FULL-PRODUCT-20261120`
-- Worktree: `D:/kk-studio/.worktrees/TASK-KKD-FULL-PRODUCT-20261120`
+- Branch: `codex/TASK-KKD-RELEASE-2189-source`
+- Worktree: `D:\KK Design\.worktrees\TASK-KKD-2189-SOURCE`
 - Modules: image-edit
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: NOT VERIFIED
@@ -6290,8 +6290,8 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: task-owner:Codex
 - Acceptance: 本机有图与无图项目卡片同态，封面不覆盖文字
-- Branch: `feat/TASK-KKD-FULL-PRODUCT-20261120`
-- Worktree: `D:/kk-studio/.worktrees/TASK-KKD-FULL-PRODUCT-20261120`
+- Branch: `codex/TASK-KKD-RELEASE-2189-source`
+- Worktree: `D:\KK Design\.worktrees\TASK-KKD-2189-SOURCE`
 - Modules: projects
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: NOT VERIFIED

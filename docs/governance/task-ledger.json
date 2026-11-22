@@ -18294,10 +18294,10 @@
     "affectedModules": [
       "image-edit"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-UI-MODULE-ALIGN-U2-IMAGE-EDIT-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-UI-MODULE-ALIGN-U2-IMAGE-EDIT-20261112",
-    "updated": "2026-11-16",
+    "updated": "2026-11-22",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [
@@ -18455,12 +18455,18 @@
         "archive": "D:/kk-studio/output/legacy-worktree-archives/TASK-UI-MODULE-ALIGN-U2-IMAGE-EDIT-20261112.tar.gz",
         "sha": "e7a017ec1363040b38b3d64e78c97a51d4375729",
         "parentTask": "TASK-CLOSEOUT-WORKTREE-SWEEP-Z1-20261112"
+      },
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "历史关闭记录保留，验证字段仍为 NOT_VERIFIED。恢复为部分完成，等待按原范围复验。"
       }
     ],
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
     "nextAction": "按验收条件完成实现、验证和文档同步",
     "lastVerified": "2026-11-15",
@@ -18481,10 +18487,10 @@
     "affectedModules": [
       "creation"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-UI-MODULE-ALIGN-U2-CREATION-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-UI-MODULE-ALIGN-U2-CREATION-20261112",
-    "updated": "2026-11-16",
+    "updated": "2026-11-22",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [
@@ -18632,12 +18638,18 @@
         "archive": "D:/kk-studio/output/legacy-worktree-archives/TASK-UI-MODULE-ALIGN-U2-CREATION-20261112.tar.gz",
         "sha": "23d94444eb8cca1e3bcd2913816c4604e3159c0a",
         "parentTask": "TASK-CLOSEOUT-WORKTREE-SWEEP-Z1-20261112"
+      },
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "历史关闭记录保留，验证字段仍为 NOT_VERIFIED。恢复为部分完成，等待按原范围复验。"
       }
     ],
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
     "nextAction": "按验收条件完成实现、验证和文档同步",
     "lastVerified": "2026-11-15",
@@ -18658,10 +18670,10 @@
     "affectedModules": [
       "agent"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-UI-MODULE-ALIGN-U2-AGENT-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-UI-MODULE-ALIGN-U2-AGENT-20261112",
-    "updated": "2026-11-16",
+    "updated": "2026-11-22",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [
@@ -18809,12 +18821,18 @@
         "archive": "D:/kk-studio/output/legacy-worktree-archives/TASK-UI-MODULE-ALIGN-U2-AGENT-20261112.tar.gz",
         "sha": "f480784d2da532e5de625f5bdf9e3467bb47423a",
         "parentTask": "TASK-CLOSEOUT-WORKTREE-SWEEP-Z1-20261112"
+      },
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "历史关闭记录保留，验证字段仍为 NOT_VERIFIED。恢复为部分完成，等待按原范围复验。"
       }
     ],
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
     "nextAction": "按验收条件完成实现、验证和文档同步",
     "lastVerified": "2026-11-15",
@@ -18835,10 +18853,10 @@
     "affectedModules": [
       "canvas"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-UI-MODULE-ALIGN-U2-CANVAS-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-UI-MODULE-ALIGN-U2-CANVAS-20261112",
-    "updated": "2026-11-16",
+    "updated": "2026-11-22",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [
@@ -19000,12 +19018,18 @@
         "archive": "D:/kk-studio/output/legacy-worktree-archives/TASK-UI-MODULE-ALIGN-U2-CANVAS-20261112.tar.gz",
         "sha": "7d8c289a2131c7512cef120a3b8fec056875f0fb",
         "parentTask": "TASK-CLOSEOUT-WORKTREE-SWEEP-Z1-20261112"
+      },
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "历史关闭记录保留，验证字段仍为 NOT_VERIFIED。恢复为部分完成，等待按原范围复验。"
       }
     ],
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
     "nextAction": "按验收条件完成实现、验证和文档同步",
     "lastVerified": "2026-11-15",
@@ -23827,10 +23851,10 @@
     "affectedModules": [
       "canvas"
     ],
-    "status": "REVIEW",
+    "status": "PARTIAL",
     "branch": "feat/TASK-KK-DESIGN-RUST-ROADMAP-20261119",
     "worktree": "D:/kk-studio/.worktrees/TASK-KK-DESIGN-RUST-ROADMAP-20261119",
-    "updated": "2026-11-19",
+    "updated": "2026-11-22",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [
@@ -23952,6 +23976,12 @@
         "agent": "Codex-KKD-Independent",
         "action": "REVIEW_PASS",
         "note": "独审通过，限 50de8acf379f7237bb27dcf157258805997e2194 至 9ee96f420dbdda9b0f58cfd102b3d961147e0e3a 的新增五文件差异。宫格执行校验、视频落盘和撤销重做用例已复核，定向浏览器 33 项通过。完整候选 verify 仍受历史治理证据缺失阻塞，整体验收待完成。"
+      },
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "保留已有工作与证据。共用分支的旧条目等待各自独立验收。"
       }
     ],
     "lock": null,
@@ -24132,10 +24162,10 @@
     "affectedModules": [
       "canvas"
     ],
-    "status": "REVIEW",
+    "status": "PARTIAL",
     "branch": "feat/TASK-KK-DESIGN-RUST-ROADMAP-20261119",
     "worktree": "D:\\kk-studio\\.worktrees\\TASK-KK-DESIGN-RUST-ROADMAP-20261119",
-    "updated": "2026-11-19",
+    "updated": "2026-11-22",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [
@@ -24171,6 +24201,12 @@
         "agent": "Codex",
         "action": "RELEASE",
         "note": "8f8f220 Windows 原生入口导出两个版本成功，提交独立审查。"
+      },
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "保留已有工作与证据。共用分支的旧条目等待各自独立验收。"
       }
     ],
     "lock": null,
@@ -24196,10 +24232,10 @@
     "affectedModules": [
       "projects"
     ],
-    "status": "REVIEW",
+    "status": "PARTIAL",
     "branch": "feat/TASK-KK-DESIGN-RUST-ROADMAP-20261119",
     "worktree": "D:/kk-studio/.worktrees/TASK-KK-DESIGN-RUST-ROADMAP-20261119",
-    "updated": "2026-11-19",
+    "updated": "2026-11-22",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [
@@ -24241,6 +24277,12 @@
         "agent": "Codex",
         "action": "RELEASE",
         "note": "独立审查仅通过 SharedModels 公开入口，解锁，待组合验收及用户合流批准。"
+      },
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "保留已有工作与证据。共用分支的旧条目等待各自独立验收。"
       }
     ],
     "lock": null,
@@ -24608,8 +24650,8 @@
       "creation"
     ],
     "status": "IN_PROGRESS",
-    "branch": "feat/TASK-KKD-FULL-PRODUCT-20261120",
-    "worktree": "D:/kk-studio/.worktrees/TASK-KKD-FULL-PRODUCT-20261120",
+    "branch": "codex/TASK-KKD-RELEASE-2189-source",
+    "worktree": "D:\\KK Design\\.worktrees\\TASK-KKD-2189-SOURCE",
     "updated": "2026-11-22",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
@@ -24922,8 +24964,8 @@
     ],
     "lock": {
       "agent": "Codex",
-      "worktree": "D:/kk-studio/.worktrees/TASK-KKD-FULL-PRODUCT-20261120",
-      "branch": "feat/TASK-KKD-FULL-PRODUCT-20261120",
+      "worktree": "D:\\KK Design\\.worktrees\\TASK-KKD-2189-SOURCE",
+      "branch": "codex/TASK-KKD-RELEASE-2189-source",
       "since": "2026-11-20T06:55:05.807Z"
     },
     "handoffTo": null,
@@ -25026,10 +25068,10 @@
     "affectedModules": [
       "comfyui"
     ],
-    "status": "IN_PROGRESS",
+    "status": "PARTIAL",
     "branch": "codex/TASK-KKD-DESKTOP-PROXY-LOCAL-20261121",
     "worktree": "D:/kk-studio/.worktrees/TASK-KKD-DESKTOP-PROXY-LOCAL-20261121",
-    "updated": "2026-11-21",
+    "updated": "2026-11-22",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [],
@@ -25055,6 +25097,12 @@
         "agent": "Codex",
         "action": "RELEASE",
         "note": "本机候选全量验证和原位升级完成。释放写锁，保留独立工作树与本机交付证据。"
+      },
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "保留已有工作与证据。共用分支的旧条目等待各自独立验收。"
       }
     ],
     "lock": null,
@@ -25079,10 +25127,10 @@
     "affectedModules": [
       "models"
     ],
-    "status": "IN_PROGRESS",
+    "status": "PARTIAL",
     "branch": "codex/TASK-KKD-DESKTOP-PROXY-LOCAL-20261121",
     "worktree": "D:/kk-studio/.worktrees/TASK-KKD-DESKTOP-PROXY-LOCAL-20261121",
-    "updated": "2026-11-21",
+    "updated": "2026-11-22",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [],
@@ -25108,6 +25156,12 @@
         "agent": "Codex",
         "action": "RELEASE",
         "note": "本机候选全量验证和原位升级完成。释放写锁，保留独立工作树与本机交付证据。"
+      },
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "保留已有工作与证据。共用分支的旧条目等待各自独立验收。"
       }
     ],
     "lock": null,
@@ -25132,10 +25186,10 @@
     "affectedModules": [
       "projects"
     ],
-    "status": "IN_PROGRESS",
+    "status": "PARTIAL",
     "branch": "codex/TASK-KKD-DESKTOP-PROXY-LOCAL-20261121",
     "worktree": "D:/kk-studio/.worktrees/TASK-KKD-DESKTOP-PROXY-LOCAL-20261121",
-    "updated": "2026-11-21",
+    "updated": "2026-11-22",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [],
@@ -25161,6 +25215,12 @@
         "agent": "Codex",
         "action": "RELEASE",
         "note": "本机候选全量验证和原位升级完成。释放写锁，保留独立工作树与本机交付证据。"
+      },
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "保留已有工作与证据。共用分支的旧条目等待各自独立验收。"
       }
     ],
     "lock": null,
@@ -25185,10 +25245,10 @@
     "affectedModules": [
       "canvas"
     ],
-    "status": "IN_PROGRESS",
+    "status": "PARTIAL",
     "branch": "codex/TASK-KKD-DESKTOP-PROXY-LOCAL-20261121",
     "worktree": "D:/kk-studio/.worktrees/TASK-KKD-DESKTOP-PROXY-LOCAL-20261121",
-    "updated": "2026-11-21",
+    "updated": "2026-11-22",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [],
@@ -25214,6 +25274,12 @@
         "agent": "Codex",
         "action": "RELEASE",
         "note": "本机候选全量验证和原位升级完成。释放写锁，保留独立工作树与本机交付证据。"
+      },
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "保留已有工作与证据。共用分支的旧条目等待各自独立验收。"
       }
     ],
     "lock": null,
@@ -25238,10 +25304,10 @@
     "affectedModules": [
       "agent"
     ],
-    "status": "IN_PROGRESS",
+    "status": "PARTIAL",
     "branch": "codex/TASK-KKD-DESKTOP-PROXY-LOCAL-20261121",
     "worktree": "D:/kk-studio/.worktrees/TASK-KKD-DESKTOP-PROXY-LOCAL-20261121",
-    "updated": "2026-11-21",
+    "updated": "2026-11-22",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [],
@@ -25267,6 +25333,12 @@
         "agent": "Codex",
         "action": "RELEASE",
         "note": "本机候选全量验证和原位升级完成。释放写锁，保留独立工作树与本机交付证据。"
+      },
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "保留已有工作与证据。共用分支的旧条目等待各自独立验收。"
       }
     ],
     "lock": null,
@@ -25411,10 +25483,10 @@
     "affectedModules": [
       "canvas"
     ],
-    "status": "IN_PROGRESS",
+    "status": "PARTIAL",
     "branch": "codex/TASK-KKD-DESKTOP-PROXY-PEN-20261121",
     "worktree": "D:/kk-studio/.worktrees/TASK-KKD-DESKTOP-PROXY-PEN-20261121",
-    "updated": "2026-11-21",
+    "updated": "2026-11-22",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [],
@@ -25440,6 +25512,12 @@
         "agent": "Codex",
         "action": "RELEASE",
         "note": "候选和验证证据已保留，释放本轮任务范围。"
+      },
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "保留已有工作与证据。共用分支的旧条目等待各自独立验收。"
       }
     ],
     "lock": null,
@@ -25465,9 +25543,9 @@
     "affectedModules": [
       "image-edit"
     ],
-    "status": "IN_PROGRESS",
-    "branch": "feat/TASK-KKD-FULL-PRODUCT-20261120",
-    "worktree": "D:/kk-studio/.worktrees/TASK-KKD-FULL-PRODUCT-20261120",
+    "status": "PARTIAL",
+    "branch": "codex/TASK-KKD-RELEASE-2189-source",
+    "worktree": "D:\\KK Design\\.worktrees\\TASK-KKD-2189-SOURCE",
     "updated": "2026-11-22",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
@@ -25518,12 +25596,18 @@
         "agent": "Codex",
         "action": "PROGRESS",
         "note": "2.1.87实机复验关联图、键盘焦点及JPEG原件逐字节下载。真实重绘回图待验，日用2.1.81。"
+      },
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "保留已有工作与证据。共用分支的旧条目等待各自独立验收。"
       }
     ],
     "lock": {
       "agent": "Codex",
-      "worktree": "D:/kk-studio/.worktrees/TASK-KKD-FULL-PRODUCT-20261120",
-      "branch": "feat/TASK-KKD-FULL-PRODUCT-20261120",
+      "worktree": "D:\\KK Design\\.worktrees\\TASK-KKD-2189-SOURCE",
+      "branch": "codex/TASK-KKD-RELEASE-2189-source",
       "since": "2026-11-22T10:42:24.355Z"
     },
     "handoffTo": null,
@@ -25624,9 +25708,9 @@
     "affectedModules": [
       "projects"
     ],
-    "status": "IN_PROGRESS",
-    "branch": "feat/TASK-KKD-FULL-PRODUCT-20261120",
-    "worktree": "D:/kk-studio/.worktrees/TASK-KKD-FULL-PRODUCT-20261120",
+    "status": "PARTIAL",
+    "branch": "codex/TASK-KKD-RELEASE-2189-source",
+    "worktree": "D:\\KK Design\\.worktrees\\TASK-KKD-2189-SOURCE",
     "updated": "2026-11-22",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
@@ -25653,12 +25737,18 @@
         "agent": "Codex",
         "action": "PROGRESS",
         "note": "同场景日用2.1.81最大封面溢出119px，候选2.1.87实测八张本地封面零越界、零标题覆盖。"
+      },
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "保留已有工作与证据。共用分支的旧条目等待各自独立验收。"
       }
     ],
     "lock": {
       "agent": "Codex",
-      "worktree": "D:/kk-studio/.worktrees/TASK-KKD-FULL-PRODUCT-20261120",
-      "branch": "feat/TASK-KKD-FULL-PRODUCT-20261120",
+      "worktree": "D:\\KK Design\\.worktrees\\TASK-KKD-2189-SOURCE",
+      "branch": "codex/TASK-KKD-RELEASE-2189-source",
       "since": "2026-11-22T12:41:32.317Z"
     },
     "handoffTo": null,
@@ -25743,7 +25833,7 @@
       "docs/governance/AI_HANDOFF.md",
       "docs/PROGRESS.md"
     ],
-    "status": "IN_PROGRESS",
+    "status": "PARTIAL",
     "displayStatus": "进行中",
     "priority": "P0",
     "priorityRationale": "模块迭代缺少整包终验；整盘跑通是后续所有增量的前置",
@@ -25788,7 +25878,14 @@
     "module": "governance",
     "kind": "governance",
     "steps": [],
-    "log": [],
+    "log": [
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "保留已有工作与证据。共用分支的旧条目等待各自独立验收。"
+      }
+    ],
     "lock": null,
     "handoffTo": null
   },
