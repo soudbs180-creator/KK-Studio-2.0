@@ -268,10 +268,39 @@ export function verifyRecoveryBundle(bundlePath, repoRoot = process.cwd()) {
 }
 
 function readTaskLedger(repoRoot) {
-  const ledgerPath = path.join(repoRoot, "docs/governance/task-ledger.json");
-  if (!fs.existsSync(ledgerPath)) return [];
-  const parsed = JSON.parse(fs.readFileSync(ledgerPath, "utf8"));
-  return Array.isArray(parsed) ? parsed : (parsed.tasks ?? []);
+  const primary = primaryCheckout(repoRoot);
+  const snapshot = path.join(primary, "docs/governance/task-ledger.json");
+  const coord =
+    process.env.KK_COORD_DIR ||
+    path.join(primary, ".worktrees", "TASK-COORD-LEDGER");
+  const active = path.join(coord, "ledger.json");
+  if (
+    !fs.existsSync(active) &&
+    parseWorktrees(primary).some((entry) => entry.branch === "coord/ledger")
+  ) {
+    throw new Error("The registered coordination ledger is unavailable");
+  }
+  const records = new Map();
+  for (const file of [snapshot, active]) {
+    if (!fs.existsSync(file)) continue;
+    const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+    for (const task of Array.isArray(parsed) ? parsed : parsed.tasks)
+      records.set(task.id, task);
+  }
+  return [...records.values()];
+}
+
+function recheckTaskState(repoRoot, worktreePath) {
+  const branch = git(worktreePath, [
+    "rev-parse",
+    "--abbrev-ref",
+    "HEAD",
+  ]).trim();
+  const taskStatuses = ledgerStatuses(repoRoot).get(branch) ?? [];
+  return {
+    taskStatuses,
+    active: taskStatuses.some((status) => status !== "DONE"),
+  };
 }
 
 function ledgerStatuses(repoRoot) {
@@ -676,6 +705,7 @@ export function applyReclamationPlan(
     );
     const currentState = plannedWorktree && {
       ...plannedWorktree,
+      ...recheckTaskState(repoRoot, worktreeRoot),
       inWorkspace: isContainedPath(plan.allowedWorktreeRoot, worktreeRoot),
       primary:
         normalizeForComparison(worktreeRoot) ===
@@ -749,6 +779,7 @@ export function applyReclamationPlan(
     if (!approvedWorktrees.includes(worktree.path)) continue;
     const liveWorktree = {
       ...worktree,
+      ...recheckTaskState(repoRoot, worktree.path),
       inWorkspace: Boolean(
         plan.allowedWorktreeRoot &&
         isContainedPath(plan.allowedWorktreeRoot, worktree.path) &&

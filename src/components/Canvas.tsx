@@ -264,9 +264,7 @@ export default function Canvas({
               onDismissConnectionNotice={() => setConnectionNotice("")}
               selectedNode={controls.selectedNode}
               onOpenStoryboard={() => onOpen?.("storyboard")}
-              onOpenRecords={
-                onOpen ? () => onOpen("project-records") : undefined
-              }
+              onOpenRecords={onOpen && (() => onOpen("project-records"))}
             />
             <CanvasHud
               projectStatus={projectStatus}

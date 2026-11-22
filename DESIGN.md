@@ -180,7 +180,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: 94206f77ee7f0610a402b6df6fa85b8a1a69de7b9fc922cf775c430286f4230f
+  sha256: 36fb6e7003435f6ff16f546ed997ac246462ad48c400897e29daf6cc081ae139
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -1721,10 +1721,16 @@ x-kk-studio:
           value: var(--kk-dimension-816)
           important: false
         - property: --kk-image-editor-desktop-preview-height
-          value: var(--kk-dimension-432)
+          value: |-
+            var(
+                --kk-dimension-432
+              )
           important: false
         - property: --kk-image-editor-selection-tool-space
-          value: var(--kk-dimension-64)
+          value: |-
+            var(
+                --kk-dimension-64
+              )
           important: false
         - property: --kk-image-editor-min-stage
           value: 160px

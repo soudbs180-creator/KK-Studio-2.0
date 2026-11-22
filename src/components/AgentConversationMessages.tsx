@@ -69,14 +69,11 @@ export interface AgentConversationProps {
 
 function formatAgentBannerText(agent: AgentConversationProps): string {
   if (agent.pendingApproval) return "Agent 等待确认…";
-  if (agent.sending) {
-    return agent.activity.includes("已请求停止")
-      ? agent.activity
-      : "Agent 正在执行…";
-  }
+  if (agent.sending && agent.activity.includes("已请求停止"))
+    return agent.activity;
+  if (agent.sending) return "Agent 正在执行…";
   if (agent.connecting) return `正在连接${agent.displayName ?? "本地 Agent"}…`;
-  const title = agent.displayName ?? "Codex 主 Agent";
-  return agent.connected ? `${title} · 已连接` : `${title} · 未连接`;
+  return `${agent.displayName ?? "Codex 主 Agent"} · ${agent.connected ? "已连接" : "未连接"}`;
 }
 
 /** Agent 会话消息区：横幅、流式消息、工具活动与权限请求。 */

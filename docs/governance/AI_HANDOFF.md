@@ -2,17 +2,21 @@
 
 - docId: AI_HANDOFF
 - status: current
-- updatedAt: 2026-11-21
+- updatedAt: 2026-11-23
 - source: `docs/governance/PROJECT_STATE.md`
 - supersededBy: null
 
-2026-11-09 恢复入口：先读[当前闭环需求](../changes/2026-11-09-local-closure/intent.md)、[验证](../changes/2026-11-09-local-closure/verification.md)和[审查](../changes/2026-11-09-local-closure/review.md)。主 checkout 为 cc222004 加未提交候选；恢复目标格式保护、迁移 origins 保留及 body-parser/qs 安全锁修复已经组合本地验证。verify-02 退出 0，像素因缺基线跳过；当前安装包另从隔离快照核验，不沿用旧安装收据。先核对源码指纹与 worktree，保留既有改动，不把本地内容审查当作正式 SHA 审批或主线合入。
+## 当前恢复入口（2026-11-23）
+
+从 `D:/KK Design` 读取 Git，使用 `.worktrees/TASK-KKD-RELEASE-2189` 和 `.worktrees/TASK-COORD-LEDGER`。先核对最新主线与承接分支，随后读取[本次验证](../changes/2026-11-22-release-2189-consolidation/verification.md)。旧工作树的未提交变更仍须单独核对与保全。以下为历史记录。
+
+2026-11-09 历史恢复记录：先读[当前闭环需求](../changes/2026-11-09-local-closure/intent.md)、[验证](../changes/2026-11-09-local-closure/verification.md)和[审查](../changes/2026-11-09-local-closure/review.md)。主 checkout 为 cc222004 加未提交候选；恢复目标格式保护、迁移 origins 保留及 body-parser/qs 安全锁修复已经组合本地验证。verify-02 退出 0，像素因缺基线跳过；当前安装包另从隔离快照核验，不沿用旧安装收据。先核对源码指纹与 worktree，保留既有改动，不把本地内容审查当作正式 SHA 审批或主线合入。
 
 ## 桌面模型出站候选
 
 TASK-KKD-DESKTOP-PROXY-20261121 从[验证](../changes/2026-11-21-desktop-provider-proxy/verification.md)恢复。
 
-## 当前恢复入口：统一42公开下载资产名修复（2026-10-19）
+## 历史恢复入口：统一42公开下载资产名修复（2026-10-19）
 
 续验：隔离产品快照 df597194 / tree b71d9d22 已通过正式独立只读 SHA 审查与新安装包收据校验；TaskHost 11/11、后补当前契约脚本的官方 BAT 38/38（3 次启动）通过。系统存在既有 2.1.42 安装，登记/EXE/快捷方式已核对未改，未跑 NSIS 安装升级卸载；签名 NotSigned。测试脚本新 SHA 与产品快照分开绑定，前三/四轮测试失败原件不删除。后续仍先做存储契约与安全来源缺口，不跳到无权限的真实计费/生产或新增功能。
 

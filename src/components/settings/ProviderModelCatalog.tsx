@@ -68,7 +68,6 @@ export default function ProviderModelCatalog({
   const { kind, sizes, family, variant, aliases, image } = draft.value;
   const setKind = (kind: ModelKind) => draft.update({ kind });
   const setSizes = (sizes: string) => draft.update({ sizes });
-  const setFamily = (family: string) => draft.update({ family });
   const setVariant = (variant: string) => draft.update({ variant });
   const setAliases = (aliases: string) => draft.update({ aliases });
   const setImage = (image: typeof draft.value.image) => draft.update({ image });
@@ -273,7 +272,7 @@ export default function ProviderModelCatalog({
               family={family}
               variant={variant}
               aliases={aliases}
-              setFamily={setFamily}
+              setFamily={(family) => draft.update({ family })}
               setVariant={setVariant}
               setAliases={setAliases}
             />

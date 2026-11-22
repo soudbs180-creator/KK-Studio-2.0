@@ -1,5 +1,6 @@
 name: KK Design release
 on:
+  workflow_dispatch:
   push:
     tags: ["v*.*.*"]
 permissions:
@@ -27,11 +28,16 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           $v = Get-Content config/platform-versions.json -Raw | ConvertFrom-Json
-          if ($env:GITHUB_REF_NAME -cne "v$($v.desktop)" -or $v.web -ne $v.desktop) { throw '版本与标签不匹配' }
+          if ($env:GITHUB_EVENT_NAME -eq "workflow_dispatch") {
+            if ($env:GITHUB_REF -cne "refs/heads/$env:DEFAULT_BRANCH") { throw '桌面签名包仅从已验收的主线手动构建' }
+          } elseif ($env:GITHUB_REF_NAME -cne "v$($v.desktop)" -or $v.web -ne $v.desktop) {
+            throw '联合发布版本与标签不匹配'
+          }
           git merge-base --is-ancestor HEAD "origin/$env:DEFAULT_BRANCH"
           if ($LASTEXITCODE) { throw '请选择已合入的版本' }
       - run: npm ci
       - run: npm ci --prefix mobile --ignore-scripts
+      - run: npm run agent:install
       - run: npm run plugins:install
       - run: npm run plugins:build
       - run: npm run typecheck
@@ -65,12 +71,18 @@ jobs:
           New-Item -ItemType Directory desktop-release
           Copy-Item -LiteralPath $exe[0].FullName desktop-release/KK.Design_x64-setup.exe
           Copy-Item -LiteralPath ($exe[0].FullName + '.sig') desktop-release/KK.Design_x64-setup.exe.sig
+          npm run client:installer:receipt -- $exe[0].FullName "$env:RUNNER_TEMP/installer-receipt"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run client:installer:verify -- "$env:RUNNER_TEMP/installer-receipt/installer-receipt.json"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath "$env:RUNNER_TEMP/installer-receipt/installer-receipt.json" desktop-release/installer-receipt.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: signed-desktop
           path: desktop-release/
           if-no-files-found: error
   publish:
+    if: github.event_name == 'push'
     needs: desktop
     runs-on: ubuntu-latest
     permissions:
@@ -89,6 +101,7 @@ jobs:
           path: desktop-release
       - run: npm ci --ignore-scripts
       - run: npm ci --prefix mobile --ignore-scripts
+      - run: npm run agent:install
       - run: npm run plugins:install && npm run plugins:build
       - run: node --test tests/deploy/*.test.mjs
       - run: python3 tests/deploy/test_project_sync.py

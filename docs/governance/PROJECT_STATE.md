@@ -2,19 +2,16 @@
 
 - docId: PROJECT_STATE
 - status: current
-- updatedAt: 2026-11-21
+- updatedAt: 2026-11-23
 - source: `docs/governance/task-ledger.json`
 - supersededBy: null
 
 | 项目 | 当前事实 |
 | --- | --- |
-| 正式工程 | D:/kk-studio/KK-Studio-2.0 为主 checkout，复用 chore/sync-local-main-20261106；当前 HEAD cc222004 与 dirty 候选分别记录，不混为干净提交 |
-| 版本 | Desktop / Web 源码2.1.66，Mobile 2.1.44；当前源码不等于已安装或正式发布 |
-| 当前任务 | 新增 TASK-CLOSURE-20261109（Codex，PARTIAL），按当前版本验收、存储保护、安全追溯顺序推进；原主线治理任务保留 |
-| 实现 | 导演机位/预设/同源桥；设定表提炼；MCP Schema；Floorplan；设置页拆分与Mobile token；雷达默认验证命令已改为真实scripts |
-| 当前验证 | 2026-11-09 组合候选 verify-02 退出 0；像素用例缺基线跳过。存储 92/92、Rust 318通过/1忽略；独立内容审查通过，不等于正式 SHA 审批。日志与源码指纹见本轮验证 |
-| 能力边界 | 共仓/跨格式导入未完成；Agent audit 仍有 5 包公告（1 high/4 moderate），固定上游 SHA UNKNOWN；UI-004、全页六态/像素、真实 Provider/全窗口/真机/发布未完成。新安装包收据和隔离 Native 11+38 检查通过；既有 2.1.42 安装保留，安装生命周期/签名/干净机未验 |
-| 工作树 | 主 checkout 外有本轮隔离修复/构建树，当前登记以 git worktree list 为准；尚未合并 main，不清理其他分支 |
+| 正式工程 | D:/KK Design 的 Git 主库。承接分支和协调账本均登记在主仓的 .worktrees。 |
+| 版本 | 桌面候选 2.1.89，日用 2.1.88。正式发布与安装验收依赖真实工件回执。 |
+| 当前任务 | 处理主线迁移、任务快照、首启和设置浮框。见[本次验证](../changes/2026-11-22-release-2189-consolidation/verification.md)。 |
+| 旧工作树 | 旧目录仍有未提交改动。具体状态以本次工作区清册与 Git 为准。 |
 
 桌面模型出站候选 2.1.43 在 TASK-KKD-DESKTOP-PROXY-20261121 独立工作树实现。范围与运行证据见[桌面模型代理验证](../changes/2026-11-21-desktop-provider-proxy/verification.md)。
 
