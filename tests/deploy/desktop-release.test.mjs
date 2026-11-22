@@ -41,3 +41,17 @@ test("官网安装包与更新清单使用同一不可变版本，并验证签�
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("手动签名桌面包必须来自主线，并且不触发网站发布", async () => {
+  const workflow = await readFile(
+    new URL("../../.github/workflows/kk-design-release.yml", import.meta.url),
+    "utf8",
+  );
+  assert.match(workflow, /^  workflow_dispatch:/m);
+  assert.match(
+    workflow,
+    /\$env:GITHUB_REF -cne "refs\/heads\/\$env:DEFAULT_BRANCH"/,
+  );
+  assert.match(workflow, /  publish:\s+if: github.event_name == 'push'/);
+  assert.match(workflow, /client:installer:verify.*installer-receipt\.json/);
+});

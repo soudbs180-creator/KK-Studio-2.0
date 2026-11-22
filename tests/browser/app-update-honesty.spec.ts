@@ -125,6 +125,7 @@ test("画布中的更新浮框保持动作与说明同行并返回原画布", as
   await page.getByRole("button", { name: "新建项目", exact: true }).click();
   const canvas = page.getByRole("region", { name: "无限画布" });
   await expect(canvas).toBeVisible();
+  await expect(page.locator(".conversation-panel")).toBeVisible();
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   const settings = page.getByRole("region", { name: "设置", exact: true });
   await settings.getByRole("button", { name: "软件更新", exact: true }).click();
@@ -142,11 +143,24 @@ test("画布中的更新浮框保持动作与说明同行并返回原画布", as
   expect(
     Math.min(label!.y + label!.height, action!.y + action!.height),
   ).toBeGreaterThan(Math.max(label!.y, action!.y));
+  const toggleChat = async () => {
+    await page.getByRole("button", { name: "窗口", exact: true }).click();
+    await page
+      .getByRole("button", { name: "展开 / 收起对话", exact: true })
+      .click();
+  };
+  await toggleChat();
+  await expect(page.locator(".conversation-panel")).toBeHidden();
+  await expect(update).toBeVisible();
+  await toggleChat();
+  await expect(page.locator(".conversation-panel")).toBeVisible();
+  await expect(update).toBeVisible();
   await settings
     .getByRole("button", { name: "返回工作区", exact: true })
     .click();
   await expect(settings).toHaveCount(0);
   await expect(canvas).toBeVisible();
+  await expect(page.locator(".conversation-panel")).toBeVisible();
 });
 
 test("签名更新偏好在下次启动生效，下载后仍等待明确安装", async ({ page }) => {
