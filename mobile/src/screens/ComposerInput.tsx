@@ -55,7 +55,7 @@ export function ComposerInput({
           placeholder={
             draft.kind === "image"
               ? "描述想生成或修改的图片…"
-              : "与 KK Studio 对话"
+              : "与 KK Design 对话"
           }
           value={draft.prompt}
           onChangeText={onChange}

@@ -1,0 +1,35 @@
+.oss-attributions.kk-modal-dialog {
+  overflow: hidden;
+}
+
+.oss-attributions .kk-modal-shell {
+  inline-size: min(94vw, 37.5rem);
+  max-block-size: 90dvh;
+}
+
+.oss-attributions :is(.kk-modal__header, .kk-modal__footer) {
+  flex: none;
+}
+
+.oss-attributions .kk-modal__body {
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.oss-attribution-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.oss-attribution-list > li {
+  display: grid;
+  gap: var(--kk-control-gap-sm);
+  border-block-start: thin solid var(--border-subtle);
+  padding-block: var(--kk-card-pad);
+}
+
+.oss-attribution-list :is(h3, p) {
+  margin: 0;
+}

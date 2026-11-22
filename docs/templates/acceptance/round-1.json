@@ -1,0 +1,16 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "restore-project",
+      "platform": "desktop",
+      "entryPoint": "Windows Tauri release 候选构建 · 项目页",
+      "action": "打开已有项目，添加一张本地图片，重启后重新打开同一项目。",
+      "expected": "画布显示添加的图片，项目名与原项目一致。",
+      "observed": "尚未执行，需填写重启后的实际画布结果。",
+      "status": "uncertain",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": []
+    }
+  ]
+}

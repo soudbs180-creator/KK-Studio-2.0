@@ -6,7 +6,7 @@ export const unavailableMobileAdapters = Object.freeze({
   },
   comfyui: {
     available: false,
-    reason: "尚未接入经过验证的手机可访问 ComfyUI 工作流接口。",
+    reason: "ComfyUI 仅在电脑端可用。",
   },
   video: {
     available: false,

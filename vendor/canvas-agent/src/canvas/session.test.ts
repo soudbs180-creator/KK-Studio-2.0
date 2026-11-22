@@ -63,11 +63,20 @@ test("real scoped client reconnect restores the running turn, visible approval a
         applyOps: () => { mutations++; return { applied: [], rejected: [] }; },
     });
     t.after(() => conn.disconnect());
+    const started: string[] = [];
+    conn.subscribeAgentSignals(event => {
+        if (event.kind === "turn" && event.status === "running" && event.turnId) started.push(event.turnId);
+    });
     await conn.connect();
     assert.equal(conn.getState().status, "connected", conn.getState().error ?? "");
     session.bindClient("window", scopes[0]);
     session.markConversationRunning("thread-1");
-    session.setCodexState({ busy: true, threadId: "thread-1", turnId: "turn-1" });
+    session.startCodexTurn("thread-1", "turn-1");
+    await Promise.resolve();
+    assert.deepEqual(started, ["turn-1"], "sidecar start works without a native notification");
+    session.emitThread("agent_event", "thread-1", { type: "turn.started", turnId: "turn-1" });
+    await Promise.resolve();
+    assert.deepEqual(started, ["turn-1"], "scoped fallback and native notification refer to one turn");
     const approval = { requestId: "approval-1", threadId: "thread-1", turnId: "turn-1", method: "shell", scope: scopes[0] };
     session.trackCodexEvent("codex_approval", approval);
     session.emitThread("codex_approval", "thread-1", approval);
@@ -716,6 +725,54 @@ test("切换活动线程会清除上一线程的实时快照", (t) => {
     const client = connect(session, "first", "thread-1");
     t.after(() => client.close());
     assert.deepEqual(client.events("agent_event"), []);
+});
+
+test("scoped reads, writes, receipts and attachment IDs stay isolated during focus changes", async (t) => {
+    const session = new CanvasSession();
+    const a = { projectId: "first", chatId: "chat", epoch: "epoch-a" };
+    const b = { projectId: "second", chatId: "chat", epoch: "epoch-b" };
+    const first = connect(session, "first", "", a);
+    const second = connect(session, "second", "", b);
+    t.after(() => { first.close(); second.close(); });
+    session.updateState({ ...snapshot("first"), scope: a, revision: 4 }, "first");
+    session.updateState({ ...snapshot("second"), scope: b, revision: 2 }, "second");
+    session.activateClient("second");
+    assert.equal(field(await session.callScopedTool("first", a, "canvas_get_state", {}), "projectId"), "first");
+    assert.throws(() => session.callScopedTool("first", b, "canvas_get_state", {}), /scope|聊天|连接/);
+
+    const input = { expectedRevision: 4, idempotencyKey: "original", ops: [{ type: "add_node", title: "a" }] };
+    const write = session.callScopedTool("first", a, "canvas_apply_ops", input);
+    const retry = session.callScopedTool("first", a, "canvas_apply_ops", input);
+    assert.equal(first.events("tool_call").length, 1);
+    assert.equal(second.events("tool_call").length, 0);
+    assert.throws(() => session.callScopedTool("first", a, "canvas_apply_ops", { ...input, ops: [{ type: "add_node", title: "different" }] }), /ERR_IDEMPOTENCY_CONFLICT/);
+    assert.throws(() => session.callScopedTool("first", a, "canvas_apply_ops", { ...input, expectedRevision: 3, idempotencyKey: "stale" }), /ERR_REV_CONFLICT/);
+    const requestId = String(field(first.event("tool_call"), "requestId"));
+    assert.equal(session.resolveResult("second", { requestId, scope: b, result: {} }), false);
+    assert.equal(session.resolveResult("first", { requestId, scope: a, result: { ok: true } }), true);
+    assert.deepEqual(await Promise.all([write, retry]), [{ ok: true }, { ok: true }]);
+
+    session.bindClient("first", a, new Set(["canvas_get_state"]));
+    session.setCodexState({ busy: true, threadId: "bound", turnId: "turn" });
+    assert.equal(field(await session.callTurnTool("canvas_get_state", {}), "projectId"), "first");
+    assert.throws(() => session.callTurnTool("canvas_apply_ops", input), /allowed-tools/);
+    session.releaseClient("first");
+
+    const attachment = { id: "shared-id", type: "image/png", dataUrl: "data:image/png;base64,aW1hZ2U=" };
+    session.setTurnAttachments("first", [{ ...attachment, name: "first-only" }]);
+    session.setTurnAttachments("second", [{ ...attachment, name: "second-only" }]);
+    assert.equal(session.getTurnAttachment("first", "shared-id", a).name, "first-only");
+    session.clearTurnAttachments("first");
+    assert.equal(session.getTurnAttachment("second", "shared-id", b).name, "second-only");
+
+    first.close();
+    const nextScope = { ...a, epoch: "epoch-new" };
+    const reconnected = connect(session, "first", "", nextScope);
+    t.after(() => reconnected.close());
+    session.updateState({ ...snapshot("first"), scope: nextScope, revision: 5 }, "first");
+    assert.throws(() => session.callScopedTool("first", a, "canvas_get_state", {}), /scope|聊天|连接/);
+    assert.throws(() => session.callScopedTool("first", nextScope, "canvas_apply_ops", input), /ERR_REV_CONFLICT/);
+    assert.equal(reconnected.events("tool_call").length, 0);
 });
 
 /** 创建用于测试的画布 SSE 连接。 */

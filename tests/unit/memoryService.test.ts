@@ -98,14 +98,20 @@ function createService() {
 test("disabled by default and does not ingest when off", async () => {
   const { service, storage } = createService();
   assert.equal(service.isEnabled(), false);
-  await service.ingestMessage("以后请用日系插画风格", "user");
+  await service.ingestMessage("以后请用日系插画风格", "user", {
+    sourceThreadId: "fixture-thread",
+    sourceTurnId: crypto.randomUUID(),
+  });
   assert.equal(storage.store.records.length, 0);
 });
 
 test("ingestMessage stores record when enabled (shared, no namespace)", async () => {
   const { service, storage } = createService();
   service.setEnabled(true);
-  await service.ingestMessage("以后请用日系插画风格", "user");
+  await service.ingestMessage("以后请用日系插画风格", "user", {
+    sourceThreadId: "fixture-thread",
+    sourceTurnId: crypto.randomUUID(),
+  });
   assert.equal(storage.store.records.length, 1);
   assert.equal(storage.store.namespace ?? "", "");
   assert.equal(storage.store.records[0].content, "以后请用日系插画风格");
@@ -116,7 +122,10 @@ test("browser shared read-only mode does not auto-write", async () => {
   const { service, storage } = createService();
   service.setEnabled(true);
   storage.modeValue = "shared-readonly";
-  await service.ingestMessage("以后请用日系插画风格", "user");
+  await service.ingestMessage("以后请用日系插画风格", "user", {
+    sourceThreadId: "fixture-thread",
+    sourceTurnId: crypto.randomUUID(),
+  });
   assert.equal(storage.store.records.length, 0);
   await service.leaveSharedDirectory();
   assert.equal(await service.storageMode(), "isolated");
@@ -125,8 +134,14 @@ test("browser shared read-only mode does not auto-write", async () => {
 test("ingestMessage deduplicates identical content by fingerprint", async () => {
   const { service, storage } = createService();
   service.setEnabled(true);
-  await service.ingestMessage("以后请用日系插画风格", "user");
-  await service.ingestMessage("以后请用日系插画风格！", "user");
+  await service.ingestMessage("以后请用日系插画风格", "user", {
+    sourceThreadId: "fixture-thread",
+    sourceTurnId: crypto.randomUUID(),
+  });
+  await service.ingestMessage("以后请用日系插画风格！", "user", {
+    sourceThreadId: "fixture-thread",
+    sourceTurnId: crypto.randomUUID(),
+  });
   assert.equal(storage.store.records.length, 1);
 });
 
@@ -135,8 +150,14 @@ test("parallel user messages preserve both memory records", async () => {
   service.setEnabled(true);
   storage.readDelayMs = 10;
   await Promise.all([
-    service.ingestMessage("以后请用日系插画风格", "user"),
-    service.ingestMessage("以后请用暖色调", "user"),
+    service.ingestMessage("以后请用日系插画风格", "user", {
+      sourceThreadId: "fixture-thread",
+      sourceTurnId: crypto.randomUUID(),
+    }),
+    service.ingestMessage("以后请用暖色调", "user", {
+      sourceThreadId: "fixture-thread",
+      sourceTurnId: crypto.randomUUID(),
+    }),
   ]);
   assert.deepEqual(
     storage.store.records.map((record) => record.content),
@@ -152,8 +173,14 @@ test("two service instances retry a stale write and preserve both records", asyn
   const second = new MemoryService({ storage, settings });
   storage.readDelayMs = 10;
   await Promise.all([
-    first.ingestMessage("以后请用日系插画风格", "user"),
-    second.ingestMessage("以后请用暖色调", "user"),
+    first.ingestMessage("以后请用日系插画风格", "user", {
+      sourceThreadId: "fixture-thread",
+      sourceTurnId: crypto.randomUUID(),
+    }),
+    second.ingestMessage("以后请用暖色调", "user", {
+      sourceThreadId: "fixture-thread",
+      sourceTurnId: crypto.randomUUID(),
+    }),
   ]);
   assert.deepEqual(
     new Set(storage.store.records.map((record) => record.content)),
@@ -165,7 +192,10 @@ test("ingestMessage failure is silent", async () => {
   const { service, storage } = createService();
   service.setEnabled(true);
   storage.failures.push("read");
-  await service.ingestMessage("以后请用日系插画风格", "user");
+  await service.ingestMessage("以后请用日系插画风格", "user", {
+    sourceThreadId: "fixture-thread",
+    sourceTurnId: crypto.randomUUID(),
+  });
   assert.equal(storage.store.records.length, 0);
 });
 
@@ -178,7 +208,10 @@ test("buildInjection returns empty when disabled", async () => {
 test("buildInjection returns memory block when enabled and matched", async () => {
   const { service } = createService();
   service.setEnabled(true);
-  await service.ingestMessage("以后请用日系插画风格", "user");
+  await service.ingestMessage("以后请用日系插画风格", "user", {
+    sourceThreadId: "fixture-thread",
+    sourceTurnId: crypto.randomUUID(),
+  });
   const block = await service.buildInjection("帮我生成日系插画风格的海报");
   assert.ok(block.includes("[长期记忆]"));
   assert.ok(block.includes("日系插画风格"));
@@ -187,7 +220,10 @@ test("buildInjection returns memory block when enabled and matched", async () =>
 test("buildInjection returns empty when no match", async () => {
   const { service } = createService();
   service.setEnabled(true);
-  await service.ingestMessage("以后请用日系插画风格", "user");
+  await service.ingestMessage("以后请用日系插画风格", "user", {
+    sourceThreadId: "fixture-thread",
+    sourceTurnId: crypto.randomUUID(),
+  });
   const block = await service.buildInjection("量子计算相关");
   assert.equal(block, "");
 });
@@ -222,20 +258,32 @@ test("saveCodexExtraction skips oversized lines without losing valid ones", asyn
   assert.equal(storage.store.records[0].content, "用户偏好日系插画风格");
 });
 
-test("deleteRecord removes one record", async () => {
+test("deleteRecord retains an inactive record until restored", async () => {
   const { service, storage } = createService();
   service.setEnabled(true);
-  await service.ingestMessage("以后请用日系插画风格", "user");
+  await service.ingestMessage("以后请用日系插画风格", "user", {
+    sourceThreadId: "fixture-thread",
+    sourceTurnId: crypto.randomUUID(),
+  });
   service.setEnabled(false);
   const id = storage.store.records[0].id;
   const store = await service.deleteRecord(id);
-  assert.equal(store.records.length, 0);
+  assert.equal(store.records.length, 1);
+  assert.equal(store.records[0].active, false);
+  assert.ok(store.records[0].deletedAt);
+  const restored = await service.restoreRecord(id);
+  assert.equal(restored.records[0].id, id);
+  assert.equal(restored.records[0].active, true);
+  assert.equal(restored.records[0].deletedAt, undefined);
 });
 
 test("clearAll empties records and keeps store shape", async () => {
   const { service, storage } = createService();
   service.setEnabled(true);
-  await service.ingestMessage("以后请用日系插画风格", "user");
+  await service.ingestMessage("以后请用日系插画风格", "user", {
+    sourceThreadId: "fixture-thread",
+    sourceTurnId: crypto.randomUUID(),
+  });
   service.setEnabled(false);
   const store = await service.clearAll();
   assert.equal(store.records.length, 0);
@@ -252,7 +300,10 @@ test("storageMode and storageStatus expose sharing state", async () => {
 test("resetIdentity returns empty store", async () => {
   const { service, storage } = createService();
   service.setEnabled(true);
-  await service.ingestMessage("以后请用日系插画风格", "user");
+  await service.ingestMessage("以后请用日系插画风格", "user", {
+    sourceThreadId: "fixture-thread",
+    sourceTurnId: crypto.randomUUID(),
+  });
   assert.equal(storage.store.records.length, 1);
   service.setEnabled(false);
   const store = await service.resetIdentity();
@@ -287,14 +338,20 @@ test("default memory preference reports a failed disable and retains the actual 
   blocked = false;
   service.setEnabled(false);
   assert.equal(service.isEnabled(), false);
-  await service.ingestMessage("以后请用日系插画风格", "user");
+  await service.ingestMessage("以后请用日系插画风格", "user", {
+    sourceThreadId: "fixture-thread",
+    sourceTurnId: crypto.randomUUID(),
+  });
   assert.equal(storage.store.records.length, 0);
 });
 
 test("buildInjection does not inject after disabling during a pending read", async () => {
   const { service, storage } = createService();
   service.setEnabled(true);
-  await service.ingestMessage("以后请用日系插画风格", "user");
+  await service.ingestMessage("以后请用日系插画风格", "user", {
+    sourceThreadId: "fixture-thread",
+    sourceTurnId: crypto.randomUUID(),
+  });
   const read = pauseNextRead(storage);
   const injection = service.buildInjection("帮我生成日系插画风格的海报");
   await read.started;
@@ -334,7 +391,10 @@ test("ingestMessage does not save after disabling during a pending read", async 
   const { service, storage } = createService();
   service.setEnabled(true);
   const read = pauseNextRead(storage);
-  const ingestion = service.ingestMessage("以后请用日系插画风格", "user");
+  const ingestion = service.ingestMessage("以后请用日系插画风格", "user", {
+    sourceThreadId: "fixture-thread",
+    sourceTurnId: crypto.randomUUID(),
+  });
   await read.started;
   service.setEnabled(false);
   read.resume();
@@ -346,7 +406,10 @@ for (const mutation of ["clearAll", "resetIdentity", "deleteRecord"] as const) {
   test("late extraction cannot refill memory after " + mutation, async () => {
     const { service, storage } = createService();
     service.setEnabled(true);
-    await service.ingestMessage("以后请用日系插画风格", "user");
+    await service.ingestMessage("以后请用日系插画风格", "user", {
+      sourceThreadId: "fixture-thread",
+      sourceTurnId: crypto.randomUUID(),
+    });
     const id = storage.store.records[0].id;
     if (mutation === "deleteRecord") await service.deleteRecord(id);
     else await service[mutation]();
@@ -358,7 +421,10 @@ for (const mutation of ["clearAll", "resetIdentity", "deleteRecord"] as const) {
       ),
       0,
     );
-    assert.deepEqual(storage.store.records, []);
+    assert.deepEqual(
+      storage.store.records.filter((record) => record.active),
+      [],
+    );
     assert.equal(
       await service.saveCodexExtraction("记忆：用户偏好暖色调", "new-thread"),
       1,
@@ -369,7 +435,10 @@ for (const mutation of ["clearAll", "resetIdentity", "deleteRecord"] as const) {
 test("failed clear preserves memory and does not invalidate a pending extraction", async () => {
   const { service, storage } = createService();
   service.setEnabled(true);
-  await service.ingestMessage("以后请用日系插画风格", "user");
+  await service.ingestMessage("以后请用日系插画风格", "user", {
+    sourceThreadId: "fixture-thread",
+    sourceTurnId: crypto.randomUUID(),
+  });
   storage.failures.push("write");
   await assert.rejects(() => service.clearAll(), /write failed/);
   storage.failures = [];
@@ -399,4 +468,40 @@ test("queued extraction is discarded after clearing while the clear read waits",
   await clear;
   assert.equal(await extraction, 0);
   assert.deepEqual(storage.store.records, []);
+});
+
+test("scoped injection forwards captured project/chat and discards results after reset", async () => {
+  const storage = new FakeStorage();
+  const settings = new FakeSettings();
+  settings.enabled = true;
+  let resolveQuery!: (records: never[]) => void;
+  let markStarted!: () => void;
+  const started = new Promise<void>((resolve) => {
+    markStarted = resolve;
+  });
+  let query: unknown;
+  const service = new MemoryService({
+    storage,
+    settings,
+    queryScoped: (options) => {
+      query = options;
+      markStarted();
+      return new Promise((resolve) => {
+        resolveQuery = resolve;
+      });
+    },
+  });
+  const injection = service.buildInjection("海报", {
+    projectId: "p1",
+    sessionId: "p1/c1",
+  });
+  await started;
+  assert.deepEqual(query, {
+    query: "海报",
+    projectId: "p1",
+    sessionId: "p1/c1",
+  });
+  await service.clearAll();
+  resolveQuery([]);
+  assert.equal(await injection, "");
 });

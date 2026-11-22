@@ -122,17 +122,17 @@ test("大素材库按页读取元数据、可见缩略图与全库搜索，详�
   await page.getByRole("button", { name: "文件", exact: true }).click();
   await page.getByRole("button", { name: "资产管理", exact: true }).click();
   const panel = page.getByTestId("asset-panel");
-  await expect(panel.locator(".asset-card")).toHaveCount(49);
+  await expect(panel.locator(".asset-card")).toHaveCount(40);
   const loadMore = panel.getByRole("button", {
     name: "加载更多素材",
     exact: true,
   });
   await expect(loadMore).toHaveCSS("height", "32px");
-  await expect(loadMore).toHaveCSS("border-radius", "999px");
+  await expect(loadMore).toHaveCSS("border-radius", "1000px");
   await panel
     .getByRole("button", { name: "加载更多素材", exact: true })
     .click();
-  await expect(panel.locator(".asset-card")).toHaveCount(89);
+  await expect(panel.locator(".asset-card")).toHaveCount(80);
   await panel.getByLabel("搜索文件").fill(rows.at(-1)!.sha256);
   await expect(panel.locator(".asset-card")).toHaveCount(1);
   await expect(

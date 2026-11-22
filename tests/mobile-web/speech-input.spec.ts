@@ -249,7 +249,7 @@ test("leaving chat through the app menu aborts speech and rejects queued text be
   await page.getByRole("button", { name: "设置", exact: true }).click();
   await expect(page).toHaveURL(/\/mobile\/settings$/);
   await expect(
-    page.getByRole("button", { name: "连接账号（可选）", exact: true }),
+    page.getByRole("button", { name: "个人资料", exact: true }),
   ).toBeVisible();
   await expect
     .poll(() =>
@@ -264,7 +264,7 @@ test("leaving chat through the app menu aborts speech and rejects queued text be
       true,
     ),
   );
-  await page.getByRole("button", { name: "返回", exact: true }).click();
+  await page.getByRole("tab", { name: "创作", exact: true }).click();
   await expect(page).toHaveURL(chatURL);
   await expect(input).toHaveValue("离开页面也要保留的草稿");
   await startButton(page).click();

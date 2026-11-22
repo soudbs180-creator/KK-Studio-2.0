@@ -5,7 +5,21 @@ import { git } from "./diff-scope.mjs";
 const baselineFile = "config/repo-layout-baseline.json";
 const rulesFile = "config/repo-layout-rules.json";
 
-export function collectLayoutViolations(entries, rootFiles) {
+function isAllowedMarkdown(file, rootFiles, allowedMarkdownFiles) {
+  return (
+    file.startsWith("docs/") ||
+    rootFiles.includes(file) ||
+    allowedMarkdownFiles.has(file) ||
+    /^vendor\/[^/]+\/UPSTREAM\.md$/.test(file) ||
+    /^public\/fonts\//.test(file)
+  );
+}
+
+export function collectLayoutViolations(
+  entries,
+  rootFiles,
+  allowedMarkdownFiles = new Set(),
+) {
   if (
     !Array.isArray(rootFiles) ||
     rootFiles.some((file) => typeof file !== "string" || /[/\\]/.test(file)) ||
@@ -27,9 +41,7 @@ export function collectLayoutViolations(entries, rootFiles) {
     if (
       (/\.test\.ts$/.test(file) && !/^(tests|mobile\/tests)\//.test(file)) ||
       (/\.md$/i.test(file) &&
-        !file.startsWith("docs/") &&
-        !rootFiles.includes(file) &&
-        !/^vendor\/[^/]+\/UPSTREAM\.md$/.test(file)) ||
+        !isAllowedMarkdown(file, rootFiles, allowedMarkdownFiles)) ||
       /^src\/.*\.(bak|old|orig)$/i.test(file)
     )
       violations[`LOCATION:${file}`] = 0;
@@ -88,6 +100,21 @@ export function revisionLayoutEntries(root, revision) {
     });
 }
 
+function loadAllowedModuleCards(root) {
+  const modulesFile = path.join(root, "config/modules.json");
+  const allowed = new Set();
+  if (!fs.existsSync(modulesFile)) return allowed;
+  const config = JSON.parse(fs.readFileSync(modulesFile, "utf8"));
+  if (!Array.isArray(config.modules))
+    throw new Error("Invalid module registry");
+  for (const mod of config.modules) {
+    if (typeof mod?.card === "string" && mod.card.endsWith("/MODULE.md")) {
+      allowed.add(mod.card.replaceAll("\\", "/"));
+    }
+  }
+  return allowed;
+}
+
 export function checkRepoLayout(root, { baseRef } = {}) {
   baseRef ??= process.env.GOVERNANCE_BASE || "main";
   const baseSha = git(root, [
@@ -133,7 +160,11 @@ export function checkRepoLayout(root, { baseRef } = {}) {
       if (error.code !== "ENOENT") throw error;
     }
   }
-  const current = collectLayoutViolations(entries, rules.rootFiles);
+  const current = collectLayoutViolations(
+    entries,
+    rules.rootFiles,
+    loadAllowedModuleCards(root),
+  );
   return {
     ...compareLayoutViolations(current, baseline.violations, previous),
     current,

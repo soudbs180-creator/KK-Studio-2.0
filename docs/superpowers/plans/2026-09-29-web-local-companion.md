@@ -1,3 +1,4 @@
+> parent: TASK-GOV-V3-G4-MIGRATE-20261111 · owner: WorkBuddy · board: yes
 # Web 本机伴随服务实施计划
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

@@ -1,3 +1,4 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test, type Page, type Locator } from "@playwright/test";
 import { openWorkspace } from "./helpers";
 
@@ -38,7 +39,7 @@ async function addNodeFromBlank(page: Page, label: string) {
   const bounds = (await canvas.boundingBox())!;
   const blank = await blankCanvasPoint(canvas);
   await page.mouse.dblclick(blank!.x, blank!.y);
-  await page.getByRole("menuitem", { name: label, exact: true }).click();
+  await addNodeChoice(page, label);
   return { canvas, bounds };
 }
 
@@ -134,7 +135,7 @@ test("删除带连线节点后一次撤销恢复节点和连线，重做后仍�
   await page
     .getByRole("button", { name: "从图片创建卡片添加下游", exact: true })
     .click();
-  await page.getByRole("menuitem", { name: "视频", exact: true }).click();
+  await addNodeChoice(page, "视频");
   const node = page.getByTestId(/^canvas-node-added-video-/).first();
   const edge = page.getByTestId(/^connector-added-video-/).first();
   await expect(node).toBeVisible();

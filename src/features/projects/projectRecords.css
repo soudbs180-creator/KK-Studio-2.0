@@ -1,0 +1,150 @@
+.modal.project-records-modal {
+  width: min(35rem, calc(100vw - 2rem));
+  max-width: 100%;
+  border-radius: var(--kk-dialog-radius);
+  overflow: hidden;
+}
+.project-records-modal.kk-modal-dialog .kk-modal-shell {
+  box-sizing: border-box;
+  width: 100%;
+  max-height: calc(100dvh - var(--kk-workspace-pad) * 2);
+  border-radius: var(--kk-dialog-radius);
+  background: var(--kk-bg-surface);
+}
+.project-records-modal .kk-modal__header {
+  flex: none;
+  border: 0;
+  padding: var(--kk-workspace-pad) var(--kk-workspace-pad) 0;
+}
+.project-records-modal .kk-modal__body {
+  overflow: auto;
+  min-height: 0;
+  padding: var(--kk-workspace-inset) var(--kk-workspace-pad)
+    var(--kk-workspace-pad);
+}
+.project-record-editors,
+.project-record-editors fieldset,
+.record-form {
+  display: grid;
+  gap: var(--kk-workspace-inset);
+  min-width: 0;
+}
+.project-record-editors [hidden],
+.project-record-editors legend,
+.project-record-editors [role="status"]:empty {
+  display: none;
+}
+.project-record-editors fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+.project-record-editors h3,
+.project-record-editors ol,
+.project-record-editors p {
+  margin: 0;
+}
+.project-record-editors h3 {
+  font-size: inherit;
+}
+.project-record-editors label {
+  display: grid;
+  gap: var(--kk-workspace-small-gap);
+  color: var(--kk-text-secondary);
+  font-size: var(--kk-workspace-label-font);
+}
+.project-record-editors :is(input:not([type="checkbox"]), textarea, select) {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  min-height: var(--kk-hit-primary);
+  background: var(--kk-bg-elevated);
+  color: var(--kk-text-primary);
+  padding: var(--kk-workspace-gap) var(--kk-workspace-row-gap);
+  border: var(--kk-border-width) solid var(--kk-border-control);
+  border-radius: var(--kk-input-radius);
+  font: inherit;
+}
+.project-record-editors textarea {
+  resize: vertical;
+}
+.project-record-editors textarea[aria-label="文档正文"] {
+  min-height: 8rem;
+}
+.project-record-editors button,
+.project-record-editors summary {
+  box-sizing: border-box;
+  min-height: var(--kk-hit-key);
+  border: 0;
+  border-radius: var(--kk-button-radius-control);
+  font: inherit;
+  font-size: var(--kk-button-compact-font);
+  color: var(--kk-text-primary);
+  background: transparent;
+  cursor: pointer;
+  align-content: center;
+  padding: 0 var(--kk-workspace-gap);
+}
+.project-record-editors button {
+  justify-self: start;
+}
+.project-record-editors summary {
+  width: fit-content;
+  max-width: 100%;
+}
+.project-record-editors details[open] > :not(summary) {
+  margin-block-start: var(--kk-workspace-gap);
+}
+.project-record-editors :is(summary, button):hover {
+  background: var(--kk-control-surface-hover);
+}
+.project-record-editors button.record-primary {
+  justify-self: end;
+  color: var(--kk-button-primary-text);
+  background: var(--kk-button-primary-bg);
+  padding-inline: var(--kk-workspace-row-gap);
+}
+.project-record-editors button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.project-record-editors :focus-visible {
+  outline: var(--kk-border-width) solid var(--kk-focus-ring);
+  outline-offset: var(--kk-workspace-small-gap);
+}
+.project-record-editors [role="tablist"],
+.record-member-heading,
+.project-record-editors li {
+  display: flex;
+  align-items: center;
+  gap: var(--kk-workspace-gap);
+}
+.project-record-editors [role="tab"][aria-selected="true"] {
+  background: var(--kk-neutral-selected);
+}
+.record-member-heading,
+.project-record-editors li {
+  justify-content: space-between;
+}
+.project-record-editors ol {
+  list-style: none;
+  padding: 0;
+}
+.project-record-editors li {
+  min-height: var(--kk-hit-primary);
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.project-record-editors li details[open] {
+  flex-basis: 100%;
+}
+.project-record-editors label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+}
+@media (pointer: coarse) {
+  .project-record-editors :is(button, summary) {
+    min-height: var(--kk-hit-touch);
+  }
+}

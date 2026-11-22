@@ -21,6 +21,7 @@ export interface AssetArchiveState {
   loadPreview: (
     assetId: string,
     signal?: AbortSignal,
+    kind?: Asset["type"],
   ) => Promise<string | null>;
 }
 
@@ -109,8 +110,12 @@ export function useAssetArchive(
     }
   }, [hasMore]);
   const loadPreview = useCallback(
-    (assetId: string, signal?: AbortSignal) =>
-      loadAssetPreview(assetId, mimeById.current.get(assetId) ?? "", signal),
+    (assetId: string, signal?: AbortSignal, kind?: Asset["type"]) =>
+      loadAssetPreview(
+        assetId,
+        mimeById.current.get(assetId) ?? (kind === "image" ? "image/*" : ""),
+        signal,
+      ),
     [],
   );
   return {

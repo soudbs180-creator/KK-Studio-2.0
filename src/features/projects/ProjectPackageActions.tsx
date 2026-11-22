@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { usesNativeAssets } from "../creation/nativeAssetAdapter";
-import type { SaveState } from "../creation/useCreationStorage";
+import { usesNativeAssets } from "../creation/index.ts";
+import type { SaveState } from "../creation/index.ts";
 import {
   exportNativeProjectPackage,
   importNativeProjectPackage,
@@ -16,9 +16,13 @@ type Selection = { source: string; summary: ProjectPackageSummary };
 export default function ProjectPackageActions({
   saveState,
   revision,
+  flushBeforeSwitch,
+  children,
 }: {
+  children?: ReactNode;
   saveState: SaveState;
   revision: number;
+  flushBeforeSwitch: () => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState({ message: "", error: false });
@@ -54,7 +58,7 @@ export default function ProjectPackageActions({
       if (mounted.current) setBusy(false);
     }
   }
-  const filters = [{ name: "KK Studio 项目包", extensions: ["kkproject"] }];
+  const filters = [{ name: "KK Design 项目包", extensions: ["kkproject"] }];
   async function exportPackage() {
     if (current.current.saveState !== "saved") return;
     const expectedRevision = current.current.revision;
@@ -90,7 +94,10 @@ export default function ProjectPackageActions({
       title: "选择项目包",
       multiple: false,
       directory: false,
-      filters,
+      filters: [
+        ...filters,
+        { name: "旧版项目快照或本机服务备份清单", extensions: ["json"] },
+      ],
     });
     if (!mounted.current) return;
     if (!source || Array.isArray(source)) {
@@ -127,7 +134,7 @@ export default function ProjectPackageActions({
     setSelection(null);
     setRestoredRoot(targetRoot);
     message(
-      `已恢复 ${summary.projectIds.length} 个项目、${summary.assetIds.length} 个原件。当前项目保持打开，可在新窗口打开恢复副本。`,
+      `已恢复 ${summary.projectIds.length} 个项目、${summary.assetIds.length} 个原件。可在当前工作台切换到恢复副本。`,
     );
   }
   return (
@@ -138,7 +145,8 @@ export default function ProjectPackageActions({
     >
       <h3>项目包备份与恢复</h3>
       <p className="settings-section-intro">
-        备份所有已保存项目、画布和引用原件。恢复会创建独立副本，不覆盖当前数据。此操作无需网络。
+        备份已保存的项目、画布和引用原件。迁移旧版时，可选择旧数据目录中的
+        projects/creation-v2.json，恢复到新目录。
       </p>
       {!native && (
         <p className="settings-section-intro">
@@ -150,7 +158,11 @@ export default function ProjectPackageActions({
           请等待项目保存完成；读取或保存出错时先处理存储提示，再导出备份。
         </p>
       )}
-      <div className="settings-action-group">
+      <div className="package-setting-row">
+        <span>
+          <strong>项目备份</strong>
+          <small>包含已保存项目、画布和引用的原件。</small>
+        </span>
         <button
           type="button"
           className="settings-action"
@@ -159,6 +171,12 @@ export default function ProjectPackageActions({
         >
           导出项目包
         </button>
+      </div>
+      <div className="package-setting-row">
+        <span>
+          <strong>恢复备份</strong>
+          <small>预览项目包后恢复到独立目录。</small>
+        </span>
         <button
           type="button"
           className="settings-action secondary"
@@ -195,11 +213,12 @@ export default function ProjectPackageActions({
         <button
           type="button"
           className="settings-action"
-          disabled={busy}
+          disabled={busy || saveState !== "saved"}
           onClick={() =>
             void run(async () => {
+              await flushBeforeSwitch();
               await openRestoredProjectPackage(restoredRoot);
-              message("已启动恢复副本窗口，当前窗口仍保留原项目。");
+              message("正在切换到恢复副本…");
             })
           }
         >
@@ -214,6 +233,7 @@ export default function ProjectPackageActions({
           {feedback.message}
         </p>
       )}
+      {children}
     </section>
   );
 }

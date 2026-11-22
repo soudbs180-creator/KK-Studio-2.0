@@ -6,13 +6,54 @@ import { execFileSync } from "node:child_process";
 import { test } from "node:test";
 import {
   fileIdentity,
+  mediaRuntimeFiles,
   verifyInstaller,
   verifyInstalledFiles,
   verifyInstalledRelease,
   assertInstallerFresh,
   nsisExecutableIdentity,
+  verifyEmbeddedFrontend,
   writeInstallerReceipt,
 } from "../../scripts/windows/installer-receipt.mjs";
+
+test("installer rejects an executable containing a previous frontend", () => {
+  const html =
+    '<script src="/assets/index-new.js"></script><link href="/assets/index-new.css">';
+  const exe = Buffer.from("/assets/index-new.js\0/assets/index-new.css");
+  assert.deepEqual(verifyEmbeddedFrontend(exe, html), [
+    "assets/index-new.js",
+    "assets/index-new.css",
+  ]);
+  assert.throws(
+    () => verifyEmbeddedFrontend(exe, html.replace("new.css", "other.css")),
+    /other\.css/,
+  );
+  assert.throws(
+    () => verifyEmbeddedFrontend(exe, "<html></html>"),
+    /Missing desktop frontend/,
+  );
+});
+
+test("the default installer rejects missing offline tools and unexpected model weights", async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "kk-media-receipt-"));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const media = path.join(root, "src-tauri", "media-runtime");
+  await fs.mkdir(path.join(media, "ffmpeg-lgpl", "bin"), { recursive: true });
+  await fs.mkdir(path.join(media, "whisper"));
+  await fs.mkdir(path.join(media, "app-crt"));
+  await assert.rejects(
+    mediaRuntimeFiles(root),
+    /Missing media runtime files: .*ffmpeg\.exe/,
+  );
+  await fs.writeFile(
+    path.join(media, "whisper", "video-model.safetensors"),
+    "optional",
+  );
+  await assert.rejects(
+    mediaRuntimeFiles(root),
+    /Unexpected media runtime file: whisper\/video-model/,
+  );
+});
 
 test(
   "Windows checkout stays clean when Tauri rewrites identical LF source bytes",
@@ -296,6 +337,17 @@ test("installer config includes the Agent and offline WebView2 without changing 
   );
   assert.deepEqual(config.bundle.targets, ["nsis"]);
   assert.equal(config.bundle.resources["agent-runtime/"], "agent-runtime/");
+  assert.equal(
+    config.bundle.resources["media-runtime/ffmpeg-lgpl/"],
+    "ffmpeg/",
+  );
+  assert.equal(config.bundle.resources["media-runtime/whisper/"], "whisper/");
+  for (const name of ["vcruntime140.dll", "vcruntime140_1.dll"]) {
+    assert.equal(
+      config.bundle.resources["media-runtime/app-crt/" + name],
+      name,
+    );
+  }
   assert.equal(
     config.bundle.windows.webviewInstallMode.type,
     "offlineInstaller",

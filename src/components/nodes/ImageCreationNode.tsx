@@ -6,8 +6,11 @@ import {
   type CSSProperties,
   type RefObject,
 } from "react";
-import { CanvasImageCommandContext } from "../../features/creation/CanvasImageCommand.tsx";
-import { Upload } from "lucide-react";
+import UiIcon from "../UiIcon";
+import {
+  CanvasImageCommandContext,
+  readImageDimensions,
+} from "../../features/creation/index.ts";
 import CreationComposer from "./CreationComposer";
 import type {
   CanvasCollectionItem,
@@ -15,10 +18,17 @@ import type {
   NodeEditingProps,
 } from "../../domain/canvasItems";
 import DemoMediaPreview from "./DemoMediaPreview";
-import { readReferenceImages } from "./referenceUpload";
+import {
+  acceptsImageUpload,
+  imageUploadTypes,
+  readReferenceImages,
+} from "./referenceUpload";
+import LayeredArtworkPreview from "../canvas/LayeredArtworkPreview.tsx";
 import CanvasImageActions from "./CanvasImageActions";
-import { useCanvasMediaContent } from "../canvas/useCanvasMediaContent";
-import { readImageDimensions } from "../../features/creation/mediaDimensions";
+import {
+  useCanvasMediaContent,
+  useCanvasMediaSource,
+} from "../canvas/useCanvasMediaContent";
 import { aspectRatioForDimensions } from "../../domain/mediaDimensions";
 
 export default function ImageCreationNode({
@@ -47,8 +57,9 @@ export default function ImageCreationNode({
   uploadInput: RefObject<HTMLInputElement>;
   onDelete: () => void;
 }) {
-  const [image, setImage] = useState(item.preview ?? "");
-  const [error, setError] = useState("");
+  const { url: image, error: sourceError } = useCanvasMediaSource(item.preview);
+  const [uploadError, setError] = useState("");
+  const error = uploadError || sourceError;
   const [previewOpen, setPreviewOpen] = useState(false);
   const command = useContext(CanvasImageCommandContext);
   const openPreview = () =>
@@ -66,7 +77,6 @@ export default function ImageCreationNode({
     },
     [],
   );
-  useEffect(() => setImage(item.preview ?? ""), [item.preview]);
   const reportContentReady = useCanvasMediaContent(
     imageElement,
     image,
@@ -92,13 +102,7 @@ export default function ImageCreationNode({
       : incomingReferences;
   function upload(value?: File): void {
     if (!value) return;
-    if (
-      !["image/png", "image/jpeg", "image/webp", "image/gif"].includes(
-        value.type,
-      ) ||
-      value.size === 0 ||
-      value.size > 10 * 1024 * 1024
-    ) {
+    if (!acceptsImageUpload(value)) {
       setError("请选择 10 MB 以内且不为空的 PNG、JPG、WebP 或 GIF 图片。");
       return;
     }
@@ -116,12 +120,8 @@ export default function ImageCreationNode({
           mediaHeight: dimensions.height,
           title: value.name,
           referenceSlot: "主体",
-          // A top-level upload is the generation source (主体), so keep the
-          // composer mounted for prompt/edit actions. Reference-only cards
-          // are created exclusively by the composer slot upload flow.
           referenceOnly: false,
         });
-        setImage(asset.preview ?? "");
         setError("");
       })
       .catch((reason: unknown) => {
@@ -152,7 +152,7 @@ export default function ImageCreationNode({
               aria-label="上传图片"
               onClick={() => uploadInput.current?.click()}
             >
-              <Upload size={16} />
+              <UiIcon name="upload" size={16} />
               上传图片
             </button>
           )}
@@ -162,7 +162,7 @@ export default function ImageCreationNode({
         ref={uploadInput}
         hidden
         type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif"
+        accept={imageUploadTypes.join(",")}
         onChange={(e) => {
           upload(e.target.files?.[0]);
           e.target.value = "";
@@ -173,7 +173,7 @@ export default function ImageCreationNode({
         hidden
         multiple
         type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif"
+        accept={imageUploadTypes.join(",")}
         onChange={(event) => {
           const files = [...(event.target.files ?? [])];
           event.target.value = "";
@@ -199,43 +199,44 @@ export default function ImageCreationNode({
         }}
       >
         {image ? (
-          <>
-            <img
-              ref={imageElement}
-              className="uploaded-image"
-              src={image}
-              alt="参考图片"
-              draggable={false}
-              onLoad={(event) => {
-                reportContentReady();
-                const { naturalWidth, naturalHeight } = event.currentTarget;
-                if (
-                  naturalWidth > 1 &&
-                  naturalHeight > 1 &&
-                  (item.mediaWidth !== naturalWidth ||
-                    item.mediaHeight !== naturalHeight)
-                )
-                  onChange({
-                    mediaWidth: naturalWidth,
-                    mediaHeight: naturalHeight,
-                  });
-              }}
-              onError={() => {
-                onContentReadyChange?.(false);
-                setImage("");
-                setError("本地图片无法预览，请重新导入原件。");
-              }}
-              onDoubleClick={(event) => {
-                event.stopPropagation();
-                openPreview();
-              }}
-            />
-          </>
-        ) : (
           <img
-            className="image-symbol"
-            src="/design/figma/asset-image.svg"
-            alt=""
+            ref={imageElement}
+            className="uploaded-image"
+            src={image}
+            alt="参考图片"
+            draggable={false}
+            onLoad={(event) => {
+              reportContentReady();
+              const { naturalWidth, naturalHeight } = event.currentTarget;
+              if (
+                naturalWidth > 1 &&
+                naturalHeight > 1 &&
+                (item.mediaWidth !== naturalWidth ||
+                  item.mediaHeight !== naturalHeight)
+              )
+                onChange({
+                  mediaWidth: naturalWidth,
+                  mediaHeight: naturalHeight,
+                });
+            }}
+            onError={() => {
+              onContentReadyChange?.(false);
+              setError("本地图片无法预览，请重新导入原件。");
+            }}
+            onDoubleClick={(event) => {
+              event.stopPropagation();
+              openPreview();
+            }}
+          />
+        ) : (
+          <span className="image-symbol">
+            <UiIcon name="image" size={24} />
+          </span>
+        )}
+        {item.layeredImage?.sourceAssetId === item.assetId && (
+          <LayeredArtworkPreview
+            artboard={item.layeredImage?.artboard}
+            embedded
           />
         )}
       </div>
@@ -256,6 +257,7 @@ export default function ImageCreationNode({
         </p>
       )}
       <CreationComposer
+        nodeId={item.id}
         parameters={item.parameters}
         onParametersChange={(parameters) => onChange({ parameters })}
         onDemoResults={onDemoResults}

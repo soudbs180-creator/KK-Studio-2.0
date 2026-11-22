@@ -22,6 +22,7 @@ export async function flushCreationBeforeClose(persistence: {
 
 export function createNativeCloseHandler(options: {
   flush: () => Promise<void>;
+  confirmExit?: () => Promise<boolean>;
   destroy: () => Promise<void>;
   active: () => boolean;
   report: (error: unknown) => void;
@@ -34,6 +35,8 @@ export function createNativeCloseHandler(options: {
     if (closing || !options.active()) return;
     closing = true;
     try {
+      if (options.confirmExit && !(await options.confirmExit())) return;
+      if (!options.active()) return;
       await options.flush();
       if (options.active()) await options.destroy();
     } catch (error) {

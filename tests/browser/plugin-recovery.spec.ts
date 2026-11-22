@@ -151,6 +151,7 @@ test("恢复卡片与打开的添加菜单随迟到插件激活自动更新", as
       )
       .toBe(4);
     await expectBundledPluginContents(page);
+    await menu.getByRole("menuitem", { name: "插件", exact: true }).click();
     for (const plugin of bundledPlugins) {
       await expect(
         menu.getByRole("menuitem", { name: plugin.title, exact: true }),

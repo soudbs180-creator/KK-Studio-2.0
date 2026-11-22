@@ -14,6 +14,14 @@ export type MemoryType =
 
 export type MemorySource = "auto_rule" | "manual_codex" | "manual_user";
 
+export type MemoryProvenance = "turn_receipt" | "manual_event" | "legacy";
+
+export interface MemoryTurnOrigin {
+  sourceThreadId: string;
+  sourceTurnId: string;
+  sourceProjectId?: string;
+}
+
 export interface MemoryRecord {
   id: string;
   /** 记忆内容（≤200 字）。 */
@@ -24,11 +32,22 @@ export interface MemoryRecord {
   fingerprint: string;
   source: MemorySource;
   sourceThreadId?: string;
+  sourceTurnId?: string;
+  sourceProjectId?: string;
+  provenance?: MemoryProvenance;
   createdAt: string;
   updatedAt: string;
   lastUsedAt?: string;
   active: boolean;
+  /** Deleted records remain inactive and can be restored until the scope is cleared. */
+  deletedAt?: string;
+  deletedWhileInactive?: true;
 }
+
+export type MemorySummaryEntry = Pick<
+  MemoryRecord,
+  "id" | "memoryType" | "content"
+>;
 
 export interface MemoryStoreFile {
   version: 1;

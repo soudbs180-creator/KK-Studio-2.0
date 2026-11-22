@@ -1,5 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { openSeededProject } from "./helpers";
+import {
+  openConversationOptions,
+  openSeededProject,
+  selectHomeConversation,
+  ensureHomeMore,
+} from "./helpers";
 
 test.use({ reducedMotion: "reduce" });
 
@@ -75,8 +80,8 @@ async function expectMenuUsable(page: Page, menu: Locator): Promise<void> {
       return hit === element || (hit !== null && element.contains(hit));
     }),
   ).toBe(true);
-  await expectInViewport(page, menu.locator("button").first());
-  await expectInViewport(page, menu.locator("button").last());
+  await expectInViewport(page, menu.locator("button:visible").first());
+  await expectInViewport(page, menu.locator("button:visible").last());
 }
 
 function workspaceTriggers(panel: Locator): Locator[] {
@@ -134,7 +139,10 @@ test("工作台菜单内部获得焦点后 Escape 关闭并回到对应触发器
   const panel = page.locator(".conversation-panel");
   for (const trigger of workspaceTriggers(panel)) {
     await trigger.click();
-    const option = panel.getByRole("menu").locator("button:enabled").first();
+    const option = panel
+      .getByRole("menu")
+      .locator("button:enabled:visible")
+      .first();
     await option.focus();
     await expect(option).toBeFocused();
     await option.press("Escape");
@@ -163,6 +171,7 @@ async function useLongModel(page: Page): Promise<void> {
 test("长模型名不会挤出工作台动作区，模型菜单仍完整可操作", async ({ page }) => {
   await useLongModel(page);
   await openSeededProject(page);
+  await openConversationOptions(page);
   await page.getByLabel("执行方式").selectOption("direct");
   await page.evaluate(() => document.fonts.ready);
   const panel = page.locator(".conversation-panel");
@@ -204,6 +213,7 @@ for (const width of [390, 768, 900]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1024 });
     await useLongModel(page);
     await page.goto("/");
+    await selectHomeConversation(page);
     await page.evaluate(() => document.fonts.ready);
     const footer = page.locator(".start-composer-footer");
     const controls = footer.locator("button, select");
@@ -216,22 +226,28 @@ for (const width of [390, 768, 900]) {
       footer.getByRole("button", { name: "扩展", exact: true }),
       footer.getByRole("button", { name: /^当前模式：/ }),
     ];
-    for (const trigger of triggers) {
+    for (const [index, trigger] of triggers.entries()) {
+      if (index > 0) await ensureHomeMore(page);
       await trigger.click();
-      const menu = footer.locator('[role="menu"], [role="dialog"]');
+      const menu = trigger.locator("..").getByRole("menu");
       await expectMenuUsable(page, menu);
       await expectStableControls(footer, baseline);
-      const option = menu.locator("button").first();
+      const option = menu.locator("button:visible").first();
       await option.focus();
       await option.press("Escape");
       await expect(menu).toHaveCount(0);
       await expect(trigger).toBeFocused();
     }
+    if (width === 390) {
+      await page.keyboard.press("Escape");
+      await expect(
+        footer.getByRole("button", { name: "更多创作选项", exact: true }),
+      ).toBeFocused();
+    }
     await triggers[0].click();
+    await ensureHomeMore(page);
     await triggers[1].click();
-    await expect(footer.locator('[role="menu"], [role="dialog"]')).toHaveCount(
-      1,
-    );
+    await expect(footer.getByRole("menu")).toHaveCount(1);
     await expect(triggers[0]).toHaveAttribute("aria-expanded", "false");
     await page.getByLabel("创作提示词").click();
     await expect(footer.locator('[role="menu"], [role="dialog"]')).toHaveCount(

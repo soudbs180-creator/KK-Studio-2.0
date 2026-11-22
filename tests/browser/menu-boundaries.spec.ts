@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expandSidebar } from "./helpers";
+import { touchTest, expandSidebar } from "./helpers";
 import { openWorkspace, showCanvasNavigation } from "./helpers";
 
 for (const width of [1099, 1920]) {
@@ -9,7 +9,7 @@ for (const width of [1099, 1920]) {
     for (const name of ["文件", "编辑", "窗口", "帮助"]) {
       await page.getByRole("button", { name, exact: true }).click();
       const menu = page.locator(".menu-popover");
-      await expect(menu).toHaveCSS("border-radius", "10px");
+      await expect(menu).toHaveCSS("border-radius", "12px");
       for (const button of await menu.locator("button").all()) {
         await expect(button).toHaveCSS("height", "32px");
         await expect(button).toHaveCSS("border-radius", "8px");
@@ -20,11 +20,11 @@ for (const width of [1099, 1920]) {
   });
 }
 
-test("手机断点清除账号弹层并保留固定顶栏操作", async ({ page }) => {
+touchTest("手机断点清除账号弹层并保留固定顶栏操作", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expandSidebar(page);
-  await page.getByRole("button", { name: "个人信息", exact: true }).click();
+  await page.getByRole("button", { name: /，本地登录$/ }).click();
   await expect(page.locator(".account-popup")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator(".account-popup")).toHaveCount(0);
@@ -34,7 +34,7 @@ test("手机断点清除账号弹层并保留固定顶栏操作", async ({ page 
   await expect(
     page.getByRole("button", { name: "搜索", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "个人信息", exact: true }).click();
+  await page.getByRole("button", { name: /，本地登录$/ }).click();
   await expect(page.locator(".account-popup")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".account-popup")).toHaveCount(0);
@@ -47,7 +47,7 @@ test("侧栏菜单在同一侧栏中的其他操作开始时关闭", async ({ pa
     name: "项目显示与排序",
     exact: true,
   });
-  const account = page.getByRole("button", { name: "个人信息", exact: true });
+  const account = page.getByRole("button", { name: /，本地登录$/ });
   await sort.click();
   await account.click();
   await expect(page.getByRole("menu", { name: "项目显示与排序" })).toHaveCount(
@@ -75,14 +75,15 @@ test("侧栏菜单在同一侧栏中的其他操作开始时关闭", async ({ pa
 
 test("工具菜单切换到资产弹窗后不在背景残留", async ({ page }) => {
   await openWorkspace(page);
-  await page.getByRole("button", { name: "选择画布工具", exact: true }).click();
+  await page.getByRole("button", { name: "展开画布工具", exact: true }).click();
   await expect(page.getByRole("menu", { name: "画布工具选择" })).toBeVisible();
   await page.getByRole("button", { name: "资源管理", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "资产管理" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "资产管理" })).toBeVisible();
   await expect(
     page.getByRole("menu", { name: "画布工具选择", includeHidden: true }),
   ).toHaveCount(0);
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("region", { name: "资产管理" })).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "资源管理", exact: true }),
   ).toBeFocused();

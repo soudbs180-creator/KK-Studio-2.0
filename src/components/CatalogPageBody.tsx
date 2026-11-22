@@ -1,8 +1,9 @@
+import ProjectWebdavActions from "./ProjectWebdavActions";
 import ProjectLibraryContent from "./ProjectLibraryContent";
-import type { ProjectLibraryActions } from "../features/projects/projectLifecycle";
-import type { CreationProject } from "../features/creation/model";
+import type { ProjectLibraryActions } from "../features/projects/index.ts";
+import type { CreationProject } from "../features/creation/index.ts";
 import WorkflowCard from "./WorkflowCard";
-import type { WorkflowRecord } from "../features/comfyui/workflowRegistry";
+import type { WorkflowRecord } from "../features/comfyui/index.ts";
 import type { PageTemplateKey } from "../domain/pageTemplates";
 
 type Skill = readonly [string, string, string];
@@ -20,6 +21,10 @@ export default function CatalogPageBody({
   onSelect,
   projects = [],
   projectActions,
+  localWorkspaces = [],
+  onOpenLocalWorkspace,
+  localWorkspacesBusy = false,
+  localWorkspacesError = "",
   localWorkflows = [],
   onOpenWorkflow,
   onExportWorkflow,
@@ -37,6 +42,18 @@ export default function CatalogPageBody({
   onSelect: (label: string) => void;
   projects?: CreationProject[];
   projectActions?: ProjectLibraryActions;
+  localWorkspaces?: Array<{
+    name: string;
+    path: string;
+    updatedAt?: number;
+    cover?: string;
+  }>;
+  onOpenLocalWorkspace?: (
+    mode?: "directory" | "archive" | "known",
+    knownPath?: string,
+  ) => void;
+  localWorkspacesBusy?: boolean;
+  localWorkspacesError?: string;
   localWorkflows?: readonly WorkflowRecord[];
   onOpenWorkflow?: (workflow: WorkflowRecord) => void;
   onExportWorkflow?: (workflow: WorkflowRecord) => void;
@@ -46,15 +63,8 @@ export default function CatalogPageBody({
   if (view === "projects") {
     if (tab === "共享项目") {
       return (
-        <div
-          className="catalog-empty"
-          data-template-body={template}
-          role="status"
-        >
-          <span className="catalog-empty-mark" aria-hidden="true">
-            ⌁
-          </span>
-          <p>共享项目服务尚未接入，请先使用本地项目。</p>
+        <div data-template-body={template}>
+          <ProjectWebdavActions search={search} />
         </div>
       );
     }
@@ -64,8 +74,12 @@ export default function CatalogPageBody({
           projects={projects}
           actions={projectActions}
           search={search}
-          trash={tab === "垃圾箱"}
+          trash={tab === "回收站"}
           onOpen={onSelect}
+          localWorkspaces={localWorkspaces}
+          onOpenLocalWorkspace={onOpenLocalWorkspace}
+          localWorkspacesBusy={localWorkspacesBusy}
+          localWorkspacesError={localWorkspacesError}
         />
       </div>
     );
@@ -131,7 +145,7 @@ export default function CatalogPageBody({
                 <strong>{title}</strong>
                 <p>{description}</p>
                 <small>
-                  KK Studio{"\u3000"}✓{"\u3000"} ↧ {downloads}
+                  KK Design{"\u3000"}✓{"\u3000"} ↧ {downloads}
                 </small>
               </div>
             </button>

@@ -39,7 +39,7 @@ impl AppPaths {
         }
         let root = dirs::data_dir()
             .ok_or_else(|| "无法确定用户应用数据目录".to_string())?
-            .join("kk-studio");
+            .join("kk-design");
         Self::initialize_at(&root)
     }
 

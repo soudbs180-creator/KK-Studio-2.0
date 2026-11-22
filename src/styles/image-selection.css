@@ -1,32 +1,143 @@
-/* Canvas content clips naturally beneath screen-space panels and controls. */
+/* Canvas content clips beneath screen-space panels and controls. */
+.canvas:has(.model-button[aria-expanded="true"]) .image-selection-toolbar {
+  display: none;
+}
+
 .image-selection-toolbar {
   position: absolute;
+  /* Baseline stacking: the row is a direct child of .canvas while the composer
+     and nodes live inside the scaled .canvas-stage. Any positive z-index here
+     would outrank that whole stage (hiding the composer's controls), so keep it
+     at the base layer and rely on DOM order + geometric placement instead. */
   z-index: var(--kk-z-base);
   transform-origin: top left;
   display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
   align-items: center;
   gap: var(--kk-space-1);
   width: max-content;
-  padding: var(--kk-space-1);
-  border: var(--kk-border-width) solid var(--kk-border-default);
-  border-radius: var(--kk-radius-full);
-  background: var(--kk-bg-surface);
+  min-height: var(--kk-control-h-md);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--kk-text-primary);
-  box-shadow: var(--kk-elevation-2);
+  box-shadow: none;
 }
 
 .image-selection-toolbar > .kk-button {
   flex: 0 0 auto;
+  min-height: var(--kk-hit-touch);
+  height: var(--kk-hit-touch);
+  padding-block: calc((var(--kk-hit-touch) - var(--kk-control-h-md)) / 2);
+  padding-inline: var(--kk-control-px-md);
+  gap: var(--kk-space-2);
+  border: 0;
+  background-clip: content-box;
   border-radius: var(--kk-radius-full);
+  color: var(--kk-control-idle-fg);
+  font-size: var(--kk-font-toolbar);
+  line-height: var(--kk-line-toolbar);
+  font-weight: var(--kk-font-weight-toolbar);
+  text-align: center;
+}
+
+.image-selection-toolbar > .kk-button:hover:not(:disabled),
+.image-selection-toolbar > .kk-button:focus-visible {
+  background: var(--kk-control-hover-bg);
+  color: var(--kk-control-selected-fg);
+}
+
+.image-selection-toolbar > .kk-button[aria-pressed="true"],
+.image-selection-toolbar > .kk-button[aria-selected="true"] {
+  background: var(--kk-control-selected-bg);
+  color: var(--kk-control-selected-fg);
+}
+.image-selection-toolbar
+  > .kk-button.like-action[aria-pressed="true"]
+  .kk-icon-slot {
+  animation: kk-confirm-spring 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes kk-confirm-spring {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.image-selection-toolbar > .kk-button .kk-icon-slot {
+  width: var(--kk-icon-glyph-xs);
+  height: var(--kk-icon-glyph-xs);
+}
+
+/* Compact icon actions keep their full accessible name on aria-label/title. */
+.image-selection-toolbar .image-selection-label {
+  display: none;
+}
+
+.image-selection-toolbar > .kk-button.image-selection-compact {
+  width: var(--kk-control-h-md);
+  justify-content: center;
+  gap: 0;
+  padding-inline: 0;
+}
+
+/* Narrow icon buttons keep the single row clear of cards near canvas edges.
+   On small viewports a row physically cannot fit, so allow wrapping there. */
+@media (max-width: 900px) {
+  .image-selection-toolbar {
+    flex-wrap: wrap;
+  }
 }
 
 .image-selection-toolbar > .ui-icon-button {
   flex: 0 0 auto;
-  width: var(--kk-icon-button-h);
-  height: var(--kk-icon-button-h);
+  width: var(--kk-hit-touch);
+  height: var(--kk-hit-touch);
+}
+
+.image-selection-toolbar .tag-editor-trigger {
+  width: var(--kk-hit-touch);
+  height: var(--kk-hit-touch);
+  min-height: var(--kk-hit-touch);
+  padding: calc((var(--kk-hit-touch) - var(--kk-control-h-md)) / 2);
+  border: 0;
+  background-clip: content-box;
 }
 
 .uploaded-image,
 .demo-result-preview.is-image {
   cursor: inherit;
+}
+
+/* The selected-image controls share a surface and wrap within the canvas. */
+.image-selection-toolbar[data-pencil-node="Hmgum"] {
+  flex-wrap: wrap;
+  column-gap: 0;
+  row-gap: 0;
+  padding-inline: var(--kk-button-gap);
+  border: var(--kk-border-width) solid var(--kk-menu-border);
+  border-radius: var(--kk-menu-radius);
+  background: var(--kk-menu-bg);
+}
+
+.image-selection-toolbar[data-pencil-node="Hmgum"] > .kk-button {
+  padding-inline: var(--kk-button-gap);
+}
+
+.image-selection-toolbar > .image-selection-more {
+  min-width: var(--kk-hit-touch);
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.image-selection-toolbar > .image-selection-more[aria-expanded="true"] {
+  background: var(--kk-control-selected-bg);
+  color: var(--kk-control-selected-fg);
 }

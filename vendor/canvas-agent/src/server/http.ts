@@ -1,5 +1,7 @@
 import { createRuntimeDrain } from "./kk-runtime-drain.js";
 import { prepareIdleConversation } from "./kk-idle-conversation.js";
+import { randomUUID } from "node:crypto";
+import { parseToolProfile, profileAllows } from "./toolProfiles.js";
 import { spawn } from "node:child_process";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
@@ -8,20 +10,28 @@ import express, { type NextFunction, type Request, type Response } from "express
 import { runClaudeTurn } from "../agent/claude.js";
 import { runCodeBuddy, validateCodeBuddyCliPath } from "../agent/codebuddy.js";
 import { readCodexRateLimits } from "../agent/codex.js";
+import { rollbackCodexThread } from "../agent/codex.js";
 import { archiveCodexThread, CodexSkillLookupError, configureCodexSkill, generateCodexSkillDraft, interruptCodexTurn, isRecoverableThreadError, listCodexModels, listCodexSkills, listCodexThreads, readCodexThread, resolveCodexApproval, resolveCodexSkill, resumeCodexThread, runCodexTurn, startCodexThread, summarizeCodexThread } from "../agent/codex.js";
 import type { CodexReasoningEffort, CodexSkillSelector } from "../agent/codex-protocol.js";
 import { messageMetadataStore } from "../agent/message-metadata.js";
 import type { AgentAttachment, AgentPermissionMode } from "../agent/types.js";
-import { AGENT_PROTOCOL_VERSION, CanvasSession } from "../canvas/session.js";
+import { AGENT_PROTOCOL_VERSION, CanvasSession, ToolConflict } from "../canvas/session.js";
 import { parseChatScope } from "../canvas/chat-scope.js";
 import { DEFAULT_PORT, ensureSiteWorkspace, loadConfig, saveConfig, updateSiteWorkspace, type CanvasAgentConfig } from "../config.js";
 import { logger } from "../utils/logger.js";
 import { checkVersions } from "../version-check.js";
-import { SkillStore, SkillStoreError } from "../skills/store.js";
+import { inspectSelectedSkill, SkillStore, SkillStoreError } from "../skills/store.js";
 
 /** 启动仅监听本机的 Canvas Agent HTTP 服务。 */
 export function startHttpServer() {
     const config = loadConfig(true);
+    const internalToolToken = randomUUID();
+    const internalToolProfile = parseToolProfile(process.env.KK_AGENT_TOOL_PROFILE);
+    process.env.KK_AGENT_INTERNAL_TOOL_TOKEN = internalToolToken;
+    const isInternalTool = (req: Request) => !req.headers.origin && req.get("x-kk-internal-tool-token") === internalToolToken;
+    const externalTools = (req: Request) => session.assertExternalTools(
+        requestClient(req), requestScope(req), req.get("x-kk-tool-token"),
+    );
     const port = process.env.PORT !== undefined ? Number(process.env.PORT) : Number(new URL(config.url).port) || DEFAULT_PORT;
     config.url = `http://127.0.0.1:${port}`;
     saveConfig(config);
@@ -110,7 +120,6 @@ export function startHttpServer() {
     };
     const app = express();
     app.disable("x-powered-by");
-    app.use(express.json({ limit: "30mb" }));
     app.use((req, res, next) => {
         if (!logger.enabled) return next();
         const startedAt = Date.now();
@@ -133,6 +142,14 @@ export function startHttpServer() {
         if (validToken(req, requestUrl(req, config), config.token)) return next();
         res.status(401).json({ ok: false, error: "invalid token" });
     });
+    // Authenticate before decompression; retain a four-argument handler for parser client errors.
+    app.use(express.json({ limit: "30mb" }));
+    app.use((error: Error & { status?: number; type?: string }, req: Request, res: Response, next: NextFunction) => {
+        const status = error.status;
+        if (typeof status !== "number" || status < 400 || status >= 500) return next(error);
+        logger.warn("HTTP request body rejected", { method: req.method, path: req.path, type: error.type, message: error.message });
+        res.status(status).json({ ok: false, error: "invalid request body" });
+    });
     app.use((req, res, next) => {
         const scoped = req.path.startsWith("/canvas/") || req.path.startsWith("/agent/attachments/") || /^\/agent\/codex\/(turn|threads|conversation|history|generated-image|approval|interrupt)/.test(req.path) || (req.path === "/events" && req.query.role !== "status");
         if (!scoped) return next();
@@ -140,6 +157,7 @@ export function startHttpServer() {
             const scope = requestScope(req);
             if (req.path !== "/events") {
                 const clientId = requestClient(req);
+                session.assertClientBinding(clientId, req.get("x-kk-client-binding"));
                 if (!session.hasClient(clientId)) throw new Error("聊天连接已关闭，请重新连接。");
                 if (req.path !== "/canvas/state") session.assertClientScope(clientId, scope);
                 if (["/agent/codex/approval", "/agent/codex/interrupt"].includes(req.path)) session.assertTurnScope(clientId, scope);
@@ -169,18 +187,22 @@ export function startHttpServer() {
         next();
     });
     app.get("/events", (req, res) => {
-        session.openEvents(requestUrl(req, config), res, ensureSiteWorkspace(config).activeThreadId || "");
+        try {
+            session.openEvents(requestUrl(req, config), res, ensureSiteWorkspace(config).activeThreadId || "", req.get("x-kk-client-binding"));
+        } catch {
+            res.status(409).json({ ok: false, error: "无法建立工具连接。" });
+        }
     });
     app.post("/canvas/state", (req, res) => {
         session.updateState(req.body, requestClient(req));
         res.json({ ok: true });
     });
     app.post("/canvas/activate", (req, res) => {
-        session.activateClient(String(req.query.clientId || ""));
+        session.activateClient(requestClient(req));
         res.json({ ok: true });
     });
     app.post("/canvas/result", (req, res) => {
-        const ok = session.resolveResult(String(req.query.clientId || ""), req.body);
+        const ok = session.resolveResult(requestClient(req), req.body);
         res.status(ok ? 200 : 409).json({ ok });
     });
     app.get("/agent/attachments/:attachmentId", route(async (req, res) => {
@@ -211,7 +233,45 @@ export function startHttpServer() {
         res.setHeader("Cache-Control", "no-store");
         res.type(path.extname(filePath)).send(await readFile(filePath));
     }));
-    app.post("/api/tools", route(async (req, res) => res.json({ ok: true, result: await session.callTool(req.body?.name, req.body?.input || {}) })));
+    app.get("/api/plugin-tools", route(async (req, res) => {
+        if (!isInternalTool(req)) {
+            const { profile } = externalTools(req);
+            const catalog = session.projectedTools.snapshot(requestClient(req));
+            res.setHeader("Cache-Control", "no-store");
+            return res.json({ ...catalog, tools: catalog.tools.filter(({ name }) => profileAllows(profile, name, true)) });
+        }
+        session.pluginCatalogSnapshot();
+        const controller = new AbortController();
+        res.once("close", () => controller.abort());
+        const catalog = await session.projectedTools.waitForChange(Number(req.query.revision ?? -1), controller.signal);
+        if (!res.destroyed) res.json({ ...catalog, tools: catalog.tools.filter(({ name }) => profileAllows(internalToolProfile, name, true)) });
+    }));
+    app.post("/api/plugin-tools", route(async (req, res) => {
+        session.assertClientBinding(requestClient(req), req.get("x-kk-client-binding"));
+        session.updatePluginCatalog(requestClient(req), req.body, requestScope(req));
+        res.json({ ok: true });
+    }));
+    app.post("/api/tools", route(async (req, res) => {
+        const { name, input } = req.body ?? {};
+        let binding: ReturnType<typeof externalTools>;
+        try {
+            binding = externalTools(req);
+            session.assertToolProfile(binding.profile, name, requestClient(req));
+        } catch {
+            return res.status(403).json({ ok: false, code: "MCP_SCOPE_DENIED", error: "工具连接、scope 或工具权限无效。" });
+        }
+        return res.json({ ok: true, result: await session.callScopedTool(requestClient(req), binding.scope, name, input ?? {}) });
+    }));
+    app.post("/internal/turn-tools", route(async (req, res) => {
+        if (!isInternalTool(req)) return res.status(403).json({ ok: false, error: "工具连接权限无效。" });
+        const { name, input } = req.body ?? {};
+        session.assertToolProfile(internalToolProfile, name);
+        if (name === "codebuddy_consult") {
+            session.assertTurnTool(name);
+            return res.json({ ok: true });
+        }
+        return res.json({ ok: true, result: await session.callTurnTool(name, input ?? {}) });
+    }));
     app.get("/agent/codebuddy/config", (_req, res) => {
         res.setHeader("Cache-Control", "no-store");
         const cliPath = config.codebuddy?.cliPath || "";
@@ -386,6 +446,17 @@ export function startHttpServer() {
         session.acknowledgeCodexHistory(threadId, turnIds);
         res.json({ ok: true });
     });
+    app.post("/agent/codex/threads/:threadId/revert", codexMutation(async (req, res) => {
+        const threadId = routeParam(req.params.threadId);
+        const beforeTurnId = String(req.body?.beforeTurnId || "");
+        const expectedTurnIds = req.body?.expectedTurnIds;
+        if (!beforeTurnId || !Array.isArray(expectedTurnIds) || expectedTurnIds.length > 5000 || !expectedTurnIds.every((id: unknown) => typeof id === "string" && id.length <= 160)) return void res.status(400).json({ ok: false, error: "回滚轮次参数无效" });
+        const workspace = ensureSiteWorkspace(config);
+        if (workspace.activeThreadId !== threadId || session.codexBusy) return void res.status(409).json({ ok: false, error: "线程已切换或正在执行" });
+        const result = await rollbackCodexThread(emit, threadId, beforeTurnId, expectedTurnIds, workspace.workspacePath);
+        setActiveThread(threadId, { sourceClientId: requestClient(req) }, true);
+        res.json({ ok: true, ...result, conversation: session.conversationStateSnapshot });
+    }));
     app.post("/agent/codex/threads/:threadId/resume", codexMutation(async (req, res) => {
         const threadId = routeParam(req.params.threadId);
         const clientId = String(req.body?.clientId || "");
@@ -427,13 +498,14 @@ export function startHttpServer() {
         const model = String(req.body?.model || "") || undefined;
         const effort = reasoningEffort(req.body?.effort);
         const skill = req.body?.skill === undefined ? undefined : await resolveCodexSkill(emit, workspace.workspacePath, skillSelector(req.body.skill), true);
+        const skillTools = skill && await inspectSelectedSkill(skill.path, skill.name);
         const messageId = String(req.body?.messageId || Date.now());
         const messageText = String(req.body?.messageText || prompt || `发送了 ${attachments.length} 张图片`);
         const messageMetadata = await messageMetadataStore.recordPending(messageId, req.body?.messageMetadata);
         const chatScope = session.assertThreadScope(clientId, requestScope(req), activeThreadId);
         let threadId = activeThreadId;
         logger.info("Codex turn accepted", { threadId: req.body?.threadId, model: model || "default", reasoningEffort: effort || "default", promptLength: prompt.length, attachmentCount: attachments.length });
-        session.bindClient(clientId, chatScope);
+        session.bindClient(clientId, chatScope, skillTools);
         session.markConversationRunning(threadId);
         session.setCodexState({ busy: true, threadId, turnId: "" });
         try {
@@ -497,7 +569,7 @@ export function startHttpServer() {
                         });
                     }
                     logger.info("Codex turn started", { threadId, turnId, model: model || "default", reasoningEffort: effort || "default" });
-                    session.setCodexState({ busy: true, threadId, turnId });
+                    session.startCodexTurn(threadId, turnId);
                 },
                 onFinish: () => {
                     logger.info("Codex turn finished", { threadId, turnId });
@@ -545,6 +617,7 @@ export function startHttpServer() {
     });
     app.use((_req, res) => res.status(404).json({ ok: false, error: "not found" }));
     app.use((error: Error, req: Request, res: Response, _next: NextFunction) => {
+        if (error instanceof ToolConflict) return void res.status(409).json({ ok: false, code: error.message, error: error.message });
         logger.error("HTTP request failed", { method: req.method, path: req.path, error });
         if (error instanceof SkillStoreError || error instanceof CodexSkillLookupError) return void res.status(error.statusCode).json({ ok: false, error: error.message });
         res.status(500).json({ ok: false, error: error.message });
@@ -656,17 +729,12 @@ function requestUrl(req: Request, config: CanvasAgentConfig) {
 function setCors(req: Request, res: Response, url: URL, config: CanvasAgentConfig) {
     const origin = req.headers.origin;
     res.setHeader("Access-Control-Allow-Origin", origin || "*");
-    res.setHeader("Access-Control-Allow-Headers", "content-type,x-canvas-agent-token,x-canvas-agent-client,x-canvas-agent-scope");
+    res.setHeader("Access-Control-Allow-Headers", "content-type,x-canvas-agent-token,x-canvas-agent-client,x-canvas-agent-scope,x-kk-tool-token,x-kk-client-binding");
     res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
     res.setHeader("Access-Control-Allow-Private-Network", "true");
     if (!origin || req.method === "OPTIONS" || url.pathname === "/health" || url.pathname === "/config") return true;
-    if (validToken(req, url, config.token) && !config.origins?.includes(origin)) {
-        const origins = [...(config.origins || []), origin];
-        saveConfig({ ...config, origins });
-        config.origins = origins;
-    }
     res.setHeader("Vary", "Origin");
-    return Boolean(config.origins?.includes(origin));
+    return Boolean(config.origins?.includes(origin)) || validToken(req, url, config.token);
 }
 
 /** 校验请求查询参数或请求头中的连接 token。 */

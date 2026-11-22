@@ -1,0 +1,16 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "delivery-cli-acceptance",
+      "platform": "cli",
+      "entryPoint": "node scripts/check-delivery.mjs --base <pilot-base> --head <pilot-head>",
+      "action": "分别检查有真实 CLI 日志的首轮、同一提交区间改写首轮、保留旧轮并追加第二轮。",
+      "expected": "首轮和追加第二轮输出零违规，改写旧轮时给出不可变错误。退出码顺序为 0、1、0。",
+      "observed": "首轮和追加第二轮输出零违规，改写旧轮输出 immutable。实际退出码为 0、1、0。",
+      "status": "pass",
+      "requiredEvidence": ["runtime-log"],
+      "evidence": [{ "type": "runtime-log", "file": "delivery-cli.txt" }]
+    }
+  ]
+}

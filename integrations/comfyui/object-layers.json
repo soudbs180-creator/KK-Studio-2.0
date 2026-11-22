@@ -1,0 +1,15 @@
+{
+  "1": { "class_type": "LoadImage", "inputs": { "image": "original.png" } },
+  "2": {
+    "class_type": "KKObjectLayers",
+    "inputs": { "image": ["1", 0], "confidence": 0.75, "max_objects": 8 }
+  },
+  "3": {
+    "class_type": "SaveImage",
+    "inputs": { "images": ["2", 0], "filename_prefix": "KK-object" }
+  },
+  "4": {
+    "class_type": "SaveImage",
+    "inputs": { "images": ["2", 1], "filename_prefix": "KK-background" }
+  }
+}

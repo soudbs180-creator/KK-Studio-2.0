@@ -1,0 +1,150 @@
+name: KK Design release
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: read
+concurrency:
+  group: kk-design-production
+  cancel-in-progress: false
+env:
+  VITE_KK_RELEASE_REPOSITORY: ${{ github.repository }}
+jobs:
+  desktop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check the release source
+        shell: pwsh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          $v = Get-Content config/platform-versions.json -Raw | ConvertFrom-Json
+          if ($env:GITHUB_REF_NAME -cne "v$($v.desktop)" -or $v.web -ne $v.desktop) { throw '版本与标签不匹配' }
+          git merge-base --is-ancestor HEAD "origin/$env:DEFAULT_BRANCH"
+          if ($LASTEXITCODE) { throw '请选择已合入的版本' }
+      - run: npm ci
+      - run: npm ci --prefix mobile --ignore-scripts
+      - run: npm run plugins:install
+      - run: npm run plugins:build
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked
+      - name: Prepare offline media tools and transcription model
+        shell: pwsh
+        run: ./scripts/windows/prepare-media-runtime.ps1
+      - name: Build signed x64 installer
+        shell: pwsh
+        env:
+          KK_UPDATER_PUBLIC_KEY: ${{ vars.KK_UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if (!$env:KK_UPDATER_PUBLIC_KEY -or !$env:TAURI_SIGNING_PRIVATE_KEY) { throw '缺少正式签名配置' }
+          $config = Get-Content src-tauri/tauri.installer.conf.json -Raw | ConvertFrom-Json -AsHashtable
+          $config.bundle.createUpdaterArtifacts = $true
+          $config.plugins = @{ updater = @{ pubkey = $env:KK_UPDATER_PUBLIC_KEY } }
+          $override = Join-Path $env:RUNNER_TEMP 'kk-updater.json'
+          $config | ConvertTo-Json -Depth 12 | Set-Content -Encoding utf8NoBOM $override
+          npm run agent:install
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run agent:package
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node node_modules/@tauri-apps/cli/tauri.js build --config $override
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $exe = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe)
+          if ($exe.Count -ne 1) { throw '安装产物不唯一' }
+          New-Item -ItemType Directory desktop-release
+          Copy-Item -LiteralPath $exe[0].FullName desktop-release/KK.Design_x64-setup.exe
+          Copy-Item -LiteralPath ($exe[0].FullName + '.sig') desktop-release/KK.Design_x64-setup.exe.sig
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: signed-desktop
+          path: desktop-release/
+          if-no-files-found: error
+  publish:
+    needs: desktop
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: signed-desktop
+          path: desktop-release
+      - run: npm ci --ignore-scripts
+      - run: npm ci --prefix mobile --ignore-scripts
+      - run: npm run plugins:install && npm run plugins:build
+      - run: node --test tests/deploy/*.test.mjs
+      - run: python3 tests/deploy/test_project_sync.py
+      - run: npm run build && node deploy/build-combined-web.mjs
+      - name: Prepare website, update feed and download page
+        shell: bash
+        env:
+          KK_UPDATER_PUBLIC_KEY: ${{ vars.KK_UPDATER_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends minisign
+          printf '%s' "$KK_UPDATER_PUBLIC_KEY" | base64 --decode > "$RUNNER_TEMP/updater.pub"
+          base64 --decode desktop-release/KK.Design_x64-setup.exe.sig > "$RUNNER_TEMP/installer.minisig"
+          minisign -Vm desktop-release/KK.Design_x64-setup.exe -p "$RUNNER_TEMP/updater.pub" -x "$RUNNER_TEMP/installer.minisig"
+          version=${GITHUB_REF_NAME#v}
+          node deploy/desktop-release.mjs dist "$GITHUB_REPOSITORY" "$version" desktop-release/KK.Design_x64-setup.exe.sig
+          node deploy/package-managed-web.mjs --dist dist --out "$RUNNER_TEMP/managed-web.tar.gz" --release-id "$GITHUB_REF_NAME" --source-commit "$(git rev-parse HEAD)" --web-version "$version" > "$RUNNER_TEMP/package.json"
+          checksum=$(jq -er .sha256 "$RUNNER_TEMP/package.json")
+          validation_root=$(mktemp -d /tmp/kk-managed-web-XXXXXXXX)
+          python3 deploy/managed-web-release.py --test-root "$validation_root" receive "$GITHUB_REF_NAME" "$checksum" --dry-run < "$RUNNER_TEMP/managed-web.tar.gz"
+          echo "ARCHIVE_SHA256=$checksum" >> "$GITHUB_ENV"
+          echo "RELEASE_ID=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+      - name: Publish the verified desktop installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" --json tagName >/dev/null 2>&1; then
+            mkdir "$RUNNER_TEMP/released"
+            gh release download "$GITHUB_REF_NAME" -p 'KK.Design_x64-setup.exe*' -D "$RUNNER_TEMP/released"
+            cmp desktop-release/KK.Design_x64-setup.exe "$RUNNER_TEMP/released/KK.Design_x64-setup.exe"
+            cmp desktop-release/KK.Design_x64-setup.exe.sig "$RUNNER_TEMP/released/KK.Design_x64-setup.exe.sig"
+          else
+            gh release create "$GITHUB_REF_NAME" desktop-release/KK.Design_x64-setup.exe desktop-release/KK.Design_x64-setup.exe.sig --verify-tag --title "KK Design ${GITHUB_REF_NAME#v}" --generate-notes
+          fi
+      - name: Stream the verified archive to the restricted deploy account
+        env:
+          DEPLOY_KEY: ${{ secrets.KK_WEB_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.KK_WEB_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.KK_WEB_HOST }}
+          DEPLOY_USER: ${{ secrets.KK_WEB_USER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]] || { echo 'Invalid deploy host'; exit 1; }
+          [[ "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]*$ && "$DEPLOY_USER" != root ]] || { echo 'Invalid deploy user'; exit 1; }
+          test -n "$DEPLOY_KEY" && test -n "$KNOWN_HOSTS"
+          umask 077
+          key=$(mktemp "$RUNNER_TEMP/kk-web-key-XXXXXXXX")
+          hosts=$(mktemp "$RUNNER_TEMP/kk-web-hosts-XXXXXXXX")
+          trap 'rm -f -- "$key" "$hosts"' EXIT
+          trap 'exit 1' HUP INT TERM
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$hosts"
+          chmod 600 "$key" "$hosts"
+          unset DEPLOY_KEY KNOWN_HOSTS
+          test "$(sha256sum "$RUNNER_TEMP/managed-web.tar.gz" | cut -d ' ' -f 1)" = "$ARCHIVE_SHA256"
+          ssh -T -i "$key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ConnectTimeout=20 "$DEPLOY_USER@$DEPLOY_HOST" "receive $RELEASE_ID $ARCHIVE_SHA256" < "$RUNNER_TEMP/managed-web.tar.gz"

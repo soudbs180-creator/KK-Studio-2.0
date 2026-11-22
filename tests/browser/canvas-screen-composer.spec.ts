@@ -35,8 +35,7 @@ for (const viewport of [
     await page.getByTestId("canvas-node-image").locator(".image-preview").tap();
     const editor = page.getByTestId("image-composer");
     const model = editor.getByRole("button", { name: "画布模型", exact: true });
-    const params = editor.getByRole("button", {
-      name: "自适应尺寸",
+    const params = editor.getByTitle("使用当前模型声明支持的尺寸", {
       exact: true,
     });
     const expand = editor.getByRole("button", {

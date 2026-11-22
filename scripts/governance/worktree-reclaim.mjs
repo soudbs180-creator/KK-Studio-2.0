@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { primaryCheckout } from "./primary-checkout.mjs";
 
 export const STATIC_GENERATED = [
   ".tmp",
@@ -23,7 +24,7 @@ const PROTECTED_EVIDENCE_SEGMENTS = new Set([
 ]);
 
 /**
- * Reclamation audits are container-level outputs, never current governance.
+ * Reclamation audits live under the primary checkout and outside tracked governance.
  * Keep an environment override for non-standard checkouts and tests.
  */
 export function defaultReclamationOutputDirectory(
@@ -31,9 +32,9 @@ export function defaultReclamationOutputDirectory(
   now = new Date(),
 ) {
   const containerRoot =
-    process.env.KK_CONTAINER_ROOT ?? path.resolve(repositoryRoot, "..");
+    process.env.KK_CONTAINER_ROOT ?? primaryCheckout(repositoryRoot);
   const date = now.toISOString().slice(0, 10);
-  return path.join(containerRoot, "output", `${date}-worktree-reclamation`);
+  return path.join(containerRoot, ".tmp", `${date}-worktree-reclamation`);
 }
 
 function slash(value) {
@@ -353,18 +354,9 @@ function hasWorktreeLock(worktreePath) {
 }
 
 function workspaceRootFor(repoRoot) {
-  if (process.env.KK_WORKSPACE_ROOT)
-    return absolute(process.env.KK_WORKSPACE_ROOT);
-  let current = absolute(repoRoot);
-  while (current !== path.dirname(current)) {
-    if (
-      fs.existsSync(path.join(current, "KK-Studio-2.0")) &&
-      fs.existsSync(path.join(current, ".worktrees"))
-    )
-      return current;
-    current = path.dirname(current);
-  }
-  return path.dirname(absolute(repoRoot));
+  return process.env.KK_WORKSPACE_ROOT
+    ? absolute(process.env.KK_WORKSPACE_ROOT)
+    : primaryCheckout(repoRoot);
 }
 
 function reachableFromMain(repoRoot, head) {
@@ -427,10 +419,10 @@ function hasSubmoduleContent(repoRoot, worktreeRoot, candidate) {
 
 export function buildReclamationManifest(repoRoot = process.cwd()) {
   const workspaceRoot = workspaceRootFor(repoRoot);
-  const primary = absolute(path.join(workspaceRoot, "KK-Studio-2.0"));
+  const primary = primaryCheckout(repoRoot);
   const currentWorktree = realPath(repoRoot) ?? absolute(repoRoot);
   const allowedRoot = absolute(
-    process.env.KK_WORKTREE_ROOT || path.join(workspaceRoot, ".worktrees"),
+    process.env.KK_WORKTREE_ROOT || path.join(primary, ".worktrees"),
   );
   const statuses = ledgerStatuses(primary);
   const worktrees = parseWorktrees(repoRoot);

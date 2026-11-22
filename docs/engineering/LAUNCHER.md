@@ -21,3 +21,5 @@ GUI 启动器继续调用根目录 `start-kk-studio.bat --background` 和唯一�
 Windows NSIS 安装器构建、文件校验与隔离验收见 [WINDOWS-INSTALLER](WINDOWS-INSTALLER.md)，当前真实结果见[本轮验证](../changes/2026-09-30-desktop-installer/verification.md)。干净系统、签名与正式发布仍由 T7 验收。
 
 `node_modules`、大规模 Rust 编译缓存和旧 runtime profile 不属于发布包。最终源码目录可保留一份开发依赖和一份最新 EXE；重建依赖用 `npm ci`，重建桌面用 `npm run client:build -- --no-bundle`。
+
+下一次通过签名安装与日用验收的 Windows 更新将安装到 `D:/KK Design/installed`。旧日用入口在验证通过前继续指向当前安装。项目资料和凭据沿用现有数据身份。

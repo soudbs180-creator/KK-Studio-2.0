@@ -12,7 +12,7 @@ export async function confirmAction(message: string): Promise<boolean> {
   try {
     return desktop
       ? await confirm(message, {
-          title: "KK Studio",
+          title: "KK Design",
           kind: "warning",
           okLabel: "确认",
           cancelLabel: "取消",
@@ -21,7 +21,7 @@ export async function confirmAction(message: string): Promise<boolean> {
   } catch {
     if (desktop)
       await showMessage("无法显示确认窗口，操作未执行。请稍后重试。", {
-        title: "KK Studio",
+        title: "KK Design",
         kind: "error",
       }).catch(() => undefined);
     return false;

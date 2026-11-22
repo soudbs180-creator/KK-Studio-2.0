@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
@@ -135,7 +136,7 @@ function Task({ id }: { id: string }) {
         )}
         <Action
           label="查看普通任务详情与原件"
-          onPress={() => router.push(`/tasks/${id}`)}
+          onPress={() => router.push(mobilePath("task-detail", id))}
         />
         <Card>
           <Label title>固定工作流（只读）</Label>

@@ -12,7 +12,7 @@
  */
 
 import { z } from "zod";
-import type { CreationProject } from "../creation/model.ts";
+import type { CreationProject } from "../creation/index.ts";
 import {
   StagePlanError,
   casAdvanceStage,
@@ -37,6 +37,27 @@ export interface StageOrchestratorOptions {
   commit(project: CreationProject): void;
 }
 
+export function nextStageWorkItem(
+  plan: StagePlan,
+  stageIndex: number,
+  remaining: readonly string[],
+) {
+  const completed = new Set(
+    plan.stages.flatMap((stage) =>
+      stage.workItems
+        .filter((item) => item.status === "succeeded")
+        .map((item) => item.id),
+    ),
+  );
+  return plan.stages
+    .find((stage) => stage.index === stageIndex)
+    ?.workItems.find(
+      (item) =>
+        remaining.includes(item.id) &&
+        item.dependencies.every((id) => completed.has(id)),
+    );
+}
+
 export interface StageDecisionInput {
   planId: string;
   stageIndex: number;
@@ -49,6 +70,8 @@ export interface StageDecisionInput {
 }
 
 export interface StageWorkItemUpdateInput {
+  sourceNodeId?: string;
+  taskId?: string;
   planId: string;
   stageIndex: number;
   workItemId: string;
@@ -78,6 +101,17 @@ const STAGE_STATUSES: readonly StageStatus[] = [
   "done",
 ];
 
+function assertToolRevision(
+  input: Record<string, unknown>,
+  current: number | null,
+) {
+  if (
+    Object.hasOwn(input, "expectedRevision") &&
+    input.expectedRevision !== current
+  )
+    throw new StagePlanError("ERR_REV_CONFLICT");
+}
+
 function isStageStatus(value: unknown): value is StageStatus {
   return STAGE_STATUSES.includes(value as StageStatus);
 }
@@ -99,6 +133,7 @@ const planPatchInputSchema = z.object({
               prompt: stageWorkItemSchema.shape.prompt,
               dependencies: stageWorkItemSchema.shape.dependencies.default([]),
               model: stageWorkItemSchema.shape.model,
+              params: stageWorkItemSchema.shape.params,
             }),
           )
           .max(128),
@@ -231,6 +266,8 @@ function reworkRejectedResults(
                   : work.reworkPrompt,
                 status: "queued" as const,
                 assetId: undefined,
+                taskId: undefined,
+                sourceNodeId: undefined,
                 error: undefined,
                 updatedAt: stamp,
               }
@@ -292,6 +329,8 @@ function buildReplannedPlan(plan: StagePlan): {
               ...item,
               status: "queued" as const,
               assetId: undefined,
+              taskId: undefined,
+              sourceNodeId: undefined,
               error: undefined,
             }
           : { ...item },
@@ -326,6 +365,8 @@ function buildReplannedPlan(plan: StagePlan): {
                 ...item,
                 status: "queued" as const,
                 assetId: undefined,
+                taskId: undefined,
+                sourceNodeId: undefined,
                 error: undefined,
                 updatedAt: stamp,
               }
@@ -460,6 +501,8 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
                     ? {
                         ...work,
                         status: input.status,
+                        sourceNodeId: input.sourceNodeId ?? work.sourceNodeId,
+                        taskId: input.taskId ?? work.taskId,
                         assetId: input.assetId ?? work.assetId,
                         error: input.error,
                         updatedAt: stamp,
@@ -469,6 +512,68 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
               }
             : item,
         ),
+      };
+      persist(project, next);
+      return next;
+    },
+    bindExecution(
+      planId: string,
+      stageIndex: number,
+      revision: number,
+      mandate: NonNullable<StagePlan["stages"][number]["executionMandate"]>,
+    ) {
+      const project = projectOrThrow(),
+        plan = readPlan(project, planId);
+      assertRevision(plan, revision);
+      const next = {
+        ...plan,
+        revision: plan.revision + 1,
+        stages: plan.stages.map((s) =>
+          s.index === stageIndex ? { ...s, executionMandate: mandate } : s,
+        ),
+        updatedAt: Date.now(),
+      };
+      persist(project, next);
+      return next;
+    },
+    bindWorkItemTask(
+      planId: string,
+      stageIndex: number,
+      workItemId: string,
+      revision: number,
+      taskId: string,
+    ) {
+      const project = projectOrThrow(),
+        plan = readPlan(project, planId);
+      assertRevision(plan, revision);
+      const stage = plan.stages.find((s) => s.index === stageIndex),
+        item = stage?.workItems.find((w) => w.id === workItemId);
+      const old = project.tasks.find((t) => t.id === item?.taskId),
+        replacement = project.tasks.find((t) => t.id === taskId);
+      const validRetry =
+        old &&
+        replacement?.retryOfTaskId === (old.retryOfTaskId ?? old.id) &&
+        replacement.sourceItemId === item?.sourceNodeId;
+      if (
+        !item ||
+        item.status !== "running" ||
+        (item.taskId && item.taskId !== taskId && !validRetry)
+      )
+        throw new StagePlanError("工作项任务绑定已变化");
+      const next = {
+        ...plan,
+        revision: plan.revision + 1,
+        stages: plan.stages.map((s) =>
+          s.index === stageIndex
+            ? {
+                ...s,
+                workItems: s.workItems.map((w) =>
+                  w.id === workItemId ? { ...w, taskId } : w,
+                ),
+              }
+            : s,
+        ),
+        updatedAt: Date.now(),
       };
       persist(project, next);
       return next;
@@ -623,7 +728,7 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
         {
           name: "plan_update_stage_state",
           description:
-            "Agent 只可报告阶段进入审批或阻断（CAS）：doing→plan_review/result_review/blocked。审批决策与解除阻断由宿主入口处理。输入 { planId, stageIndex, expectedRevision, expectedStatus, nextStatus }。",
+            "Agent 只可报告阶段进入审批或阻断（CAS）：doing→plan_review/result_review/blocked。审批决策与解除阻断由宿主入口处理。输入 { planId, stageIndex, expectedRevision, idempotencyKey, expectedStatus, nextStatus }。",
           invoke(input) {
             const planId = String(input.planId ?? "");
             const stageIndex = Number(input.stageIndex);
@@ -659,6 +764,7 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
             if (plan.revision !== expectedRevision)
               return {
                 ok: false,
+                code: "ERR_REV_CONFLICT",
                 error: "编排计划 revision 已变化（并发冲突，未推进）。",
               };
             try {
@@ -681,7 +787,7 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
         {
           name: "plan_patch_stage",
           description:
-            "物化编排计划；同 id 同定义重放保留执行进度，修改请使用新 id。输入 { id?, title, stages: [{ name, goal, approvalGate?, workItems: [{ id, kind, prompt, dependencies?, model? }] }] }。",
+            "物化编排计划；同 id 同定义重放保留执行进度，修改请使用新 id。输入 { id?, expectedRevision, idempotencyKey, title, stages }。新计划使用 expectedRevision:null，已有计划使用当前 revision。",
           invoke(input) {
             const parsed = planPatchInputSchema.safeParse(input);
             if (!parsed.success) {
@@ -693,6 +799,10 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
             }
             try {
               const project = projectOrThrow();
+              const current = parsed.data.id
+                ? project.stagePlans?.find(({ id }) => id === parsed.data.id)
+                : undefined;
+              assertToolRevision(input, current?.revision ?? null);
               const stamp = Date.now();
               const plan = upsertPlan({
                 id: parsed.data.id,
@@ -720,6 +830,10 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
             } catch (error) {
               return {
                 ok: false,
+                ...(error instanceof Error &&
+                error.message === "ERR_REV_CONFLICT"
+                  ? { code: "ERR_REV_CONFLICT" }
+                  : {}),
                 error: error instanceof Error ? error.message : "计划写入失败",
               };
             }
@@ -728,13 +842,14 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
         {
           name: "plan_replan",
           description:
-            "根据当前计划的失败项及依赖下游创建可恢复的新计划；已成功项和原计划保持不变。输入 { planId? }。",
+            "根据当前计划的失败项及依赖下游创建可恢复的新计划；已成功项和原计划保持不变。输入 { planId?, expectedRevision, idempotencyKey }。",
           invoke(input) {
             const planId = requirePlanId(input);
             try {
               const project = projectOrThrow();
               const plan = planId ? readPlan(project, planId) : null;
               if (!plan) return { ok: false, error: "没有可重排的计划。" };
+              assertToolRevision(input, plan.revision);
               const failed = failedWorkItems(plan);
               if (!failed.length)
                 return {
@@ -806,6 +921,10 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
             } catch (error) {
               return {
                 ok: false,
+                ...(error instanceof Error &&
+                error.message === "ERR_REV_CONFLICT"
+                  ? { code: "ERR_REV_CONFLICT" }
+                  : {}),
                 error: error instanceof Error ? error.message : "计划重排失败",
               };
             }

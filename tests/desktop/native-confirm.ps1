@@ -58,7 +58,7 @@ do {
     }
 } while ($changed)
 $dialogTitle = [System.Windows.Automation.PropertyCondition]::new(
-    [System.Windows.Automation.AutomationElement]::NameProperty, 'KK Studio')
+    [System.Windows.Automation.AutomationElement]::NameProperty, 'KK Design')
 $deadline = [DateTime]::UtcNow.AddSeconds(12)
 while ([DateTime]::UtcNow -lt $deadline) {
     if ([OwnedDialog]::Click($ownedIds, $buttonLabel)) { Write-Output "Owned native dialog: $Answer"; exit 0 }

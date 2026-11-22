@@ -1,3 +1,7 @@
+import {
+  mobileRootScreens,
+  mobileRouteAllowed,
+} from "../application/mobileRoutes.ts";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, View } from "react-native";
@@ -8,9 +12,8 @@ import {
 import { AppProvider, useApplication } from "../application/AppProvider.tsx";
 import { ThemeProvider, useTheme, dark } from "../ui/theme.tsx";
 function Navigation() {
-  const { state } = useApplication(),
-    theme = useTheme(),
-    workspaceAvailable = state.auth === "ready" || state.auth === "local";
+  const { state } = useApplication();
+  const theme = useTheme();
   if (state.auth === "starting")
     return (
       <View
@@ -37,13 +40,14 @@ function Navigation() {
           contentStyle: { backgroundColor: theme.background },
         }}
       >
-        <Stack.Protected guard={!workspaceAvailable}>
-          <Stack.Screen name="login" />
-        </Stack.Protected>
-        <Stack.Protected guard={workspaceAvailable}>
-          <Stack.Screen name="(workspace)" />
-        </Stack.Protected>
-        <Stack.Screen name="link-error" />
+        {mobileRootScreens.map(({ screen, guard }) => (
+          <Stack.Protected
+            key={screen}
+            guard={mobileRouteAllowed(guard, state.auth)}
+          >
+            <Stack.Screen name={screen} />
+          </Stack.Protected>
+        ))}
       </Stack>
     </>
   );

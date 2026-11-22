@@ -1,3 +1,5 @@
+import { PhoneHeader, PhoneDock, PhoneLink } from "../ui/PhoneChrome.tsx";
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { router } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
@@ -7,7 +9,6 @@ import {
   Content,
   Empty,
   Field,
-  Header,
   Label,
   Row,
   Screen,
@@ -19,6 +20,9 @@ import { ProjectRestoreAction } from "./ProjectRestoreAction.tsx";
 export default function ProjectsScreen() {
   const { app, state } = useApplication(),
     { busy, run } = useAction(),
+    [panel, setPanel] = useState<"filter" | "new" | "import" | null>(null),
+    [localOnly, setLocalOnly] = useState(false),
+    [pinnedOnly, setPinnedOnly] = useState(false),
     [search, setSearch] = useState(""),
     [groupFilter, setGroupFilter] = useState(""),
     [newName, setNewName] = useState(""),
@@ -28,6 +32,7 @@ export default function ProjectsScreen() {
   const projects = state.snapshot?.projects ?? [],
     filtered = projects.filter(
       (p) =>
+        (!pinnedOnly || p.pinned) &&
         p.name.toLowerCase().includes(search.toLowerCase()) &&
         (!groupFilter.trim() || p.group === groupFilter.trim()),
     );
@@ -48,31 +53,40 @@ export default function ProjectsScreen() {
       );
   return (
     <Screen>
-      <Header title="项目" back />
+      <PhoneHeader title="你的项目" />
       <Content>
-        <Field label="搜索项目" value={search} onChangeText={setSearch} />
-        <Field
-          label="按分组筛选（留空显示全部）"
-          value={groupFilter}
-          onChangeText={setGroupFilter}
-          maxLength={80}
-        />
-        <Card>
-          <Field label="新项目名称" value={newName} onChangeText={setNewName} />
+        <Row>
           <Action
-            primary
-            label="创建项目"
-            busy={busy}
-            onPress={() =>
-              void run(async () => {
-                await app.createProject(newName || "新创作");
-                setNewName("");
-                router.replace("/");
-              })
-            }
+            compact
+            selected={!localOnly && !pinnedOnly && !search && !groupFilter}
+            label="全部"
+            onPress={() => {
+              setLocalOnly(false);
+              setPinnedOnly(false);
+              setSearch("");
+              setGroupFilter("");
+            }}
           />
-        </Card>
-        <ProjectRestoreAction />
+          <Action
+            compact
+            selected={localOnly}
+            label="本地项目"
+            onPress={() => {
+              setLocalOnly(true);
+              setSearch("");
+              setGroupFilter("");
+              setPinnedOnly(false);
+            }}
+          />
+          <Action
+            compact
+            iconOnly
+            icon="sliders"
+            label="筛选项目"
+            onPress={() => setPanel("filter")}
+          />
+        </Row>
+
         {!filtered.length && (
           <Empty
             title={projects.length ? "没有匹配项目" : "还没有项目"}
@@ -103,7 +117,7 @@ export default function ProjectsScreen() {
                 onPress={() =>
                   void run(async () => {
                     await app.openProject(p.id);
-                    router.replace("/");
+                    router.replace(mobilePath("landing"));
                   })
                 }
               />
@@ -112,7 +126,9 @@ export default function ProjectsScreen() {
                 <Action
                   compact
                   label="项目管理"
-                  onPress={() => router.push(`/projects/${p.id}`)}
+                  onPress={() =>
+                    router.push(mobilePath("project-detail", p.id))
+                  }
                 />
                 <Action
                   compact
@@ -131,7 +147,75 @@ export default function ProjectsScreen() {
               </Row>
             </Card>
           ))}
+        <Card style={{ padding: 0, gap: 0 }}>
+          <PhoneLink
+            title="新建项目"
+            detail="从本机创建项目"
+            onPress={() => setPanel("new")}
+          />
+          <PhoneLink
+            title="分组与星标"
+            detail="查找和整理项目"
+            onPress={() => setPanel("filter")}
+          />
+          <PhoneLink
+            title="导入项目"
+            detail="预检并独立恢复项目包"
+            onPress={() => setPanel("import")}
+          />
+        </Card>
       </Content>
+      <Sheet
+        title="筛选项目"
+        open={panel === "filter"}
+        onClose={() => setPanel(null)}
+      >
+        {" "}
+        <Action
+          compact
+          selected={pinnedOnly}
+          label="只看星标项目"
+          onPress={() => setPinnedOnly(!pinnedOnly)}
+        />
+        <Field label="搜索项目" value={search} onChangeText={setSearch} />
+        <Field
+          label="按分组筛选（留空显示全部）"
+          value={groupFilter}
+          onChangeText={setGroupFilter}
+          maxLength={80}
+        />
+        <Action label="完成" onPress={() => setPanel(null)} />
+      </Sheet>
+      <Sheet
+        title="新建项目"
+        open={panel === "new"}
+        onClose={() => setPanel(null)}
+      >
+        {" "}
+        <Card>
+          <Field label="新项目名称" value={newName} onChangeText={setNewName} />
+          <Action
+            primary
+            label="创建项目"
+            busy={busy}
+            onPress={() =>
+              void run(async () => {
+                await app.createProject(newName || "新创作");
+                setNewName("");
+                setPanel(null);
+                router.replace(mobilePath("landing"));
+              })
+            }
+          />
+        </Card>
+      </Sheet>
+      <Sheet
+        title="导入项目"
+        open={panel === "import"}
+        onClose={() => setPanel(null)}
+      >
+        <ProjectRestoreAction />
+      </Sheet>
       <Sheet
         title="重命名项目"
         open={Boolean(editId)}
@@ -177,6 +261,7 @@ export default function ProjectsScreen() {
           }
         />
       </Sheet>
+      <PhoneDock active="projects" />
     </Screen>
   );
 }

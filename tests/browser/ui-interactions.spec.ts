@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { expandSidebar, openWorkspace, showCanvasNavigation } from "./helpers";
+import {
+  expandSidebar,
+  openWorkspace,
+  openTaskWorkspace,
+  showCanvasNavigation,
+} from "./helpers";
 import { seedSidebarFixture } from "./sidebar-fixture";
 
 test("project status and task entry do not cover each other", async ({
@@ -178,9 +183,17 @@ test("pressing the canvas add trigger again closes its menu", async ({
 test("dragging from inside a modal to its backdrop does not dismiss it", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
-  const modal = page.getByRole("dialog", { name: "设置", exact: true });
+  await openWorkspace(page);
+  await page.getByRole("button", { name: "资源管理", exact: true }).click();
+  await page
+    .getByRole("button", { name: "打开完整资产管理", exact: true })
+    .click();
+  await page.getByRole("tab", { name: "资产", exact: true }).click();
+  const trigger = page
+    .getByTestId("asset-panel")
+    .getByRole("button", { name: "创建主体", exact: true });
+  await trigger.click();
+  const modal = page.getByRole("dialog", { name: "创建主体", exact: true });
   const box = (await modal.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + 25);
   await page.mouse.down();
@@ -189,18 +202,16 @@ test("dragging from inside a modal to its backdrop does not dismiss it", async (
   await expect(modal).toBeVisible();
   await page.mouse.click(3, 3);
   await expect(modal).toHaveCount(0);
-  await expect(
-    page.getByRole("button", { name: "打开设置", exact: true }),
-  ).toBeFocused();
+  await expect(trigger).toBeFocused();
 });
 
 test("task details close before their parent and restore the task card focus", async ({
   page,
 }) => {
-  await openWorkspace(page);
+  await openTaskWorkspace(page);
   await page.getByRole("button", { name: "打开任务列表", exact: true }).click();
   const card = page.getByRole("button", {
-    name: "查看演示任务 2026/9/5",
+    name: "查看任务 task-panel-paused",
     exact: true,
   });
   await card.click();

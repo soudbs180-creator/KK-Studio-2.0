@@ -1,0 +1,121 @@
+dialog.modal.layered-image-dialog {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  inline-size: min(94vw, 36rem);
+  max-block-size: 90dvh;
+  overflow: hidden;
+  color: var(--text-primary);
+  background: var(--kk-dialog-bg);
+  border: thin solid var(--kk-dialog-border);
+  border-radius: var(--kk-dialog-radius);
+}
+.layered-image-dialog header,
+.layered-image-dialog footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--kk-card-pad);
+}
+.layered-image-dialog header {
+  border-block-end: thin solid var(--border-subtle);
+}
+.layered-image-dialog footer {
+  border-block-start: thin solid var(--border-subtle);
+  justify-content: end;
+}
+.layered-image-dialog h2 {
+  margin: 0;
+}
+.layered-image-body {
+  display: grid;
+  min-block-size: 0;
+  overflow: auto;
+  gap: var(--kk-control-gap-md);
+  align-content: start;
+  padding: var(--kk-card-pad);
+}
+.layered-artwork-preview {
+  display: block;
+  inline-size: min(100%, 26rem);
+  block-size: auto;
+  margin-inline: auto;
+}
+.layered-artwork-preview[hidden] {
+  display: none;
+}
+.image-layer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kk-control-gap-md);
+}
+.layered-image-dialog .image-layer-search {
+  display: flex;
+  align-items: center;
+}
+.image-layer-search input {
+  flex: 1;
+  padding: var(--kk-control-gap-sm) var(--kk-control-gap-md);
+}
+.image-layer-list {
+  display: grid;
+  list-style: none;
+  gap: var(--kk-control-gap-sm);
+  margin: 0;
+  padding: 0;
+}
+.image-layer-list button {
+  display: flex;
+  inline-size: 100%;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.image-layer-list [aria-pressed="true"] {
+  background: var(--ui-neutral-selected);
+}
+.layered-image-dialog fieldset {
+  min-inline-size: 0;
+  border: thin solid var(--border-subtle);
+  border-radius: var(--kk-menu-radius);
+}
+.layered-image-dialog :where(label, .image-layer-fields) {
+  display: grid;
+  gap: var(--kk-control-gap-sm);
+}
+.layered-image-dialog .image-layer-visible {
+  display: flex;
+  align-items: center;
+}
+.image-layer-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--kk-control-gap-md);
+}
+.layered-image-dialog :is(input, textarea, select) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border: thin solid var(--kk-dialog-border);
+  border-radius: var(--kk-menu-radius);
+}
+.layered-image-dialog .image-layer-fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.image-preview:has(> .layered-artwork-preview:not([hidden])) > img,
+.demo-result-preview:has(> .layered-artwork-preview:not([hidden])) > img {
+  opacity: 0;
+}
+.image-preview > .layered-artwork-preview.is-embedded,
+.demo-result-preview > .layered-artwork-preview.is-embedded {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.demo-result-preview:has(> .layered-artwork-preview) {
+  position: relative;
+}

@@ -38,7 +38,6 @@ export function Label({
               : small
                 ? typography.supporting
                 : typography.body),
-          fontWeight: title || hero ? "600" : "400",
           flexShrink: 1,
         },
         style,

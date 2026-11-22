@@ -1,0 +1,6 @@
+KK Design runs the unmodified FFmpeg and ffprobe command-line programs as separate processes.
+FFmpeg Windows x64 shared LGPL build, 9.0.2-39-g7adfbe40dc.
+License for this build: LICENSE.txt. The shared DLLs beside the programs are replaceable.
+Upstream source: https://github.com/FFmpeg/FFmpeg/tree/7adfbe40dcde598f93a6963d2f7b22cd75202ccc
+Build scripts, patches and dependency recipes: https://github.com/FFmpeg-Builds/FFmpeg-Builds/tree/5031c6f1082414e53688d39e521849905071070d
+Binary release and checksum: https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-10-31-12-59

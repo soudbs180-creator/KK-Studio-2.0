@@ -466,7 +466,7 @@ async function stopOwned(check) {
 
 async function closeOwnedWindow(check = "user-close-exits-owned-process") {
   const closeSettings = page.getByRole("button", {
-    name: "关闭设置",
+    name: "返回工作区",
     exact: true,
   });
   if (await closeSettings.isVisible()) await closeSettings.click();

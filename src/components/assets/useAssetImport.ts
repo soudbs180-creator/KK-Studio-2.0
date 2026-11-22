@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { parseResourcePack, type Asset } from "../../domain/assets";
-import { storeGeneratedAsset } from "../../features/creation/assetRepository";
+import { storeGeneratedAsset } from "../../features/creation/index.ts";
 export default function useAssetImport(onImported: (assets: Asset[]) => void) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -28,13 +28,14 @@ export default function useAssetImport(onImported: (assets: Asset[]) => void) {
         throw new Error("每次最多导入 20 个文件，请分批选择。");
       const additions: Asset[] = [];
       for (const file of Array.from(files).slice(0, 20)) {
-        if (file.size > 10 * 1024 * 1024)
-          throw new Error("单个文件不能超过 10 MB，请缩小后重新导入。");
         if (file.name.endsWith(".json")) {
+          if (file.size > 10 * 1024 * 1024)
+            throw new Error("单个资源包不能超过 10 MB，请拆分后重新导入。");
           additions.push(
             ...parseResourcePack(await file.text()).map((a) => ({
               ...a,
               id: crypto.randomUUID(),
+              resourcePackId: file.name.replace(/\.json$/i, ""),
             })),
           );
         } else {
@@ -46,15 +47,8 @@ export default function useAssetImport(onImported: (assets: Asset[]) => void) {
             throw new Error(
               "请选择 PNG、JPG、WebP、GIF 图片或 KK 资源包 JSON。",
             );
-          const src = await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(String(reader.result));
-            reader.onerror = () =>
-              reject(new Error("文件读取失败，请重新选择。"));
-            reader.readAsDataURL(file);
-          });
           const archived = await storeGeneratedAsset({
-            source: src,
+            source: file,
             sourceKind: "upload",
             isAiGenerated: false,
             tags: ["导入"],
@@ -66,7 +60,7 @@ export default function useAssetImport(onImported: (assets: Asset[]) => void) {
             type: "image",
             tag: "导入",
             createdAt: new Date().toISOString(),
-            src,
+            src: archived.preview,
             source: archived.source,
             isAiGenerated: archived.isAiGenerated,
             sha256: archived.sha256,

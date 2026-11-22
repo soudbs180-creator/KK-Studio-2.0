@@ -200,6 +200,166 @@ function encodeBasicAuth(value: string) {
   return btoa(binary);
 }
 
+function packageRequest(
+  address: string,
+  credentials: Pick<WebdavSyncConfig, "username" | "password">,
+) {
+  const url = new URL(address);
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  if (
+    (url.protocol !== "https:" && !(local && url.protocol === "http:")) ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
+  )
+    throw new Error("请使用 HTTPS 项目包地址。本机测试可以使用 HTTP。");
+  const name = decodeURIComponent(url.pathname.split("/").pop() ?? "");
+  if (
+    !/^[^/\\]+\.kkproject$/iu.test(name) ||
+    Array.from(name).some((c) => c.charCodeAt(0) < 32)
+  )
+    throw new Error("地址必须指向一个 .kkproject 文件。");
+  const headers = new Headers();
+  if (credentials.username || credentials.password)
+    headers.set(
+      "Authorization",
+      "Basic " +
+        encodeBasicAuth(credentials.username + ":" + credentials.password),
+    );
+  return { url, headers, name };
+}
+
+export async function listProjectPackages(
+  address: string,
+  credentials: Pick<WebdavSyncConfig, "username" | "password">,
+  after = "",
+): Promise<string[]> {
+  const { url, headers } = packageRequest(address, credentials);
+  const directory = new URL(".", url);
+  if (after) directory.searchParams.set("after", after);
+  const response = await fetch(directory, {
+    headers,
+    credentials: "omit",
+    redirect: "error",
+    cache: "no-store",
+    signal: AbortSignal.timeout(WEBDAV_REQUEST_TIMEOUT_MS),
+  });
+  if (!response.ok) await throwWebdavError(response, "无法读取云端项目列表");
+  const names: unknown = await response.json();
+  if (
+    !Array.isArray(names) ||
+    names.length > 50 ||
+    names.some(
+      (n) =>
+        typeof n !== "string" ||
+        n.length > 200 ||
+        !/^[^/\\]+\.kkproject$/iu.test(n) ||
+        Array.from(n as string).some((c) => c.charCodeAt(0) < 32),
+    )
+  )
+    throw new Error("服务返回了无效的项目包列表。");
+  return names;
+}
+
+/** A project copy is updated only against the strong ETag the user downloaded. */
+export async function transferProjectPackage(
+  address: string,
+  credentials: Pick<WebdavSyncConfig, "username" | "password">,
+  upload?: { file: File; previousETag: string | null },
+): Promise<{ file?: Blob; etag: string | null; name: string }> {
+  const { url, headers, name } = packageRequest(address, credentials);
+  const limit = 512 * 1024 * 1024;
+  if (upload) {
+    if (
+      !upload.file.size ||
+      upload.file.size > limit ||
+      !upload.file.name.toLowerCase().endsWith(".kkproject")
+    )
+      throw new Error("请选择有效的 .kkproject 文件（最大 512 MiB）。");
+    const signature = new Uint8Array(
+      await upload.file.slice(0, 4).arrayBuffer(),
+    );
+    if (signature.join(",") !== "80,75,3,4")
+      throw new Error("项目包格式无效。");
+    if (upload.previousETag) headers.set("If-Match", upload.previousETag);
+    else headers.set("If-None-Match", "*");
+    headers.set("Content-Type", "application/octet-stream");
+  }
+  const response = await fetch(url, {
+    method: upload ? "PUT" : "GET",
+    headers,
+    body: upload?.file,
+    credentials: "omit",
+    redirect: "error",
+    cache: "no-store",
+    signal: AbortSignal.timeout(WEBDAV_REQUEST_TIMEOUT_MS),
+  });
+  if (response.status === 412)
+    throw new Error("远端已有其他版本。请先下载并核对，或使用新的文件名。");
+  if (!response.ok)
+    await throwWebdavError(response, upload ? "上传失败" : "下载失败");
+  const tag = response.headers.get("ETag");
+  const etag = tag && /^"[^"]*"$/.test(tag) ? tag : null;
+  if (upload) {
+    headers.delete("If-None-Match");
+    headers.delete("If-Match");
+    headers.delete("Content-Type");
+    if (etag) headers.set("If-Match", etag);
+    const readBack = await fetch(url, {
+      headers,
+      credentials: "omit",
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(WEBDAV_REQUEST_TIMEOUT_MS),
+    });
+    const reader = readBack.body?.getReader();
+    if (!readBack.ok || !reader)
+      throw new Error("已发送项目包，但无法回读验证。");
+    let offset = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const expected = new Uint8Array(
+        await upload.file.slice(offset, offset + value.length).arrayBuffer(),
+      );
+      if (
+        expected.length !== value.length ||
+        !value.every((byte, i) => byte === expected[i])
+      ) {
+        await reader.cancel();
+        throw new Error("远端回读内容与上传的项目包不一致。");
+      }
+      offset += value.length;
+    }
+    if (offset !== upload.file.size) throw new Error("远端项目包不完整。");
+    const verified = readBack.headers.get("ETag");
+    return {
+      etag: verified && /^"[^"]*"$/.test(verified) ? verified : null,
+      name,
+    };
+  }
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error("下载的项目包为空。");
+  const chunks: ArrayBuffer[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      throw new Error("远端项目包超过 512 MiB。");
+    }
+    chunks.push(value.slice().buffer);
+  }
+  const file = new Blob(chunks, { type: "application/octet-stream" });
+  const signature = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+  if (signature.join(",") !== "80,75,3,4")
+    throw new Error("下载内容不是 KK 项目包。请检查地址与账号。");
+  return { file, name, etag };
+}
+
 function withTimeout<T>(promise: Promise<T>, message: string) {
   return new Promise<T>((resolve, reject) => {
     const timer = setTimeout(

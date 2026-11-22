@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "taskId": "TASK-OSS-GOVERNANCE-RULE-20261111",
+  "updatedAt": "2026-11-17",
+  "policy": {
+    "vendoredRoot": "src/integrations/oss",
+    "allowedLicenses": [
+      "MIT",
+      "Apache-2.0",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "ISC"
+    ],
+    "deniedLicenseFamilies": ["AGPL", "GPL", "LGPL"],
+    "deniedLicenses": [
+      "AGPL-3.0",
+      "AGPL-3.0-only",
+      "AGPL-3.0-or-later",
+      "GPL-2.0",
+      "GPL-2.0-only",
+      "GPL-2.0-or-later",
+      "GPL-3.0",
+      "GPL-3.0-only",
+      "GPL-3.0-or-later",
+      "LGPL-2.1",
+      "LGPL-2.1-only",
+      "LGPL-3.0",
+      "LGPL-3.0-only"
+    ],
+    "integrationTypes": ["vendored", "adapter", "inspired"],
+    "isolatableIntegrationTypes": ["vendored", "adapter"]
+  },
+  "attributions": [
+    {
+      "name": "DeepSeek Harness (dsh-superagent-prototype)",
+      "author": "DeepSeek Harness Team",
+      "repoUrl": "https://github.com/deepseek-ai/dsh-superagent-prototype",
+      "license": "MIT",
+      "integrationType": "inspired",
+      "usedInModules": ["docs/agent-backends.md"],
+      "note": "2026-11-11 核验：references/dsh-superagent-prototype/LICENSE 为 MIT，Copyright (c) 2026 DeepSeek Harness Team；git origin 为 deepseek-ai/dsh-superagent-prototype。仅吸收仓库级 Agent 编排、准入与工单契约思想，未引入任何源码；docs/agent-backends.md 明确本期不嵌入整包。静态研究，runtime_verified=false，不构成功能交付。"
+    },
+    {
+      "name": "basketikun/infinite-canvas",
+      "author": "basketikun",
+      "repoUrl": "https://github.com/basketikun/infinite-canvas",
+      "license": "MIT",
+      "integrationType": "inspired",
+      "usedInModules": [
+        "vendor/canvas-agent",
+        "vendor/canvas-proxy",
+        "docs/changes/2026-09-23-agent-attachments/reuse-assessment.md",
+        "docs/changes/2026-11-11-plugin-mcp-projection-a2/spec.md"
+      ],
+      "note": "2026-11-11 核验：references/infinite-canvas-basketikun/LICENSE 为 MIT，Copyright (c) 2026 basketikun；git origin 为 basketikun/infinite-canvas。历史 vendor/canvas-agent 与 vendor/canvas-proxy 属 2026-09 既有的 MIT 原样搬入（见 reuse-assessment.md），不在 src/integrations/oss/ 管辖范围；本条按本派单口径登记为借鉴（inspired）。若日后迁入 oss/，必须改登记为 vendored 并保留原 LICENSE / 版权文本。未改动任何 UI 组件。 2026-11-11 A2：复查既有 MCP/HTTP/SSE 适配，只扩展 KK 自有投影桥，未复制任何 UI 或新增上游源码。 发行通知补充：随应用目录 licenses/THIRD-PARTY-NOTICES.txt 保留现有前端依赖及画布插件原文；Codex 0.155.1 许可与归属见 licenses/codex/LICENSE 和 NOTICE，Inter 完整 OFL 见 licenses/inter/OFL.txt。MPL、WebView2、Iconsax、素材权源及最终安装包仍待证，本记录不构成商业发行放行。"
+    },
+    {
+      "name": "Toonflow-app",
+      "author": "HBAI-Ltd",
+      "repoUrl": "https://github.com/HBAI-Ltd/Toonflow-app",
+      "license": "MIT",
+      "integrationType": "inspired",
+      "usedInModules": [
+        "docs/changes/2026-10-26-ai-drama-canvas-research/research.md",
+        "docs/engineering/COMPETITIVE-LEARNING-POLICY.md"
+      ],
+      "note": "2026-11-11 核验：references/toonflow-app/LICENSE 为 MIT，Copyright (c) 2026 HBAI-Ltd；git origin 为 HBAI-Ltd/Toonflow-app。仅静态品类研究输入（19.4k★ 为 2026-10-26 检索快照）与插件脚手架 / 分镜流水线等共识模式观察，未引入源码、未取其 UI 或页面结构。runtime_verified=false。"
+    },
+    {
+      "name": "modelcontextprotocol/typescript-sdk (A2 API reuse)",
+      "author": "Anthropic, PBC",
+      "repoUrl": "https://github.com/modelcontextprotocol/typescript-sdk",
+      "license": "MIT",
+      "integrationType": "inspired",
+      "usedInModules": [
+        "docs/changes/2026-11-11-plugin-mcp-projection-a2/spec.md",
+        "vendor/canvas-agent/src/server/mcpPluginProjection.ts"
+      ],
+      "note": "2026-11-11 核验既有 vendor/canvas-agent node_modules 中 SDK 1.30.0 的 package.json、LICENSE 与公开 MCP Server 类型。S1 FACT MIT；S2 FACT 复用现有 registerTool/remove/sendToolListChanged，未新装依赖，静态检索 runtime_verified=false；S3 UI 不适用。纯净实现 KK 投影与目录桥，未复制或 vendored SDK 源码；既有 vendor 依赖引入事实不变，非新增 oss adapter 目录。"
+    }
+  ],
+  "restrictedReferences": [
+    {
+      "name": "LobeHub",
+      "author": "LobeHub LLC",
+      "repoUrl": "https://github.com/lobehub/lobehub",
+      "license": "LobeHub Community License (Apache-2.0 + additional conditions)",
+      "integrationType": "inspired",
+      "usedInModules": [
+        "docs/05-references/competitive/lobehub-canary-2026-11-17.md"
+      ],
+      "note": "2026-11-17 核验 lobehub/lobehub canary 根 LICENSE（https://raw.githubusercontent.com/lobehub/lobehub/canary/LICENSE）；见容器报告 docs/05-references/competitive/lobehub-canary-2026-11-17.md §6。S1 FACT：衍生作品开发及分发须取得商业许可，另有贡献条款；本许可不在白名单。S2 UNKNOWN：只读资料，未核验运行质量及适配性，runtime_verified=false。S3 FACT：只准抽象架构、契约、算法及状态机，经 KK 自主 clean-room 实现；禁止 vendored、adapter，以及复制、翻译、移植或打包上游源码、UI 组件、样式、布局、素材或文案。波次 7 若拟使用上游源码，须先取得适用的书面许可与项目批准、重过 S1–S3 并更新归属及类型；现行登记下禁止合入。"
+    },
+    {
+      "name": "CodexPlusPlus",
+      "author": "BigPizzaV3",
+      "repoUrl": "https://github.com/BigPizzaV3/CodexPlusPlus",
+      "license": "AGPL-3.0",
+      "integrationType": "inspired",
+      "usedInModules": [
+        "docs/changes/2026-09-24-provider-connectivity/spec.md",
+        "docs/changes/2026-11-12-ai-gateway-s1/spec.md"
+      ],
+      "note": "2026-11-11 核验：references/CodexPlusPlus/LICENSE 为 GNU AFFERO GENERAL PUBLIC LICENSE v3；git origin 为 BigPizzaV3/CodexPlusPlus。严禁复制、翻译或打包源码；只允许吸收冷却重试队列、双粘性 TTL、model-catalog 字段等架构，并用 KK 自身 TypeScript 代码纯净实现。禁止进入 src/integrations/oss/。2026-11-12 S1复核9aaa3946：S1 FACT AGPL-3.0仅inspired；S2 FACT文档有冷却/粘性模式，运行质量UNKNOWN，拒绝整包；S3后端不适用，零UI引入。runtime_verified=false；未复制/翻译/打包源码或新增依赖。"
+    },
+    {
+      "name": "infinite-canvas-tigerowo",
+      "author": "tigerowo",
+      "repoUrl": "https://github.com/tigerowo/infinite-canvas",
+      "license": "AGPL-3.0",
+      "integrationType": "inspired",
+      "usedInModules": [],
+      "note": "2026-11-11 核验：references/infinite-canvas-tigerowo/LICENSE 为 GNU AFFERO GENERAL PUBLIC LICENSE v3；git origin 为 tigerowo/infinite-canvas。仅容器层象限 1 静态观察（3D 导演台 iframe 桥接、物理光学参数编译器），主仓暂无落地模块；严禁复制 / 打包源码，只准吸收架构并纯净实现。禁止进入 src/integrations/oss/。"
+    },
+    {
+      "name": "sub2api",
+      "author": "Wei-Shaw",
+      "repoUrl": "https://github.com/Wei-Shaw/sub2api",
+      "license": "LGPL-3.0",
+      "integrationType": "inspired",
+      "usedInModules": [
+        "docs/features/feat-038-ai-model-gateway.md",
+        "docs/changes/2026-11-12-ai-gateway-s1/spec.md"
+      ],
+      "note": "2026-11-11 核验：references/sub2api/LICENSE 为 GNU LESSER GENERAL PUBLIC LICENSE v3；git origin 为 Wei-Shaw/sub2api。本机 D:/sub2api 是外部独立部署服务，KK 只做客户端适配（credential_ref / session_id），严禁把其 Go 源码复制或打包进 KK 交付物；账号池、粘性调度等只作架构观察。禁止进入 src/integrations/oss/。2026-11-12 S1复核5fc0e486：S1 FACT LGPL-3.0仅inspired；S2 FACT文档有账号错误切换，Go整包不适合TS宿主，运行质量UNKNOWN；S3后端不适用，零UI引入。runtime_verified=false；未复制/翻译/打包源码或新增依赖。"
+    }
+  ]
+}

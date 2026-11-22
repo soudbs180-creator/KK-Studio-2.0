@@ -75,4 +75,20 @@
 | [ADR-021](ADR-021-native-local-repository-authority.md) | Native统一仓库权威与重复启动 | ACCEPTED；基础已验，Web数据面与后台租约待 |
 | [ADR-022](ADR-022-project-chats-and-v3-migration.md) | 普通多聊天与不可降级快照迁移 | ACCEPTED；实现与验收未完成 |
 | [ADR-023](ADR-023-local-model-installation-and-owned-runtime.md) | 可信本地包安装与自有引擎 | ACCEPTED；实现与验收未完成 |
+| [ADR-024](ADR-024-server-authoritative-mid-turn-steering-and-drain-boundary.md) | 服务端权威 Mid-turn Steering 与安全 Drain 边界 | ACCEPTED；实现待排期 |
 | [ADR-025](ADR-025-mobile-12ai-originals-and-video-recovery.md) | Mobile 12ai 原件与视频查询恢复 | ACCEPTED；实现与发布验收进行中 |
+| [ADR-047](ADR-047-modular-capability-architecture.md) | 模块化能力契约与依赖反转 | ACCEPTED；能力实现分阶段推进 |
+| [ADR-027](ADR-027-architecture-ratchet-and-dependency-cruiser.md) | 架构依赖集合棘轮与自动门禁 | ACCEPTED；P0候选验证另记 |
+
+| [ADR-028](ADR-028-capability-manifest-projections.md) | 能力声明、Port与单一清单投影 | PROPOSED；仅声明候选，协议投影待实施 |
+
+| [ADR-032](ADR-032-independent-image-capabilities-and-lineage.md) | 独立图片能力与资产溯源 | ACCEPTED；源码候选，真实运行与主线待验 |
+| [ADR-034](ADR-034-zod-security-runtime-upgrade.md) | 根与 Agent 的 Zod 资源耗尽安全修复 | ACCEPTED；本地回归通过，合流后门禁另验 |
+
+| [ADR-035](ADR-036-durable-multimodal-generation.md) | 持久多模态任务与生产去演示 | ACCEPTED；真实服务终验另记 |
+
+| [ADR-040](ADR-040-mcp-plugin-projection.md) | 同源 MCP 插件投影与设置扩展 | PROPOSED；A2 提交独审，未批准合流 |
+| [ADR-042](ADR-042-layered-canvas-delivery.md) | 图层场景及 ComfyUI 产物归档写回 | PROPOSED；U2D 实现候选 |
+| [ADR-043](ADR-043-inbound-mcp-and-model-guide.md) | 入站 MCP 写入宿主与模型接入引导 | PROPOSED；U2E 实现候选 |
+| [ADR-044](ADR-044-agent-signal-pipeline.md) | 共享事件语义管道与 Agent 双路工作投影 | PROPOSED；7B 实现候选 |
+| [ADR-045](ADR-045-agent-team-mode.md) | Agent 团队编排与画布裁决 | PROPOSED；7C 实现候选 |

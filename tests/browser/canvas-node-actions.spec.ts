@@ -1,12 +1,19 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { CreationSnapshot } from "../../src/features/creation/model";
-import { openWorkspace, uploadCanvasMedia } from "./helpers";
+import {
+  openWorkspace,
+  uploadCanvasMedia,
+  panCanvasToRevealAction,
+} from "./helpers";
 
 test.use({ hasTouch: true });
 
 async function addDraft(page: Page, kind: string, menuName: string) {
   await page.getByRole("button", { name: "添加资源", exact: true }).tap();
   await page.getByRole("menuitem", { name: menuName, exact: true }).tap();
+  await page
+    .getByRole("button", { name: "添加" + menuName, exact: true })
+    .tap();
   const node = page
     .getByTestId(new RegExp(`^canvas-node-added-${kind}-`))
     .last();
@@ -128,6 +135,7 @@ for (const width of [320, 390]) {
         exact: true,
       });
       await upload.scrollIntoViewIfNeeded();
+      await panCanvasToRevealAction(page, upload);
       await expect(upload).toHaveCSS("border-radius", "8px");
       await expect
         .poll(() =>
@@ -139,12 +147,12 @@ for (const width of [320, 390]) {
             );
             return {
               widthAtLeast32: box.width >= 32,
-              height: box.height,
+              height32: Math.abs(box.height - 32) < 0.0001,
               hit: button === hit || button.contains(hit),
             };
           }),
         )
-        .toEqual({ widthAtLeast32: true, height: 32, hit: true });
+        .toEqual({ widthAtLeast32: true, height32: true, hit: true });
       await expect(
         node.getByRole("button", { name: `上传${label}`, exact: true }),
       ).toHaveCSS("border-radius", "8px");
@@ -190,9 +198,12 @@ for (const deletion of ["toolbar", "keyboard"]) {
       name: "卡片操作：blue-hour-motion.webm",
       exact: true,
     });
-    await toolbar
-      .getByRole("button", { name: "喜欢blue-hour-motion.webm", exact: true })
-      .tap();
+    const like = toolbar.getByRole("button", {
+      name: "喜欢blue-hour-motion.webm",
+      exact: true,
+    });
+    await panCanvasToRevealAction(page, like);
+    await like.tap();
     await toolbar.getByRole("button", { name: "编辑标签", exact: true }).tap();
     const tags = page.getByRole("dialog", { name: "编辑标签", exact: true });
     await tags.getByRole("button", { name: "收藏", exact: true }).tap();
@@ -241,7 +252,14 @@ test("资源空态清除筛选和切换分类均重置来源", async ({ page }) 
   await openWorkspace(page);
   await page.getByRole("button", { name: "资源管理", exact: true }).tap();
   const panel = page.getByTestId("asset-panel");
+  await panel
+    .getByRole("button", { name: "打开完整资产管理", exact: true })
+    .tap();
   const source = panel.getByLabel("来源筛选", { exact: true });
+  await panel
+    .locator("input[type=file]")
+    .setInputFiles("public/fixtures/demo/blue-hour.png");
+  await expect(panel.locator(".asset-feedback")).toContainText("已导入 1 项");
   await expect
     .poll(() => panel.locator(".asset-card").count())
     .toBeGreaterThan(0);
@@ -255,6 +273,10 @@ test("资源空态清除筛选和切换分类均重置来源", async ({ page }) 
   await source.selectOption("provider");
   await panel.getByRole("tab", { name: "资产", exact: true }).tap();
   await expect(source).toHaveValue("all");
+  await panel.getByRole("button", { name: "创建主体", exact: true }).tap();
+  const dialog = page.getByRole("dialog", { name: "创建主体" });
+  await dialog.getByLabel("主体名称").fill("测试主体");
+  await dialog.getByRole("button", { name: "创建主体", exact: true }).tap();
   await expect
     .poll(() => panel.locator(".asset-card").count())
     .toBeGreaterThan(0);

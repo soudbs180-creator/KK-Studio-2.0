@@ -85,6 +85,32 @@ test("缺失引用不能被静默水合，旧内嵌素材不自动迁移", async
   const legacy = await encodeSnapshotAssets(original, async () => null);
   assert.equal(legacy.projects[0].items[0].preview, source);
 });
+test("视频和音频原件预览可打包并恢复，独立封面仍可保留", async () => {
+  for (const [kind, mime] of [
+    ["video", "video/mp4"],
+    ["audio", "audio/mpeg"],
+  ] as const) {
+    const snapshot = fixture();
+    const item = snapshot.projects[0].items[0];
+    const preview = `data:${mime};base64,AQID`;
+    item.kind = kind;
+    item.preview = preview;
+    delete item.result;
+    snapshot.projects[0].composerDraft.attachments = [];
+    const load = async () => ({ ...asset, mime, preview });
+    const encoded = await encodeSnapshotAssets(snapshot, load);
+    assert.equal(encoded.projects[0].items[0].preview, `kk-asset:${assetId}`);
+    assert.equal(
+      (await hydrateSnapshotAssets(encoded, load)).projects[0].items[0].preview,
+      preview,
+    );
+    item.preview = "data:image/jpeg;base64,BAUG";
+    assert.equal(
+      (await encodeSnapshotAssets(snapshot, load)).projects[0].items[0].preview,
+      item.preview,
+    );
+  }
+});
 test("内存媒体与assetId原件不符时拒绝剥离", async () => {
   await assert.rejects(
     encodeSnapshotAssets(fixture(), async () => ({

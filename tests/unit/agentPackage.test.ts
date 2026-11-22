@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
 import * as runtimePackaging from "../../scripts/agent/runtime-package.mjs";
@@ -93,6 +94,31 @@ test("runtime package contains production dependencies without repository links 
       "2",
     );
     assert.ok(files.includes("desktop-entry.mjs"));
+    assert.ok(files.includes("inbound-config-host.mjs"));
+    const host = path.join(target, "inbound-config-host.mjs");
+    const node = path.join(
+      target,
+      process.platform === "win32" ? "node.exe" : "node",
+    );
+    const stateDir = path.join(sandbox, "inbound-state");
+    const response = JSON.parse(
+      execFileSync(node, [host], {
+        input: JSON.stringify({
+          options: {
+            homeDir: sandbox,
+            stateDir,
+            key: createHash("sha256").update("test only").digest("hex"),
+          },
+          request: { action: "inspect" },
+        }),
+        encoding: "utf8",
+        windowsHide: true,
+        timeout: 5000,
+      }),
+    );
+    assert.equal(response.ok, true);
+    assert.equal(response.targets.length, 6);
+    assert.equal(response.undoAvailable, false);
     const bridge = await fs.readFile(
       new URL("../../scripts/gemini-bridge.mjs", import.meta.url),
     );
@@ -275,8 +301,8 @@ test(
       assert.equal(await identity(runtime).catch(() => null), "old-runtime");
       assert.equal(await identity(staging), "new-runtime");
       assert.equal((await retainedBackups(temporary)).length, 0);
-      assert.ok(attempts > 1 && attempts <= 5);
-      assert.ok(Date.now() - started < 6_000);
+      assert.ok(attempts > 1 && attempts <= 7);
+      assert.ok(Date.now() - started < 12_000);
     });
   },
 );

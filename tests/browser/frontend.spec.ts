@@ -1,5 +1,14 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { test, expect } from "@playwright/test";
-import { openWorkspace, uploadCanvasMedia } from "./helpers";
+import {
+  openOfficialApi,
+  openConversationOptions,
+  expandProviderAdvanced,
+  expectApproxBox,
+  importGalleryImages,
+  openWorkspace,
+  uploadCanvasMedia,
+} from "./helpers";
 
 test("资产搜索、空态恢复、列表、紧凑视图及创建主体", async ({ page }) => {
   const errors: string[] = [];
@@ -8,6 +17,9 @@ test("资产搜索、空态恢复、列表、紧凑视图及创建主体", async
   await page.getByRole("button", { name: "资源管理", exact: true }).click();
   const panel = page.getByTestId("asset-panel");
   await expect(panel).toBeVisible();
+  await page.getByRole("button", { name: "打开完整资产管理" }).click();
+  await panel.getByRole("button", { name: "全部资产", exact: true }).click();
+  await importGalleryImages(panel, 9);
   await expect(panel).toHaveCSS("width", "900px");
   await expect(panel).toHaveCSS("height", "696px");
   await panel.screenshot({
@@ -26,8 +38,10 @@ test("资产搜索、空态恢复、列表、紧凑视图及创建主体", async
   await page.getByRole("button", { name: "列表视图" }).click();
   await expect(page.locator(".asset-content")).toHaveClass(/list/);
   await page.getByRole("button", { name: "网格视图" }).click();
-  await page.getByRole("button", { name: "收起资产管理" }).click();
-  expect(await panel.boundingBox()).toMatchObject({ width: 305 });
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "资源管理", exact: true }).click();
+  await panel.getByRole("button", { name: "全部资产", exact: true }).click();
+  expect(await panel.boundingBox()).toMatchObject({ width: 360 });
   const thumbnail = await page
     .locator(".asset-thumbnail")
     .first()
@@ -36,6 +50,7 @@ test("资产搜索、空态恢复、列表、紧凑视图及创建主体", async
   const firstCard = await page.locator(".asset-card").first().boundingBox();
   const secondRow = await page.locator(".asset-card").nth(2).boundingBox();
   expect(secondRow!.y).toBeGreaterThanOrEqual(firstCard!.y + firstCard!.height);
+  await page.setViewportSize({ width: 1920, height: 480 });
   expect(
     await page
       .locator(".asset-content")
@@ -44,6 +59,10 @@ test("资产搜索、空态恢复、列表、紧凑视图及创建主体", async
   await panel.screenshot({
     path: test.info().outputPath("runtime/assets-compact.png"),
   });
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page
+    .getByRole("button", { name: "打开完整资产管理", exact: true })
+    .click();
   await page.getByRole("tab", { name: "资产", exact: true }).click();
   await page.getByRole("button", { name: "创建主体", exact: true }).click();
   await page.getByPlaceholder("例如：品牌代言人").fill("测试角色");
@@ -62,16 +81,22 @@ test("资产搜索、空态恢复、列表、紧凑视图及创建主体", async
 test("设置主题保存重载、键盘关闭及导航", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "设置" })).toBeVisible();
-  await page.getByRole("dialog").screenshot({
+  await expect(page.getByRole("region", { name: "设置" })).toBeVisible();
+  await page.getByRole("region", { name: "设置", exact: true }).screenshot({
     path: test.info().outputPath("runtime/settings-integrated.png"),
   });
-  await page.getByLabel("主题", { exact: true }).selectOption("light");
+  await page
+    .getByRole("radiogroup", { name: "主题外观" })
+    .getByRole("radio", { name: "浅色", exact: true })
+    .check();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
-  await page.getByLabel("主题", { exact: true }).selectOption("dark");
+  await page
+    .getByRole("radiogroup", { name: "主题外观" })
+    .getByRole("radio", { name: "深色", exact: true })
+    .check();
   await page.keyboard.press("Escape");
   await expect(
     page.getByRole("button", { name: "打开设置", exact: true }),
@@ -90,37 +115,22 @@ test("设置主题保存重载、键盘关闭及导航", async ({ page }) => {
 test("未接入的通用设置明确禁用原因", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "设置" });
-  await dialog
-    .locator("summary")
-    .filter({ hasText: "系统与未接入偏好" })
-    .click();
+  const dialog = page.getByRole("region", { name: "设置" });
   const watermark = dialog.getByRole("switch", {
-    name: "去除水印",
+    name: "生成内容水印",
     exact: true,
   });
   await expect(watermark).toBeDisabled();
   await expect(
-    dialog.getByText("当前模型协议未提供水印参数，暂不能影响生成结果。", {
+    dialog.getByText("服务商协议暂未开放水印开关", {
       exact: true,
     }),
-  ).toBeVisible();
-  await expect(dialog.locator("img.settings-nav-icon").first()).toHaveAttribute(
-    "width",
-    "20",
-  );
-  await expect(dialog.locator("img.settings-nav-icon").first()).toHaveAttribute(
-    "height",
-    "20",
-  );
-  await expect(dialog.locator("img.settings-nav-icon").first()).toHaveCSS(
-    "width",
-    "20px",
-  );
-  await expect(dialog.locator("img.settings-nav-icon").first()).toHaveCSS(
-    "height",
-    "20px",
-  );
+  ).toHaveCount(1);
+  const icon = dialog.locator(".settings-nav-search svg").first();
+  await expect(icon).toHaveAttribute("width", "16");
+  await expect(icon).toHaveAttribute("height", "16");
+  await expect(icon).toHaveCSS("width", "16px");
+  await expect(icon).toHaveCSS("height", "16px");
 });
 
 test("模型接入使用 API 地址，连接状态真实且密钥不落盘", async ({ page }) => {
@@ -131,9 +141,8 @@ test("模型接入使用 API 地址，连接状态真实且密钥不落盘", asy
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
+  await expandProviderAdvanced(page);
   await page.getByRole("textbox", { name: "提供商" }).fill("测试供应商");
   await page.getByLabel("接口地址").fill("https://models.example.test/v1");
   await page.getByLabel("API Key", { exact: true }).fill("session-key");
@@ -146,17 +155,18 @@ test("模型接入使用 API 地址，连接状态真实且密钥不落盘", asy
   expect(saved).not.toContain("session-key");
   await page.getByRole("button", { name: "测试连接并刷新模型" }).click();
   await expect(
-    page.getByText("已获取 0 个模型；生成能力仍需实际验证。", { exact: true }),
+    page
+      .getByRole("region", { name: "官方 API Key 配置", exact: true })
+      .getByText("已获取 0 个模型；生成能力仍需实际验证。", { exact: true }),
   ).toBeVisible();
-  await page.getByRole("dialog", { name: "设置" }).screenshot({
+  await page.getByRole("region", { name: "设置" }).screenshot({
     path: test.info().outputPath("runtime/settings-model-provider.png"),
   });
   await page.reload();
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
+  await expandProviderAdvanced(page);
   await expect(page.getByLabel("接口地址")).toHaveValue(
     "https://models.example.test/v1",
   );
@@ -167,30 +177,26 @@ test("豆包预置一次性填入名称和方舟地址", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
   const presets = page.locator("details.provider-presets");
-  await presets.getByText("服务商预设与接口文档", { exact: true }).click();
-  await presets.getByLabel("搜索服务商", { exact: true }).fill("豆包");
-  await presets
-    .getByRole("group", { name: "服务商预设", exact: true })
-    .getByRole("button", { name: "豆包（火山方舟） OpenAI 兼容", exact: true })
-    .click();
-  const detail = presets.getByRole("region", { name: "预设详情", exact: true });
-  await expect(detail.getByRole("link", { name: "官方网站" })).toHaveAttribute(
-    "href",
-    "https://www.volcengine.com/product/ark",
-  );
-  await expect(detail.getByRole("link", { name: "获取密钥" })).toHaveAttribute(
+  await presets.getByText("服务商预设与快速填入", { exact: true }).click();
+  const detail = presets
+    .locator(".provider-preset-item")
+    .filter({ has: page.getByText("豆包（火山方舟）", { exact: true }) });
+  await expect(
+    detail.getByRole("link", { name: "官网", exact: true }),
+  ).toHaveAttribute("href", "https://www.volcengine.com/product/ark");
+  await expect(
+    detail.getByRole("link", { name: "密钥", exact: true }),
+  ).toHaveAttribute(
     "href",
     "https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey",
   );
-  await expect(detail.getByRole("link", { name: "接口文档" })).toHaveAttribute(
-    "href",
-    "https://www.volcengine.com/docs/82379",
-  );
-  await detail.getByRole("button", { name: "使用此预设", exact: true }).click();
+  await expect(
+    detail.getByRole("link", { name: "文档", exact: true }),
+  ).toHaveAttribute("href", "https://www.volcengine.com/docs/82379");
+  await detail.getByRole("button", { name: "一键填入", exact: true }).click();
+  await expandProviderAdvanced(page);
   await expect(page.getByRole("textbox", { name: "提供商" })).toHaveValue(
     "豆包（火山方舟）",
   );
@@ -203,9 +209,8 @@ test("模型接入可以登记多个非敏感连接并切换当前配置", async
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
+  await expandProviderAdvanced(page);
   const save = async (name: string, baseUrl: string, model: string) => {
     await page.getByRole("textbox", { name: "提供商" }).fill(name);
     await page.getByLabel("接口地址").fill(baseUrl);
@@ -232,6 +237,9 @@ test("模型接入可以登记多个非敏感连接并切换当前配置", async
 test("本地导入成功与错误恢复，不伪造生成和回复", async ({ page }) => {
   await openWorkspace(page);
   await page.getByRole("button", { name: "资源管理", exact: true }).click();
+  await page
+    .getByRole("button", { name: "打开完整资产管理", exact: true })
+    .click();
   await page.getByRole("tab", { name: "资产", exact: true }).click();
   await page
     .locator("input[type=file]")
@@ -277,7 +285,7 @@ test("本地导入成功与错误恢复，不伪造生成和回复", async ({ pa
     .getByTestId("image-composer")
     .getByRole("button", { name: "前往模型设置", exact: true })
     .click();
-  await expect(page.getByRole("dialog", { name: "设置" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "设置" })).toBeVisible();
   await expect(
     page.getByRole("button", { name: "模型接入", exact: true }),
   ).toBeVisible();
@@ -285,7 +293,8 @@ test("本地导入成功与错误恢复，不伪造生成和回复", async ({ pa
   await expect(
     page.locator(".demo-result-node[data-source=demo][data-kind=image]"),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
+  await openConversationOptions(page);
   await page.getByLabel("执行方式").selectOption("direct");
   await page.getByLabel("对话内容").fill("你好");
   await expect(page.getByRole("button", { name: "发送消息" })).toBeDisabled();
@@ -293,77 +302,79 @@ test("本地导入成功与错误恢复，不伪造生成和回复", async ({ pa
     .locator(".conversation-panel")
     .getByRole("button", { name: "前往模型设置", exact: true })
     .click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
   await expect(page.getByLabel("API Key", { exact: true })).toBeVisible();
   await expect(page.getByLabel("对话内容")).toHaveValue("你好");
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
 });
 
 test("无限画布隐藏滚动条，卡片拖动时连接线跟随", async ({ page }) => {
   await openWorkspace(page);
   const canvas = page.getByTestId("infinite-canvas");
   await expect(canvas).toBeVisible();
-  expect(await canvas.boundingBox()).toEqual({
-    x: 291,
-    y: 45,
-    width: 1619,
-    height: 1025,
+  expectApproxBox(await canvas.boundingBox(), {
+    x: 220,
+    y: 52,
+    width: 1700,
+    height: 1028,
   });
-  expect(await page.locator(".image-preview").boundingBox()).toEqual({
-    // Latest Figma card geometry places the 400px image body at x=94 in the
-    // node; at this viewport the world transform resolves to x=468.
-    x: 468,
-    y: 211,
+  expectApproxBox(await page.locator(".image-preview").boundingBox(), {
+    // Latest Figma card geometry places the 400px image body at x=95 in the
+    // node; at this viewport the world transform resolves to x=397.
+    x: 397,
+    y: 218,
     width: 400,
     height: 400,
   });
-  expect(await page.locator(".task-button").boundingBox()).toEqual({
-    x: 321,
-    y: 72,
-    width: 93,
-    height: 30,
+  expectApproxBox(await page.locator(".task-button").boundingBox(), {
+    x: 372,
+    y: 86,
+    width: 96,
+    height: 32,
   });
-  expect(await page.locator(".conversation-panel").boundingBox()).toEqual({
-    x: 1430,
-    y: 61,
-    width: 470,
-    height: 998,
+  expectApproxBox(await page.locator(".conversation-panel").boundingBox(), {
+    x: 1432,
+    y: 68,
+    width: 472,
+    height: 996,
   });
-  expect(await page.getByTestId("canvas-node-video1").boundingBox()).toEqual({
-    x: 1001,
-    y: 150,
+  expectApproxBox(await page.getByTestId("canvas-node-video1").boundingBox(), {
+    x: 930,
+    y: 157,
     width: 370,
     height: 224,
   });
-  expect(await page.getByTestId("canvas-node-video2").boundingBox()).toEqual({
-    x: 1001,
-    y: 443,
+  expectApproxBox(await page.getByTestId("canvas-node-video2").boundingBox(), {
+    x: 930,
+    y: 450,
     width: 370,
     height: 224,
   });
   const videoPreviews = page.locator(".video-placeholder");
-  expect(await videoPreviews.nth(0).boundingBox()).toEqual({
-    x: 1001,
-    y: 166,
+  expectApproxBox(await videoPreviews.nth(0).boundingBox(), {
+    x: 930,
+    y: 173,
     width: 370,
     height: 208,
   });
-  expect(await videoPreviews.nth(1).boundingBox()).toEqual({
-    x: 1001,
-    y: 459,
+  expectApproxBox(await videoPreviews.nth(1).boundingBox(), {
+    x: 930,
+    y: 466,
     width: 370,
     height: 208,
   });
-  const toolbarBounds = await page.locator(".canvas-toolbar").boundingBox();
-  expect(toolbarBounds).toEqual({ x: 719, y: 998, width: 244, height: 50 });
+  expectApproxBox(await page.locator(".canvas-toolbar").boundingBox(), {
+    x: 682,
+    y: 1016,
+    width: 288,
+    height: 52,
+  });
   await expect(page.locator(".canvas-top-right")).toBeVisible();
-  expect(await page.locator(".canvas-top-right").boundingBox()).toEqual({
-    x: 1138.015625,
-    y: 72,
-    width: 280.984375,
-    height: 31.09375,
+  expectApproxBox(await page.locator(".canvas-top-right").boundingBox(), {
+    x: 1123,
+    y: 84,
+    width: 281,
+    height: 36,
   });
   const navigationPanelGap = await page.evaluate(() => {
     const navigation = document
@@ -374,7 +385,7 @@ test("无限画布隐藏滚动条，卡片拖动时连接线跟随", async ({ pa
       .getBoundingClientRect();
     return panel.left - navigation.right;
   });
-  expect(navigationPanelGap).toBeCloseTo(11, 1);
+  expect(navigationPanelGap).toBeCloseTo(28, 1);
   await expect(page.getByTestId("image-composer")).toHaveCount(0);
   await page.locator(".image-preview").click();
   await expect(page.getByTestId("image-composer")).toBeVisible();
@@ -389,10 +400,10 @@ test("无限画布隐藏滚动条，卡片拖动时连接线跟随", async ({ pa
       );
     })
     .toEqual({
-      x: 374,
-      y: 621,
-      width: 590,
-      height: 237,
+      x: 271,
+      y: 634,
+      width: 652,
+      height: 214,
     });
   await page.getByTestId("image-composer").screenshot({
     path: test.info().outputPath("runtime/image-composer-selected.png"),
@@ -414,11 +425,11 @@ test("无限画布隐藏滚动条，卡片拖动时连接线跟随", async ({ pa
   await page.getByRole("menuitem", { name: "画布标签", exact: true }).click();
   await expect(page.getByTestId("canvas-tags-panel")).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "选择画布工具", exact: true }).click();
+  await page.getByRole("button", { name: "展开画布工具", exact: true }).click();
   await page
     .getByRole("menuitemradio", { name: "移动工具", exact: true })
     .click();
-  await expect(page.locator(".canvas-toolbar")).toHaveCSS("width", "244px");
+  await expect(page.locator(".canvas-toolbar")).toHaveCSS("width", "288px");
   await videoPreviews.nth(0).click();
   await expect(page.getByTestId("image-composer")).toHaveCount(0);
   expect(
@@ -505,7 +516,7 @@ test("无限画布隐藏滚动条，卡片拖动时连接线跟随", async ({ pa
 test("画布新增卡片可拖动删除，喜欢内容同步到独立面板", async ({ page }) => {
   await openWorkspace(page);
   await page.getByRole("button", { name: "添加资源" }).click();
-  await page.getByRole("menuitem", { name: "图片" }).click();
+  await addNodeChoice(page, "图片");
   const added = page.locator("[data-testid^='canvas-node-added-image-']");
   await expect(added).toHaveCount(1);
   await expect(page.getByTestId("image-composer")).toBeVisible();
@@ -555,13 +566,13 @@ test("画布新增卡片可拖动删除，喜欢内容同步到独立面板", as
   ).toBeVisible();
 });
 
-test("全局搜索按四类导航、筛选并恢复焦点", async ({ page }) => {
+test("全局搜索按六类导航、筛选并恢复焦点", async ({ page }) => {
   await openWorkspace(page);
   await page.getByRole("button", { name: "搜索", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "搜索" });
+  const dialog = page.getByTestId("catalog-panel");
   const search = dialog.getByLabel("搜索内容", { exact: true });
   await expect(search).toBeFocused();
-  for (const name of ["全部", "画布卡片", "项目", "已加载资源"]) {
+  for (const name of ["全部", "资产", "项目", "画布", "提示词", "标签"]) {
     const tab = dialog.getByRole("tab", { name, exact: true });
     await tab.click();
     await expect(tab).toHaveAttribute("aria-selected", "true");
@@ -569,15 +580,16 @@ test("全局搜索按四类导航、筛选并恢复焦点", async ({ page }) => 
       dialog.getByRole("tabpanel", { name, exact: true }),
     ).toBeVisible();
   }
-  await dialog.getByRole("tab", { name: "画布卡片", exact: true }).click();
+  await dialog.getByRole("tab", { name: "画布", exact: true }).click();
   await search.fill("找不到");
   await expect(
-    dialog.getByText("没有匹配的内容，试试其他关键词、类型或标签。", {
+    dialog.getByText("没有找到结果", {
       exact: true,
     }),
   ).toBeVisible();
   await expect(dialog.locator(".catalog-result")).toHaveCount(0);
   await search.fill("");
+  await dialog.locator(".catalog-search-options summary").click();
   await dialog.getByLabel("搜索类型", { exact: true }).selectOption("video");
   await expect(dialog.locator(".catalog-result")).toHaveCount(2);
   await search.fill("视频卡片 1");
@@ -611,10 +623,11 @@ test("项目搜索按项目类型筛选，卡片标签不会清空项目结果",
   );
   await page.reload();
   await page.getByRole("button", { name: "搜索", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "搜索", exact: true });
+  const dialog = page.getByTestId("catalog-panel");
+  await dialog.locator(".catalog-search-options summary").click();
   const kind = dialog.getByLabel("搜索类型", { exact: true });
   const tag = dialog.getByLabel("搜索标签", { exact: true });
-  await dialog.getByRole("tab", { name: "画布卡片", exact: true }).click();
+  await dialog.getByRole("tab", { name: "画布", exact: true }).click();
   await tag.selectOption("场景");
   await dialog.getByRole("tab", { name: "项目", exact: true }).click();
   await kind.selectOption("text");
@@ -622,11 +635,11 @@ test("项目搜索按项目类型筛选，卡片标签不会清空项目结果",
   await expect(dialog.locator(".catalog-result")).toContainText("文案筛选项目");
   await expect(tag).toBeDisabled();
   await expect(tag).toHaveValue("all");
-  await expect(dialog).toContainText("标签仅用于卡片和已加载资源");
+  await expect(dialog.locator(".catalog-search-options")).toBeVisible();
   await kind.selectOption("video");
   await expect(dialog.locator(".catalog-result")).toHaveCount(1);
   await expect(dialog.locator(".catalog-result")).toContainText("视频筛选项目");
-  await dialog.getByRole("tab", { name: "画布卡片", exact: true }).click();
+  await dialog.getByRole("tab", { name: "画布", exact: true }).click();
   await expect(tag).toBeEnabled();
   await expect(tag).toHaveValue("场景");
 });
@@ -652,6 +665,7 @@ for (const [width, height] of [
     const box = await page.getByTestId("asset-panel").boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);
     expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+    await importGalleryImages(page.getByTestId("asset-panel"));
     await page.getByRole("textbox", { name: "搜索文件" }).fill("冷风");
     await expect(page.locator(".asset-card").first()).toBeVisible();
     await page.screenshot({
@@ -659,7 +673,7 @@ for (const [width, height] of [
     });
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "打开设置", exact: true }).click();
-    const dialog = page.getByRole("dialog");
+    const dialog = page.getByRole("region", { name: "设置", exact: true });
     const bounds = await dialog.boundingBox();
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
@@ -673,6 +687,7 @@ test("未配置连接时工作台草稿在收起对话及页面切换后保留",
   await openWorkspace(page);
   await page.locator(".image-preview").click();
   await page.getByLabel("图片提示词").fill("保留我的草稿");
+  await openConversationOptions(page);
   await page.getByLabel("执行方式").selectOption("direct");
   await page.getByLabel("对话内容").fill("保留我的消息");
   await expect(page.getByRole("button", { name: "发送消息" })).toBeDisabled();
@@ -680,11 +695,9 @@ test("未配置连接时工作台草稿在收起对话及页面切换后保留",
     .locator(".conversation-panel")
     .getByRole("button", { name: "前往模型设置", exact: true })
     .click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
   await expect(page.getByLabel("API Key", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await page.getByRole("button", { name: "收起对话", exact: true }).click();
   await page.getByRole("button", { name: "打开对话", exact: true }).click();
   await expect(page.getByLabel("对话内容")).toHaveValue("保留我的消息");
@@ -707,6 +720,9 @@ test("窗口缩小后对话可重新展开", async ({ page }) => {
 test("创建主体的 Escape 与焦点仅作用于当前弹窗", async ({ page }) => {
   await openWorkspace(page);
   await page.getByRole("button", { name: "资源管理", exact: true }).click();
+  await page
+    .getByRole("button", { name: "打开完整资产管理", exact: true })
+    .click();
   await page.getByRole("tab", { name: "资产", exact: true }).click();
   const createButton = page.getByRole("button", {
     name: "创建主体",
@@ -716,6 +732,6 @@ test("创建主体的 Escape 与焦点仅作用于当前弹窗", async ({ page }
   await expect(page.getByRole("dialog", { name: "创建主体" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "创建主体" })).toHaveCount(0);
-  await expect(page.getByRole("dialog", { name: "资产管理" })).toBeVisible();
+  await expect(page.getByTestId("asset-panel")).toBeVisible();
   await expect(createButton).toBeFocused();
 });

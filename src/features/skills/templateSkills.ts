@@ -7,7 +7,7 @@ const TEMPLATE_SKILLS = [
       name: "镜头规划助手",
       version: "0.1.0",
       description: "把一句创意整理成可检查的镜头、主体和构图提示。",
-      author: "KK Studio 本地模板",
+      author: "KK Design 本地模板",
       category: "分镜",
       permissions: ["canvas:read"],
       dependencies: [],
@@ -23,7 +23,7 @@ const TEMPLATE_SKILLS = [
       name: "产品提示复核",
       version: "0.1.0",
       description: "检查产品图提示词中的主体、材质、背景和限制条件。",
-      author: "KK Studio 本地模板",
+      author: "KK Design 本地模板",
       category: "产品",
       permissions: ["asset:inspect"],
       dependencies: [],
@@ -37,7 +37,18 @@ const TEMPLATE_SKILLS = [
 
 export function ensureTemplates(registry: SkillRegistry, persist = true): void {
   for (const template of TEMPLATE_SKILLS) {
-    if (!registry.getRecord(template.manifest.id)) {
+    const record = registry.getRecord(template.manifest.id);
+    if (
+      persist &&
+      record?.manifest.source === "bundled" &&
+      record.manifest.author === "KK Studio 本地模板"
+    ) {
+      registry.registerManifest({
+        ...record.manifest,
+        author: template.manifest.author,
+      });
+    }
+    if (!record) {
       if (persist) registry.importSkill(template);
       else registry.seedSkill(template);
     }

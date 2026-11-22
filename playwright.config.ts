@@ -11,6 +11,9 @@ if (configuredPort !== undefined && configuredPort !== productionPort)
   );
 const port = productionPort;
 const baseURL = `http://127.0.0.1:${port}`;
+const workbenchFlags = process.env.KK_TEST_TASK_WORKBENCH_FLAGS === "1";
+const requiresWorkbenchFlags =
+  /stage-workbench\.spec\.ts|@task-workbench-flags\b/;
 const sourceHead = execFileSync("git", ["rev-parse", "HEAD"], {
   cwd: new URL(".", import.meta.url),
   encoding: "utf8",
@@ -26,6 +29,9 @@ if (!evidenceDirectory)
   throw new Error("Browser worker is missing its evidence run");
 export default defineConfig({
   testDir: "./tests/browser",
+  ...(workbenchFlags
+    ? { grep: requiresWorkbenchFlags }
+    : { grepInvert: requiresWorkbenchFlags }),
   outputDir: path.join(evidenceDirectory, "artifacts"),
   metadata: { sourceHead },
   timeout: 30000,
@@ -37,7 +43,7 @@ export default defineConfig({
     viewport: { width: 1920, height: 1080 },
   },
   webServer: {
-    command: `node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port ${port} --strictPort`,
+    command: `node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port ${port} --strictPort${workbenchFlags ? " --outDir .tmp/task-workbench-dist" : ""}`,
     url: baseURL,
     reuseExistingServer: false,
   },

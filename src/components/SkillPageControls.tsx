@@ -1,12 +1,15 @@
-import type { RefObject } from "react";
+import UiIcon from "./UiIcon";
+import { useRef, type RefObject } from "react";
+import { SlidingPillIndicator } from "./ui/SlidingPillIndicator";
 
-export type ExtensionView = "skills" | "connectors" | "partners";
+export type ExtensionView = "skills" | "plugins" | "connectors" | "partners";
 const VIEWS = [
   {
     id: "skills",
-    label: "Skill",
+    label: "技能",
     description: "把常用方法整理成可复用的指令。",
   },
+  { id: "plugins", label: "插件", description: "管理已安装插件。" },
   {
     id: "connectors",
     label: "MCP",
@@ -21,12 +24,13 @@ const VIEWS = [
 
 export default function SkillPageControls({
   view,
-  tab,
   query,
   status,
+  category,
+  categories,
+  onCategory,
   fileInput,
   onView,
-  onTab,
   onQuery,
   onCreate,
   onImport,
@@ -34,12 +38,13 @@ export default function SkillPageControls({
   onOpenModels,
 }: {
   view: ExtensionView;
-  tab: "catalog" | "mine";
   query: string;
   status: string;
+  category: string;
+  categories: string[];
+  onCategory: (category: string) => void;
   fileInput: RefObject<HTMLInputElement>;
   onView: (view: ExtensionView) => void;
-  onTab: (tab: "catalog" | "mine") => void;
   onQuery: (query: string) => void;
   onCreate: () => void;
   onImport: (file: File) => void;
@@ -47,29 +52,34 @@ export default function SkillPageControls({
   onOpenModels?: () => void;
 }) {
   const active = VIEWS.find((item) => item.id === view)!;
+  const titleTabs = useRef<HTMLDivElement>(null);
   return (
     <>
       <header className="catalog-page-header">
         <div>
           <h1>扩展</h1>
-          <p>{active.description}</p>
+          <p>
+            {view === "skills"
+              ? "管理技能、插件与 MCP，按需加入创作。"
+              : active.description}
+          </p>
         </div>
         <div className="catalog-page-actions">
           {view === "skills" && (
             <>
               <button
                 type="button"
-                className="primary-button"
-                onClick={onCreate}
-              >
-                新建本地 Skill
-              </button>
-              <button
-                type="button"
                 className="ui-button"
                 onClick={() => fileInput.current?.click()}
               >
-                导入 Skill
+                导入
+              </button>
+              <button
+                type="button"
+                className="primary-button"
+                onClick={onCreate}
+              >
+                新建技能
               </button>
             </>
           )}
@@ -104,6 +114,7 @@ export default function SkillPageControls({
       </header>
       <div
         className="catalog-page-tabs catalog-page-top-tabs"
+        ref={titleTabs}
         role="tablist"
         aria-label="扩展分类"
       >
@@ -140,58 +151,65 @@ export default function SkillPageControls({
             {item.label}
           </button>
         ))}
+        <SlidingPillIndicator
+          containerRef={titleTabs}
+          activeKey={view}
+          variant={view === "skills" ? "pill" : "line"}
+        />
       </div>
       {status && (
         <p className="catalog-page-status" role="status">
           {status}
         </p>
       )}
-      <div className="catalog-page-toolbar">
-        {view === "skills" ? (
-          <div
-            className="catalog-page-tabs"
-            role="tablist"
-            aria-label="Skill分类"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "catalog"}
-              onClick={() => onTab("catalog")}
-            >
-              全部 Skill
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "mine"}
-              onClick={() => onTab("mine")}
-            >
-              我的 Skill
-            </button>
-          </div>
-        ) : (
-          <span className="extension-boundary">
-            {view === "connectors" ? "工具与服务" : "任务角色"}
-          </span>
-        )}
-        <label className="catalog-page-search">
-          <span aria-hidden="true">⌕</span>
-          <input
-            aria-label={`搜索 ${active.label}`}
-            value={query}
-            onChange={(event) => onQuery(event.target.value)}
-            placeholder={`搜索 ${active.label}`}
-          />
-        </label>
-      </div>
-      {view !== "partners" && (
+      {view !== "plugins" && (
+        <div className="catalog-page-toolbar">
+          {view === "connectors" && (
+            <span className="extension-boundary">工具与服务</span>
+          )}
+          <label className="catalog-page-search">
+            <UiIcon name="search" size={16} />
+            <input
+              aria-label={`搜索 ${active.label}`}
+              value={query}
+              onChange={(event) => onQuery(event.target.value)}
+              placeholder={
+                view === "skills"
+                  ? "搜索技能名称或用途"
+                  : `搜索 ${active.label}`
+              }
+            />
+          </label>
+          {view === "skills" && (
+            <details className="skill-filters">
+              <summary>{category === "全部" ? "筛选" : category}</summary>
+              <div
+                className="catalog-categories"
+                role="group"
+                aria-label="Skill分类"
+              >
+                {["全部", ...categories].map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    className="ui-capsule"
+                    aria-pressed={category === item}
+                    onClick={() => onCategory(item)}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
+        </div>
+      )}
+      {view === "connectors" && (
         <details className="extension-help">
           <summary>使用说明</summary>
           <p>
-            {view === "skills"
-              ? "Skill 保存在当前设备，应用时把指令加入草稿。可导入 JSON / SKILL.md；启用不会自动执行脚本。"
-              : "MCP 用于连接工具。请在设置中配置受信任的服务；目录中的桌面连接器安装尚未接入。"}
+            MCP
+            用于连接工具。请在设置中配置受信任的服务；目录中的桌面连接器安装尚未接入。
           </p>
         </details>
       )}

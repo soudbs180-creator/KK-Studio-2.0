@@ -1,0 +1,484 @@
+{
+  "schemaVersion": 1,
+  "parent": "TASK-U2-INTEGRATION-ACCEPTANCE-20261115",
+  "taskId": "TASK-RELEASE-NOTICES-20261116",
+  "auditedSourceCommit": "c1732999ab3e434c7a212de23989c97102e29dc8",
+  "commercialReleaseStatus": "NOT_VERIFIED",
+  "codex": {
+    "version": "0.155.1",
+    "upstreamCommit": "be2951ea34f0d295ed0becf97079f92fa5f6950e",
+    "licenseSource": "https://raw.githubusercontent.com/openai/codex/be2951ea34f0d295ed0becf97079f92fa5f6950e/LICENSE",
+    "noticeSource": "https://raw.githubusercontent.com/openai/codex/be2951ea34f0d295ed0becf97079f92fa5f6950e/NOTICE",
+    "capture": "Official raw-text web capture; LF-normalized, copyright and license text retained."
+  },
+  "files": [
+    {
+      "path": "codex/LICENSE",
+      "sha256": "2a2de08fd96f00141c1c45fb641e0fd1019581c338ebcff61d38bc3b1e84f550"
+    },
+    {
+      "path": "codex/NOTICE",
+      "sha256": "9d71575ecfd9a843fc1677b0efb08053c6ba9fd686a0de1a6f5382fd3c220915"
+    },
+    {
+      "path": "inter/OFL.txt",
+      "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+    },
+    {
+      "path": "THIRD-PARTY-NOTICES.txt",
+      "sha256": "1ca951b1eb583ed409d65b3b8f5031963d304f6f24531c33af7762f434bec5b9"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@dagrejs/dagre",
+      "version": "3.1.3",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/@dagrejs/dagre",
+      "integrity": "sha512-X4aUTwOReZvthaZWOVHqlJ52/ZdhZFEM4+Lh/uR4XooUSLE6p71bcy7MPGzYnNUcNh+nj+i/qJQpCMIdQnSmrg==",
+      "noticeSources": [
+        {
+          "path": "node_modules/@dagrejs/dagre/LICENSE",
+          "sha256": "6a349742a6cb219d5a2fc8d0844f6d89a6efc62e20c664450d884fc7ff2d6015"
+        }
+      ]
+    },
+    {
+      "name": "@dagrejs/graphlib",
+      "version": "4.0.6",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/@dagrejs/graphlib",
+      "integrity": "sha512-Hjv7hbfmSBMP4nVXMFt4gusqWWHghQF0qNT4V5KHo4Jatvd+2L5VHKFnnIjXVuDnaHIRz7ZuHSnlf0RuZkOwWA==",
+      "noticeSources": [
+        {
+          "path": "node_modules/@dagrejs/graphlib/LICENSE",
+          "sha256": "6a349742a6cb219d5a2fc8d0844f6d89a6efc62e20c664450d884fc7ff2d6015"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/inter",
+      "version": "5.3.0",
+      "declaredLicense": "OFL-1.1",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/@fontsource/inter",
+      "integrity": "sha512-RofMylZmjlJEfELXeNHFWBRcSs75rGU/6bV2S2jfnvv/3rPXPGe0LgUJTklcHZ9lM4OZmAVFhcJPnACfb91A3g==",
+      "noticeSources": [
+        {
+          "path": "node_modules/@fontsource/inter/LICENSE",
+          "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+        }
+      ]
+    },
+    {
+      "name": "@tauri-apps/api",
+      "version": "2.11.1",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/@tauri-apps/api",
+      "integrity": "sha512-M2FPuYND2m+wh5hfW9ZpSdxMPdEJovPBWwoHJmwUpysTYNHaOkVFN419m/K0LIgjb/7KU2vBgsUepJWugQCvAA==",
+      "noticeSources": [
+        {
+          "path": "node_modules/@tauri-apps/api/LICENSE_APACHE-2.0",
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+        },
+        {
+          "path": "node_modules/@tauri-apps/api/LICENSE_MIT",
+          "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d"
+        }
+      ]
+    },
+    {
+      "name": "@tauri-apps/plugin-dialog",
+      "version": "2.7.3",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/@tauri-apps/plugin-dialog",
+      "integrity": "sha512-CRgE+7TP4tvq9MjBU6f04NLTFIqVMLKHk3hAqlhil00ngK9ACTrXPH3oHpKMProxILodd3YjBoKbMwSI4IEcfA==",
+      "noticeSources": [
+        {
+          "path": "node_modules/@tauri-apps/plugin-dialog/LICENSE.spdx",
+          "sha256": "eb8a6c84630461b352badcab1dbe5d0168c56d377358b2b8c86b51003272d5ef"
+        }
+      ]
+    },
+    {
+      "name": "iconsax-react",
+      "version": "0.0.8",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/iconsax-react",
+      "integrity": "sha512-l3dVk4zGtkkJHgvNYqAf0wDKqnKxXykee5/DoESGo2JvSYwaxajJUHSX2YrPRXSov8Hd8ClGFwJxCEaEjrFD1Q==",
+      "noticeSources": []
+    },
+    {
+      "name": "prop-types",
+      "version": "15.8.1",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/prop-types",
+      "integrity": "sha512-oj87CgZICdulUohogVAR7AjlC0327U4el4L6eAvOqCeudMDVU0NThNaV+b9Df4dXgSP1gXMTnPdhfe/2qDH5cg==",
+      "noticeSources": [
+        {
+          "path": "node_modules/prop-types/LICENSE",
+          "sha256": "f657f99d3fb9647db92628e96007aabb46e5f04f33e49999075aab8e250ca7ce"
+        }
+      ]
+    },
+    {
+      "name": "loose-envify",
+      "version": "1.4.0",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/loose-envify",
+      "integrity": "sha512-lyuxPGr/Wfhrlem2CL/UcnUc1zcqKAImBDzukY7Y5F/yQiNdko6+fRLevlw1HgMySw7f611UIY408EtxRSoK3Q==",
+      "noticeSources": [
+        {
+          "path": "node_modules/loose-envify/LICENSE",
+          "sha256": "4eb7543b08d955a6d23fcc224601d43ff566e775be918805e26210d7f6eb4893"
+        }
+      ]
+    },
+    {
+      "name": "js-tokens",
+      "version": "4.0.0",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/js-tokens",
+      "integrity": "sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==",
+      "noticeSources": [
+        {
+          "path": "node_modules/js-tokens/LICENSE",
+          "sha256": "2213d91c606205c71eb051a199478cdc2adde945893404d7f1421436dd6d5cc1"
+        }
+      ]
+    },
+    {
+      "name": "object-assign",
+      "version": "4.1.1",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/object-assign",
+      "integrity": "sha512-rJgTQnkUnH1sFw8yT6VSU3zD3sWmu6sZhIseY8VX+GRu3P6F7Fu+JNDoXfklElbLJSnc3FUQHVe4cU5hj+BcUg==",
+      "noticeSources": [
+        {
+          "path": "node_modules/object-assign/license",
+          "sha256": "6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c"
+        }
+      ]
+    },
+    {
+      "name": "react-is",
+      "version": "16.13.1",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/react-is",
+      "integrity": "sha512-24e6ynE2H+OKt4kqsOvNd8kBpV65zoxbA4BVsEOB3ARVWQki/DHzaUoC5KuON/BiccDaCCTZBuOcfZs70kR8bQ==",
+      "noticeSources": [
+        {
+          "path": "node_modules/react-is/LICENSE",
+          "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85"
+        }
+      ]
+    },
+    {
+      "name": "lucide-react",
+      "version": "0.453.0",
+      "declaredLicense": "ISC",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/lucide-react",
+      "integrity": "sha512-kL+RGZCcJi9BvJtzg2kshO192Ddy9hv3ij+cPrVPWSRzgCWCVazoQJxOjAwgK53NomL07HB7GPHW120FimjNhQ==",
+      "noticeSources": [
+        {
+          "path": "node_modules/lucide-react/LICENSE",
+          "sha256": "1e7290b35280a048667bbf0ebabac1c7fd52a75300e8b2946ac165715997f2bc"
+        }
+      ]
+    },
+    {
+      "name": "mp4box",
+      "version": "2.5.0",
+      "declaredLicense": "BSD-3-Clause",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/mp4box",
+      "integrity": "sha512-AK5FQsN5aD2m91HuCGPlRDomDhGxK0o4F8ZVyAbAfcMWBW2QlhZvE0S7v9lBq0Ib4eONq7mT1SBVdrnnIrn4pw==",
+      "noticeSources": [
+        {
+          "path": "node_modules/mp4box/LICENSE",
+          "sha256": "ebad0332150a08f37389158289d93ab2f70b0ee8717d1db9b3d002febc6c5047"
+        }
+      ]
+    },
+    {
+      "name": "react",
+      "version": "18.3.1",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/react",
+      "integrity": "sha512-wS+hAgJShR0KhEvPJArfuPVN1+Hz1t0Y6n5jLrGQbkb4urgPE/0Rve+1kMB1v/oWgHgm4WIcV+i7F2pTVj+2iQ==",
+      "noticeSources": [
+        {
+          "path": "node_modules/react/LICENSE",
+          "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85"
+        }
+      ]
+    },
+    {
+      "name": "react-dom",
+      "version": "18.3.1",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/react-dom",
+      "integrity": "sha512-5m4nQKp+rZRb09LNH59GM4BxTh9251/ylbKIbpe7TpGxfJ+9kv6BLkLBXIjjspbgbnIBNqlI23tRnTWT0snUIw==",
+      "noticeSources": [
+        {
+          "path": "node_modules/react-dom/LICENSE",
+          "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85"
+        }
+      ]
+    },
+    {
+      "name": "scheduler",
+      "version": "0.23.2",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/scheduler",
+      "integrity": "sha512-UOShsPwz7NrMUqhR6t0hWjFduvOzbtv7toDH1/hIrfRNIDBnnBWd0CwJTGvTpngVlmwGCdP9/Zl/tVrDqcuYzQ==",
+      "noticeSources": [
+        {
+          "path": "node_modules/scheduler/LICENSE",
+          "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85"
+        }
+      ]
+    },
+    {
+      "name": "semver",
+      "version": "7.8.5",
+      "declaredLicense": "ISC",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/semver",
+      "integrity": "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==",
+      "noticeSources": [
+        {
+          "path": "node_modules/semver/LICENSE",
+          "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+        }
+      ]
+    },
+    {
+      "name": "ts-ebml",
+      "version": "3.0.2",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/ts-ebml",
+      "integrity": "sha512-Br6DA/YbdpsiSQjc0KaF3ASQtkk3MCiA4q5kIA7ptv6adZa/MdYa2TXAXF2bAzRZIMWfyFEC9Gicr3nb51MgDA==",
+      "noticeSources": []
+    },
+    {
+      "name": "commander",
+      "version": "12.1.0",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/ts-ebml/node_modules/commander",
+      "integrity": "sha512-Vw8qHK3bZM9y/P10u3Vib8o/DdkvA2OtPtZvD871QKjy74Wj1WSKFILMPRPSdUSx5RFK1arlJzEtA4PkFgnbuA==",
+      "noticeSources": [
+        {
+          "path": "node_modules/ts-ebml/node_modules/commander/LICENSE",
+          "sha256": "04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b"
+        }
+      ]
+    },
+    {
+      "name": "ebml",
+      "version": "3.0.0",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/ebml",
+      "integrity": "sha512-Q6C1u4/TX1nYipT9HNIopp95YyyyI0zs1GXdNRKO7XL7k+oo+ZtDc1CaJjpCdmlLxWsnlKBOXJCXkYU0K/Anlg==",
+      "noticeSources": [
+        {
+          "path": "node_modules/ebml/LICENSE",
+          "sha256": "48b8b2fa122b29a02f883b556c3a488aed43938fd8aa658074f59d42d3c39101"
+        }
+      ]
+    },
+    {
+      "name": "buffers",
+      "version": "0.1.1",
+      "declaredLicense": "UNKNOWN",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/buffers",
+      "integrity": "sha512-9q/rDEGSb/Qsvv2qvzIzdluL5k7AaJOTrw23z9reQthrbF7is4CtlT0DXyO1oei2DCp4uojjzQ7igaSHp1kAEQ==",
+      "noticeSources": []
+    },
+    {
+      "name": "debug",
+      "version": "3.1.0",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/ebml/node_modules/debug",
+      "integrity": "sha512-OX8XqP7/1a9cqkxYw2yXss15f26NKWBpDXQd0/uK/KPqdQhxbPa994hnzjcE2VqQpDslf55723cKPUOGSmMY3g==",
+      "noticeSources": [
+        {
+          "path": "node_modules/ebml/node_modules/debug/LICENSE",
+          "sha256": "98c970de440dcfc77471610aec2377c9d9b0db2b3be6d1add524a586e1d7f422"
+        }
+      ]
+    },
+    {
+      "name": "ms",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/ebml/node_modules/ms",
+      "integrity": "sha512-Tpp60P6IUJDTuOq/5Z8cdskzJujfwqfOTkrwIwj7IRISpnkJnT6SyJ4PCPnGMoFjC9ddhal5KVIYtAt97ix05A==",
+      "noticeSources": [
+        {
+          "path": "node_modules/ebml/node_modules/ms/license.md",
+          "sha256": "6652830c2607c722b66f1b57de15877ab8fc5dca406cc5b335afeb365d0f32c1"
+        }
+      ]
+    },
+    {
+      "name": "ebml-block",
+      "version": "1.1.2",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/ebml-block",
+      "integrity": "sha512-HgNlIsRFP6D9VKU5atCeHRJY7XkJP8bOe8yEhd8NB7B3b4++VWTyauz6g650iiPmLfPLGlVpoJmGSgMfXDYusg==",
+      "noticeSources": [
+        {
+          "path": "node_modules/ebml-block/LICENSE",
+          "sha256": "a2317e709a066325f039aefdfff8415ecf4f6bbeb07858b43ad59ec1ce0beb80"
+        }
+      ]
+    },
+    {
+      "name": "events",
+      "version": "3.3.0",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/events",
+      "integrity": "sha512-mQw+2fkQbALzQ7V0MY0IqdnXNOeTtP4r0lN9z7AAawCXgqea7bDii20AYrIBrFd/Hx0M2Ocz6S111CaFkUcb0Q==",
+      "noticeSources": [
+        {
+          "path": "node_modules/events/LICENSE",
+          "sha256": "631987b7616a325a5b97566c232418481ddf7dbb5ecadefb991e791876cc2599"
+        }
+      ]
+    },
+    {
+      "name": "int64-buffer",
+      "version": "1.1.2",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/int64-buffer",
+      "integrity": "sha512-ZBb2qDtapL5lWiwgXIoNaCRb/OBPrQ6bK6J4p1AcPXzH/JA/eZmoTVCGGCOIQWIsWwOExGsPu5n8+aBG6itMzA==",
+      "noticeSources": [
+        {
+          "path": "node_modules/int64-buffer/LICENSE",
+          "sha256": "57d279ea6d1a519ae359f8f02bdc09b70a544d13fb44c7a4c459ccfff8ba66ba"
+        }
+      ]
+    },
+    {
+      "name": "matroska-schema",
+      "version": "2.1.0",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/matroska-schema",
+      "integrity": "sha512-6c1oFmDxf4Vc5J5lA+9wO7TKcw5M1w85HfzFhAFT4OuEUuqp/s/jqqC3OKlaWe1YwN5wTThJyTC7iwhyW7kQdg==",
+      "noticeSources": [
+        {
+          "path": "node_modules/matroska-schema/LICENCE",
+          "sha256": "2616a04a4e25ab191c19faa553b14bfa728d27235ba0f803db49e3ea7fc310d8"
+        }
+      ]
+    },
+    {
+      "name": "zod",
+      "version": "4.6.7",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/zod",
+      "integrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==",
+      "noticeSources": [
+        {
+          "path": "node_modules/zod/LICENSE",
+          "sha256": "3f1189b28e3866e0d979968d466b78f813f76827cfdca1fbb124cc0a5c8841f8"
+        }
+      ]
+    },
+    {
+      "name": "marked",
+      "version": "14.1.4",
+      "declaredLicense": "MIT",
+      "lockFile": "vendor/canvas-plugins/package-lock.json",
+      "lockPath": "node_modules/marked",
+      "integrity": "sha512-vkVZ8ONmUdPnjCKc5uTRvmkRbx4EAi2OkTOXmfTDhZz3OFqMNBM1oTTWwTr4HY4uAEojhzPf+Fy8F1DWa3Sndg==",
+      "noticeSources": [
+        {
+          "path": "vendor/canvas-plugins/node_modules/marked/LICENSE.md",
+          "sha256": "8e3a3f82f59a60958f56ca08f445647c32a4733dc7ca6c2c46f6eb898471ab9c"
+        }
+      ]
+    },
+    {
+      "name": "@tauri-apps/plugin-updater",
+      "version": "2.12.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/@tauri-apps/plugin-updater",
+      "integrity": "sha512-74+g7rSIHXQje3ttR6tYap3FJP/UtZqqYxGVF9EE0Kpz0YADxHX2Ynw/eIlNPMy9D1aG+F8oBosT+6nphSa8Og==",
+      "noticeSources": [
+        {
+          "path": "node_modules/@tauri-apps/plugin-updater/LICENSE.spdx",
+          "sha256": "eb8a6c84630461b352badcab1dbe5d0168c56d377358b2b8c86b51003272d5ef"
+        }
+      ]
+    },
+    {
+      "name": "pptx-vanilla-viewer",
+      "version": "3.80.0",
+      "declaredLicense": "Apache-2.0",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/pptx-vanilla-viewer",
+      "integrity": "sha512-ubnwP23+r295fp/ExqNbmU7oo/gAbvbR0Qk6+eeBmxVHOXvAzf1DBauUMTpP+jeqUmtMp+QoY1aJI4mYe9kMnQ==",
+      "noticeSources": [
+        {
+          "path": "node_modules/pptx-vanilla-viewer/LICENSE",
+          "sha256": "2c27550900d2cabf83527a04600ba8042e3ba89e70ec077ff220afa48c8230a7"
+        },
+        {
+          "path": "node_modules/pptx-vanilla-viewer/NOTICE",
+          "sha256": "73f0fb35278fe0c19f4bb08fff28f014fd06bf52ec7a26e801c54f982f6121cd"
+        }
+      ]
+    },
+    {
+      "name": "qrcode-generator",
+      "version": "1.4.4",
+      "declaredLicense": "MIT",
+      "lockFile": "package-lock.json",
+      "lockPath": "node_modules/qrcode-generator",
+      "integrity": "sha512-HM7yY8O2ilqhmULxGMpcHSF1EhJJ9yBj8gvDEuZ6M+KGJ0YY2hKpnXvRD+hZPLrDVck3ExIGhmPtSdcjC+guuw==",
+      "noticeSources": [
+        {
+          "path": "node_modules/qrcode-generator/qrcode.js",
+          "sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780"
+        }
+      ]
+    }
+  ],
+  "pending": [
+    "Codex Windows native dependencies, MPL linkage and corresponding-source arrangement remain unverified.",
+    "WebView2 exact redistributable, Microsoft EULA and required user/privacy notices remain unverified.",
+    "Iconsax graphics and example/Figma media rights remain unverified; metadata is not clearance.",
+    "Native Rust transitive dependency notices and the final setup/installed payload remain unverified.",
+    "iconsax-react 0.0.8: full upstream license/copyright text needs verification.",
+    "ts-ebml 3.0.2: full upstream license/copyright text needs verification.",
+    "buffers 0.1.1: full upstream license/copyright text needs verification."
+  ]
+}

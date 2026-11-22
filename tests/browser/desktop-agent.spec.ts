@@ -1,6 +1,7 @@
+import { chooseCliTool } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 import { startAgentServer } from "../helpers/agentServer";
-import { openSeededProject } from "./helpers";
+import { openModelChannel, openSeededProject } from "./helpers";
 
 async function networkSettings(page: Page) {
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
@@ -8,6 +9,8 @@ async function networkSettings(page: Page) {
     .getByRole("navigation", { name: "设置分类" })
     .getByRole("button", { name: "模型接入", exact: true })
     .click();
+  await openModelChannel(page, "CLI 直连");
+  await chooseCliTool(page, "Codex CLI");
   await page.getByText("高级连接选项", { exact: true }).click();
   return page.getByRole("region", { name: "桌面 Agent 服务" });
 }
@@ -58,27 +61,22 @@ test("CodeBuddy delegation distinguishes disconnected, saved and verified states
     });
     await page.goto("/");
     await networkSettings(page);
-    await page.getByRole("button", { name: "CLI 账号", exact: true }).click();
-    await page
-      .getByRole("button", { name: "CodeBuddy CLI", exact: true })
-      .click();
+    await openModelChannel(page, "CLI 直连");
+    await chooseCliTool(page, "CodeBuddy CLI");
     const pathInput = page.getByRole("textbox", { name: "CodeBuddy CLI 路径" });
     await expect(pathInput).toBeDisabled();
-    await page
-      .getByRole("button", { name: "Codex 主 Agent", exact: true })
-      .click();
+    await chooseCliTool(page, "Codex CLI");
+    await expect(page.getByLabel("Agent 地址")).toBeVisible();
     await page.getByLabel("Agent 地址").fill(agent.url);
     await page.getByLabel("连接 Token", { exact: true }).fill("fixture-token");
     await page.getByRole("button", { name: "连接 Agent", exact: true }).click();
     await expect(
       page
-        .getByRole("dialog", { name: "设置" })
+        .getByRole("region", { name: "设置" })
         .getByRole("button", { name: "已连接", exact: true }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "CLI 账号", exact: true }).click();
-    await page
-      .getByRole("button", { name: "CodeBuddy CLI", exact: true })
-      .click();
+    await openModelChannel(page, "CLI 直连");
+    await chooseCliTool(page, "CodeBuddy CLI");
     await pathInput.fill("C:/WorkBuddy/cli/bin/codebuddy");
     await page.getByRole("button", { name: "保存 CodeBuddy 路径" }).click();
     await expect(
@@ -167,7 +165,7 @@ test("CodeBuddy 配置回读未完成时不能编辑或保存，完成后保存�
     await page.getByRole("button", { name: "连接 Agent", exact: true }).click();
     await expect(
       page
-        .getByRole("dialog", { name: "设置" })
+        .getByRole("region", { name: "设置" })
         .getByRole("button", { name: "已连接", exact: true }),
     ).toBeVisible();
     const firstFrame = await page.evaluateHandle(() => {
@@ -183,10 +181,8 @@ test("CodeBuddy 配置回读未完成时不能编辑或保存，完成后保存�
       observer.observe(document.body, { childList: true, subtree: true });
       return observed;
     });
-    await page.getByRole("button", { name: "CLI 账号", exact: true }).click();
-    await page
-      .getByRole("button", { name: "CodeBuddy CLI", exact: true })
-      .click();
+    await openModelChannel(page, "CLI 直连");
+    await chooseCliTool(page, "CodeBuddy CLI");
     await reading;
     expect(await firstFrame.evaluate((observed) => observed.disabled)).toBe(
       true,
@@ -318,7 +314,7 @@ test("desktop starts, connects and stops the owned service without persisting it
     await page.getByRole("button", { name: "重新连接", exact: true }).click();
     await expect(
       page
-        .getByRole("dialog", { name: "设置" })
+        .getByRole("region", { name: "设置" })
         .getByRole("button", { name: "已连接", exact: true }),
     ).toBeDisabled();
     await expect(panel).toContainText("服务运行中");
@@ -333,7 +329,7 @@ test("desktop starts, connects and stops the owned service without persisting it
     await page.getByRole("button", { name: "重新连接", exact: true }).click();
     await expect(
       page
-        .getByRole("dialog", { name: "设置" })
+        .getByRole("region", { name: "设置" })
         .getByRole("button", { name: "已连接", exact: true }),
     ).toBeDisabled();
   } finally {

@@ -1,29 +1,27 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import { agentConnection } from "../features/agent/agentConnection";
-import {
-  apiMenuEntries,
-  deduplicateRelayEntries,
-  entry,
-  type Entry,
-} from "../features/models/modelMenuEntries";
-import { searchModels } from "../features/models/modelSearch";
-import { readProviderConnections } from "../features/creation/providerRegistry";
+import UiIcon from "./UiIcon";
+import { useModelPickerPlacement } from "./useModelPickerPlacement";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { agentConnection } from "../features/agent/index.ts";
+import { readProviderConnections } from "../features/creation/index.ts";
+import type { ModelKind } from "../domain/modelSelection";
 import { providerChannel, type PickerChannel } from "../domain/modelChannels";
-import type { ModelKind } from "../features/models/modelCatalog";
 import {
   readPickerMemory,
   resolvePickerPins,
   writePickerMemory,
   type ModelSelection,
-} from "../features/models/modelSelection";
+  searchModels,
+  apiMenuEntries,
+  aggregateCapabilityEntries,
+  resolvePickerAutoSelection,
+  subscribeCatalogPreferences,
+  type UserCapability,
+} from "../features/models/index.ts";
 import ModelPickerRows from "./ModelPickerRows";
-import ModelPickerFilters from "./ModelPickerFilters";
+import {
+  ModelPickerChannels,
+  ModelPickerCapabilities,
+} from "./ModelPickerFilters";
 
 export default function ModelPickerMenu({
   scope,
@@ -34,7 +32,12 @@ export default function ModelPickerMenu({
   apiOnly = false,
 }: {
   scope:
-    "home" | "conversation" | "canvas-image" | "canvas-video" | "canvas-text";
+    | "home"
+    | "conversation"
+    | "canvas-image"
+    | "canvas-video"
+    | "canvas-text"
+    | "canvas-audio";
   kind?: ModelKind;
   apiOnly?: boolean;
   current?: ModelSelection;
@@ -42,145 +45,105 @@ export default function ModelPickerMenu({
   onConfigure: () => void;
 }) {
   const connections = readProviderConnections();
-  const [memory, setMemory] = useState(() => {
-    const saved = readPickerMemory(scope);
-    const connection = connections.find(
-      (item) => item.id === current?.connectionId,
-    );
-    const legacy = saved.page.startsWith("api")
-      ? providerChannel(
-          connections.find((item) => saved.page === "api/" + item.id) ?? {},
-        )
-      : undefined;
-    return {
-      ...saved,
-      channel:
-        saved.channel ??
-        legacy ??
-        (current?.source === "api"
-          ? providerChannel(connection ?? {})
-          : apiOnly
-            ? "relay"
-            : "account"),
-    };
-  });
+  const [capabilityPreference, setCapability] = useState<UserCapability>(() =>
+    current?.kind === "image" || scope === "canvas-image"
+      ? "image"
+      : (readPickerMemory(scope).capability ?? "chat"),
+  );
+  const capability =
+    kind === "text"
+      ? "chat"
+      : kind === "image"
+        ? "image"
+        : capabilityPreference;
+
+  const [memory, setMemory] = useState(() => readPickerMemory(scope));
   const [query, setQuery] = useState("");
+  const [channel, setChannel] = useState<PickerChannel | "all">("all");
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px) and (pointer: fine)");
+    const showAll = () => {
+      if (desktop.matches) setChannel("all");
+    };
+    desktop.addEventListener("change", showAll);
+    return () => desktop.removeEventListener("change", showAll);
+  }, []);
   const menuRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const [, setRevision] = useState(0);
+
   const agent = useSyncExternalStore(
     agentConnection.subscribe,
     agentConnection.getState,
   );
-  const channel: PickerChannel =
-    apiOnly && memory.channel === "account" ? "relay" : memory.channel;
-  const filter = kind ?? memory.filter ?? "all";
-  useLayoutEffect(() => {
-    const menu = menuRef.current;
-    if (!menu || menu.closest(".start-composer, .chat-composer")) return;
-    const place = () => {
-      const anchor = menu.parentElement?.getBoundingClientRect();
-      if (!anchor) return;
-      const above = Math.max(0, anchor.top - 16);
-      const below = Math.max(0, window.innerHeight - anchor.bottom - 16);
-      const downward = below > above;
-      menu.style.maxHeight = `${Math.min(480, Math.max(above, below))}px`;
-      menu.style.top = downward ? "calc(100% + 8px)" : "auto";
-      menu.style.bottom = downward ? "auto" : "calc(100% + 8px)";
-      const left = Math.min(
-        anchor.left,
-        window.innerWidth - menu.offsetWidth - 8,
-      );
-      menu.style.left = `${Math.max(8, left) - anchor.left}px`;
-    };
-    place();
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
-    return () => {
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
-    };
-  }, []);
+
+  useModelPickerPlacement(menuRef, searchRef);
+
   useEffect(() => {
     const listener = () => setRevision((value) => value + 1);
     window.addEventListener("kk:model-provider-changed", listener);
+    const unsubscribe = subscribeCatalogPreferences(listener);
     window.addEventListener("storage", listener);
     return () => {
       window.removeEventListener("kk:model-provider-changed", listener);
       window.removeEventListener("storage", listener);
+      unsubscribe();
     };
   }, []);
+
   useEffect(() => {
-    writePickerMemory(scope, memory);
-  }, [scope, memory]);
-  const codex =
-    !apiOnly && (!kind || kind === "text")
-      ? agent.models.map((model) =>
-          entry(
-            { source: "codex", model: model.model || model.id, kind: "text" },
-            model.displayName || model.model,
-            "Codex · 已登录账号",
-            agent.status !== "connected" ? "请先连接 Codex" : undefined,
-          ),
-        )
-      : [];
-  const imageLabel =
-    current?.source === "codex" && current.kind === "image"
-      ? current.effectiveModel || current.displayName || "图片模型未报告"
-      : "图片模型未报告";
-  const codexImage =
-    !apiOnly && (!kind || kind === "image")
-      ? [
-          entry(
-            {
-              source: "codex",
-              model: "",
-              kind: "image",
-              displayName: imageLabel,
-              effectiveModel:
-                current?.source === "codex" && current.kind === "image"
-                  ? current.effectiveModel
-                  : undefined,
-            },
-            "Codex 内置生图",
-            `ChatGPT 账号 · ${imageLabel}`,
-            scope !== "home" && agent.status !== "connected"
-              ? "请先连接 Codex"
-              : undefined,
-          ),
-        ]
-      : [];
-  const defaults =
-    scope === "conversation" && !apiOnly
-      ? [
-          entry(
-            { source: "default", model: "", kind: "text" },
-            "默认 · Codex 主 Agent",
-            "使用账号默认模型，负责规划与调用工具",
-          ),
-        ]
-      : [];
-  const channelEntries = apiMenuEntries(
-    connections.filter(
-      (connection) =>
-        connection.kind !== "user_oauth_local" &&
-        providerChannel(connection) === channel,
-    ),
+    writePickerMemory(scope, { ...memory, capability });
+  }, [scope, memory, capability]);
+
+  // Aggregate models by user capability rather than technical channel
+  const aggregated = aggregateCapabilityEntries({
+    capability,
+    connections,
+    agentModels: apiOnly ? [] : agent.models,
+    agentStatus: apiOnly ? "disconnected" : agent.status,
     current,
-    kind,
-    "",
+    includeAutoRouting: true,
+    query: "",
+  });
+  // Explicit account choices retain their connection identity; auto routing stays separate.
+  const apiEntries = apiMenuEntries(connections, current, kind, "");
+  const autoChoice = resolvePickerAutoSelection(
+    capability,
+    connections,
+    !apiOnly && agent.status === "connected",
+    apiEntries,
   );
-  const entries: Entry[] =
-    channel === "account"
-      ? [...defaults, ...codexImage, ...codex]
-      : channel === "relay"
-        ? deduplicateRelayEntries(channelEntries, { current })
-        : channelEntries;
-  const visible = entries.filter(
-    (item) =>
-      filter === "all" ||
-      item.selection?.kind === filter ||
-      item.selection?.kind === "unknown",
-  );
+  const entries = [
+    ...aggregated
+      .map((entry) =>
+        entry.metadata?.isAutoRouting && !autoChoice
+          ? {
+              ...entry,
+              detail: "请在模型设置中启用对应能力的模型，或登录 CLI 账号",
+              disabled:
+                scope === "home"
+                  ? undefined
+                  : "请先启用对应能力的模型或登录 CLI 账号",
+            }
+          : entry,
+      )
+      .filter(
+        (entry) =>
+          !entry.selection?.connectionId &&
+          kind !== "video" &&
+          kind !== "audio",
+      ),
+    ...apiEntries.filter((entry) => {
+      const modelKind = entry.selection?.kind;
+      if (kind && modelKind !== kind) return false;
+      return modelKind === "image"
+        ? capability === "image"
+        : modelKind === "text"
+          ? capability === "chat"
+          : true;
+    }),
+  ];
+
   const storedPins = Array.isArray(memory.pins.all)
     ? memory.pins.all
     : [
@@ -192,35 +155,92 @@ export default function ModelPickerMenu({
           ),
         ),
       ];
-  const pins = resolvePickerPins(entries, storedPins);
-  const ordered = searchModels(
-    visible.map((item) => ({
-      ...item,
-      terms: [...(item.terms ?? []), item.detail ?? ""],
-    })),
-    query,
-  ).sort(
-    (a, b) =>
-      Number(pins.includes(b.item.id)) - Number(pins.includes(a.item.id)) ||
-      a.score - b.score,
-  );
+  const pins = resolvePickerPins([...entries, ...apiEntries], storedPins);
+
+  const visible =
+    channel === "all"
+      ? entries
+      : entries.filter(({ selection }) => {
+          if (selection?.source === "codex") return channel === "cli";
+          const connection = connections.find(
+            ({ id }) => id === selection?.connectionId,
+          );
+          return connection != null && providerChannel(connection) === channel;
+        });
+  // Present concrete models before the automatic selection policy.
+  const ordered = searchModels(visible, query).sort((a, b) => {
+    if (a.item.metadata?.isAutoRouting) return 1;
+    if (b.item.metadata?.isAutoRouting) return -1;
+
+    const aPinned = pins.includes(a.item.id);
+    const bPinned = pins.includes(b.item.id);
+    if (aPinned !== bPinned) return aPinned ? -1 : 1;
+
+    return 0;
+  });
+
   return (
     <div
       ref={menuRef}
-      className="kk-model-menu"
+      className="kk-model-menu kk-model-resolved-picker"
       role="menu"
+      data-pencil-node="drHgD"
       aria-label="选择模型"
     >
-      <ModelPickerFilters
-        channel={channel}
-        apiOnly={apiOnly}
-        kind={kind}
-        filter={filter}
-        query={query}
-        onChannel={(channel) => setMemory({ ...memory, channel })}
-        onFilter={(filter) => setMemory({ ...memory, filter })}
-        onQuery={setQuery}
-      />
+      <ModelPickerChannels channel={channel} onChannel={setChannel} />
+
+      {kind ? (
+        <span className="kk-model-scope">
+          {
+            {
+              text: "文本",
+              image: "图片",
+              video: "视频",
+              audio: "音频",
+              unknown: "用途待确认",
+            }[kind]
+          }
+        </span>
+      ) : (
+        <ModelPickerCapabilities value={capability} onChange={setCapability} />
+      )}
+
+      <div className="kk-model-menu-top">
+        <UiIcon name="search" size={14} />
+        <input
+          ref={searchRef}
+          type="search"
+          className="kk-model-search ui-input"
+          aria-label="搜索模型、推理能力或厂商"
+          placeholder="搜索模型…"
+          maxLength={120}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.preventDefault();
+            if (event.key !== "Escape") event.stopPropagation();
+            if (
+              event.nativeEvent.isComposing ||
+              event.nativeEvent.keyCode === 229
+            )
+              return;
+            if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+            const rows = [
+              ...(menuRef.current?.querySelectorAll<HTMLButtonElement>(
+                '.kk-model-menu-row > button:first-child:not([aria-disabled="true"])',
+              ) ?? []),
+            ];
+            const target =
+              rows.find((row) => row.getAttribute("aria-checked") === "true") ??
+              (event.key === "ArrowUp" ? rows.at(-1) : rows[0]);
+            if (target) {
+              event.preventDefault();
+              target.focus();
+            }
+          }}
+        />
+      </div>
+
       <ModelPickerRows
         ordered={ordered}
         current={current}
@@ -228,13 +248,29 @@ export default function ModelPickerMenu({
         pins={pins}
         emptyMessage={
           query.trim()
-            ? "没有匹配模型。请减少关键词，或在模型接入中刷新目录。"
-            : channel === "account"
-              ? "连接 Codex 后读取账号可用模型。"
-              : "暂无模型，请在模型接入中保存连接并刷新模型列表。"
+            ? "没有匹配的模型"
+            : capability === "chat"
+              ? "暂无可用的对话或推理模型，请在模型接入中配置。"
+              : "暂无可用的图像生成模型，请在模型接入中配置。"
+        }
+        onClearSearch={
+          query.trim()
+            ? () => {
+                setQuery("");
+                searchRef.current?.focus({ preventScroll: true });
+              }
+            : undefined
         }
         onChoose={(item) => {
-          if (item.selection) onSelect(item.selection);
+          if (!item.selection) return;
+          const trigger = menuRef.current?.previousElementSibling;
+          const choice = item.metadata?.isAutoRouting
+            ? (autoChoice ?? item.selection)
+            : item.selection;
+          if (!choice || item.disabled) return;
+          onSelect(choice);
+          if (trigger instanceof HTMLButtonElement)
+            trigger.focus({ preventScroll: true });
         }}
         onTogglePin={(id) =>
           setMemory({
@@ -248,6 +284,7 @@ export default function ModelPickerMenu({
           })
         }
       />
+
       <button
         type="button"
         className="kk-model-configure"

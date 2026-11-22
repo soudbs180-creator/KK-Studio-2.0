@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import matter from "gray-matter";
+import { containsCredentialText } from "./securityText.js";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 
 const NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -275,6 +276,7 @@ function skillDescription(value: unknown) {
     const description = typeof value === "string" ? value.trim() : "";
     if (!description) throw new SkillStoreError("请输入 Skill 描述", 400);
     if (description.length > MAX_DESCRIPTION_LENGTH) throw new SkillStoreError("Skill 描述过长", 400);
+    if (containsCredentialText(description)) throw new SkillStoreError("Skill 描述疑似包含凭据", 400);
     if (description.includes("<") || description.includes(">")) throw new SkillStoreError("Skill 描述不能包含尖括号", 400);
     return description;
 }
@@ -282,6 +284,7 @@ function skillDescription(value: unknown) {
 function skillInstructions(value: unknown) {
     const instructions = typeof value === "string" ? value.trim() : "";
     if (!instructions) throw new SkillStoreError("请输入 Skill 正文", 400);
+    if (containsCredentialText(instructions)) throw new SkillStoreError("Skill 正文疑似包含凭据", 400);
     if (Buffer.byteLength(instructions, "utf8") > MAX_INSTRUCTIONS_BYTES) throw new SkillStoreError("Skill 正文不能超过 256KiB", 400);
     return instructions;
 }
@@ -302,6 +305,7 @@ function optionalText(value: unknown, label: string, maxLength: number) {
     if (value === undefined || value === null || value === "") return undefined;
     if (typeof value !== "string") throw new SkillStoreError(`${label}格式无效`, 400);
     const text = value.trim();
+    if (containsCredentialText(text)) throw new SkillStoreError("Skill 元数据疑似包含凭据", 400);
     if (text.length > maxLength) throw new SkillStoreError(`${label}过长`, 400);
     return text || undefined;
 }
@@ -320,10 +324,25 @@ function serializeSkill(frontmatter: Record<string, unknown>, instructions: stri
     return matter.stringify(`${instructions.trim()}\n`, frontmatter);
 }
 
+export async function inspectSelectedSkill(filePath: string, name: string): Promise<ReadonlySet<string> | undefined> {
+    const { frontmatter, raw } = await readSkill(filePath, name);
+    if (containsCredentialText(raw)) throw new SkillStoreError("SKILL.md 疑似包含凭据", 400);
+    const allowed = frontmatter["allowed-tools"];
+    if (allowed === undefined) return undefined;
+    if (typeof allowed !== "string" || allowed.length > 4096)
+        throw new SkillStoreError("SKILL.md allowed-tools 格式无效", 400);
+    const names = allowed.trim().split(/\s+/).filter(Boolean);
+    if (names.some((name) => !/^[a-z][a-z0-9_-]{0,127}$/.test(name)))
+        throw new SkillStoreError("SKILL.md allowed-tools 需要明确的工具名称", 400);
+    return new Set(names);
+}
+
 async function readSkill(filePath: string, expectedName: string): Promise<SkillDocument> {
     const raw = await fs.readFile(filePath, "utf8");
     let parsed: matter.GrayMatterFile<string>;
     try {
+        if (!/^(?:\uFEFF)?---\r?\n/.test(raw))
+            throw new Error("invalid YAML frontmatter");
         parsed = matter(raw);
     } catch {
         throw new SkillStoreError("SKILL.md frontmatter 格式无效", 409);

@@ -23,6 +23,7 @@ import path from "node:path";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { parse } from "yaml";
 import { packageManagedWeb } from "../../deploy/package-managed-web.mjs";
 
 const script = fileURLToPath(
@@ -45,33 +46,32 @@ const python =
 const sourceCommit = "a".repeat(40);
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-test("release workflow accepts stable released events and protected version tags, then waits only for matching main quality", async () => {
+test("Web packaging is manual, binds the archive to its source SHA, and has no deployment access", async () => {
   const workflow = await readFile(
     new URL("../../.github/workflows/web-release.yml", import.meta.url),
     "utf8",
   );
-  const trigger = /^on:\r?\n([\s\S]*?)(?=\r?\n\S)/m.exec(workflow)?.[1];
-  assert.match(trigger, /^  release:\r?\n    types: \[released\]\r?\n$/);
-  assert.match(
-    workflow,
-    /if: github\.event\.release\.draft == false && github\.event\.release\.prerelease == false/,
+  const config = parse(workflow);
+  assert.deepEqual(Object.keys(config.on), ["workflow_dispatch"]);
+  assert.deepEqual(config.permissions, { contents: "read" });
+  assert.deepEqual(Object.keys(config.jobs), ["package"]);
+  assert.equal(config.jobs.package.environment, undefined);
+  assert.doesNotMatch(workflow, /\bsecrets\.|\bssh\b|\bscp\b/);
+
+  const steps = config.jobs.package.steps;
+  const packageIndex = steps.findIndex((step) =>
+    step.run?.includes("node deploy/package-managed-web.mjs"),
   );
-  const tagPattern = /\[\[ "\$RELEASE_TAG" =~ (\S+) \]\]/.exec(workflow)?.[1];
-  assert.ok(tagPattern);
-  const allowedTag = new RegExp(tagPattern);
-  assert.ok(allowedTag.test("v2.1.36"));
-  for (const tag of ["web-v2.1.36", "v2.1.36-rc.1", "main", "v2.1.36;id"])
-    assert.equal(allowedTag.test(tag), false, tag);
-  assert.match(workflow, /timeout-minutes: 60/);
-  assert.match(workflow, /for attempt in \{1\.\.90\}/);
-  assert.match(workflow, /-f branch=main -f event=push -f head_sha="\$source"/);
-  assert.match(workflow, /if test "\$attempt" -lt 90; then sleep 30; fi/);
-  const gate = workflow.indexOf('test "$quality_ready" = true');
-  assert.ok(
-    gate > 0 &&
-      gate < workflow.indexOf("npm ci --ignore-scripts") &&
-      gate < workflow.indexOf("secrets.KK_WEB_DEPLOY_KEY"),
+  const checksIndex = steps.findIndex((step) =>
+    step.run?.includes("node --test tests/deploy/"),
   );
+  assert.ok(checksIndex >= 0 && checksIndex < packageIndex);
+  assert.match(steps[packageIndex].run, /--source-commit "\$GITHUB_SHA"/);
+  const upload = steps.find((step) =>
+    step.uses?.startsWith("actions/upload-artifact@"),
+  );
+  assert.match(upload.with.name, /github\.sha/);
+  assert.equal(upload.with["if-no-files-found"], "error");
 });
 
 async function fixture(t) {

@@ -12,14 +12,11 @@ export default function OAuthAccessPanel({
     >
       <div className="model-access-config-heading">
         <div>
-          <h3>OAuth</h3>
-          <p>授权登录会在本机完成，当前授权桥接尚未接入。</p>
+          <h3>授权状态</h3>
+          <p>当前设备的账号授权桥接尚未接入。</p>
         </div>
         <span className="model-access-config-status">待接入</span>
       </div>
-      <p>
-        账号授权、回调和会话保存由本地运行时统一处理；当前不会打开第三方登录页，也不会伪造已登录状态。
-      </p>
       <button
         type="button"
         className="settings-action secondary"

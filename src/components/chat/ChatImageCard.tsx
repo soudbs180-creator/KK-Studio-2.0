@@ -1,9 +1,15 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
+import { useAssetMediaSource } from "../../shared/useAssetMediaSource";
 import UiIcon from "../UiIcon.tsx";
+import { startImageDrag, endImageDrag } from "../../domain/canvasMediaDrag";
+
+import { CanvasMessageOrigin } from "./CanvasMessageOrigin";
 
 export interface ChatImageCardProps {
   src: string;
   alt?: string;
+  messageId?: string;
+  sourceNodeId?: string;
   status?: "pending" | "completed" | "failed";
   prompt?: string;
   onPreview?: (src: string) => void;
@@ -13,6 +19,8 @@ export interface ChatImageCardProps {
 
 export default function ChatImageCard({
   src,
+  messageId,
+  sourceNodeId,
   alt = "AI 生成图片",
   status = "completed",
   prompt,
@@ -20,17 +28,32 @@ export default function ChatImageCard({
   onSetReference,
   onDownload,
 }: ChatImageCardProps) {
-  const [loaded, setLoaded] = useState(false);
-  const [failed, setFailed] = useState(status === "failed");
+  const canvas = useContext(CanvasMessageOrigin);
+  const linked = canvas?.items.filter(
+    (item) => messageId && item.sourceMessageId === messageId,
+  );
+  const sameAsset = canvas?.items.filter(
+    (item) => item.preview === src || item.result?.src === src,
+  );
+  const origin =
+    canvas?.items.find((item) => item.id === sourceNodeId) ??
+    (linked?.length === 1 ? linked[0] : undefined) ??
+    (sameAsset?.length === 1 ? sameAsset[0] : undefined);
+  const { url, error } = useAssetMediaSource(src);
+  const [imageState, setImageState] = useState<{ url: string; ok: boolean }>();
+  const loaded = Boolean(imageState && imageState.url === url);
+  const failed =
+    status === "failed" || Boolean(error) || (loaded && !imageState?.ok);
+  const canDrag = status === "completed" && Boolean(url) && !failed;
 
   const handleDownload = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (onDownload) {
-      onDownload(src);
+      onDownload(url);
       return;
     }
     const link = document.createElement("a");
-    link.href = src;
+    link.href = url;
     link.download = `kk-generation-${Date.now()}.png`;
     document.body.appendChild(link);
     link.click();
@@ -39,20 +62,34 @@ export default function ChatImageCard({
 
   const handleSetRef = (e: React.MouseEvent) => {
     e.stopPropagation();
-    onSetReference?.(src);
+    onSetReference?.(url);
   };
 
   return (
     <div
       className={`chat-image-card ${status} ${loaded ? "is-loaded" : ""}`}
-      onClick={() => onPreview?.(src)}
+      draggable={canDrag}
+      onDragStart={(e) =>
+        canDrag &&
+        startImageDrag(e.dataTransfer, {
+          title: alt,
+          messageId,
+          src,
+          assetId: src.startsWith("kk-asset:") ? src.slice(9) : undefined,
+        })
+      }
+      onDragEnd={endImageDrag}
+      onClick={() => onPreview?.(url)}
       role="button"
       tabIndex={0}
       aria-label={`查看图片：${alt}`}
       onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
+        if (
+          e.target === e.currentTarget &&
+          (e.key === "Enter" || e.key === " ")
+        ) {
           e.preventDefault();
-          onPreview?.(src);
+          onPreview?.(url);
         }
       }}
     >
@@ -65,17 +102,15 @@ export default function ChatImageCard({
       )}
 
       {/* 图片实体 */}
-      {!failed && (
+      {url && !failed && (
         <img
-          src={src}
+          draggable={false}
+          src={url}
           alt={alt}
           className="chat-image-thumb"
           loading="lazy"
-          onLoad={() => setLoaded(true)}
-          onError={() => {
-            setLoaded(true);
-            setFailed(true);
-          }}
+          onLoad={() => setImageState({ url, ok: true })}
+          onError={() => setImageState({ url, ok: false })}
         />
       )}
 
@@ -89,6 +124,18 @@ export default function ChatImageCard({
 
       {/* 悬停与移动端操作遮罩 */}
       <div className="chat-image-actions">
+        {canvas && origin && (
+          <button
+            type="button"
+            className="chat-image-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              canvas.locate(origin.id);
+            }}
+          >
+            定位原对象
+          </button>
+        )}
         {onSetReference && (
           <button
             type="button"
@@ -96,7 +143,7 @@ export default function ChatImageCard({
             title="设为主体参考图"
             onClick={handleSetRef}
           >
-            <UiIcon name="image" size={14} />
+            <UiIcon name="image" size={12} />
             <span>设为参考</span>
           </button>
         )}
@@ -106,10 +153,10 @@ export default function ChatImageCard({
           title="全屏放大查看"
           onClick={(e) => {
             e.stopPropagation();
-            onPreview?.(src);
+            onPreview?.(url);
           }}
         >
-          <UiIcon name="eye" size={14} />
+          <UiIcon name="eye" size={12} />
           <span>放大</span>
         </button>
         <button
@@ -118,7 +165,7 @@ export default function ChatImageCard({
           title="下载图片"
           onClick={handleDownload}
         >
-          <UiIcon name="download" size={14} />
+          <UiIcon name="download" size={12} />
           <span>下载</span>
         </button>
       </div>

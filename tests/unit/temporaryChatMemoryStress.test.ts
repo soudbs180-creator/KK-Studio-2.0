@@ -3,10 +3,12 @@ import test, { type TestContext } from "node:test";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
+  agentConnection,
   createAgentConnection,
   type AgentConnection,
   type EventSourceLike,
 } from "../../src/features/agent/agentConnection.ts";
+import { createAgentHost } from "../../src/features/agent/agentHost.ts";
 import { sendProjectAgentMessage } from "../../src/features/agent/homeAgentRecovery.ts";
 import {
   createProject,
@@ -17,8 +19,6 @@ import {
 } from "../../src/features/creation/model.ts";
 import { memoryService } from "../../src/features/memory/index.ts";
 import { useMemory } from "../../src/features/memory/useMemory.ts";
-import { agentConnection } from "../../src/features/agent/agentConnection.ts";
-import { createAgentHost } from "../../src/features/agent/agentHost.ts";
 
 // -----------------------------------------------------------------------------
 // Test Helpers & Mock Infrastructure
@@ -96,6 +96,33 @@ function jsonResponse(status: number, body: unknown): Response {
   });
 }
 
+function emitTurnBinding(
+  source: FakeSource,
+  clientMessageId: string,
+  turnId: string,
+) {
+  source.emit({
+    type: "chat_message",
+    data: {
+      message: {
+        id: turnId + ":user",
+        role: "user",
+        text: "合成用户指令",
+        clientMessageId,
+        threadId: "thread-test",
+        turnId,
+      },
+    },
+  });
+}
+
+function emitTurnReceipt(source: FakeSource, turnId: string, status?: string) {
+  source.emit({
+    type: "agent_event",
+    data: { type: "turn.completed", threadId: "thread-test", turnId, status },
+  });
+}
+
 function createFakeProject(
   chats: Record<string, ChatItem>,
   activeChatId: string,
@@ -130,6 +157,7 @@ function createFakeProject(
 // -----------------------------------------------------------------------------
 
 test("ADV-CHALLENGE-01: agentConnection.sendMessage strictly blocks buildInjection and ingestMessage when isTemporary: true", async (t: TestContext) => {
+  t.mock.method(memoryService, "isEnabled", () => true);
   const harness = createHarness();
   let postedPrompt = "";
 
@@ -199,7 +227,10 @@ test("ADV-CHALLENGE-01: agentConnection.sendMessage strictly blocks buildInjecti
     isTemporary: true,
   });
 
-  assert.equal(res.ok, true, `Send failed: ${res.error}`);
+  assert.ok(res.ok && res.messageId, `Send failed: ${res.error}`);
+  emitTurnBinding(harness.sources[0], res.messageId, "temporary-turn");
+  emitTurnReceipt(harness.sources[0], "temporary-turn", "completed");
+  await new Promise(setImmediate);
   assert.equal(
     ingestCount,
     0,
@@ -217,7 +248,8 @@ test("ADV-CHALLENGE-01: agentConnection.sendMessage strictly blocks buildInjecti
   );
 });
 
-test("ADV-CHALLENGE-02: agentConnection.sendMessage permits injection & ingestion for regular chats (isTemporary: false)", async (t: TestContext) => {
+test("ADV-CHALLENGE-02: regular chat learns only from its matching successful terminal receipt", async (t: TestContext) => {
+  t.mock.method(memoryService, "isEnabled", () => true);
   const harness = createHarness();
   let postedPrompt = "";
 
@@ -263,14 +295,13 @@ test("ADV-CHALLENGE-02: agentConnection.sendMessage permits injection & ingestio
   await conn.connect();
   await new Promise((resolve) => setImmediate(resolve));
 
-  let ingestCount = 0;
+  const ingested: Parameters<typeof memoryService.ingestMessage>[] = [];
   let injectionCount = 0;
   const originalIngest = memoryService.ingestMessage;
   const originalBuild = memoryService.buildInjection;
 
   memoryService.ingestMessage = async (...args) => {
-    ingestCount++;
-    return originalIngest.apply(memoryService, args);
+    ingested.push(args);
   };
   memoryService.buildInjection = async () => {
     injectionCount++;
@@ -282,13 +313,43 @@ test("ADV-CHALLENGE-02: agentConnection.sendMessage permits injection & ingestio
     memoryService.buildInjection = originalBuild;
   });
 
-  const res = await conn.sendMessage("常规对话指令", {
-    isTemporary: false,
-  });
-
-  assert.equal(res.ok, true, `Send failed: ${res.error}`);
-  assert.equal(ingestCount, 1, "Regular chat must call ingestMessage");
-  assert.equal(injectionCount, 1, "Regular chat must call buildInjection");
+  const source = harness.sources[0];
+  for (const [turnId, status, abort] of [
+    ["failed", "failed", false],
+    ["interrupted", "interrupted", false],
+    ["unknown", undefined, false],
+    ["cancelled", "completed", true],
+    ["success", "completed", false],
+  ] as const) {
+    const res = await conn.sendMessage("常规对话指令", { isTemporary: false });
+    assert.ok(res.ok && res.messageId, `Send failed: ${res.error}`);
+    assert.equal(ingested.length, 0, "HTTP enqueue must not collect memory");
+    emitTurnBinding(source, res.messageId, turnId);
+    emitTurnReceipt(source, "unrelated-turn", "completed");
+    await new Promise(setImmediate);
+    assert.equal(
+      ingested.length,
+      0,
+      "A different turn must not collect memory",
+    );
+    if (abort) assert.equal((await conn.interrupt()).ok, true);
+    emitTurnReceipt(source, turnId, status);
+    await new Promise(setImmediate);
+    assert.equal(ingested.length, turnId === "success" ? 1 : 0);
+  }
+  assert.deepEqual(ingested[0].slice(0, 3), [
+    "常规对话指令",
+    "user",
+    {
+      sourceThreadId: "thread-test",
+      sourceTurnId: "success",
+      sourceProjectId: undefined,
+    },
+  ]);
+  emitTurnReceipt(source, "success", "completed");
+  await new Promise(setImmediate);
+  assert.equal(ingested.length, 1, "Replayed receipt must not collect again");
+  assert.equal(injectionCount, 5, "Regular chat must still build injection");
   assert.ok(
     postedPrompt.includes("【用户记忆参考】：偏好水彩风格"),
     "Turn prompt must contain injected memory for regular chat",
@@ -439,7 +500,9 @@ test("ADV-CHALLENGE-04: extractWithCodex never calls agentConnection or writes t
   // Harness 1: Configured via hook options object { isTemporary: true }
   let hook1: ReturnType<typeof useMemory> | null = null;
   function Harness1(): ReactElement | null {
-    hook1 = useMemory((msg) => feedbacks.push(msg), { isTemporary: true });
+    hook1 = useMemory((msg) => feedbacks.push(msg), agentConnection, {
+      isTemporary: true,
+    });
     return null;
   }
   renderToStaticMarkup(createElement(Harness1));
@@ -465,7 +528,7 @@ test("ADV-CHALLENGE-04: extractWithCodex never calls agentConnection or writes t
   feedbacks.length = 0;
   let hook2: ReturnType<typeof useMemory> | null = null;
   function Harness2(): ReactElement | null {
-    hook2 = useMemory((msg) => feedbacks.push(msg), {
+    hook2 = useMemory((msg) => feedbacks.push(msg), agentConnection, {
       activeChat: { isTemporary: true },
     });
     return null;
@@ -482,7 +545,7 @@ test("ADV-CHALLENGE-04: extractWithCodex never calls agentConnection or writes t
   feedbacks.length = 0;
   let hook3: ReturnType<typeof useMemory> | null = null;
   function Harness3(): ReactElement | null {
-    hook3 = useMemory((msg) => feedbacks.push(msg), true);
+    hook3 = useMemory((msg) => feedbacks.push(msg), agentConnection, true);
     return null;
   }
   renderToStaticMarkup(createElement(Harness3));
@@ -519,7 +582,9 @@ test("ADV-CHALLENGE-05: extractWithCodex blocks adversarial arguments and fake c
   let hook: ReturnType<typeof useMemory> | null = null;
   function Harness(): ReactElement | null {
     // Default hook initialized as regular chat
-    hook = useMemory((msg) => feedbacks.push(msg), { isTemporary: false });
+    hook = useMemory((msg) => feedbacks.push(msg), agentConnection, {
+      isTemporary: false,
+    });
     return null;
   }
   renderToStaticMarkup(createElement(Harness));
@@ -591,7 +656,7 @@ test("ADV-CHALLENGE-06: extractWithCodex without options respects the actual tem
   // Mount hook with no options (like in MemorySettingsSection)
   let hook: ReturnType<typeof useMemory> | null = null;
   function Harness(): ReactElement | null {
-    hook = useMemory((msg) => feedbacks.push(msg));
+    hook = useMemory((msg) => feedbacks.push(msg), agentConnection);
     return null;
   }
   renderToStaticMarkup(createElement(Harness));
@@ -626,7 +691,11 @@ test("ADV-CHALLENGE-07: extractWithCodex dynamically updates when options change
   let hookInstance: ReturnType<typeof useMemory> | null = null;
 
   function DynamicHarness(): ReactElement | null {
-    hookInstance = useMemory((msg) => feedbacks.push(msg), dynamicOptions);
+    hookInstance = useMemory(
+      (msg) => feedbacks.push(msg),
+      agentConnection,
+      dynamicOptions,
+    );
     return null;
   }
 
@@ -730,6 +799,7 @@ test("ADV-CHALLENGE-09: extractWithCodex does not falsely block regular chats", 
   const originalSend = agentConnection.sendMessage;
   const originalGetState = agentConnection.getState;
   const originalStorageMode = memoryService.storageMode;
+  t.mock.method(memoryService, "isEnabled", () => true);
 
   memoryService.storageMode = async () => "isolated";
 
@@ -759,7 +829,9 @@ test("ADV-CHALLENGE-09: extractWithCodex does not falsely block regular chats", 
 
   let hook: ReturnType<typeof useMemory> | null = null;
   function Harness(): ReactElement | null {
-    hook = useMemory((msg) => feedbacks.push(msg), { isTemporary: false });
+    hook = useMemory((msg) => feedbacks.push(msg), agentConnection, {
+      isTemporary: false,
+    });
     return null;
   }
   renderToStaticMarkup(createElement(Harness));

@@ -1,0 +1,76 @@
+import { useState } from "react";
+import UiIcon from "../UiIcon";
+import {
+  getVisibleSettingsNavGroups,
+  type SettingsSection,
+} from "./SettingsSectionData";
+
+export default function SettingsSidebar({
+  section,
+  busy,
+  onSelect,
+}: {
+  section: SettingsSection;
+  busy: boolean;
+  onSelect: (section: SettingsSection) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLocaleLowerCase();
+  const groups = getVisibleSettingsNavGroups()
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) =>
+        `${item.label} ${item.description ?? ""}`
+          .toLocaleLowerCase()
+          .includes(needle),
+      ),
+    }))
+    .filter((group) => group.items.length);
+  return (
+    <aside className="settings-sidebar" data-pencil-node="BnwUr">
+      <h1 id="settings-dialog-title">设置</h1>
+      <label className="settings-nav-search">
+        <UiIcon name="search" size={16} />
+        <input
+          type="search"
+          aria-label="搜索设置"
+          placeholder="搜索设置"
+          value={query}
+          disabled={busy}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </label>
+      <nav className="settings-nav" aria-label="设置分类">
+        {groups.map((group) => (
+          <div
+            key={group.tier}
+            className="settings-nav-group"
+            role="group"
+            aria-label={group.label}
+            data-settings-tier={group.tier}
+          >
+            <span className="settings-nav-group-label" aria-hidden="true">
+              {group.label}
+            </span>
+            {group.items.map((item) => (
+              <button
+                key={item.id}
+                data-section-id={item.id}
+                type="button"
+                className={`settings-nav-item${section === item.id ? " is-active" : ""}`}
+                aria-current={section === item.id ? "page" : undefined}
+                data-initial-focus={section === item.id || undefined}
+                disabled={busy}
+                title={busy ? "连接操作进行中，完成后可切换设置" : undefined}
+                onClick={() => onSelect(item.id)}
+              >
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </div>
+        ))}
+        {!groups.length && <p role="status">没有匹配的设置</p>}
+      </nav>
+    </aside>
+  );
+}

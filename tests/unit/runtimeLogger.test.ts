@@ -185,7 +185,7 @@ test("buildDiagnosticsText emits a header and one line per entry", () => {
   createLogger("diag").warn("with-details", { reason: "probe" });
   const text = buildDiagnosticsText({ version: "9.9.9" });
   const lines = text.split("\n");
-  assert.equal(lines[0], "# KK Studio diagnostics");
+  assert.equal(lines[0], "# KK Design diagnostics");
   assert.ok(lines.some((line) => line === "# version=9.9.9"));
   assert.ok(lines.some((line) => line.startsWith("# entries=1")));
   assert.ok(
