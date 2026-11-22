@@ -313,7 +313,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-KKD-73-AGENT-FORMAT-20261121 | 恢复全量检查的组件边界 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-73-CANVAS-FORMAT-20261121 | 恢复全量检查的组件边界 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-DESKTOP-REDRAW-20261122 | 桌面图片编辑分区与真实回图 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-FIRST-RUN-UI-20261122 | 首次连接界面对齐 Pen | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-FIRST-RUN-UI-20261122 | 首次连接界面对齐 Pen | REVIEW | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-PROJECT-COVER-UI-20261122 | 约束项目库封面 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-DESKTOP-PROXY-20261121 | 桌面模型代理与线路显示 | PARTIAL | 进行中 | P1 | none | root | 处理已在主线复现的 Agent 验证阻断后，复跑全量门禁并独立审核。 |
 | TASK-WHOLE-V1-20261121 | Desktop整包V1跑通、UI过关与基线迭代规矩 | PARTIAL | 进行中 | P0 | T5, BACKEND-TEXT-NODE, BACKEND-CONVERSATION | root | 只用桌面KK Design安装包按walkthrough完成主路径与UI终验；禁止启动.tmp/quarantine旧EXE；通过后钉基线 |
@@ -6275,7 +6275,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Worktree: `D:/KK Design/.worktrees/TASK-KKD-RELEASE-2189`
 - Modules: settings
 - Verification: NOT_VERIFIED — NOT_VERIFIED
-- Evidence: NOT VERIFIED
+- Evidence: [docs/changes/2026-11-22-release-2189-consolidation/verification.md](../../docs/changes/2026-11-22-release-2189-consolidation/verification.md)
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-22
 - Updated: 2026-11-22
