@@ -186,9 +186,12 @@ test("continuous resize retains preview choices, input, selection and switch edg
     await expect
       .poll(() =>
         toggle.evaluate((element) => {
-          const outer = element.getBoundingClientRect();
+          const hitArea = element.getBoundingClientRect();
+          const trackInset = Number.parseFloat(
+            getComputedStyle(element, "::before").right,
+          );
           const thumb = element.querySelector("span")!.getBoundingClientRect();
-          return outer.right - thumb.right;
+          return hitArea.right - trackInset - thumb.right;
         }),
       )
       .toBeCloseTo(4, 0);
