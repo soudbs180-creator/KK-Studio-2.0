@@ -53,5 +53,16 @@ test("手动签名桌面包必须来自主线，并且不触发网站发布", as
     /\$env:GITHUB_REF -cne "refs\/heads\/\$env:DEFAULT_BRANCH"/,
   );
   assert.match(workflow, /  publish:\s+if: github.event_name == 'push'/);
+  assert.match(
+    workflow,
+    /\$output = Join-Path \$env:RUNNER_TEMP 'desktop-release'/,
+  );
+  assert.match(workflow, /client:installer:receipt -- \$package \$output/);
   assert.match(workflow, /client:installer:verify.*installer-receipt\.json/);
+  assert.match(workflow, /verify-desktop:\s+needs: desktop/);
+  assert.match(
+    workflow,
+    /minisign -Vm desktop-release\/KK\.Design_x64-setup\.exe/,
+  );
+  assert.match(workflow, /publish:[\s\S]*?needs: verify-desktop/);
 });

@@ -68,14 +68,40 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $exe = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe)
           if ($exe.Count -ne 1) { throw '安装产物不唯一' }
-          New-Item -ItemType Directory desktop-release
-          Copy-Item -LiteralPath $exe[0].FullName desktop-release/KK.Design_x64-setup.exe
-          Copy-Item -LiteralPath ($exe[0].FullName + '.sig') desktop-release/KK.Design_x64-setup.exe.sig
-          npm run client:installer:receipt -- $exe[0].FullName "$env:RUNNER_TEMP/installer-receipt"
+          $payload = Join-Path $env:RUNNER_TEMP 'desktop-input'
+          $output = Join-Path $env:RUNNER_TEMP 'desktop-release'
+          New-Item -ItemType Directory $payload | Out-Null
+          $package = Join-Path $payload 'KK.Design_x64-setup.exe'
+          Copy-Item -LiteralPath $exe[0].FullName -Destination $package
+          npm run client:installer:receipt -- $package $output
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          npm run client:installer:verify -- "$env:RUNNER_TEMP/installer-receipt/installer-receipt.json"
+          Copy-Item -LiteralPath ($exe[0].FullName + '.sig') (Join-Path $output 'KK.Design_x64-setup.exe.sig')
+          npm run client:installer:verify -- (Join-Path $output 'installer-receipt.json')
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Copy-Item -LiteralPath "$env:RUNNER_TEMP/installer-receipt/installer-receipt.json" desktop-release/installer-receipt.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-build
+          path: ${{ runner.temp }}/desktop-release
+          if-no-files-found: error
+  verify-desktop:
+    needs: desktop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: desktop-build
+          path: desktop-release
+      - name: Verify the signed installer
+        shell: bash
+        env:
+          KK_UPDATER_PUBLIC_KEY: ${{ vars.KK_UPDATER_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends minisign
+          printf '%s' "$KK_UPDATER_PUBLIC_KEY" | base64 --decode > "$RUNNER_TEMP/updater.pub"
+          base64 --decode desktop-release/KK.Design_x64-setup.exe.sig > "$RUNNER_TEMP/installer.minisig"
+          minisign -Vm desktop-release/KK.Design_x64-setup.exe -p "$RUNNER_TEMP/updater.pub" -x "$RUNNER_TEMP/installer.minisig"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: signed-desktop
@@ -83,7 +109,7 @@ jobs:
           if-no-files-found: error
   publish:
     if: github.event_name == 'push'
-    needs: desktop
+    needs: verify-desktop
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -108,15 +134,8 @@ jobs:
       - run: npm run build && node deploy/build-combined-web.mjs
       - name: Prepare website, update feed and download page
         shell: bash
-        env:
-          KK_UPDATER_PUBLIC_KEY: ${{ vars.KK_UPDATER_PUBLIC_KEY }}
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends minisign
-          printf '%s' "$KK_UPDATER_PUBLIC_KEY" | base64 --decode > "$RUNNER_TEMP/updater.pub"
-          base64 --decode desktop-release/KK.Design_x64-setup.exe.sig > "$RUNNER_TEMP/installer.minisig"
-          minisign -Vm desktop-release/KK.Design_x64-setup.exe -p "$RUNNER_TEMP/updater.pub" -x "$RUNNER_TEMP/installer.minisig"
           version=${GITHUB_REF_NAME#v}
           node deploy/desktop-release.mjs dist "$GITHUB_REPOSITORY" "$version" desktop-release/KK.Design_x64-setup.exe.sig
           node deploy/package-managed-web.mjs --dist dist --out "$RUNNER_TEMP/managed-web.tar.gz" --release-id "$GITHUB_REF_NAME" --source-commit "$(git rev-parse HEAD)" --web-version "$version" > "$RUNNER_TEMP/package.json"
@@ -132,11 +151,12 @@ jobs:
           set -euo pipefail
           if gh release view "$GITHUB_REF_NAME" --json tagName >/dev/null 2>&1; then
             mkdir "$RUNNER_TEMP/released"
-            gh release download "$GITHUB_REF_NAME" -p 'KK.Design_x64-setup.exe*' -D "$RUNNER_TEMP/released"
+            gh release download "$GITHUB_REF_NAME" -p 'KK.Design_x64-setup.exe*' -p 'installer-receipt.json' -D "$RUNNER_TEMP/released"
             cmp desktop-release/KK.Design_x64-setup.exe "$RUNNER_TEMP/released/KK.Design_x64-setup.exe"
             cmp desktop-release/KK.Design_x64-setup.exe.sig "$RUNNER_TEMP/released/KK.Design_x64-setup.exe.sig"
+            cmp desktop-release/installer-receipt.json "$RUNNER_TEMP/released/installer-receipt.json"
           else
-            gh release create "$GITHUB_REF_NAME" desktop-release/KK.Design_x64-setup.exe desktop-release/KK.Design_x64-setup.exe.sig --verify-tag --title "KK Design ${GITHUB_REF_NAME#v}" --generate-notes
+            gh release create "$GITHUB_REF_NAME" desktop-release/KK.Design_x64-setup.exe desktop-release/KK.Design_x64-setup.exe.sig desktop-release/installer-receipt.json --verify-tag --title "KK Design ${GITHUB_REF_NAME#v}" --generate-notes
           fi
       - name: Stream the verified archive to the restricted deploy account
         env:

@@ -633,7 +633,8 @@ test("单张重绘使用自己的数量，不被原节点超限草稿阻止", as
     .click();
   const redraw = page.getByRole("dialog", { name: "局部重绘" });
   await redraw.getByLabel("重绘指令").fill("调整背景");
-  await expect(
-    redraw.getByRole("button", { name: "开始重绘", exact: true }),
-  ).toBeEnabled();
+  const start = redraw.getByRole("button", { name: "开始重绘", exact: true });
+  await expect(start).toBeDisabled();
+  await redraw.getByRole("checkbox", { name: "只改选区" }).uncheck();
+  await expect(start).toBeEnabled();
 });

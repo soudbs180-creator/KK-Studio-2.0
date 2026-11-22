@@ -18,10 +18,11 @@ async function openApi(page: Page): Promise<void> {
   const form = page.locator(".provider-form");
   const address = form.getByLabel("接口地址", { exact: true });
   await expect(form.getByLabel("API Key", { exact: true })).toBeVisible();
-  await expect(address).toBeHidden();
-  await expandProviderAdvanced(page);
+  await expect(form.getByLabel("提供商", { exact: true })).toBeHidden();
   await expect(address).toBeVisible();
   await expect(address).toBeEditable();
+  await expandProviderAdvanced(page);
+  await expect(form.getByLabel("提供商", { exact: true })).toBeVisible();
 }
 
 test("手机分类与接入方式有返回层级，预设只展示一个当前步骤，草稿保留", async ({

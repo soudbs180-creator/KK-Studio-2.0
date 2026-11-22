@@ -25,8 +25,8 @@ for (const width of [390, 1099, 1920]) {
     await panCanvasToRevealAction(page, redraw);
     await redraw.click();
     const model = page.getByRole("button", { name: "重绘模型", exact: true });
-    await expect(model).toHaveCSS("height", "32px");
-    await expect(model).toHaveCSS("border-radius", "1000px");
+    await expect(model).toHaveCSS("height", "40px");
+    await expect(model).toHaveCSS("border-radius", "8px");
     await model.click();
     await expect(
       page.locator(".image-edit-input .kk-model-menu"),

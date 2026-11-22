@@ -616,8 +616,15 @@
 
 .image-edit-composer .image-edit-input > .model-anchor > .model-button {
   width: 100%;
+  height: var(--kk-select-h);
   justify-content: space-between;
-  border-radius: var(--kk-input-radius);
+  border-radius: var(--kk-select-radius);
+}
+
+@media (pointer: coarse) {
+  .image-edit-composer .image-edit-input > .model-anchor > .model-button {
+    min-height: var(--kk-hit-touch);
+  }
 }
 
 .image-edit-footer {
