@@ -1,3 +1,4 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test } from "@playwright/test";
 import { expandSidebar, openWorkspace } from "./helpers";
 import { CREATION_STORAGE_KEY } from "../../src/features/creation/model";
@@ -15,7 +16,7 @@ for (const width of [390, 1099, 1920]) {
       const close = page.getByRole("button", { name: "收起对话", exact: true });
       if (await close.isVisible()) await close.click();
       await page.getByRole("button", { name: "添加资源", exact: true }).click();
-      await page.getByRole("menuitem", { name: label, exact: true }).click();
+      await addNodeChoice(page, label);
       const node = page
         .getByTestId(new RegExp(`^canvas-node-added-${kind}-`))
         .last();

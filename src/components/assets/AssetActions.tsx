@@ -1,8 +1,9 @@
 import UiIcon from "../UiIcon";
 import type { RefObject } from "react";
-import type { AssetArchiveState } from "../../features/creation/useAssetArchive";
+import type { AssetArchiveState } from "../../features/creation/index.ts";
 
 interface AssetActionsProps {
+  showImport?: boolean;
   showSubjectActions: boolean;
   busy: boolean;
   onCreate: () => void;
@@ -14,6 +15,7 @@ interface AssetActionsProps {
 
 export default function AssetActions({
   showSubjectActions,
+  showImport = showSubjectActions,
   busy,
   onCreate,
   input,
@@ -23,19 +25,21 @@ export default function AssetActions({
 }: AssetActionsProps) {
   return (
     <>
-      {showSubjectActions && (
+      {showImport && (
         <div className="asset-bottom-actions">
-          <button className="kk-button kk-button--primary" onClick={onCreate}>
-            <UiIcon name="add" size={14} />
-            创建主体
-          </button>
+          {showSubjectActions && (
+            <button className="kk-button kk-button--primary" onClick={onCreate}>
+              <UiIcon name="add" size={12} />
+              创建主体
+            </button>
+          )}
           <button
             className="kk-button kk-button--secondary"
             disabled={busy}
             onClick={() => input.current?.click()}
           >
-            <UiIcon name="upload" size={14} />
-            {busy ? "正在导入" : "导入资源包"}
+            <UiIcon name="upload" size={12} />
+            {busy ? "正在导入" : showSubjectActions ? "导入资源包" : "导入"}
           </button>
         </div>
       )}

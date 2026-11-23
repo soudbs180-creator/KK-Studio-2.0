@@ -1,4 +1,4 @@
-import { radii } from "./geometry.ts";
+import { radii, typography } from "./geometry.ts";
 import type { CreationTaskStatus } from "@kk-studio/creation-contracts";
 import { Text, View } from "react-native";
 import { useTheme } from "./theme.tsx";
@@ -27,7 +27,7 @@ export function Status({ status }: { status: CreationTaskStatus }) {
     >
       <Text
         style={{
-          fontSize: 13,
+          ...typography.caption,
           color:
             status === "failed" || status === "unknown"
               ? t.danger

@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import type {
   CreationTask,
   CreationTaskOutput,
@@ -70,7 +71,7 @@ export function TaskOutput({ output }: { output: CreationTaskOutput }) {
           label={`查看原件 ${output.index + 1}`}
           onPress={() =>
             router.push({
-              pathname: "/materials/[id]",
+              pathname: mobilePath("asset-detail"),
               params: { id: output.assetId! },
             })
           }

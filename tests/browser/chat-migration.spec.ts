@@ -9,7 +9,11 @@ import {
   type CreationSnapshot,
 } from "../../src/features/creation/model";
 import { startAgentServer } from "../helpers/agentServer";
-import { expandSidebar, waitForConversationPanelSettled } from "./helpers";
+import {
+  openConversationOptions,
+  expandSidebar,
+  waitForConversationPanelSettled,
+} from "./helpers";
 
 async function stored(page: Page): Promise<CreationSnapshot> {
   return page.evaluate(
@@ -104,6 +108,7 @@ test("ordinary old chats edit and send within their own canonical scope and reop
     await input.fill("编辑后的 B");
     await page.getByRole("tab", { name: "聊天 A", exact: true }).click();
     await expect(input).toHaveValue("编辑后的 A");
+    await openConversationOptions(page);
     await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
     await expect(page.locator(".chat-agent-banner")).toContainText("已连接");
     await page.getByRole("button", { name: "发送消息", exact: true }).click();

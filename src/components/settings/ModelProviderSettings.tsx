@@ -1,21 +1,23 @@
 import { useRef, useState } from "react";
-import { testProviderConnection } from "./testProviderConnection";
-import { credentialId } from "../../features/creation/providerCredentials";
+import {
+  cancelProviderModelCatalog,
+  refreshProviderModelCatalog,
+} from "./testProviderConnection";
 import {
   clearProviderConnectionKey,
+  credentialId,
   providerSaveErrorMessage,
+  readProviderConnections,
   saveProviderConnection,
-} from "../../features/creation/providerSaveRecovery";
-import ProviderConnectionStatus from "./ProviderConnectionStatus";
+} from "../../features/creation/index.ts";
 import ProviderConnectionList from "./ProviderConnectionList";
 import ProviderProfileFields from "./ProviderProfileFields";
 import ProviderSettingsActions from "./ProviderSettingsActions";
 import ProviderModelCatalog from "./ProviderModelCatalog";
-import { readProviderConnections } from "../../features/creation/providerRegistry";
 import type { ProviderConnection } from "../../domain/providerConnections";
 import { providerNeedsKey } from "../../domain/providerProtocol.ts";
+import { DEFAULT_MODEL_PROVIDER } from "../../domain/modelProvider.ts";
 import { useProviderCredentialState } from "./useProviderCredentialState";
-import ProviderCredentialStatus from "./ProviderCredentialStatus";
 import {
   resolveModelProviderConnection,
   validateModelProviderProfile,
@@ -23,23 +25,45 @@ import {
 } from "./modelProviderSettingsState";
 import useScopedModelProviderDraft, {
   readModelProviderDraft,
+  savedConnectionProfile,
 } from "./useScopedModelProviderDraft";
 import { isLocalProviderUrl } from "../../domain/providerUrl";
-import { providerChannel } from "../../domain/modelChannels";
 export default function ModelProviderSettings({
   onFeedback,
   scope = "official",
   active = true,
   onBusyChange,
   onOpenGoogle,
+  initialConnection,
+  newConnection,
+  onboarding = false,
 }: {
-  onFeedback: (message: string) => void;
+  onFeedback?: (message: string) => void;
+  onboarding?: boolean;
+  initialConnection?: ProviderConnection;
+  newConnection?: boolean;
   scope?: "official" | "relay" | "local";
   active?: boolean;
   onBusyChange?: (busy: boolean) => void;
   onOpenGoogle: () => void;
 }) {
-  const [initial] = useState(() => readModelProviderDraft(scope));
+  const [initial] = useState(() => {
+    if (
+      initialConnection?.baseUrl &&
+      initialConnection.kind !== "local_comfyui" &&
+      initialConnection.kind !== "user_oauth_local"
+    ) {
+      return {
+        profile: savedConnectionProfile(initialConnection),
+        credentialRef:
+          initialConnection.credentialRef ??
+          credentialId(initialConnection.baseUrl, initialConnection.provider),
+      };
+    }
+    const draft = readModelProviderDraft(scope, newConnection);
+    if (onboarding) draft.profile.name = DEFAULT_MODEL_PROVIDER.name;
+    return draft;
+  });
   const [profile, setProfile] = useState(initial.profile);
   const [apiKey, setApiKey] = useState("");
   const [credentialRef, setCredentialRef] = useState(initial.credentialRef);
@@ -60,7 +84,7 @@ export default function ModelProviderSettings({
     profile.baseUrl,
     credentialRef,
     requestRef,
-    providerNeedsKey(profile),
+    Boolean(profile.baseUrl.trim()) && providerNeedsKey(profile),
   );
   const credentialBlocked =
     credentialStatus === "loading" || credentialStatus === "error";
@@ -70,6 +94,7 @@ export default function ModelProviderSettings({
   }
   const updateMany = useScopedModelProviderDraft({
     scope,
+    newConnection,
     profile,
     apiKey,
     credentialRef,
@@ -112,7 +137,7 @@ export default function ModelProviderSettings({
         message: "连接信息已保存。API Key 不会写入浏览器存储或项目快照。",
       });
       window.dispatchEvent(new CustomEvent("kk:model-provider-changed"));
-      onFeedback(
+      onFeedback?.(
         "模型接入连接信息已保存；API Key 未写入浏览器存储或项目快照。",
       );
     } catch (error) {
@@ -131,17 +156,7 @@ export default function ModelProviderSettings({
   function selectConnection(connection: ProviderConnection): void {
     if (saving || !connection.baseUrl) return;
     cancelRequest();
-    setProfile({
-      version: 1,
-      connectionId: connection.id,
-      name: connection.provider,
-      baseUrl: connection.baseUrl,
-      model: connection.model ?? "",
-      protocol: connection.protocol,
-      authMode: connection.authMode,
-      channel: providerChannel(connection),
-      priority: connection.priority,
-    });
+    setProfile(savedConnectionProfile(connection));
     setCredentialRef(
       connection.credentialRef ??
         credentialId(connection.baseUrl, connection.provider),
@@ -182,7 +197,7 @@ export default function ModelProviderSettings({
     if (!active || saving || credentialBlocked || requestRef.current) return;
     const valid = validate();
     if (valid)
-      await testProviderConnection({
+      await refreshProviderModelCatalog({
         valid,
         apiKey,
         credentialRef,
@@ -192,85 +207,93 @@ export default function ModelProviderSettings({
         onFeedback,
       });
   }
+  const catalog = (
+    <ProviderModelCatalog
+      connection={resolveModelProviderConnection(
+        profile,
+        credentialRef,
+        connections,
+      )}
+      profile={profile}
+      onSelect={(model) => updateMany({ model })}
+      loading={connection.kind === "loading"}
+    />
+  );
   return (
     <form
       className="provider-form"
       onSubmit={(event) => event.preventDefault()}
     >
-      <ProviderConnectionStatus
-        kind={connection.kind}
-        message={connection.message}
-      />
-      <ProviderCredentialStatus
-        status={credentialStatus}
-        onRetry={retryCredentialLoad}
-      />
       <fieldset
         disabled={saving}
         className="provider-edit-fields"
         aria-label="API 连接信息"
       >
-        <div className="provider-connection-editor">
-          <ProviderProfileFields
-            scope={scope}
-            onOpenGoogle={onOpenGoogle}
-            profile={profile}
-            apiKey={apiKey}
-            hasStoredKey={hasStoredKey}
-            credentialStatus={credentialStatus}
-            onUpdate={(field, value) => updateMany({ [field]: value })}
-            onUpdateMany={updateMany}
-            onApiKeyChange={(value) => {
-              if (saving) return;
-              cancelRequest();
-              setApiKey(value);
-              setConnection({
-                kind: "idle",
-                message: "密钥已更改，请重新测试连接。",
-              });
-            }}
-          />
+        <ProviderProfileFields
+          scope={scope}
+          onboarding={onboarding}
+          catalog={onboarding ? catalog : undefined}
+          onOpenGoogle={onOpenGoogle}
+          profile={profile}
+          apiKey={apiKey}
+          hasStoredKey={hasStoredKey}
+          credentialStatus={credentialStatus}
+          onUpdate={(field, value) => updateMany({ [field]: value })}
+          onUpdateMany={updateMany}
+          onApiKeyChange={(value) => {
+            if (saving) return;
+            cancelRequest();
+            setApiKey(value);
+            setConnection({
+              kind: "idle",
+              message: "密钥已更改，请重新测试连接。",
+            });
+          }}
+        >
           <ProviderSettingsActions
+            onboarding={onboarding}
+            connection={
+              onboarding && connection.kind === "idle" && !profile.connectionId
+                ? undefined
+                : connection
+            }
+            credential={{
+              status: credentialStatus,
+              onRetry: retryCredentialLoad,
+            }}
             saving={saving || credentialBlocked}
             hasKey={
-              providerNeedsKey(profile) && Boolean(hasStoredKey || apiKey)
+              providerNeedsKey(profile) &&
+              Boolean(hasStoredKey || (!onboarding && apiKey))
             }
             testing={connection.kind === "loading"}
             onSave={() => void save()}
             onClear={() => void clearKey()}
             onTest={() => void testConnection()}
-            onCancel={() => {
-              requestRef.current?.abort("user");
-              setConnection({ kind: "loading", message: "正在取消连接测试…" });
-            }}
+            onCancel={() =>
+              setConnection(cancelProviderModelCatalog(requestRef))
+            }
           />
-        </div>
-        <ProviderConnectionList
-          connections={
-            scope === "local"
-              ? connections.filter(
-                  (item) =>
-                    item.kind === "user_byok" &&
-                    item.baseUrl &&
-                    isLocalProviderUrl(item.baseUrl),
-                )
-              : connections
-          }
-          activeBaseUrl={profile.baseUrl}
-          activeCredentialRef={credentialRef}
-          activeConnectionId={profile.connectionId}
-          onSelect={selectConnection}
-        />
-        <ProviderModelCatalog
-          connection={resolveModelProviderConnection(
-            profile,
-            credentialRef,
-            connections,
-          )}
-          profile={profile}
-          onSelect={(model) => updateMany({ model })}
-          loading={connection.kind === "loading"}
-        />
+        </ProviderProfileFields>
+        {!onboarding && (
+          <ProviderConnectionList
+            connections={
+              scope === "local"
+                ? connections.filter(
+                    (item) =>
+                      item.kind === "user_byok" &&
+                      item.baseUrl &&
+                      isLocalProviderUrl(item.baseUrl),
+                  )
+                : connections
+            }
+            activeBaseUrl={profile.baseUrl}
+            activeCredentialRef={credentialRef}
+            activeConnectionId={profile.connectionId}
+            onSelect={selectConnection}
+          />
+        )}
+        {!onboarding && catalog}
       </fieldset>
     </form>
   );

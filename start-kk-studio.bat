@@ -12,8 +12,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-rem Check source freshness on every launch. The existing launcher rebuilds
-rem only missing/stale releases and never starts the old executable on failure.
+rem Rebuild only missing or stale releases. Never start an old executable on failure.
 node "%~dp0scripts\windows\desktop-release.mjs" %*
 if errorlevel 1 (
     echo [KK Design] Desktop launch failed. The previous release was not started.

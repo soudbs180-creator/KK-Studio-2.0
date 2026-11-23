@@ -9,6 +9,7 @@ export function createAgentEventStream(
   url: string,
   token: string,
   fetcher: typeof fetch = fetch,
+  binding?: string,
 ): EventSourceLike {
   const controller = new AbortController();
   const source: EventSourceLike = {
@@ -19,7 +20,11 @@ export function createAgentEventStream(
   void (async () => {
     try {
       const response = await fetcher(url, {
-        headers: { Accept: "text/event-stream", "x-canvas-agent-token": token },
+        headers: {
+          Accept: "text/event-stream",
+          "x-canvas-agent-token": token,
+          ...(binding ? { "x-kk-client-binding": binding } : {}),
+        },
         signal: controller.signal,
         cache: "no-store",
       });

@@ -1,10 +1,18 @@
+import { isTauri } from "@tauri-apps/api/core";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import UiIcon from "../UiIcon";
 import {
-  ACCENT_PRESETS,
+  DEFAULT_HISTORY_LIMIT,
   type SettingsPreferences,
 } from "../../domain/settings";
+import GeneralAppearance from "./GeneralAppearance";
+import { appPlatform, appVersion } from "../../runtime/appInfo";
 import { SettingRow, SettingsToggle } from "./SettingsControls";
 import AppUpdateSettings from "./AppUpdateSettings";
 import GeneralAdvancedPreferences from "./GeneralAdvancedPreferences";
+import SettingsStepper from "./SettingsStepper";
+
+import GeneralSystemSettings from "./GeneralSystemSettings";
 
 interface GeneralSettingsProps {
   preferences: SettingsPreferences;
@@ -19,188 +27,203 @@ export default function GeneralSettings({
   onReset,
   generalDetail,
 }: GeneralSettingsProps) {
-  const desktopReason = "Prototype · 系统集成尚未接入，当前不可用。";
+  const [short, setShort] = useState(
+    () => window.matchMedia("(max-height: 640px)").matches,
+  );
+  const [group, setGroup] = useState<"creation" | "system" | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const returnTo = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    const media = window.matchMedia("(max-height: 640px)");
+    function resize() {
+      setShort(media.matches);
+      if (!media.matches) setGroup(null);
+    }
+    resize();
+    media.addEventListener("change", resize);
+    return () => media.removeEventListener("change", resize);
+  }, []);
+  useLayoutEffect(() => {
+    if (short && group) heading.current?.focus();
+    else if (returnTo.current) {
+      if (short) returnTo.current.focus();
+      returnTo.current = null;
+    }
+  }, [short, group]);
+
+  if (generalDetail === "updates") {
+    return <AppUpdateSettings />;
+  }
+
   return (
     <>
-      <h2 className="settings-page-title" id="settings-section-title">
-        通用
+      {short && group && (
+        <button
+          type="button"
+          className="settings-action secondary"
+          onClick={() => setGroup(null)}
+        >
+          返回通用设置
+        </button>
+      )}
+      <h2
+        className="settings-page-title"
+        id="settings-section-title"
+        ref={heading}
+        tabIndex={-1}
+      >
+        {short && group
+          ? group === "creation"
+            ? "创作偏好"
+            : "桌面与系统"
+          : "通用设置"}
       </h2>
-      <div className="settings-general-rows">
-        <SettingRow id="language" title="语言" description="选择应用显示的语言">
-          <span title="当前原型仅提供中文，其他语言尚未翻译。">
-            <select
-              className="settings-select"
-              aria-labelledby="language-label"
-              aria-describedby="language-reason"
-              value="zh-CN"
-              disabled
-            >
-              <option value="zh-CN">中文</option>
-            </select>
-          </span>
-          <span className="settings-visually-hidden" id="language-reason">
-            当前原型仅提供中文，其他语言尚未翻译。
-          </span>
-        </SettingRow>
-        <SettingRow
-          id="theme"
-          title="主题"
-          description="选择浅色、深色或跟随系统主题"
-        >
-          <select
-            className={`settings-select${preferences.theme === "dark" ? " is-dark-theme" : ""}`}
-            aria-labelledby="theme-label"
-            value={preferences.theme}
-            onChange={(event) =>
-              onChange({
-                theme: event.target.value as SettingsPreferences["theme"],
-              })
-            }
-          >
-            <option value="dark">深色</option>
-            <option value="light">浅色</option>
-            <option value="system">跟随系统</option>
-          </select>
-        </SettingRow>
-        <SettingRow
-          id="accent"
-          title="强调色"
-          description="应用于按钮、链接、焦点和选中状态"
-        >
-          <select
-            className="settings-select"
-            aria-labelledby="accent-label"
-            aria-describedby="accent-description"
-            value={preferences.accent}
-            onChange={(event) =>
-              onChange({
-                accent: event.target.value as SettingsPreferences["accent"],
-              })
-            }
-          >
-            {ACCENT_PRESETS.map(({ id, label }) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
+      {(!short || !group) && (
+        <p className="settings-page-intro">
+          {short
+            ? "常用选项直接修改，其他偏好按组进入。"
+            : "偏好修改后立即生效；保存失败时保留选项并提供重试。"}
+        </p>
+      )}
+      <div
+        className="settings-general-rows"
+        data-pencil-node={
+          short
+            ? group === "creation"
+              ? "N9CXVH"
+              : group === "system"
+                ? isTauri()
+                  ? "w1M1W"
+                  : "RbCQt"
+                : "IqadT"
+            : "kKk2I"
+        }
+      >
+        {(!short || !group) && (
+          <GeneralAppearance preferences={preferences} onChange={onChange} />
+        )}
+        {short && (
+          <div hidden={group !== null} className="general-group-links">
+            {(["creation", "system"] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                className="package-setting-row"
+                aria-label={key === "creation" ? "创作偏好" : "桌面与系统"}
+                onClick={(event) => {
+                  returnTo.current = event.currentTarget;
+                  setGroup(key);
+                }}
+              >
+                <span>
+                  <strong>
+                    {key === "creation" ? "创作偏好" : "桌面与系统"}
+                  </strong>
+                  <small>
+                    {key === "creation"
+                      ? "浮岛布局、撤销历史、生成水印"
+                      : isTauri()
+                        ? "关闭窗口行为、开机启动、防止休眠"
+                        : "使用说明、版本状态与偏好重置"}
+                  </small>
+                </span>
+                <UiIcon name="chevron-right" size={16} />
+              </button>
             ))}
-          </select>
-        </SettingRow>
-        <SettingRow
-          id="floating"
-          title="浮岛布局"
-          description="使用带有玻璃边框的浮动卡片布局"
+          </div>
+        )}
+        <section
+          hidden={short && group !== "creation"}
+          className="settings-general-section"
+          data-figma-node="4457:63564"
+          aria-labelledby="settings-creation-title"
         >
-          <SettingsToggle
+          <h3
+            hidden={short}
+            id="settings-creation-title"
+            className="settings-general-heading"
+          >
+            创作偏好
+          </h3>
+          <SettingRow
             id="floating"
-            checked={preferences.floatingLayout}
-            onChange={(floatingLayout) => onChange({ floatingLayout })}
-          />
-        </SettingRow>
-        <SettingRow
-          id="historyLimit"
-          title="画布历史步数"
-          description="画布撤销 / 重做的历史步数（范围 5~100 步，默认 20 步）"
-        >
-          <div className="settings-stepper-wrap">
-            <button
-              type="button"
-              className="settings-stepper-btn"
-              aria-label="减少步数"
-              onClick={() => {
-                const current = preferences.historyLimit ?? 20;
-                onChange({ historyLimit: Math.max(5, current - 5) });
-              }}
-            >
-              −
-            </button>
-            <input
-              type="number"
+            title="浮岛布局"
+            description="工作区改为浮动卡片"
+          >
+            <SettingsToggle
+              id="floating"
+              checked={preferences.floatingLayout}
+              onChange={(floatingLayout) => onChange({ floatingLayout })}
+            />
+          </SettingRow>
+
+          <SettingRow
+            id="historyLimit"
+            title="撤销历史"
+            description={`5–100 步，默认 ${DEFAULT_HISTORY_LIMIT} 步。`}
+          >
+            <SettingsStepper
               id="historyLimit"
-              className="settings-stepper-input"
-              aria-labelledby="historyLimit-label"
-              aria-describedby="historyLimit-description"
+              value={preferences.historyLimit}
               min={5}
               max={100}
-              value={preferences.historyLimit ?? 20}
-              onChange={(event) => {
-                const val = parseInt(event.target.value, 10);
-                if (!isNaN(val)) {
-                  onChange({ historyLimit: Math.max(5, Math.min(100, val)) });
-                }
-              }}
+              step={5}
+              labelledBy="historyLimit-label"
+              describedBy="historyLimit-description"
+              onChange={(historyLimit) => onChange({ historyLimit })}
             />
-            <button
-              type="button"
-              className="settings-stepper-btn"
-              aria-label="增加步数"
-              onClick={() => {
-                const current = preferences.historyLimit ?? 20;
-                onChange({ historyLimit: Math.min(100, current + 5) });
-              }}
-            >
-              +
-            </button>
-          </div>
-        </SettingRow>
-        <details className="settings-disclosure">
-          <summary>系统与未接入偏好</summary>
-          <div className="settings-general-rows">
-            <SettingRow
+          </SettingRow>
+
+          <SettingRow
+            id="watermark"
+            title="生成内容水印"
+            description="服务商协议暂未开放水印开关。"
+            className="settings-watermark-row"
+          >
+            <SettingsToggle
               id="watermark"
-              title="去除水印"
-              description="当前模型协议未提供水印参数，暂不能影响生成结果。"
-              className="settings-watermark-row"
-            >
-              <SettingsToggle
-                id="watermark"
-                checked={false}
-                disabledReason="Prototype · 当前模型协议未提供水印参数，暂不能影响生成结果。"
-              />
-            </SettingRow>
-            <p className="settings-system-label">
-              系统 <span title={desktopReason}>仅桌面端</span>
-            </p>
-            <SettingRow
-              id="tray"
-              title="系统托盘"
-              description="在系统托盘显示应用图标"
-            >
-              <SettingsToggle
-                id="tray"
-                checked={false}
-                disabledReason={desktopReason}
-              />
-            </SettingRow>
-            <SettingRow
-              id="sleep"
-              title="防止系统休眠"
-              description="应用运行时阻止系统进入睡眠状态"
-            >
-              <SettingsToggle
-                id="sleep"
-                checked={false}
-                disabledReason={desktopReason}
-              />
-            </SettingRow>
-            <SettingRow
-              id="autostart"
-              title="开机自启动"
-              description="登录时自动启动应用"
-            >
-              <SettingsToggle
-                id="autostart"
-                checked={false}
-                disabledReason={desktopReason}
-              />
-            </SettingRow>
+              checked={false}
+              disabledReason="服务商协议暂未开放水印开关"
+            />
+          </SettingRow>
+        </section>
+        {(!short || group === "system") && (
+          <GeneralSystemSettings
+            short={short}
+            preferences={preferences}
+            onChange={onChange}
+          />
+        )}
+
+        <div
+          hidden={short && group !== "system"}
+          className="settings-general-version"
+          data-figma-node="655:142688"
+        >
+          <div>
+            <span className="settings-general-version-title">版本状态</span>
+            <div className="settings-general-version-description">
+              当前运行版本 v{appVersion} · {appPlatform()}
+              。检查更新请前往「软件更新」。
+            </div>
           </div>
-        </details>
+          <span className="settings-general-version-ready kk-pill-box">
+            已就绪
+          </span>
+        </div>
+        {short && !group && (
+          <p className="settings-section-intro">
+            偏好修改后立即生效；失败时保留选项并可重试。
+          </p>
+        )}
       </div>
-      <AppUpdateSettings />
-      <GeneralAdvancedPreferences
-        open={generalDetail === "advanced"}
-        onReset={onReset}
-      />
+
+      {(!short || group === "system" || generalDetail === "advanced") && (
+        <GeneralAdvancedPreferences
+          open={generalDetail === "advanced"}
+          onReset={onReset}
+        />
+      )}
     </>
   );
 }

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import type { MemoryAgentPort } from "../../packages/creation-contracts/index.ts";
 import { agentConnection } from "../../src/features/agent/agentConnection.ts";
 import { createAgentHost } from "../../src/features/agent/agentHost.ts";
 import {
@@ -17,6 +18,40 @@ import {
   useMemory,
   type UseMemoryOptions,
 } from "../../src/features/memory/useMemory.ts";
+
+test("memory observes the injected Agent port rather than a global connection", async () => {
+  for (const status of ["connected", "disconnected"]) {
+    let sends = 0;
+    const port: MemoryAgentPort = {
+      getState: () => ({
+        status,
+        connectionRevision: 1,
+        sending: false,
+        conversation: null,
+        messages: [],
+      }),
+      getProjectId: () => null,
+      getExecutionBlockReason: () => undefined,
+      sendMessage: async () => {
+        sends++;
+        return { ok: false, error: "no conversation" };
+      },
+    };
+    let hook: ReturnType<typeof useMemory> | undefined;
+    function Harness() {
+      hook = useMemory(() => {}, port);
+      return null;
+    }
+    renderToStaticMarkup(createElement(Harness));
+    assert.equal(hook!.codexConnected, status === "connected");
+    await hook!.extractWithCodex();
+    assert.equal(
+      sends,
+      0,
+      "a port without a conversation cannot submit extraction",
+    );
+  }
+});
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -115,7 +150,11 @@ function extractionHarness(
   });
   let hook: ReturnType<typeof useMemory> | undefined;
   function Harness() {
-    hook = useMemory((message) => feedback.push(message), options);
+    hook = useMemory(
+      (message) => feedback.push(message),
+      agentConnection,
+      options,
+    );
     return null;
   }
   renderToStaticMarkup(createElement(Harness));
@@ -148,7 +187,13 @@ function extractionHarness(
     pollIfWaiting() {
       poll?.();
     },
-    complete() {
+    complete(status: "completed" | "failed" = "completed") {
+      state.lastTurnReceipt = {
+        clientMessageId: "synthetic-request",
+        threadId: "synthetic-thread",
+        turnId: "synthetic-turn",
+        status,
+      };
       state.messages = [
         {
           id: "user",
@@ -319,7 +364,17 @@ for (const scope of [
     });
     assert.deepEqual(
       h.saved.map((args) => args.slice(0, 3)),
-      [["记忆：用户偏好合成测试颜色", "synthetic-thread", 7]],
+      [
+        [
+          "记忆：用户偏好合成测试颜色",
+          {
+            sourceThreadId: "synthetic-thread",
+            sourceTurnId: "synthetic-turn",
+            sourceProjectId: h.project.id,
+          },
+          7,
+        ],
+      ],
     );
     assert.equal((h.saved[0]?.[3] as () => boolean)(), true);
     assert.ok(
@@ -327,6 +382,17 @@ for (const scope of [
     );
   });
 }
+
+test("a completed assistant item from a failed turn is never saved", async (t) => {
+  const h = extractionHarness(t);
+  h.allowReply();
+  const pending = h.hook.extractWithCodex();
+  await new Promise(setImmediate);
+  h.complete("failed");
+  h.poll();
+  await pending;
+  assert.equal(h.saved.length, 0);
+});
 
 for (const revokeAt of ["queued", "read", "fingerprint", "never"] as const) {
   test(`manual extraction storage authorization is checked when scope changes ${revokeAt}`, async (t) => {

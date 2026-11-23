@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { router } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
 import { sharePortableText } from "../application/portableFiles";
@@ -64,7 +65,7 @@ export default function ProjectMessagesScreen() {
             </Label>
             <Action
               label="查看全文 / 编辑 / 管理"
-              onPress={() => router.push(`/messages/${m.id}`)}
+              onPress={() => router.push(mobilePath("message-detail", m.id))}
             />
           </Card>
         ))}

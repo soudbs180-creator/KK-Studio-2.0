@@ -1,0 +1,63 @@
+.minimax-projects,
+.minimax-exchange {
+  color: var(--kk-text-secondary);
+  max-width: 100%;
+}
+.minimax-project-list,
+.minimax-exchange[open] {
+  background: var(--kk-bg-surface);
+  outline: thin solid var(--kk-border-subtle);
+  border-radius: var(--ui-radius-menu);
+  padding: var(--ui-gap-relaxed);
+}
+.minimax-project-list {
+  margin-block-start: var(--ui-gap-standard);
+  display: grid;
+  gap: var(--ui-gap-standard);
+  text-align: start;
+  max-height: 45vh;
+  overflow: auto;
+}
+.minimax-project-list p,
+.minimax-exchange p {
+  margin-block: var(--ui-gap-standard);
+}
+.minimax-project-list summary,
+.minimax-exchange summary {
+  cursor: pointer;
+}
+.canvas-drop-hint,
+.canvas-drop-actions {
+  position: absolute;
+  z-index: var(--kk-z-popover);
+  top: var(--kk-settings-nav-pad-top);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--kk-bg-surface);
+  color: var(--kk-text-primary);
+  padding: var(--ui-gap-standard) var(--ui-gap-relaxed);
+  border-radius: var(--ui-radius-control);
+}
+.canvas-drop-hint {
+  pointer-events: none;
+}
+.canvas-node[data-image-drop-target] {
+  outline: var(--ui-focus-width) solid var(--kk-text-accent);
+}
+
+.minimax-workspace-card {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-gap-standard);
+  justify-content: flex-start;
+}
+.minimax-workspace-card small {
+  margin-inline-start: auto;
+  color: var(--kk-text-secondary);
+}
+.minimax-workspace-cover {
+  inline-size: 4rem;
+  block-size: 2.5rem;
+  object-fit: cover;
+  border-radius: var(--ui-radius-control);
+}

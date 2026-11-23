@@ -2,7 +2,7 @@ export interface CanvasPreferences {
   version: 1;
   snapEnabled: boolean;
   showConnections: boolean;
-  backgroundPattern: "dots" | "grid";
+  backgroundPattern: "plain" | "dots" | "grid";
   backgroundColor: string;
 }
 
@@ -10,12 +10,16 @@ export const DEFAULT_CANVAS_PREFERENCES: CanvasPreferences = {
   version: 1,
   snapEnabled: false,
   showConnections: true,
-  backgroundPattern: "dots",
+  backgroundPattern: "plain",
   backgroundColor: "#0a0a0a",
 };
 
 function isColor(value: unknown): value is string {
   return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+}
+
+function readPattern(pattern: unknown): CanvasPreferences["backgroundPattern"] {
+  return pattern === "dots" || pattern === "grid" ? pattern : "plain";
 }
 
 export function parseCanvasPreferences(raw: string | null): CanvasPreferences {
@@ -36,8 +40,7 @@ export function parseCanvasPreferences(raw: string | null): CanvasPreferences {
         typeof candidate.showConnections === "boolean"
           ? candidate.showConnections
           : DEFAULT_CANVAS_PREFERENCES.showConnections,
-      backgroundPattern:
-        candidate.backgroundPattern === "grid" ? "grid" : "dots",
+      backgroundPattern: readPattern(candidate.backgroundPattern),
       backgroundColor: isColor(candidate.backgroundColor)
         ? candidate.backgroundColor
         : DEFAULT_CANVAS_PREFERENCES.backgroundColor,
@@ -54,8 +57,7 @@ export function serializeCanvasPreferences(
     version: 1,
     snapEnabled: Boolean(preferences.snapEnabled),
     showConnections: Boolean(preferences.showConnections),
-    backgroundPattern:
-      preferences.backgroundPattern === "grid" ? "grid" : "dots",
+    backgroundPattern: readPattern(preferences.backgroundPattern),
     backgroundColor: isColor(preferences.backgroundColor)
       ? preferences.backgroundColor
       : DEFAULT_CANVAS_PREFERENCES.backgroundColor,

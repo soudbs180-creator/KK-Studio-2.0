@@ -83,7 +83,7 @@ export function themeTokens(theme: string, accent: string) {
     if (seen.has(name)) throw new Error(`Cyclic token ${name}`);
     seen.add(name);
     const value = tokens[name];
-    const reference = value.match(/^var\((--[\w-]+)\)$/);
+    const reference = value.match(/^var\(\s*(--[\w-]+)\s*\)$/);
     return reference ? resolve(reference[1], seen) : value;
   }
   return resolve;

@@ -156,19 +156,19 @@ test("CHALLENGE 1: clampHistoryLimit handles exhaustive boundary and extreme val
   assert.equal(clampHistoryLimit(100.99), 100);
 
   // NaN and Infinities
-  assert.equal(clampHistoryLimit(NaN), 20);
-  assert.equal(clampHistoryLimit(Infinity), 20);
-  assert.equal(clampHistoryLimit(-Infinity), 20);
+  assert.equal(clampHistoryLimit(NaN), 50);
+  assert.equal(clampHistoryLimit(Infinity), 50);
+  assert.equal(clampHistoryLimit(-Infinity), 50);
 
   // Null, undefined, empty string
-  assert.equal(clampHistoryLimit(null), 20);
-  assert.equal(clampHistoryLimit(undefined), 20);
-  assert.equal(clampHistoryLimit(""), 20);
+  assert.equal(clampHistoryLimit(null), 50);
+  assert.equal(clampHistoryLimit(undefined), 50);
+  assert.equal(clampHistoryLimit(""), 50);
 
   // Whitespace & Non-numeric strings
   assert.equal(clampHistoryLimit("   "), 5); // Number("   ") is 0 -> clamped to 5
-  assert.equal(clampHistoryLimit("foo"), 20);
-  assert.equal(clampHistoryLimit("100abc"), 20);
+  assert.equal(clampHistoryLimit("foo"), 50);
+  assert.equal(clampHistoryLimit("100abc"), 50);
 
   // Numeric string parsing
   assert.equal(clampHistoryLimit("-50"), 5);
@@ -181,10 +181,10 @@ test("CHALLENGE 1: clampHistoryLimit handles exhaustive boundary and extreme val
   // Objects, booleans and arrays
   assert.equal(clampHistoryLimit(true), 5); // Number(true) = 1 -> 5
   assert.equal(clampHistoryLimit(false), 5); // Number(false) = 0 -> 5
-  assert.equal(clampHistoryLimit({}), 20); // Number({}) = NaN -> 20
+  assert.equal(clampHistoryLimit({}), 50); // Number({}) = NaN -> 50
   assert.equal(clampHistoryLimit([]), 5); // Number([]) = 0 -> 5
   assert.equal(clampHistoryLimit([50]), 50); // Number([50]) = 50
-  assert.equal(clampHistoryLimit([10, 20]), 20); // Number([10, 20]) = NaN -> 20
+  assert.equal(clampHistoryLimit([10, 20]), 50); // Number([10, 20]) = NaN -> 50
 });
 
 // ---------------------------------------------------------------------------
@@ -196,11 +196,11 @@ test("CHALLENGE 2: getEffectiveLimit handles boundary inputs safely", () => {
   assert.equal(getEffectiveLimit(5), 5);
   assert.equal(getEffectiveLimit(1), 5); // 1 is > 0, clamped to 5
 
-  // 0 and negative numbers fall back to settings/default (20 in node env)
-  assert.equal(getEffectiveLimit(0), 20);
-  assert.equal(getEffectiveLimit(-10), 20);
-  assert.equal(getEffectiveLimit(undefined), 20);
-  assert.equal(getEffectiveLimit(NaN), 20);
+  // 0 and negative numbers fall back to settings/default (50 in node env)
+  assert.equal(getEffectiveLimit(0), 50);
+  assert.equal(getEffectiveLimit(-10), 50);
+  assert.equal(getEffectiveLimit(undefined), 50);
+  assert.equal(getEffectiveLimit(NaN), 50);
 });
 
 // ---------------------------------------------------------------------------
@@ -482,7 +482,7 @@ test("CHALLENGE 7: kk:settings-changed handles all dispatch formats safely", () 
   assert.equal(parseIncoming({ historyLimit: 0 }), 5);
   assert.equal(parseIncoming({ historyLimit: -20 }), 5);
   assert.equal(parseIncoming({ historyLimit: 1000 }), 100);
-  assert.equal(parseIncoming({ historyLimit: NaN }), 20);
+  assert.equal(parseIncoming({ historyLimit: NaN }), 50);
 
   // Format 2: Nested preferences { preferences: { historyLimit: 60 } }
   assert.equal(parseIncoming({ preferences: { historyLimit: 60 } }), 60);

@@ -1,3 +1,9 @@
+import { chooseCliTool } from "./helpers";
+import {
+  openOfficialApi,
+  openModelChannel,
+  openConversationOptions,
+} from "./helpers";
 import { test, expect } from "@playwright/test";
 
 test("Gemini CLI login mode: configure, connect and chat through the local bridge without API key", async ({
@@ -27,11 +33,9 @@ test("Gemini CLI login mode: configure, connect and chat through the local bridg
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
-  await page.getByRole("button", { name: "CLI 账号", exact: true }).click();
-  await page.getByRole("button", { name: "Gemini CLI", exact: true }).click();
+  await openOfficialApi(page);
+  await openModelChannel(page, "CLI 直连");
+  await chooseCliTool(page, "Gemini CLI");
   await page.getByRole("button", { name: "保存登录方式", exact: true }).click();
   await expect(
     page.getByText("已切换为 Gemini CLI 登录方式", { exact: false }),
@@ -43,10 +47,11 @@ test("Gemini CLI login mode: configure, connect and chat through the local bridg
   expect(
     await page.evaluate(() => localStorage.getItem("kk-google-login-mode")),
   ).toBe("cli");
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
 
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await page.getByRole("button", { name: "新建项目", exact: true }).click();
+  await openConversationOptions(page);
   await page.getByLabel("执行方式", { exact: true }).selectOption("google");
   await expect(
     page.getByText("通过本机 Gemini CLI（Google 账号登录）免 API Key 对话。", {

@@ -1,8 +1,20 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "KK Design",
-  "version": "2.1.43",
-  "identifier": "com.kkstudio.app",
+  "version": "2.1.89",
+  "identifier": "com.kkdesign.app",
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": [
+        "https://kkai.plus/updates/latest.json"
+      ],
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  },
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://127.0.0.1:1421",
@@ -13,10 +25,14 @@
     "windows": [
       {
         "title": "KK Design",
+        "dragDropEnabled": false,
         "width": 1920,
         "height": 1080,
-        "minWidth": 1280,
-        "minHeight": 720,
+        "windowClassname": "KKDesign.Workbench",
+        "preventOverflow": true,
+        "center": true,
+        "minWidth": 760,
+        "minHeight": 480,
         "resizable": true,
         "fullscreen": false,
         "decorations": false,
@@ -26,7 +42,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http: https:; media-src 'self' data: blob: http: https:; font-src 'self' data:; connect-src 'self' http: https: ws: wss: ipc: http://ipc.localhost; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http: https:; media-src 'self' data: blob: http: https:; font-src 'self' data:; connect-src 'self' blob: http: https: ws: wss: ipc: http://ipc.localhost; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; frame-src 'self' http://127.0.0.1:* http://[::1]:*"
     }
   },
   "bundle": {
@@ -45,7 +61,11 @@
       }
     },
     "category": "DeveloperTool",
+    "publisher": "KK Design",
     "shortDescription": "KK Design - AI 无限画布工作台",
-    "longDescription": "KK Design 2.1 是以无限画布为中心的 AI 创作工作台，支持多模态生成、本地服务接入、资产管理和可恢复创作工作流。"
+    "longDescription": "KK Design 是以无限画布为中心的 AI 创作工作台，支持多模态生成、本地服务接入、资产管理和可恢复创作工作流。",
+    "resources": {
+      "../public/licenses/": "licenses/"
+    }
   }
 }

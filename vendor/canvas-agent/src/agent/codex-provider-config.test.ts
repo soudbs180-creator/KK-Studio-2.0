@@ -309,7 +309,8 @@ test("assertNoSecrets 拒绝密钥形态文本", () => {
 
 // ── 编排（dry-run 不写盘）────────────────────────────────────────────────
 
-test("applyCodexProviderConfig dry-run 返回合并结果且不写盘", () => {
+test("applyCodexProviderConfig dry-run 返回合并结果且不写盘", (t) => {
+  const configDir = temporaryConfigDir(t);
   const result = applyCodexProviderConfig(
     [
       {
@@ -329,8 +330,7 @@ test("applyCodexProviderConfig dry-run 返回合并结果且不写盘", () => {
     {
       dryRun: true,
       catalogProfileId: "kk-default",
-      configDir:
-        "D:/kk-studio/.worktrees/TASK-PROV-003-provider-wiring/.tmp-codex-test",
+      configDir,
     },
   );
   assert.equal(result.dryRun, true);
@@ -348,8 +348,7 @@ test("applyCodexProviderConfig dry-run 返回合并结果且不写盘", () => {
     [{ id: "bare", provider: "Bare", baseUrl: "https://bare.example.com" }],
     {
       dryRun: true,
-      configDir:
-        "D:/kk-studio/.worktrees/TASK-PROV-003-provider-wiring/.tmp-codex-test",
+      configDir,
     },
   );
   assert.ok(noModel.warnings.some((w) => w.includes("没有连接带 model")));
@@ -389,6 +388,11 @@ test("显式指定 active 连接才切换 Codex 默认模型", (t) => {
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+function temporaryConfigDir(t: test.TestContext): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kk-codex-config-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
 function guardedFixture(t: test.TestContext) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kk-cli-guard-"));
   const config = path.join(dir, "config.toml");

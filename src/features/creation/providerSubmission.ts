@@ -1,30 +1,42 @@
+import { mediaConnectionBlockReason } from "../../integrations/generation/mediaSupport.ts";
 import {
   isConnectionReady,
   type ProviderConnection,
 } from "../../domain/providerConnections.ts";
 import {
+  protocolBindingMatches,
+  providerNeedsKey,
+  supportsProviderImages,
+  type ProviderAuthMode,
+  type ProviderProtocol,
+} from "../../domain/providerProtocol.ts";
+import { resolveImageModelCapabilities } from "../models/index.ts";
+import { enabledModelsForConnection } from "../models/index.ts";
+import { hasApiKey } from "./providerCredentials.ts";
+import { assertImageCapabilityConnection } from "./imageCapabilitySubmission.ts";
+import {
   readProviderConnections,
   releaseProviderLease,
   updateProviderConnection,
 } from "./providerRegistry.ts";
-import { hasApiKey } from "./providerCredentials.ts";
-import { catalogForConnection } from "../models/modelCatalog.ts";
-import { resolveImageModelCapabilities } from "../models/imageModelCapabilities.ts";
-import {
-  protocolBindingMatches,
-  providerNeedsKey,
-  supportsProviderImages,
-  type ProviderProtocol,
-  type ProviderAuthMode,
-} from "../../domain/providerProtocol.ts";
 
-import type { CreationTask } from "./model.ts";
 import {
   twelveAiApiBase,
   twelveAiModelKind,
 } from "../../integrations/generation/twelveAiTaskProtocol.ts";
+import type { CreationTask } from "./model.ts";
+import { isLocalProviderUrl } from "../../domain/providerUrl.ts";
 
 export class ProviderSubmissionError extends Error {}
+
+export class ProviderSubmissionCooldownError extends ProviderSubmissionError {
+  readonly cooldownUntil: number;
+
+  constructor(cooldownUntil: number) {
+    super("连接仍在冷却，未发送本次请求。");
+    this.cooldownUntil = cooldownUntil;
+  }
+}
 
 export function assertSynchronousProviderSubmission(
   baseUrl: string | undefined,
@@ -45,10 +57,12 @@ export function taskProviderOptions(task: CreationTask) {
 }
 export function taskSubmissionBinding(task: CreationTask): SubmissionBinding {
   return {
+    imageCapability: task.imageCapability,
+    capabilityOutputIndices: task.retryOutputIndices,
     ...taskProviderOptions(task),
     id: task.providerConnectionId,
     referenceCount: task.attachments.length,
-    kind: task.kind === "text" ? "text" : "image",
+    kind: task.kind,
     model: task.model,
     outputCount: task.requestedOutputs,
     operation: task.imageEdit?.nativeMask ? "inpaint" : undefined,
@@ -56,15 +70,18 @@ export function taskSubmissionBinding(task: CreationTask): SubmissionBinding {
   };
 }
 export interface SubmissionBinding {
+  capabilityOutputIndices?: number[];
+  imageCapability?: import("../../../packages/creation-contracts/index.ts").ImageCapabilitySpec;
   operation?: "generate" | "edit" | "inpaint";
   localEdit?: boolean;
+  localText?: true;
   id?: string;
   baseUrl?: string;
   credentialRef?: string;
   protocol?: ProviderProtocol;
   authMode?: ProviderAuthMode;
   referenceCount: number;
-  kind?: "image" | "text";
+  kind?: "image" | "text" | "video" | "audio";
   model?: string;
   outputCount?: number;
 }
@@ -72,6 +89,7 @@ interface SubmissionOptions {
   explicitRetry?: boolean;
   ownSlot?: boolean;
   skipCapacity?: boolean;
+  requestedSlots?: number;
 }
 interface BrowserLockSnapshot {
   held?: Array<{ name?: string | null }>;
@@ -85,6 +103,7 @@ interface BrowserLocks {
   query(): Promise<BrowserLockSnapshot>;
 }
 export interface ProviderSubmissionReservation {
+  slots?: number;
   connection: ProviderConnection;
   assertCurrent: () => ProviderConnection;
   healthUnchanged: () => boolean;
@@ -128,7 +147,25 @@ function assertBindingIdentity(
     );
 }
 
-/** Local BYOK endpoint only; other adapters retain their own contracts. */
+function assertBoundProvider(
+  connection: ProviderConnection,
+  binding: SubmissionBinding,
+): asserts connection is ProviderConnection & { baseUrl: string } {
+  const valid = binding.localText
+    ? binding.kind === "text" &&
+      connection.authMode === "none" &&
+      !connection.credentialRef &&
+      isLocalProviderUrl(connection.baseUrl ?? "")
+    : connection.kind === "user_byok" && Boolean(connection.credentialRef);
+  if (!connection.baseUrl || !valid)
+    throw new ProviderSubmissionError(
+      binding.localText
+        ? "团队文本代理需要本机免密连接。"
+        : "此入口只支持已配置凭据的 BYOK 连接。",
+    );
+}
+
+/** Ordinary generation requires BYOK. The team worker can bind an explicit loopback text route. */
 export function assertSubmissionConnection(
   binding: SubmissionBinding,
   options: SubmissionOptions = {},
@@ -141,40 +178,36 @@ export function assertSubmissionConnection(
       "原绑定连接已移除、未登记或身份重复，请重新确认后创建任务；当前内容已保留。",
     );
   const connection = matches[0];
-  if (
-    connection.kind !== "user_byok" ||
-    !connection.baseUrl ||
-    !connection.credentialRef
-  )
-    throw new ProviderSubmissionError("此入口只支持已配置凭据的 BYOK 连接。");
-  const selectedModel = catalogForConnection(connection).find(
-    (model) => model.id === binding.model,
+  if (binding.imageCapability)
+    return assertImageCapabilityConnection(connection, binding, options);
+  assertBoundProvider(connection, binding);
+  const modelId = binding.model ?? connection.model;
+  const selectedModel = enabledModelsForConnection(connection).find(
+    (model) => model.id === modelId,
   );
+  if (modelId && !selectedModel)
+    throw new ProviderSubmissionError(
+      "当前连接没有启用此模型，请在模型设置中启用或重新选择。",
+    );
   const isImage = (binding.kind ?? "image") === "image";
   const imageCapabilities = resolveImageModelCapabilities(
     connection,
     binding.model ?? connection.model ?? "",
   );
   assertBindingIdentity(connection, binding, selectedModel?.kind);
-  assertSynchronousProviderSubmission(
-    connection.baseUrl,
-    binding.model ?? connection.model,
-  );
-  const health =
-    options.explicitRetry && connection.state === "degraded"
-      ? { ...connection, state: "active" as const }
-      : connection;
-  if (!isConnectionReady(health)) {
-    const reason =
-      connection.state === "quarantined"
-        ? "连接已隔离，请核对密钥与项目权限后重新配置。"
-        : connection.state === "disabled"
-          ? "连接已禁用。"
-          : connection.state === "degraded"
-            ? "连接暂不可用，请在原任务中显式重试，或检查连接。"
-            : "连接仍在冷却，请等待冷却结束后重试。";
-    throw new ProviderSubmissionError(reason);
-  }
+  if (binding.kind === "video" || binding.kind === "audio") {
+    const reason = mediaConnectionBlockReason(
+      connection,
+      binding.model ?? connection.model ?? "",
+      binding.kind,
+    );
+    if (reason) throw new ProviderSubmissionError(reason);
+  } else
+    assertSynchronousProviderSubmission(
+      connection.baseUrl,
+      binding.model ?? connection.model,
+    );
+  assertSubmissionHealth(connection, options);
   const activeJobs = Math.max(
     0,
     (connection.activeJobs ?? 0) - (options.ownSlot ? 1 : 0),
@@ -353,47 +386,56 @@ export async function reserveProviderSubmissionAsync(
       throw new ProviderSubmissionError(
         "连接并发已满，请等待当前任务结束后重试。",
       );
-    const leaseId =
-      globalThis.crypto?.randomUUID?.() ??
-      `lease-${Date.now()}-${Math.random()}`;
+    const slots = Math.min(
+      options.requestedSlots ?? 1,
+      connection.concurrencyLimit - occupied,
+    );
     let endHold!: () => void;
-    let acquired!: () => void;
-    let rejectAcquired!: (reason: unknown) => void;
     const hold = new Promise<void>((resolve) => {
       endHold = resolve;
     });
-    const ready = new Promise<void>((resolve, reject) => {
-      acquired = resolve;
-      rejectAcquired = reject;
+    const leaseIds = Array.from({ length: slots }, () => crypto.randomUUID());
+    const acquired = leaseIds.map((leaseId) => {
+      let ready!: () => void;
+      let failed!: (reason: unknown) => void;
+      const readyPromise = new Promise<void>((resolve, reject) => {
+        ready = resolve;
+        failed = reject;
+      });
+      const finished = locks.request(
+        prefix + leaseId,
+        { mode: "exclusive" },
+        async () => {
+          ready();
+          await hold;
+        },
+      );
+      void finished.catch(failed);
+      return { readyPromise, finished };
     });
-    const finished = locks.request(
-      prefix + leaseId,
-      { mode: "exclusive" },
-      async () => {
-        acquired();
-        await hold;
-      },
-    );
-    void finished.catch(rejectAcquired);
-    await ready;
     try {
+      await Promise.all(acquired.map((lease) => lease.readyPromise));
       // Reconcile orphaned legacy/crashed-tab metadata from the browser's live locks.
       updateProviderConnection(connection.id, (item) => ({
         ...item,
-        activeJobs: occupied + 1,
-        activeLeaseIds: [...activeLeaseIds, leaseId],
+        activeJobs: occupied + slots,
+        activeLeaseIds: [...activeLeaseIds, ...leaseIds],
       }));
       const persisted = readProviderConnections().find(
         (item) => item.id === connection.id,
       );
-      if (!persisted?.activeLeaseIds?.includes(leaseId))
+      if (!leaseIds.every((id) => persisted?.activeLeaseIds?.includes(id)))
         throw new ProviderSubmissionError(
           "无法保存连接占用状态，本次未提交，请检查浏览器存储权限。",
         );
       assertSubmissionConnection(binding, { ...options, skipCapacity: true });
     } catch (error) {
-      endHold();
-      await finished;
+      try {
+        for (const id of leaseIds) releaseProviderLease(connection.id, id);
+      } finally {
+        endHold();
+        await Promise.allSettled(acquired.map((lease) => lease.finished));
+      }
       throw error;
     }
     let released = false;
@@ -403,7 +445,10 @@ export async function reserveProviderSubmissionAsync(
         ...options,
         skipCapacity: true,
       });
-      if (released || !current.activeLeaseIds?.includes(leaseId))
+      if (
+        released ||
+        !leaseIds.every((id) => current.activeLeaseIds?.includes(id))
+      )
         throw new ProviderSubmissionError(
           "当前连接占用已失效，剩余输出未提交，请重新确认连接。",
         );
@@ -411,6 +456,7 @@ export async function reserveProviderSubmissionAsync(
     };
     return {
       connection,
+      slots,
       assertCurrent,
       healthUnchanged: () => {
         try {
@@ -432,10 +478,11 @@ export async function reserveProviderSubmissionAsync(
           async () => {
             released = true;
             try {
-              releaseProviderLease(connection.id, leaseId);
+              for (const id of leaseIds)
+                releaseProviderLease(connection.id, id);
             } finally {
               endHold();
-              await finished;
+              await Promise.all(acquired.map((lease) => lease.finished));
             }
           },
         );
@@ -443,4 +490,34 @@ export async function reserveProviderSubmissionAsync(
       },
     };
   });
+}
+
+function assertSubmissionHealth(
+  connection: ProviderConnection,
+  options: SubmissionOptions,
+): void {
+  const health =
+    options.explicitRetry && connection.state === "degraded"
+      ? { ...connection, state: "active" as const }
+      : connection;
+  const now = Date.now();
+  if (!isConnectionReady(health, now)) {
+    const deadline = health.cooldownUntil;
+    if (
+      health.state === "cooldown" &&
+      deadline !== undefined &&
+      Number.isFinite(deadline) &&
+      deadline > now
+    )
+      throw new ProviderSubmissionCooldownError(deadline);
+    const reason =
+      connection.state === "quarantined"
+        ? "连接已隔离，请核对密钥与项目权限后重新配置。"
+        : connection.state === "disabled"
+          ? "连接已禁用。"
+          : connection.state === "degraded"
+            ? "连接暂不可用，请在原任务中显式重试，或检查连接。"
+            : "连接仍在冷却，请等待冷却结束后重试。";
+    throw new ProviderSubmissionError(reason);
+  }
 }

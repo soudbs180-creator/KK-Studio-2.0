@@ -31,3 +31,11 @@ Figma 文件是界面和动效的设计权威，代码是可运行行为的权�
 模型适配器只描述 provider、模型 ID、能力和请求转换；模型权重属于外部 ComfyUI 根目录。API 凭据由系统凭据库管理。用户资料、记忆、项目、会话、资产和缓存按数据分级隔离，具体路径见 `DATA-STORAGE.md` 与 `config/storage-layout.json`。
 
 新增功能先放入 `src/features/<feature>`，同时在 domain、integrations、storage 和 UI 之间建立明确边界；不要在页面组件中直接拼接 API 请求、写密钥或写任意文件。
+
+## Agent 后台事件职责
+
+- Source → Signal → Action → Policy 由 `signalPipeline` 执行，订阅按宿主或会话实例隔离。
+- `agentEventStream` 负责连接和分帧。会话适配器核对 scope 后由 `agentEvents` 解码，再由 Agent 会话策略处理受理回执、工具和审批。
+- `PluginEventSource` 负责 manifest 事件 schema 校验和投递资格。`CanvasEventJournal` 负责节点修订及现有 SQLite 日志的批写。
+- `quotaSignals` 解释调度失败，注册表更新冷却和额度并以既有 Journal 保障重投幂等。
+- Agent 工作事件从会话策略投影为精简结构信号与画布图文、分支、人工卡点事件。两路订阅可独立使用，工作策略先于投影执行。 [契约](adr/ADR-044-agent-signal-pipeline.md)

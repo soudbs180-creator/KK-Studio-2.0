@@ -1,13 +1,15 @@
 import { useState } from "react";
-import type { SkillRecord } from "../features/skills/skillRegistry";
+import type { SkillRecord } from "../features/skills/index.ts";
 import Modal from "./Modal";
 
 export default function SkillEditor({
   record,
+  example,
   onClose,
   onSave,
 }: {
   record: SkillRecord | null;
+  example?: readonly [string, string];
   onClose: () => void;
   onSave: (value: {
     manifest: {
@@ -22,15 +24,17 @@ export default function SkillEditor({
     imports?: string[];
   }) => void;
 }) {
-  const [name, setName] = useState(record?.manifest.name ?? "");
+  const [name, setName] = useState(record?.manifest.name ?? example?.[0] ?? "");
   const [id, setId] = useState(record?.manifest.id ?? "");
   const [version, setVersion] = useState(record?.manifest.version ?? "0.1.0");
   const [description, setDescription] = useState(
-    record?.manifest.description ?? "",
+    record?.manifest.description ?? example?.[1] ?? "",
   );
   const [author, setAuthor] = useState(record?.manifest.author ?? "本地");
   const [category, setCategory] = useState(record?.manifest.category ?? "本地");
-  const [instructions, setInstructions] = useState(record?.instructions ?? "");
+  const [instructions, setInstructions] = useState(
+    record?.instructions ?? example?.[1] ?? "",
+  );
   return (
     <Modal
       className="catalog-tutorial skill-editor"

@@ -32,6 +32,22 @@ test("layout accepts existing product/test/contracts and required vendor provena
   );
 });
 
+test("layout allows registered module cards while retaining the source documentation boundary", () => {
+  const card = "src/features/capabilities/MODULE.md";
+  const violations = collectLayoutViolations(
+    entries([
+      card,
+      "src/features/capabilities/report.md",
+      "src/features/other/MODULE.md",
+    ]),
+    roots,
+    new Set([card]),
+  );
+  assert.equal(violations[`LOCATION:${card}`], undefined);
+  assert.equal(violations["LOCATION:src/features/capabilities/report.md"], 0);
+  assert.equal(violations["LOCATION:src/features/other/MODULE.md"], 0);
+});
+
 test("layout rejects unregistered root files, forbidden evidence and source backups", () => {
   const violations = collectLayoutViolations(
     entries([

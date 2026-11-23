@@ -1,3 +1,4 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import assert from "node:assert/strict";
 import { spawn, execFile, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -219,13 +220,13 @@ try {
     },
     { content: preference, fingerprint: digest(preference) },
   );
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await memorySettings();
   await expect(page.locator(".settings-memory-section")).toContainText(
     preference,
   );
   await page.screenshot({ path: path.join(output, "memory-isolated.png") });
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await expand();
   await page
     .getByRole("button", { name: "创建未分组项目", exact: true })
@@ -236,7 +237,7 @@ try {
   await input.press("Enter");
   await page.getByRole("button", { name, exact: true }).click();
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "图片", exact: true }).click();
+  await addNodeChoice(page, "图片");
   await expect(page.getByTestId(/^canvas-node-added-image-/)).toHaveCount(1);
   const canvas = page.getByTestId("infinite-canvas");
   await canvas.focus();
@@ -271,7 +272,7 @@ try {
   await page.keyboard.press("Control+Y");
   await expect(image).toHaveAttribute("style", beforeDrag);
   await image.locator(".node-add-follow").click();
-  await page.getByRole("menuitem", { name: "视频", exact: true }).click();
+  await addNodeChoice(page, "视频");
   const downstream = page.getByTestId(/^canvas-node-added-video-/).first();
   const connection = page.getByTestId(/^connector-added-video-/).first();
   await expect(connection).toHaveCount(1);
@@ -365,7 +366,7 @@ try {
   await expect(page.locator(".settings-memory-section")).not.toContainText(
     preference,
   );
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   const entry = page
     .locator(".sidebar .project-entry")
     .filter({ hasText: name });

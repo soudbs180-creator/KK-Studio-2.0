@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
@@ -120,14 +121,6 @@ export default function TaskDetailScreen() {
             }}
           />
         )}
-        {comfy && (
-          <Action
-            primary
-            label="打开 ComfyUI 原作业与归档"
-            onPress={() => router.push(`/comfy/tasks/${task.id}`)}
-            reason="工作流使用独立固定回执，只核对原作业，不通过普通生成重试。"
-          />
-        )}
         {!comfy && Boolean(receipt?.gatewayJobId) && (liveJob || details) && (
           <>
             <Action
@@ -203,7 +196,7 @@ export default function TaskDetailScreen() {
           onPress={() =>
             void run(async () => {
               await app.openProject(entry!.projectId);
-              router.replace("/");
+              router.replace(mobilePath("landing"));
             })
           }
         />

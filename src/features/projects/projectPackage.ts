@@ -1,18 +1,16 @@
+import { layeredImageAssetIds } from "../../domain/layeredSceneModel.ts";
 import { z } from "zod";
 import type {
   CreationAttachment,
   CreationProject,
   CreationSnapshot,
-} from "../creation/model.ts";
-import type { StoredGeneratedAsset } from "../creation/assetRepository.ts";
-import { isAssetReference } from "../creation/snapshotAssets.ts";
-import { encodeSnapshotAssets } from "../creation/snapshotAssets.ts";
-import {
-  assetProvenanceSchema,
-  loadStoredAsset,
-} from "../creation/assetRepository.ts";
-import { serializeCreationSnapshot } from "../creation/model.ts";
-import { decodeSnapshot } from "../creation/snapshotCodec.ts";
+} from "../creation/index.ts";
+import type { StoredGeneratedAsset } from "../creation/index.ts";
+import { isAssetReference } from "../creation/index.ts";
+import { encodeSnapshotAssets } from "../creation/index.ts";
+import { assetProvenanceSchema, loadStoredAsset } from "../creation/index.ts";
+import { serializeCreationSnapshot } from "../creation/index.ts";
+import { decodeSnapshot } from "../creation/index.ts";
 
 const ASSET_ID = /^asset-[a-f0-9]{24}$/;
 const SHA256 = /^[a-f0-9]{64}$/;
@@ -259,10 +257,11 @@ function collectAttachment(
   ids: Set<string>,
   attachment: CreationAttachment,
 ): void {
-  if (attachment.assetId) {
-    checkAssetId(attachment.assetId);
-    ids.add(attachment.assetId);
-  }
+  for (const id of [attachment.assetId, attachment.originalAssetId])
+    if (id !== undefined) {
+      checkAssetId(id);
+      ids.add(id);
+    }
   if (attachment.dataUrl?.startsWith("kk-asset:")) {
     if (!isAssetReference(attachment.dataUrl))
       throw new ProjectPackageError("corrupt", "项目包中的素材引用无效。");
@@ -277,6 +276,15 @@ function collectAttachment(
 }
 
 function collectProject(ids: Set<string>, project: CreationProject): void {
+  for (const ref of project.projectAssetRefs ?? []) ids.add(ref.id);
+  for (const group of project.projectRecords?.compositions ?? [])
+    for (const version of group.versions)
+      for (const member of version.members) {
+        if (member.versionId?.startsWith("asset-")) {
+          checkAssetId(member.versionId);
+          ids.add(member.versionId);
+        }
+      }
   project.attachments.forEach((attachment) =>
     collectAttachment(ids, attachment),
   );
@@ -340,7 +348,11 @@ function collectProject(ids: Set<string>, project: CreationProject): void {
         checkAssetId(id);
         ids.add(id);
       }
-    for (const id of [item.assetId, item.parentAssetId]) {
+    for (const id of [
+      item.assetId,
+      item.parentAssetId,
+      ...(item.layeredImage ? layeredImageAssetIds(item.layeredImage) : []),
+    ]) {
       if (id) {
         checkAssetId(id);
         ids.add(id);

@@ -8,7 +8,7 @@ if ([IO.Path]::GetFileName($target) -ne 'app' -or [IO.Path]::GetFileName($parent
 foreach ($view in @([Microsoft.Win32.RegistryView]::Registry32, [Microsoft.Win32.RegistryView]::Registry64)) {
   $registry = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::CurrentUser, $view)
   try {
-    $keyPath = 'Software\kkstudio\KK Design'
+    $keyPath = 'Software\KK Design\KK Design'
     $key = $registry.OpenSubKey($keyPath)
     if ($null -eq $key) { continue }
     try {

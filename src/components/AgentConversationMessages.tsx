@@ -1,20 +1,26 @@
+import type { ReferenceReplacementRequest } from "../app/useReferenceReplacementTasks.ts";
+import type { CreationTask } from "../features/creation/index.ts";
 import type {
   AgentApprovalDecision,
   AgentChatItem,
   AgentPermissionMode,
   AgentConversationState,
-} from "../features/agent/agentTypes.ts";
-import { useEffect, useRef, useState } from "react";
+} from "../features/agent/index.ts";
+import { useContext, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import AgentUsageStatus from "./AgentUsageStatus";
-import AgentExecutionProcess from "./AgentExecutionProcess";
-import type { AgentUsageWindow } from "../features/agent/agentUsage";
-import type { AgentDraftAttachment } from "../features/agent/agentAttachments";
+import AgentConversationStart from "./AgentConversationStart";
+import { CanvasMessageOrigin } from "./chat/CanvasMessageOrigin";
+import { generatedImageSource } from "../features/agent/index.ts";
+import AgentMessageGroup from "./AgentMessageGroup.tsx";
+import type { AgentUsageWindow } from "../features/agent/index.ts";
+import type { AgentDraftAttachment } from "../features/agent/index.ts";
 import type { CanvasCollectionItem } from "../domain/canvasItems";
 import type { ModelSelection } from "../domain/modelSelection";
-import ChatImageCard from "./chat/ChatImageCard.tsx";
 
 /** 本地 Agent 会话通道（画布旁对话面板与 canvas-agent 的桥）。 */
 export interface AgentConversationProps {
+  onRewind?: (messageId: string) => Promise<void>;
   displayName?: string;
   intro?: string;
   hideUsage?: boolean;
@@ -42,6 +48,14 @@ export interface AgentConversationProps {
   permissionMode: AgentPermissionMode;
   onPermissionModeChange: (mode: AgentPermissionMode) => void;
   canvasImages?: CanvasCollectionItem[];
+  referenceReplacement?: {
+    projectId: string;
+    chatId: string;
+    tasks: CreationTask[];
+    submit: (request: ReferenceReplacementRequest) => Promise<string>;
+    cancel: (batchId: string) => void;
+    retry: (taskId: string) => void;
+  };
   onSend: (
     message: string,
     attachments?: AgentDraftAttachment[],
@@ -53,19 +67,33 @@ export interface AgentConversationProps {
   ) => Promise<{ ok: boolean; error?: string }>;
 }
 
+function formatAgentBannerText(agent: AgentConversationProps): string {
+  if (agent.pendingApproval) return "Agent 等待确认…";
+  if (agent.sending && agent.activity.includes("已请求停止"))
+    return agent.activity;
+  if (agent.sending) return "Agent 正在执行…";
+  if (agent.connecting) return `正在连接${agent.displayName ?? "本地 Agent"}…`;
+  return `${agent.displayName ?? "Codex 主 Agent"} · ${agent.connected ? "已连接" : "未连接"}`;
+}
+
 /** Agent 会话消息区：横幅、流式消息、工具活动与权限请求。 */
 export default function AgentConversationMessages({
   agent,
+  exampleDraftKey,
+  agentMenu,
   onConfigure,
   onPreviewImage,
   onSetReference,
 }: {
   agent: AgentConversationProps;
+  exampleDraftKey?: string;
+  agentMenu?: HTMLDivElement | null;
   onConfigure: () => void;
   onPreviewImage?: (src: string, prompt?: string) => void;
   onSetReference?: (src: string) => void;
 }) {
   const { messages, sending, connecting, pendingApproval } = agent;
+  const canvas = useContext(CanvasMessageOrigin);
   const groups = messages.reduce<AgentChatItem[][]>((result, item) => {
     const previous = result.at(-1);
     const last = previous?.at(-1);
@@ -105,41 +133,49 @@ export default function AgentConversationMessages({
       if (revision.current === current) setBusy(false);
     }
   }
+  const inSettings = (node: React.ReactNode, enabled = true) =>
+    enabled && agentMenu ? createPortal(node, agentMenu) : node;
+  function closeSettingsMenu() {
+    const menu = agentMenu?.closest("details");
+    if (menu) {
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    }
+  }
+  function connect(fresh = false) {
+    closeSettingsMenu();
+    return agent.onConnect(fresh);
+  }
   return (
     <div className="chat-agent-messages" aria-label="本地 Agent 会话">
-      {agent.connected && !agent.hideUsage && (
-        <AgentUsageStatus
-          windows={agent.usage}
-          error={agent.usageError}
-          onRefresh={agent.onRefreshUsage}
-        />
-      )}
-      <p
-        className={`chat-agent-banner${agent.connected ? " is-connected" : ""}`}
-        role="status"
-      >
-        {pendingApproval
-          ? "Agent 等待确认…"
-          : sending
-            ? agent.activity.includes("已请求停止")
-              ? agent.activity
-              : "Agent 正在执行…"
-            : connecting
-              ? `正在连接${agent.displayName ?? "本地 Agent"}…`
-              : agent.connected
-                ? `${agent.displayName ?? "Codex 主 Agent"} · 已连接`
-                : `${agent.displayName ?? "Codex 主 Agent"} · 未连接`}
-        {sending && (
-          <button
-            type="button"
-            className="chat-agent-stop"
-            disabled={busy || !agent.connected}
-            onClick={() => void act(agent.onInterrupt)}
-          >
-            停止
-          </button>
+      {agent.connected &&
+        !agent.hideUsage &&
+        inSettings(
+          <AgentUsageStatus
+            windows={agent.usage}
+            error={agent.usageError}
+            onRefresh={agent.onRefreshUsage}
+          />,
         )}
-      </p>
+      {inSettings(
+        <p
+          className={`chat-agent-banner${agent.connected ? " is-connected" : ""}`}
+          role="status"
+        >
+          {formatAgentBannerText(agent)}
+          {sending && (
+            <button
+              type="button"
+              className="chat-agent-stop"
+              disabled={busy || !agent.connected}
+              onClick={() => void act(agent.onInterrupt)}
+            >
+              停止
+            </button>
+          )}
+        </p>,
+        !sending && !pendingApproval,
+      )}
       {agent.connected && agent.conversation?.status === "warning" && (
         <p className="chat-agent-warning" role="status">
           可选工具暂不可用：
@@ -157,94 +193,79 @@ export default function AgentConversationMessages({
           {error}
         </p>
       )}
-      {messages.length === 0 && (
-        <p className="chat-agent-empty">
-          {agent.intro ??
-            (agent.connected
-              ? "输入任务，让 Codex 优化提示词、修改画布或调用已配置的图片生成。"
-              : "使用已登录的 Codex 账号，无需填写对话 API Key。")}
-        </p>
+      {messages.length === 0 &&
+      exampleDraftKey &&
+      !sending &&
+      !pendingApproval ? (
+        <AgentConversationStart draftKey={exampleDraftKey} onError={setError} />
+      ) : (
+        messages.length === 0 && (
+          <p className="chat-agent-empty">
+            {agent.intro ??
+              (agent.connected
+                ? "输入任务，让 Codex 优化提示词、修改画布或调用已配置的图片生成。"
+                : "使用已登录的 Codex 账号，无需填写对话 API Key。")}
+          </p>
+        )
       )}
       {agent.error && (
         <p className="chat-status" role="alert">
           {agent.error}
         </p>
       )}
-      <div className="chat-agent-controls">
-        <button type="button" onClick={onConfigure}>
-          连接设置
-        </button>
-        <button
-          type="button"
-          className="ui-button is-primary"
-          disabled={connectionBusy || agent.connected}
-          onClick={() => agent.onConnect()}
-        >
-          {connecting
-            ? "连接中…"
-            : agent.connected
-              ? "已连接"
-              : `连接 ${agent.displayName ?? "Codex"}`}
-        </button>
-        <details className="chat-agent-advanced">
-          <summary>高级会话操作</summary>
-          <p>{agent.freshDisabledReason ?? "新建后将切换当前项目的会话。"}</p>
+      {inSettings(
+        <div className="chat-agent-controls">
           <button
             type="button"
-            disabled={connectionBusy || Boolean(agent.freshDisabledReason)}
-            title={agent.freshDisabledReason}
-            onClick={() => agent.onConnect(true)}
+            onClick={() => {
+              closeSettingsMenu();
+              onConfigure();
+            }}
           >
-            新建 Agent 会话
+            连接设置
           </button>
-        </details>
-        {connectionBusy && <p>请先停止任务或处理待审批操作，再切换连接。</p>}
-      </div>
-      {groups.map((items) => {
-        const item = items[0];
-        if (item.role === "tool") {
-          return <AgentExecutionProcess key={item.id} items={items} />;
-        }
-        const detail = item.detail as
-          | { kind?: string; status?: string; savedPath?: string; url?: string }
-          | undefined;
-        const mdImageMatch = item.text.match(/!\[(.*?)\]\((.*?)\)/);
-        const imageUrl =
-          detail?.url ||
-          (detail?.kind === "image" && detail?.savedPath?.startsWith("http")
-            ? detail.savedPath
-            : undefined) ||
-          mdImageMatch?.[2];
-        const displayText = mdImageMatch
-          ? item.text.replace(mdImageMatch[0], "").trim()
-          : item.text;
-
-        return (
-          <div key={item.id} className={`chat-agent-item is-${item.role}`}>
-            {displayText ? <span>{displayText}</span> : null}
-            {imageUrl ? (
-              <ChatImageCard
-                src={imageUrl}
-                alt={mdImageMatch?.[1] || "生成的图像"}
-                prompt={displayText}
-                status={
-                  detail?.status === "failed"
-                    ? "failed"
-                    : detail?.status === "started"
-                      ? "pending"
-                      : "completed"
-                }
-                onPreview={(src) =>
-                  onPreviewImage
-                    ? onPreviewImage(src, displayText)
-                    : window.open(src, "_blank")
-                }
-                onSetReference={onSetReference}
-              />
-            ) : null}
-          </div>
-        );
-      })}
+          <button
+            type="button"
+            className="ui-button is-primary"
+            disabled={connectionBusy || agent.connected}
+            onClick={() => connect()}
+          >
+            {connecting
+              ? "连接中…"
+              : agent.connected
+                ? "已连接"
+                : `连接 ${agent.displayName ?? "Codex"}`}
+          </button>
+          <details className="chat-agent-advanced">
+            <summary>高级会话操作</summary>
+            <p>{agent.freshDisabledReason ?? "新建后将切换当前项目的会话。"}</p>
+            <button
+              type="button"
+              disabled={connectionBusy || Boolean(agent.freshDisabledReason)}
+              title={agent.freshDisabledReason}
+              onClick={() => connect(true)}
+            >
+              新建 Agent 会话
+            </button>
+          </details>
+          {connectionBusy && <p>请先停止任务或处理待审批操作，再切换连接。</p>}
+        </div>,
+      )}
+      {groups.map((items) => (
+        <AgentMessageGroup
+          onRewind={agent.onRewind}
+          disabled={connectionBusy}
+          key={items[0].id}
+          sourceNodeId={
+            canvas
+              ? generatedImageSource(agent.messages, items[0], canvas.projectId)
+              : undefined
+          }
+          items={items}
+          onPreviewImage={onPreviewImage}
+          onSetReference={onSetReference}
+        />
+      ))}
       {pendingApproval && (
         <div
           className="chat-approval"

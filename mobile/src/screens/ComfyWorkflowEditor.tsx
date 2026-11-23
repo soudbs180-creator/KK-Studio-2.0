@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useEffect, useState } from "react";
 import { router } from "expo-router";
 import type { MobileConnectionMetadata } from "../core/mobileModel.ts";
@@ -194,7 +195,7 @@ export function ComfyWorkflowEditor({
                   (id) => {
                     exit.allow();
                     setPlan(undefined);
-                    router.replace(`/comfy/tasks/${id}`);
+                    router.replace(mobilePath("comfy-task", id));
                   },
                 );
               }}
@@ -207,7 +208,7 @@ export function ComfyWorkflowEditor({
                   label="查看已保存的原任务"
                   onPress={() => {
                     exit.allow();
-                    router.replace(`/comfy/tasks/${plan.submissionId}`);
+                    router.replace(mobilePath("comfy-task", plan.submissionId));
                   }}
                 />
               )}

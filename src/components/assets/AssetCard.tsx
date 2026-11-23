@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import UiIcon from "../UiIcon";
+import { startImageDrag, endImageDrag } from "../../domain/canvasMediaDrag";
 import type { Asset } from "../../domain/assets";
-import type { AssetArchiveState } from "../../features/creation/useAssetArchive";
+import type { AssetArchiveState } from "../../features/creation/index.ts";
 
 export default function AssetCard({
   asset,
@@ -20,7 +22,8 @@ export default function AssetCard({
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (asset.src || !asset.sha256 || !loadPreview) return;
+    if (asset.src || !(asset.sha256 || asset.storedAssetId) || !loadPreview)
+      return;
     let request: AbortController | undefined;
     let visible = false;
     const update = (nextVisible: boolean) => {
@@ -33,7 +36,7 @@ export default function AssetCard({
       }
       const current = new AbortController();
       request = current;
-      void loadPreview(asset.id, current.signal)
+      void loadPreview(asset.id, current.signal, asset.type)
         .then((src) => {
           if (!current.signal.aborted) {
             setPreview(src ?? "");
@@ -57,7 +60,15 @@ export default function AssetCard({
       request?.abort();
       observer?.disconnect();
     };
-  }, [asset.id, asset.src, asset.sha256, attempt, loadPreview]);
+  }, [
+    asset.id,
+    asset.src,
+    asset.sha256,
+    asset.storedAssetId,
+    asset.type,
+    attempt,
+    loadPreview,
+  ]);
   const retry = () => {
     if (asset.src) setFailed(false);
     setAttempt((value) => value + 1);
@@ -68,6 +79,22 @@ export default function AssetCard({
       ref={host}
       className="asset-card"
       data-asset-key={asset.id}
+      draggable={
+        ["image", "audio", "video"].includes(asset.type) &&
+        Boolean(asset.storedAssetId || asset.sha256 || asset.src)
+      }
+      onDragStart={(e) =>
+        startImageDrag(e.dataTransfer, {
+          title: asset.name,
+          kind:
+            asset.type === "audio" || asset.type === "video"
+              ? asset.type
+              : "image",
+          assetId: asset.storedAssetId ?? (asset.sha256 ? asset.id : undefined),
+          src: asset.src,
+        })
+      }
+      onDragEnd={endImageDrag}
       aria-label={`选择 ${asset.name}`}
       aria-pressed={selected}
       title={failed ? "预览读取失败；点击或按 Enter 重试" : undefined}
@@ -94,15 +121,14 @@ export default function AssetCard({
             src={src}
             alt=""
             loading="lazy"
+            draggable={false}
             onError={() => setFailed(true)}
           />
         ) : (
           asset.type !== "subject" && (
-            <img
-              className="asset-icon"
-              src="/design/figma/asset-image.svg"
-              alt=""
-            />
+            <span className="asset-icon">
+              <UiIcon name="image" size={24} />
+            </span>
           )
         )}
       </span>

@@ -42,3 +42,17 @@ test("canvas preferences serialization does not include unknown data", () => {
   assert.deepEqual(value, DEFAULT_CANVAS_PREFERENCES);
   assert.equal("apiKey" in value, false);
 });
+
+test("new canvases start plain and existing pattern selections round-trip", () => {
+  assert.equal(parseCanvasPreferences(null).backgroundPattern, "plain");
+  for (const backgroundPattern of ["plain", "dots", "grid"] as const) {
+    const stored = serializeCanvasPreferences({
+      ...DEFAULT_CANVAS_PREFERENCES,
+      backgroundPattern,
+    });
+    assert.equal(
+      parseCanvasPreferences(stored).backgroundPattern,
+      backgroundPattern,
+    );
+  }
+});

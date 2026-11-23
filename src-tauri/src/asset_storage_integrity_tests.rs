@@ -1,6 +1,39 @@
 use super::*;
 
 #[test]
+fn explicit_store_keeps_a_local_original_for_previously_linked_content() {
+    for disconnect_first in [false, true] {
+        let f = Fixture::new();
+        let file = f.root.join("source.png");
+        fs::write(&file, BYTES).unwrap();
+        let id = f
+            .repo
+            .link_original(
+                shared::SharedOriginal {
+                    root: f.root.clone(),
+                    relative: "source.png".into(),
+                },
+                "image/png",
+                "2026-11-20T00:00:00Z",
+            )
+            .unwrap();
+        if disconnect_first {
+            fs::remove_file(&file).unwrap();
+        }
+        let saved = f.save(BYTES, metadata(BYTES, "import"));
+        if !disconnect_first {
+            fs::remove_file(&file).unwrap();
+        }
+        assert_eq!(fs::read(f.blob(&saved)).unwrap(), BYTES);
+        let reopened = AssetRepository::new(f.root.clone())
+            .read(&id)
+            .unwrap()
+            .unwrap();
+        assert_eq!(reopened.data_base64, STANDARD.encode(BYTES));
+    }
+}
+
+#[test]
 fn cross_process_writer_probe() {
     let Some(root) = std::env::var_os("KK_ASSET_TEST_ROOT") else {
         return;

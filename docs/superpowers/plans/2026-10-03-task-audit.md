@@ -1,3 +1,4 @@
+> parent: TASK-GOV-V3-G4-MIGRATE-20261111 · owner: WorkBuddy · board: yes
 # Plan：任务盘点与可本地闭环项收口
 
 执行入口：[变更计划](../../changes/2026-10-03-task-audit/plan.md)。

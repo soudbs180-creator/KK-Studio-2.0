@@ -155,6 +155,12 @@ export function validateLedger(tasks) {
   return issues;
 }
 
+function formatEvidenceRef(file) {
+  return /^(?:[a-z][a-z\d+.-]*:|[/\\])/i.test(file)
+    ? `\`${file}\``
+    : `[${file}](../../${file})`;
+}
+
 export function renderLedger(tasks) {
   const cell = (value) =>
     String(value).replaceAll("|", "\\|").replaceAll("\n", " ");
@@ -198,7 +204,7 @@ export function renderLedger(tasks) {
       `- Worktree: \`${task.worktree}\``,
       `- Modules: ${task.affectedModules.join(", ")}`,
       `- Verification: ${task.verificationResult} — ${task.verification}`,
-      `- Evidence: ${task.evidence.length ? task.evidence.map((file) => `[${file}](../../${file})`).join(", ") : "NOT VERIFIED"}`,
+      `- Evidence: ${task.evidence.length ? task.evidence.map(formatEvidenceRef).join(", ") : "NOT VERIFIED"}`,
       ...(task.blocker ? [`- External condition: ${task.blocker}`] : []),
       `- Next action: ${task.nextAction ?? "待补充"}`,
       `- Last verified: ${task.lastVerified ?? task.updated}`,

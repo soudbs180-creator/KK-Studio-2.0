@@ -1,20 +1,17 @@
 import { isTauri } from "@tauri-apps/api/core";
 import type { CliTool } from "../../integrations/nativeCli";
-import useNativeCliControls from "./useNativeCliControls";
+import type { NativeCliController } from "./useNativeCliControls";
 import NativeCliFacts from "./NativeCliFacts";
 import NativeCliActions from "./NativeCliActions";
 
 /** Installation and authentication start only on explicit action clicks. */
 export default function NativeCliControls({
   tool,
-  active,
-  onBusyChange,
+  state,
 }: {
   tool: CliTool;
-  active: boolean;
-  onBusyChange: (busy: boolean) => void;
+  state: NativeCliController;
 }) {
-  const state = useNativeCliControls(tool, active, onBusyChange);
   if (!isTauri())
     return (
       <p className="settings-field-help">

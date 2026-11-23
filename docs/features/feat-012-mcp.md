@@ -54,3 +54,10 @@ TASK-AGENT-003：图片附件、显式画布引用和视口/选择桥接；验�
 原 registry 写入允许第 51 个服务器，但读取 schema 最多接受 50 个，重启后会误判整份配置损坏。现写前按同一上限拒绝第 51 个，同时允许同 id 更新，原数据不变；证据见 [本轮验证](../changes/2026-09-24-mcp-registry-limit/verification.md)。功能状态仍 PARTIAL。
 
 2026-09-26 独立审查另复现两个基线问题：多标签页基于旧快照写入会互相覆盖（TASK-MCP-REGISTRY-001）；旧版已写出 51 项时界面显示空列表且无恢复入口（TASK-MCP-REGISTRY-002）。这两项未由本次预防性写入修复关闭。
+
+## 2026-11-16 M2 入站工具
+
+- 外部 REST 的 POST /api/tools 使用连接 Token、clientId、接入时的完整 scope 和 x-kk-tool-token。工具凭据来自该连接的 SSE hello 事件，切换或断开后重新取得。目录查询 GET /api/plugin-tools 沿用同一授权。
+- 外部 stdio 在连接环境注入 KK_AGENT_TOOL_CLIENT、KK_AGENT_TOOL_SCOPE、KK_AGENT_TOOL_TOKEN 和 KK_AGENT_TOOL_PROFILE。连接在 /events 上通过 toolProfile 选择相同 Profile。连接与工具凭据仅经私有通道传递。
+- canvas_apply_ops 与计划修改要求读后写的 expectedRevision 和幂等键。并发冲突后重新读取当前状态，网络回执未知时用原键查询。内置 Codex 按其绑定 turn 分派。
+- 权限、Profile、兼容与回退见 [M2 决策](../changes/2026-11-16-agent-native-safety-m2/adr.md)。功能主状态保持 PARTIAL，桌面真实 Agent 与第三方客户端凭据接入验收仍单独记录。

@@ -3,6 +3,7 @@ import {
   type ImageModelOperation,
 } from "../../domain/imageModelCapabilities.ts";
 import type { ProviderConnection } from "../../domain/providerConnections.ts";
+import { enabledModelsForConnection } from "../../integrations/providers/modelCatalogPreferences.ts";
 import type { ModelSelection } from "../../domain/modelSelection.ts";
 import { imageReferenceCount } from "../../domain/imageReferences.ts";
 import {
@@ -10,7 +11,6 @@ import {
   type CanvasCollectionItem,
 } from "../../domain/canvasItems.ts";
 import {
-  catalogForConnection,
   readModelCatalogs,
   type CatalogModel,
   type ModelCatalog,
@@ -32,7 +32,7 @@ export function imageCapabilitiesForSelection(
   catalogs: ModelCatalog[] = readModelCatalogs(),
 ): ResolvedImageModelCapabilities {
   const candidates = connections.filter((connection) =>
-    catalogForConnection(connection, catalogs).some(
+    enabledModelsForConnection(connection, catalogs).some(
       (entry) => entry.id === selection.model,
     ),
   );
@@ -97,7 +97,7 @@ export function resolveImageModelCapabilities(
 ): ResolvedImageModelCapabilities {
   const declaration =
     connection &&
-    catalogForConnection(connection, catalogs).find(
+    enabledModelsForConnection(connection, catalogs).find(
       (entry) => entry.id === model,
     );
   const operations = Object.fromEntries(

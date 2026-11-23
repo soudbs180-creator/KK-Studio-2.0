@@ -37,7 +37,18 @@ const TEMPLATE_SKILLS = [
 
 export function ensureTemplates(registry: SkillRegistry, persist = true): void {
   for (const template of TEMPLATE_SKILLS) {
-    if (!registry.getRecord(template.manifest.id)) {
+    const record = registry.getRecord(template.manifest.id);
+    if (
+      persist &&
+      record?.manifest.source === "bundled" &&
+      record.manifest.author === "KK Design 本地模板"
+    ) {
+      registry.registerManifest({
+        ...record.manifest,
+        author: template.manifest.author,
+      });
+    }
+    if (!record) {
       if (persist) registry.importSkill(template);
       else registry.seedSkill(template);
     }

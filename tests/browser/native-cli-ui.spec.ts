@@ -1,5 +1,6 @@
+import { chooseCliTool } from "./helpers";
 import { expect, test } from "@playwright/test";
-import { openSettingsSection } from "./helpers";
+import { openModelChannel, openSettingsSection } from "./helpers";
 
 for (const width of [390, 1099, 1920]) {
   for (const label of ["Codex", "Gemini", "CodeBuddy"]) {
@@ -51,17 +52,9 @@ for (const width of [390, 1099, 1920]) {
         });
       });
       await openSettingsSection(page, "模型接入");
-      const dialog = page.getByRole("dialog", { name: "设置", exact: true });
-      await dialog
-        .getByRole("button", {
-          name: label === "Codex" ? "Codex 主 Agent" : "CLI 账号",
-          exact: true,
-        })
-        .click();
-      if (label !== "Codex")
-        await dialog
-          .getByRole("button", { name: `${label} CLI`, exact: true })
-          .click();
+      const dialog = page.getByRole("region", { name: "设置", exact: true });
+      await openModelChannel(dialog, "CLI 直连");
+      await chooseCliTool(dialog, `${label} CLI`);
       const card = dialog.getByRole("region", {
         name: `${label} CLI 管理`,
         exact: true,
@@ -101,8 +94,8 @@ for (const width of [390, 1099, 1920]) {
       });
       expect.soft(visual.background).toBe(visual.expectedBackground);
       expect.soft(visual.padding).toEqual(["16px", "16px", "16px", "16px"]);
-      expect.soft(visual.headingSize).toBe("14px");
-      expect.soft(visual.bodySize).toBe("14px");
+      expect.soft(visual.headingSize).toBe("16px");
+      expect.soft(visual.bodySize).toBe("16px");
       expect.soft(visual.headingInset).toBeGreaterThanOrEqual(16);
       expect.soft(visual.overflow).toBeLessThanOrEqual(1);
       expect.soft(visual.factsOverflow).toBeLessThanOrEqual(1);

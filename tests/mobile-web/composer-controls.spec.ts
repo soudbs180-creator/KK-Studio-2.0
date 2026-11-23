@@ -161,8 +161,9 @@ async function addConnection(
   await button(page, "返回").tap();
   await modelButton(page).tap();
   await button(page, name).tap();
+  await button(page, "手动填写模型 ID").tap();
   await page
-    .getByRole("textbox", { name: "或手动填写模型 ID", exact: true })
+    .getByRole("textbox", { name: "手动填写模型 ID", exact: true })
     .fill(model);
   await button(page, "使用填写的模型").tap();
   await expectDraft(page, { model });
@@ -288,8 +289,16 @@ for (const viewport of [
       await closePanel(page);
       await button(page, "参数选项").tap();
       for (const name of ["文字对话", "图片生成", "视频生成"])
-        await touchable(page, button(page, name), name !== "视频生成");
-      await expect(button(page, "视频生成")).toBeDisabled();
+        await touchable(
+          page,
+          page.getByRole("dialog").getByRole("button", { name, exact: true }),
+          name !== "视频生成",
+        );
+      await expect(
+        page
+          .getByRole("dialog")
+          .getByRole("button", { name: "视频生成", exact: true }),
+      ).toBeDisabled();
       await closePanel(page);
       await button(page, "扩展选择").tap();
       await expect(button(page, "管理创作库")).toBeVisible();
@@ -372,7 +381,10 @@ for (const viewport of [
       await expect(button(page, "管理连接")).toBeVisible();
       await closePanel(page);
       await button(page, "参数选项").tap();
-      await button(page, "图片生成").tap();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "图片生成", exact: true })
+        .tap();
       await expect(
         page.getByText("该连接未声明指定尺寸，使用服务默认值。", {
           exact: true,
@@ -402,7 +414,10 @@ for (const viewport of [
       expect(draft(await snapshot(page))).not.toHaveProperty("imageSize");
       await button(page, "文字对话").tap();
       await expectDraft(page, { kind: "text" });
-      await button(page, "图片生成").tap();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "图片生成", exact: true })
+        .tap();
       await expect(button(page, "自适应（服务默认）")).toHaveAttribute(
         "aria-pressed",
         "true",
@@ -410,8 +425,9 @@ for (const viewport of [
       await button(page, "1536x1024").tap();
       await closePanel(page);
       await button(page, "切换模型：gpt-image-2").tap();
+      await button(page, "手动填写模型 ID").tap();
       await page
-        .getByRole("textbox", { name: "或手动填写模型 ID", exact: true })
+        .getByRole("textbox", { name: "手动填写模型 ID", exact: true })
         .fill("gpt-image-1");
       await button(page, "使用填写的模型").tap();
       await expectDraft(page, { model: "gpt-image-1", outputCount: 3 });
@@ -440,9 +456,15 @@ for (const viewport of [
         model: "gpt-image-1",
         outputCount: 3,
       });
-      await button(page, "视频生成").tap();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "视频生成", exact: true })
+        .tap();
       await expectDraft(page, { kind: "video", outputCount: 1 });
-      await button(page, "图片生成").tap();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "图片生成", exact: true })
+        .tap();
       await expectDraft(page, { kind: "image", outputCount: 1 });
       await closePanel(page);
       const after = await snapshot(page);
@@ -466,7 +488,7 @@ for (const viewport of [
       await expectDraft(page, { prompt: original });
       await button(page, "扩展选择").tap();
       await button(page, "管理创作库").tap();
-      await button(page, "＋").tap();
+      await button(page, "新建条目").tap();
       await button(page, "Skill 指令").tap();
       await page
         .getByRole("textbox", { name: "名称（最多 200 字符）", exact: true })

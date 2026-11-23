@@ -9,7 +9,6 @@ import { createIdentityClient } from "../services/identityClient.ts";
 import { createProviderClient } from "../services/providerClient.ts";
 import { createTwelveAiVideoClient } from "../services/twelveAiVideoClient.ts";
 import { createGatewayImageClient } from "../services/gatewayImageClient.ts";
-import { createComfyUiClient } from "../services/comfyClient.ts";
 import { createMobileApplication } from "./application.ts";
 
 export const mobileApplication = createMobileApplication({
@@ -44,10 +43,5 @@ export const mobileApplication = createMobileApplication({
       credentials: { read: (ref) => vault.get(ref) },
       fetch: fetch as typeof globalThis.fetch,
     }),
-  comfy: (vault) =>
-    createComfyUiClient({
-      allowLoopbackHttp: __DEV__,
-      credentials: { read: (ref) => vault.get(ref) },
-      fetch: fetch as typeof globalThis.fetch,
-    }),
+
 });

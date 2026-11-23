@@ -158,12 +158,24 @@ export default function FloatingCollectionPanel({
               event.currentTarget.releasePointerCapture(event.pointerId);
           }}
           onPointerCancel={() => {
+            if (drag.current)
+              setPosition(clamp(drag.current.left, drag.current.top));
             drag.current = null;
           }}
           onLostPointerCapture={() => {
             drag.current = null;
           }}
           onKeyDown={(event) => {
+            if (event.key === "Escape" && drag.current) {
+              event.preventDefault();
+              event.stopPropagation();
+              const { pointer, left, top } = drag.current;
+              drag.current = null;
+              setPosition(clamp(left, top));
+              if (event.currentTarget.hasPointerCapture(pointer))
+                event.currentTarget.releasePointerCapture(pointer);
+              return;
+            }
             const step = event.shiftKey ? 16 : 4;
             const delta: Record<string, [number, number]> = {
               ArrowLeft: [-step, 0],

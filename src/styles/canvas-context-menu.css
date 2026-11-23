@@ -62,3 +62,32 @@
     animation: none;
   }
 }
+
+/* The image card menu matches the compact action surface in Pen. */
+.canvas-card-menu--compact {
+  width: calc(4 * var(--kk-hit-touch));
+}
+
+.canvas-card-menu--compact .canvas-context-item {
+  font-size: var(--kk-button-compact-font);
+}
+
+@media (pointer: coarse) {
+  .canvas-card-menu--compact .canvas-context-item {
+    min-height: var(--kk-hit-touch);
+  }
+}
+
+.canvas-card-menu-label {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--kk-button-gap);
+}
+
+.canvas-card-menu-label > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

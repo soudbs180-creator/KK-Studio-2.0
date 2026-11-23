@@ -1,5 +1,6 @@
 param([Parameter(Mandatory=$true)][string]$ProductName)
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 $entries = @()
 foreach ($hive in @([Microsoft.Win32.RegistryHive]::CurrentUser, [Microsoft.Win32.RegistryHive]::LocalMachine)) {
   foreach ($view in @([Microsoft.Win32.RegistryView]::Registry32, [Microsoft.Win32.RegistryView]::Registry64)) {
@@ -25,7 +26,7 @@ foreach ($hive in @([Microsoft.Win32.RegistryHive]::CurrentUser, [Microsoft.Win3
           }
         } finally { $uninstall.Dispose() }
       }
-      $settingsKey = $registry.OpenSubKey("Software\kkstudio\$ProductName")
+      $settingsKey = $registry.OpenSubKey("Software\KK Design\$ProductName")
       if ($null -ne $settingsKey) {
         try {
           $entries += [PSCustomObject]@{

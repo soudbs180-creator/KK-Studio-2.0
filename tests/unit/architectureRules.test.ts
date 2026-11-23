@@ -314,6 +314,31 @@ test("new business modules reject duplicate basenames but preserve entry points,
   ]);
 });
 
+test("standard plugin entry basenames coexist while nested and ordinary duplicates remain blocked", (t) => {
+  const { root } = fixture(t, {
+    "src/features/a/plugin.manifest.ts": "export const aPlugin = {};",
+    "src/features/b/plugin.manifest.ts": "export const bPlugin = {};",
+    "src/features/b/nested/plugin.manifest.ts":
+      "export const privatePlugin = {};",
+    "src/features/a/value.ts": "export const value = 1;",
+    "src/features/b/value.ts": "export const value = 2;",
+  });
+  const violations = findNewDuplicateModules(
+    root,
+    ["src/features/a/plugin.manifest.ts", "src/features/a/value.ts"],
+    [
+      "src/features/b/plugin.manifest.ts",
+      "src/features/b/nested/plugin.manifest.ts",
+      "src/features/b/value.ts",
+    ],
+  );
+  assert.deepEqual(violations, [
+    "src/features/b/nested/plugin.manifest.ts => src/features/a/plugin.manifest.ts",
+    "src/features/b/nested/plugin.manifest.ts => src/features/b/plugin.manifest.ts",
+    "src/features/b/value.ts => src/features/a/value.ts",
+  ]);
+});
+
 test("initial baseline cannot whitelist product changes and Git history prevents later baseline growth", async (t) => {
   const { root, write } = fixture(t, {
     "src/features/a/index.ts": "export const value = 1;",

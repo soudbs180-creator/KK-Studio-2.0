@@ -1,3 +1,6 @@
+import { Sheet } from "../ui/Sheet.tsx";
+import { PhoneHeader, PhoneDock, PhoneLink } from "../ui/PhoneChrome.tsx";
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { FlatList, View, useWindowDimensions } from "react-native";
 import { router } from "expo-router";
@@ -8,7 +11,6 @@ import {
   Card,
   Empty,
   Field,
-  Header,
   Label,
   Row,
   Screen,
@@ -24,6 +26,9 @@ import { MaterialBatchSheet } from "./MaterialBatchSheet.tsx";
 export default function MaterialsScreen() {
   const { app, state } = useApplication(),
     { busy, run } = useAction(),
+    [options, setOptions] = useState(false),
+    [imports, setImports] = useState(false),
+    [currentProjectOnly, setCurrentProjectOnly] = useState(false),
     [search, setSearch] = useState(""),
     [kind, setKind] = useState<MaterialKind>("all"),
     [favorites, setFavorites] = useState(false),
@@ -41,6 +46,13 @@ export default function MaterialsScreen() {
   const assets =
     state.snapshot?.assets
       .filter(
+        (asset) =>
+          !currentProjectOnly ||
+          state.snapshot?.projects
+            .find((p) => p.id === state.snapshot?.activeProjectId)
+            ?.assetIds.includes(asset.id),
+      )
+      .filter(
         (a) =>
           !a.hidden &&
           !a.deleting &&
@@ -57,60 +69,43 @@ export default function MaterialsScreen() {
   }
   return (
     <Screen>
-      <Header title="素材" back />
+      <PhoneHeader title="你的资产" />
       <View style={{ padding: 16, gap: 12 }}>
-        <Field label="搜索素材" value={search} onChangeText={setSearch} />
         <Row>
           <Action
             compact
-            primary
-            label="导入图片"
-            busy={busy}
-            onPress={() => void run(() => importAsset(true))}
-          />
-          <Action
-            compact
-            label="导入文件"
-            busy={busy}
-            onPress={() => void run(() => importAsset(false))}
-          />
-        </Row>
-        <MaterialFilters
-          kind={kind}
-          onKind={setKind}
-          favorites={favorites}
-          onFavorites={() => setFavorites(!favorites)}
-          grid={grid}
-          onGrid={() => setGrid(!gridRequested)}
-          gridReason={
-            gridAllowed ? undefined : "屏幕或系统字号较大时，列表便于完整阅读。"
-          }
-        />
-        <Row>
-          <Action
-            compact
-            selected={selecting}
-            label={selecting ? "结束多选" : "多选管理"}
+            selected={!currentProjectOnly && !favorites}
+            label="全部资产"
             onPress={() => {
-              setSelecting(!selecting);
-              setSelected([]);
+              setFavorites(false);
+              setCurrentProjectOnly(false);
             }}
           />
-          {selecting && (
-            <>
-              <Action
-                compact
-                label="选择当前筛选全部"
-                onPress={() => setSelected(assets.map((a) => a.id))}
-              />
-              <Action
-                compact
-                label={`管理所选 ${selectedIds.length} 件`}
-                disabled={!selectedIds.length}
-                onPress={() => setBatch(true)}
-              />
-            </>
-          )}
+          <Action
+            compact
+            selected={currentProjectOnly}
+            label="当前项目"
+            onPress={() => {
+              setFavorites(false);
+              setCurrentProjectOnly(true);
+            }}
+          />
+          <Action
+            compact
+            selected={favorites}
+            label="喜欢"
+            onPress={() => {
+              setCurrentProjectOnly(false);
+              setFavorites(true);
+            }}
+          />
+          <Action
+            compact
+            iconOnly
+            icon="sliders"
+            label="筛选与管理"
+            onPress={() => setOptions(true)}
+          />
         </Row>
       </View>
       <FlatList
@@ -123,11 +118,33 @@ export default function MaterialsScreen() {
         keyExtractor={(asset) => asset.id}
         contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 16 }}
         columnWrapperStyle={grid ? { gap: 12 } : undefined}
+        ListFooterComponent={
+          <Card style={{ padding: 0, gap: 0 }}>
+            {assets.length > 0 && (
+              <PhoneLink title="导入资产" onPress={() => setImports(true)} />
+            )}
+            <PhoneLink
+              title="创作库"
+              detail="提示词、模板与角色说明"
+              onPress={() => router.push(mobilePath("library"))}
+            />
+            <PhoneLink
+              title="生成历史"
+              detail="查看生成记录"
+              onPress={() => router.push(mobilePath("history"))}
+            />
+          </Card>
+        }
         ListEmptyComponent={
           <Empty
-            title="没有匹配素材"
-            description="导入不会编辑或缩小原件。文件字节会在设备上校验后保存。"
-          />
+            illustrated
+            title={
+              state.snapshot?.assets.length ? "没有匹配素材" : "把灵感留在这里"
+            }
+            description="导入图片、视频、音频和文字，原件始终保留。"
+          >
+            <Action primary label="导入资产" onPress={() => setImports(true)} />
+          </Empty>
         }
         renderItem={({ item: asset }) => (
           <View style={{ flex: 1, maxWidth: grid ? "50%" : undefined }}>
@@ -167,7 +184,7 @@ export default function MaterialsScreen() {
                 label="查看素材"
                 onPress={() =>
                   router.push({
-                    pathname: "/materials/[id]",
+                    pathname: mobilePath("asset-detail"),
                     params: { id: asset.id },
                   })
                 }
@@ -186,6 +203,81 @@ export default function MaterialsScreen() {
           }}
         />
       )}
+      <Sheet
+        title="筛选与管理"
+        open={options}
+        onClose={() => setOptions(false)}
+      >
+        {" "}
+        <Field label="搜索素材" value={search} onChangeText={setSearch} />
+        <MaterialFilters
+          kind={kind}
+          onKind={setKind}
+          favorites={favorites}
+          onFavorites={() => setFavorites(!favorites)}
+          grid={grid}
+          onGrid={() => setGrid(!gridRequested)}
+          gridReason={
+            gridAllowed ? undefined : "屏幕或系统字号较大时，列表便于完整阅读。"
+          }
+        />
+        <Row>
+          <Action
+            compact
+            selected={selecting}
+            label={selecting ? "结束多选" : "多选管理"}
+            onPress={() => {
+              setSelecting(!selecting);
+              setSelected([]);
+            }}
+          />
+          {selecting && (
+            <>
+              <Action
+                compact
+                label="选择当前筛选全部"
+                onPress={() => setSelected(assets.map((a) => a.id))}
+              />
+              <Action
+                compact
+                label={`管理所选 ${selectedIds.length} 件`}
+                disabled={!selectedIds.length}
+                onPress={() => setBatch(true)}
+              />
+            </>
+          )}
+        </Row>
+        <Action label="完成" onPress={() => setOptions(false)} />
+      </Sheet>
+      <Sheet title="导入资产" open={imports} onClose={() => setImports(false)}>
+        {" "}
+        <Row>
+          <Action
+            compact
+            primary
+            label="导入图片"
+            busy={busy}
+            onPress={() =>
+              void run(async () => {
+                await importAsset(true);
+                setImports(false);
+              })
+            }
+          />
+          <Action
+            compact
+            label="导入文件"
+            busy={busy}
+            onPress={() =>
+              void run(async () => {
+                await importAsset(false);
+                setImports(false);
+              })
+            }
+          />
+        </Row>
+      </Sheet>
+      <PhoneDock active="assets" />
     </Screen>
   );
 }

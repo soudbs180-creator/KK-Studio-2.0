@@ -1,6 +1,9 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import {
+  openOfficialApi,
+  expandProviderAdvanced,
   waitForConversationPanelSettled,
   panCanvasToRevealAction,
 } from "./helpers";
@@ -26,21 +29,20 @@ async function configure(page: Page, model = "image-test"): Promise<void> {
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
+  await expandProviderAdvanced(page);
   await page.getByLabel("接口地址").fill("https://models.example.test/v1");
   await page.getByLabel("API Key", { exact: true }).fill("fixture-key");
   await page.getByLabel("模型名称").fill(model);
   await page.getByRole("button", { name: "保存连接", exact: true }).click();
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
 }
 
 async function selectImageNode(page: Page) {
   // A new project is intentionally empty; create the source through the UI.
   await expect(page.locator(".canvas-node-image")).toHaveCount(0);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "图片", exact: true }).click();
+  await addNodeChoice(page, "图片");
   const node = page.locator(".canvas-node-image").first();
   await expect(node).toHaveClass(/is-selected/);
   await expect(
@@ -219,14 +221,16 @@ test("已归档图片结果使用上方选择工具栏，收藏重绘对比删�
   await expect(page.getByRole("toolbar", { name: /^图片操作：/ })).toHaveCount(
     0,
   );
-  await node.locator(".demo-result-preview img").click();
+  const resultImage = node.locator(".demo-result-preview img");
+  await panCanvasToRevealAction(page, resultImage);
+  await resultImage.click();
   const actions = page.getByRole("toolbar", { name: /^图片操作：/ });
   await expect(actions).toBeVisible();
   await expect(page.getByRole("dialog", { name: /^预览/ })).toHaveCount(0);
   await expect(node.locator("footer")).toHaveCount(0);
   const cardBox = (await node.locator(".demo-result-node").boundingBox())!;
   const toolbarBox = (await actions.boundingBox())!;
-  expect(toolbarBox.y + toolbarBox.height).toBeLessThan(cardBox.y);
+  expect(toolbarBox.y).toBeGreaterThan(cardBox.y + cardBox.height);
   for (const width of [390, 1099, 1920]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1080 });
     const canvas = (await page.getByTestId("infinite-canvas").boundingBox())!;
@@ -245,9 +249,10 @@ test("已归档图片结果使用上方选择工具栏，收藏重绘对比删�
       .poll(async () => {
         const current = await node.locator(".demo-result-node").boundingBox();
         const bar = await actions.boundingBox();
-        return Boolean(current && bar && bar.y + bar.height < current.y);
+        return Boolean(current && bar && bar.y > current.y + current.height);
       })
       .toBe(true);
+    const actionHeight = (await actions.boundingBox())!.height;
     await node.focus();
     await node.press("Escape");
     await expect(actions).toHaveCount(0);
@@ -255,7 +260,9 @@ test("已归档图片结果使用上方选择工具栏，收藏重绘对比删�
     const pan = { x: canvas.x + 12, y: canvas.y + canvas.height - 120 };
     await page.mouse.move(pan.x, pan.y);
     await page.mouse.down({ button: "middle" });
-    await page.mouse.move(pan.x, pan.y + canvas.y + 20 - current.y, {
+    const hud = (await page.locator(".canvas-hud").boundingBox())!;
+    const safeCardY = hud.y + hud.height + actionHeight + 48;
+    await page.mouse.move(pan.x, pan.y + safeCardY - current.y, {
       steps: 8,
     });
     await page.mouse.up({ button: "middle" });
@@ -273,7 +280,10 @@ test("已归档图片结果使用上方选择工具栏，收藏重绘对比删�
       })
       .toBe(true);
   }
-  await actions.getByRole("button", { name: "编辑标签", exact: true }).click();
+  await actions
+    .getByRole("button", { name: "图片更多操作", exact: true })
+    .click();
+  await page.getByRole("menuitem", { name: "编辑标签", exact: true }).click();
   const tagEditor = page.getByRole("dialog", { name: "编辑标签", exact: true });
   await tagEditor.getByRole("button", { name: "收藏", exact: true }).click();
   await expect(
@@ -303,12 +313,10 @@ test("已归档图片结果使用上方选择工具栏，收藏重绘对比删�
   ).toBeFocused();
   await panCanvasToRevealAction(
     page,
-    actions.getByRole("button", { name: `重绘${result.title}` }),
+    actions.getByRole("button", { name: "局部重绘" }),
   );
-  await actions.getByRole("button", { name: `重绘${result.title}` }).click();
-  await expect(
-    page.getByRole("dialog", { name: "重绘参考图片" }),
-  ).toBeVisible();
+  await actions.getByRole("button", { name: "局部重绘" }).click();
+  await expect(page.getByRole("dialog", { name: "局部重绘" })).toBeVisible();
   let editRequests = 0;
   await page.route(editsEndpoint, async (route) => {
     const request = route.request();
@@ -320,6 +328,7 @@ test("已归档图片结果使用上方选择工具栏，收藏重绘对比删�
     await routeImageResult(route);
   });
   await page.getByLabel("重绘指令").fill("编辑已归档生成结果，原图保留");
+  await page.getByRole("checkbox", { name: "只改选区" }).uncheck();
   await page.getByRole("button", { name: "开始重绘", exact: true }).click();
   await page.getByRole("button", { name: "批准并提交" }).click();
   await expect
@@ -328,15 +337,19 @@ test("已归档图片结果使用上方选择工具栏，收藏重绘对比删�
   expect(editRequests).toBe(1);
   expect((await activeProject(page)).tasks.at(-1)?.sourceItemId).toBe(id);
   await page
-    .getByRole("dialog", { name: "重绘参考图片" })
+    .getByRole("dialog", { name: "局部重绘" })
     .getByRole("button", { name: "取消", exact: true })
     .click();
   await page.screenshot({ path: testInfo.outputPath("selected-result.png") });
-  await panCanvasToRevealAction(
-    page,
-    actions.getByRole("button", { name: `删除${result.title}` }),
-  );
-  await actions.getByRole("button", { name: `删除${result.title}` }).click();
+  const more = actions.getByRole("button", {
+    name: "图片更多操作",
+    exact: true,
+  });
+  await panCanvasToRevealAction(page, more);
+  await more.click();
+  await page
+    .getByRole("menuitem", { name: `删除${result.title}`, exact: true })
+    .click();
   await expect(node).toHaveCount(0);
   await expect(actions).toHaveCount(0);
   await expect(page.getByRole("region", { name: "图片对比选择" })).toHaveCount(
@@ -377,7 +390,7 @@ test("active project canvas uses the provider command for a non-root source and 
   });
   await openWorkspace(page);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "图片", exact: true }).click();
+  await addNodeChoice(page, "图片");
   const source = await selectAddedImageNode(page);
   const sourceItemId = await source.getAttribute("data-node-id");
   const prompt = "非根节点的真实图片生成";
@@ -443,7 +456,7 @@ test("active project canvas uses the provider command for a non-root source and 
           (element) => (element as HTMLElement).offsetHeight,
         ),
       )
-      .toBe(expanded ? 330 : 237);
+      .toBe(expanded ? 330 : 156);
     await expect
       .poll(() =>
         resultComposer.evaluate((element) =>
@@ -455,18 +468,19 @@ test("active project canvas uses the provider command for a non-root source and 
       .toBe(true);
     const geometry = await resultComposer.evaluate((element) => {
       const refs = element
-        .querySelector(".reference-slots, .composer-refs")!
-        .getBoundingClientRect();
+        .querySelector(".reference-slots, .composer-refs")
+        ?.getBoundingClientRect();
       const input = element.querySelector("textarea")!.getBoundingClientRect();
       const controls = element
         .querySelector(".creation-controls")!
         .getBoundingClientRect();
       const card = element
-        .parentElement!.querySelector(".demo-result-node")!
+        .closest(".canvas-node")!
+        .querySelector(".demo-result-node")!
         .getBoundingClientRect();
       return {
         composerGap: element.getBoundingClientRect().top - card.bottom,
-        referenceBottom: refs.bottom,
+        referenceBottom: refs?.bottom ?? element.getBoundingClientRect().top,
         inputTop: input.top,
         inputBottom: input.bottom,
         controlsTop: controls.top,
@@ -600,7 +614,7 @@ for (const media of [
         .poll(() =>
           composer.evaluate((element) => (element as HTMLElement).offsetHeight),
         )
-        .toBe(expanded ? 330 : 237);
+        .toBe(expanded ? 330 : 156);
       await expect
         .poll(() =>
           composer.evaluate((element) =>
@@ -613,7 +627,8 @@ for (const media of [
       const geometry = await composer.evaluate((element) => {
         const box = element.getBoundingClientRect();
         const card = element
-          .parentElement!.querySelector(".demo-result-node")!
+          .closest(".canvas-node")!
+          .querySelector(".demo-result-node")!
           .getBoundingClientRect();
         const scale = box.width / (element as HTMLElement).offsetWidth;
         return {
@@ -758,11 +773,12 @@ test("uploaded image redraw uses edits with the archived reference bytes", async
   await source.locator(".uploaded-image").click();
   await page
     .getByRole("toolbar", { name: /^图片操作：/ })
-    .getByRole("button", { name: "重绘参考图片" })
+    .getByRole("button", { name: "局部重绘" })
     .click();
-  const dialog = page.getByRole("dialog", { name: "重绘参考图片" });
+  const dialog = page.getByRole("dialog", { name: "局部重绘" });
   await expect(dialog).toBeVisible();
   await dialog.getByLabel("重绘指令").fill("保留主体并改成蓝调夜景");
+  await dialog.getByRole("checkbox", { name: "只改选区" }).uncheck();
   await dialog.getByRole("button", { name: "开始重绘", exact: true }).click();
   await page.getByRole("button", { name: "批准并提交" }).click();
   // The route is registered before submission, so it also captures a request
@@ -794,7 +810,7 @@ test("unconfigured canvas generation opens provider settings and keeps the promp
   await source
     .getByRole("button", { name: "前往模型设置", exact: true })
     .click();
-  await expect(page.getByRole("dialog", { name: "设置" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "设置" })).toBeVisible();
   await expect(
     page.getByRole("button", { name: "模型接入", exact: true }),
   ).toBeVisible();
@@ -812,7 +828,7 @@ test("declining canvas approval clears only its source status and sends no reque
   });
   await openWorkspace(page);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "图片", exact: true }).click();
+  await addNodeChoice(page, "图片");
   const source = await selectAddedImageNode(page);
   const sourceId = await source.getAttribute("data-node-id");
   await source.getByLabel("图片提示词").fill("取消审批后保留草稿");
@@ -865,10 +881,11 @@ test("actual long model identifiers remain readable without covering canvas cont
       params!.y + params!.height <= bounds!.y,
   ).toBe(true);
   await button.click();
-  await source.getByRole("tab", { name: "官方 API", exact: true }).click();
+  const menu = source.getByRole("menu", { name: "选择模型" });
+  await expect(menu.getByText("图片", { exact: true })).toBeVisible();
   await expect(
-    source.getByRole("menuitemradio", { name: model, exact: false }),
+    menu.getByRole("menuitemradio", { name: model, exact: false }),
   ).toContainText(model);
   await page.keyboard.press("Escape");
-  await expect(source.getByRole("menu", { name: "选择模型" })).toHaveCount(0);
+  await expect(menu).toHaveCount(0);
 });

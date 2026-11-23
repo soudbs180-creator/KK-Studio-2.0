@@ -1,6 +1,6 @@
 {
   "name": "@kk-studio/mobile",
-  "version": "2.1.42",
+  "version": "2.1.46",
   "main": "expo-router/entry",
   "dependencies": {
     "@kk-studio/creation-contracts": "file:../packages/creation-contracts",
@@ -30,6 +30,7 @@
     "react-native-reanimated": "4.5.1",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",
+    "react-native-svg": "15.15.4",
     "react-native-web": "^0.21.2",
     "react-native-worklets": "0.10.1"
   },
@@ -47,7 +48,7 @@
     "web": "node --dns-result-order=ipv4first node_modules/expo/bin/cli start --web --port 8081 --localhost",
     "colors:sync": "node scripts/sync-color-tokens.mjs",
     "colors:check": "node scripts/sync-color-tokens.mjs --check",
-    "typecheck": "npm run colors:check && tsc --noEmit && tsc -p tsconfig.tests.json --noEmit",
+    "typecheck": "npm run colors:check && node scripts/sync-ui-metrics.mjs --check && tsc --noEmit && tsc -p tsconfig.tests.json --noEmit",
     "test": "node --test tests/*.test.ts",
     "lint": "expo lint",
     "export": "expo export --platform all",

@@ -1,3 +1,4 @@
+import UiIcon from "./UiIcon";
 import { useState, type KeyboardEvent, type RefObject } from "react";
 
 function navigateMenu(event: KeyboardEvent<HTMLDivElement>): void {
@@ -79,7 +80,7 @@ export default function ProjectEntryMenu({
       ) : (
         <>
           <button role="menuitem" onClick={() => run(onOpen)}>
-            打开编辑
+            <UiIcon name="pencil" size={16} /> 打开编辑
           </button>
           <button
             role="menuitem"

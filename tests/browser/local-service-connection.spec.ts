@@ -58,9 +58,12 @@ async function openStorageSettings(
   await page.setViewportSize({ width, height: width < 500 ? 800 : 1080 });
   await page.goto("/");
   expect(new URL(page.url()).origin).toBe(productionOrigin);
-  await openSettingsSection(page, "网络");
-  const dialog = page.getByRole("dialog", { name: "设置", exact: true });
-  return dialog.getByTestId("companion-settings");
+  await openSettingsSection(page, "网络与代理");
+  const dialog = page.getByRole("region", { name: "设置", exact: true });
+  const companion = dialog.getByTestId("companion-settings");
+  if (!(await companion.isVisible()))
+    await dialog.getByText("网页本机仓库连接", { exact: true }).click();
+  return companion;
 }
 
 async function pairThroughSettings(

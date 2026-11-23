@@ -19,7 +19,7 @@ test("首页首屏不初始化隐藏工作区或下载设置页面", async ({ pa
     page.getByRole("navigation", { name: "设置分类" }),
   ).toBeVisible();
   expect(settingsRequests).toHaveLength(1);
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "打开设置", exact: true }),
   ).toBeFocused();
@@ -66,13 +66,13 @@ test("按需页面下载等待时可以关闭且迟到内容不会重新弹出",
   expect(requested).toBe(true);
   await page.keyboard.press("Escape");
   await expect(
-    page.getByRole("dialog", { name: "设置", exact: true }),
+    page.getByRole("region", { name: "设置", exact: true }),
   ).toHaveCount(0);
   const loaded = page.waitForResponse(/\/assets\/SettingsPanel-[^/]+\.js/);
   release();
   await loaded;
   await expect(
-    page.getByRole("dialog", { name: "设置", exact: true }),
+    page.getByRole("region", { name: "设置", exact: true }),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await expect(
@@ -81,7 +81,7 @@ test("按需页面下载等待时可以关闭且迟到内容不会重新弹出",
   await expect(
     page
       .getByRole("navigation", { name: "设置分类" })
-      .getByRole("button", { name: "通用", exact: true }),
+      .getByRole("button", { name: "通用设置", exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(
@@ -111,7 +111,7 @@ test("按需页面等待完成后保持弹窗内焦点并可返回触发按钮",
   await expect(
     page
       .getByRole("navigation", { name: "设置分类" })
-      .getByRole("button", { name: "通用", exact: true }),
+      .getByRole("button", { name: "通用设置", exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
@@ -148,4 +148,18 @@ test("按需页面网络失败有恢复入口且不清空首页草稿", async ({
   ).toBeFocused();
   await page.getByRole("button", { name: "关闭", exact: true }).click();
   await expect(prompt).toHaveValue("保留这段首页创作草稿");
+});
+
+test("设置控件卸载后，焦点落回页面也能用 Escape 返回原入口", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "打开设置", exact: true });
+  await trigger.click();
+  const settings = page.getByRole("region", { name: "设置", exact: true });
+  await settings.getByRole("button", { name: "通用设置", exact: true }).focus();
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await page.keyboard.press("Escape");
+  await expect(settings).toHaveCount(0);
+  await expect(trigger).toBeFocused();
 });
