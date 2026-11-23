@@ -30,7 +30,7 @@ export function PhoneMenu({
     router.push(path);
   };
   return (
-    <Sheet title="KK Studio" side open={open} onClose={onClose}>
+    <Sheet title="KK Design" side open={open} onClose={onClose}>
       <Label muted>
         {state.auth === "local" ? "本机创作" : state.user?.displayName}
       </Label>

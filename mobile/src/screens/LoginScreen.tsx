@@ -28,11 +28,11 @@ export default function LoginScreen() {
         >
           <Image
             source={require("../../assets/icon.png")}
-            accessibilityLabel="KK Studio"
+            accessibilityLabel="KK Design"
             style={{ width: 64, height: 64, borderRadius: 16 }}
           />
           <Label hero selectable={false}>
-            KK Studio
+            KK Design
           </Label>
           <Label muted style={{ textAlign: "center" }}>
             创作，随身而行。

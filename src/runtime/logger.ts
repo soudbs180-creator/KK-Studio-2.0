@@ -319,7 +319,7 @@ export function buildDiagnosticsText(context?: Record<string, string>): string {
     if (DIAGNOSTIC_CONTEXT_KEYS.has(key)) header[key] = safeText(value);
   }
   return [
-    "# KK Studio diagnostics",
+    "# KK Design diagnostics",
     ...Object.entries(header).map(([key, value]) => `# ${key}=${value}`),
     ...entries.map(
       (entry) =>

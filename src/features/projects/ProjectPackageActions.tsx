@@ -54,7 +54,7 @@ export default function ProjectPackageActions({
       if (mounted.current) setBusy(false);
     }
   }
-  const filters = [{ name: "KK Studio 项目包", extensions: ["kkproject"] }];
+  const filters = [{ name: "KK Design 项目包", extensions: ["kkproject"] }];
   async function exportPackage() {
     if (current.current.saveState !== "saved") return;
     const expectedRevision = current.current.revision;

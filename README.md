@@ -1,6 +1,6 @@
-# KK Studio
+# KK Design
 
-KK Studio 是以无限画布为中心的多模态 Agent 创作工作台。本机唯一工程仓库为 `D:/kk-studio/KK-Studio-2.0`；任务在登记的隔离 worktree 开发。平台版本以[版本源](config/platform-versions.json)为准，当前能力、候选与未完成项见[项目状态](docs/governance/PROJECT_STATE.md)和[任务账本](docs/governance/task-ledger.json)。
+KK Design 是以无限画布为中心的多模态 Agent 创作工作台。本机唯一工程仓库为 `D:/KK Design`；任务在登记的隔离 worktree 开发。平台版本以[版本源](config/platform-versions.json)为准，当前能力、候选与未完成项见[项目状态](docs/governance/PROJECT_STATE.md)和[任务账本](docs/governance/task-ledger.json)。
 
 2026-10-17本地审计A–D完成：Desktop/Web2.1.36最终产品source `4699458de1c3437309b7cdc3f019454104c81fce`，完整verify、源码独审、官方重建、隔离Native及两个日常快捷方式正常关闭/重开通过。默认旧聊天资料仍受READ_ONLY保护，9项目原始快照和身份保持；完整迁移/protocol7、真实服务和用户验收继续由原任务承接。149项任务中85DONE、64开放；原148任务不批量结案。主仓main8c/63dirty/index及远端main d95/2.1.34保持，未合入main或发布；见[实际验证](docs/changes/2026-10-17-audit-repair/verification.md)。Mobile2.1.1仍为规划。
 
@@ -83,7 +83,7 @@ npm run client:check   # cargo check
 npm run client:dev     # tauri dev
 ```
 
-Windows 桌面和项目根目录的“启动 KK Studio”快捷方式统一进入 `start-kk-studio.bat`，再由现有 `scripts/windows/desktop-release.mjs` 检查发布包新旧。源码比包新或 EXE 缺失时自动执行 `npm run client:build`，构建成功且产物检查通过后才启动 `src-tauri/target/release/kk-studio.exe`；检查或构建失败时不会继续启动旧包。包已是最新时直接进入“开始创作”页。快捷方式图标使用 `src-tauri/icons/icon.ico`，浏览器标签图标使用 Figma logo。启动器的完整行为见 [LAUNCHER.md](docs/engineering/LAUNCHER.md)。
+Windows 桌面和项目根目录的“启动 KK Design”快捷方式统一进入 `start-kk-studio.bat`，再由现有 `scripts/windows/desktop-release.mjs` 检查发布包新旧。源码比包新或 EXE 缺失时自动执行 `npm run client:build`，构建成功且产物检查通过后才启动 `src-tauri/target/release/kk-studio.exe`；检查或构建失败时不会继续启动旧包。包已是最新时直接进入“开始创作”页。快捷方式图标使用 `src-tauri/icons/icon.ico`，浏览器标签图标使用 Figma logo。启动器的完整行为见 [LAUNCHER.md](docs/engineering/LAUNCHER.md)。
 
 Windows 如果终端没有 npm PATH，可直接运行 `verify-kk-studio.cmd`，它会沿用桌面启动器的 Node 24 路径并执行同一套验证。
 
@@ -92,7 +92,7 @@ Windows 如果终端没有 npm PATH，可直接运行 `verify-kk-studio.cmd`，�
 ### 示例一：Web 工作台日常开发
 
 ```powershell
-cd D:\kk-studio\KK-Studio-2.0
+cd D:\KK Design
 npm run dev
 ```
 

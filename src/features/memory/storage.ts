@@ -2,7 +2,7 @@
  * 记忆存储层：共享文件 + 平台适配。
  *
  * 共享语义（TASK-MEMORY-002）：
- * - 共享文件契约位于 `~/.kk-memory/memory.json`；当前只由 KK Studio
+ * - 共享文件契约位于 `~/.kk-memory/memory.json`；当前只由 KK Design
  *   Codex 通道接入，其他产品仍需单独实现和验证；
  * - Desktop：Tauri 命令 memory_read/memory_write/memory_reset_identity
  *   （Rust 侧指向共享路径，原子写、损坏拒绝覆盖）；

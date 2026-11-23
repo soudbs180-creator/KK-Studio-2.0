@@ -91,7 +91,7 @@ const patches = [
   [
     "src/agent/codex-client.ts",
     "            threadId = thread.id;\n            if (preheat)",
-    '            threadId = thread.id;\n            // Persist an empty durable thread without sending a model turn.\n            await this.request("thread/name/set", { threadId, name: "KK Studio" });\n            if (preheat)',
+    '            threadId = thread.id;\n            // Persist an empty durable thread without sending a model turn.\n            await this.request("thread/name/set", { threadId, name: "KK Design" });\n            if (preheat)',
   ],
   [
     "src/agent/codex-protocol.ts",

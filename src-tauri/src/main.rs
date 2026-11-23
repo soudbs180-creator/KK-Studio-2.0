@@ -1748,9 +1748,9 @@ fn task_host_cancel(
 // ========== 主函数 ==========
 
 fn main() {
-    let paths = storage_paths::AppPaths::initialize().expect("KK Studio 无法初始化用户数据目录");
+    let paths = storage_paths::AppPaths::initialize().expect("KK Design 无法初始化用户数据目录");
     let authority = match native_root_authority::NativeRootAuthority::elect(&paths)
-        .expect("KK Studio 无法取得仓库所有权")
+        .expect("KK Design 无法取得仓库所有权")
     {
         Some(authority) => authority,
         None => {
@@ -1775,7 +1775,7 @@ fn main() {
     let activation = tauri::async_runtime::block_on(native_activation::ActivationServer::start(
         Arc::clone(&authority),
     ))
-    .expect("KK Studio 无法启动窗口激活服务");
+    .expect("KK Design 无法启动窗口激活服务");
     let focus = Arc::clone(&activation.focus);
 
     let config = if config_path.exists() {
@@ -1926,7 +1926,7 @@ fn main() {
             task_host_cancel,
         ])
         .build(tauri::generate_context!())
-        .expect("error while building kk Studio application")
+        .expect("error while building KK Design application")
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
                 app.state::<agent_runtime::AgentRuntime>().shutdown();

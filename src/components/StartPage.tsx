@@ -117,7 +117,7 @@ export default function StartPage({
       <div className="start-hero">
         <div className="start-brand">
           <BrandLogo variant="hero" />
-          <h1>KK Studio</h1>
+          <h1>KK Design</h1>
           <p>属于你的多模态 Agent 团队</p>
         </div>
         <StartComposer

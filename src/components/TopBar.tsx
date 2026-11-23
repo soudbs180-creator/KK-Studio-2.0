@@ -135,7 +135,7 @@ export default function TopBar({
       ref={headerRef}
     >
       <strong data-tauri-drag-region={desktop ? "" : undefined}>
-        KK Studio
+        KK Design
       </strong>
       <nav ref={navRef} aria-label="应用菜单">
         {Object.entries(entries).map(([label, items]) => (

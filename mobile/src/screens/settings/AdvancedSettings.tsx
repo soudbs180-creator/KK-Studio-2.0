@@ -47,7 +47,7 @@ export function AdvancedSettings() {
       <Card>
         <Label title>更新</Label>
         <Label>
-          KK Studio {Platform.OS === "web" ? "手机网页版" : "手机客户端"} ·
+          KK Design {Platform.OS === "web" ? "手机网页版" : "手机客户端"} ·
           当前版本 {Constants.expoConfig?.version ?? "未报告"}
         </Label>
         <Action

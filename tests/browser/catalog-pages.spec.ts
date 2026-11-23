@@ -562,7 +562,7 @@ test("Skill 与工作流卡片保持当前页面并反馈本地预览状态", as
     /\[Skill: 镜头规划助手\]/,
   );
   await expect(
-    page.getByRole("heading", { name: "KK Studio", exact: true }),
+    page.getByRole("heading", { name: "KK Design", exact: true }),
   ).toBeVisible();
 
   await openSettingsSection(page, "模型接入");

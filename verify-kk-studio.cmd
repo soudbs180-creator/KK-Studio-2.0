@@ -9,7 +9,7 @@ if exist "%NODE24%\node.exe" set "PATH=%NODE24%;%PATH%"
 
 where npm.cmd >nul 2>nul
 if errorlevel 1 (
-    echo [KK Studio] npm was not found. Install Node 24 with npm on PATH.
+    echo [KK Design] npm was not found. Install Node 24 with npm on PATH.
     exit /b 1
 )
 

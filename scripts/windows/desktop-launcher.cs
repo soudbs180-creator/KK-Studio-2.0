@@ -21,7 +21,7 @@ internal sealed class StartupProcess
             log.AutoFlush = true;
             var logGate = new object();
             Action<string> write = line => { if (line != null) lock (logGate) log.WriteLine(line); };
-            write("KK Studio startup " + DateTimeOffset.Now.ToString("o"));
+            write("KK Design startup " + DateTimeOffset.Now.ToString("o"));
             try
             {
                 var batch = Path.Combine(root, "start-kk-studio.bat");
@@ -97,7 +97,7 @@ internal sealed class StartupWindow : Form
 
     public StartupWindow(string root, string logPath)
     {
-        Text = "KK Studio";
+        Text = "KK Design";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Font = SystemFonts.MessageBoxFont;
         ClientSize = new Size(440, 155);
@@ -108,7 +108,7 @@ internal sealed class StartupWindow : Form
         Opacity = 0;
         ShowInTaskbar = false;
         status.SetBounds(20, 18, 400, 48);
-        status.Text = "正在启动 KK Studio…\n更新后首次启动可能需要一些时间，请稍候。";
+        status.Text = "正在启动 KK Design…\n更新后首次启动可能需要一些时间，请稍候。";
         var progress = new ProgressBar { Style = ProgressBarStyle.Marquee };
         progress.SetBounds(20, 75, 400, 14);
         cancel.Text = "取消";
@@ -155,7 +155,7 @@ internal static class DesktopLauncher
             if (!first) return 0;
             try
             {
-                var logDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KK Studio", "logs");
+                var logDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KK Design", "logs");
                 Directory.CreateDirectory(logDirectory);
                 var logPath = Path.Combine(logDirectory, "startup-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + "-" + key + ".log");
                 Application.EnableVisualStyles();
@@ -164,15 +164,15 @@ internal static class DesktopLauncher
                 {
                     Application.Run(window);
                     if (window.Result != 0 && !window.WasCancelled)
-                        MessageBox.Show("KK Studio 未能启动。请检查运行环境后重试。\n\n" +
+                        MessageBox.Show("KK Design 未能启动。请检查运行环境后重试。\n\n" +
                             (File.Exists(logPath) ? "详细原因已保存到：\n" + logPath : "日志无法写入：\n" + window.ErrorMessage),
-                            "KK Studio 启动失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            "KK Design 启动失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return window.Result;
                 }
             }
             catch (Exception error)
             {
-                MessageBox.Show("KK Studio 未能启动：" + error.Message, "KK Studio 启动失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("KK Design 未能启动：" + error.Message, "KK Design 启动失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 1;
             }
             finally { mutex.ReleaseMutex(); }

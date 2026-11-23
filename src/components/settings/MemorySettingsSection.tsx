@@ -74,7 +74,7 @@ export default function MemorySettingsSection({
           <h3>记忆参考与自动学习</h3>
           <p>
             开启后，对话会自动学习你的稳定偏好（如"以后请用日系插画风格"），
-            并在后续 KK Studio 的 Codex 对话中参考。豆包和 WorkBuddy
+            并在后续 KK Design 的 Codex 对话中参考。豆包和 WorkBuddy
             的接入仍在进行中。
           </p>
           {sharedReadOnly && (
