@@ -3,7 +3,7 @@
 **版本**：1.1.0  
 **状态**：跨主题目录、命名与状态枚举参考细则（唯一冲突优先级见 [`docs/README.md` §权威优先级与冲突裁决](../README.md#权威优先级与冲突裁决)）  
 **盘点日期**：2026-11-05（所有动态数量、SHA、远端状态以重新执行命令的结果为准）
-**适用范围**：`D:/kk-studio/KK-Studio-2.0` 主仓、其登记的任务 worktree、代码、测试、文档、构建、发布和 AI 协作。
+**适用范围**：`D:/KK Design` 主仓、其登记的任务 worktree、代码、测试、文档、构建、发布和 AI 协作。
 
 本文件承载跨主题目录职责、命名规范与状态词枚举细则。[`RULES.md`](../../RULES.md) 承载开工首读的 500 字铁律红线，[`AGENTS.md`](../../AGENTS.md) 承载编号化技术与安全边界（`R-*`/`D-*`），[`AI_RULES.md`](../../AI_RULES.md) 承载用户与 AI 的协作契约（`C-*`），[`docs/FIGMA-SYNC.md`](../FIGMA-SYNC.md) 承载 Figma 同步与组件 Token 化规范。任何新规则必须先归属到一个唯一来源，再通过索引和门禁暴露。
 
@@ -61,7 +61,7 @@
 | 交付包         | `docs/changes/YYYY-MM-DD-task-slug/`、`docs/templates/*`                                                                                            | `intent/spec/plan/verification/review` 及 incident/release | 每个逻辑任务一个包，缺件不得进入 `REVIEW`                                  |
 | 版本/发布/启动 | `VERSIONING.md`、`LAUNCHER.md`、`WINDOWS-INSTALLER.md`、`RELEASE.md`、`deploy/`、`releases/`、`config/platform-versions.json`                       | 版本源、桌面启动、安装器、部署和分享产物                   | 版本源、receipt、EXE/工件 hash 和 Hosted 回读分开证明                      |
 | 可执行门禁     | `package.json`、`scripts/`、`tests/evals/agent-contract.json`、`.github/workflows/`                                                                 | lint、typecheck、verify、治理、索引、版本、交付检查        | 文档必须写明自动/显式/人工三类门禁                                         |
-| 容器结构       | `D:/kk-studio/docs/REPO-STRUCTURE.md`、外层 `README.md`                                                                                             | 仓库根、worktree、外部参考和临时目录                       | 容器文档只管路径分布；现行规则仍以主仓为准                                 |
+| 容器结构       | `D:/KK Design/docs/REPO-STRUCTURE.md`、外层 `README.md`                                                                                             | 仓库根、worktree、外部参考和临时目录                       | 容器文档只管路径分布；现行规则仍以主仓为准                                 |
 
 **逐项来源清单**：根入口为 `AGENTS.md`、`AI_RULES.md`、`CONTRIBUTING.md`、`CLAUDE.md`、`GEMINI.md`、`.cursor/rules/project.mdc`、`.github/copilot-instructions.md`；工程规则为 `docs/engineering/SDLC.md`、`DEVELOPMENT-WORKFLOW.md`、`DEVELOPMENT.md`、`CODING-STANDARDS.md`、`TESTING.md`、`BRANCH-POLICY.md`、`REVIEW.md`、`PROMPTING.md`、`AI-EVALS.md`、`VERSIONING.md`、`LAUNCHER.md`、`WINDOWS-INSTALLER.md`、`WORKTREE-LIFECYCLE.md`、`AUTO-MERGE.md`、`ROLLBACK.md`；架构技术文档为 `docs/architecture/ARCHITECTURE.md`、`DATA-STORAGE.md`、`DATA-CLASSIFICATION.md`、`GENERATION-PLATFORM.md`、`LEGACY-MIGRATION.md` 和 `docs/architecture/adr/ADR-*.md`；治理文档为 `docs/governance/PROJECT_STATE.md`、`SPEC_BASELINE.md`、`AUTHORITY_MAP.md/.json`、`PROJECT_GOALS.md`、`KNOWN_ISSUES.md`、`WORKSPACE_MAP.md`、`RETENTION_MANIFEST.md`、`MARKDOWN_AUDIT.md`、`AI_HANDOFF.md`、`task-ledger.json`、`TASK_LEDGER.md`、`TASK_STATUS.md`；功能文档为 `docs/features/features.registry.json`、`feat-*.md`、`BACKEND-ROADMAP.md`、`README.md`；UI 文档由 `docs/UI_INDEX.md` 路由到 `UI_RULES.md`、`UI_ARCHETYPES.md`、`DESIGN_TOKENS.md`、`DESIGN-SYSTEM.md`、`UI_SPEC.md`、`FRONTEND-SPEC.md`，旧 `UI-STANDARDS.md`/`UI-ALIGNMENT.md` 仅为存根；执行来源还包括 `package.json`、`scripts/`、`.githooks/`、`.github/workflows/`、`.github/CODEOWNERS`、`.github/PULL_REQUEST_TEMPLATE.md`、`config/github-rulesets/` 和 `config/platform-versions.json`。
 
@@ -71,11 +71,11 @@
 
 | 路径                                     | 允许内容                         | 禁止内容                                | 验证/处置                                                                            |
 | ---------------------------------------- | -------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------ |
-| `D:/kk-studio/KK-Studio-2.0/`            | 唯一主仓源码、规范、测试和配置   | 在容器根执行 Git、第二套现行规则        | 所有 Git 命令在此执行                                                                |
-| `D:/kk-studio/.worktrees/TASK-ID-slug/`  | 一个任务分支的隔离源码和验证     | 新建在仓库内 `.worktrees`、混放多个任务 | `git worktree list` + `worktree:check`；超过活动上限时复用或先走回收计划，不强行新增 |
-| `D:/kk-studio/docs/`                     | 容器级审计、计划、竞品和外部输入 | 作为主仓现行规范源                      | 现行规范只进主仓 `docs/`                                                             |
-| `D:/kk-studio/output/`、`.verification/` | 可重建审计原始输出和验证留存     | 凭据、唯一源码、不可追溯的“通过”结论    | 任务结束保留 manifest/hash                                                           |
-| `D:/kk-studio/.tmp/`、主仓 `tmp/`        | 一次性脚本、日志、临时缓存       | 提交到 Git、作为验收证据唯一来源        | 可清理，但先确认无恢复用途                                                           |
+| `D:/KK Design/`            | 唯一主仓源码、规范、测试和配置   | 在容器根执行 Git、第二套现行规则        | 所有 Git 命令在此执行                                                                |
+| `D:/KK Design/.worktrees/TASK-ID-slug/`  | 一个任务分支的隔离源码和验证     | 新建在仓库内 `.worktrees`、混放多个任务 | `git worktree list` + `worktree:check`；超过活动上限时复用或先走回收计划，不强行新增 |
+| `D:/KK Design/docs/`                     | 容器级审计、计划、竞品和外部输入 | 作为主仓现行规范源                      | 现行规范只进主仓 `docs/`                                                             |
+| `D:/KK Design/.tmp/output/`、`.verification/` | 可重建审计原始输出和验证留存     | 凭据、唯一源码、不可追溯的“通过”结论    | 任务结束保留 manifest/hash                                                           |
+| `D:/KK Design/.tmp/`、主仓 `tmp/`        | 一次性脚本、日志、临时缓存       | 提交到 Git、作为验收证据唯一来源        | 可清理，但先确认无恢复用途                                                           |
 
 ### 3.2 主仓顶层
 
@@ -123,7 +123,7 @@
 | 任务 ID       | 新任务使用 `TASK-<AREA>-<NNN>`，AREA 大写短词；旧 `T0–T12`、`UI-*`、`EXT-*` 等只读沿用，不批量改名                                                              | `TASK-GOV-001`                               | 账本 schema/评审       |
 | 分支          | `<kind>/TASK-<AREA>-<NNN>-<slug>`；kind 为 `feat`、`fix`、`refactor`、`perf`、`test`、`docs`、`chore` 或 `hotfix`                                               | `docs/TASK-GOV-001-rules`                    | `worktree:check`、PR   |
 | 旧分支        | 已存在的 `codex/...` 可继续到合入；新分支不再创建该形式                                                                                                         | `codex/TASK-UI-012...`                       | 迁移清单，不批量重命名 |
-| worktree      | `D:/kk-studio/.worktrees/TASK-ID-slug`                                                                                                                          | `D:/kk-studio/.worktrees/TASK-GOV-001-rules` | `git worktree list`    |
+| worktree      | `D:/KK Design/.worktrees/TASK-ID-slug`                                                                                                                          | `D:/KK Design/.worktrees/TASK-GOV-001-rules` | `git worktree list`    |
 | 交付包        | `YYYY-MM-DD-task-slug/`                                                                                                                                         | `2026-10-11-rules-restructure/`              | `delivery:check`       |
 | ADR           | `ADR-NNN-kebab-title.md`，三位、只增不复用                                                                                                                      | `ADR-016-rule-governance.md`                 | `index:check`          |
 | 功能卡        | `feat-NNN-kebab-title.md`                                                                                                                                       | `feat-039-rule-governance.md`                | `features:check`       |
@@ -133,7 +133,7 @@
 | CSS           | kebab-case `.css`                                                                                                                                               | `responsive-content.css`                     | `ui:check`             |
 | 测试          | 与被测主题同名，`.test.ts`/`.spec.ts`；桌面脚本可 `.mjs`/`.ps1`                                                                                                 | `canvasGraph.test.ts`                        | 测试清单               |
 | 稳定规范文档  | UPPER-KEBAB `.md`                                                                                                                                               | `BRANCH-POLICY.md`                           | `index:check`          |
-| JSON/配置路径 | 一律正斜杠；新机器路径和证据文件名使用 ASCII lower-kebab                                                                                                        | `D:/kk-studio/.worktrees/task-gov-001-rules` | 治理脚本               |
+| JSON/配置路径 | 一律正斜杠；新机器路径和证据文件名使用 ASCII lower-kebab                                                                                                        | `D:/KK Design/.worktrees/task-gov-001-rules` | 治理脚本               |
 | 中英文        | 规则正文用中文；代码标识、路径、协议字段和命令保留英文；用户可见文案按产品语言；`TASK-*`、`ADR-*` 是明确的大写标识例外；Rust/Android/Tauri 固定文件遵循平台命名 | `status: PARTIAL`                            | 评审                   |
 
 ## 5. 从创建到合入的编码流程
@@ -189,7 +189,7 @@
 | C-02 | `SDLC`、`DEVELOPMENT-WORKFLOW`、`CONTRIBUTING`、`README` 重复任务领取和交付顺序                                                | 第 5 节是一条唯一流程；专项文件只保留字段、命令和领域例外，入口只链接                                                                                                   | 减少复制漂移；`delivery:check`、`doc:commands:check` 验证            |
 | C-03 | `AGENTS.md`、`BRANCH-POLICY.md` 和外层 `REPO-STRUCTURE.md` 同时列 `codex/TASK-ID-slug` 与 `<type>/<TASK-ID>-slug`              | 新分支统一 `<kind>/TASK-AREA-NNN-slug`；已有 `codex/...` 允许过渡到合入，不批量改名                                                                                     | 兼容在途分支，同时让新规则可匹配；`worktree:check`/PR 评审           |
 | C-04 | `REPO-STRUCTURE.md` 写 ADR `NNNN-kebab`，`check-doc-index.mjs` 强制 `ADR-NNN-kebab`                                            | 以已执行脚本和现有 `ADR-001..015` 为准，统一 `ADR-NNN-kebab-title.md`                                                                                                   | 可执行检查优先于过时文字；`npm run index:check`                      |
-| C-05 | worktree 分布于容器、仓库内、Codex 目录；旧文档允许多处                                                                        | 新任务只落 `D:/kk-studio/.worktrees`；其他位置只登记/迁移，不作为新规范                                                                                                 | 路径稳定且不污染主仓；`git worktree list`、`worktree:check`          |
+| C-05 | worktree 分布于容器、仓库内、Codex 目录；旧文档允许多处                                                                        | 新任务只落 `D:/KK Design/.worktrees`；其他位置只登记/迁移，不作为新规范                                                                                                 | 路径稳定且不污染主仓；`git worktree list`、`worktree:check`          |
 | C-06 | `task-ledger.json` 的 `status` 与 `displayStatus`、旧快照和 `TASK_LEDGER.md` 并列                                              | 只有 `status` 可驱动流程；`displayStatus`/Markdown 是展示；旧快照标历史                                                                                                 | 消除“显示完成”覆盖真实状态；`governance:check`                       |
 | C-07 | 任务 `DONE`、功能 `REAL`、构建 PASS 常被叙述混用                                                                               | 任务、功能、检查、外部验收四套状态正交；REAL 必须同态运行证据                                                                                                           | 防止本地 fixture 冒充产品能力；features/governance/verification 检查 |
 | C-08 | `CODING-STANDARDS` 曾概括“门禁已并入 lint”，但 delivery、平台链路和 Hosted 仍需显式/人工                                       | 每条门禁标 `自动`、`显式` 或 `人工`；`verify` 不扩张证明范围                                                                                                            | 以真实脚本/托管回读为准；文档命令和 PR checklist                     |
@@ -205,7 +205,7 @@
 | C-18 | `TESTING.md` 固定写 unit/browser/desktop 数量，当前目录计数已不同                                                              | 规则只定义落点、运行器和覆盖要求；每次 verification 写本次实际计数                                                                                                      | 测试收据 + `npm run test*`                                           |
 | C-19 | `DEVELOPMENT.md` 要求每个 worktree 独立 `npm ci`；`BRANCH-POLICY.md` 又要求 junction 共享主仓 `node_modules`                   | CI、发布和高风险验证必须独立 `npm ci`；开发并行可受控 junction 加速，但记录来源和 hash，不能用于 release receipt                                                        | `npm ci`、verification、发布脚本                                     |
 | C-20 | 历史证据文件有中文/空格，当前规则未区分存量与新文件                                                                            | 历史文件保持原名以保护 manifest；新增目录和证据文件使用 ASCII lower-kebab，显示文案放 Markdown/JSON                                                                     | `markdown:check`、评审和 evidence manifest                           |
-| C-21 | 外层 `D:/kk-studio/docs/REPO-STRUCTURE.md` 仍写旧分支 `codex/TASK-ID-slug`、ADR `NNNN-kebab-title` 和多处动态数量              | 外层文档改为容器路径路由；现行分支/ADR/数量只引用本文件和主仓实时命令，旧段落标 `SUPERSEDED`                                                                            | 外层结构审计 + 主仓 `index:check`                                    |
+| C-21 | 外层 `D:/KK Design/docs/REPO-STRUCTURE.md` 仍写旧分支 `codex/TASK-ID-slug`、ADR `NNNN-kebab-title` 和多处动态数量              | 外层文档改为容器路径路由；现行分支/ADR/数量只引用本文件和主仓实时命令，旧段落标 `SUPERSEDED`                                                                            | 外层结构审计 + 主仓 `index:check`                                    |
 | C-22 | 外层 `REPO-STRUCTURE.md` 禁止把任何日志/截图放进 `docs/changes`，而历史交付包已保存部分受控 evidence；同时静态写死包和文件数量 | 新交付证据必须放对应 change package 的 `evidence/` 并由 `verification.md` 索引；顶层 `docs/evidence` 只收跨任务/历史基线；历史文件不批量迁移，数量改为实时/dated audit  | `delivery:check`、evidence manifest、外层文档迁移任务                |
 | C-23 | `.github/workflows/quality.yml` 仍可能同时触发 `master`，但主线规则只认 `main`                                                 | `main` 是唯一集成线；`master` 仅保留迁移/历史回读，不作为新 CI/发布目标                                                                                                 | workflow 审查、Hosted 回读                                           |
 | C-24 | `AI-EVALS.md` 的历史 active/ruleset 回读段落容易被当成当前远端事实                                                             | 所有 Hosted/eval 回读必须绑定日期、仓库、SHA、运行 ID；历史结果标为 dated evidence，当前缺回读统一 `NOT VERIFIED`                                                       | eval/Hosted receipt                                                  |
@@ -290,7 +290,7 @@ P0/P1、数据不可读、依赖引发不可控回归、持续门禁失败或部
 
 1. 在 `docs/README.md` 的治理表登记本文件；
 2. 在 `AGENTS.md`、`AI_RULES.md`、`CONTRIBUTING.md` 只保留入口链接，删除重复流程正文，并把 `codex/` 过渡说明标明为 legacy；
-3. 将 `D:/kk-studio/docs/REPO-STRUCTURE.md` 的 ADR 命名、evidence 落点、worktree 数量和动态版本改为“容器路由 + 命令回读”，把旧数字移到 dated audit；
+3. 将 `D:/KK Design/docs/REPO-STRUCTURE.md` 的 ADR 命名、evidence 落点、worktree 数量和动态版本改为“容器路由 + 命令回读”，把旧数字移到 dated audit；
 4. 让 `SPEC_BASELINE.md`、`AUTHORITY_MAP.json` 与 Markdown 只链接本文件并从一个 precedence 源生成，移除重复排序和重复键；
 5. 给 `PROJECT_STATE.md`、`PROGRESS.md`、`AI_HANDOFF.md` 加唯一 current/history marker 检查；
 6. 更新模板，使每个规则/代码任务都带 Task ID、source/base/head SHA、范围、证据和遗留项；

@@ -1,6 +1,6 @@
 // AI 共享思维流管理工具（G4 收编后：兼容转发层）
 // 旧分域思维链（memlog.md / ui-motion.md / engine-runtime.md / mcp-gateway.md）
-// 已冻结，不再写入。唯一任务表 = D:/kk-studio/.worktrees/TASK-COORD-LEDGER/BOARD.md
+// 已冻结，不再写入。唯一任务表 = D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md
 //   read  -> 输出 BOARD.md 全文 + 最近 10 条任务流水（ledger.json 的 log）
 //   write -> 自动转发为 kk-task.mjs log，防止旧习惯继续写分叉的 memlog.md
 // 模块级事实与边界以 config/modules.json 登记的 <module>/MODULE.md 为准。

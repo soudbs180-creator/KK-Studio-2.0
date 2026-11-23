@@ -95,7 +95,7 @@ function ownerFor(kind) {
 export function workspaceEntry(entryPath, metadata = {}) {
   const normalized = entryPath.replaceAll("\\", "/");
   const workspaceRoot =
-    process.env.KK_WORKSPACE_ROOT?.replaceAll("\\", "/") || "D:/kk-studio";
+    process.env.KK_WORKSPACE_ROOT?.replaceAll("\\", "/") || "D:/KK Design";
   const relative = normalized.startsWith(`${workspaceRoot}/`)
     ? normalized.slice(workspaceRoot.length + 1)
     : normalized;

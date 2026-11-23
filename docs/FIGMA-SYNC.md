@@ -1,6 +1,8 @@
-# Figma 同步与组件 Token 化规范
+# Pen 设计同步与组件 Token 化规范（原 FIGMA-SYNC.md，保留文件名以兼容门禁）
 
-本文件是「Figma → 本地 Token → 组件」同步链路与组件 Token 化的**唯一规范**。根 [AGENTS.md](../AGENTS.md) 的 `D-*` 条款引用本文件；视觉数值不在本文件定义，数值真值永远在当前 Figma。登记入口见 [UI_INDEX](UI_INDEX.md)。
+> **强制声明（全面转向 Pen）**：KK Design 的 UI 设计真值已全面转向 **Pen（`design/*.pen`，主稿 `design/kk-design-4screens.pen`）**，不再使用或指定旧 Figma。任何新 UI 需求或视觉调整一律先改 Pen 设计稿再落地代码，禁止再引用或回退到旧 Figma 链接。下文中保留的 `figma.tokens.json`、`tokens.figma.css`、`design/figma-component-map.json` 等文件名仅作为工程工具链与门禁脚本兼容标识。
+
+本文件是「Pen 设计稿 → 本地 Token → 组件」同步链路与组件 Token 化的**唯一规范**。根 [AGENTS.md](../AGENTS.md) 的 `D-*` 条款引用本文件；视觉数值不在本文件定义，数值真值永远在当前 Pen 设计稿（`design/*.pen`）。登记入口见 [UI_INDEX](UI_INDEX.md)。
 
 ## 1. 真值链（单向，不可反转）
 
