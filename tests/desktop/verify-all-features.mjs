@@ -42,7 +42,7 @@ let browser;
 let page;
 
 try {
-  console.log("1. 正在启动原生 KK Studio Release 客户端...");
+  console.log("1. 正在启动原生 KK Design Release 客户端...");
   appProcess = spawn(executable, ["--data-dir", dataRoot], {
     cwd: root,
     windowsHide: false,

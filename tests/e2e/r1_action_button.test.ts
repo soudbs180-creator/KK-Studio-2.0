@@ -16,7 +16,7 @@ import {
 
 test("R1-T1-01: circular action button completes 6-state cyclic lifecycle transitions", async () => {
   const machine = new ActionButtonStateMachine("idle");
-  machine.setDraft("Hello KK Studio Agent");
+  machine.setDraft("Hello KK Design Agent");
 
   assert.equal(machine.state, "idle");
   assert.equal(machine.isButtonDisabled(), false);

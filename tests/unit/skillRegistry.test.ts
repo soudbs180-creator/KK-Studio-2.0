@@ -18,7 +18,7 @@ const manifest = {
   name: "Storyboard Helper",
   version: "1.2.3",
   description: "整理分镜与镜头提示词。",
-  author: "KK Studio",
+  author: "KK Design",
   category: "动画",
   permissions: ["canvas:read", "asset:inspect"],
   dependencies: [],

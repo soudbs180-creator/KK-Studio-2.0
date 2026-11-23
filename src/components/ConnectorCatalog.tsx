@@ -157,7 +157,7 @@ export default function ConnectorCatalog({
             <h3>准备 {selected.name}</h3>
             <p>{selected.requirement}</p>
             <p>
-              安装连接器会运行本机插件或连接外部服务。KK Studio
+              安装连接器会运行本机插件或连接外部服务。KK Design
               当前只支持显式保存并发现 Streamable HTTP
               工具，不会自动安装桌面插件或提交凭据。
             </p>

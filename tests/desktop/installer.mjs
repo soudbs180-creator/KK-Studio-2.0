@@ -28,7 +28,7 @@ const state = () =>
         "-File",
         path.join(root, "tests/desktop/installer-state.ps1"),
         "-ProductName",
-        "KK Studio",
+        "KK Design",
       ],
       { encoding: "utf8", windowsHide: true },
     ),

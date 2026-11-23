@@ -1,4 +1,4 @@
-# KK Studio Mobile
+# KK Design Mobile
 
 Independent phone creation client using Expo SDK 57 and React Native. This project implements the approved [Mobile specification](../docs/changes/2026-10-17-web-release-receipt/spec.md) and consumes the versioned pure `@kk-studio/creation-contracts` package. It does not import the Desktop/Web runtime.
 

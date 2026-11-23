@@ -29,7 +29,7 @@ export default function ChatScreen() {
   return (
     <Screen keyboard chat>
       <Header
-        title={project?.name ?? "KK Studio"}
+        title={project?.name ?? "KK Design"}
         left={
           <Action
             compact
@@ -107,11 +107,11 @@ export default function ChatScreen() {
                 >
                   <Image
                     source={require("../../assets/icon.png")}
-                    accessibilityLabel="KK Studio"
+                    accessibilityLabel="KK Design"
                     style={{ width: 24, height: 24, borderRadius: 12 }}
                   />
                   <Label small style={{ fontWeight: "600" }}>
-                    KK Studio
+                    KK Design
                   </Label>
                   <Label
                     muted

@@ -100,7 +100,7 @@ export default function Sidebar({
         <span className="logo">
           <BrandLogo />
         </span>
-        <strong>KK Studio</strong>
+        <strong>KK Design</strong>
         <button
           className="sidebar-search sidebar-control"
           aria-label="搜索"

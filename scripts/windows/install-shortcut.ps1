@@ -5,7 +5,7 @@ $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $source = Join-Path $PSScriptRoot 'desktop-launcher.cs'
 $shortcutSource = Join-Path $PSScriptRoot 'unicode-shortcut.cs'
 $icon = Join-Path $projectRoot 'src-tauri\icons\icon.ico'
-$executable = Join-Path $projectRoot 'KK Studio Launcher.exe'
+$executable = Join-Path $projectRoot 'KK Design Launcher.exe'
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path -LiteralPath $compiler)) {
     $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe'
@@ -26,13 +26,13 @@ if (-not ('KKUnicodeShortcut' -as [Type])) { Add-Type -TypeDefinition ([IO.File]
 $directories = @($projectRoot)
 if ($Desktop) { $directories += [Environment]::GetFolderPath('Desktop') }
 $before = foreach ($directory in $directories) {
-    $link = Join-Path $directory '启动 KK Studio.lnk'
+    $link = Join-Path $directory '启动 KK Design.lnk'
     if (Test-Path -LiteralPath $link) {
         [KKUnicodeShortcut]::Read($link)
     }
 }
 if ($before) { $before | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $staging ('shortcuts-before-' + [DateTime]::Now.ToString('yyyyMMdd-HHmmss-fff') + '.json')) -Encoding UTF8 }
 foreach ($directory in $directories) {
-    [KKUnicodeShortcut]::Write((Join-Path $directory '启动 KK Studio.lnk'), $executable, $projectRoot, '启动 KK Studio')
+    [KKUnicodeShortcut]::Write((Join-Path $directory '启动 KK Design.lnk'), $executable, $projectRoot, '启动 KK Design')
 }
-Write-Output "KK Studio launcher and shortcuts are ready: $executable"
+Write-Output "KK Design launcher and shortcuts are ready: $executable"

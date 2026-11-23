@@ -94,8 +94,8 @@ function pageMeta(view: CatalogView) {
   if (view === "skills")
     return {
       title: "Skill",
-      subtitle: "发现、安装并管理 Skill，扩展 KK Studio 的创作能力",
-      primary: "通过 KK Studio 创建",
+      subtitle: "发现、安装并管理 Skill，扩展 KK Design 的创作能力",
+      primary: "通过 KK Design 创建",
       secondary: "安装 Skill",
     };
   return {
