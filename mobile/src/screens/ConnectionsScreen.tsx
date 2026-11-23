@@ -1,3 +1,5 @@
+import { mobileProviderConnections } from "../ui/policies.ts";
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { router } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
@@ -17,6 +19,7 @@ export default function ConnectionsScreen() {
   const { app, state } = useApplication(),
     { busy, run } = useAction(),
     [removing, setRemoving] = useState<string>();
+  const connections = mobileProviderConnections(state.snapshot?.connections);
   return (
     <Screen>
       <Header
@@ -26,7 +29,7 @@ export default function ConnectionsScreen() {
           <Action
             compact
             label="＋ 添加"
-            onPress={() => router.push("/connections/new")}
+            onPress={() => router.push(mobilePath("connection-detail", "new"))}
           />
         }
       />
@@ -35,7 +38,7 @@ export default function ConnectionsScreen() {
           登录账号与 Provider
           独立。端点能力由你明确配置；模型发现不证明生成已验证。
         </Label>
-        {!state.snapshot?.connections.length && (
+        {!connections.length && (
           <Empty
             title="连接你的模型"
             description="填写兼容 API 地址和自己的 Key，随后检查连接。"
@@ -43,20 +46,20 @@ export default function ConnectionsScreen() {
             <Action
               primary
               label="添加连接"
-              onPress={() => router.push("/connections/new")}
+              onPress={() =>
+                router.push(mobilePath("connection-detail", "new"))
+              }
             />
           </Empty>
         )}
-        {state.snapshot?.connections.map((c) => (
+        {connections.map((c) => (
           <Card key={c.id}>
             <Label title>{c.name}</Label>
             <Label muted small>
               {c.baseUrl}
             </Label>
             <Label small>
-              {c.protocol === "comfyui"
-                ? "ComfyUI API 工作流"
-                : `${c.capabilities?.text ? "文本端点" : "无文本端点"} · ${c.capabilities?.image ? "图片端点" : "无图片端点"}`}
+              {`${c.capabilities?.text ? "文本端点" : "无文本端点"} · ${c.capabilities?.image ? "图片端点" : "无图片端点"}`}
             </Label>
             <Label muted small>
               {state.health[c.id]
@@ -66,9 +69,7 @@ export default function ConnectionsScreen() {
             <Row>
               <Action
                 compact
-                label={
-                  c.protocol === "comfyui" ? "打开工作流控制台" : "检查连接"
-                }
+                label="检查连接"
                 busy={busy}
                 disabled={c.protocol === "kk-image-jobs"}
                 reason={
@@ -76,21 +77,14 @@ export default function ConnectionsScreen() {
                     ? "Gateway 使用作业回执，未提供模型列表端点。"
                     : undefined
                 }
-                onPress={() =>
-                  c.protocol === "comfyui"
-                    ? router.push(`/comfy/${c.id}`)
-                    : void run(() => app.probeConnection(c.id))
-                }
+                onPress={() => void run(() => app.probeConnection(c.id))}
               />
               <Action
                 compact
                 label="编辑"
                 onPress={() =>
                   router.push({
-                    pathname:
-                      c.protocol === "comfyui"
-                        ? "/comfy/[id]"
-                        : "/connections/[id]",
+                    pathname: mobilePath("connection-detail"),
                     params: { id: c.id },
                   })
                 }

@@ -1,8 +1,9 @@
 import type { RefObject } from "react";
+import UiIcon from "./UiIcon";
 
 /**
  * 侧栏"项目"区标题行：标题（点击整体折叠/展开）+ 右侧筛选排序与
- * 新建文件夹两个操作按钮 + 显示范围/排序方式菜单。
+ * 新建文件夹两个操作按钮 + 原生打开本地项目入口 + 显示范围/排序方式菜单。
  */
 export default function SidebarProjectHeader({
   expanded,
@@ -21,6 +22,8 @@ export default function SidebarProjectHeader({
   showTrash,
   trashCount,
   onToggleTrash,
+  onOpenLocalProject,
+  localProjectsAvailable = false,
 }: {
   expanded: boolean;
   projectFilter: "all" | "ungrouped";
@@ -38,6 +41,8 @@ export default function SidebarProjectHeader({
   showTrash: boolean;
   trashCount: number;
   onToggleTrash: () => void;
+  onOpenLocalProject?: () => void;
+  localProjectsAvailable?: boolean;
 }) {
   return (
     <div className="project-groups-header">
@@ -48,11 +53,9 @@ export default function SidebarProjectHeader({
         onClick={onToggleTitle}
       >
         项目{" "}
-        <img
-          className="sidebar-heading-chevron"
-          src="/design/figma/project-chevron.svg"
-          alt=""
-        />
+        <span className="sidebar-heading-chevron">
+          <UiIcon name="chevron-down" size={12} />
+        </span>
       </button>
       <div className="project-groups-actions">
         <button
@@ -64,11 +67,9 @@ export default function SidebarProjectHeader({
           title="项目显示与排序"
           onClick={onToggleMenu}
         >
-          <img
-            className="sidebar-action-glyph sidebar-action-ellipsis"
-            src="/design/figma/project-ellipsis-glyph.svg"
-            alt=""
-          />
+          <span className="sidebar-action-glyph sidebar-action-ellipsis">
+            <UiIcon name="ellipsis" size={12} />
+          </span>
         </button>
         <button
           type="button"
@@ -78,13 +79,30 @@ export default function SidebarProjectHeader({
           disabled={!canEditProjects}
           onClick={onCreateFolder}
         >
-          <img
-            className="sidebar-action-glyph sidebar-action-plus"
-            src="/design/figma/project-plus-glyph.svg"
-            alt=""
-          />
+          <span className="sidebar-action-glyph sidebar-action-plus">
+            <UiIcon name="plus" size={12} />
+          </span>
         </button>
       </div>
+      {/* Direct native entry for opening a local MiniMax / KK workspace. Kept as
+          a sibling of .project-groups-actions so the display/sort action pair and
+          its existing accessibility contract stay unchanged. */}
+      <button
+        type="button"
+        className="project-groups-action project-groups-local-open"
+        aria-label="打开本地项目"
+        title={
+          localProjectsAvailable
+            ? "打开本地 MiniMax / KK 工程"
+            : "仅桌面客户端可打开本地工程"
+        }
+        disabled={!localProjectsAvailable || !onOpenLocalProject}
+        onClick={() => onOpenLocalProject?.()}
+      >
+        <span className="sidebar-action-glyph">
+          <UiIcon name="folder-open" size={12} />
+        </span>
+      </button>
       {projectMenuOpen && (
         <div
           ref={menuRef}
@@ -113,11 +131,14 @@ export default function SidebarProjectHeader({
               key={value}
               type="button"
               role="menuitemradio"
+              disabled={!canEditProjects}
               aria-checked={sortMode === value}
               title={
-                value === "priority"
-                  ? "状态不明、失败和进行中的任务优先"
-                  : undefined
+                !canEditProjects
+                  ? "项目存储尚未就绪"
+                  : value === "priority"
+                    ? "状态不明、失败和进行中的任务优先"
+                    : undefined
               }
               onClick={() => {
                 onSortChange(value);

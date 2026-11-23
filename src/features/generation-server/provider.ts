@@ -10,6 +10,10 @@ import {
   type ProviderResult,
   type SubmittedGenerationJob,
 } from "../../integrations/generation/providerAdapter.ts";
+import {
+  buildTwelveAiTaskBody,
+  parseTwelveAiTask,
+} from "../../integrations/generation/twelveAiTaskProtocol.ts";
 import { rejectSecrets } from "./types.ts";
 export class HostProviderError extends ProviderAdapterError {
   readonly uncertain: boolean;
@@ -86,10 +90,58 @@ class HostAdapter implements GenerationProviderAdapter {
   private get comfy() {
     return this.connection.kind === "local_comfyui";
   }
+  private get relay() {
+    if (this.base === "https://api.12ai.org/v1") return "12ai";
+    if (this.base === "https://api.apimart.ai/v1") return "apimart";
+    return undefined;
+  }
+  private async relayTask(id: string, signal?: AbortSignal) {
+    const prefix = this.relay === "12ai" ? "/task/" : "/tasks/";
+    const envelope = await this.request(
+      prefix + encodeURIComponent(providerId(id)),
+      { headers: await this.headers(), signal },
+    );
+    const task = object(envelope.data ?? envelope);
+    if (this.relay === "12ai") {
+      const parsed = parseTwelveAiTask(task, id);
+      const status: SubmittedGenerationJob["status"] = parsed.failure
+        ? "failed"
+        : parsed.terminal
+          ? "succeeded"
+          : parsed.providerStatus === "queued"
+            ? "queued"
+            : "running";
+      return { status, urls: parsed.outputs };
+    }
+    if (providerId(task.id ?? task.task_id) !== id) return invalid(true);
+    const status = task.status;
+    if (status === "failed" || status === "cancelled")
+      return { status: "failed" as const, urls: [] };
+    if (
+      status === "pending" ||
+      status === "queued" ||
+      status === "processing" ||
+      status === "running"
+    )
+      return { status: "running" as const, urls: [] };
+    if (status !== "completed" && status !== "succeeded") return invalid(true);
+    const images = list(object(task.result).images);
+    const urls = images.flatMap((image) => {
+      const value = object(image).url;
+      return Array.isArray(value) ? value : [value];
+    });
+    if (
+      urls.length !== 1 ||
+      typeof urls[0] !== "string" ||
+      !urls[0].startsWith("https://")
+    )
+      return invalid(true);
+    return { status: "succeeded" as const, urls: urls as string[] };
+  }
   private get gemini() {
     return /gemini|google/i.test(this.connection.provider);
   }
-  private async headers() {
+  private async headers(): Promise<Record<string, string>> {
     if (this.comfy) return {};
     let value: string | undefined;
     try {
@@ -241,6 +293,46 @@ class HostAdapter implements GenerationProviderAdapter {
       };
     }
     const refs = this.references(request);
+    if (this.relay) {
+      const images = refs.map(
+        (ref) => "data:" + ref.mime + ";base64," + ref.data,
+      );
+      const twelve = this.relay === "12ai";
+      const body = twelve
+        ? buildTwelveAiTaskBody({
+            model: request.model,
+            prompt: request.prompt,
+            requestedOutputs: 1,
+            images,
+          })
+        : {
+            model: request.model,
+            prompt: request.prompt,
+            n: 1,
+            ...(images.length ? { image_urls: images } : {}),
+          };
+      const envelope = await this.request(
+        twelve ? "/task/submit" : "/images/generations",
+        {
+          method: "POST",
+          headers: {
+            ...headers,
+            "Content-Type": "application/json",
+            "Idempotency-Key": identity,
+          } as HeadersInit,
+          body: JSON.stringify(body),
+          signal: request.signal,
+        },
+        true,
+      );
+      const value = envelope.data ?? envelope;
+      const first = object(Array.isArray(value) ? value[0] : value);
+      return {
+        providerJobId: providerId(twelve ? first.id : first.task_id),
+        async: true,
+        status: "queued",
+      };
+    }
     let payload: Json;
     if (this.gemini) {
       payload = await this.request(
@@ -389,6 +481,12 @@ class HostAdapter implements GenerationProviderAdapter {
     id: string,
     signal?: AbortSignal,
   ): Promise<SubmittedGenerationJob> {
+    if (this.relay)
+      return {
+        providerJobId: id,
+        async: true,
+        status: (await this.relayTask(id, signal)).status,
+      };
     if (this.comfy)
       return {
         providerJobId: id,
@@ -402,6 +500,11 @@ class HostAdapter implements GenerationProviderAdapter {
     id: string,
     signal?: AbortSignal,
   ): Promise<ProviderResult[]> {
+    if (this.relay) {
+      const task = await this.relayTask(id, signal);
+      if (task.status !== "succeeded") return [];
+      return task.urls.map((url, index) => ({ providerJobId: id, url, index }));
+    }
     if (!this.comfy) {
       const result = this.synchronous.get(id);
       if (!result) invalid(true);

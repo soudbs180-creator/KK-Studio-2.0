@@ -1,3 +1,4 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
@@ -218,7 +219,7 @@ try {
     .filter({ hasText: project.name })
     .click();
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "图片", exact: true }).click();
+  await addNodeChoice(page, "图片");
   const node = page.getByTestId(/^canvas-node-added-image-/).first();
   await node
     .locator('input[type="file"]')
@@ -256,15 +257,13 @@ try {
   await expect(
     actions.getByRole("button", { name: "放大查看参考图片" }),
   ).toBeFocused();
-  await actions.getByRole("button", { name: "重绘参考图片" }).click();
-  await expect(
-    page.getByRole("dialog", { name: "重绘参考图片" }),
-  ).toBeVisible();
+  await actions.getByRole("button", { name: "局部重绘" }).click();
+  await expect(page.getByRole("dialog", { name: "局部重绘" })).toBeVisible();
   await expect(
     page.getByRole("button", { name: "开始重绘", exact: true }),
   ).toBeDisabled();
   await page
-    .getByRole("dialog", { name: "重绘参考图片" })
+    .getByRole("dialog", { name: "局部重绘" })
     .getByRole("button", { name: "取消", exact: true })
     .click();
   await actions.getByRole("button", { name: /加入对比/ }).click();
@@ -289,7 +288,7 @@ try {
   await audit(page.getByRole("dialog", { name: "设置" }), "model-actions");
   await page.getByRole("radio", { name: /Gemini CLI 账号/ }).check();
   await audit(page.getByRole("dialog", { name: "设置" }), "google-cli");
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await page.getByRole("button", { name: "文件", exact: true }).click();
   await page
     .locator(".menu-popover")

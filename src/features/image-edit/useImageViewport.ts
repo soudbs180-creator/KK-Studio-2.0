@@ -6,7 +6,8 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import type { Point } from "./mask.ts";
-export type ImageTool = "browse" | "rectangle" | "brush" | "color";
+export type ImageTool =
+  "browse" | "rectangle" | "brush" | "erase" | "comment" | "color";
 export function useImageViewport(options: {
   width: number;
   height: number;
@@ -31,26 +32,52 @@ export function useImageViewport(options: {
     state.current = next;
     setView(next);
   };
+  function stageInset(element: HTMLElement) {
+    return Number.parseFloat(getComputedStyle(element).paddingTop) || 0;
+  }
+  function centerAtScale(scale: number) {
+    const element = ref.current;
+    if (!element) return;
+    update({
+      scale,
+      x: (element.clientWidth - options.width * scale) / 2,
+      y:
+        (element.clientHeight + stageInset(element) - options.height * scale) /
+        2,
+    });
+  }
   function reset() {
     const element = ref.current;
     if (!element) return;
     const scale = Math.min(
       (element.clientWidth - 32) / Math.max(1, options.width),
-      (element.clientHeight - 32) / Math.max(1, options.height),
+      (element.clientHeight - stageInset(element) - 32) /
+        Math.max(1, options.height),
     );
     fit.current = Math.max(0.001, scale);
-    update({
-      scale: fit.current,
-      x: (element.clientWidth - options.width * fit.current) / 2,
-      y: (element.clientHeight - options.height * fit.current) / 2,
-    });
+    centerAtScale(fit.current);
   }
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const observer = new ResizeObserver(reset);
+    let width = 0;
+    let height = 0;
+    const resize = () => {
+      const nextWidth = element.clientWidth;
+      const nextHeight = element.clientHeight;
+      if (
+        !nextWidth ||
+        !nextHeight ||
+        (nextWidth === width && nextHeight === height)
+      )
+        return;
+      width = nextWidth;
+      height = nextHeight;
+      reset();
+    };
+    const observer = new ResizeObserver(resize);
     observer.observe(element);
-    reset();
+    resize();
     return () => observer.disconnect();
   }, [options.width, options.height]);
   useEffect(() => {
@@ -221,6 +248,7 @@ export function useImageViewport(options: {
     ref,
     view,
     reset,
+    actualSize: () => centerAtScale(1),
     centerOn,
     fit: fit.current,
     multiTouch,

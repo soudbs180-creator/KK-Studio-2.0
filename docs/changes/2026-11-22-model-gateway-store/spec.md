@@ -5,7 +5,7 @@
 - 日期：2026-11-22
 - Intent / 账本：本目录 `intent.md`；`TASK-MODEL-GW-20261122`
 - 当前规范与实现基线：ADR-019/023/026、FEAT-038、`config/local-model-packages.json`
-- Source of truth：本 spec + [ADR-027](../../architecture/adr/ADR-027-model-gateway-and-local-store.md)
+- Source of truth：本 spec + [ADR-048](../../architecture/adr/ADR-048-model-gateway-and-local-store.md)
 
 ## 用户行为与入口
 

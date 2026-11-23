@@ -123,12 +123,12 @@ function vendorRetryAfterMs(body: unknown): number | undefined {
   for (const candidate of candidates) {
     if (typeof candidate !== "object" || candidate === null) continue;
     const record = candidate as Record<string, unknown>;
-    const raw = record.retry_after ?? record.retryAfter ?? record.retryAfterMs;
+    const raw = record.retryAfterMs ?? record.retry_after ?? record.retryAfter;
     // Milliseconds are passed through; bare numbers are seconds.
     const value = typeof raw === "string" ? Number(raw) : raw;
     if (typeof value !== "number" || !Number.isFinite(value) || value <= 0)
       continue;
-    const ms = record.retryAfterMs === value ? value : value * 1000;
+    const ms = record.retryAfterMs != null ? value : value * 1000;
     if (Number.isFinite(ms) && ms > 0) return Math.round(ms);
   }
   return undefined;
@@ -183,10 +183,12 @@ export function normalizeHttpFailure(args: {
     // An unmapped 4xx describes the request; retrying another account repeats it.
     retryable: args.status >= 500 || args.status === 408 || args.status === 429,
   };
+  const cooldownMs = vendorRetryAfterMs(args.body);
   return {
     errorClass: fallback.errorClass,
     httpStatus: args.status,
     retryable: fallback.retryable,
+    ...(cooldownMs === undefined ? {} : { cooldownMs }),
     ...(args.channelId ? { channelId: args.channelId } : {}),
     detail: signal.slice(0, 500) || undefined,
   };

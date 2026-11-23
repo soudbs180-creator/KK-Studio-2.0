@@ -14,13 +14,19 @@ for (const theme of ["light", "dark"])
     }, info) => {
       await page.setViewportSize({ width, height: 844 });
       await openWorkspace(page);
-      await openSettingsSection(page, "通用");
+      await openSettingsSection(page, "通用设置");
       await page
-        .getByRole("combobox", { name: "主题", exact: true })
-        .selectOption(theme);
-      await page.getByRole("button", { name: "关闭设置", exact: true }).tap();
+        .getByRole("radiogroup", { name: "主题外观" })
+        .getByRole("radio", {
+          name:
+            theme === "light" ? "浅色" : theme === "dark" ? "深色" : "跟随系统",
+          exact: true,
+        })
+        .check();
+      await page.getByRole("button", { name: "返回工作区", exact: true }).tap();
       await page.getByRole("button", { name: "添加资源", exact: true }).tap();
       await page.getByRole("menuitem", { name: "图片", exact: true }).tap();
+      await page.getByRole("button", { name: "添加图片", exact: true }).tap();
       const node = page.getByTestId(/^canvas-node-added-image-/).last();
       await node
         .locator('input[type="file"]')
@@ -120,9 +126,9 @@ for (const theme of ["light", "dark"])
       ).toBe(0);
       const bounds = (await canvas.boundingBox())!;
       const bar = (await actions.boundingBox())!;
-      expect(
-        bar.x < bounds.x || bar.x + bar.width > bounds.x + bounds.width,
-      ).toBe(true);
+      expect(bar.width).toBeLessThanOrEqual(
+        Math.min(380, bounds.width - 16) + 1,
+      );
       await panCanvasToRevealAction(page, preview);
       await expect
         .poll(() =>

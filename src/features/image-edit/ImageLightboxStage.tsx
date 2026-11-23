@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import type { CapabilityAsset } from "../../../packages/creation-contracts/index.ts";
 import type { CanvasCollectionItem } from "../../domain/canvasItems.ts";
 import ImageCanvasLayers from "./ImageCanvasLayers.tsx";
 import { useMaskDocument } from "./useMaskDocument.ts";
@@ -7,12 +8,16 @@ export default function ImageLightboxStage({
   source,
   onSwitch,
   onDimensions,
+  onOriginalReady,
+  controlsBelow = false,
 }: {
   source: CanvasCollectionItem;
-  onSwitch: (delta: number) => void;
-  onDimensions: (value: string) => void;
+  onSwitch?: (delta: number) => void;
+  onDimensions?: (value: string) => void;
+  onOriginalReady?: (asset: CapabilityAsset) => void;
+  controlsBelow?: boolean;
 }) {
-  const mask = useMaskDocument(source),
+  const mask = useMaskDocument(source, onOriginalReady),
     document = { ...mask.document, regions: [] },
     scratch = useRef<HTMLCanvasElement>(null),
     start = useRef<{ x: number; y: number } | null>(null);
@@ -26,9 +31,9 @@ export default function ImageLightboxStage({
     cancel: () => {},
   });
   useEffect(() => {
-    if (mask.ready) onDimensions(`${document.width} × ${document.height}`);
+    if (mask.ready) onDimensions?.(`${document.width} × ${document.height}`);
   }, [mask.ready, document.width, document.height, onDimensions]);
-  return (
+  const stage = (
     <div
       ref={viewport.ref}
       className="image-edit-viewport"
@@ -50,6 +55,7 @@ export default function ImageLightboxStage({
         viewport.handlers.onPointerUp(event);
         start.current = null;
         if (
+          onSwitch &&
           first &&
           !viewport.multiTouch.current &&
           Math.abs(event.clientY - first.y) > 60 &&
@@ -70,13 +76,39 @@ export default function ImageLightboxStage({
         view={viewport.view}
       />
       {mask.error && <p role="alert">{mask.error}</p>}
-      <button
-        data-ui-overlay
-        className="ui-button image-lightbox-reset"
-        onClick={viewport.reset}
+      {!mask.ready && !mask.error && <p role="status">正在读取原图…</p>}
+      {!controlsBelow && (
+        <button
+          data-ui-overlay
+          className="ui-button image-lightbox-reset"
+          onClick={viewport.reset}
+        >
+          复位图片
+        </button>
+      )}
+    </div>
+  );
+  if (!controlsBelow) return stage;
+  return (
+    <div className="image-editor-upscale-preview">
+      {stage}
+      <div
+        className="image-edit-view"
+        role="group"
+        aria-label="图片查看工具"
+        data-pencil-node="i12ABy"
       >
-        复位图片
-      </button>
+        <button type="button" className="ui-button" onClick={viewport.reset}>
+          适应画面
+        </button>
+        <button
+          type="button"
+          className="ui-button"
+          onClick={viewport.actualSize}
+        >
+          100%
+        </button>
+      </div>
     </div>
   );
 }

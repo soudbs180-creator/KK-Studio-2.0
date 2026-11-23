@@ -6,6 +6,8 @@ import { checkImportBoundaries } from "./governance/import-boundaries.mjs";
 import { checkMemoryContractSync } from "./governance/check-policy-sync.mjs";
 import { checkArchitecture } from "./governance/check-architecture.mjs";
 import { checkRepoLayout } from "./governance/check-repo-layout.mjs";
+import { checkModulesAndLists } from "./governance/check-modules-and-lists.mjs";
+import { checkOssAttributions } from "./governance/oss-attributions.mjs";
 
 const issues = [];
 const root = process.cwd();
@@ -68,6 +70,7 @@ for (const file of [
   if (fs.existsSync(file))
     issues.push(`Only npm/package-lock.json is supported; disposition ${file}`);
 for (const file of [
+  "RULES.md",
   "AGENTS.md",
   "AI_RULES.md",
   "CLAUDE.md",
@@ -76,6 +79,7 @@ for (const file of [
   ".cursor/rules/project.mdc",
   ".github/CODEOWNERS",
   ".githooks/pre-push",
+  "docs/FIGMA-SYNC.md",
   "docs/engineering/BRANCH-POLICY.md",
   "docs/engineering/PROMPTING.md",
   "docs/engineering/AI-EVALS.md",
@@ -95,8 +99,14 @@ for (const file of [
 ])
   if (fs.existsSync(file)) {
     const entry = fs.readFileSync(file, "utf8");
-    if (!entry.includes("AGENTS.md") || !entry.includes("AI_RULES.md"))
-      issues.push(`AI entry ${file} must route to AGENTS.md and AI_RULES.md`);
+    if (
+      !entry.includes("RULES.md") ||
+      !entry.includes("AGENTS.md") ||
+      !entry.includes("AI_RULES.md")
+    )
+      issues.push(
+        `AI entry ${file} must route to RULES.md, AGENTS.md and AI_RULES.md`,
+      );
   }
 if (
   !fs.readFileSync(".gitignore", "utf8").split(/\r?\n/).includes(".worktrees/")
@@ -175,6 +185,18 @@ try {
   );
 } catch (error) {
   issues.push(`Repo layout: ${error.message}`);
+}
+issues.push(
+  ...checkModulesAndLists(root, { baseSha: governanceBaseSha }).issues,
+);
+try {
+  const oss = checkOssAttributions(root);
+  issues.push(...oss.issues);
+  console.log(
+    `OSS attributions: ${oss.scanned} isolated components, ${oss.issues.length} violations.`,
+  );
+} catch (error) {
+  issues.push(`OSS attributions: ${error.message}`);
 }
 
 // Catch the previous hard-coded output pattern before tests overwrite history.

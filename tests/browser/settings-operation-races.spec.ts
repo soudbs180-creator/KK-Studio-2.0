@@ -4,11 +4,9 @@ import { openSettingsSection } from "./helpers";
 test.use({ hasTouch: true });
 
 async function prepareMcp(page: Page) {
-  await openSettingsSection(page, "扩展");
-  const dialog = page.getByRole("dialog", { name: "设置", exact: true });
-  await dialog
-    .getByRole("tab", { name: /^MCP(?: 工具)?$/, exact: true })
-    .click();
+  await openSettingsSection(page, "扩展与 MCP");
+  const dialog = page.getByRole("region", { name: "设置", exact: true });
+  await dialog.getByRole("button", { name: "管理服务", exact: true }).click();
   await dialog.getByLabel("MCP服务器名称").fill("Busy fixture");
   await dialog.getByLabel("MCP地址").fill("https://busy-mcp.example.test/mcp");
   await dialog.getByRole("button", { name: "保存服务器", exact: true }).click();
@@ -60,7 +58,7 @@ for (const width of [1920, 390, 320]) {
       await dialog.getByRole("button", { name: "连接", exact: true }).click();
       await expect.poll(() => handshakes).toBe(1);
       await expect(
-        dialog.getByRole("button", { name: "关闭设置", exact: true }),
+        dialog.getByRole("button", { name: "返回工作区", exact: true }),
       ).toBeDisabled();
       if (width < 768)
         await expect(
@@ -74,7 +72,7 @@ for (const width of [1920, 390, 320]) {
       await expect(dialog).toBeVisible();
       await dialog.getByRole("button", { name: "取消", exact: true }).click();
       await expect(
-        dialog.getByRole("button", { name: "关闭设置", exact: true }),
+        dialog.getByRole("button", { name: "返回工作区", exact: true }),
       ).toBeEnabled();
       await expect(dialog.getByText("未连接", { exact: true })).toBeVisible();
       release();
@@ -172,7 +170,7 @@ test("pending MCP tool call blocks plugin mutations and restores them after stop
     await page.evaluate(() => localStorage.getItem("canvas-plugins")),
   ).toBe(before);
   await expect(
-    dialog.getByRole("button", { name: "关闭设置", exact: true }),
+    dialog.getByRole("button", { name: "返回工作区", exact: true }),
   ).toBeDisabled();
   await dialog
     .getByRole("button", { name: "停止等待工具结果", exact: true })
@@ -182,18 +180,16 @@ test("pending MCP tool call blocks plugin mutations and restores them after stop
   );
   await expect(plugin).toBeEnabled();
   await expect(
-    dialog.getByRole("button", { name: "关闭设置", exact: true }),
+    dialog.getByRole("button", { name: "返回工作区", exact: true }),
   ).toBeEnabled();
   release();
   expect(calls).toBe(1);
-  await dialog.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await dialog.getByRole("button", { name: "返回工作区", exact: true }).click();
   await expect(dialog).toBeHidden();
-  await openSettingsSection(page, "扩展");
-  await dialog
-    .getByRole("tab", { name: /^MCP(?: 工具)?$/, exact: true })
-    .click();
+  await openSettingsSection(page, "扩展与 MCP");
+  await dialog.getByRole("button", { name: "管理服务", exact: true }).click();
   await expect(
-    dialog.getByRole("button", { name: "关闭设置", exact: true }),
+    dialog.getByRole("button", { name: "返回工作区", exact: true }),
   ).toBeEnabled();
   await expect(plugin).toBeEnabled();
 });

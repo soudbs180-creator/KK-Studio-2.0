@@ -15,25 +15,89 @@ export function getImageSelectionPosition(
     .closest("[data-canvas-node]")
     ?.querySelector(".upload-image")
     ?.getBoundingClientRect();
-  const gap = parseFloat(
+  const parsedGap = parseFloat(
     getComputedStyle(toolbar).getPropertyValue("--kk-space-2"),
   );
-  const top =
-    Math.min(
-      card.top,
-      caption?.top ?? card.top,
-      upload?.height ? upload.top : card.top,
-    ) -
-    toolbar.offsetHeight -
-    gap;
-  const point = toSurfacePoint(canvas, {
-    x: card.left + card.width / 2 - toolbar.offsetWidth / 2,
-    y: top,
-  });
+  const gap = Number.isFinite(parsedGap) ? parsedGap : 0;
+  const canvasBox = canvas.getBoundingClientRect();
+  const scale = surfaceScale(canvas);
+
+  // The toolbar is portaled into the canvas (outside the transformed stage)
+  // and counter-scales to stay screen-sized. Its layout size is therefore in
+  // the same visual units as the measured canvas box. Let the single compact
+  // action row span the usable width instead of forcing it to wrap.
+  toolbar.style.maxWidth = `${Math.max(0, canvasBox.width - gap * 2)}px`;
+  const toolbarWidth = toolbar.offsetWidth;
+  const toolbarHeight = toolbar.offsetHeight;
+
+  // The title bar and the top-left HUD are the two controls that can cover a
+  // row placed above a node near the top edge. Only the title bar swallows
+  // clicks, but keeping the row clear of the HUD as well avoids a visibly
+  // cramped overlap, so both count as the safe-area ceiling.
+  const hud = canvas.querySelector<HTMLElement>(".canvas-hud");
+  const hudBox = hud?.getBoundingClientRect();
+  const titlebar = document.querySelector<HTMLElement>(
+    ".desktop-titlebar, .topbar",
+  );
+  const titleBox = titlebar?.getBoundingClientRect();
+  const obstructionBottom = Math.max(
+    canvasBox.top,
+    hudBox && hudBox.height > 0 ? hudBox.bottom : canvasBox.top,
+    titleBox && titleBox.height > 0 ? titleBox.bottom : canvasBox.top,
+  );
+  const safeTop = obstructionBottom + gap;
+
+  const anchorTop = Math.min(
+    card.top,
+    caption?.top ?? card.top,
+    upload?.height ? upload.top : card.top,
+  );
+  const node = element.closest<HTMLElement>("[data-canvas-node]");
+  const nodeBox = node?.getBoundingClientRect();
+  const anchorBottom = Math.max(
+    card.bottom,
+    caption?.bottom ?? card.bottom,
+    upload?.height ? upload.bottom : card.bottom,
+    // A flipped row must clear the whole card (caption, upload and an
+    // expanded composer), otherwise it would cover the composer's controls.
+    nodeBox?.bottom ?? card.bottom,
+  );
+  // An open composer hangs directly below its node; flipping the row into it
+  // would cover its model/parameter controls, so that space is off-limits.
+  const composer = node?.querySelector<HTMLElement>(
+    ".canvas-composer-screen, .video-composer, .image-composer",
+  );
+  const composerBox = composer?.getBoundingClientRect();
+  const flipBottom =
+    composerBox && composerBox.height > 0
+      ? Math.max(anchorBottom, composerBox.bottom)
+      : anchorBottom;
+
+  // Prefer the familiar row above the node; flip below only when the top safe
+  // area cannot fit it, and clamp so it never lands on an open composer.
+  let top = anchorTop - toolbarHeight - gap;
+  if (top < safeTop) top = flipBottom + gap;
+  const maxTop = canvasBox.bottom - toolbarHeight - gap;
+  top = Math.min(Math.max(top, safeTop), Math.max(safeTop, maxTop));
+
+  // Clamp both horizontal edges to the canvas so the whole row stays visible
+  // and no action is clipped by the canvas overflow boundary.
+  // A half-gap inset keeps the widest row centered on the card even when the
+  // card sits close to a canvas edge; the row still stays inside the canvas.
+  const inset = gap / 2;
+  const minLeft = canvasBox.left + inset;
+  const maxLeft = canvasBox.right - toolbarWidth - inset;
+  const centered = card.left + card.width / 2 - toolbarWidth / 2;
+  const left = Math.min(
+    Math.max(centered, minLeft),
+    Math.max(minLeft, maxLeft),
+  );
+
+  const point = toSurfacePoint(canvas, { x: left, y: top });
   return {
     left: point.x,
     top: point.y,
-    scale: 1 / surfaceScale(canvas),
+    scale: 1 / scale,
     visible: !canvas.closest("[inert]"),
   };
 }

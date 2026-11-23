@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 export type ResponsiveSurface = "phone" | "tablet" | "desktop";
 
 function currentSurface(): ResponsiveSurface {
-  return matchMedia("(max-width: 767px)").matches
+  const touch = matchMedia("(pointer: coarse) and (hover: none)").matches;
+  return touch && matchMedia("(max-width: 767px)").matches
     ? "phone"
     : matchMedia("(max-width: 1200px)").matches
       ? "tablet"
@@ -26,6 +27,7 @@ export function useSidebarLayout(): {
     const media = [
       matchMedia("(max-width: 767px)"),
       matchMedia("(max-width: 1200px)"),
+      matchMedia("(pointer: coarse) and (hover: none)"),
     ];
     const change = (): void => {
       setSurface(currentSurface());

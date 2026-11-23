@@ -18,13 +18,19 @@ for (const theme of ["light", "dark"])
     }, info) => {
       await page.setViewportSize(viewport);
       await openWorkspace(page);
-      await openSettingsSection(page, "通用");
+      await openSettingsSection(page, "通用设置");
       await page
-        .getByRole("combobox", { name: "主题", exact: true })
-        .selectOption(theme);
-      await page.getByRole("button", { name: "关闭设置", exact: true }).tap();
+        .getByRole("radiogroup", { name: "主题外观" })
+        .getByRole("radio", {
+          name:
+            theme === "light" ? "浅色" : theme === "dark" ? "深色" : "跟随系统",
+          exact: true,
+        })
+        .check();
+      await page.getByRole("button", { name: "返回工作区", exact: true }).tap();
       await page.getByRole("button", { name: "添加资源", exact: true }).tap();
       await page.getByRole("menuitem", { name: "视频", exact: true }).tap();
+      await page.getByRole("button", { name: "添加视频", exact: true }).tap();
       const node = page.getByTestId(/^canvas-node-added-video-/).last();
       await node
         .locator('input[type="file"]')

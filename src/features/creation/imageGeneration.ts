@@ -1,22 +1,30 @@
 import {
   getModelsEndpoint,
+  MODEL_PROVIDER_STORAGE_KEY,
   modelProviderSchema,
   parseModelProvider,
 } from "../../domain/modelProvider.ts";
-import { MODEL_PROVIDER_STORAGE_KEY } from "../../domain/modelProvider.ts";
-import { modelSupportsKind, type CreationAttachment } from "./model.ts";
-import { getSessionApiKey, loadApiKey } from "./providerCredentials.ts";
+import type { ProviderConnection } from "../../domain/providerConnections.ts";
+import { createGenerationAdapter } from "../../integrations/generation/providerAdapterFactory.ts";
+import { twelveAiApiBase } from "../../integrations/generation/twelveAiTaskProtocol.ts";
+import { readModelCatalogs } from "../models/index.ts";
+import {
+  buildBatchQueueItems,
+  createBatchCooldownSignal,
+  runBoundedBatchQueue,
+  waitForBatchDelay,
+} from "./batchQueueRunner.ts";
 import { loadStoredAsset } from "./assetRepository.ts";
-import { resolveImageAttachments } from "./resolveAttachments.ts";
+import { getSessionApiKey, loadApiKey } from "./providerCredentials.ts";
+import { modelSupportsKind, type CreationAttachment } from "./model.ts";
+import { readProviderConnections } from "./providerRegistry.ts";
 import {
   assertSynchronousProviderSubmission,
+  ProviderSubmissionCooldownError,
   ProviderSubmissionError,
 } from "./providerSubmission.ts";
-import { readModelCatalogs } from "../models/modelCatalog.ts";
-import { createGenerationAdapter } from "../../integrations/generation/providerAdapterFactory.ts";
-import { readProviderConnections } from "./providerRegistry.ts";
-import { twelveAiApiBase } from "../../integrations/generation/twelveAiTaskProtocol.ts";
-import type { ProviderConnection } from "../../domain/providerConnections.ts";
+import { resolveImageAttachments } from "./resolveAttachments.ts";
+import { readStreamCostReceipt } from "./taskCostArchive.ts";
 
 export { getSessionApiKey, setSessionApiKey } from "./providerCredentials.ts";
 
@@ -199,6 +207,7 @@ async function requestImageChunk(options: {
   signal: AbortSignal;
   /** Resolved provider size label such as "1024x1024"; omitted means provider default. */
   size?: string;
+  onCostReceipt?: (receipt: Record<string, unknown>) => void;
 }): Promise<string[]> {
   const linked = linkAbortSignal(options.signal);
   let timedOut = false;
@@ -277,12 +286,15 @@ async function requestImageChunk(options: {
     } catch {
       throw new Error("服务没有返回有效的图片结果。");
     }
-    return resultDataList(payload);
+    const sources = resultDataList(payload);
+    const costReceipt = readStreamCostReceipt(payload);
+    if (costReceipt) options.onCostReceipt?.(costReceipt);
+    return sources;
   } catch (error) {
     if (timedOut && !options.signal.aborted)
-      throw new GenerationProviderError("请求超时，任务已停止，可重试。", {
+      throw new GenerationProviderError("请求超时，请先核对这次原始请求。", {
         failureClass: "network",
-        retryable: true,
+        retryable: false,
       });
     if (options.signal.aborted)
       throw new GenerationProviderError("已取消任务。", {
@@ -293,13 +305,12 @@ async function requestImageChunk(options: {
     if (error instanceof TypeError)
       throw new GenerationProviderError(
         "无法连接图片服务，请检查网络、地址和跨域设置。",
-        { failureClass: "network", retryable: true },
+        { failureClass: "network", retryable: false },
       );
-    // A response that arrived but cannot be decoded is a known provider
-    // failure. Unknown is reserved for transport ambiguity after send.
+    // An unusable success response does not prove the request went unaccepted.
     throw new GenerationProviderError(
       error instanceof Error ? error.message : "服务返回了无效的图片结果。",
-      { failureClass: "provider_unavailable", retryable: false },
+      { failureClass: "network", retryable: false },
     );
   } finally {
     window.clearTimeout(timeout);
@@ -310,9 +321,32 @@ async function requestImageChunk(options: {
 export interface GeneratedImages {
   sources: string[];
   failure?: GenerationProviderError | ProviderSubmissionError;
+  rateLimitRecorded?: boolean;
+}
+
+type BatchImageOptions = {
+  concurrency: number;
+  onRateLimit: (error: GenerationProviderError) => number | undefined;
+  onChunkState: (
+    offset: number,
+    count: number,
+    status: "running" | "waiting" | "unknown" | "failed",
+    error?: string,
+  ) => void;
+};
+
+// Keep the provider's supported group size and the existing request identities.
+function imageOutputsPerRequest(model: string): number {
+  return /dall[-_ ]?e[-_ ]?3/i.test(model) ? 1 : 10;
+}
+
+export function imageRequestCount(model: string, outputCount: number): number {
+  return Math.ceil(outputCount / imageOutputsPerRequest(model));
 }
 
 export async function generateImages(options: {
+  imageCapability?: import("../../../packages/creation-contracts/index.ts").ImageCapabilitySpec;
+  capabilityOutputIndices?: number[];
   maskAssetId?: string;
   prompt: string;
   model: string;
@@ -329,6 +363,8 @@ export async function generateImages(options: {
   onChunk?: (sources: string[], offset: number) => Promise<void>;
   beforeRequest?: () => void;
   onRequestStart?: () => void;
+  batch?: BatchImageOptions;
+  onCostReceipt?: (receipt: Record<string, unknown>) => void;
 }): Promise<GeneratedImages> {
   if (!navigator.onLine) throw new Error("网络已断开，请恢复网络后重试。");
   const profile = modelProviderSchema.parse(
@@ -427,60 +463,19 @@ export async function generateImages(options: {
         }
       : undefined);
   const adapter = candidateConnection
-    ? createGenerationAdapter(candidateConnection)
+    ? createGenerationAdapter(candidateConnection, { generateImages })
     : null;
+  if (options.imageCapability && candidateConnection?.kind !== "local_comfyui")
+    throw new Error("图片能力适配器或原绑定已变更，当前未发送。");
 
   if (adapter?.connection.kind === "local_comfyui") {
-    options.beforeRequest?.();
-    options.onRequestStart?.();
-    const job = await adapter.submit({
-      prompt: options.prompt,
-      model,
+    return generateComfyImages(
+      adapter,
+      options,
       attachments,
-      requestedOutputs: requestedCount,
-      idempotencyKey: options.idempotencyKey ?? `job-${Date.now()}`,
-      signal: options.signal,
-    });
-    let currentJob = job;
-    while (currentJob.status === "queued" || currentJob.status === "running") {
-      if (options.signal.aborted) {
-        await adapter
-          .cancel(currentJob.providerJobId, options.signal)
-          .catch(() => {});
-        throw new GenerationProviderError("已取消任务。", {
-          failureClass: "cancelled",
-          retryable: false,
-        });
-      }
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      currentJob = await adapter.getStatus(
-        currentJob.providerJobId,
-        options.signal,
-      );
-    }
-    if (currentJob.status === "failed") {
-      throw new GenerationProviderError("生成任务失败。", {
-        failureClass: "provider_unavailable",
-        retryable: true,
-      });
-    }
-    const outputs = await adapter.listResults(
-      currentJob.providerJobId,
-      options.signal,
+      model,
+      requestedCount,
     );
-    const sources = outputs
-      .map(
-        (out) =>
-          out.url ||
-          (out.b64Json
-            ? `data:${out.mime || "image/png"};base64,${out.b64Json}`
-            : ""),
-      )
-      .filter(Boolean);
-    if (options.onChunk && sources.length) {
-      await options.onChunk(sources, 0);
-    }
-    return { sources };
   }
 
   const sessionApiKey = await loadApiKey(baseUrl, options.credentialRef);
@@ -488,66 +483,219 @@ export async function generateImages(options: {
     throw new Error("尚未配置 API Key，请先在设置中配置模型连接。");
   // OpenAI's official image endpoint accepts at most ten outputs per request
   // (and dall-e-3 only accepts one). Larger UI batches become idempotent chunks.
-  const perRequest = /dall[-_ ]?e[-_ ]?3/i.test(model) ? 1 : 10;
-  const results: string[] = [];
-  for (let offset = 0; offset < requestedCount; offset += perRequest) {
-    if (options.signal.aborted)
-      throw new GenerationProviderError("已取消任务。", {
-        failureClass: "cancelled",
-        retryable: false,
-      });
-    const count = Math.min(perRequest, requestedCount - offset);
-    try {
+  const perRequest = imageOutputsPerRequest(model);
+  const submitChunk = async (
+    offset: number,
+    count: number,
+    idempotencyKey?: string,
+    dispatchSignal = options.signal,
+  ) => {
+    for (;;) {
+      dispatchSignal.throwIfAborted();
       if (getSessionApiKey(baseUrl, options.credentialRef) !== sessionApiKey)
         throw new ProviderSubmissionError(
           "连接密钥已清除或更改，本次剩余输出未提交，请确认凭据后重试。",
         );
-      options.beforeRequest?.();
-      options.onRequestStart?.();
-      const chunk = await requestImageChunk({
-        baseUrl,
-        model,
-        prompt: options.prompt,
-        attachments,
-        count,
-        apiKey: sessionApiKey,
-        signal: options.signal,
-        mask: mask
-          ? {
-              id: mask.assetId,
-              name: "mask.png",
-              mime: mask.mime,
-              size: 0,
-              dataUrl: mask.preview,
-            }
-          : undefined,
-        size: options.size,
-        idempotencyKey: options.idempotencyKey
-          ? `${options.idempotencyKey}-part-${Math.floor(offset / perRequest) + 1}`
-          : undefined,
-      });
+      try {
+        options.beforeRequest?.();
+        break;
+      } catch (error) {
+        if (
+          !options.batch ||
+          !(error instanceof ProviderSubmissionCooldownError)
+        )
+          throw error;
+        options.batch.onChunkState(offset, count, "waiting", error.message);
+        await waitForBatchDelay(
+          Math.min(60_000, Math.max(0, error.cooldownUntil - Date.now())),
+          dispatchSignal,
+        );
+      }
+    }
+    options.onRequestStart?.();
+    options.batch?.onChunkState(offset, count, "running");
+    return requestImageChunk({
+      baseUrl,
+      model,
+      prompt: options.prompt,
+      attachments,
+      count,
+      apiKey: sessionApiKey,
+      signal: options.signal,
+      mask: mask
+        ? {
+            id: mask.assetId,
+            name: "mask.png",
+            mime: mask.mime,
+            size: 0,
+            dataUrl: mask.preview,
+          }
+        : undefined,
+      size: options.size,
+      onCostReceipt: options.onCostReceipt,
+      idempotencyKey,
+    });
+  };
+  if (options.batch && requestedCount > perRequest)
+    return runImageBatch(
+      options,
+      options.batch,
+      requestedCount,
+      perRequest,
+      submitChunk,
+    );
+
+  const results: string[] = [];
+  for (let offset = 0; offset < requestedCount; offset += perRequest) {
+    const count = Math.min(perRequest, requestedCount - offset);
+    const key = imageChunkKey(options.idempotencyKey, offset / perRequest);
+    try {
+      const chunk = (await submitChunk(offset, count, key)).slice(0, count);
       results.push(...chunk);
-      if (options.onChunk) await options.onChunk(chunk, offset);
+      await options.onChunk?.(chunk, offset);
     } catch (error) {
+      if (options.batch && isUncertainImageRequest(error)) {
+        options.batch.onChunkState(
+          offset,
+          count,
+          "unknown",
+          originalRequestMessage(error, key),
+        );
+        return { sources: results, failure: error };
+      }
       if (results.length && !options.signal.aborted)
-        return {
-          sources: results,
-          failure:
-            error instanceof GenerationProviderError ||
-            error instanceof ProviderSubmissionError
-              ? error
-              : new GenerationProviderError(
-                  "部分图片未完成，请重试剩余结果。",
-                  {
-                    failureClass: "provider_unavailable",
-                    retryable: false,
-                  },
-                ),
-        };
+        return { sources: results, failure: imageBatchFailure(error) };
       throw error;
     }
   }
   return { sources: results };
+}
+
+function imageChunkKey(key: string | undefined, chunkIndex: number) {
+  return key ? `${key}-part-${chunkIndex + 1}` : undefined;
+}
+
+function isUncertainImageRequest(
+  error: unknown,
+): error is GenerationProviderError & {
+  failureClass: "network" | "cancelled";
+} {
+  return (
+    error instanceof GenerationProviderError &&
+    ["network", "cancelled"].includes(error.failureClass)
+  );
+}
+
+function originalRequestMessage(error: Error, key?: string) {
+  return key ? `${error.message} 原请求键：${key}` : error.message;
+}
+
+function imageBatchFailure(
+  error: unknown,
+): NonNullable<GeneratedImages["failure"]> {
+  if (
+    error instanceof GenerationProviderError ||
+    error instanceof ProviderSubmissionError
+  )
+    return error;
+  return new GenerationProviderError("部分图片结果无法确认，请核对原任务。", {
+    failureClass: "network",
+    retryable: false,
+  });
+}
+
+async function runImageBatch(
+  options: Parameters<typeof generateImages>[0],
+  batch: BatchImageOptions,
+  total: number,
+  perRequest: number,
+  submitChunk: (
+    offset: number,
+    count: number,
+    idempotencyKey?: string,
+    dispatchSignal?: AbortSignal,
+  ) => Promise<string[]>,
+): Promise<GeneratedImages> {
+  const items = buildBatchQueueItems(
+    options.idempotencyKey ?? "image",
+    Array.from({ length: Math.ceil(total / perRequest) }, (_, index) => ({
+      gridIndex: index,
+      requestedOutputs: Math.min(perRequest, total - index * perRequest),
+    })),
+  );
+  const responses: string[][] = [];
+  const stopDispatch = new AbortController();
+  const cooldown = createBatchCooldownSignal();
+  let failure: GeneratedImages["failure"];
+  let rateLimitRecorded = false;
+  await runBoundedBatchQueue(items, {
+    concurrency: batch.concurrency,
+    signal: AbortSignal.any([options.signal, stopDispatch.signal]),
+    cooldownSignal: cooldown,
+    worker: async (item, { attempt, signal }) => {
+      const offset = item.gridIndex! * perRequest;
+      const count = item.requestedOutputs;
+      const key = imageChunkKey(options.idempotencyKey, item.gridIndex!);
+      try {
+        const sources = (await submitChunk(offset, count, key, signal)).slice(
+          0,
+          count,
+        );
+        responses[item.gridIndex!] = sources;
+        await options.onChunk?.(sources, offset);
+        if (sources.length < count)
+          batch.onChunkState(
+            offset + sources.length,
+            count - sources.length,
+            "failed",
+            "供应商未返回此项输出。",
+          );
+        return { completedOutputs: sources.length, settled: true };
+      } catch (error) {
+        if (signal.aborted && error === signal.reason) throw error;
+        const result = imageBatchFailure(error);
+        const uncertain = isUncertainImageRequest(result);
+        const rateLimited =
+          result instanceof GenerationProviderError &&
+          result.failureClass === "rate_limited";
+        if (rateLimited) {
+          const deadline = batch.onRateLimit(result);
+          rateLimitRecorded = true;
+          // Long windows remain in the connection registry for a later explicit retry.
+          if (
+            deadline &&
+            deadline - Date.now() <= 60_000 &&
+            result.retryable &&
+            attempt < 3 &&
+            !stopDispatch.signal.aborted
+          ) {
+            cooldown.cooldownUntil = Math.max(
+              cooldown.cooldownUntil ?? 0,
+              deadline,
+            );
+            batch.onChunkState(offset, count, "waiting", result.message);
+            throw result;
+          }
+        }
+        if (!failure || uncertain) failure = result;
+        batch.onChunkState(
+          offset,
+          count,
+          uncertain ? "unknown" : "failed",
+          uncertain ? originalRequestMessage(result, key) : result.message,
+        );
+        if (
+          uncertain ||
+          rateLimited ||
+          result instanceof ProviderSubmissionError ||
+          ["unauthorized", "forbidden"].includes(result.failureClass)
+        )
+          stopDispatch.abort();
+        throw new Error(result.message, { cause: error });
+      }
+    },
+  });
+  return { sources: responses.flat(), failure, rateLimitRecorded };
 }
 
 export async function generateImage(options: {
@@ -564,4 +712,69 @@ export async function generateImage(options: {
 
 export function providerModelsEndpoint(): string {
   return getModelsEndpoint(readProvider().baseUrl);
+}
+
+async function generateComfyImages(
+  adapter: import("../../integrations/generation/providerAdapter.ts").GenerationProviderAdapter,
+  options: Parameters<typeof generateImages>[0],
+  attachments: CreationAttachment[],
+  model: string,
+  requestedCount: number,
+): Promise<GeneratedImages> {
+  const executionSignal = options.imageCapability
+    ? AbortSignal.any([options.signal, AbortSignal.timeout(180_000)])
+    : options.signal;
+  options.beforeRequest?.();
+  const job = await adapter.submit({
+    beforeSubmit: () => {
+      options.beforeRequest?.();
+      options.onRequestStart?.();
+    },
+    imageCapability: options.imageCapability,
+    capabilityOutputIndices: options.capabilityOutputIndices,
+    prompt: options.prompt,
+    model,
+    attachments,
+    requestedOutputs: requestedCount,
+    idempotencyKey: options.idempotencyKey ?? `job-${Date.now()}`,
+    signal: executionSignal,
+  });
+  let currentJob = job;
+  try {
+    while (currentJob.status === "queued" || currentJob.status === "running") {
+      executionSignal.throwIfAborted();
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      currentJob = await adapter.getStatus(
+        currentJob.providerJobId,
+        executionSignal,
+      );
+    }
+  } catch (error) {
+    if (executionSignal.aborted)
+      await adapter.cancel(currentJob.providerJobId).catch(() => {});
+    throw error;
+  }
+  if (currentJob.status === "failed") {
+    throw new GenerationProviderError("生成任务失败。", {
+      failureClass: "provider_unavailable",
+      retryable: true,
+    });
+  }
+  const outputs = await adapter.listResults(
+    currentJob.providerJobId,
+    executionSignal,
+  );
+  const sources = outputs
+    .map(
+      (out) =>
+        out.url ||
+        (out.b64Json
+          ? `data:${out.mime || "image/png"};base64,${out.b64Json}`
+          : ""),
+    )
+    .filter(Boolean);
+  if (options.onChunk && sources.length) {
+    await options.onChunk(sources, 0);
+  }
+  return { sources };
 }

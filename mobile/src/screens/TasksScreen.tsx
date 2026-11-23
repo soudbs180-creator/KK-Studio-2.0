@@ -1,3 +1,5 @@
+import { PhoneHeader } from "../ui/PhoneChrome.tsx";
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { FlatList, View } from "react-native";
 import {
@@ -11,7 +13,6 @@ import {
   Card,
   Empty,
   Field,
-  Header,
   Label,
   Row,
   Screen,
@@ -41,7 +42,7 @@ export default function TasksScreen({
     .sort((a, b) => b.task.createdAt - a.task.createdAt);
   return (
     <Screen>
-      <Header title={history ? "生成历史" : "任务"} back />
+      <PhoneHeader title={history ? "生成历史" : "任务"} back />
       <FlatList
         data={tasks}
         keyExtractor={({ task }) => task.id}
@@ -62,24 +63,45 @@ export default function TasksScreen({
           <View style={{ gap: 12 }}>
             <Field
               label="搜索任务或模型"
+              hideLabel
+              placeholder="搜索任务或模型"
               value={search}
               onChangeText={setSearch}
             />
-            <Action
-              label={filter ? `状态：${taskLabels[filter]}` : "全部状态"}
-              onPress={() => setPicker(true)}
-            />
+            <Row>
+              <Action
+                compact
+                primary
+                label={filter ? `状态：${taskLabels[filter]}` : "全部状态"}
+                onPress={() => setPicker(true)}
+              />
+            </Row>
           </View>
         }
         ListEmptyComponent={
           <Empty
-            title="没有匹配记录"
+            illustrated
+            title={
+              filter || search
+                ? "没有匹配记录"
+                : history
+                  ? "还没有生成记录"
+                  : "还没有任务"
+            }
             description={
               history
-                ? "只有已归档的结果会出现在生成历史中。"
-                : "任务会保留排队、执行、故障和受理不明等状态。"
+                ? "已归档结果会保存在这里。"
+                : "提交后，在这里查看进度、结果与重试。"
             }
-          />
+          >
+            <Action
+              primary
+              label={history ? "查看任务" : "开始创作"}
+              onPress={() =>
+                router.push(mobilePath(history ? "tasks" : "landing"))
+              }
+            />
+          </Empty>
         }
         renderItem={({ item: { projectId, task } }) => (
           <Card>
@@ -104,7 +126,7 @@ export default function TasksScreen({
               label="查看详情"
               onPress={() =>
                 router.push({
-                  pathname: "/tasks/[id]",
+                  pathname: mobilePath("task-detail"),
                   params: { id: task.id },
                 })
               }

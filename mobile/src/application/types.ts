@@ -139,7 +139,7 @@ export function providerConnection(
   metadata: MobileConnectionMetadata,
 ): ProviderConnection {
   if (metadata.protocol === "comfyui")
-    throw new Error("请在 ComfyUI 工作流页面使用该连接。");
+    throw new Error("ComfyUI 仅在电脑端可用。请选择其他模型连接。");
   if (!metadata.credentialRef)
     throw new Error("连接缺少凭据，请在模型连接中重新保存。");
   return {

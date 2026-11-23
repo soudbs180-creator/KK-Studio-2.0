@@ -1,5 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {
+  addCustomModel,
+  setDefaultModel,
+  setModelEnabled,
+  saveCatalogPreferences,
+} from "../../src/features/models/modelCatalogStore.ts";
+import {
+  aggregateCapabilityEntries,
+  resolveAutoRoutingChannel,
+} from "../../src/features/models/capabilityAggregation.ts";
 import { generateImages } from "../../src/features/creation/imageGeneration.ts";
 import { setSessionApiKey } from "../../src/features/creation/providerCredentials.ts";
 import {
@@ -13,6 +23,63 @@ import {
   readProviderConnections,
   markProviderConnectionFailure,
 } from "../../src/features/creation/providerRegistry.ts";
+
+test("a connection uses only enabled models, including a manually added default", (t) => {
+  const storage = new Map<string, string>();
+  const localStorage = {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+  };
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "window");
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: Object.assign(new EventTarget(), { localStorage }),
+  });
+  t.after(() => {
+    saveCatalogPreferences({});
+    if (previous) Object.defineProperty(globalThis, "window", previous);
+    else Reflect.deleteProperty(globalThis, "window");
+  });
+  const connection = connectionFromModelProfile({
+    version: 1,
+    name: "fixture",
+    baseUrl: "https://example.test/v1",
+    model: "old-image",
+  });
+  writeProviderConnections([connection]);
+  const binding = {
+    id: connection.id,
+    credentialRef: connection.credentialRef,
+    baseUrl: connection.baseUrl,
+    referenceCount: 0,
+    kind: "image" as const,
+  };
+  addCustomModel(connection.id, { id: "future-42", kind: "image" });
+  setDefaultModel(connection.id, "future-42");
+  setModelEnabled(connection.id, "old-image", false);
+  assert.throws(
+    () => assertSubmissionConnection({ ...binding, model: "old-image" }),
+    /停用|启用|禁用/,
+  );
+  assert.throws(() =>
+    assertSubmissionConnection({ ...binding, model: "nonexistent" }),
+  );
+  assert.equal(
+    assertSubmissionConnection({ ...binding, model: "future-42" }).id,
+    connection.id,
+  );
+  const options = { capability: "image" as const, connections: [connection] };
+  assert.equal(resolveAutoRoutingChannel(options).model, "future-42");
+  assert.equal(
+    resolveAutoRoutingChannel({ ...options, targetModel: "old-image" }).reason,
+    "NO_CAPABLE_CHANNEL",
+  );
+  const entries = aggregateCapabilityEntries(options);
+  assert.ok(entries.some((entry) => entry.selection?.model === "future-42"));
+  assert.ok(!entries.some((entry) => entry.selection?.model === "old-image"));
+  setModelEnabled(connection.id, "future-42", false);
+  assert.equal(resolveAutoRoutingChannel(options).reason, "NO_CAPABLE_CHANNEL");
+});
 
 test("submission gates preserve identity, capacity and health across reserve/release", (t) => {
   const original = Object.getOwnPropertyDescriptor(globalThis, "window");
@@ -383,6 +450,124 @@ test("batch rechecks the bound connection before the next HTTP request and retai
     assert.equal(cleared.sources.length, 10);
     assert.match(cleared.failure!.message, /密钥已清除/);
     clearLease.release();
+
+    writeProviderConnections([{ ...connection, concurrencyLimit: 3 }]);
+    setSessionApiKey(
+      "fixture-key",
+      connection.baseUrl!,
+      connection.credentialRef,
+    );
+    const firstLease = reserveProviderSubmission(binding);
+    const otherLease = reserveProviderSubmission(binding);
+    const singleChunkLease = reserveProviderSubmission(binding);
+    const first429 = Promise.withResolvers<void>();
+    const finishOther = Promise.withResolvers<void>();
+    const calls: string[] = [];
+    const sentAt = new Map<string, number>();
+    const controller = new AbortController();
+    globalThis.fetch = async (_url, init) => {
+      const headers = init?.headers as Record<string, string>;
+      const requestKey = headers["Idempotency-Key"];
+      const firstAttempt = !calls.includes(requestKey);
+      calls.push(requestKey);
+      sentAt.set(requestKey, Date.now());
+      if (requestKey === "first-part-1" && firstAttempt) {
+        await first429.promise;
+        return new Response("{}", {
+          status: 429,
+          headers: { "Retry-After": "0.2" },
+        });
+      }
+      if (requestKey === "other-part-1") await finishOther.promise;
+      const { n } = JSON.parse(String(init?.body));
+      return new Response(
+        JSON.stringify({
+          data: Array.from({ length: n }, () => ({ b64_json: "aGVsbG8=" })),
+        }),
+      );
+    };
+    const cooldownStarted = Promise.withResolvers<void>();
+    const waiting: string[] = [];
+    const batch = (id: string, beforeRequest: () => unknown, count = 11) =>
+      generateImages({
+        prompt: "fixture",
+        model: "image-test",
+        attachments: [],
+        signal: controller.signal,
+        providerBaseUrl: connection.baseUrl,
+        credentialRef: connection.credentialRef,
+        count,
+        idempotencyKey: id,
+        beforeRequest,
+        batch: {
+          concurrency: 1,
+          onRateLimit: () => {
+            const cooldownUntil = Date.now() + 750;
+            writeProviderConnections([
+              {
+                ...readProviderConnections()[0],
+                state: "cooldown",
+                cooldownUntil,
+              },
+            ]);
+            cooldownStarted.resolve();
+            return cooldownUntil;
+          },
+          onChunkState: (offset, _count, status) => {
+            if (status === "waiting") waiting.push(id + ":" + offset);
+          },
+        },
+      });
+    const firstBatch = batch("first", firstLease.assertCurrent);
+    const otherBatch = batch("other", otherLease.assertCurrent);
+    try {
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      assert.deepEqual(calls, ["first-part-1", "other-part-1"]);
+      first429.resolve();
+      await cooldownStarted.promise;
+      const deadline = readProviderConnections()[0].cooldownUntil!;
+      const singleChunk = batch("single", singleChunkLease.assertCurrent, 4);
+      finishOther.resolve();
+      const [firstResult, otherResult, singleResult] = await Promise.all([
+        firstBatch,
+        otherBatch,
+        singleChunk,
+      ]);
+      assert.ok(
+        waiting.includes("other:10"),
+        "second batch's unsent output stays queued",
+      );
+      assert.equal(firstResult.sources.length, 11);
+      assert.equal(otherResult.sources.length, 11);
+      assert.equal(otherResult.failure, undefined);
+      assert.equal(singleResult.failure, undefined);
+      assert.equal(singleResult.sources.length, 4);
+      assert.ok(waiting.includes("single:0"));
+      assert.equal(calls.filter((key) => key === "single-part-1").length, 1);
+      assert.equal(calls.filter((key) => key === "first-part-1").length, 2);
+      assert.equal(calls.filter((key) => key === "other-part-2").length, 1);
+      assert.ok(sentAt.get("single-part-1")! >= deadline);
+      assert.ok(sentAt.get("other-part-2")! >= deadline);
+
+      writeProviderConnections([
+        { ...readProviderConnections()[0], cooldownUntil: Date.now() + 5000 },
+      ]);
+      const cancelled = batch("cancelled", singleChunkLease.assertCurrent, 4);
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      assert.ok(waiting.includes("cancelled:0"));
+      const cancellation = new Error("cancelled during cooldown");
+      controller.abort(cancellation);
+      await assert.rejects(cancelled, (error) => error === cancellation);
+      assert.equal(calls.includes("cancelled-part-1"), false);
+    } finally {
+      controller.abort();
+      first429.resolve();
+      finishOther.resolve();
+      await Promise.allSettled([firstBatch, otherBatch]);
+      firstLease.release();
+      otherLease.release();
+      singleChunkLease.release();
+    }
   } finally {
     setSessionApiKey("", connection.baseUrl!, connection.credentialRef);
     globalThis.fetch = originalFetch;

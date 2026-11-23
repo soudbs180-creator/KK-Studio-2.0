@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { composerUnavailable, taskActions } from "../src/ui/policies.ts";
+import { composerUnavailable, mobileProviderConnections, taskActions } from "../src/ui/policies.ts";
 import type { CreationTask } from "@kk-studio/creation-contracts";
 const task: CreationTask = {
   id: "t",
@@ -98,6 +98,16 @@ test("composer cannot silently ignore references or infer model capability", () 
         capabilities: { text: true, image: true },
       },
     )!,
-    /ComfyUI.*预检/,
+    /ComfyUI.*电脑端.*选择其他模型连接/,
   );
+});
+
+test("mobile model selection excludes desktop workflows while preserving saved connections", () => {
+  const saved = [
+    { id: "model", name: "API", provider: "user", baseUrl: "https://model.example" },
+    { id: "flow", name: "workflow", provider: "comfy", baseUrl: "http://127.0.0.1:8188", protocol: "comfyui" as const },
+  ];
+  assert.deepEqual(mobileProviderConnections(saved), [saved[0]]);
+  assert.deepEqual(saved.map((connection) => connection.id), ["model", "flow"]);
+  assert.deepEqual(mobileProviderConnections(), []);
 });

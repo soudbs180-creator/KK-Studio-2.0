@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { router } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
@@ -47,7 +48,7 @@ export function ProjectRestoreAction() {
               await app.projects.restore(plan!);
               setPlan(undefined);
               if (app.getState().accountId === scope)
-                router.replace("/projects");
+                router.replace(mobilePath("projects"));
             })
           }
         />

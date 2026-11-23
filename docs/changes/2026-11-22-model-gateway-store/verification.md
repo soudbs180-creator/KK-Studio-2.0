@@ -45,5 +45,5 @@ node --test tests/unit/localModelStore.test.ts tests/unit/providerPoolRouting.te
 ## 文档
 
 - Intent/Spec/Plan：本目录
-- ADR-027：已 ACCEPTED（设计）
-- FEAT-040：PARTIAL
+- ADR-048：已 ACCEPTED（设计）
+- FEAT-052：PARTIAL

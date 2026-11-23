@@ -1,3 +1,4 @@
+> parent: TASK-GOV-V3-G4-MIGRATE-20261111 · owner: Codex · board: yes
 # Shared Memory Closure Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

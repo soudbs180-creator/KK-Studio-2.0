@@ -1,3 +1,4 @@
+> parent: TASK-GOV-V3-G4-MIGRATE-20261111 · owner: WorkBuddy · board: yes
 # 开发协作流程实施计划
 
 - Task ID：`TASK-DOCS-STRUCT-001`（延续现有治理任务，避免重复建卡）

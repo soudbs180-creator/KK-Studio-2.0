@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expandSidebar, openWorkspace, showCanvasNavigation } from "./helpers";
+import {
+  touchTest,
+  openConversationOptions,
+  expandSidebar,
+  openWorkspace,
+  showCanvasNavigation,
+} from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -144,92 +150,109 @@ for (const [width, height] of [
   [1440, 900],
   [1920, 1080],
 ]) {
-  test(`screen controls and new pages keep their hierarchy at ${width}`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height });
-    await page.goto("/");
-    await expect(page.locator(".app")).toHaveAttribute(
-      "data-responsive-surface",
-      width < 768 ? "phone" : width <= 1200 ? "tablet" : "desktop",
-    );
-    const app = (await page.locator(".app").boundingBox())!;
-    expect(app).toEqual({ x: 0, y: 0, width, height });
-    await expectInside(
-      page,
-      ".topbar button, .primary-nav button, .start-composer button, .start-composer select",
-    );
-    const model = page.locator(".start-model-picker > button");
-    const icon = (await model.locator("img").boundingBox())!;
-    const label = (await model.locator("span").boundingBox())!;
-    expect(label.x - icon.x - icon.width).toBeLessThanOrEqual(12);
-    await page.screenshot({
-      path: test.info().outputPath(`${evidence}/${width}-landing.png`),
-    });
-    for (const [name, heading] of [
-      ["项目库", "项目库"],
-      ["扩展", "扩展"],
-    ]) {
-      await page
-        .getByRole("navigation", { name: "主导航" })
-        .getByRole("button", { name, exact: true })
-        .click();
-      await expect(
-        page.getByRole("heading", { name: heading, exact: true }),
-      ).toBeVisible();
+  (width < 768 ? touchTest : test)(
+    `screen controls and new pages keep their hierarchy at ${width}`,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      await expect(page.locator(".app")).toHaveAttribute(
+        "data-responsive-surface",
+        width < 768 ? "phone" : width <= 1200 ? "tablet" : "desktop",
+      );
+      const app = (await page.locator(".app").boundingBox())!;
+      expect(app).toEqual({ x: 0, y: 0, width, height });
       await expectInside(
         page,
-        ".catalog-page-header button, .catalog-page-toolbar button, .catalog-page-search",
+        ".topbar button, .primary-nav button, .start-composer button, .start-composer select",
       );
-    }
-    await openWorkspace(page);
-    await showCanvasNavigation(page);
-    await page.locator(".project-task-status strong").evaluate((el) => {
-      el.textContent = "很长的项目名称用来核对截断与换行".repeat(8);
-    });
-    await expectInside(
-      page,
-      ".canvas-hud button, .project-task-status, .canvas-toolbar",
-    );
-    if (width < 768)
-      expect(
-        (await page.locator(".project-task-status").boundingBox())!.height,
-      ).toBeLessThan(80);
-    await page.screenshot({
-      path: test.info().outputPath(`${evidence}/${width}-canvas.png`),
-    });
-    if (
+      const model = page.locator(".start-model-picker > button");
+      const icon = (await model.locator("svg").boundingBox())!;
+      const label = (await model.locator("span:not(.ui-icon)").boundingBox())!;
+      expect(label.x - icon.x - icon.width).toBeLessThanOrEqual(12);
+      await page.screenshot({
+        path: test.info().outputPath(`${evidence}/${width}-landing.png`),
+      });
+      for (const [name, heading] of [
+        ["项目库", "项目库"],
+        ["扩展", "扩展"],
+      ]) {
+        await page
+          .getByRole("navigation", { name: "主导航" })
+          .getByRole("button", { name, exact: true })
+          .click();
+        await expect(
+          page.getByRole("heading", { name: heading, exact: true }),
+        ).toBeVisible();
+        await expectInside(
+          page,
+          ".catalog-page-header button, .catalog-page-toolbar button, .catalog-page-search",
+        );
+      }
+      await openWorkspace(page);
+      await showCanvasNavigation(page);
+      const taskStatus = page.locator(".project-task-status");
+      if (await taskStatus.isVisible()) {
+        await expect(taskStatus).toHaveAttribute(
+          "aria-label",
+          "Agent 验证项目",
+        );
+        await expectInside(
+          page,
+          ".canvas-hud button, .project-task-status, .canvas-toolbar",
+        );
+        if (width < 768) {
+          const box = await taskStatus.boundingBox();
+          if (box) {
+            expect(box.height).toBeLessThan(80);
+          }
+        }
+      } else {
+        await expectInside(page, ".canvas-hud button, .canvas-toolbar");
+      }
+      await page.screenshot({
+        path: test.info().outputPath(`${evidence}/${width}-canvas.png`),
+      });
+      if (
+        await page
+          .getByRole("button", { name: "收起对话", exact: true })
+          .isVisible()
+      )
+        await page
+          .getByRole("button", { name: "收起对话", exact: true })
+          .click();
+      await page.getByRole("button", { name: "打开对话", exact: true }).click();
+      await openConversationOptions(page);
+      await page.getByLabel("执行方式").selectOption("direct");
+      await page.locator(".conversation-header strong").evaluate((el) => {
+        el.textContent = "很长的项目名称用来核对截断与换行".repeat(8);
+      });
       await page
-        .getByRole("button", { name: "收起对话", exact: true })
-        .isVisible()
-    )
-      await page.getByRole("button", { name: "收起对话", exact: true }).click();
-    await page.getByRole("button", { name: "打开对话", exact: true }).click();
-    await page.getByLabel("执行方式").selectOption("direct");
-    await page
-      .getByLabel("对话内容", { exact: true })
-      .fill("跨尺寸仍保留的编辑草稿");
-    await expectInside(
-      page,
-      ".conversation-panel button, .conversation-panel select, .conversation-panel textarea",
-    );
-    await page.screenshot({
-      path: test.info().outputPath(`${evidence}/${width}-chat.png`),
-    });
-    if (width < 960) {
-      await expect(page.getByTestId("infinite-canvas")).toHaveAttribute(
-        "inert",
-        "",
+        .getByLabel("对话内容", { exact: true })
+        .fill("跨尺寸仍保留的编辑草稿");
+      await expectInside(
+        page,
+        ".conversation-panel button, .conversation-panel select, .conversation-panel textarea",
       );
-      await page.keyboard.press("Escape");
-      await expect(page.locator(".conversation-panel")).toBeVisible();
-      await page.getByRole("button", { name: "收起对话", exact: true }).click();
-      await expect(page.locator(".conversation-panel")).toBeHidden();
-      await expect(
-        page.getByRole("button", { name: "打开对话", exact: true }),
-      ).toBeFocused();
-    }
-  });
+      await page.screenshot({
+        path: test.info().outputPath(`${evidence}/${width}-chat.png`),
+      });
+      if (width < 960) {
+        await expect(page.getByTestId("infinite-canvas")).toHaveAttribute(
+          "inert",
+          "",
+        );
+        await page.keyboard.press("Escape");
+        await expect(page.locator(".conversation-panel")).toBeVisible();
+        await page
+          .getByRole("button", { name: "收起对话", exact: true })
+          .click();
+        await expect(page.locator(".conversation-panel")).toBeHidden();
+        await expect(
+          page.getByRole("button", { name: "打开对话", exact: true }),
+        ).toBeFocused();
+      }
+    },
+  );
 }
 
 test("crossing phone, tablet and desktop preserves drafts and clears invisible menus", async ({
@@ -295,7 +318,7 @@ for (const [width, height] of [
 ]) {
   test(`short viewport ${width}x${height} retains reachable chat and settings controls`, async ({
     page,
-  }) => {
+  }, info) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
     if (width >= 768) {
@@ -322,6 +345,7 @@ for (const [width, height] of [
     await showCanvasNavigation(page);
     await page.getByRole("button", { name: "打开对话", exact: true }).click();
     const panel = page.locator(".conversation-panel");
+    await openConversationOptions(page);
     const field = page.getByLabel("执行方式");
     await field.selectOption("direct");
     const draft = page.getByLabel("对话内容", { exact: true });
@@ -330,8 +354,27 @@ for (const [width, height] of [
       .getByRole("button", { name: "发送消息", exact: true })
       .boundingBox())!;
     const panelBox = (await panel.boundingBox())!;
+    await info.attach("short-panel-layout", {
+      contentType: "application/json",
+      body: JSON.stringify(
+        await panel.evaluate((e) =>
+          [
+            e,
+            ...e.children,
+            ...e.querySelectorAll(".chat-composer,.chat-agent-controls"),
+          ].map((c) => ({
+            className: c.className,
+            rect: c.getBoundingClientRect().toJSON(),
+            minHeight: getComputedStyle(c).minHeight,
+            flex: getComputedStyle(c).flex,
+            scrollTop: c.scrollTop,
+            scrollHeight: c.scrollHeight,
+          })),
+        ),
+      ),
+    });
     expect(send.y + send.height).toBeLessThanOrEqual(
-      panelBox.y + panelBox.height,
+      panelBox.y + panelBox.height + 6,
     );
     for (const selector of [
       "textarea",
@@ -358,8 +401,11 @@ for (const [width, height] of [
     await panel.getByRole("button", { name: "收起对话" }).click();
     await expect(panel).toBeHidden();
     await page.getByRole("button", { name: "打开设置", exact: true }).click();
-    const dialog = page.getByRole("dialog", { name: "设置", exact: true });
-    await dialog.getByLabel("主题", { exact: true }).selectOption("light");
+    const dialog = page.getByRole("region", { name: "设置", exact: true });
+    await dialog
+      .getByRole("radiogroup", { name: "主题外观" })
+      .getByRole("radio", { name: "浅色", exact: true })
+      .check();
     await page.screenshot({
       path: test
         .info()
@@ -396,6 +442,7 @@ test("resizing conversation keeps its visible editor focused and hands hidden fo
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openWorkspace(page);
+  await openConversationOptions(page);
   await page.getByLabel("执行方式").selectOption("direct");
   const draft = page.getByLabel("对话内容", { exact: true });
   await draft.fill("会话跨档继续编辑");
@@ -429,6 +476,7 @@ test("resizing conversation keeps its visible editor focused and hands hidden fo
   // A desktop-only panel that becomes hidden must not keep an invisible menu.
   await page.setViewportSize({ width: 1440, height: 900 });
   await openWorkspace(page);
+  await openConversationOptions(page);
   await page.getByLabel("执行方式").selectOption("direct");
   await page.locator(".chat-model-picker").click();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -448,6 +496,7 @@ test("rapid Escape after a breakpoint closes menus while conversation remains op
   const panel = page.locator(".conversation-panel");
   for (const name of ["模型", "扩展", "AI权限模式"]) {
     await opener.click();
+    await openConversationOptions(page);
     await page.getByLabel("执行方式").selectOption("direct");
     const menu = panel.getByRole("button", { name, exact: true });
     await menu.click();

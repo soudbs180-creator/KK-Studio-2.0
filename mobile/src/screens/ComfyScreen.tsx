@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { router } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
@@ -36,7 +37,7 @@ export default function ComfyScreen() {
         <Action
           primary
           label="添加 ComfyUI 连接"
-          onPress={() => router.push("/comfy/new")}
+          onPress={() => router.push(mobilePath("comfy-connection", "new"))}
         />
         {!connections.length && (
           <Empty
@@ -52,7 +53,7 @@ export default function ComfyScreen() {
             </Label>
             <Action
               label="工作流、检查与设置"
-              onPress={() => router.push(`/comfy/${c.id}`)}
+              onPress={() => router.push(mobilePath("comfy-connection", c.id))}
             />
           </Card>
         ))}
@@ -74,7 +75,9 @@ export default function ComfyScreen() {
                 </Label>
                 <Action
                   label="查看回执与核对原作业"
-                  onPress={() => router.push(`/comfy/tasks/${r.taskId}`)}
+                  onPress={() =>
+                    router.push(mobilePath("comfy-task", r.taskId))
+                  }
                 />
               </Card>
             );

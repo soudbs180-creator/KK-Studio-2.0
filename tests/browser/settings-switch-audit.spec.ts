@@ -5,7 +5,7 @@ test("通用开关通过键盘切换、持久化并反映滑块状态", async ({
   const opener = page.getByRole("button", { name: "打开设置", exact: true });
   await opener.click();
 
-  const dialog = page.getByRole("dialog", { name: "设置" });
+  const dialog = page.getByRole("region", { name: "设置", exact: true });
   const floating = dialog.getByRole("switch", { name: "浮岛布局" });
   const initial = await floating.getAttribute("aria-checked");
   const expected = initial === "true" ? "false" : "true";
@@ -38,31 +38,31 @@ test("通用开关通过键盘切换、持久化并反映滑块状态", async ({
   await page.reload();
   await opener.click();
   await expect(
-    page.getByRole("dialog", { name: "设置" }).getByRole("switch", {
-      name: "浮岛布局",
-    }),
+    page
+      .getByRole("region", { name: "设置", exact: true })
+      .getByRole("switch", {
+        name: "浮岛布局",
+      }),
   ).toHaveAttribute("aria-checked", expected);
 });
 
-test("桌面专属开关明确禁用，官方安装包可下载", async ({ page }) => {
+test("网页隐藏桌面专属开关，检查版本前不展示下载", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "设置" });
+  const dialog = page.getByRole("region", { name: "设置", exact: true });
 
-  await dialog.getByText("系统与未接入偏好", { exact: true }).click();
-  for (const name of ["开机自启动", "系统托盘", "防止系统休眠"]) {
-    const toggle = dialog.getByRole("switch", { name });
-    await expect(toggle).toBeDisabled();
-    await expect(toggle).toHaveAttribute("aria-checked", "false");
-    await expect(toggle).toHaveAttribute("aria-disabled", "true");
-    await expect(toggle).toHaveCSS("opacity", "0.45");
+  for (const name of ["开机自启动", "系统托盘图标", "防止系统休眠"]) {
+    await expect(dialog.getByRole("switch", { name })).toHaveCount(0);
   }
 
+  await dialog.getByRole("button", { name: "软件更新", exact: true }).click();
   const updates = dialog.getByRole("region", { name: "软件更新", exact: true });
   await expect(
     updates.getByRole("link", { name: "下载 Windows 安装包", exact: true }),
-  ).toHaveAttribute("download", /_x64-setup\.exe$/);
-  await expect(updates).toContainText("安装或更新保留本机项目和配置");
+  ).toHaveCount(0);
+  await expect(
+    updates.getByRole("button", { name: "检查更新", exact: true }),
+  ).toBeEnabled();
 
   await page.keyboard.press("Escape");
   await expect(

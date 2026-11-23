@@ -1,3 +1,7 @@
+---
+parent: TASK-WHOLE-V1-20261121
+---
+
 # Plan：Desktop 整包 V1
 
 - Task ID：TASK-WHOLE-V1-20261121

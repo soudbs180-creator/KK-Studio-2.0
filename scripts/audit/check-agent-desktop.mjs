@@ -200,7 +200,7 @@ try {
   const token = await page.locator("#agent-token").inputValue();
   report.mcp = await checkPackagedMcp(exe, data, token);
   report.checks.push("packaged stdio MCP returned the actual KK canvas state");
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   if (process.argv.includes("--real")) {
     await page
       .getByLabel("对话内容")

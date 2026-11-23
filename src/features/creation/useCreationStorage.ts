@@ -112,6 +112,7 @@ export function useCreationStorage(
   reconcile?: (
     snapshot: CreationSnapshot,
   ) => CreationSnapshot | Promise<CreationSnapshot>,
+  chooseCloseAction?: () => Promise<"minimize" | "exit" | "cancel">,
 ) {
   const [creation, setCreation] = useState(emptySnapshot);
   const creationRef = useRef(creation);
@@ -187,12 +188,22 @@ export function useCreationStorage(
       }
       delete loadingDraft.current.changes.updatedAt;
     }
+    const previousProjects = new Map(
+      creationRef.current.projects.map((project) => [project.id, project]),
+    );
     next = {
       ...next,
-      projects: next.projects.map((project) => ({
-        ...project,
-        canvas: reconcileProjectCanvas(project.canvas, project.items),
-      })),
+      projects: next.projects.map((project) => {
+        const previous = previousProjects.get(project.id);
+        return previous &&
+          project.items === previous.items &&
+          project.canvas === previous.canvas
+          ? project
+          : {
+              ...project,
+              canvas: reconcileProjectCanvas(project.canvas, project.items),
+            };
+      }),
       revision: Math.max(creationRef.current.revision, next.revision) + 1,
     };
     creationRef.current = next;
@@ -341,6 +352,14 @@ export function useCreationStorage(
   function startRead(retry = false): void {
     pendingRead.current = read(retry);
   }
+  function flushBeforeClose() {
+    return flushCreationBeforeClose({
+      waitForRead: () => pendingRead.current,
+      canWrite: () => ready.current,
+      hasChanges: () => dirty.current,
+      flush,
+    });
+  }
   useEffect(() => {
     mounted.current = true;
     startRead();
@@ -373,13 +392,15 @@ export function useCreationStorage(
       }
     };
     const closing = createNativeCloseHandler({
-      flush: () =>
-        flushCreationBeforeClose({
-          waitForRead: () => pendingRead.current,
-          canWrite: () => ready.current,
-          hasChanges: () => dirty.current,
-          flush,
+      confirmExit:
+        chooseCloseAction &&
+        (async () => {
+          const action = await chooseCloseAction();
+          if (disposed) return false;
+          if (action === "minimize") await nativeWindow.minimize();
+          return action === "exit";
         }),
+      flush: flushBeforeClose,
       destroy: () => nativeWindow.destroy(),
       active: () => !disposed && mounted.current,
       report,
@@ -435,6 +456,7 @@ export function useCreationStorage(
     retryRead: () => startRead(true),
     retrySave: save,
     flush,
+    flushBeforeClose,
     getWriteBlockReason: () =>
       readOnlyReason.current ??
       (ready.current

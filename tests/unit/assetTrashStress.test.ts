@@ -123,6 +123,8 @@ test("1. DOM selectors and static markup conformance with verify-all-features.mj
   const assetPanelSource = [
     "AssetPanel.tsx",
     "AssetPanelNavigation.tsx",
+    "AssetPanelHeader.tsx",
+    "AssetEmpty.tsx",
     "AssetActions.tsx",
   ]
     .map((file) =>
@@ -163,8 +165,8 @@ test("1. DOM selectors and static markup conformance with verify-all-features.mj
     "Empty trash title must be '垃圾箱为空'",
   );
   assert.ok(
-    assetPanelSource.includes('"已删除的素材会显示在这里，可随时还原。"'),
-    "Empty trash description must be '已删除的素材会显示在这里，可随时还原。'",
+    assetPanelSource.includes('"已删除的素材可在这里还原。"'),
+    "Empty trash must explain how to restore files",
   );
 
   // Check close button aria-label

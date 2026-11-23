@@ -1,3 +1,4 @@
+import { chooseCliTool } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs/promises";
 import { startAgentServer } from "../helpers/agentServer";
@@ -6,7 +7,11 @@ import {
   emptySnapshot,
   type CreationSnapshot,
 } from "../../src/features/creation/model";
-import { openSeededProject, openSettingsSection } from "./helpers";
+import {
+  openModelChannel,
+  openSeededProject,
+  openSettingsSection,
+} from "./helpers";
 
 function projectSnapshot() {
   const project = createProject({
@@ -111,6 +116,9 @@ async function nativeFixture(
 
 async function connectionSettings(page: Page) {
   await openSettingsSection(page, "模型接入");
+  const dialog = page.getByRole("region", { name: "设置", exact: true });
+  await openModelChannel(dialog, "CLI 直连");
+  await chooseCliTool(dialog, "Codex CLI");
   return page.locator(".settings-agent-card").filter({
     has: page.getByRole("heading", { name: /Codex 主 Agent/ }),
   });

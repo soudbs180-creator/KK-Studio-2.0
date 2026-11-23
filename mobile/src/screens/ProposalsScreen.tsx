@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
 import {
   Action,
@@ -75,10 +75,6 @@ export default function ProposalsScreen() {
           onPress={() =>
             void run(() => actions.stageGenerationDraft(id, title, scope))
           }
-        />
-        <Action
-          label="编辑画布并暂存提案"
-          onPress={() => router.push(`/canvas/${id}`)}
         />
         {!project.canvasProposals?.length && (
           <Empty

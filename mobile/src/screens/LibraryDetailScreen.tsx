@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
@@ -62,7 +63,7 @@ export default function LibraryDetailScreen() {
         <Row>
           <Action
             label="编辑"
-            onPress={() => router.push(`/library/${entry.id}/edit`)}
+            onPress={() => router.push(mobilePath("library-edit", entry.id))}
           />
           <Action
             label="导出条目"
@@ -122,7 +123,8 @@ export default function LibraryDetailScreen() {
                 await app.local.applyLibrary(entry.id, project.id, mode, scope);
               else await app.local.newProjectFromLibrary(entry.id, mode, scope);
               setApply(false);
-              if (app.getState().accountId === scope) router.replace("/");
+              if (app.getState().accountId === scope)
+                router.replace(mobilePath("landing"));
             })
           }
         />
@@ -142,7 +144,7 @@ export default function LibraryDetailScreen() {
               await app.local.deleteLibrary(entry.id, entry.revision, scope);
               setDeleting(false);
               if (app.getState().accountId === scope)
-                router.replace("/library");
+                router.replace(mobilePath("library"));
             })
           }
         />

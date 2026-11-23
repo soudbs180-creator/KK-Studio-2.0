@@ -1,10 +1,23 @@
+import { focusWorkspacePanel } from "./WorkspacePanel";
 import { focusDialogControl } from "./dialogFocus";
 import { Component, Suspense, useEffect, useRef, type ReactNode } from "react";
 import UiIcon from "./UiIcon";
 
-function restoreDialogFocus(dialog: Element | null | undefined) {
-  if (document.activeElement !== document.body) return;
-  focusDialogControl(dialog);
+function restorePanelFocus(container: Element | null | undefined) {
+  if (
+    !container ||
+    (document.activeElement !== document.body &&
+      document.activeElement !== container)
+  )
+    return;
+  if (
+    container instanceof HTMLElement &&
+    container.matches(".workspace-panel")
+  ) {
+    focusWorkspacePanel(container);
+  } else {
+    focusDialogControl(container);
+  }
 }
 
 function PanelLoadState({
@@ -16,14 +29,15 @@ function PanelLoadState({
 }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (failed) restoreDialogFocus(ref.current?.closest("dialog[open]"));
+    if (failed)
+      restorePanelFocus(ref.current?.closest("dialog[open], .workspace-panel"));
   }, [failed]);
   return (
     <section ref={ref} className="info-panel" aria-label="页面加载">
       <header>
         <h2>{failed ? "页面加载失败" : "正在加载…"}</h2>
         {onClose && (
-          <button aria-label="关闭" onClick={onClose}>
+          <button data-initial-focus aria-label="关闭" onClick={onClose}>
             <UiIcon name="close" size={16} />
           </button>
         )}
@@ -53,10 +67,11 @@ function ReadyPanel({
 }) {
   useEffect(() => {
     // A suspended panel removes its focused loading button when it resolves.
-    // Restore the dialog's initial focus only when focus was left on the body.
     if (!restoreFocus) return;
-    const dialog = Array.from(document.querySelectorAll("dialog[open]")).at(-1);
-    restoreDialogFocus(dialog);
+    const panel =
+      Array.from(document.querySelectorAll("dialog[open]")).at(-1) ??
+      document.querySelector(".workspace-panel");
+    restorePanelFocus(panel);
   }, [restoreFocus]);
   return children;
 }

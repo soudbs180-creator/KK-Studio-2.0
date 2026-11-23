@@ -1,12 +1,11 @@
 import type { CreationAttachment, CreationSnapshot } from "./model.ts";
 import type { StoredGeneratedAsset } from "./assetRepository.ts";
+import { isAssetReference } from "../../domain/assetReference.ts";
+export { isAssetReference } from "../../domain/assetReference.ts";
 
 type ReadAsset = (id: string) => Promise<StoredGeneratedAsset | null>;
 const PREFIX = "kk-asset:";
 const ID = /^asset-[a-f0-9]{24}$/;
-export function isAssetReference(value: string): boolean {
-  return value.startsWith(PREFIX) && ID.test(value.slice(PREFIX.length));
-}
 
 /** Only media fields are transformed: user text, demo paths and unrelated posters stay intact. */
 async function transformSnapshot(
@@ -60,8 +59,13 @@ async function transformSnapshot(
     }
     for (const task of project.tasks) await attachments(task.attachments);
     for (const item of project.items) {
-      // An image preview is the archived image itself. Video/audio posters are separate assets.
-      if (item.kind === "image")
+      // A video or audio card can also display a separate image as its cover.
+      if (
+        item.kind === "image" ||
+        ((item.kind === "audio" || item.kind === "video") &&
+          (item.preview?.startsWith(`data:${item.kind}/`) ||
+            isAssetReference(item.preview ?? "")))
+      )
         item.preview = await media(item.preview, item.assetId);
       if (item.result)
         item.result.src = await media(item.result.src, item.assetId);

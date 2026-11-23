@@ -8,8 +8,11 @@ import AgentConversationMessages, {
 export default function ConversationMessageFeed({
   agent,
   agentActive,
+  agentMenu,
+  exampleDraftKey,
   messages,
   onDelete,
+  onRewind,
   onStatus,
   onConfigure,
   onConfigureDirect,
@@ -19,8 +22,11 @@ export default function ConversationMessageFeed({
 }: {
   agent?: AgentConversationProps;
   agentActive: boolean;
+  agentMenu: HTMLDivElement | null;
+  exampleDraftKey?: string;
   messages: ConversationMessageView[];
   onDelete: (messageId: string) => void;
+  onRewind?: (messageId: string) => Promise<void>;
   onStatus: (status: string) => void;
   onConfigure: () => void;
   onConfigureDirect?: () => void;
@@ -33,6 +39,8 @@ export default function ConversationMessageFeed({
       {agentActive && agent ? (
         <AgentConversationMessages
           agent={agent}
+          agentMenu={agentMenu}
+          exampleDraftKey={exampleDraftKey}
           onConfigure={onConfigure}
           onPreviewImage={onPreviewImage}
           onSetReference={onSetReference}
@@ -41,6 +49,7 @@ export default function ConversationMessageFeed({
         <ConversationMessages
           messages={messages}
           onDelete={onDelete}
+          onRewind={onRewind}
           onStatus={onStatus}
           onConfigure={onConfigureDirect}
           onPreviewImage={onPreviewImage}

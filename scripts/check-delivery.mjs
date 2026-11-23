@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { checkDeliveryFiles } from "./governance/delivery.mjs";
+import { checkAcceptancePackage } from "./governance/acceptance-evidence.mjs";
 
 const args = process.argv.slice(2);
 const option = (name) =>
@@ -20,6 +21,7 @@ if (
 const git = (argv) =>
   execFileSync("git", argv, {
     encoding: "utf8",
+    maxBuffer: 16 * 1024 * 1024,
     stdio: ["ignore", "pipe", "pipe"],
   });
 try {
@@ -29,10 +31,25 @@ try {
   const changed = git([
     "diff",
     "--name-only",
+    "--no-renames",
     "--diff-filter=ACDMRT",
     "-z",
     `${base}...${head}`,
     "--",
+  ])
+    .split("\0")
+    .filter(Boolean);
+  const acceptanceHistoryPaths = git([
+    "log",
+    "--format=",
+    "--name-only",
+    "-z",
+    "--no-renames",
+    "--full-history",
+    "--diff-merges=first-parent",
+    base + ".." + head,
+    "--",
+    ":(glob)docs/changes/*/acceptance/**",
   ])
     .split("\0")
     .filter(Boolean);
@@ -51,38 +68,50 @@ try {
   } catch {
     ledgerError = "Cannot read task ledger at both base and HEAD.";
   }
-  const headExists = (file) => {
-    try {
-      git(["cat-file", "-e", `${head}:${file}`]);
-      return true;
-    } catch {
-      return false;
-    }
-  };
-  const baseExists = (file) => {
-    try {
-      git(["cat-file", "-e", `${base}:${file}`]);
-      return true;
-    } catch {
-      return false;
-    }
-  };
-  const issues = checkDeliveryFiles(changed, headExists, baseExists, {
-    isLegacyExempt: (name) =>
-      headExists(`docs/changes/${name}/legacy-incomplete.md`),
-    headLedger,
-    baseLedger,
-    branch,
-  });
+  const pathsAt = (revision) =>
+    new Set(
+      git(["ls-tree", "-r", "-t", "--name-only", "-z", revision])
+        .split("\0")
+        .filter(Boolean),
+    );
+  const headPaths = pathsAt(head);
+  const basePaths = pathsAt(base);
+  const headExists = (file) => headPaths.has(file);
+  const baseExists = (file) => basePaths.has(file);
+  const issues = checkDeliveryFiles(
+    [...changed, ...acceptanceHistoryPaths],
+    headExists,
+    baseExists,
+    {
+      isLegacyExempt: (name) =>
+        headExists(`docs/changes/${name}/legacy-incomplete.md`),
+      headLedger,
+      baseLedger,
+      branch,
+      checkAcceptance: (directory, isNew) =>
+        checkAcceptancePackage(directory, {
+          isNew,
+          base,
+          head,
+          git,
+          readBlob: (oid) =>
+            execFileSync("git", ["cat-file", "blob", oid], {
+              maxBuffer: 128 * 1024 * 1024,
+              stdio: ["ignore", "pipe", "pipe"],
+            }),
+        }),
+    },
+  );
   if (ledgerError) issues.push(ledgerError);
   issues.forEach((issue) => console.error(issue));
   console.log(
     `Delivery: ${changed.length} files; ${issues.length} violations. Structure only; not proof of review quality.`,
   );
   process.exitCode = issues.length ? 1 : 0;
-} catch {
+} catch (error) {
   console.error(
-    "Cannot resolve delivery revisions. Fetch full history and use current PR base/head SHA.",
+    "Cannot resolve delivery revisions or read delivery evidence. Fetch full history and use current PR base/head SHA.",
   );
+  console.error(error.message);
   process.exitCode = 1;
 }

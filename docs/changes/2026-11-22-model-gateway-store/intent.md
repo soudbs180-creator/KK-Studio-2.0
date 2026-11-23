@@ -5,7 +5,7 @@
 - 日期与提出者：2026-11-22 / root
 - 请求来源：用户要求本地模型按硬件推荐、可管理更新替换；云端/本地/API/登录 CLI 统一路由；参考 Codex++ 与 FastVideo，但需完整覆盖文本/图片/视频/音频创作链路。
 - 用户授权范围与依据：用户确认落地路线并要求按 attached plan 实施全部 to-do。
-- 关联账本、spec、plan：本目录；ADR-027；TASK-AI-GATEWAY-001；ADR-019/023；FEAT-038/040
+- 关联账本、spec、plan：本目录；ADR-048；TASK-AI-GATEWAY-001；ADR-019/023；FEAT-038/040
 - 交付包角色：`current`
 
 ## 领取与开工确认

@@ -88,13 +88,16 @@ test("空图片只显示上传，有图后才显示内容操作", async ({ page 
     toolbar.getByRole("button", { name: "放大查看参考图片", exact: true }),
   ).toBeEnabled();
   await expect(
-    toolbar.getByRole("button", { name: "重绘参考图片", exact: true }),
+    toolbar.getByRole("button", { name: "局部重绘", exact: true }),
   ).toBeEnabled();
   await toolbar.getByRole("button", { name: /^喜欢/ }).click();
   await expect(
     toolbar.getByRole("button", { name: /^取消喜欢/ }),
   ).toHaveAttribute("aria-pressed", "true");
-  await toolbar.getByRole("button", { name: "编辑标签", exact: true }).click();
+  await toolbar
+    .getByRole("button", { name: "图片更多操作", exact: true })
+    .click();
+  await page.getByRole("menuitem", { name: "编辑标签", exact: true }).click();
   const editor = page.getByRole("dialog", { name: "编辑标签", exact: true });
   await editor.getByRole("button", { name: "人物", exact: true }).click();
   await editor

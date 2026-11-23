@@ -1,4 +1,7 @@
-import { ActivityIndicator, Image } from "react-native";
+import { ActivityIndicator, Image, Pressable, View } from "react-native";
+import { useState } from "react";
+import { PhoneHeader, PhoneLink } from "../ui/PhoneChrome.tsx";
+import { Sheet } from "../ui/Sheet.tsx";
 import { useLocalSearchParams } from "expo-router";
 import type { MobileAsset } from "../core/mobileModel.ts";
 import { useApplication } from "../application/AppProvider.tsx";
@@ -36,6 +39,9 @@ export default function ImageEditorScreen() {
   return <ImageEditor key={`${state.accountId}:${asset.id}`} asset={asset} />;
 }
 function ImageEditor({ asset }: { asset: MobileAsset }) {
+  const [tool, setTool] = useState<
+    "裁剪" | "预览并另存为副本"
+  >();
   const editor = useImageDerivativeEditor(asset),
     t = useTheme();
   const {
@@ -57,12 +63,8 @@ function ImageEditor({ asset }: { asset: MobileAsset }) {
   } = editor;
   return (
     <Screen keyboard>
-      <Header title="图片编辑" back />
+      <PhoneHeader title="图片编辑" back />
       <Content>
-        <Label muted>
-          裁剪 → 旋转 → 按比例缩放。预览完成后才可另存为 PNG，父原件的字节和
-          SHA-256 保留。
-        </Label>
         {loading && (
           <ActivityIndicator
             color={t.accent}
@@ -72,77 +74,123 @@ function ImageEditor({ asset }: { asset: MobileAsset }) {
         {error && <Label danger>{error}</Label>}
         {size && (
           <>
-            <Card>
-              <Label title>
+            <Card style={{ padding: 8, backgroundColor: t.phoneSurface }}>
+              <OriginalPreview asset={asset} />
+              <Label title>{asset.name}</Label>
+              <Label small muted>
                 原图 · {size.width} × {size.height}
               </Label>
-              <OriginalPreview asset={asset} />
             </Card>
-            <Card>
-              <Label title>编辑参数</Label>
-              <Label small muted>
-                旋转角度
-              </Label>
-              <Row>
-                {[0, 90, 180, 270].map((value) => (
-                  <Action
-                    key={value}
-                    label={`${value}°`}
-                    compact
-                    selected={rotation === value}
-                    disabled={disabled}
-                    onPress={() => editor.setRotation(value)}
-                  />
-                ))}
-              </Row>
-              <Field
-                label="输出宽度（像素，留空保持尺寸）"
-                keyboardType="number-pad"
-                value={width}
-                editable={!disabled}
-                onChangeText={editor.setWidth}
+            <Card style={{ padding: 0, gap: 0 }}>
+              <PhoneLink
+                title="裁剪"
+                detail="本地处理 · 原图保留"
+                onPress={() => setTool("裁剪")}
               />
-              <Action
-                label={cropping ? "关闭裁剪" : "启用裁剪"}
-                selected={cropping}
-                disabled={disabled}
-                onPress={editor.toggleCrop}
-              />
-              {cropping && (
-                <>
-                  <Label muted small>
-                    使用原图坐标，从左上角开始；保留范围不能超出原图。
-                  </Label>
-                  {(
-                    [
-                      ["x", "左侧起点 X"],
-                      ["y", "顶部起点 Y"],
-                      ["width", "裁剪宽度"],
-                      ["height", "裁剪高度"],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <Field
-                      key={key}
-                      label={label}
-                      keyboardType="number-pad"
-                      value={crop[key]}
-                      editable={!disabled}
-                      onChangeText={(value) => editor.setCrop(key, value)}
-                    />
-                  ))}
-                </>
-              )}
-              <Action
-                label="生成本地编辑预览"
-                disabled={disabled}
-                busy={busy === "preview"}
-                onPress={() => void buildPreview()}
-              />
-              {busy === "preview" && (
-                <Action label="取消本次预览" onPress={editor.cancelPreview} />
-              )}
             </Card>
           </>
+        )}
+      </Content>
+      <View style={{ paddingHorizontal: 16, paddingBottom: 12 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={saved ? "查看派生原件" : "预览并另存为副本"}
+          accessibilityState={{ disabled }}
+          disabled={disabled}
+          onPress={() => {
+            if (saved) {
+              editor.openSaved();
+              return;
+            }
+            setTool(preview ? "预览并另存为副本" : "裁剪");
+          }}
+          style={({ pressed }) => ({
+            minHeight: 46,
+            borderRadius: 24,
+            backgroundColor: t.text,
+            opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
+            alignItems: "center",
+            justifyContent: "center",
+          })}
+        >
+          <Label
+            selectable={false}
+            style={{ color: t.background, fontWeight: "600" }}
+          >
+            {saved ? "查看派生原件" : "预览并另存为副本"}
+          </Label>
+        </Pressable>
+      </View>
+      <Sheet
+        title={tool === "裁剪" ? "裁剪" : "预览并另存为副本"}
+        open={tool === "裁剪" || tool === "预览并另存为副本"}
+        onClose={() => setTool(undefined)}
+      >
+        {error && <Label danger>{error}</Label>}
+        {size && tool === "裁剪" && (
+          <Card quiet>
+            <Label small muted>
+              旋转角度
+            </Label>
+            <Row>
+              {[0, 90, 180, 270].map((value) => (
+                <Action
+                  key={value}
+                  label={`${value}°`}
+                  compact
+                  selected={rotation === value}
+                  disabled={disabled}
+                  onPress={() => editor.setRotation(value)}
+                />
+              ))}
+            </Row>
+            <Field
+              label="输出宽度（像素，留空保持尺寸）"
+              keyboardType="number-pad"
+              value={width}
+              editable={!disabled}
+              onChangeText={editor.setWidth}
+            />
+            <Action
+              label={cropping ? "关闭裁剪" : "启用裁剪"}
+              selected={cropping}
+              disabled={disabled}
+              onPress={editor.toggleCrop}
+            />
+            {cropping && (
+              <>
+                <Label muted small>
+                  使用原图坐标，从左上角开始；保留范围不能超出原图。
+                </Label>
+                {(
+                  [
+                    ["x", "左侧起点 X"],
+                    ["y", "顶部起点 Y"],
+                    ["width", "裁剪宽度"],
+                    ["height", "裁剪高度"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <Field
+                    key={key}
+                    label={label}
+                    keyboardType="number-pad"
+                    value={crop[key]}
+                    editable={!disabled}
+                    onChangeText={(value) => editor.setCrop(key, value)}
+                  />
+                ))}
+              </>
+            )}
+            <Action
+              label="生成本地编辑预览"
+              disabled={disabled}
+              busy={busy === "preview"}
+              onPress={() => void buildPreview()}
+            />
+            {busy === "preview" && (
+              <Action label="取消本次预览" onPress={editor.cancelPreview} />
+            )}
+          </Card>
         )}
         {preview && source && (
           <Card>
@@ -187,17 +235,12 @@ function ImageEditor({ asset }: { asset: MobileAsset }) {
             <Action label="查看派生原件" onPress={editor.openSaved} />
           </Card>
         )}
-        <Action
-          label="遮罩 / 局部重绘"
-          disabled
-          reason="当前生成接口未报告可验证的遮罩重绘能力；此页仅执行本地裁剪、旋转和缩放。"
-        />
         {busy === "save" && (
           <Label muted>
             正在保存到当前账号设备存储；写入开始后不可取消，失败时预览与原件保留。
           </Label>
         )}
-      </Content>
+      </Sheet>
       {editor.exitDialog}
     </Screen>
   );

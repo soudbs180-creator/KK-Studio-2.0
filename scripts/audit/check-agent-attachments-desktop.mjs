@@ -186,7 +186,7 @@ try {
   const owned = await ipc("agent_runtime_status");
   endpoint = owned.endpoint;
   const token = await page.locator("#agent-token").inputValue();
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   const require = createRequire(
     path.join(repo, "vendor/canvas-agent/package.json"),
   );

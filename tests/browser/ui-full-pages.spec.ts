@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { openWorkspace, expandSidebar, openSettingsSection } from "./helpers";
+import {
+  openWorkspace,
+  expandSidebar,
+  openSettingsSection,
+  importGalleryImages,
+} from "./helpers";
 import { inspectPage } from "./uiPageRules";
 
 for (const width of [390, 1099, 1920]) {
@@ -25,14 +30,12 @@ for (const width of [390, 1099, 1920]) {
       await page.goto("/");
       let root = page.locator(".start-page");
       if (surface === "account") {
-        await page
-          .getByRole("button", { name: "个人信息", exact: true })
-          .click();
+        await page.getByRole("button", { name: /，本地登录$/ }).click();
         root = page.locator(".account-popup");
       } else if (surface === "comfy") {
         await openSettingsSection(page, "模型接入");
-        await page.getByRole("button", { name: "本地", exact: true }).click();
-        root = page.getByRole("dialog", { name: "设置", exact: true });
+        await page.locator('[data-channel="local"]').click();
+        root = page.getByRole("region", { name: "设置", exact: true });
       } else if (surface === "extensions") {
         if (entryWidth >= 768) await expandSidebar(page);
         await page
@@ -63,7 +66,9 @@ for (const width of [390, 1099, 1920]) {
             .getByRole("button", { name: "使用说明", exact: true })
             .click();
         }
-        root = page.locator(".info-panel");
+        root = page.locator(".info-panel").filter({
+          has: page.getByRole("heading", { name: "使用说明", exact: true }),
+        });
       } else if (surface === "shortcuts") {
         await openWorkspace(page);
         const close = page.getByRole("button", {
@@ -79,9 +84,12 @@ for (const width of [390, 1099, 1920]) {
           .click();
         root = page.locator(".shortcuts-panel");
       } else if (surface === "plugin-settings") {
-        await openSettingsSection(page, "扩展");
+        await openSettingsSection(page, "扩展与 MCP");
+        await page
+          .getByRole("button", { name: "管理服务", exact: true })
+          .click();
         await page.getByRole("tab", { name: /^MCP/ }).click();
-        root = page.getByRole("dialog", { name: "设置", exact: true });
+        root = page.getByRole("region", { name: "设置", exact: true });
       } else if (surface === "subject" || surface === "asset-detail") {
         await openWorkspace(page);
         if (width < 768) {
@@ -115,8 +123,9 @@ for (const width of [390, 1099, 1920]) {
           );
           await expect(
             root.getByRole("button", { name: "取消", exact: true }),
-          ).toHaveCSS("border-radius", "999px");
+          ).toHaveCSS("border-radius", "1000px");
         } else {
+          await importGalleryImages(root);
           await root.locator(".asset-card").first().press("Enter");
           await expect(root.locator(".asset-large-preview")).toHaveCSS(
             "border-radius",
@@ -127,7 +136,7 @@ for (const width of [390, 1099, 1920]) {
           ).toHaveCSS("height", "32px");
           await expect(
             root.getByRole("button", { name: "加入本地集合", exact: true }),
-          ).toHaveCSS("border-radius", "999px");
+          ).toHaveCSS("border-radius", "1000px");
         }
       }
       await inspectPage(page, root, `${surface}-${width}`, info);
@@ -139,7 +148,7 @@ for (const width of [390, 1099, 1920]) {
       } else if (surface === "search") {
         await expect(root.locator(".catalog-search")).toHaveCSS(
           "height",
-          "40px",
+          "48px",
         );
       } else if (surface === "help") {
         await expect(

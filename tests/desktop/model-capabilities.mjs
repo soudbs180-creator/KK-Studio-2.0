@@ -1,3 +1,4 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -114,12 +115,12 @@ try {
   await expect(
     page.getByLabel("单次任务生成数量上限", { exact: true }),
   ).toHaveValue("2");
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await page.getByRole("button", { name: "新建项目", exact: true }).click();
   await expect(page.getByRole("region", { name: "无限画布" })).toBeVisible();
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "图片", exact: true }).click();
+  await addNodeChoice(page, "图片");
   const item = page.getByTestId(/^canvas-node-added-image-/).first();
   await item.click();
   await item.getByRole("button", { name: "生成数量", exact: true }).click();
@@ -146,9 +147,9 @@ try {
   await item.locator(".uploaded-image").click();
   await page
     .getByRole("toolbar")
-    .getByRole("button", { name: "重绘参考图片", exact: true })
+    .getByRole("button", { name: "局部重绘", exact: true })
     .click();
-  const redraw = page.getByRole("dialog", { name: "重绘参考图片" });
+  const redraw = page.getByRole("dialog", { name: "局部重绘" });
   await redraw.getByLabel("重绘指令").fill("调整背景");
   await expect(
     redraw.getByRole("button", { name: "开始重绘", exact: true }),

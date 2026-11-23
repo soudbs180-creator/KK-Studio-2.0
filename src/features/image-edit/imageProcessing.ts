@@ -1,12 +1,12 @@
-import { assertImageDimensions, type MaskDocument } from "./mask.ts";
-import type { EditCrop } from "./regions.ts";
-import { blendMaskedPixels } from "./pixels.ts";
-import { drawMaskAnnotation } from "./maskAnnotation.ts";
 import {
   calculateAdaptiveResize,
   detectAlphaTransparency,
   resolveTargetImageMime,
-} from "../creation/mediaAlphaPreservation.ts";
+} from "../../domain/mediaAlpha.ts";
+import { assertImageDimensions, type MaskDocument } from "./mask.ts";
+import { drawMaskAnnotation } from "./maskAnnotation.ts";
+import { blendMaskedPixels } from "./pixels.ts";
+import type { EditCrop } from "./regions.ts";
 export class ImageEditMappingError extends Error {}
 export function makeCanvas(width: number, height: number): HTMLCanvasElement {
   assertImageDimensions(width, height);
@@ -62,11 +62,12 @@ export async function decodeImage(
 export function cropImage(
   source: HTMLCanvasElement,
   crop: EditCrop,
+  maxSide = 4096,
 ): HTMLCanvasElement {
   const { width, height } = calculateAdaptiveResize(
     crop.width,
     crop.height,
-    4096,
+    maxSide,
   );
   const canvas = makeCanvas(width, height),
     ctx = context2d(canvas);
@@ -228,4 +229,4 @@ export {
   calculateAdaptiveResize,
   detectAlphaTransparency,
   resolveTargetImageMime,
-} from "../creation/mediaAlphaPreservation.ts";
+} from "../../domain/mediaAlpha.ts";

@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { FlatList, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -131,13 +132,15 @@ function Editor({ project }: { project: MobileProject }) {
                   await actions.stageCanvasEdit(project.id, edit, scope);
                   exit.allow();
                   if (app.getState().accountId === scope)
-                    router.replace(`/proposals/${project.id}`);
+                    router.replace(mobilePath("project-proposals", project.id));
                 })
               }
             />
             <Action
               label="查看已保存提案"
-              onPress={() => router.push(`/proposals/${project.id}`)}
+              onPress={() =>
+                router.push(mobilePath("project-proposals", project.id))
+              }
             />
             {stale && (
               <Action
@@ -224,7 +227,9 @@ function Editor({ project }: { project: MobileProject }) {
               {n.assetId && (
                 <Action
                   label="查看原件"
-                  onPress={() => router.push(`/materials/${n.assetId}`)}
+                  onPress={() =>
+                    router.push(mobilePath("asset-detail", n.assetId))
+                  }
                 />
               )}
             </Row>

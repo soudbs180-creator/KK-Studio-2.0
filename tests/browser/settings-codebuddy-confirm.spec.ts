@@ -1,3 +1,5 @@
+import { chooseCliTool } from "./helpers";
+import { openModelChannel } from "./helpers";
 import { expect, test } from "@playwright/test";
 import { startAgentServer } from "../helpers/agentServer";
 
@@ -25,6 +27,8 @@ for (const confirmed of [false, true]) {
         .getByRole("navigation", { name: "设置分类" })
         .getByRole("button", { name: "模型接入", exact: true })
         .click();
+      await openModelChannel(page, "CLI 直连");
+      await chooseCliTool(page, "Codex CLI");
       await page.getByText("高级连接选项", { exact: true }).click();
       await page.getByLabel("Agent 地址", { exact: true }).fill(agent.url);
       await page
@@ -35,13 +39,11 @@ for (const confirmed of [false, true]) {
         .click();
       await expect(
         page
-          .getByRole("dialog", { name: "设置", exact: true })
+          .getByRole("region", { name: "设置", exact: true })
           .getByRole("button", { name: "已连接", exact: true }),
       ).toBeVisible();
-      await page.getByRole("button", { name: "CLI 账号", exact: true }).click();
-      await page
-        .getByRole("button", { name: "CodeBuddy CLI", exact: true })
-        .click();
+      await openModelChannel(page, "CLI 直连");
+      await chooseCliTool(page, "CodeBuddy CLI");
       const input = page.getByLabel("CodeBuddy CLI 路径", { exact: true });
       await expect(input).toHaveValue(savedPath);
       await input.fill("");
@@ -60,7 +62,7 @@ for (const confirmed of [false, true]) {
       expect(prompt).toContain("委派将不可用");
       await expect(input).toHaveValue(confirmed ? "" : savedPath);
       await expect(
-        page.getByRole("button", { name: "关闭设置", exact: true }),
+        page.getByRole("button", { name: "返回工作区", exact: true }),
       ).toBeEnabled();
       expect(writes).toEqual(confirmed ? [""] : []);
     } finally {

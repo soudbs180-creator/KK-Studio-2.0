@@ -1,3 +1,4 @@
+// health: allow FILE_LINES -- comprehensive agent connection contract suite
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
 import {
@@ -23,6 +24,61 @@ import {
 } from "../../src/features/creation/model.ts";
 import { updateProjectChatView } from "../../src/features/agent/chatProjectUpdate.ts";
 import { createAgentHost } from "../../src/features/agent/agentHost.ts";
+import type {
+  AgentCanvasEvent,
+  AgentInternalSignal,
+} from "../../packages/creation-contracts/index.ts";
+
+test("disconnected project synchronization reads saved chat history without network or writes", () => {
+  let project: ReturnType<typeof createProject> | undefined = createProject({
+    prompt: "",
+    kind: "text",
+    model: "fixture",
+    attachments: [],
+  });
+  const first = project.chats![project.activeChatId!];
+  first.mainAgent = "codex";
+  first.messages = [{ id: "saved-a", role: "assistant", content: "offline A" }];
+  project.chats!.other = {
+    ...first,
+    id: "other",
+    messages: [{ id: "saved-b", role: "assistant", content: "offline B" }],
+  };
+  let writes = 0;
+  let requests = 0;
+  const conn = createAgentConnection({
+    storage: memoryStorage(),
+    fetcher: (async () => {
+      requests++;
+      throw new Error("offline");
+    }) as typeof fetch,
+  });
+  conn.setBridge(
+    createAgentHost({
+      getProject: () => project,
+      commit: () => {
+        writes++;
+      },
+      generate: async () => ({}),
+    }),
+  );
+  assert.equal(conn.getState().status, "disconnected");
+  assert.deepEqual(
+    conn.getState().messages.map((message) => message.text),
+    ["offline A"],
+  );
+  project.activeChatId = "other";
+  conn.syncProject();
+  assert.deepEqual(
+    conn.getState().messages.map((message) => message.text),
+    ["offline B"],
+  );
+  project = undefined;
+  conn.syncProject();
+  assert.deepEqual(conn.getState().messages, []);
+  assert.equal(writes, 0);
+  assert.equal(requests, 0);
+});
 
 test("home settings can connect without persisting synthetic workspace history into a project", async (t) => {
   const harness = createHarness();
@@ -52,7 +108,7 @@ test("home settings can connect without persisting synthetic workspace history i
   assert.equal(writes, 0);
 });
 
-test("reconnect persists thinner remote history without losing canonical identities or metadata", async (t) => {
+test("reconnect persists thinner remote history without losing metadata and skips identical replay", async (t) => {
   let project = createProject({
     prompt: "",
     model: "",
@@ -79,6 +135,7 @@ test("reconnect persists thinner remote history without losing canonical identit
     codex: { busy: false },
   });
   let saves = 0;
+  let flushes = 0;
   const conn = createAgentConnection({
     storage: memoryStorage(),
     eventSourceFactory: harness.eventSourceFactory,
@@ -119,11 +176,17 @@ test("reconnect persists thinner remote history without losing canonical identit
         project = next;
         saves++;
       },
+      flush: async () => {
+        flushes++;
+      },
       generate: async () => ({}),
     }),
   );
   t.after(() => conn.disconnect());
   for (let attempt = 0; attempt < 2; attempt++) {
+    const beforeProject = project;
+    const beforeSaves = saves;
+    const beforeFlushes = flushes;
     await conn.connect();
     assert.equal(
       conn.getState().status,
@@ -146,12 +209,15 @@ test("reconnect persists thinner remote history without losing canonical identit
       assert.deepEqual(restored.opaqueMetadata, original.opaqueMetadata);
       assert.equal(restored.content, `restored ${original.role}`);
     }
+    assert.ok(flushes > beforeFlushes, "reconnect waits for pending saves");
+    if (attempt === 0) {
+      assert.ok(saves > beforeSaves, "changed remote history is committed");
+    } else {
+      assert.equal(saves, beforeSaves, "identical replay does not commit");
+      assert.strictEqual(project, beforeProject);
+    }
     conn.disconnect();
   }
-  assert.ok(
-    saves >= 2,
-    "real AgentHost canonical persistence ran on reconnect",
-  );
 });
 
 test("migrated legacy-codex resumes its exact old thread while original empty chats receive separate ownership", async (t) => {
@@ -279,6 +345,58 @@ interface FakeSource extends EventSourceLike {
   emit(event: { type: string; data: unknown }): void;
   closed: boolean;
 }
+
+test("configuration tools dispatch to the configuration host and redact host errors before receipts", async (t) => {
+  const harness = createHarness();
+  const receipts: Array<Record<string, unknown>> = [];
+  let called = 0,
+    canvasCalls = 0,
+    fail = false;
+  const connection = createAgentConnection({
+    storage: memoryStorage(),
+    eventSourceFactory: harness.eventSourceFactory,
+    fetcher: (async (url, init) => {
+      if (String(url).includes("/canvas/result"))
+        receipts.push(JSON.parse(String(init?.body)));
+      return connectionReadyResponse();
+    }) as typeof fetch,
+  });
+  connection.setBridge({
+    getSnapshot: () => null,
+    applyOps: () => {
+      canvasCalls++;
+      return { applied: [], rejected: [] };
+    },
+    executeConfigTool: async (name) => {
+      called++;
+      assert.equal(name, "kk_config_get");
+      if (fail) throw new Error("sk-FAKE-HOST-EXCEPTION-1234567890");
+      return { connections: [], health: [], capabilities: [] };
+    },
+  });
+  t.after(() => connection.disconnect());
+  await connection.connect();
+  harness.sources[0].emit({
+    type: "tool_call",
+    data: { requestId: "config-get", name: "kk_config_get", input: {} },
+  });
+  await new Promise<void>(setImmediate);
+  assert.equal(called, 1);
+  assert.equal(canvasCalls, 0);
+  assert.deepEqual(receipts[0].result, {
+    connections: [],
+    health: [],
+    capabilities: [],
+  });
+  fail = true;
+  harness.sources[0].emit({
+    type: "tool_call",
+    data: { requestId: "config-failure", name: "kk_config_get", input: {} },
+  });
+  await new Promise<void>(setImmediate);
+  assert.equal(receipts[1].error, "CONFIG_HOST_FAILED");
+  assert.equal(JSON.stringify(receipts).includes("sk-FAKE"), false);
+});
 
 function createHarness(hello?: unknown) {
   const sources: FakeSource[] = [];
@@ -859,6 +977,365 @@ const connectionReadyResponse = () =>
     messages: [],
   });
 
+test("background SSE policies run without a UI request and project scoped, isolated events", async (t) => {
+  const harness = createHarness();
+  let chatId = "one";
+  const storage = memoryStorage();
+  const conn = createAgentConnection({
+    storage,
+    eventSourceFactory: harness.eventSourceFactory,
+    fetcher: (async () => connectionReadyResponse()) as typeof fetch,
+  });
+  conn.setBridge({
+    getChatScope: () => ({ projectId: "design", chatId }),
+    getSnapshot: () => null,
+    applyOps: () => ({ applied: [], rejected: [] }),
+  });
+  conn.setCredentials("http://127.0.0.1:17371", "local-private-fixture");
+  t.after(() => conn.disconnect());
+  const internal: AgentInternalSignal[] = [];
+  const canvas: AgentCanvasEvent[] = [];
+  conn.subscribeAgentSignals((event) => {
+    internal.push(event);
+  });
+  conn.subscribeCanvasEvents(async (event) => {
+    if (event.kind === "content" && event.content.kind === "text")
+      event.content.text = "subscriber mutation";
+    throw new Error("canvas subscriber failure");
+  });
+  conn.subscribeCanvasEvents((event) => {
+    canvas.push(event);
+  });
+  await conn.connect();
+  assert.equal(
+    conn.getState().status,
+    "connected",
+    conn.getState().error ?? "",
+  );
+  const source = harness.sources[0];
+  conn.subscribe(() => {
+    throw new Error("legacy view failure");
+  });
+  const item = (type: string, fields: Record<string, unknown>) =>
+    source.emit({
+      type: "agent_event",
+      data: {
+        type,
+        threadId: "thread-1",
+        turnId: "turn-1",
+        item: { id: "answer", type: "agent_message", ...fields },
+      },
+    });
+  source.emit({
+    type: "agent_event",
+    data: { type: "turn.started", threadId: "thread-1", turnId: "turn-1" },
+  });
+  item("item.started", {});
+  item("item.updated", { delta: "Canvas summary\nlocal-" });
+  const syntheticPat = "ghp_" + "a".repeat(36);
+  const syntheticJwt = "eyJ" + "a".repeat(8) + "." + "b".repeat(6) + ".fixture";
+  item("item.updated", {
+    delta: `private-fixture ${syntheticPat} ${syntheticJwt}`,
+  });
+  await Promise.resolve();
+  assert.deepEqual(
+    canvas.map(({ kind }) => kind),
+    ["branch"],
+  );
+  item("item.completed", {});
+  source.emit({
+    type: "agent_event",
+    data: {
+      type: "item.completed",
+      threadId: "thread-1",
+      turnId: "turn-1",
+      item: {
+        id: "tool-1",
+        type: "command_execution",
+        command: "PRIVATE_COMMAND",
+      },
+    },
+  });
+  source.emit({
+    type: "codex_approval",
+    data: {
+      requestId: "review-1",
+      threadId: "thread-1",
+      turnId: "turn-1",
+      command: "PRIVATE_COMMAND",
+    },
+  });
+  assert.equal(conn.getState().pendingApproval?.requestId, "review-1");
+  source.emit({
+    type: "codex_approval_resolved",
+    data: { requestId: "review-1", decision: "decline" },
+  });
+  assert.equal(conn.getState().pendingApproval, null);
+  source.emit({
+    type: "agent_event",
+    data: {
+      type: "turn.completed",
+      threadId: "thread-1",
+      turnId: "turn-1",
+      status: "completed",
+    },
+  });
+  await new Promise<void>(setImmediate);
+  assert.deepEqual(
+    canvas.map((event) => event.kind),
+    ["branch", "content", "branch", "checkpoint", "checkpoint", "branch"],
+  );
+  assert.ok(
+    canvas.every(
+      (event) =>
+        event.scope.projectId === "design" &&
+        event.scope.chatId === "one" &&
+        event.scope.epoch === canvas[0].scope.epoch,
+    ),
+  );
+  assert.deepEqual(
+    canvas
+      .filter((event) => event.kind === "content")
+      .map((event) => event.content),
+    [
+      {
+        kind: "text",
+        text: "Canvas summary\n[REDACTED] [REDACTED] [REDACTED]",
+      },
+    ],
+  );
+  assert.deepEqual(
+    canvas
+      .filter((event) => event.kind === "branch")
+      .map((event) => [event.cardId, event.parentId, event.status]),
+    [
+      ["turn:turn-1", undefined, "running"],
+      ["activity:tool-1", "turn:turn-1", "unknown"],
+      ["turn:turn-1", undefined, "completed"],
+    ],
+  );
+  assert.deepEqual(
+    canvas
+      .filter((event) => event.kind === "checkpoint")
+      .map((event) => event.state),
+    ["pending", "declined"],
+  );
+  assert.doesNotMatch(
+    JSON.stringify(canvas),
+    /PRIVATE_COMMAND|local-private-fixture/,
+  );
+  assert.doesNotMatch(
+    JSON.stringify(internal),
+    /PRIVATE_COMMAND|Canvas summary|local-private-fixture/,
+  );
+
+  item("item.completed", { id: "stale-answer", text: "queued before switch" });
+  chatId = "two";
+  conn.syncProject();
+  item("item.completed", { id: "stale-source", text: "arrived after switch" });
+  await Promise.resolve();
+  assert.equal(canvas.length, 7);
+  assert.equal(internal.length, 7);
+  assert.deepEqual(canvas.at(-1), {
+    kind: "scope_closed",
+    scope: canvas[0].scope,
+  });
+});
+
+test("busy hello creates the resumed turn branch before replayed child activity", async (t) => {
+  const conversation = readyConversation({ status: "running" }).data;
+  const harness = createHarness({
+    conversation,
+    codex: { busy: true, threadId: "thread-1", turnId: "resumed-turn" },
+  });
+  const storage = memoryStorage();
+  storage.setItem("kk-agent-thread:workspace", "thread-1");
+  const conn = createAgentConnection({
+    storage,
+    eventSourceFactory: harness.eventSourceFactory,
+    fetcher: (async (input) => {
+      if (String(input).endsWith("/threads/thread-1")) {
+        harness.sources[0].emit({
+          type: "agent_event",
+          data: {
+            type: "item.started",
+            threadId: "thread-1",
+            turnId: "resumed-turn",
+            item: { type: "mcp_tool_call", id: "resumed-work" },
+          },
+        });
+        return jsonResponse(200, { ok: true, conversation, messages: [] });
+      }
+      return connectionReadyResponse();
+    }) as typeof fetch,
+  });
+  t.after(() => conn.disconnect());
+  const canvas: AgentCanvasEvent[] = [];
+  conn.subscribeCanvasEvents((event) => {
+    canvas.push(event);
+  });
+  await conn.connect();
+  assert.equal(
+    conn.getState().status,
+    "connected",
+    conn.getState().error ?? "",
+  );
+  assert.deepEqual(
+    canvas
+      .filter((event) => event.kind === "branch")
+      .map((event) => [event.cardId, event.parentId]),
+    [
+      ["turn:resumed-turn", undefined],
+      ["activity:resumed-work", "turn:resumed-turn"],
+    ],
+  );
+});
+
+test("consecutive background turns execute independently and a late failure cannot close the new turn", async (t) => {
+  const harness = createHarness();
+  const executed: Array<readonly string[] | undefined> = [];
+  const rejected: Record<string, unknown>[] = [];
+  const oldReceipt = connectionGate();
+  const secondReceipt = connectionGate();
+  const foregroundReceipt = connectionGate();
+  let firstReceiptPending = false,
+    interrupts = 0;
+  const conn = createAgentConnection({
+    storage: memoryStorage(),
+    eventSourceFactory: harness.eventSourceFactory,
+    fetcher: (async (input, init) => {
+      const body = JSON.parse(String(init?.body ?? "{}"));
+      if (String(input).endsWith("/interrupt")) interrupts++;
+      if (body.requestId === "first-tool" && body.result) {
+        firstReceiptPending = true;
+        await oldReceipt.promise;
+        return jsonResponse(503, { ok: false });
+      }
+      if (body.requestId === "second-tool" && body.result) {
+        await secondReceipt.promise;
+        return jsonResponse(503, { ok: false });
+      }
+      if (body.requestId === "foreground-tool" && body.result) {
+        await foregroundReceipt.promise;
+        return jsonResponse(409, { ok: false });
+      }
+      if (body.requestId && body.error) rejected.push(body);
+      return connectionReadyResponse();
+    }) as typeof fetch,
+  });
+  conn.setBridge({
+    getSnapshot: () => null,
+    applyOps: (_ops, context) => {
+      assert.equal(context?.signal?.aborted, false);
+      executed.push(context?.modelAllowlist);
+      return { applied: [], rejected: [] };
+    },
+  });
+  t.after(() => {
+    oldReceipt.release();
+    secondReceipt.release();
+    foregroundReceipt.release();
+    conn.disconnect();
+  });
+  const internal: AgentInternalSignal[] = [];
+  conn.subscribeAgentSignals((event) => {
+    internal.push(event);
+  });
+  await conn.connect();
+  const source = harness.sources[0];
+  const emit = (type: string, turnId: string, data: Record<string, unknown>) =>
+    source.emit({ type, data: { threadId: "thread-1", turnId, ...data } });
+  const start = (id: string) =>
+    emit("agent_event", id, { type: "turn.started" });
+  const tool = (turnId: string, requestId: string) =>
+    emit("tool_call", turnId, {
+      requestId,
+      name: "canvas_apply_ops",
+      input: { ops: [] },
+    });
+  start("first");
+  tool("first", "first-tool");
+  await new Promise<void>(setImmediate);
+  assert.equal(executed.length, 1);
+  assert.equal(firstReceiptPending, true);
+  emit("agent_error", "first", {
+    message: "first failed before a terminal item",
+  });
+  tool("first", "closed-tool");
+  start("second");
+  emit("agent_error", "first", { message: "late first failure" });
+  tool("first", "late-tool");
+  tool("second", "second-tool");
+  oldReceipt.release();
+  await new Promise<void>(setImmediate);
+  assert.equal(executed.length, 2);
+  assert.equal(
+    interrupts,
+    0,
+    "an old write receipt cannot interrupt a newer turn",
+  );
+  assert.deepEqual(
+    rejected.map(({ requestId }) => requestId),
+    ["closed-tool", "late-tool"],
+  );
+  assert.equal(conn.getState().sending, true);
+  emit("agent_event", "second", {
+    type: "turn.completed",
+    status: "completed",
+  });
+  secondReceipt.release();
+  await new Promise<void>(setImmediate);
+  assert.deepEqual(
+    internal
+      .filter((event) => event.kind === "turn")
+      .map((event) => [event.turnId, event.status]),
+    [
+      ["first", "running"],
+      ["second", "running"],
+      ["first", "failed"],
+      ["second", "completed"],
+    ],
+  );
+  const sent = await conn.sendMessage("foreground", {
+    modelAllowlist: ["explicit-model"],
+    memoryMode: "none",
+  });
+  assert.ok(sent.ok && sent.messageId);
+  emit("chat_message", "foreground-turn", {
+    message: {
+      id: sent.messageId,
+      clientMessageId: sent.messageId,
+      role: "user",
+      threadId: "thread-1",
+      turnId: "foreground-turn",
+      text: "foreground",
+    },
+  });
+  start("foreground-turn");
+  tool("foreground-turn", "foreground-tool");
+  await new Promise<void>(setImmediate);
+  assert.deepEqual(executed, [undefined, undefined, ["explicit-model"]]);
+  assert.deepEqual(await conn.interrupt(), { ok: true });
+  assert.equal(conn.getState().sending, true);
+  foregroundReceipt.release();
+  await new Promise<void>(setImmediate);
+  assert.match(conn.getState().error ?? "", /回执未确认/);
+  assert.equal(
+    interrupts,
+    1,
+    "the unknown receipt does not request interruption again",
+  );
+  emit("agent_event", "foreground-turn", {
+    type: "turn.completed",
+    status: "interrupted",
+  });
+  await new Promise<void>(setImmediate);
+  assert.equal(conn.getState().sending, false);
+  const retry = await conn.sendMessage("unsafe repeat", { memoryMode: "none" });
+  assert.equal(retry.ok, false);
+  assert.match(retry.error ?? "", /回执未确认/);
+});
+
 test("连接恢复：重复完成通知共享同一原图读取与归档", async (t) => {
   const harness = createHarness({
     codex: { busy: false },
@@ -870,6 +1347,7 @@ test("连接恢复：重复完成通知共享同一原图读取与归档", async
   let history: unknown[] = [],
     imageReads = 0,
     imports = 0;
+  const canvas: AgentCanvasEvent[] = [];
   const conn = createAgentConnection({
     storage: memoryStorage(),
     eventSourceFactory: harness.eventSourceFactory,
@@ -910,6 +1388,9 @@ test("连接恢复：重复完成通知共享同一原图读取与归档", async
       imported.release();
     },
   });
+  conn.subscribeCanvasEvents((event) => {
+    canvas.push(event);
+  });
   t.after(() => {
     image.release();
     conn.disconnect();
@@ -935,11 +1416,18 @@ test("连接恢复：重复完成通知共享同一原图读取与归档", async
   harness.sources[0].emit({ type: "codex_state", data: { busy: false } });
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(imageReads, 1, "同一结果的并发完成通知不能重复取原图");
+  assert.equal(canvas.filter((event) => event.kind === "content").length, 0);
   image.release();
   await imported.promise;
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(imports, 1);
   assert.equal(conn.getState().sending, false);
+  assert.deepEqual(
+    canvas
+      .filter((event) => event.kind === "content")
+      .map((event) => event.content),
+    [{ kind: "image", nodeId: "codex-thread-1-result-1" }],
+  );
 });
 
 test("连接恢复：Web生命周期等待已有连接初始化后只发送一次", async (t) => {

@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard, type TextInput, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
@@ -24,17 +25,28 @@ function signature(draft: CreationDraft) {
   return JSON.stringify({ ...draft, updatedAt: 0 });
 }
 
-export function Composer({ project }: { project: MobileProject }) {
+export type ComposerEntry = "input" | "add" | "models";
+export function Composer({
+  project,
+  entry,
+  onEntryHandled,
+  insideContent = false,
+}: {
+  project: MobileProject;
+  entry?: ComposerEntry;
+  insideContent?: boolean;
+  onEntryHandled?: () => void;
+}) {
   const { app, state } = useApplication(),
     t = useTheme(),
     { busy, run } = useAction();
   const [draft, setDraft] = useState(() => app.getDraft(project.id)),
     [interacting, setInteracting] = useState(false),
     [expanded, setExpanded] = useState(false),
-    [picker, setPicker] = useState(false),
+    [picker, setPicker] = useState(entry === "models"),
     [panel, setPanel] = useState<
       "add" | "parameters" | "materials" | "extensions" | null
-    >(null);
+    >(entry === "add" ? "add" : null);
   const [voiceStatus, setVoiceStatus] = useState("");
   const [imageSize, setImageSize] = useState<string>();
   const latest = useRef(draft),
@@ -43,6 +55,11 @@ export function Composer({ project }: { project: MobileProject }) {
   const input = useRef<TextInput>(null),
     uploadEpoch = useRef(0),
     accountId = state.accountId!;
+  useEffect(() => {
+    if (!entry) return;
+    if (entry === "input") input.current?.focus();
+    onEntryHandled?.();
+  }, [entry, onEntryHandled]);
   useEffect(() => {
     const incoming = signature(project.composerDraft);
     if (signature(latest.current) === previous.current) {
@@ -151,7 +168,7 @@ export function Composer({ project }: { project: MobileProject }) {
       setPanel(null);
     }
   }
-  function navigate(path: "/library" | "/extensions" | `/library/${string}`) {
+  function navigate(path: string) {
     voice.cancel();
     void run(async () => {
       await saving.current;
@@ -179,13 +196,18 @@ export function Composer({ project }: { project: MobileProject }) {
   }
   return (
     <View
-      style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8, gap: 8 }}
+      style={{
+        paddingHorizontal: insideContent ? 0 : 16,
+        paddingTop: 8,
+        paddingBottom: 8,
+        gap: 8,
+      }}
     >
       <View
         style={{
           backgroundColor: t.input,
           borderRadius: 32,
-          paddingHorizontal: active ? 8 : 4,
+          paddingHorizontal: active ? 12 : 4,
           paddingVertical: active ? 12 : 4,
           borderWidth: 1,
           borderColor: t.subtleBorder,
@@ -278,9 +300,9 @@ export function Composer({ project }: { project: MobileProject }) {
         onImport={(image) => void run(() => upload(image))}
         importing={busy}
         library={state.snapshot?.library}
-        onLibrary={(id) => navigate(`/library/${id}`)}
-        onLibraryManager={() => navigate("/library")}
-        onExtensionsManager={() => navigate("/extensions")}
+        onLibrary={(id) => navigate(mobilePath("library-item", id))}
+        onLibraryManager={() => navigate(mobilePath("library"))}
+        onExtensionsManager={() => navigate(mobilePath("skills"))}
         imageSizes={connection?.capabilities?.imageSizes}
         imageSize={imageSize}
         onImageSize={setImageSize}

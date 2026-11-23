@@ -1,3 +1,4 @@
+> parent: TASK-GOV-V3-G4-MIGRATE-20261111 · owner: WorkBuddy · board: yes
 # 前端规范、画布操作与示范结果实施计划
 
 > 使用 superpowers:executing-plans 串行实施，保留全部未提交工作；每项落盘实际证据再继续。

@@ -10,10 +10,10 @@
 
 | 目录 | 数量 | 运行器 | 证明什么 |
 | --- | --- | --- | --- |
-| `tests/unit/` | 173 文件 | `node --test` | 领域规则、纯函数、序列化、契约边界 |
+| `tests/unit/` | 218 文件 | `node --test` | 领域规则、纯函数、序列化、契约边界 |
 | `tests/deploy/` | 2 文件 | `node --test` | 发布脚本、回滚流程 |
-| `tests/browser/` | 120 文件 | Playwright（Edge） | 真实渲染、交互、布局、视觉回归 |
-| `tests/desktop/` | 24 文件（`.mjs` / `.ps1`） | `node` / `powershell` | Tauri 宿主、安装器、窗口、原生能力 |
+| `tests/browser/` | 128 文件 | Playwright（Edge） | 真实渲染、交互、布局、视觉回归 |
+| `tests/desktop/` | 26 文件（20 `.mjs` + 6 `.ps1`） | `node` / `powershell` | Tauri 宿主、安装器、窗口、原生能力 |
 | `tests/local-service/` | 2 文件 | `node` | 本地服务 HTTP 集成与生产冒烟 |
 | `tests/development/` | 1 文件 | `node` | 插件装载等开发态行为 |
 | `tests/helpers/` | `agentServer.ts`、`designSystem.ts` | 被引用 | 共享夹具，禁止含断言 |
@@ -30,6 +30,8 @@
 
 ## 运行命令
 
+根单元入口预加载 `tests/support/public-entry-loader.mjs`：公开切片出口也导出UI，使用已安装TypeScript编译TSX并解析既有无后缀相对导入。仅Node单测忽略CSS模块执行；实际样式、顺序和DOM继续由生产Edge检查，不把该loader用于产品构建。Mobile和随包Agent保留各自运行器。
+
 | 命令 | 覆盖 |
 | --- | --- |
 | `npm test` | `tests/unit/*.test.ts` + `tests/deploy/*.test.mjs` |
@@ -43,7 +45,7 @@
 
 `npm run verify` 是合并前的**主闸门**，串联 lint、typecheck、test、agent:build、test:agent、ui:check、format:check、test:ui、test:design、test:development 共 10 步；Agent 必须真实编译通过，不能只用可执行 TS 测试代替构建。test:design 在产品浏览器之后串行运行，避免占用同一 1423。
 
-它**不包含**：Rust/cargo 检查、`tests/desktop/`（24 个 `.mjs`/`.ps1`）、`tests/local-service/`、`tests/proxy`、`test:gateway`。涉及 Desktop、Rust、本地服务或真实外部服务的改动必须按本文件「桌面与 Rust 测试」与 [DEVELOPMENT](DEVELOPMENT.md) 单独补跑相应检查。
+它**不包含**：Rust/cargo 检查、`tests/desktop/`（26 个文件：20 `.mjs` + 6 `.ps1`）、`tests/local-service/`、`tests/proxy`、`test:gateway`。涉及 Desktop、Rust、本地服务或真实外部服务的改动必须按本文件「桌面与 Rust 测试」与 [DEVELOPMENT](DEVELOPMENT.md) 单独补跑相应检查。
 
 只跑 `npm test` 不构成完整验证；只通过构建也不构成验收。
 
@@ -104,6 +106,7 @@
 ### 隔离要求
 
 - 测试之间不共享可变状态；每个测试自建自清 fixture。
+- 普通浏览器编辑场景使用明确version3并经serializeCreationSnapshot处理的canonical种子；page.goto后不得把emptySnapshot默认的v2写回已迁移的仓库。仅专门验证旧格式迁移/兼容的场景保留v2，不能清空IDB或标记绕过降级保护。
 - 固定夹具放 `tests/fixtures/`，修改夹具内容必须重跑受影响测试并更新证据，不允许「改了夹具沿用旧结论」。
 - 测试不得写生产目录。禁止把运行产物、日志、截图直接写进 `docs/`。
 - 需要清理输出目录时使用独立临时目录（如 `.tmp/pw-out-default`），不要清空被其他任务共用的 `test-results/`。
@@ -128,6 +131,17 @@ Desktop 侧：`tests/desktop/*.mjs` 覆盖安装器、窗口、原生菜单、�
 3. UI 相关证据记录 route、入口脚本（`/assets/index-*.js`）、运行模式（development / production preview / Tauri release），三者不可混用。
 4. 失败的历史证据保留当时含义，勘误用追加方式，不改写失败日志、测试数字或截图让结果看似成功。
 5. 证据目录按 `docs/evidence/YYYY-MM-DD-<主题>/` 组织。
+
+### 验收证据契约
+
+新增交付包在 `verification.md` 旁提交 `acceptance/round-N.json` 和同轮的 `acceptance/round-N/` 附件。使用 [结构示例](../templates/acceptance/round-1.json)。普通测试日志与外置详细收据仍在 `verification.md` 中回链。
+
+- **轮次**。`round` 从 1 开始连续递增并匹配文件名。同轮 JSON 与附件放在同一个 Git commit，首次提交后原字节不变。门禁检查 base/head 快照和区间内的提交。勘误、补证和复验追加下一轮，旧轮禁止增加附件或改写、删除、移动记录。基准里已有且无结构化轮次的历史包沿用历史规则，禁止补登记首轮。
+- **检查项**。`cases` 是非空数组，每项使用稳定且轮内唯一的 `id`，以及可复现的 `entryPoint`、`action`、`expected`、`observed`。`platform` 可为 `browser`、`desktop`、`mobile` 或 `cli`。手机实机使用 `mobile`，在 `device.model` 和 `device.os` 分别填写设备型号和 OS 版本。浏览器模拟视口使用 `browser`。CLI 只用于交付命令行行为。在 `verification.md` 记录候选 SHA、时间与运行环境。`status` 使用 `pass`、`fail` 或 `uncertain`。复验沿用相同 ID 和平台，保留已有证据要求。门禁使用每项最新的结论，旧失败可由同项复验解决。
+- **证据**。每个检查项必须声明非空 `requiredEvidence`。类型为 `screenshot`（PNG/JPEG）、`recording`（WebM/MP4）、`runtime-log`（LOG/TXT）。界面检查至少要求一种视觉证据，CLI 检查要求实际端到端运行日志。`evidence` 每项填写 `type` 和同轮附件的文件名 `file`。附件须为 Git 中存在的非空普通文件。缺任一声明类型的有效附件时视为 `uncertain`，最新检查为 `uncertain` 或 `fail` 则门禁失败。
+- **程序化门禁红线**。单测、typecheck、lint、静态检查及 CI 汇总只能作为辅助记录，禁止充当检查项或交付运行证据。CI 中实际操作候选界面时，验收依据为该次运行的观察与原始附件。门禁检查结构、已知的程序化门禁入口与日志、附件格式特征及 Git 历史。评审需用附件复核观察结论和运行目标。
+
+使用 PR 同一入口复验，例如 `npm run delivery:check -- --base <base SHA> --head <head SHA>`。保留全历史，并传入真实的 PR 基准或待续验的提交轮次 SHA。
 
 ## AI 场景回归
 

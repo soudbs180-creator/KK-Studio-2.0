@@ -1,3 +1,4 @@
+import { openConversationOptions, selectHomeConversation } from "./helpers";
 import { expect, test } from "@playwright/test";
 import { openWorkspace } from "./helpers";
 import { createDefaultChat } from "../../src/features/creation/model";
@@ -20,6 +21,7 @@ function channelChats() {
 
 test("创作区协作伙伴入口打开任务角色而不是账号连接", async ({ page }) => {
   await page.goto("/");
+  await selectHomeConversation(page);
   await page
     .getByRole("region", { name: "开始创作", exact: true })
     .getByRole("button", { name: "扩展", exact: true })
@@ -35,7 +37,7 @@ test("创作区协作伙伴入口打开任务角色而不是账号连接", async
   ).toHaveAttribute("aria-selected", "true");
   await expect(catalog.getByRole("button", { name: /策划伙伴/ })).toBeVisible();
   await expect(
-    page.getByRole("dialog", { name: "设置", exact: true }),
+    page.getByRole("region", { name: "设置", exact: true }),
   ).toHaveCount(0);
 });
 
@@ -86,6 +88,7 @@ test("从项目选择协作角色会应用到原项目，保留首页的独立�
   await expect(
     page.getByRole("textbox", { name: "对话内容", exact: true }),
   ).toHaveValue(/项目原有想法[\s\S]*协作角色：审查伙伴/);
+  await openConversationOptions(page);
   await page.getByLabel("执行方式", { exact: true }).selectOption("direct");
   await expect(
     page.getByRole("textbox", { name: "对话内容", exact: true }),
@@ -119,10 +122,21 @@ test("扩展分类分开指令、工具与角色，应用角色保留并恢复�
     catalog.getByRole("heading", { name: "扩展", exact: true }),
   ).toBeVisible();
   const tabs = catalog.getByRole("tablist", { name: "扩展分类", exact: true });
-  await expect(tabs.getByRole("tab")).toHaveCount(3);
-  const skills = tabs.getByRole("tab", { name: "Skill", exact: true });
+  await expect(tabs.getByRole("tab")).toHaveText([
+    "技能",
+    "插件",
+    "MCP",
+    "协作伙伴",
+  ]);
+  const skills = tabs.getByRole("tab", { name: "技能", exact: true });
   await skills.focus();
   await skills.press("ArrowRight");
+  const plugins = tabs.getByRole("tab", { name: "插件", exact: true });
+  await expect(plugins).toBeFocused();
+  await expect(
+    catalog.getByRole("heading", { name: "已安装插件" }),
+  ).toBeVisible();
+  await plugins.press("ArrowRight");
   await expect(
     tabs.getByRole("tab", { name: "MCP", exact: true }),
   ).toBeFocused();
@@ -188,6 +202,7 @@ test("Google 聊天伙伴角色追加与超限拒绝不污染其他 API 或 Code
     .filter({ hasText: "Agent 验证项目" })
     .click();
   await expect(prompt).toHaveValue(original);
+  await openConversationOptions(page);
   await page.getByLabel("执行方式", { exact: true }).selectOption("direct");
   await expect(prompt).toHaveValue(original);
   await page.getByRole("tab", { name: "API 原聊天", exact: true }).click();
@@ -232,6 +247,7 @@ test("Agent 角色追加超限保留原聊天草稿，也不改动 API 聊天", 
   await expect(
     page.getByRole("textbox", { name: "对话内容", exact: true }),
   ).toHaveValue(original);
+  await openConversationOptions(page);
   await page.getByLabel("执行方式", { exact: true }).selectOption("direct");
   await expect(
     page.getByRole("textbox", { name: "对话内容", exact: true }),
@@ -245,10 +261,13 @@ test("Agent 角色追加超限保留原聊天草稿，也不改动 API 聊天", 
 test("协作伙伴不会显示 Codex 连接，复制失败给出真实反馈", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "设置", exact: true });
+  const dialog = page.getByRole("region", { name: "设置", exact: true });
   await dialog
     .getByRole("navigation", { name: "设置分类" })
-    .getByRole("button", { name: "扩展", exact: true })
+    .getByRole("button", { name: "扩展与 MCP", exact: true })
+    .click();
+  await dialog
+    .getByRole("button", { name: "管理 Skills", exact: true })
     .click();
   await dialog.getByRole("tab", { name: /协作伙伴/ }).click();
   await expect(dialog.getByRole("button", { name: /策划伙伴/ })).toBeVisible();

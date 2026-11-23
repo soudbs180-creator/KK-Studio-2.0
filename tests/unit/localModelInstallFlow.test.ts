@@ -13,7 +13,7 @@ test("install flow chooses directory, prepares, installs, and lists", async () =
       return {
         version: 1 as const,
         grantId: "a".repeat(32),
-        displayPath: "D:\\Models",
+        displayPath: "D:/Models",
       };
     },
     async prepare() {
@@ -28,7 +28,7 @@ test("install flow chooses directory, prepares, installs, and lists", async () =
         },
         downloadBytes: 100,
         requiredBytes: 200,
-        destination: "D:\\Models",
+        destination: "D:/Models",
       };
     },
     async install() {
@@ -66,7 +66,7 @@ test("install flow chooses directory, prepares, installs, and lists", async () =
           packageId: "qwen3.5-4b-q4-k-m",
           name: "Qwen3.5-4B Q4_K_M",
           engine: "llama.cpp" as const,
-          destination: "D:\\Models",
+          destination: "D:/Models",
           backend: "cpu" as const,
           associated: false,
           acceptance: "unverified" as const,

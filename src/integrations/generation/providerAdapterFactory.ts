@@ -6,7 +6,10 @@ import {
 } from "./fastVideoAdapter.ts";
 import { GeminiApiAdapter } from "./geminiApiAdapter.ts";
 import { LocalComfyUiAdapter } from "./localComfyUiAdapter.ts";
-import { OpenAiImageAdapter } from "./openAiImageAdapter.ts";
+import {
+  OpenAiImageAdapter,
+  type OpenAiImageGenerator,
+} from "./openAiImageAdapter.ts";
 import {
   TwelveAiTaskAdapter,
   type TwelveAiTaskAdapterOptions,
@@ -18,6 +21,7 @@ export type GenerationAdapterFactoryOptions = TwelveAiTaskAdapterOptions & {
   fastVideoRunner?: FastVideoRunner;
   fastVideoOutputDirectory?: string;
   fastVideoModelId?: string;
+  generateImages?: OpenAiImageGenerator;
 };
 
 /**
@@ -54,6 +58,8 @@ export function createGenerationAdapter(
   if (provider.includes("gemini") || provider.includes("generativelanguage"))
     return new GeminiApiAdapter(connection);
   if (connection.capabilities.modalities.includes("image"))
-    return new OpenAiImageAdapter(connection);
+    return options?.generateImages
+      ? new OpenAiImageAdapter(connection, options.generateImages)
+      : null;
   return null;
 }

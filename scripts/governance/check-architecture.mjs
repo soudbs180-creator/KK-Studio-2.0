@@ -185,6 +185,8 @@ export function findNewDuplicateModules(root, existing, added) {
     candidates.includes(file),
   )) {
     if (/\/index\.[cm]?[jt]sx?$|\.d\.[cm]?ts$/.test(file)) continue;
+    // R-ARCH-02 defines this shared basename as a module-scoped public entry.
+    if (/^src\/features\/[^/]+\/plugin\.manifest\.ts$/.test(file)) continue;
     for (const other of candidates) {
       if (file === other || path.basename(file) !== path.basename(other))
         continue;

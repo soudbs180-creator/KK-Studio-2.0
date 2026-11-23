@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
@@ -61,7 +62,8 @@ export default function ProjectDetailScreen() {
               if (app.context().accountId !== scope)
                 throw new Error("会话已变化。");
               await app.openProject(id);
-              if (app.getState().accountId === scope) router.replace("/");
+              if (app.getState().accountId === scope)
+                router.replace(mobilePath("landing"));
             })
           }
         />
@@ -72,17 +74,14 @@ export default function ProjectDetailScreen() {
               if (app.context().accountId !== scope)
                 throw new Error("会话已变化。");
               await app.openProject(id);
-              if (app.getState().accountId === scope) router.push("/messages");
+              if (app.getState().accountId === scope)
+                router.push(mobilePath("messages"));
             })
           }
         />
         <Action
-          label="画布与有限节点编辑"
-          onPress={() => router.push(`/canvas/${id}`)}
-        />
-        <Action
           label="提案、预览与批准"
-          onPress={() => router.push(`/proposals/${id}`)}
+          onPress={() => router.push(mobilePath("project-proposals", id))}
         />
         <Action
           label="导出项目包与原件"
@@ -133,7 +132,7 @@ export default function ProjectDetailScreen() {
               await app.projects.fork(id, scope);
               setFork(false);
               if (app.getState().accountId === scope)
-                router.replace("/projects");
+                router.replace(mobilePath("projects"));
             })
           }
         />
