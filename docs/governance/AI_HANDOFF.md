@@ -16,8 +16,8 @@
 
 - **产品名**：KK Design
 - **唯一工程仓库**：`D:/KK Design`（跟踪 `origin/main`）
-- **禁止**：把 `D:/kk-studio/KK-Studio-2.0`（或任何过渡 quarantine 副本）当作最新仓、日常 checkout 或启动源码根
-- 过渡仓若已隔离：`D:/KK-Studio-transition-quarantine-20261122/`（只读恢复，禁止开发）
+- **禁止**：把 `D:/KK Design`（或任何过渡 quarantine 副本）当作最新仓、日常 checkout 或启动源码根
+- 过渡仓若已隔离：`D:/KK Design/.tmp/`（只读恢复，禁止开发）
 
 ## 「最新」定义（强制，防再开旧版）
 
@@ -25,7 +25,7 @@
 | --- | --- | --- |
 | 日常 Desktop 产品 | 已安装包 | `%LocalAppData%\Programs\KK Design\kk-studio.exe` · ProductName **KK Design** · FileVersion **2.1.88** · mtime **2026-11-22 21:44:12+08** · SHA256 `49B68581F5ABB835EE7CDC60C82285AE5CD552DE83F691AB474E559138B40A30` |
 | 工程源码 | `D:/KK Design` `main` | 与 `origin/main` 对齐；源码声明 Desktop 约 2.1.43，**低于**日常 2.1.88 |
-| 过渡仓 | 退役 | `D:/KK-Studio-transition-quarantine-20261122/` 只读，禁止启动 |
+| 过渡仓 | 退役 | `D:/KK Design/.tmp/` 只读，禁止启动 |
 
 **硬规则**：走查、验收、帮用户点 UI，一律只用上述日常安装包。不得用 `.tmp` 候选、过渡仓、旧 2.1.81 备份、或其他 worktree `target/release` 冒充「最新」。
 

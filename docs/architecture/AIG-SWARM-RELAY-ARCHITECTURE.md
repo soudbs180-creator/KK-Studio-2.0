@@ -132,12 +132,12 @@ sequenceDiagram
 ## 四、 本轮落地事实与验证
 
 1. **AI 全权自治宪章落位**：
-   - 在 [`KK-Studio-2.0/AI_RULES.md`](file:///D:/kk-studio/KK-Studio-2.0/AI_RULES.md) 新增硬约束：
+   - 在 [`KK-Studio-2.0/AI_RULES.md`](file:///D:/KK Design/AI_RULES.md) 新增硬约束：
      - `[C-AUTO-04] 禁向用户倾倒命令`
      - `[C-AUTO-05] 蜂群自驱接力与正交分轨（AIG Relay & Dual-Track）`
    - `node scripts/check-rules.mjs` $\rightarrow$ **52 rule IDs, 0 violations（全部通过）**。
 2. **多 Agent 实时雷达与接力引擎完成重构**：
-   - 升级 [`scripts/governance/agent-radar.mjs`](file:///D:/kk-studio/KK-Studio-2.0/scripts/governance/agent-radar.mjs) 支持 `claim`、`pause`、`pickup`、`release`、`status` 及正交双轨判定；
+   - 升级 [`scripts/governance/agent-radar.mjs`](file:///D:/KK Design/scripts/governance/agent-radar.mjs) 支持 `claim`、`pause`、`pickup`、`release`、`status` 及正交双轨判定；
    - 接入结构化断点挂起，自动同步机器账本与追加 `memlog.md`；
    - ESLint 0 警告通过。
 3. **真实接力验证（接手 Codex 额度耗尽任务 `UI-004`）**：

@@ -21,6 +21,6 @@
 ## 运行方式（10 秒极速导入）：
 1. 在 Figma 桌面端打开设计文件：`https://www.figma.com/design/ZiadpErDoFweCjG3uHjkM3`。
 2. 点击顶部菜单栏的 **Plugins（插件） › Development（开发） › Import plugin from manifest...（从 manifest 导入插件...）**。
-3. 选择本目录下的 `manifest.json`（路径：`D:/kk-studio/KK-Studio-2.0/design/figma-plugin/manifest.json`）。
+3. 选择本目录下的 `manifest.json`（路径：`D:/KK Design/design/figma-plugin/manifest.json`）。
 4. 导入后在插件列表中点击运行 **「KK Studio · 模型接入 UI 深度重构修稿」**。
 5. 插件将在几秒内自动在专属独立页面 `04 · 模型接入 UI 重构 (2026-11-09)` 建立原生、完全可编辑的全新高保真画板！

@@ -142,9 +142,9 @@ Figma ↔ 本地的**分层差异审计**由 [`scripts/figma-audit/`](reference/
 
 | 位置                              | 职责                                                                               | 入口                                        |
 | --------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------- |
-| `D:/kk-studio/`（容器）           | 非 git 仓库；worktree 唯一合法落点 `.worktrees/`                                   | 容器上手：`D:/kk-studio/README.md`          |
-| `D:/kk-studio/docs/`              | 容器级文档：竞品/审计/方案/架构参考/API 契约（**不承载现行规范**）                 | 容器文档索引：`D:/kk-studio/docs/README.md` |
-| `D:/kk-studio/output/`            | 任务运行输出、交付物与恢复包；恢复原件按 receipt/hash 保护，任务状态仍回读仓库账本 | 任务输出入口与收据                          |
+| `D:/KK Design/`（容器）           | 非 git 仓库；worktree 唯一合法落点 `.worktrees/`                                   | 容器上手：`D:/KK Design/README.md`          |
+| `D:/KK Design/docs/`              | 容器级文档：竞品/审计/方案/架构参考/API 契约（**不承载现行规范**）                 | 容器文档索引：`D:/KK Design/docs/README.md` |
+| `D:/KK Design/.tmp/output/`            | 任务运行输出、交付物与恢复包；恢复原件按 receipt/hash 保护，任务状态仍回读仓库账本 | 任务输出入口与收据                          |
 
 旧容器路径 `.verification/`、`.workbuddy/memory/` 已不作为现行入口：验证证据归容器 `output/`，共享思维与历史记忆归档见下方「本地记忆机制」。
 
@@ -219,9 +219,9 @@ Figma ↔ 本地的**分层差异审计**由 [`scripts/figma-audit/`](reference/
 
 ## 仓库外的工作区结构
 
-`D:\kk-studio\` 是容器目录，不是 git 仓库。真正的仓库根是 `D:\kk-studio\KK-Studio-2.0`。容器级结构规范见纯文本路径 `D:\kk-studio\docs\REPO-STRUCTURE.md`，快速上手见 `D:\kk-studio\README.md`。
+`D:\KK Design\` 是容器目录，不是 git 仓库。真正的仓库根是 `D:\KK Design`。容器级结构规范见纯文本路径 `D:\KK Design\docs\REPO-STRUCTURE.md`，快速上手见 `D:\KK Design\README.md`。
 
-worktree 落点：`D:\kk-studio\.worktrees\TASK-ID-slug`。依赖准备与共享目录边界见[工作树生命周期](engineering/WORKTREE-LIFECYCLE.md)和[分支规则](engineering/BRANCH-POLICY.md)，不把主仓依赖联接作为所有任务的必选步骤。
+worktree 落点：`D:\KK Design\.worktrees\TASK-ID-slug`。依赖准备与共享目录边界见[工作树生命周期](engineering/WORKTREE-LIFECYCLE.md)和[分支规则](engineering/BRANCH-POLICY.md)，不把主仓依赖联接作为所有任务的必选步骤。
 
 P1纯契约与单一清单投影的草案见[ADR-028](architecture/adr/ADR-028-capability-manifest-projections.md)；[P1规格与映射](changes/2026-10-28-capability-contract/spec.md)区分声明候选、运行接线及未验收边界。
 

@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "baseDir": "D:/kk-studio/references/agent-infrastructure-20261117",
+  "baseDir": "D:/KK Design/.tmp/references/agent-infrastructure-20261117",
   "sources": [
     {
       "id": "AIStudio2API",
-      "repoPath": "D:/kk-studio/references/agent-infrastructure-20261117/AIStudio2API.git",
+      "repoPath": "D:/KK Design/.tmp/references/agent-infrastructure-20261117/AIStudio2API.git",
       "expectedResearchSha": "87284879a11bd1257641e8aae56a1e09b209ef1f",
       "monitorRef": "refs/heads/monitor-baseline",
       "targetRef": "refs/heads/main",
@@ -20,7 +20,7 @@
     },
     {
       "id": "AIStudioToAPI",
-      "repoPath": "D:/kk-studio/references/agent-infrastructure-20261117/AIStudioToAPI.git",
+      "repoPath": "D:/KK Design/.tmp/references/agent-infrastructure-20261117/AIStudioToAPI.git",
       "expectedResearchSha": "aa95e779820d286ddd83ef90f969fcdcdd734498",
       "monitorRef": "refs/heads/monitor-baseline",
       "targetRef": "refs/heads/main",
@@ -35,7 +35,7 @@
     },
     {
       "id": "MCP-SuperAssistant",
-      "repoPath": "D:/kk-studio/references/agent-infrastructure-20261117/MCP-SuperAssistant.git",
+      "repoPath": "D:/KK Design/.tmp/references/agent-infrastructure-20261117/MCP-SuperAssistant.git",
       "expectedResearchSha": "d1c905a54bb0bf17db6c03d247baf91992176f80",
       "monitorRef": "refs/heads/monitor-baseline",
       "targetRef": "refs/heads/main",
@@ -49,7 +49,7 @@
     },
     {
       "id": "AIstudioProxyAPI",
-      "repoPath": "D:/kk-studio/references/agent-infrastructure-20261117/AIstudioProxyAPI.git",
+      "repoPath": "D:/KK Design/.tmp/references/agent-infrastructure-20261117/AIstudioProxyAPI.git",
       "expectedResearchSha": "044c3db48e956097d4c509c87ebf0ecadb4e79e2",
       "monitorRef": "refs/heads/monitor-baseline",
       "targetRef": "refs/heads/main",
@@ -64,7 +64,7 @@
     },
     {
       "id": "CodexPlusPlus",
-      "repoPath": "D:/kk-studio/references/agent-infrastructure-20261117/CodexPlusPlus.git",
+      "repoPath": "D:/KK Design/.tmp/references/agent-infrastructure-20261117/CodexPlusPlus.git",
       "expectedResearchSha": "7abbcf278dd15e713e3af68c5a089a45332bbf12",
       "monitorRef": "refs/heads/monitor-baseline",
       "targetRef": "refs/heads/main",
@@ -81,7 +81,7 @@
     },
     {
       "id": "Antigravity-Manager",
-      "repoPath": "D:/kk-studio/references/agent-infrastructure-20261117/Antigravity-Manager.git",
+      "repoPath": "D:/KK Design/.tmp/references/agent-infrastructure-20261117/Antigravity-Manager.git",
       "expectedResearchSha": "9b82fb7ef51c42e9d1662a14bd5b718da0525cd8",
       "monitorRef": "refs/heads/monitor-baseline",
       "targetRef": "refs/heads/main",
@@ -97,7 +97,7 @@
     },
     {
       "id": "open-webui",
-      "repoPath": "D:/kk-studio/references/agent-infrastructure-20261117/open-webui.git",
+      "repoPath": "D:/KK Design/.tmp/references/agent-infrastructure-20261117/open-webui.git",
       "expectedResearchSha": "b0e6098e940942281d9c83f3529ea117287a3a22",
       "monitorRef": "refs/heads/monitor-baseline",
       "targetRef": "refs/heads/main",
@@ -115,7 +115,7 @@
     },
     {
       "id": "pi",
-      "repoPath": "D:/kk-studio/references/agent-infrastructure-20261117/pi.git",
+      "repoPath": "D:/KK Design/.tmp/references/agent-infrastructure-20261117/pi.git",
       "expectedResearchSha": "4afe78de1e51162c01c946dcf080e6a266685a01",
       "monitorRef": "refs/heads/monitor-baseline",
       "targetRef": "refs/heads/main",

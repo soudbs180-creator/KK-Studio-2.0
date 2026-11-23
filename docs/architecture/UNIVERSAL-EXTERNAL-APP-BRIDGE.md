@@ -53,7 +53,7 @@ flowchart TD
 ```
 
 ### 1. 梯度 1：原生 MCP 服务（原生支持）
-- 直接通过 KK Studio 现有的 [`src/features/mcp/mcpClient.ts`](file:///D:/kk-studio/KK-Studio-2.0/src/features/mcp/mcpClient.ts) 连接（Streamable HTTP 或 Stdio 进程通道）。
+- 直接通过 KK Studio 现有的 [`src/features/mcp/mcpClient.ts`](file:///D:/KK Design/src/features/mcp/mcpClient.ts) 连接（Streamable HTTP 或 Stdio 进程通道）。
 - 典型案例：Figma MCP、已具备 MCP 插件的 ComfyUI。
 
 ### 2. 梯度 2：微型 MCP 侧车（Micro-MCP Sidecar，解决没有 MCP 的软件）

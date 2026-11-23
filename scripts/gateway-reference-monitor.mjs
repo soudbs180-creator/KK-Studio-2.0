@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const DEFAULT_CONFIG_PATH = "config/gateway-reference-sources.json";
-const DEFAULT_OUTPUT_DIR = "D:/kk-studio/output/gateway-learning-latest";
+const DEFAULT_OUTPUT_DIR = "D:/KK Design/.tmp/output/gateway-learning-latest";
 const RESEARCH_REF = "refs/heads/research";
 
 function parseCliArgs(argv) {

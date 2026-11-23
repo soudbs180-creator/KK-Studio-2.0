@@ -13,7 +13,7 @@
 | 当前任务 | 处理主线迁移、任务快照、首启和设置浮框。见[本次验证](../changes/2026-11-22-release-2189-consolidation/verification.md)。 |
 | 旧工作树 | 旧目录仍有未提交改动。具体状态以本次工作区清册与 Git 为准。 |
 
-**唯一工程仓库（2026-11-22 纠正）**：产品名 **KK Design**；canonical checkout 为 `D:/KK Design`（`main` / `origin/main`）。过渡路径 `D:/kk-studio/KK-Studio-2.0` 已退役并隔离至 `D:/KK-Studio-transition-quarantine-20261122/`（若存在），禁止再作日常开发或启动源。下文历史快照中的 `canonicalRepository: D:/kk-studio/KK-Studio-2.0` 仅保留原时点，不覆盖本条。
+**唯一工程仓库（2026-11-22 纠正）**：产品名 **KK Design**；canonical checkout 为 `D:/KK Design`（`main` / `origin/main`）。过渡路径 `D:/KK Design` 已退役并隔离至 `D:/KK Design/.tmp/`（若存在），禁止再作日常开发或启动源。下文历史快照中的 `canonicalRepository: D:/KK Design` 仅保留原时点，不覆盖本条。
 
 **日常最新（2026-11-22 已晋升）**：已安装包 **KK Design 2.1.88**（`%LocalAppData%\Programs\KK Design\kk-studio.exe`，SHA256 `49B68581…B40A30`，mtime 2026-11-22 21:44+08）。由用户「保证最新」授权从 FULL-PRODUCT 工作树晋升；旧 2.1.81 已备份 quarantine。工程 `main` 源码声明约 2.1.43，**不得**再冒充日常。详见 [AI_HANDOFF](AI_HANDOFF.md)。
 

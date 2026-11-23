@@ -36,7 +36,7 @@
 ## 二、 硬件感知：本地模型最优动态匹配体系
 
 为什么自己折腾本地模型容易头大？因为**显卡显存（VRAM）和内存（RAM）太容易被撑爆（OOM 崩溃）**。  
-超级 AGI 终端通过 Rust 底层硬件探测（[`src-tauri/src/local_hardware.rs`](file:///D:/kk-studio/KK-Studio-2.0/src-tauri/src/local_hardware.rs)）与推荐算法（[`src/domain/localModelRecommendations.ts`](file:///D:/kk-studio/KK-Studio-2.0/src/domain/localModelRecommendations.ts)），实现**全自动显存自适应**：
+超级 AGI 终端通过 Rust 底层硬件探测（[`src-tauri/src/local_hardware.rs`](file:///D:/KK Design/src-tauri/src/local_hardware.rs)）与推荐算法（[`src/domain/localModelRecommendations.ts`](file:///D:/KK Design/src/domain/localModelRecommendations.ts)），实现**全自动显存自适应**：
 
 ```mermaid
 flowchart TD
