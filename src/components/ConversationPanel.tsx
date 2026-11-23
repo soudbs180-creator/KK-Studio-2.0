@@ -114,7 +114,7 @@ export default function ConversationPanel({
       ? setReference
       : undefined;
   const title =
-    project?.name && project.name !== "未命名项目" ? project.name : "KK Studio";
+    project?.name && project.name !== "未命名项目" ? project.name : "KK Design";
   const directState = getGenerationUiState({
     prompt: input,
     inputValid: !readingFiles,

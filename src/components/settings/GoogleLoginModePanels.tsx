@@ -101,7 +101,7 @@ export function GoogleCliSetup({
         环境完成以下步骤。
         {desktop
           ? "桌面版启动桥无需源码目录，请在 PowerShell 中执行复制的命令。"
-          : "网页版开发预览请在 KK Studio 源码根目录的终端中执行启动桥命令。"}
+          : "网页版开发预览请在 KK Design 源码根目录的终端中执行启动桥命令。"}
       </p>
       <ol className="settings-guide">
         <li>安装：npm install -g @google/gemini-cli</li>

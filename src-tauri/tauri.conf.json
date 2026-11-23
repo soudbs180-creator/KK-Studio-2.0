@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "KK Studio",
+  "productName": "KK Design",
   "version": "2.1.43",
   "identifier": "com.kkstudio.app",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "KK Studio",
+        "title": "KK Design",
         "width": 1920,
         "height": 1080,
         "minWidth": 1280,
@@ -45,7 +45,7 @@
       }
     },
     "category": "DeveloperTool",
-    "shortDescription": "KK Studio - AI 无限画布工作台",
-    "longDescription": "KK Studio 2.1 是以无限画布为中心的 AI 创作工作台，支持多模态生成、本地服务接入、资产管理和可恢复创作工作流。"
+    "shortDescription": "KK Design - AI 无限画布工作台",
+    "longDescription": "KK Design 2.1 是以无限画布为中心的 AI 创作工作台，支持多模态生成、本地服务接入、资产管理和可恢复创作工作流。"
   }
 }

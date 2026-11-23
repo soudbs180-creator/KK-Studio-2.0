@@ -120,7 +120,7 @@ export function useMemory(
         next
           ? (await memoryService.storageMode()) === "shared-readonly"
             ? "已开启记忆：可读取共享文件并向所选模型发送相关片段；浏览器共享目录只读，自动学习需在桌面端完成。"
-            : "已开启记忆：KK Studio 会记录你的稳定偏好，并向当前所选模型发送相关片段用于回答。"
+            : "已开启记忆：KK Design 会记录你的稳定偏好，并向当前所选模型发送相关片段用于回答。"
           : "已关闭记忆：停止自动学习与注入。",
       );
     },

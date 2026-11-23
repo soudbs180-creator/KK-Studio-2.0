@@ -2,7 +2,7 @@
  * 本地长期记忆（用户级）类型定义。
  *
  * 共享语义（TASK-MEMORY-002，用户决策覆盖 TASK-MEMORY-001 的隔离语义）：
- * - 记忆文件按本机共享契约位于 `~/.kk-memory/memory.json`。当前仅 KK Studio
+ * - 记忆文件按本机共享契约位于 `~/.kk-memory/memory.json`。当前仅 KK Design
  *   Codex 通道接入；豆包和 WorkBuddy 原生客户端尚未实现同文件读写；
  * - 不再按"记忆身份键"（namespace）隔离；换账号/换人时用户手动清空；
  * - 记忆文件仅存本地，不进入 WebDAV 同步、localStorage、日志或导出包；

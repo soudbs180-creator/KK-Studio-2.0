@@ -205,7 +205,7 @@ export default function SkillsPage({
                           <strong>{name}</strong>
                           <p>{description}</p>
                           <small>
-                            KK Studio 本地演示 · Prototype · 仅本地预览
+                            KK Design 本地演示 · Prototype · 仅本地预览
                           </small>
                         </div>
                       </button>

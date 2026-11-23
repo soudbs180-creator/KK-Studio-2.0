@@ -131,7 +131,7 @@ export default function CatalogPageBody({
                 <strong>{title}</strong>
                 <p>{description}</p>
                 <small>
-                  KK Studio{"\u3000"}✓{"\u3000"} ↧ {downloads}
+                  KK Design{"\u3000"}✓{"\u3000"} ↧ {downloads}
                 </small>
               </div>
             </button>
