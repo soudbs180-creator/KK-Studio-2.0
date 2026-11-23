@@ -23,8 +23,8 @@
 ## 三、 数据与凭证安全
 
 - **[R-SEC-01] 凭证零明文**：API key/OAuth token 只进系统凭据库（`com.kkstudio.provider`）或内存，配置只存 `credentialRef`。
-- **[R-SEC-02] 存储与原型**：桌面数据收口在 `D:/KK Design/user-data/`（兼容 `%APPDATA%\kk-studio`，[`DATA-STORAGE.md`](docs/architecture/DATA-STORAGE.md)）；未接真实后端标 `Prototype`。
-- **[R-SEC-03] 双记忆隔离**：用户记忆 `D:/KK Design/user-data/memory/memory.json`（兼容 `~/.kk-memory/memory.json`，[`MEMORY-CONTRACT.md`](docs/MEMORY-CONTRACT.md)）与开发端 `MODULE.md`/任务表物理隔离。
+- **[R-SEC-02] 存储与原型**：桌面数据在 `D:/KK Design/user-data/`（[`DATA-STORAGE.md`](docs/architecture/DATA-STORAGE.md)）；未接真实后端标 `Prototype`。
+- **[R-SEC-03] 双记忆隔离**：用户记忆 `D:/KK Design/user-data/memory/memory.json`（[`MEMORY-CONTRACT.md`](docs/MEMORY-CONTRACT.md)）与开发端 `MODULE.md`/任务表物理隔离。
 
 ## 四、 Pen 设计同步与 Token 门禁
 
