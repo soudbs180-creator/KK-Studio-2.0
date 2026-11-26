@@ -32,3 +32,5 @@ parent: TASK-KKD-PEN-UNIFY-20261124
 - 在原 Pen 工作树承接 `origin/main` 的四个提交，解决 14 个冲突文件。保留扩图与模型商店的主线编号、本地候选实现和已有证据，保留 Pen 控制流图生成与远端编号验证、Git 钩子保护和工作树安全检查。协调台账保留最新实时状态，合并的版本化快照保留两侧证据记录。
 - 功能登记、Git 钩子、工作树保护和台账回归共 77 通过、5 跳过。Markdown 检查通过。`FEAT-041` 至 `FEAT-051` 仍需按远端规则先登记，功能门禁如实返回 11 个待登记项。
 - 95 条旧引用共涉及 91 个不同路径。现有本地备份、Codex 历史目录、Antigravity 工作记录及 Git 对象未找到匹配原件。详细清单 `.tmp/pen-closeout-20261126-native/final/historical-evidence-search.json`。历史快照标记、旧证据、编号登记、正式独审和日用切换仍待完成。
+- 原生候选再次通过 5 个桌面场景。首页正式附件取自本轮对输入框的直接截图，体积符合文档图片门禁。全屏原图和首次收据仍在 `smoke-y614Z5`，本轮记录在 `smoke-6Rcbdd`。本地未提交审核的原证据历史保存在 `refs/archive/pen-desktop-unsubmitted-evidence-20261126`。
+- 与远端主线比较的完整交付仍有历史包缺件和台账绑定问题。首次整合检查涉及 4088 个文件、287 个违规，详细结果在 `.tmp/pen-closeout-20261126-native/final/integrated-delivery.log`。定向 Pen 交付检查与完整主线交付状态分别保留。
