@@ -200,6 +200,7 @@ export {
 } from "./homeAgentRecovery.ts";
 export { createStageOrchestrator } from "./orchestrator.ts";
 export { createStageExecution } from "./stageExecution.ts";
+export { reviewVisualCandidate } from "./visualReviewer.ts";
 export { createConversationRewind } from "./conversationRewind.ts";
 export type {
   StageOrchestratorOptions,

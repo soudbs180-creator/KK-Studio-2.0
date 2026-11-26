@@ -14,6 +14,7 @@ export function assertVisualPlanScope(
 export function assertVisualStageAdmission(
   plan: StagePlan,
   stage: Stage,
+  canReview = false,
 ): void {
   if (!stage.workItems.some((work) => work.visualStep)) return;
 
@@ -27,6 +28,7 @@ export function assertVisualStageAdmission(
   const unsupported = stage.workItems.find(
     ({ visualStep, kind }) =>
       visualStep !== undefined &&
+      !(canReview && visualStep.kind === "review") &&
       (visualStep.requiresAdapter ||
         visualStep.kind !== "generate" ||
         kind !== "image"),

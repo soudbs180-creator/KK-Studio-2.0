@@ -94,11 +94,31 @@ export async function requestReferenceVision(
   prompt: string,
   signal: AbortSignal,
   json = false,
+  references: readonly CanvasCollectionItem[] = [],
 ) {
   const asset = source.assetId && (await loadStoredAsset(source.assetId));
   if (!asset || asset.assetId !== source.assetId || source.kind !== "image")
     throw new Error("参考原图已更换或缺失，请重新选择。");
-  const [image] = await prepareAgentAttachments(
+  const attached = await Promise.all(
+    references.map(async (reference) => {
+      const original =
+        reference.assetId && (await loadStoredAsset(reference.assetId));
+      if (
+        !original ||
+        original.assetId !== reference.assetId ||
+        reference.kind !== "image"
+      )
+        throw new Error("审核参考原件缺失，未发送视觉请求。");
+      return {
+        id: reference.id,
+        name: reference.title,
+        mime: original.mime,
+        dataUrl: original.preview,
+        size: 0,
+      };
+    }),
+  );
+  const images = await prepareAgentAttachments(
     [
       {
         id: source.id,
@@ -107,11 +127,18 @@ export async function requestReferenceVision(
         dataUrl: asset.preview,
         size: 0,
       },
+      ...attached,
     ],
     { signal },
   );
+  const [image] = images;
   signal.throwIfAborted();
-  if (!image || !connection.baseUrl || !connection.model)
+  if (
+    images.length !== attached.length + 1 ||
+    !image ||
+    !connection.baseUrl ||
+    !connection.model
+  )
     throw new Error("参考原图或视觉模型不可用。");
   const reservation = await reserveProviderSubmissionAsync(
     {
@@ -153,7 +180,10 @@ export async function requestReferenceVision(
               role: "user",
               content: [
                 { type: "text", text: prompt },
-                { type: "image_url", image_url: { url: image.dataUrl } },
+                ...images.map((part) => ({
+                  type: "image_url",
+                  image_url: { url: part.dataUrl },
+                })),
               ],
             },
           ],

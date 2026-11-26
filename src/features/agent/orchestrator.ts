@@ -18,6 +18,11 @@ import {
 } from "../../../packages/creation-contracts/visualPlan.ts";
 import type { CreationProject } from "../creation/index.ts";
 import { prepareVisualStagePlan } from "../../domain/visualPlanCompiler.ts";
+import { projectReviewFindingsToCanvasComments } from "../../domain/visualReviewEngine.ts";
+import {
+  visualReviewReportSchema,
+  type VisualReviewReport,
+} from "../../../packages/creation-contracts/visualReview.ts";
 import { assertVisualPlanScope } from "./visualExecutionCoordinator.ts";
 import {
   StagePlanError,
@@ -403,7 +408,11 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
       throw new StagePlanError("项目已切换，请重新打开当前项目的阶段计划。");
     return project;
   };
-  const persist = (project: CreationProject, plan: StagePlan) => {
+  const persist = (
+    project: CreationProject,
+    plan: StagePlan,
+    reviewComments = project.reviewComments,
+  ) => {
     const result = stagePlanSchema.safeParse(plan);
     if (!result.success) throw new StagePlanError("编排计划无效，未写入项目。");
     if (result.data.projectId !== project.id)
@@ -415,6 +424,7 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
       );
     options.commit({
       ...project,
+      reviewComments,
       stagePlans: project.stagePlans?.map((item) =>
         item.id === plan.id ? result.data : item,
       ),
@@ -494,6 +504,92 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
     /** 物化计划；同 id 同定义重放保留已有进度，内容变更须使用新 id。 */
     upsertPlan,
     proposeVisualPlan,
+    recordVisualReview(input: {
+      planId: string;
+      stageIndex: number;
+      workItemId: string;
+      expectedRevision: number;
+      report: VisualReviewReport;
+      sourceTaskId: string;
+    }) {
+      const project = projectOrThrow();
+      const plan = readPlan(project, input.planId);
+      assertRevision(plan, input.expectedRevision);
+      assertVisualPlanScope(plan, project.activeChatId);
+      const stage = plan.stages.find(({ index }) => index === input.stageIndex);
+      const item = stage?.workItems.find(({ id }) => id === input.workItemId);
+      const report = visualReviewReportSchema.parse(input.report);
+      const sourceTask = project.tasks.find(
+        ({ id }) => id === input.sourceTaskId,
+      );
+      const isBound = plan.stages
+        .flatMap(({ workItems }) => workItems)
+        .some(
+          (work) =>
+            item?.dependencies.includes(work.id) &&
+            work.taskId === sourceTask?.id &&
+            work.assetId === report.candidateAssetId,
+        );
+      if (
+        !plan.visual ||
+        report.planId !== plan.id ||
+        stage?.status !== "doing" ||
+        item?.visualStep?.kind !== "review" ||
+        item.status !== "queued" ||
+        !isBound ||
+        !sourceTask?.outputs?.some(
+          ({ assetId }) => assetId === report.candidateAssetId,
+        )
+      )
+        throw new StagePlanError("审核报告与当前工作项或候选原图不一致。");
+      const findings = report.hardChecks.filter(
+        (finding) => finding.status !== "passed",
+      );
+      const projected = projectReviewFindingsToCanvasComments(
+        report,
+        sourceTask.id,
+      ).map((comment, index) => {
+        const finding = findings[index];
+        return finding.status === "failed" &&
+          finding.remediation === "localized_inpaint" &&
+          finding.region &&
+          finding.repairInstruction
+          ? { ...comment, reviewTaskId: `kvis-repair-${report.reportId}` }
+          : comment;
+      });
+      const reviewComments = [...(project.reviewComments ?? []), ...projected];
+      if (reviewComments.length > 500)
+        throw new StagePlanError("当前项目的审核备注已达保存上限。");
+      const updatedAt = Date.now();
+      const approved = report.verdict === "approved";
+      const stages = plan.stages.map((entry) =>
+        entry.index !== stage.index
+          ? entry
+          : {
+              ...entry,
+              resultSummary: report.summary,
+              updatedAt,
+              workItems: entry.workItems.map((work) =>
+                work.id !== item.id
+                  ? work
+                  : {
+                      ...work,
+                      status: approved
+                        ? ("succeeded" as const)
+                        : ("failed" as const),
+                      assetId: report.candidateAssetId,
+                      error: approved ? undefined : report.summary,
+                      updatedAt,
+                    },
+              ),
+            },
+      );
+      persist(
+        project,
+        { ...plan, stages, updatedAt, revision: plan.revision + 1 },
+        reviewComments,
+      );
+    },
     takeOverVisualPlan(projectId: string, planId: string): StagePlan {
       const project = projectOrThrow(projectId);
       const plan = readPlan(project, planId);
