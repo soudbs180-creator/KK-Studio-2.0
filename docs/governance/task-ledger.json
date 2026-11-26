@@ -30636,5 +30636,108 @@
     "nextAction": "接通 ADR-023 Native 下载 UI；FastVideo 实机双门；多 Key 持久化接到凭据库",
     "lastVerified": "2026-11-22",
     "ownerRole": "repository-maintainer"
+  },
+  {
+    "id": "TASK-KKD-PEN-UNIFY-20261124",
+    "module": "governance",
+    "kind": "refactor",
+    "title": "Pen 主稿统一：审计、归档、命名",
+    "goal": "kk-design.pen 建立审计棘轮，归档未用组件，移出隐藏母版，统一命名",
+    "scope": "kk-design.pen 建立审计棘轮，归档未用组件，移出隐藏母版，统一命名",
+    "owner": "CodexPenCloseout",
+    "acceptance": [
+      "审计脚本入库并有基线",
+      "未用组件归档且不删除",
+      "组件命名前缀收敛"
+    ],
+    "affectedModules": [
+      "governance"
+    ],
+    "status": "BLOCKED",
+    "branch": "feat/TASK-KKD-PEN-UNIFY-20261124",
+    "worktree": "D:/KK Design",
+    "updated": "2026-11-26",
+    "verification": "NOT_VERIFIED",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [
+      "docs/changes/2026-11-26-pen-desktop-closeout/verification.md"
+    ],
+    "dependencies": [],
+    "requirementRefs": [],
+    "featureIds": [],
+    "steps": [],
+    "log": [
+      {
+        "at": "2026-11-24T15:44:35.989Z",
+        "agent": "antigravity",
+        "action": "CREATE",
+        "note": "created TASK-KKD-PEN-UNIFY-20261124"
+      },
+      {
+        "at": "2026-11-25T14:42:04.562Z",
+        "agent": "CodexEvolution",
+        "action": "PROGRESS",
+        "note": "日用入口实际 2.1.89，在私有桌面通过首页设置验证。#86 精确交付仍缺设置工作区 Desktop/Web 证据，15 项；历史 2.1.88 工件本次不可复验。",
+        "evidence": ".tmp/output/2026-11-25-kkd-evolution-phase1/pr86-acceptance/acceptance.md",
+        "sha": "f0fddea2451b5a02a06bd3a326c70e36d6b6ef89"
+      },
+      {
+        "at": "2026-11-26T12:08:56.073Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "开工复验：日用2.1.89与6d0ed41c构建匹配。类型/UI通过，E2E313通过，根测试3336通过/20跳过。浏览器59通过/2失败，菜单268宽/触屏38高；原生首屏断言132≠170。治理96个历史问题，现锁由AntigravityKvis持有，待交接。",
+        "evidence": "test-results/browser/9f0984d5-7030-400a-86d3-bf20f0fe9cb4/browser-results.json",
+        "sha": "6d0ed41c4de638c94816e0af8dfa66e737544d91"
+      },
+      {
+        "at": "2026-11-26T12:11:11.020Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "Pencil 活动主稿为 D:/KK Design/design/kk-design.pen。日用 EXE 私有桌面复验：首页、项目库、扩展、设置四个入口通过，使用隔离数据。前一条完整原生回归及浏览器失败记录仍保留。",
+        "evidence": ".tmp/pen-ui-smoke-DU5PsM/smoke.json",
+        "sha": "6d0ed41c4de638c94816e0af8dfa66e737544d91"
+      },
+      {
+        "at": "2026-11-26T12:14:31.447Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed governance"
+      },
+      {
+        "at": "2026-11-26T12:42:27.172Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "Pen 候选 4b274982 实机 5 项和完整项目落地回归通过，重建 248 个前端文件逐字节一致。全局验证仍阻塞于 95 条旧证据、历史快照标记与主线 14 个冲突文件。日用安装未切换。",
+        "evidence": "docs/changes/2026-11-26-pen-desktop-closeout/verification.md",
+        "sha": "9e5fb591c1c68fd2636cedc1568494880cb81736"
+      },
+      {
+        "at": "2026-11-26T12:42:27.705Z",
+        "agent": "CodexPenCloseout",
+        "action": "BLOCK",
+        "note": "定向及 Windows 原生验证已通过。整仓验证缺 95 条旧 evidence 引用与历史快照提交标记。远端集成 14 个冲突文件，交付台账绑定及精确 SHA 独审待完成，正式日用入口待切换。"
+      },
+      {
+        "at": "2026-11-26T12:44:39.672Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "使用已复核的单任务绑定命令登记 Windows 实机收据。当前仍为 BLOCKED，等待旧证据恢复、主线冲突收口和正式独审。",
+        "evidence": "docs/changes/2026-11-26-pen-desktop-closeout/verification.md",
+        "sha": "9e5fb591c1c68fd2636cedc1568494880cb81736"
+      }
+    ],
+    "lock": {
+      "agent": "CodexPenCloseout",
+      "worktree": "D:/KK Design",
+      "branch": "feat/TASK-KKD-PEN-UNIFY-20261124",
+      "since": "2026-11-26T12:14:31.447Z"
+    },
+    "handoffTo": null,
+    "ownerRole": "task-owner:antigravity",
+    "displayStatus": "未完成",
+    "priority": "P2",
+    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "lastVerified": "2026-11-24",
+    "blocker": "定向及 Windows 原生验证已通过。整仓验证缺 95 条旧 evidence 引用与历史快照提交标记。远端集成 14 个冲突文件，交付台账绑定及精确 SHA 独审待完成，正式日用入口待切换。"
   }
 ]

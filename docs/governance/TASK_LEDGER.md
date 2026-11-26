@@ -402,6 +402,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-UI-FULL-20261015 | 完成全页面新UI收敛并验证后合入主线 | DONE | 已完成 | P1 | TASK-UI-DETAILS-20261015 | root | 本任务原范围关闭；新首页默认Codex、来源和输入/弹层修复由TASK-CODEX-HOME-20261015继续。 |
 | TASK-EXPLORER-GDI-20261015 | 阻断 headless Edge 测试遗留 Shell 标签代理 | DONE | 已完成 | P1 | TASK-GOV-006, TASK-VERIFY-EVIDENCE-20261015 | root | 测试安全GDI范围已闭环，保留原分支与证据；产品/日常客户端真实验收仍按各任务继续。 |
 | TASK-MODEL-GW-20261122 | 统一模型网关与本地模型商店 | PARTIAL | 进行中 | P2 | TASK-AI-GATEWAY-001 | root | 接通 ADR-023 Native 下载 UI；FastVideo 实机双门；多 Key 持久化接到凭据库 |
+| TASK-KKD-PEN-UNIFY-20261124 | Pen 主稿统一：审计、归档、命名 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 
 ## TASK-INTEGRATION-CANDIDATE-R2-20261110 — 当前 HEAD 的唯一整合候选 R2
 
@@ -7952,3 +7953,23 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Next action: 接通 ADR-023 Native 下载 UI；FastVideo 实机双门；多 Key 持久化接到凭据库
 - Last verified: 2026-11-22
 - Updated: 2026-11-22
+
+## TASK-KKD-PEN-UNIFY-20261124 — Pen 主稿统一：审计、归档、命名
+
+- Goal: kk-design.pen 建立审计棘轮，归档未用组件，移出隐藏母版，统一命名
+- Scope: kk-design.pen 建立审计棘轮，归档未用组件，移出隐藏母版，统一命名
+- Display status: 未完成
+- Priority: P2 — 未记录
+- Requirement refs: none
+- Feature IDs: none
+- Owner role: task-owner:antigravity
+- Acceptance: 审计脚本入库并有基线; 未用组件归档且不删除; 组件命名前缀收敛
+- Branch: `feat/TASK-KKD-PEN-UNIFY-20261124`
+- Worktree: `D:/KK Design`
+- Modules: governance
+- Verification: NOT_VERIFIED — NOT_VERIFIED
+- Evidence: [docs/changes/2026-11-26-pen-desktop-closeout/verification.md](../../docs/changes/2026-11-26-pen-desktop-closeout/verification.md)
+- External condition: 定向及 Windows 原生验证已通过。整仓验证缺 95 条旧 evidence 引用与历史快照提交标记。远端集成 14 个冲突文件，交付台账绑定及精确 SHA 独审待完成，正式日用入口待切换。
+- Next action: 按验收条件完成实现、验证和文档同步
+- Last verified: 2026-11-24
+- Updated: 2026-11-26
