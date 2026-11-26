@@ -27,3 +27,9 @@ export * from "./storageFormat.ts";
 export { signalPipeline } from "./signalPipeline.ts";
 export type * from "./signalPipeline.ts";
 export type * from "./agentWorkEvents.ts";
+
+export * from "./visualDna.ts";
+export * from "./productIdentity.ts";
+export * from "./visualSkill.ts";
+export * from "./visualPlan.ts";
+export * from "./visualReview.ts";

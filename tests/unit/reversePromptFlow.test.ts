@@ -15,7 +15,7 @@ import {
 import { createAgentHost } from "../../src/features/agent/agentHost.ts";
 import { createAgentConnection } from "../../src/features/agent/agentConnection.ts";
 
-test("visionCaption capability manifest satisfies contract and adapters fallback gracefully", async () => {
+test("visionCaption rejects a missing real adapter even with caption-like metadata", async () => {
   assert.equal(visionCaptionCapabilityManifest.id, "vision.caption");
   assert.equal(visionCaptionCapabilityManifest.adapters.length, 3);
   assert.equal(
@@ -23,40 +23,31 @@ test("visionCaption capability manifest satisfies contract and adapters fallback
     "vision.caption/codex",
   );
 
-  // Custom prompt passed in
-  const custom = await captionImage({
-    imageNodeId: "img-1",
-    prompt: "定制的一只猫咪摄影",
-  });
-  assert.equal(custom, "定制的一只猫咪摄影");
-
-  // Default Codex caption
-  const def = await captionImage({
-    imageNodeId: "img-1",
-    title: "金色麦田",
-  });
-  assert.ok(def.includes("金色麦田"));
-
-  // Adapter fallback: qwen-vl unintegrated falls back to codex
-  let fallbackRecorded: unknown = null;
-  const qwenResult = await executeVisionCaptionCapability(
-    { imageNodeId: "img-1", title: "夜景城市" },
-    {
-      platform: "desktop",
-      modelTraits: [],
-      resources: [],
-      permissions: ["canvas:read", "asset:read"],
-      tasks: {
-        submit: async () =>
-          ({ id: "task-1", status: "queued" }) as unknown as CreationTask,
-      },
-      onFallback: (evt) => {
-        fallbackRecorded = evt;
-      },
-    },
-    visionCaptionCapabilityManifest.adapters[1],
+  await assert.rejects(
+    captionImage({ imageNodeId: "img-1", prompt: "旧提示词" }),
+    /视觉连接未配置/,
   );
-  assert.ok(typeof qwenResult === "string" && qwenResult.includes("夜景城市"));
+  let fallbackRecorded: unknown = null;
+  await assert.rejects(
+    executeVisionCaptionCapability(
+      { imageNodeId: "img-1", title: "夜景城市" },
+      {
+        platform: "desktop",
+        modelTraits: [],
+        resources: [],
+        permissions: ["canvas:read", "asset:read"],
+        tasks: {
+          submit: async () =>
+            ({ id: "task-1", status: "queued" }) as unknown as CreationTask,
+        },
+        onFallback: (evt) => {
+          fallbackRecorded = evt;
+        },
+      },
+      visionCaptionCapabilityManifest.adapters[1],
+    ),
+    /视觉连接未配置/,
+  );
   assert.ok(fallbackRecorded);
 });
 
@@ -81,11 +72,26 @@ test("反推提示词流程：生成文本节点和生成节点，两条连线�
     edges: [],
   };
 
-  const { nextProject, result } = await executeReversePromptFlowCore(project, {
-    imageNodeId: "source-image-1",
-    autoRun: false,
-    model: "flux-dev",
-  });
+  await assert.rejects(
+    executeReversePromptFlowCore(project, { imageNodeId: "source-image-1" }),
+    /视觉连接未配置/,
+  );
+  assert.deepEqual(project.items, [initialImageNode]);
+  assert.equal(project.canvas.edges.length, 0);
+  const { nextProject, result } = await executeReversePromptFlowCore(
+    project,
+    {
+      imageNodeId: "source-image-1",
+      autoRun: false,
+      model: "flux-dev",
+    },
+    {
+      caption: async ({ imageNodeId }) => {
+        assert.equal(imageNodeId, initialImageNode.id);
+        return "观测到玻璃瓶，左侧柔光，背景留白。";
+      },
+    },
+  );
 
   assert.equal(result.ok, true);
   assert.equal(result.imageNodeId, "source-image-1");
@@ -109,6 +115,7 @@ test("反推提示词流程：生成文本节点和生成节点，两条连线�
   assert.equal(textItem.generationStatus, "ready");
   assert.equal(textItem.prompt, result.prompt);
   assert.equal(textItem.result?.text, result.prompt);
+  assert.equal(textItem.result?.source, "provider");
 
   assert.ok(configItem);
   assert.equal(configItem.kind, "image");
@@ -169,7 +176,11 @@ test("autoRun 开/关两种行为：false 不触发生成，true 触发生成并
   // autoRun = false
   const off = await executeReversePromptFlowCore(
     project,
-    { imageNodeId: "img-node-auto", autoRun: false },
+    {
+      imageNodeId: "img-node-auto",
+      prompt: "我明确提供的提示词",
+      autoRun: false,
+    },
     { generate: fakeGenerate },
   );
   assert.equal(off.result.autoRun, false);
@@ -179,7 +190,11 @@ test("autoRun 开/关两种行为：false 不触发生成，true 触发生成并
   // autoRun = true
   const on = await executeReversePromptFlowCore(
     project,
-    { imageNodeId: "img-node-auto", autoRun: true },
+    {
+      imageNodeId: "img-node-auto",
+      prompt: "我明确提供的提示词",
+      autoRun: true,
+    },
     { generate: fakeGenerate },
   );
   assert.equal(on.result.autoRun, true);
@@ -266,6 +281,11 @@ test("使用 attachmentId 自动创建图片节点并建立反推和连线", asy
   assert.ok(imageItem);
   assert.equal(imageItem.kind, "image");
   assert.equal(imageItem.assetId, "upload-cat.png");
+  assert.equal(
+    nextProject.items.find((item) => item.id === result.textNodeId)?.result
+      ?.source,
+    "local",
+  );
 
   // 连线：新建图片节点 → 反推文本 → 生成配置
   assert.equal(nextProject.canvas.edges.length, 2);
@@ -424,6 +444,7 @@ test("agentHost 与 agentConnection 完整分派往返与失败脱敏测试", as
       name: "canvas_create_reverse_prompt_flow",
       input: {
         imageNodeId: "host-img-1",
+        prompt: "明确提供的视觉描述",
         autoRun: true,
         model: "flux-1",
       },

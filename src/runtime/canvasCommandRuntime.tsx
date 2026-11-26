@@ -68,6 +68,14 @@ export const CanvasImageCommandContext = createContext<{
   retryTask?: (taskId: string) => void;
   regenerateTask?: (taskId: string) => void;
   openPreview?: (itemId: string, title?: string) => void;
+  visionCaption?: {
+    connections(): readonly { id: string; label: string }[];
+    analyze(
+      assetId: string,
+      connectionId: string,
+      signal: AbortSignal,
+    ): Promise<string>;
+  };
   model: string;
   models: string[];
   textModel?: string;

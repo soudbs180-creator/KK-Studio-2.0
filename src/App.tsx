@@ -494,6 +494,7 @@ export default function App() {
 
   const {
     runRecordAction,
+    visionCaption,
     agentViewRef,
     stageOrchestrator,
     stageExecution,
@@ -1280,6 +1281,7 @@ export default function App() {
                   <CanvasImageCommandContext.Provider
                     value={{
                       projectId: activeProject?.id,
+                      visionCaption,
                       ...canvasPorts(activeProject?.items, persistence.flush),
                       updateItemTags,
                       createTag,

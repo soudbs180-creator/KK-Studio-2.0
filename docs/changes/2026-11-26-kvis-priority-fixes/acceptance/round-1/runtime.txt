@@ -1,0 +1,22 @@
+{
+  "output": "D:\\KK Design\\.tmp\\kvis-baseline-W1PsuX\\desktop-caption\\run-7QlTFh",
+  "checks": [
+    "missing connection leaves the caption blank",
+    "native cancellation sends no image",
+    "after native confirmation the client posted the archived original to the loopback endpoint",
+    "apply persisted the returned caption and kept the original asset"
+  ],
+  "requests": [
+    {
+      "model": "local-vision-fixture",
+      "imageSha256": "a3f9bb2718c206fa38b347c2b2c385b25ece2eeead6973f5b9a27143285914b6"
+    }
+  ],
+  "pageErrors": [],
+  "unexpected": [],
+  "passed": true,
+  "executableSha256": "366e11e512699e967fe0f8d06eb002922cecb50568f8888c42ed157645243a0d",
+  "scripts": [
+    "http://tauri.localhost/assets/index-BLCkoRAj.js"
+  ]
+}

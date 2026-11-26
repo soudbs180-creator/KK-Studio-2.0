@@ -4,9 +4,11 @@ import { resolveImageSize, IMAGE_QUALITY_LABELS } from "./imageParameters.ts";
 import type { CanvasParameters } from "./canvasItems.ts";
 import type { StageWorkItem } from "./stagePlan.ts";
 
+export const MAX_STAGE_GENERATION_COUNT = 10;
+
 const count = z
   .union([z.number(), z.string().regex(/^\d+$/u).transform(Number)])
-  .pipe(z.number().int().min(1).max(10))
+  .pipe(z.number().int().min(1).max(MAX_STAGE_GENERATION_COUNT))
   .default(1);
 const basic = z.object({ count }).strict();
 const visual = basic
@@ -19,7 +21,15 @@ const visual = basic
     soundEnabled: z.boolean().optional(),
     imageSize: z
       .string()
-      .regex(/^\d{3,4}x\d{3,4}$/u)
+      .regex(/^\d{2,5}x\d{2,5}$/u)
+      .refine(
+        (size) =>
+          size.split("x").every((edge) => {
+            const pixels = Number(edge);
+            return pixels >= 64 && pixels <= 16384;
+          }),
+        "图片尺寸须在 64–16384 像素范围内",
+      )
       .optional(),
   })
   .strict();

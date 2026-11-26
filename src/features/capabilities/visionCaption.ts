@@ -1,4 +1,7 @@
-import { capabilityManifestSchema } from "../../../packages/creation-contracts/index.ts";
+import {
+  capabilityManifestSchema,
+  containsCredentialText,
+} from "../../../packages/creation-contracts/index.ts";
 import type { CapabilityExecutor } from "./capabilityRegistry.ts";
 
 export interface VisionCaptionInput {
@@ -12,7 +15,7 @@ export interface VisionCaptionInput {
 
 export type VisionCaptionAdapterKey = "codex" | "qwen-vl" | "provider-api";
 /** Adapter keys whose real multimodal chain is supplied by the host. */
-export type InjectedVisionKey = Exclude<VisionCaptionAdapterKey, "codex">;
+export type InjectedVisionKey = VisionCaptionAdapterKey;
 
 export type VisionCaptionAdapter = (
   input: VisionCaptionInput,
@@ -48,7 +51,7 @@ const injectedExecutors: Partial<
   Record<InjectedVisionKey, VisionMultimodalExecutor>
 > = {};
 
-/** Wire a real multimodal execution chain for qwen-vl or provider-api. */
+/** Wire a real multimodal execution chain for this adapter. */
 export function registerVisionCaptionExecutor(
   key: InjectedVisionKey,
   executor: VisionMultimodalExecutor,
@@ -60,26 +63,20 @@ export function registerVisionCaptionExecutor(
 
 /** Remove injected chains; used by host reconfiguration and tests. */
 export function resetVisionCaptionExecutors(): void {
+  delete injectedExecutors.codex;
   delete injectedExecutors["qwen-vl"];
   delete injectedExecutors["provider-api"];
 }
 
-async function runCodex(input: VisionCaptionInput): Promise<string> {
-  if (input.prompt?.trim()) return input.prompt.trim();
-  const subject =
-    input.title?.trim() || input.description?.trim() || "参考图像";
-  return `基于原图反推的提示词：主体为${subject}，构图平衡，自然光影，高分辨率摄影质感，色彩鲜明，细节丰富。`;
-}
-
 /**
- * Adapter surface. The codex chain is built in; qwen-vl and provider-api
- * delegate to the host-injected chain and return undefined when not wired.
+ * All adapters use host-injected vision. Metadata never supplies a caption.
  */
 export const visionCaptionAdapters: Record<
   VisionCaptionAdapterKey,
   VisionCaptionAdapter
 > = {
-  codex: runCodex,
+  codex: async (input) =>
+    injectedExecutors.codex?.(input, { signal: neverAbortedSignal }),
   "qwen-vl": async (input) =>
     injectedExecutors["qwen-vl"]?.(input, { signal: neverAbortedSignal }),
   "provider-api": async (input) =>
@@ -103,6 +100,7 @@ export interface VisionCaptionDispatchOptions {
 export interface VisionCaptionDispatchResult {
   text: string;
   source: VisionCaptionAdapterKey;
+  /** True when the chosen route did not produce a verified caption. */
   fellBack: boolean;
   fallbackReason?: VisionCaptionFallbackReason;
   fallbackDetail?: string;
@@ -110,16 +108,16 @@ export interface VisionCaptionDispatchResult {
 
 function describeError(err: unknown): string {
   const message = err instanceof Error ? err.message : String(err);
-  return message.trim().slice(0, 200) || "unknown error";
+  return containsCredentialText(message)
+    ? "adapter error"
+    : message.trim().slice(0, 200) || "unknown error";
 }
 
 /**
  * Resolve a caption for the preferred adapter.
  *
- * qwen-vl / provider-api require an injected real chain. When the chain is
- * absent, returns an empty result, or throws, the dispatch degrades to the
- * built-in codex chain and reports the precise reason instead of failing the
- * whole capability or faking success.
+ * A failed route returns an empty result and a reason. The host can request
+ * confirmation for another real connection.
  */
 export async function dispatchVisionCaption(
   input: VisionCaptionInput,
@@ -127,19 +125,22 @@ export async function dispatchVisionCaption(
   overrides?: Partial<Record<InjectedVisionKey, VisionMultimodalExecutor>>,
   options: VisionCaptionDispatchOptions = {},
 ): Promise<VisionCaptionDispatchResult> {
-  if (preferredKey === "codex")
-    return { text: await runCodex(input), source: "codex", fellBack: false };
+  const externalSignal = options.signal;
+  externalSignal?.throwIfAborted();
+  const unavailable = (
+    fallbackReason: VisionCaptionFallbackReason,
+    fallbackDetail?: string,
+  ): VisionCaptionDispatchResult => ({
+    text: "",
+    source: preferredKey,
+    fellBack: true,
+    fallbackReason,
+    fallbackDetail,
+  });
 
   const executor = overrides?.[preferredKey] ?? injectedExecutors[preferredKey];
-  if (!executor)
-    return {
-      text: await runCodex(input),
-      source: "codex",
-      fellBack: true,
-      fallbackReason: "not-configured",
-    };
+  if (!executor) return unavailable("not-configured");
 
-  const externalSignal = options.signal;
   const timeoutMs = options.timeoutMs ?? DEFAULT_VISION_CAPTION_TIMEOUT_MS;
   const controller = new AbortController();
   let timedOut = false;
@@ -160,36 +161,38 @@ export async function dispatchVisionCaption(
     }, timeoutMs);
   }
 
+  let onAbort: () => void = () => {};
+  const cancelled = new Promise<never>((_resolve, reject) => {
+    onAbort = () => reject(controller.signal.reason);
+    controller.signal.addEventListener("abort", onAbort, { once: true });
+  });
   try {
-    const result = await executor(input, { signal: controller.signal });
+    const invocation = Promise.resolve().then(() => {
+      controller.signal.throwIfAborted();
+      return executor(input, { signal: controller.signal });
+    });
+    const result = await Promise.race([invocation, cancelled]);
+    controller.signal.throwIfAborted();
     const text = result?.trim();
     if (text) return { text, source: preferredKey, fellBack: false };
-    return {
-      text: await runCodex(input),
-      source: "codex",
-      fellBack: true,
-      fallbackReason: "empty-result",
-    };
+    return unavailable("empty-result");
   } catch (err) {
     // A caller-initiated abort is propagated rather than silently replaced.
-    if (!timedOut && externalSignal?.aborted) throw err;
-    return {
-      text: await runCodex(input),
-      source: "codex",
-      fellBack: true,
-      fallbackReason: timedOut ? "timeout" : "execution-error",
-      fallbackDetail: describeError(err),
-    };
+    if (externalSignal?.aborted) externalSignal.throwIfAborted();
+    return unavailable(
+      timedOut ? "timeout" : "execution-error",
+      describeError(err),
+    );
   } finally {
     if (timer) clearTimeout(timer);
+    controller.signal.removeEventListener("abort", onAbort);
     if (externalSignal)
       externalSignal.removeEventListener("abort", onExternalAbort);
   }
 }
 
 /**
- * Execute the visual reverse-prompt flow.
- * Defaults to the main agent (Codex); unwired adapters degrade to it.
+ * Execute the visual reverse-prompt flow through the chosen real adapter.
  */
 export async function captionImage(
   input: VisionCaptionInput,
@@ -197,8 +200,14 @@ export async function captionImage(
   overrides?: Partial<Record<InjectedVisionKey, VisionMultimodalExecutor>>,
   options?: VisionCaptionDispatchOptions,
 ): Promise<string> {
-  return (await dispatchVisionCaption(input, adapterKey, overrides, options))
-    .text;
+  const result = await dispatchVisionCaption(
+    input,
+    adapterKey,
+    overrides,
+    options,
+  );
+  if (result.fellBack) throw new Error(fallbackMessage(result));
+  return result.text;
 }
 
 export const visionCaptionCapabilityManifest = capabilityManifestSchema.parse({
@@ -238,8 +247,7 @@ export const visionCaptionCapabilityManifest = capabilityManifestSchema.parse({
   lineage: { inputRoles: ["base"], relation: "derivedFrom" },
   uses: [],
   platforms: ["desktop", "web"],
-  degrade:
-    "默认由主 Agent（Codex）看图反推；为本地 Qwen-VL 与云端视觉模型保留可注入适配入口。",
+  degrade: "仅使用宿主已接通的视觉连接。未配置或请求失败时提示原因，保留原图。",
   card: "docs/features/feat-045-reverse-prompt-flow.md",
 });
 
@@ -252,14 +260,14 @@ function adapterKeyFromId(adapterId: string): VisionCaptionAdapterKey {
 function fallbackMessage(result: VisionCaptionDispatchResult): string {
   switch (result.fallbackReason) {
     case "timeout":
-      return "多模态执行超时，回退到主 Agent 看图反推";
+      return "视觉连接请求超时，请重试。";
     case "empty-result":
-      return "多模态适配器返回空结果，回退到主 Agent 看图反推";
+      return "视觉连接未返回图像描述。";
     case "execution-error":
-      return `多模态执行失败（${result.fallbackDetail ?? "unknown error"}），回退到主 Agent 看图反推`;
+      return "视觉连接请求失败，请检查模型接入。";
     case "not-configured":
     default:
-      return "多模态适配器未接通，回退到主 Agent 看图反推";
+      return "视觉连接未配置，请先连接能看图的模型。";
   }
 }
 
@@ -277,11 +285,14 @@ export const executeVisionCaptionCapability: CapabilityExecutor = async (
     undefined,
     { signal: context.signal },
   );
-  if (result.fellBack)
+  if (result.fellBack) {
+    const reason = fallbackMessage(result);
     context.onFallback?.({
       from: adapter.id,
-      to: "vision.caption/codex",
-      reason: fallbackMessage(result),
+      to: "unavailable",
+      reason,
     });
+    throw new Error(reason);
+  }
   return result.text;
 };

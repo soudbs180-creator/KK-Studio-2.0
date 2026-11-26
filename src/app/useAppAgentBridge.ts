@@ -4,7 +4,6 @@ import {
   appComfyDecomposition,
   findDecompositionWorkflow,
 } from "./appComfyDecomposition.ts";
-import { dispatchVisionCaption } from "../features/capabilities/index.ts";
 import { applyDecompositionReceipt } from "./appDecompositionDelivery.ts";
 import type { WorkflowRecord } from "../features/comfyui/index.ts";
 import type { AgentCanvasBinding } from "../components/canvas/useAgentCanvasView";
@@ -17,6 +16,7 @@ import {
   createStageExecution,
   desktopAgentLifecycle,
   googleAgentConnection,
+  referenceReplacementConnections,
   type StageOrchestrator,
   AgentToolRuntime,
 } from "../features/agent/index.ts";
@@ -232,10 +232,10 @@ export function useAppAgentBridge({
           );
         },
         mcpProjection: controlPlane.projection,
-        caption: async (input) => {
-          if (!input.prompt?.trim())
-            throw new Error("请先观察本轮原图并提供视觉描述。");
-          return (await dispatchVisionCaption(input)).text;
+        caption: async () => {
+          throw new Error(
+            "请先用画布的反推提示词分析原图，或明确提供已有提示词。",
+          );
         },
         getView: () =>
           agentViewRef.current?.projectId === activeProjectIdRef.current
@@ -480,18 +480,56 @@ export function useAppAgentBridge({
     collaboration.subscribe,
     collaboration.pendingApproval,
   );
+  function runCanvasAction(
+    name: string,
+    input: Record<string, unknown>,
+    signal: AbortSignal,
+  ) {
+    controlPlane.refresh();
+    const tool = controlPlane.actions.getTool(name);
+    if (!tool) throw Error("请打开可写项目，等待保存完成。");
+    return tool.execute(input, {
+      callId: crypto.randomUUID(),
+      workspaceRoot: "",
+      signal,
+    });
+  }
   return {
     async runRecordAction(name: string, input: Record<string, unknown>) {
       if (!/^kk_(?:document|composition)_/.test(name))
         throw Error("未知项目资料操作。");
-      controlPlane.refresh();
-      const tool = controlPlane.actions.getTool(name);
-      if (!tool) throw Error("请打开可写项目，等待保存完成。");
-      return tool.execute(input, {
-        callId: crypto.randomUUID(),
-        workspaceRoot: "",
-        signal: new AbortController().signal,
-      });
+      return runCanvasAction(name, input, new AbortController().signal);
+    },
+    visionCaption: {
+      connections: () =>
+        referenceReplacementConnections().vision.map(
+          ({ id, displayName, model }) => ({
+            id,
+            label: `${displayName} · ${model}`,
+          }),
+        ),
+      async analyze(
+        assetId: string,
+        connectionId: string,
+        signal: AbortSignal,
+      ) {
+        const result = await runCanvasAction(
+          "kk_vision_caption",
+          { assetId, connectionId },
+          signal,
+        );
+        signal.throwIfAborted();
+        if (
+          !result ||
+          typeof result !== "object" ||
+          !("text" in result) ||
+          typeof result.text !== "string" ||
+          !result.text.trim()
+        ) {
+          throw new Error("视觉连接未返回图像分析结果。");
+        }
+        return result.text.trim();
+      },
     },
     agentViewRef,
     stageOrchestrator,

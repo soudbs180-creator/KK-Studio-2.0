@@ -257,6 +257,7 @@ export default function CanvasImageActions({
       )}
       {action === "reverse-prompt" && (
         <ReversePromptDialog
+          key={`${item.id}:${item.assetId ?? "unarchived"}`}
           item={item}
           onApply={onApplyPrompt}
           onClose={closeAction}

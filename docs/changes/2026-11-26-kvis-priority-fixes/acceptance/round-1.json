@@ -1,0 +1,45 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "canvas-caption-unconfigured",
+      "platform": "desktop",
+      "entryPoint": "KK Design Windows 候选，画布图片更多操作",
+      "action": "在未配置视觉连接时打开反推提示词。",
+      "expected": "正文空白，复制与回填按钮不可用。",
+      "observed": "正文为空，两个按钮不可用，状态提示尚未配置视觉连接。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "not-configured.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        }
+      ]
+    },
+    {
+      "id": "canvas-caption-native-consent",
+      "platform": "desktop",
+      "entryPoint": "KK Design Windows 候选，画布原图反推与 Windows 确认框",
+      "action": "点击分析原图，先取消一次，再点击分析并确认。",
+      "expected": "取消零请求。确认只发送一次归档原图，返回提示词后可回填。",
+      "observed": "取消后回环端点无请求。确认后收到一次原图请求，哈希与归档原图相同。回填后提示词持久化，原图编号一致。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "caption-ready.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        }
+      ]
+    }
+  ]
+}

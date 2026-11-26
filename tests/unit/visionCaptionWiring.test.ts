@@ -48,16 +48,16 @@ test("injected provider-api chain is used directly", async () => {
   assert.equal(result.text, "cloud vision caption");
 });
 
-test("unwired qwen-vl degrades to codex and reports not-configured", async () => {
+test("unwired qwen-vl reports not-configured without composing text", async () => {
   resetVisionCaptionExecutors();
   const result = await dispatchVisionCaption({ title: "金色麦田" }, "qwen-vl");
   assert.equal(result.fellBack, true);
   assert.equal(result.fallbackReason, "not-configured");
-  assert.equal(result.source, "codex");
-  assert.ok(result.text.includes("金色麦田"));
+  assert.equal(result.source, "qwen-vl");
+  assert.equal(result.text, "");
 });
 
-test("empty injected result degrades with empty-result", async () => {
+test("empty injected result has no caption and reports empty-result", async () => {
   const result = await dispatchVisionCaption(
     { title: "静物" },
     "provider-api",
@@ -65,10 +65,11 @@ test("empty injected result degrades with empty-result", async () => {
   );
   assert.equal(result.fellBack, true);
   assert.equal(result.fallbackReason, "empty-result");
-  assert.equal(result.source, "codex");
+  assert.equal(result.source, "provider-api");
+  assert.equal(result.text, "");
 });
 
-test("throwing executor degrades to codex and keeps an error boundary", async () => {
+test("a throwing executor reports execution-error without captions", async () => {
   const result = await dispatchVisionCaption({ title: "山景" }, "qwen-vl", {
     "qwen-vl": async () => {
       throw new Error("sidecar ECONNREFUSED");
@@ -77,8 +78,8 @@ test("throwing executor degrades to codex and keeps an error boundary", async ()
   assert.equal(result.fellBack, true);
   assert.equal(result.fallbackReason, "execution-error");
   assert.equal(result.fallbackDetail, "sidecar ECONNREFUSED");
-  assert.equal(result.source, "codex");
-  assert.ok(result.text.includes("山景"));
+  assert.equal(result.source, "qwen-vl");
+  assert.equal(result.text, "");
 });
 
 test("a permanently pending chain times out, aborts and degrades with timeout", async () => {
@@ -100,7 +101,8 @@ test("a permanently pending chain times out, aborts and degrades with timeout", 
   );
   assert.equal(result.fellBack, true);
   assert.equal(result.fallbackReason, "timeout");
-  assert.equal(result.source, "codex");
+  assert.equal(result.source, "qwen-vl");
+  assert.equal(result.text, "");
   assert.ok(Date.now() - start < 1000);
 });
 
@@ -121,7 +123,7 @@ test("an external abort is propagated rather than replaced by a fallback", async
     },
     { signal: external.signal, timeoutMs: 5000 },
   );
-  external.abort();
+  external.abort(new Error("caller cancelled"));
   await assert.rejects(pending, /caller cancelled/);
 });
 
@@ -159,21 +161,46 @@ test("capability executor returns the real caption without a fallback event when
   assert.equal(fallbackCount, 0);
 });
 
-test("capability executor emits a fallback event when the chain is not wired", async () => {
+test("capability executor reports the unavailable route and rejects without a caption", async () => {
   resetVisionCaptionExecutors();
   const events: unknown[] = [];
-  const text = await executeVisionCaptionCapability(
-    { title: "夜景城市" },
-    {
-      platform: "desktop",
-      modelTraits: [],
-      resources: [],
-      permissions: ["canvas:read", "asset:read"],
-      tasks: { submit: async () => realTask() },
-      onFallback: (evt) => events.push(evt),
-    },
-    visionCaptionCapabilityManifest.adapters[1],
+  await assert.rejects(
+    executeVisionCaptionCapability(
+      { title: "夜景城市" },
+      {
+        platform: "desktop",
+        modelTraits: [],
+        resources: [],
+        permissions: ["canvas:read", "asset:read"],
+        tasks: { submit: async () => realTask() },
+        onFallback: (evt) => events.push(evt),
+      },
+      visionCaptionCapabilityManifest.adapters[1],
+    ),
+    /视觉连接未配置/,
   );
   assert.equal(events.length, 1);
-  assert.ok(text.includes("夜景城市"));
+});
+
+test("codex does not reinterpret filenames or prompt metadata as a vision result", async () => {
+  resetVisionCaptionExecutors();
+  const result = await dispatchVisionCaption({
+    title: "产品.jpg",
+    prompt: "旧的生成参数",
+  });
+  assert.equal(result.text, "");
+  assert.equal(result.fallbackReason, "not-configured");
+});
+
+test("timeout settles even when the adapter ignores its abort signal", async () => {
+  const result = await dispatchVisionCaption(
+    {},
+    "provider-api",
+    {
+      "provider-api": async () => new Promise(() => {}),
+    },
+    { timeoutMs: 20 },
+  );
+  assert.equal(result.fallbackReason, "timeout");
+  assert.equal(result.text, "");
 });

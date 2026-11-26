@@ -215,6 +215,85 @@ async function replyVision(route: Route, value: unknown) {
   });
 }
 
+async function openReversePrompt(page: Page, source: string) {
+  await upload(page, source);
+  const node = page.getByTestId("canvas-node-image");
+  await node.locator(".image-preview").click();
+  await page.getByRole("button", { name: "图片更多操作", exact: true }).click();
+  await page.getByRole("menuitem", { name: "反推提示词", exact: true }).click();
+  return page.getByRole("dialog", { name: "图像反推提示词", exact: true });
+}
+
+test("反推弹窗未配置时保持空白，不能复制或回填", async ({ page }) => {
+  await openWorkspace(page);
+  await page.evaluate((key) => localStorage.removeItem(key), registryKey);
+  const dialog = await openReversePrompt(page, await solid(page, "#407080"));
+  await expect(dialog.getByRole("status")).toContainText("尚未配置视觉连接");
+  await expect(
+    dialog.getByRole("textbox", { name: "反推提示词正文" }),
+  ).toHaveValue("");
+  await expect(dialog.getByRole("button", { name: "仅复制" })).toBeDisabled();
+  await expect(
+    dialog.getByRole("button", { name: "填入生成框" }),
+  ).toBeDisabled();
+});
+
+test("反推弹窗确认后才发送原图，回填实际返回的提示词", async ({ page }) => {
+  await page.addInitScript(
+    ({ key, connection }) => {
+      localStorage.setItem(key, JSON.stringify([connection]));
+    },
+    { key: registryKey, connection: port },
+  );
+  await openWorkspace(page);
+  const source = await solid(page, "#306048");
+  const prompt = "绿色静物，侧面柔光与简洁背景。";
+  let requests = 0;
+  await page.route(vision + "/chat/completions", async (route) => {
+    requests++;
+    const body = route.request().postDataJSON();
+    expect(body.model).toBe(port.model);
+    expect(body.messages[0].content[1].image_url.url).toBe(
+      "data:image/png;base64," + source,
+    );
+    await route.fulfill({
+      contentType: "text/event-stream",
+      body: `data: ${JSON.stringify({ choices: [{ delta: { content: prompt }, finish_reason: "stop" }] })}\n\ndata: [DONE]\n\n`,
+    });
+  });
+  const dialog = await openReversePrompt(page, source);
+  const analyze = dialog.getByRole("button", { name: "分析原图", exact: true });
+  const field = dialog.getByRole("textbox", { name: "反推提示词正文" });
+  await expect(field).toHaveValue("");
+  page.once("dialog", async (confirmation) => {
+    expect(confirmation.message()).toContain(port.model);
+    expect(requests).toBe(0);
+    await confirmation.dismiss();
+  });
+  await analyze.click();
+  await expect(dialog.getByRole("status")).toContainText("已取消视觉请求");
+  await expect(field).toHaveValue("");
+  expect(requests).toBe(0);
+  page.once("dialog", async (confirmation) => {
+    expect(requests).toBe(0);
+    await confirmation.accept();
+  });
+  await analyze.click();
+  await expect(dialog.getByRole("status")).toContainText("视觉特征已提取");
+  await expect(field).toHaveValue(prompt);
+  expect(requests).toBe(1);
+  await dialog.getByRole("button", { name: "填入生成框" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect
+    .poll(async () => {
+      const snapshot = await readSnapshot(page);
+      return snapshot.projects
+        .find((project) => project.id === snapshot.activeProjectId)
+        ?.items.find((item) => item.kind === "image")?.prompt;
+    })
+    .toBe(prompt);
+});
+
 test("单图替换只修改主体，保护 LOGO 和文案并回写原对话", async ({
   page,
 }, info) => {

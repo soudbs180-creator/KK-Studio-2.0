@@ -71,7 +71,7 @@ export interface ReversePromptFlowOptions {
 /**
  * 校验并执行反推提示词流程搭建：
  * 1. 严格校验 imageNodeId / attachmentId，若指定图片节点不存在立即报错，绝不留下半截节点。
- * 2. 基于原图通过 vision.caption 能力得出反推提示词。
+ * 2. 使用明确提供的提示词，或从原图经 vision.caption 获取真实描述。
  * 3. 创建反推文本节点与生图配置节点，建立两条连线：原图 → 反推文本 → 生图节点。
  * 4. 若 autoRun 为 true，自动提交生成。
  */
@@ -123,13 +123,26 @@ export async function executeReversePromptFlowCore(
   const existingSource = project.items.find(
     (item) => item.id === sourceImageNodeId,
   );
-  const caption = await (options?.caption ?? captionImage)({
-    imageNodeId: sourceImageNodeId,
-    attachmentId: parsed.attachmentId,
-    prompt: parsed.prompt,
-    title: existingSource?.title || newImageItem?.title,
-    description: existingSource?.description || newImageItem?.description,
-  });
+  options?.signal?.throwIfAborted();
+  const supplied = parsed.prompt?.trim();
+  const caption =
+    supplied ||
+    (
+      await (options?.caption ?? captionImage)(
+        {
+          imageNodeId: sourceImageNodeId,
+          attachmentId: parsed.attachmentId,
+          title: existingSource?.title || newImageItem?.title,
+          description: existingSource?.description || newImageItem?.description,
+        },
+        undefined,
+        undefined,
+        { signal: options?.signal },
+      )
+    ).trim();
+  options?.signal?.throwIfAborted();
+  if (!caption) throw new Error("视觉连接未返回图像描述。");
+  const title = supplied ? "已提供的提示词" : "反推提示词";
 
   const textNodeId = `text-${crypto.randomUUID()}`;
   const configNodeId = `config-${crypto.randomUUID()}`;
@@ -142,17 +155,17 @@ export async function executeReversePromptFlowCore(
   const textItem: CanvasCollectionItem = {
     id: textNodeId,
     kind: "text",
-    title: "反推提示词",
+    title,
     prompt: caption,
     description: caption,
     generationStatus: "ready",
     result: {
       id: `result-${textNodeId}`,
       kind: "text",
-      title: "反推提示词",
+      title,
       description: caption,
       text: caption,
-      source: "provider",
+      source: supplied ? "local" : "provider",
     },
   };
 

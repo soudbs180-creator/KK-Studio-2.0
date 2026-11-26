@@ -248,10 +248,12 @@ function now(): number {
 }
 
 /** 物化一个新 StagePlan：stages 按输入顺序编号，状态统一 doing。 */
-export function createStagePlan(input: CreateStagePlanInput): StagePlan {
+export function createStagePlan(
+  input: CreateStagePlanInput,
+  stamp = now(),
+): StagePlan {
   if (!input.stages.length || input.stages.length > 32)
     throw new StagePlanError("Stage 计划必须包含 1–32 个阶段。");
-  const stamp = now();
   const candidate = {
     id:
       input.id ??

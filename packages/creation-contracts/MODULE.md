@@ -9,6 +9,7 @@
 - `kernelPluginManifest.ts`：`kernelPluginManifestSchema` / `KernelPluginManifest` / `PortId` / `EventId` / `SlotRegistration` / `McpToolDeclaration` / `PluginJsonSchema`。
 - `pluginManifest.ts`：`PluginPackageManifest`（旧包协议）与 `PluginManifest`（兼容联合）；原 `BusinessCapabilityManifest`、`capability.ts`、`providerRouting.ts`、`pluginRpcContract.ts`、`wire.ts` 保留。
 - `creation.ts` / `identity.ts` / `imageEdit.ts` / `taskState.ts` / `taskRecovery.ts` / `media.ts` / `storageFormat.ts` / `assetLineage.ts` / `imageCapability.ts` / `ports.ts`（`TaskPort`/`AssetPort`/`ProviderPort`）/ `securityText.ts`。
+- KVIS 视觉契约：`visualDna.ts` / `productIdentity.ts` / `visualSkill.ts` / `visualPlan.ts` / `visualReview.ts`（6 层基因、产品身份与参考图 6 角色隔离、20 维设计计划、双轨视觉审核）。
 
 ## 依赖（仅列消费的契约、Port、事件或能力）
 仅 Zod 4.6.7、semver 7.8.5 与 @types/semver；ES2022、`types=[]`、`skipLibCheck=true`。不依赖 `src/`、DOM、Node、React、Tauri。

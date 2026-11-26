@@ -1,0 +1,196 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createProject, createTask } from "../../src/domain/creationModel.ts";
+import {
+  createStageExecution,
+  createStageOrchestrator,
+} from "../../src/features/agent/index.ts";
+import { stageGenerationParameters } from "../../src/domain/stageGenerationParameters.ts";
+import { compileVisualPlanToStagePlan } from "../../src/domain/visualPlanCompiler.ts";
+import { nextStageWorkItem } from "../../src/features/agent/orchestrator.ts";
+
+import {
+  goal,
+  model,
+  step,
+  timestamp,
+  visualPlan,
+} from "../support/kvisPlanFixture.ts";
+
+test("ordinary stage order still preserves successful dependencies", () => {
+  const plan = compileVisualPlanToStagePlan(
+    visualPlan([
+      step("analyze", "analyze", "visual_director"),
+      step("generate", "generate", "visual_designer", ["analyze"]),
+    ]),
+    timestamp,
+  );
+  assert.equal(nextStageWorkItem(plan, 0, ["analyze"])?.id, "analyze");
+  assert.equal(nextStageWorkItem(plan, 1, ["generate"]), undefined);
+});
+
+test("a valid DAG does not put prerequisite generation after a blocked analysis", () => {
+  const input = visualPlan([
+    step("refine", "analyze", "visual_director", ["generate"]),
+    step("generate", "generate", "visual_designer"),
+  ]);
+  const plan = compileVisualPlanToStagePlan(input, timestamp);
+  const first = plan.stages[0];
+  assert.equal(
+    nextStageWorkItem(
+      plan,
+      first.index,
+      first.workItems.map((work) => work.id),
+    )?.id,
+    "generate",
+  );
+});
+
+test("explicit step approval is preserved even when the general budget needs no confirmation", () => {
+  const input = visualPlan([
+    step("generate", "generate", "visual_designer", [], "plan"),
+  ]);
+  const plan = compileVisualPlanToStagePlan(input, timestamp);
+  assert.equal(
+    plan.stages.find((stage) =>
+      stage.workItems.some((work) => work.id === "generate"),
+    )?.approvalGate,
+    "plan",
+  );
+});
+
+test("a caller-supplied time anchors all planned timestamps", () => {
+  const input = visualPlan([step("generate", "generate", "visual_designer")]);
+  const plan = compileVisualPlanToStagePlan(input, timestamp);
+  assert.equal(plan.createdAt, timestamp);
+  assert.equal(plan.updatedAt, timestamp);
+  assert.equal(plan.stages[0].createdAt, timestamp);
+  assert.equal(plan.stages[0].workItems[0].createdAt, timestamp);
+});
+
+test("compiled work items satisfy the production stage parameter parser", () => {
+  const input = visualPlan([
+    step("analyze", "analyze", "visual_director"),
+    step("generate", "generate", "visual_designer", ["analyze"]),
+  ]);
+  const tasks = compileVisualPlanToStagePlan(input, timestamp).stages.flatMap(
+    (stage) => stage.workItems,
+  );
+  assert.equal(stageGenerationParameters(tasks[0]).count, "1");
+  assert.equal(stageGenerationParameters(tasks[1]).imageSize, "1024x1024");
+});
+
+test("two step gates do not overwrite one another", () => {
+  const input = visualPlan([
+    step("generate", "generate", "visual_designer", [], "result"),
+    step("edit", "edit", "visual_designer", ["generate"], "plan"),
+  ]);
+  const plan = compileVisualPlanToStagePlan(input, timestamp);
+  assert.deepEqual(
+    plan.stages.map((stage) => [
+      stage.approvalGate,
+      stage.workItems.map((work) => work.id),
+    ]),
+    [
+      ["result", ["generate"]],
+      ["plan", ["edit"]],
+    ],
+  );
+});
+
+test("a 16-image plan uses existing bounded tasks and gates all outputs", () => {
+  const plan = visualPlan([
+    step("construct", "generate", "visual_designer"),
+    step("construct:kvis-batch-2", "review", "visual_reviewer", ["construct"]),
+  ]);
+  plan.outputSpec.count = 16;
+  plan.collaborationMode = "direct";
+  const stages = compileVisualPlanToStagePlan(plan, timestamp).stages;
+  const [generation, review] = stages;
+  assert.equal(generation.approvalGate, "plan");
+  assert.deepEqual(
+    generation.workItems.map((work) => stageGenerationParameters(work).count),
+    ["10", "6"],
+  );
+  const chunkIds = generation.workItems.map((work) => work.id);
+  assert.equal(new Set([...chunkIds, review.workItems[0].id]).size, 3);
+  assert.deepEqual(review.workItems[0].dependencies, chunkIds);
+});
+
+test("small and large sizes within the visual plan contract retain exact dimensions", () => {
+  const plan = visualPlan([step("generate", "generate", "visual_designer")]);
+  plan.outputSpec.width = 64;
+  plan.outputSpec.height = 16384;
+  plan.outputSpec.ratio = "1:256";
+  const [stage] = compileVisualPlanToStagePlan(plan, timestamp).stages;
+  assert.equal(
+    stageGenerationParameters(stage.workItems[0]).imageSize,
+    "64x16384",
+  );
+});
+
+test("the existing stage executor dispatches a compiled image only after plan approval", async () => {
+  let project = createProject({
+    prompt: goal,
+    model,
+    kind: "image",
+    attachments: [],
+  });
+  const input = visualPlan([
+    step("generate", "generate", "visual_designer", [], "plan"),
+  ]);
+  input.projectId = project.id;
+  const compiled = compileVisualPlanToStagePlan(input, timestamp);
+  const getProject = () => project;
+  const commit = (next: typeof project) => {
+    project = next;
+  };
+  const orchestrator = createStageOrchestrator({ getProject, commit });
+  const saved = orchestrator.upsertPlan(compiled);
+  const waiting = orchestrator.requestStageApproval(
+    saved.id,
+    0,
+    "plan",
+    saved.revision,
+  );
+  const target = {
+    planId: saved.id,
+    stageIndex: 0,
+    expectedRevision: waiting.revision,
+  };
+  let submitted = 0;
+  const execution = createStageExecution({
+    getProject,
+    commit,
+    orchestrator,
+    flush: async () => {},
+    cancelTask: () => {},
+    resolveConnection: () => "fixture-connection",
+    async generate(node) {
+      submitted++;
+      assert.equal(node.parameters?.imageSize, "1024x1024");
+      const task = {
+        ...createTask(project),
+        sourceItemId: node.id,
+        status: "succeeded" as const,
+      };
+      commit({ ...project, tasks: [...project.tasks, task] });
+      return { taskId: task.id };
+    },
+  });
+  await assert.rejects(
+    execution.execute(project.id, target),
+    /请先批准当前阶段计划/,
+  );
+  assert.equal(submitted, 0);
+  await execution.execute(project.id, target, {
+    ...target,
+    gate: "plan",
+    decision: "approve",
+  });
+  assert.equal(submitted, 1);
+  assert.equal(
+    orchestrator.getPlan(saved.id)?.stages[0].status,
+    "result_review",
+  );
+});

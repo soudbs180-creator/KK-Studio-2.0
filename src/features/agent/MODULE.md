@@ -28,7 +28,7 @@ AgentHost 可注入 `mcpProjection`，共享动作经 MCP 同源投影（ADR-040
 - 2026-11-07 `04278bfb`：架构违规归零。
 - FEAT-009 对话、FEAT-030 Agent 编排、FEAT-020 长期记忆、FEAT-038 模型网关均 PARTIAL / PROTOTYPE。
 - ADR-022：每 chat 保存主 Agent 选择、新聊天默认 Codex、切换保留输入不发送。
-- U2C/W2：单图与批次替换已接；`kk.agent` 待装配。
+- U2C/W2：单图与批次替换已接，`kk.agent` 待装配。反推流程区分已提供文案与真实视觉回复，失败时保留原画布。
 
 ## 决策与坑
 
