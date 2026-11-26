@@ -91,8 +91,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const isIconOnly = children === undefined || children === null;
     const iconSizeMap: Record<ButtonHeightTier, number> = isIconOnly
       ? {
-          "44px": 28,
-          "40px": 24,
+          "44px": 20,
+          "40px": 20,
           "32px": 16,
           "24px": 16,
           "16px": 12,
@@ -100,7 +100,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       : {
           "44px": 20,
           "40px": 16,
-          "32px": 16,
+          "32px": 12,
           "24px": 16,
           "16px": 12,
         };

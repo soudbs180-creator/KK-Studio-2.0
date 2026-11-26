@@ -6,7 +6,11 @@ import {
   themeTokens,
 } from "../helpers/designSystem.ts";
 
-import { openOfficialApi, selectSettingsSection } from "./helpers";
+import {
+  expandSidebar,
+  openOfficialApi,
+  selectSettingsSection,
+} from "./helpers";
 
 const pages = ["项目库", "扩展"];
 test.use({ reducedMotion: "reduce" });
@@ -15,6 +19,7 @@ test("sidebar SVG marks remain distinguishable in both themes", async ({
   page,
 }) => {
   await page.goto("/");
+  await expandSidebar(page);
   for (const theme of ["dark", "light"]) {
     await appearance(page, theme, "default");
     for (const selector of [
@@ -29,12 +34,20 @@ test("sidebar SVG marks remain distinguishable in both themes", async ({
           );
           if (!shape) throw new Error("Icon has no visible SVG geometry");
           const box = element.getBoundingClientRect();
-          if (box.width !== 16 || box.height !== 16)
-            throw new Error(
-              "Sidebar glyph must use the current 16px source slot",
-            );
+          const brand = element.hasAttribute("data-brand-logo");
+          const size = brand ? 24 : 16;
+          if (box.width !== size || box.height !== size)
+            throw new Error(`Sidebar glyph must use its ${size}px source slot`);
+          if (brand) {
+            const visible = shape.getBoundingClientRect();
+            const ratio = Math.max(visible.width, visible.height) / size;
+            if (Math.abs(ratio - 0.8) > 0.02)
+              throw new Error("Brand mark must fill 80% of its source slot");
+          }
           return {
-            mark: getComputedStyle(shape).stroke,
+            mark: brand
+              ? getComputedStyle(shape).fill
+              : getComputedStyle(shape).stroke,
             bg: getComputedStyle(element.closest(".sidebar")!).backgroundColor,
           };
         }
@@ -250,9 +263,7 @@ for (const theme of ["dark", "light"]) {
     for (const name of pages) {
       await navigate(page, name);
       const section = page.locator(".catalog-page");
-      await expect
-        .soft(section.locator("h1"))
-        .toHaveCSS("font-size", "28px");
+      await expect.soft(section.locator("h1")).toHaveCSS("font-size", "28px");
       await expect
         .soft(section.locator(".catalog-page-search"))
         .toHaveCSS("height", "40px");

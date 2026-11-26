@@ -545,7 +545,7 @@ test(
     await expect(page.getByTestId("stage-plan-panel")).toContainText(
       "计划审批",
     );
-    await page.getByRole("button", { name: "批准计划" }).click();
+    await page.getByRole("button", { name: "核对并执行", exact: true }).click();
     await expect(
       page.getByTestId("stage-plan-panel").getByRole("alert"),
     ).toContainText("指定已配置的真实模型");

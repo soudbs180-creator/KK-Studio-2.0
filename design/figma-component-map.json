@@ -57,7 +57,7 @@
         "--kk-font-caption"
       ],
       "status": "FIGMA_READY",
-      "notes": "KFS-P0-04 five standard heights: 16/24/32/40/44. Standard 32: height 32, padding-x 12, gap 8. Standard 40: height 40, padding-x 16, gap 8. Touch hit decoupled to 44px."
+      "notes": "Pen U2WTOM B01: 32px compact uses 12px graphic with text; 40px uses 16px graphic with text. 44px touch target remains independent of graphic size."
     },
     {
       "id": "icon-button",
@@ -75,7 +75,7 @@
       },
       "tokens": ["--kk-icon-button", "--kk-radius-control"],
       "status": "FIGMA_READY",
-      "notes": "2026-11-07 live source verified: 24 tier (1841:280 -> 1841:283 16x16 glyph), 32 tier (47:5465 -> 551:6428 16x16 glyph), 40 tier (489:2405 -> 551:6754 24x24 glyph), 44 tier (69:2826 -> 551:7041 28x28 glyph). Square 8px radius."
+      "notes": "Pen U2WTOM B01: 32px compact uses 16px graphic; 40px and 44px standard use 20px graphic. The 44px send action explicitly uses the 28px variant."
     },
     {
       "id": "ui-icon",
@@ -93,7 +93,7 @@
       },
       "tokens": ["--kk-icon-glyph", "--kk-icon-stroke", "--kk-hit-touch"],
       "status": "FIGMA_READY",
-      "notes": "124 atomic icons, 9 semantic categories, stroke weights (0.75/1/1.25/1.5), 12/16/20/24 glyph sizes, 44px touch hit box."
+      "notes": "Pen z3Eu0: 133 functional icon masters. Frame/stroke pairs: 8–16/1, 18–20/1.25, 24/1.5, 28/1.75, 32/2. Page components choose a frame size independently of the 44px touch target."
     },
     {
       "id": "text-input",

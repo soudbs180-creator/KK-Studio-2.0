@@ -80,9 +80,8 @@ export default function TaskWorkbench({
     >
       <header className="task-workbench-header" data-pencil-node="ecq9a">
         <div>
-          <span className="task-workbench-eyebrow">批次输出与阶段审批</span>
           <h2>任务工作台</h2>
-          <p>{project?.name ?? "尚未选择项目"} · 队列、批量结果与来源检查</p>
+          {project && <p>{project.name}</p>}
         </div>
         <button
           type="button"
@@ -90,11 +89,15 @@ export default function TaskWorkbench({
           aria-label="关闭任务工作台"
           onClick={onClose}
         >
-          <UiIcon name="close" />
+          <UiIcon name="close" size={16} />
         </button>
       </header>
       <div className="task-workbench-layout">
-        <aside className="task-queue" aria-label="任务队列" data-pencil-node="YOARo">
+        <aside
+          className="task-queue"
+          aria-label="任务队列"
+          data-pencil-node="YOARo"
+        >
           <div className="task-queue-heading">
             <span>任务队列</span>
             <strong>{tasks.length}</strong>
@@ -134,7 +137,7 @@ export default function TaskWorkbench({
             (entry) => entry.reviewTaskId,
           ) && (
             <div className="task-review-queue">
-              <h3>Review Tasks</h3>
+              <h3>审核返工</h3>
               {project?.reviewComments
                 ?.filter((entry) => entry.reviewTaskId)
                 .map((entry) => (
@@ -204,9 +207,6 @@ export default function TaskWorkbench({
           />
         </div>
       </div>
-      <footer className="task-workbench-footer">
-        成本、审批与评论以本地任务快照为准；真实供应商账单尚未接入。
-      </footer>
     </section>
   );
 }

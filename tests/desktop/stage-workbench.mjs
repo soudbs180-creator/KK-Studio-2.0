@@ -252,7 +252,7 @@ try {
     .toBe("plan_review");
   assert.equal((await saved()).stagePlans[0].revision, 4);
   await page
-    .getByRole("button", { name: "批准计划并签发 Mandate 执行", exact: true })
+    .getByRole("button", { name: "核对并执行", exact: true })
     .dblclick();
   await expect
     .poll(async () => (await saved()).stagePlans[0].stages[0].status, {

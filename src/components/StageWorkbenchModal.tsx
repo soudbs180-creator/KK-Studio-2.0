@@ -39,14 +39,10 @@ export default function StageWorkbenchModal({
   );
   const idle = snapshot.tickets.filter((ticket) => ticket.phase === "idle");
   return (
-    <section className="stage-supervision" aria-label="阶段监督">
-      <div className="settings-detail-card">
-        <div>
-          <span>准入策略</span>
-          <strong>
-            {MODES.find((item) => item.value === snapshot.policy.mode)?.label}
-          </strong>
-        </div>
+    <details className="stage-plan-extra stage-supervision">
+      <summary>阶段监督</summary>
+      <div role="region" aria-label="阶段监督">
+        <h4>准入策略</h4>
         <Select
           aria-label="准入策略"
           value={snapshot.policy.mode}
@@ -57,14 +53,6 @@ export default function StageWorkbenchModal({
               version: engine.policy().version + 1,
               mode,
             });
-            if (mode === "observe")
-              engine.intake({
-                id: `shadow:${projectId}:${Date.now()}`,
-                threadId: `${projectId}:shadow`,
-                text: "推断任务",
-                source: "canvas",
-                explicit: false,
-              });
             commitEngine(projectId);
           }}
         />
@@ -73,8 +61,8 @@ export default function StageWorkbenchModal({
             <span>影子评估</span>
             <strong>
               {snapshot.observations.length
-                ? snapshot.observations.map((item) => `${item.note}`).join("、")
-                : "尚无 would accept 记录"}
+                ? snapshot.observations.map((item) => item.note).join("、")
+                : "暂无观察记录"}
             </strong>
           </div>
         )}
@@ -84,33 +72,11 @@ export default function StageWorkbenchModal({
             <strong>{snapshot.pendingNotices} 张活跃工单</strong>
           </div>
         )}
+        <p>
+          待人工处理 {attention.length} · 执行中或排队 {working.length} · 空闲{" "}
+          {idle.length}
+        </p>
       </div>
-      <div className="settings-network-row">
-        <div>
-          <h3>待人介入</h3>
-          <p>
-            {attention.length
-              ? attention.map((ticket) => ticket.phase).join("、")
-              : "没有 person/delivery、person/answer、person/review、person/blocked"}
-          </p>
-        </div>
-      </div>
-      <div className="settings-network-row">
-        <div>
-          <h3>活跃执行</h3>
-          <p>
-            working{" "}
-            {working.filter((ticket) => ticket.phase === "working").length}
-            {" · "}working/queued{" "}
-            {
-              working.filter((ticket) => ticket.phase === "working/queued")
-                .length
-            }
-            {" · "}idle {idle.length}
-            {" · "}槽位 {snapshot.busy}/{snapshot.slots}
-          </p>
-        </div>
-      </div>
-    </section>
+    </details>
   );
 }

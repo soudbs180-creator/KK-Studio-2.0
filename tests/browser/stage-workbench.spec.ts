@@ -124,6 +124,9 @@ async function savedPlan(page: Page) {
 test("视觉方案关闭预算确认后仍待审批，无法发送任务", async ({ page }) => {
   await openPlans(page, { managedVisual: true });
   const original = await savedPlan(page);
+  const panel = page.getByTestId("stage-plan-panel");
+  await expect(panel).toContainText("1:1 · 文生图");
+  await expect(panel).not.toContainText("text_to_image");
   let posts = 0;
   await page.route("**/v1/images/generations", (route) => {
     posts += 1;
@@ -134,14 +137,24 @@ test("视觉方案关闭预算确认后仍待审批，无法发送任务", async
     expect(dialog.message()).toContain("未提供可核对的报价");
     await dialog.dismiss();
   });
-  await page
-    .getByRole("button", { name: "批准计划并签发 Mandate 执行", exact: true })
-    .click();
+  await page.getByRole("button", { name: "核对并执行", exact: true }).click();
   await expect(
     page.getByRole("region", { name: "阶段计划" }).getByRole("alert"),
   ).toContainText("未确认本阶段预算");
   expect(await savedPlan(page)).toEqual(original);
   expect(posts).toBe(0);
+});
+
+test("计划默认展示目标与操作，执行标识按需展开", async ({ page }) => {
+  await openPlans(page);
+  const plan = page.getByRole("region", { name: "阶段计划" });
+  const execute = plan.getByRole("button", { name: "核对并执行", exact: true });
+  await expect(execute).toBeVisible();
+  await expect(plan.getByText("模型：stage-text-test")).toBeHidden();
+  await expect(plan.getByRole("combobox", { name: "准入策略" })).toBeHidden();
+  await plan.locator("summary", { hasText: "执行详情" }).click();
+  await expect(plan.getByText("模型：stage-text-test")).toBeVisible();
+  await expect(execute).toBeEnabled();
 });
 
 test("视觉审核等待上阶段验收，缺少专用能力时保留原状态", async ({ page }) => {
@@ -173,7 +186,7 @@ test("批准计划签发 Mandate 并只提交一次真实任务，结果待审�
 }) => {
   await openPlans(page);
   const approve = page.getByRole("button", {
-    name: "批准计划并签发 Mandate 执行",
+    name: "核对并执行",
     exact: true,
   });
   await approve.click();
@@ -212,9 +225,7 @@ test("计划拒绝和解除阻断沿用原计划，仍须再次审批", async ({
     .toBe("plan_review");
   expect((await savedPlan(page)).revision).toBe(4);
   expect((await savedPlan(page)).stages[0].planApprovedAt).toBeUndefined();
-  await page
-    .getByRole("button", { name: "批准计划并签发 Mandate 执行", exact: true })
-    .click();
+  await page.getByRole("button", { name: "核对并执行", exact: true }).click();
   await expect
     .poll(async () => (await savedPlan(page))?.stages[0].planApprovedAt)
     .toBeTruthy();
@@ -287,9 +298,7 @@ test("保存失败持续显示原因，审批不宣称已保存", async ({ page 
       return original.apply(this, args);
     };
   });
-  await page
-    .getByRole("button", { name: "批准计划并签发 Mandate 执行", exact: true })
-    .click();
+  await page.getByRole("button", { name: "核对并执行", exact: true }).click();
   const panel = page.getByRole("region", { name: "阶段计划" });
   await expect(panel).toContainText("请先处理项目恢复提示");
   await expect(panel.getByRole("status")).toHaveCount(0);
@@ -303,7 +312,7 @@ test("离线执行保留授权与失败回执，不把未提交任务当成成�
   await openPlans(page);
   await page.context().setOffline(true);
   const approve = page.getByRole("button", {
-    name: "批准计划并签发 Mandate 执行",
+    name: "核对并执行",
     exact: true,
   });
   await approve.focus();
@@ -356,17 +365,17 @@ test("空项目显示明确计划来源且保留单一任务队列", async ({ pa
   await expect(page.locator(".task-queue-item")).toHaveCount(0);
   await expect(
     page.getByRole("button", {
-      name: "批准计划并签发 Mandate 执行",
+      name: "核对并执行",
       exact: true,
     }),
   ).toHaveCount(0);
 });
 
 test("窄屏阶段授权可真实提交并展示结果审批", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 390, height: 640 });
   await openPlans(page);
   const approve = page.getByRole("button", {
-    name: "批准计划并签发 Mandate 执行",
+    name: "核对并执行",
     exact: true,
   });
   await approve.scrollIntoViewIfNeeded();
@@ -380,18 +389,17 @@ test("窄屏阶段授权可真实提交并展示结果审批", async ({ page }) 
   });
 });
 
-test("阶段监督可切换 off、observe、auto，并保留 would accept", async ({
-  page,
-}) => {
+test("阶段监督按需展开，可切换模式并保存，不注入示例工单", async ({ page }) => {
   await openPlans(page);
   const policy = page.getByRole("combobox", { name: "准入策略", exact: true });
+  await page.locator("summary", { hasText: "阶段监督" }).click();
   await policy.click();
   await page.getByRole("option", { name: "自动", exact: true }).click();
   await expect(policy).toContainText("自动");
   await policy.click();
   await page.getByRole("option", { name: "观察", exact: true }).click();
   await expect(page.getByRole("region", { name: "阶段监督" })).toContainText(
-    "would accept",
+    "暂无观察记录",
   );
   await policy.click();
   await page.getByRole("option", { name: "关闭", exact: true }).click();
@@ -406,6 +414,7 @@ test("阶段监督可切换 off、observe、auto，并保留 would accept", asyn
   await page.getByRole("button", { name: "打开任务列表" }).click();
   await page.getByRole("button", { name: "打开任务工作台" }).click();
   await page.getByRole("tab", { name: "Plan", exact: true }).click();
+  await page.locator("summary", { hasText: "阶段监督" }).click();
   await expect(
     page.getByRole("combobox", { name: "准入策略", exact: true }),
   ).toContainText("关闭");

@@ -17,13 +17,9 @@
 .sidebar-icon .ui-icon > svg {
   display: block;
 }
-.sidebar:not(.is-collapsed) .brand .logo {
-  background: var(--kk-text-secondary);
-  -webkit-mask: url("/design/figma/logo.svg") center / contain no-repeat;
-  mask: url("/design/figma/logo.svg") center / contain no-repeat;
-}
-.sidebar:not(.is-collapsed) .brand .logo img {
-  opacity: 0;
+.sidebar .brand [data-brand-logo="app"] {
+  display: block;
+  color: var(--kk-text-primary);
 }
 /* These source SVGs use pale strokes on transparency. In the light
    theme, inversion maps those strokes to the primary text color.
@@ -31,7 +27,7 @@
 :root[data-theme="light"] .sidebar-icon-archive img,
 :root[data-theme="light"] .sidebar-icon-skill img,
 :root[data-theme="light"] .sidebar-icon-workflow img,
-:root[data-theme="light"] .sidebar [data-brand-logo] {
+:root[data-theme="light"] .sidebar img[data-brand-logo] {
   filter: invert(1);
 }
 /* Current 03 sources: topbar 4056:145206 and sidebar 732:31905. */
