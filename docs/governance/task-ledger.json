@@ -31597,6 +31597,82 @@
         "agent": "CodexPenCloseout",
         "action": "BLOCK",
         "note": "阶段执行前置校验已通过。完整执行权威待专用视觉审核及预算接线，再以同一候选提交独立审查。"
+      },
+      {
+        "at": "2026-11-26T16:11:02.500Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed agent"
+      },
+      {
+        "at": "2026-11-26T16:13:24.059Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "Agent 方案入口、预算港和接管挡板已通过 52 项回归，继续接应用确认框。"
+      },
+      {
+        "at": "2026-11-26T16:26:34.536Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed agent"
+      },
+      {
+        "at": "2026-11-26T16:32:07.662Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "独立审核的原图适配、硬门与定位已通过定向验证，转应用壳接入桌面。"
+      },
+      {
+        "at": "2026-11-26T16:52:31.543Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed agent"
+      },
+      {
+        "at": "2026-11-26T16:52:32.005Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "第三轮同一 Windows 候选实机通过，源码 10a1e4c5，证据提交只增加资料。",
+        "evidence": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md",
+        "sha": "d808788a9db2beca416b5f1fbb7beaa2ab7083e7"
+      },
+      {
+        "at": "2026-11-26T16:52:32.360Z",
+        "agent": "CodexPenCloseout",
+        "action": "BLOCK",
+        "note": "KVIS 方案、人工接管、独立审核已实测，完整自动复审、真实报价和跨阶段累计预算尚未接入。"
+      },
+      {
+        "at": "2026-11-26T16:52:32.760Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "记录本批候选验收并释放模块锁。"
+      },
+      {
+        "at": "2026-11-26T16:56:33.293Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed agent"
+      },
+      {
+        "at": "2026-11-26T16:56:33.731Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "第三轮候选 10a1e4c5 的审核返工截图重新实拍为仓库限额内的 JPEG，实机回执一致。",
+        "evidence": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md",
+        "sha": "27f8f3cbc6364e3b417e6cc1b3cbb6fafb1b66af"
+      },
+      {
+        "at": "2026-11-26T16:56:34.094Z",
+        "agent": "CodexPenCloseout",
+        "action": "BLOCK",
+        "note": "KVIS 方案、人工接管、独立审核已实测，完整自动复审、真实报价和跨阶段累计预算尚未接入。"
+      },
+      {
+        "at": "2026-11-26T16:56:34.479Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "收据归档修正，释放模块。"
       }
     ],
     "lock": null,
@@ -31606,7 +31682,7 @@
     "priority": "P2",
     "nextAction": "按验收条件完成实现、验证和文档同步",
     "lastVerified": "2026-11-26",
-    "blocker": "阶段执行前置校验已通过。完整执行权威待专用视觉审核及预算接线，再以同一候选提交独立审查。"
+    "blocker": "KVIS 方案、人工接管、独立审核已实测，完整自动复审、真实报价和跨阶段累计预算尚未接入。"
   },
   {
     "id": "TASK-KVIS-PROJECT-PACKAGE-20261126",
@@ -31778,5 +31854,239 @@
     "priority": "P2",
     "nextAction": "按验收条件完成实现、验证和文档同步",
     "lastVerified": "2026-11-26"
+  },
+  {
+    "id": "TASK-KVIS-LOCAL-REPAIR-20261127",
+    "module": "image-edit",
+    "kind": "feature",
+    "title": "KVIS 局部审核意见接重绘编辑器",
+    "goal": "隶属 TASK-KVIS-CORE-20261126。沿用重绘交互，只把单一可定位问题预填进现有选区和提示词。",
+    "scope": "隶属 TASK-KVIS-CORE-20261126。沿用重绘交互，只把单一可定位问题预填进现有选区和提示词。",
+    "owner": "CodexPenCloseout",
+    "acceptance": [
+      "实际原图像素建立选区，允许确认与手动调整，保留已有草稿和源图。"
+    ],
+    "affectedModules": [
+      "image-edit"
+    ],
+    "status": "BLOCKED",
+    "branch": "feat/TASK-KVIS-CORE-20261126",
+    "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-CORE-20261126",
+    "updated": "2026-11-26",
+    "verification": "NOT_VERIFIED",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [
+      "docs/changes/2026-11-26-kvis-priority-fixes/verification.md"
+    ],
+    "dependencies": [],
+    "requirementRefs": [],
+    "featureIds": [],
+    "steps": [],
+    "log": [
+      {
+        "at": "2026-11-26T16:33:22.206Z",
+        "agent": "CodexPenCloseout",
+        "action": "CREATE",
+        "note": "created TASK-KVIS-LOCAL-REPAIR-20261127"
+      },
+      {
+        "at": "2026-11-26T16:33:22.576Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed image-edit"
+      },
+      {
+        "at": "2026-11-26T16:52:30.222Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "第三轮同一 Windows 候选实机通过，源码 10a1e4c5，证据提交只增加资料。",
+        "evidence": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md",
+        "sha": "d808788a9db2beca416b5f1fbb7beaa2ab7083e7"
+      },
+      {
+        "at": "2026-11-26T16:52:30.638Z",
+        "agent": "CodexPenCloseout",
+        "action": "BLOCK",
+        "note": "Windows 原生回环验证局部返工并逐通道确认选区外零变化。真实外部模型效果及返工后重新审核尚待验收。"
+      },
+      {
+        "at": "2026-11-26T16:52:30.984Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "记录本批候选验收并释放模块锁。"
+      },
+      {
+        "at": "2026-11-26T16:56:31.587Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed image-edit"
+      },
+      {
+        "at": "2026-11-26T16:56:32.007Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "第三轮候选 10a1e4c5 的审核返工截图重新实拍为仓库限额内的 JPEG，实机回执一致。",
+        "evidence": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md",
+        "sha": "27f8f3cbc6364e3b417e6cc1b3cbb6fafb1b66af"
+      },
+      {
+        "at": "2026-11-26T16:56:32.360Z",
+        "agent": "CodexPenCloseout",
+        "action": "BLOCK",
+        "note": "Windows 原生回环验证局部返工并逐通道确认选区外零变化。真实外部模型效果及返工后重新审核尚待验收。"
+      },
+      {
+        "at": "2026-11-26T16:56:32.737Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "收据归档修正，释放模块。"
+      }
+    ],
+    "lock": null,
+    "handoffTo": null,
+    "ownerRole": "task-owner:CodexPenCloseout",
+    "displayStatus": "未完成",
+    "priority": "P2",
+    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "lastVerified": "2026-11-26",
+    "blocker": "Windows 原生回环验证局部返工并逐通道确认选区外零变化。真实外部模型效果及返工后重新审核尚待验收。"
+  },
+  {
+    "id": "TASK-KVIS-DESKTOP-PLAN-20261127",
+    "module": "app-shell",
+    "kind": "feature",
+    "title": "KVIS 桌面方案、预算和接管入口",
+    "goal": "隶属 TASK-KVIS-CORE-20261126。沿用任务工作台和原生确认框，用户可审阅方案、明确批准可能计费和接管暂停。",
+    "scope": "隶属 TASK-KVIS-CORE-20261126。沿用任务工作台和原生确认框，用户可审阅方案、明确批准可能计费和接管暂停。",
+    "owner": "CodexPenCloseout",
+    "acceptance": [
+      "桌面候选有预算确认路径，取消零提交，接管后原方案不再执行，现有工作台持续可用。"
+    ],
+    "affectedModules": [
+      "app-shell"
+    ],
+    "status": "BLOCKED",
+    "branch": "feat/TASK-KVIS-CORE-20261126",
+    "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-CORE-20261126",
+    "updated": "2026-11-26",
+    "verification": "NOT_VERIFIED",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [
+      "docs/changes/2026-11-26-kvis-priority-fixes/verification.md"
+    ],
+    "dependencies": [],
+    "requirementRefs": [],
+    "featureIds": [],
+    "steps": [],
+    "log": [
+      {
+        "at": "2026-11-26T16:13:51.194Z",
+        "agent": "CodexPenCloseout",
+        "action": "CREATE",
+        "note": "created TASK-KVIS-DESKTOP-PLAN-20261127"
+      },
+      {
+        "at": "2026-11-26T16:13:51.555Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed app-shell"
+      },
+      {
+        "at": "2026-11-26T16:17:18.369Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "工作台和本机预算接线提交，候选验证进行中。先转 Projects 完善原生项目包兼容。"
+      },
+      {
+        "at": "2026-11-26T16:32:08.091Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed app-shell"
+      },
+      {
+        "at": "2026-11-26T16:33:21.762Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "确认框依实际视觉连接绑定原图审核，转 image-edit 接现有重绘视图。"
+      },
+      {
+        "at": "2026-11-26T16:52:33.299Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed app-shell"
+      },
+      {
+        "at": "2026-11-26T16:52:33.753Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "第三轮同一 Windows 候选实机通过，源码 10a1e4c5，证据提交只增加资料。",
+        "evidence": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md",
+        "sha": "d808788a9db2beca416b5f1fbb7beaa2ab7083e7"
+      },
+      {
+        "at": "2026-11-26T16:52:34.140Z",
+        "agent": "CodexPenCloseout",
+        "action": "BLOCK",
+        "note": "候选完成原生预算确认、接管和审核。正式验收等待全仓门禁、独立审查和签名候选。"
+      },
+      {
+        "at": "2026-11-26T16:52:34.509Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "记录本批候选验收并释放模块锁。"
+      },
+      {
+        "at": "2026-11-26T16:53:58.448Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed app-shell"
+      },
+      {
+        "at": "2026-11-26T16:53:59.072Z",
+        "agent": "CodexPenCloseout",
+        "action": "BLOCK",
+        "note": "通过真实挂载的 MCP 工具提交并持久化待审批设计方案；正式验收等待全仓门禁、独立审查和签名候选。"
+      },
+      {
+        "at": "2026-11-26T16:53:59.433Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "SDK 回归已落盘，释放应用壳。"
+      },
+      {
+        "at": "2026-11-26T16:56:35.008Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed app-shell"
+      },
+      {
+        "at": "2026-11-26T16:56:35.438Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "第三轮候选 10a1e4c5 的审核返工截图重新实拍为仓库限额内的 JPEG，实机回执一致。",
+        "evidence": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md",
+        "sha": "27f8f3cbc6364e3b417e6cc1b3cbb6fafb1b66af"
+      },
+      {
+        "at": "2026-11-26T16:56:35.799Z",
+        "agent": "CodexPenCloseout",
+        "action": "BLOCK",
+        "note": "通过真实挂载的 MCP 工具提交并持久化待审批设计方案；正式验收等待全仓门禁、独立审查和签名候选。"
+      },
+      {
+        "at": "2026-11-26T16:56:36.156Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "收据归档修正，释放模块。"
+      }
+    ],
+    "lock": null,
+    "handoffTo": null,
+    "ownerRole": "task-owner:CodexPenCloseout",
+    "displayStatus": "未完成",
+    "priority": "P2",
+    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "lastVerified": "2026-11-26",
+    "blocker": "通过真实挂载的 MCP 工具提交并持久化待审批设计方案；正式验收等待全仓门禁、独立审查和签名候选。"
   }
 ]

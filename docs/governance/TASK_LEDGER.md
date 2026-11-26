@@ -410,6 +410,8 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-KVIS-EXECUTION-AUTHORITY-20261126 | KVIS 执行权威：跨阶段审批和视觉能力前置校验 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-PROJECT-PACKAGE-20261126 | KVIS 项目包往返保留视觉步骤 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-VISUAL-DNA-STORE-20261126 | KVIS 视觉基因：原生版本化存储 | IN_PROGRESS | 进行中 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-LOCAL-REPAIR-20261127 | KVIS 局部审核意见接重绘编辑器 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-DESKTOP-PLAN-20261127 | KVIS 桌面方案、预算和接管入口 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 
 ## TASK-INTEGRATION-CANDIDATE-R2-20261110 — 当前 HEAD 的唯一整合候选 R2
 
@@ -8073,7 +8075,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Modules: agent
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-26-kvis-priority-fixes/verification.md](../../docs/changes/2026-11-26-kvis-priority-fixes/verification.md)
-- External condition: 阶段执行前置校验已通过。完整执行权威待专用视觉审核及预算接线，再以同一候选提交独立审查。
+- External condition: KVIS 方案、人工接管、独立审核已实测，完整自动复审、真实报价和跨阶段累计预算尚未接入。
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-26
 - Updated: 2026-11-26
@@ -8113,6 +8115,46 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Modules: memory
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-26-kvis-priority-fixes/verification.md](../../docs/changes/2026-11-26-kvis-priority-fixes/verification.md)
+- Next action: 按验收条件完成实现、验证和文档同步
+- Last verified: 2026-11-26
+- Updated: 2026-11-26
+
+## TASK-KVIS-LOCAL-REPAIR-20261127 — KVIS 局部审核意见接重绘编辑器
+
+- Goal: 隶属 TASK-KVIS-CORE-20261126。沿用重绘交互，只把单一可定位问题预填进现有选区和提示词。
+- Scope: 隶属 TASK-KVIS-CORE-20261126。沿用重绘交互，只把单一可定位问题预填进现有选区和提示词。
+- Display status: 未完成
+- Priority: P2 — 未记录
+- Requirement refs: none
+- Feature IDs: none
+- Owner role: task-owner:CodexPenCloseout
+- Acceptance: 实际原图像素建立选区，允许确认与手动调整，保留已有草稿和源图。
+- Branch: `feat/TASK-KVIS-CORE-20261126`
+- Worktree: `D:\KK Design\.worktrees\TASK-KVIS-CORE-20261126`
+- Modules: image-edit
+- Verification: NOT_VERIFIED — NOT_VERIFIED
+- Evidence: [docs/changes/2026-11-26-kvis-priority-fixes/verification.md](../../docs/changes/2026-11-26-kvis-priority-fixes/verification.md)
+- External condition: Windows 原生回环验证局部返工并逐通道确认选区外零变化。真实外部模型效果及返工后重新审核尚待验收。
+- Next action: 按验收条件完成实现、验证和文档同步
+- Last verified: 2026-11-26
+- Updated: 2026-11-26
+
+## TASK-KVIS-DESKTOP-PLAN-20261127 — KVIS 桌面方案、预算和接管入口
+
+- Goal: 隶属 TASK-KVIS-CORE-20261126。沿用任务工作台和原生确认框，用户可审阅方案、明确批准可能计费和接管暂停。
+- Scope: 隶属 TASK-KVIS-CORE-20261126。沿用任务工作台和原生确认框，用户可审阅方案、明确批准可能计费和接管暂停。
+- Display status: 未完成
+- Priority: P2 — 未记录
+- Requirement refs: none
+- Feature IDs: none
+- Owner role: task-owner:CodexPenCloseout
+- Acceptance: 桌面候选有预算确认路径，取消零提交，接管后原方案不再执行，现有工作台持续可用。
+- Branch: `feat/TASK-KVIS-CORE-20261126`
+- Worktree: `D:\KK Design\.worktrees\TASK-KVIS-CORE-20261126`
+- Modules: app-shell
+- Verification: NOT_VERIFIED — NOT_VERIFIED
+- Evidence: [docs/changes/2026-11-26-kvis-priority-fixes/verification.md](../../docs/changes/2026-11-26-kvis-priority-fixes/verification.md)
+- External condition: 通过真实挂载的 MCP 工具提交并持久化待审批设计方案；正式验收等待全仓门禁、独立审查和签名候选。
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-26
 - Updated: 2026-11-26
