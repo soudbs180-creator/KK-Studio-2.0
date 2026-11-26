@@ -14,38 +14,36 @@ import type {
 } from "../../domain/localModelInstallation";
 import { confirmAction } from "../../runtime/confirmAction";
 import { useSettingsNavigationBusy } from "./useSettingsBusy";
-import SettingsExternalLink from "./SettingsExternalLink";
+import LocalModelStoreCard, {
+  formatLocalStoreBytes,
+} from "./LocalModelStoreCard";
 
-const gib = (value: number | null | undefined) =>
-  value == null ? "未报告" : `${(value / 1024 ** 3).toFixed(1)} GiB`;
-
-const sourceLabels: Record<LocalStorePreset["sourceKind"], string> = {
-  official: "官方精选",
-  community: "社区 / 魔改",
-  "external-runtime": "外部运行时",
-};
-
-const modalityLabels: Record<LocalStorePreset["modality"], string> = {
-  text: "文本",
-  "vision-language": "图文理解",
-  image: "图片",
-  video: "视频",
-  audio: "音频",
-};
+const MODALITY_FILTERS: ReadonlyArray<{
+  id: "all" | LocalStorePreset["modality"];
+  label: string;
+}> = [
+  { id: "all", label: "全部推荐" },
+  { id: "vision-language", label: "图文理解" },
+  { id: "video", label: "视频生成" },
+  { id: "text", label: "文本推理" },
+];
 
 function backendFor(packageId: string): "cpu" | "cuda-13.4" | "none" {
   if (packageId.startsWith("minimax-h3")) return "none";
   return "cuda-13.4";
 }
 
-/**
- * Local model store: curated presets + ADR-023 Native install bridge.
- * First launch never auto-downloads; install requires explicit directory grant.
- */
 export default function LocalModelStorePanel() {
-  const presets = useMemo(() => listLocalStorePresets(), []);
+  const [filter, setFilter] = useState<"all" | LocalStorePreset["modality"]>(
+    "all",
+  );
+  const presets = useMemo(
+    () => listLocalStorePresets(filter === "all" ? undefined : filter),
+    [filter],
+  );
   const [installed, setInstalled] = useState<LocalInstallationSummary[]>([]);
   const [status, setStatus] = useState<LocalInstallStatus | null>(null);
+  const [activePkgId, setActivePkgId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -91,7 +89,7 @@ export default function LocalModelStorePanel() {
         installedBytes: preset.declaredBytes,
       });
       const deleteOld = await confirmAction(
-        `将重新安装 ${preset.name}。是否在成功后删除旧文件以节省约 ${gib(plan.bytesFreedIfDelete)} 空间？（以 Native receipt 为准）`,
+        `将重新安装 ${preset.name}。是否在成功后删除旧文件以节省约 ${formatLocalStoreBytes(plan.bytesFreedIfDelete)} 空间？（以 Native receipt 为准）`,
       );
       if (!deleteOld) {
         const keep = await confirmAction("保留旧文件并继续安装新版本？");
@@ -103,6 +101,7 @@ export default function LocalModelStorePanel() {
     }
 
     setBusy(true);
+    setActivePkgId(preset.packageId);
     reportBusy(true);
     setError("");
     setMessage("");
@@ -115,7 +114,7 @@ export default function LocalModelStorePanel() {
         {
           confirmDownload: async (plan) =>
             confirmAction(
-              `将下载约 ${gib(plan.downloadBytes)} 到 ${plan.destination}。确认开始安装？`,
+              `将下载约 ${formatLocalStoreBytes(plan.downloadBytes)} 到 ${plan.destination}。确认开始安装？`,
             ),
           pollIntervalMs: 1000,
           maxPolls: 3600,
@@ -136,7 +135,10 @@ export default function LocalModelStorePanel() {
       setError(cause instanceof Error ? cause.message : "安装失败。");
     } finally {
       reportBusy(false);
-      if (mounted.current) setBusy(false);
+      if (mounted.current) {
+        setBusy(false);
+        setActivePkgId(null);
+      }
     }
   }
 
@@ -151,14 +153,28 @@ export default function LocalModelStorePanel() {
     }
   }
 
+  const progressPct =
+    status && status.totalBytes && status.totalBytes > 0
+      ? Math.min(
+          100,
+          Math.round(((status.completedBytes ?? 0) / status.totalBytes) * 100),
+        )
+      : 0;
+
   return (
     <section
       aria-label="本地模型商店"
-      className="settings-detail-stack"
+      data-pencil-node="fLQih"
+      className="settings-detail-stack local-model-store-panel"
       aria-busy={busy}
     >
       <div className="settings-section-heading">
-        <h3 className="settings-detail-label">本地模型商店</h3>
+        <div>
+          <h3 className="settings-detail-label">可下载本地模型（推荐）</h3>
+          <p className="settings-section-intro">
+            一键选择目录下载精选本地权重，或连接已启动的 Ollama / ComfyUI 引擎。首次启动绝不静默下载。
+          </p>
+        </div>
         <button
           type="button"
           className="settings-action secondary"
@@ -168,30 +184,54 @@ export default function LocalModelStorePanel() {
           刷新已安装
         </button>
       </div>
-      <p className="settings-section-intro">
-        首次安装不会自动下载。精选包可选手动安装；社区包未 pin
-        摘要前不可一键安装。更新默认替换并确认是否删旧。
-      </p>
+
+      <div
+        className="local-store-filter-row"
+        role="group"
+        aria-label="按模型能力筛选"
+      >
+        {MODALITY_FILTERS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className="local-store-filter-pill"
+            aria-pressed={filter === item.id}
+            onClick={() => setFilter(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
       {status && (
-        <p role="status">
-          安装进度：{status.state} · {gib(status.completedBytes)} /{" "}
-          {gib(status.totalBytes)}
-          {busy && status.state !== "installed" && (
-            <>
-              {" "}
+        <div className="local-store-progress-card" role="status">
+          <div className="local-store-progress-header">
+            <span>
+              安装进度：{status.state} ·{" "}
+              {formatLocalStoreBytes(status.completedBytes)} /{" "}
+              {formatLocalStoreBytes(status.totalBytes)} ({progressPct}%)
+            </span>
+            {busy && status.state !== "installed" && (
               <button
                 type="button"
                 className="settings-action secondary"
                 onClick={() => void cancelActive()}
               >
-                取消
+                取消下载
               </button>
-            </>
-          )}
-        </p>
+            )}
+          </div>
+          <div className="local-store-progress-track" aria-hidden="true">
+            <div
+              className="local-store-progress-fill"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
       )}
+
       {installed.length > 0 && (
         <ul className="settings-summary-list" aria-label="已安装本地模型">
           {installed.map((item) => (
@@ -202,41 +242,20 @@ export default function LocalModelStorePanel() {
           ))}
         </ul>
       )}
-      <ul className="settings-model-candidates">
-        {presets.map((preset) => {
-          const current = installed.find(
-            (item) => item.packageId === preset.packageId,
-          );
-          return (
-            <li className="settings-model-candidate" key={preset.packageId}>
-              <strong>{preset.name}</strong>
-              <span>
-                {modalityLabels[preset.modality]} ·{" "}
-                {sourceLabels[preset.sourceKind]}
-                {preset.installable ? "" : " · 暂不可一键安装"}
-              </span>
-              <p>{preset.notes}</p>
-              <p>
-                体积 {gib(preset.declaredBytes)}
-                {current ? " · 已安装" : " · 未安装"}
-              </p>
-              <SettingsExternalLink href={preset.sourceUrl}>
-                来源
-              </SettingsExternalLink>
-              <button
-                type="button"
-                className="settings-action secondary"
-                disabled={busy || !preset.installable}
-                title={
-                  preset.installable ? "选择目录后下载并校验" : preset.notes
-                }
-                onClick={() => void installPreset(preset)}
-              >
-                {current ? "更新 / 重新安装" : "安装"}
-              </button>
-            </li>
-          );
-        })}
+
+      <ul className="settings-model-candidates local-store-grid">
+        {presets.map((preset) => (
+          <LocalModelStoreCard
+            key={preset.packageId}
+            preset={preset}
+            installed={installed.some(
+              (item) => item.packageId === preset.packageId,
+            )}
+            downloading={busy && activePkgId === preset.packageId}
+            busy={busy}
+            onInstall={(target) => void installPreset(target)}
+          />
+        ))}
       </ul>
     </section>
   );

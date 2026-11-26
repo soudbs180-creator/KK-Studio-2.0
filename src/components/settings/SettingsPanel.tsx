@@ -210,6 +210,7 @@ export default function SettingsPanel({
             <GeneralSettings
               preferences={preferences}
               onChange={updatePreferences}
+              onNavigate={selectSection}
               generalDetail={resolved.generalDetail}
               onReset={() =>
                 updatePreferences(

@@ -73,10 +73,14 @@ export default function TaskWorkbench({
     [selected],
   );
   return (
-    <section className="task-workbench" data-testid="task-workbench">
-      <header className="task-workbench-header">
+    <section
+      className="task-workbench"
+      data-testid="task-workbench"
+      data-pencil-node="j1zGwg"
+    >
+      <header className="task-workbench-header" data-pencil-node="ecq9a">
         <div>
-          <span className="task-workbench-eyebrow">TASK WORKBENCH</span>
+          <span className="task-workbench-eyebrow">批次输出与阶段审批</span>
           <h2>任务工作台</h2>
           <p>{project?.name ?? "尚未选择项目"} · 队列、批量结果与来源检查</p>
         </div>
@@ -90,9 +94,9 @@ export default function TaskWorkbench({
         </button>
       </header>
       <div className="task-workbench-layout">
-        <aside className="task-queue" aria-label="任务队列">
+        <aside className="task-queue" aria-label="任务队列" data-pencil-node="YOARo">
           <div className="task-queue-heading">
-            <span>Queue</span>
+            <span>任务队列</span>
             <strong>{tasks.length}</strong>
           </div>
           {tasks.length ? (

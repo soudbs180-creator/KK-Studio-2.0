@@ -26,7 +26,7 @@ export default function ReferenceReplacementAction({
   return (
     <section
       className="reference-replacement-entry"
-      data-pencil-node="fj28I"
+      data-pencil-node="A69JRv"
       aria-label="参考图替换"
     >
       <button

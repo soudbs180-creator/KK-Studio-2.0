@@ -63,6 +63,7 @@ export default function CanvasToolbar({
     <div
       ref={toolbarRef}
       className="canvas-toolbar"
+      data-pencil-node="FpWkg"
       role="toolbar"
       aria-label="画布工具"
       onPointerDown={(event) => event.stopPropagation()}
@@ -140,7 +141,12 @@ export default function CanvasToolbar({
         <ToolbarIcon name="collapse" />
       </button>
       {popup === "tool" && (
-        <div className="canvas-tool-menu" role="menu" aria-label="画布工具选择">
+        <div
+          className="canvas-tool-menu"
+          role="menu"
+          aria-label="画布工具选择"
+          data-pencil-node="u1v3jd"
+        >
           {(["select", "hand"] as const).map((value) => (
             <button
               key={value}
@@ -230,7 +236,12 @@ export default function CanvasToolbar({
         <ToolbarIcon name="help" />
       </button>
       {popup === "help" && (
-        <div className="canvas-help-menu" role="menu" aria-label="帮助与快捷键">
+        <div
+          className="canvas-help-menu"
+          role="menu"
+          aria-label="帮助与快捷键"
+          data-pencil-node="YQdD7"
+        >
           {[
             { view: "help", label: "帮助教程", icon: "book-open" as const },
             { view: "shortcuts", label: "快捷按键", icon: "keyboard" as const },

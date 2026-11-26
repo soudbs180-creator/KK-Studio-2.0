@@ -18,6 +18,69 @@ const options = [
   { value: "codebuddy", label: "CodeBuddy CLI" },
 ] satisfies Array<{ value: CliTool; label: string }>;
 
+function resolveCliStatus(
+  info?: { complete?: boolean; installed?: boolean } | null,
+): string {
+  if (!info) return "尚未检测";
+  if (info.complete) return "已安装";
+  return info.installed ? "安装不完整" : "未安装";
+}
+
+function CliAuthGuideSection({
+  active,
+  expanded,
+  tool,
+  visited,
+  state,
+  onFeedback,
+  setCodexBusy,
+  setGeminiBusy,
+  setBuddyBusy,
+}: {
+  active: boolean;
+  expanded: boolean;
+  tool: CliTool;
+  visited: Partial<Record<CliTool, boolean>>;
+  state: ReturnType<typeof useNativeCliControls>;
+  onFeedback: (message: string) => void;
+  setCodexBusy: (busy: boolean) => void;
+  setGeminiBusy: (busy: boolean) => void;
+  setBuddyBusy: (busy: boolean) => void;
+}) {
+  return (
+    <div id="cli-guide" hidden={!expanded}>
+      {visited.codex && (
+        <div hidden={tool !== "codex"}>
+          <AgentConnectionSettings
+            onFeedback={onFeedback}
+            onBusyChange={setCodexBusy}
+          />
+        </div>
+      )}
+      {visited.gemini && (
+        <div hidden={tool !== "gemini"}>
+          <GoogleConnectionSettings
+            mode="cli"
+            active={active && expanded && tool === "gemini"}
+            onBusyChange={setGeminiBusy}
+            onFeedback={onFeedback}
+          />
+        </div>
+      )}
+      {visited.codebuddy && (
+        <div hidden={tool !== "codebuddy"}>
+          <CodeBuddyConnectionSettings
+            active={active && expanded && tool === "codebuddy"}
+            onBusyChange={setBuddyBusy}
+            onFeedback={onFeedback}
+          />
+        </div>
+      )}
+      {expanded && <NativeCliControls tool={tool} state={state} />}
+    </div>
+  );
+}
+
 export default function CliConnectionForm({
   active,
   connection,
@@ -44,21 +107,22 @@ export default function CliConnectionForm({
   const [buddyBusy, setBuddyBusy] = useState(false);
   const [visited, setVisited] = useState<Partial<Record<CliTool, boolean>>>({});
   const state = useNativeCliControls(tool, active, setNativeBusy);
-  const busy = nativeBusy || saving || codexBusy || geminiBusy || buddyBusy;
+  const busy = [nativeBusy, saving, codexBusy, geminiBusy, buddyBusy].some(
+    Boolean,
+  );
   useSettingsBusy(active && busy, onBusyChange);
   const section = useRef<HTMLElement>(null);
+
   useLayoutEffect(() => {
     const container = section.current?.closest("main.settings-content");
     if (active && container) container.scrollTop = 0;
   }, [active]);
-  const installed = state.info?.complete;
-  const status = !state.info
-    ? "尚未检测"
-    : installed
-      ? "已安装"
-      : state.info.installed
-        ? "安装不完整"
-        : "未安装";
+
+  const installed = Boolean(state.info?.complete);
+  const status = resolveCliStatus(state.info);
+  const feedbackText =
+    problem || state.loadingMessage || state.message || "尚未检查";
+
   async function add() {
     if (!installed || busy) return;
     setProblem("");
@@ -70,8 +134,12 @@ export default function CliConnectionForm({
         channel: "cli",
         provider: tool,
         displayName: state.label + " CLI",
-        capabilities: { modalities: [], operations: [], async: false },
-        state: "disabled",
+        capabilities: {
+          modalities: ["text"],
+          operations: ["chat"],
+          async: false,
+        },
+        state: state.bridge?.running ? "active" : "disabled",
         concurrencyLimit: 1,
         verificationStatus: "unverified",
       });
@@ -85,6 +153,7 @@ export default function CliConnectionForm({
       setSaving(false);
     }
   }
+
   return (
     <section
       ref={section}
@@ -145,41 +214,20 @@ export default function CliConnectionForm({
         >
           路径与授权指引
         </Button>
-        <div id="cli-guide" hidden={!expanded}>
-          {visited.codex && (
-            <div hidden={tool !== "codex"}>
-              <AgentConnectionSettings
-                onFeedback={onFeedback}
-                onBusyChange={setCodexBusy}
-              />
-            </div>
-          )}
-          {visited.gemini && (
-            <div hidden={tool !== "gemini"}>
-              <GoogleConnectionSettings
-                mode="cli"
-                active={active && expanded && tool === "gemini"}
-                onBusyChange={setGeminiBusy}
-                onFeedback={onFeedback}
-              />
-            </div>
-          )}
-          {visited.codebuddy && (
-            <div hidden={tool !== "codebuddy"}>
-              <CodeBuddyConnectionSettings
-                active={active && expanded && tool === "codebuddy"}
-                onBusyChange={setBuddyBusy}
-                onFeedback={onFeedback}
-              />
-            </div>
-          )}
-          {expanded && <NativeCliControls tool={tool} state={state} />}
-        </div>
+        <CliAuthGuideSection
+          active={active}
+          expanded={expanded}
+          tool={tool}
+          visited={visited}
+          state={state}
+          onFeedback={onFeedback}
+          setCodexBusy={setCodexBusy}
+          setGeminiBusy={setGeminiBusy}
+          setBuddyBusy={setBuddyBusy}
+        />
       </div>
       <div className="cli-connection-feedback" role="status">
-        <strong>
-          {problem || state.loadingMessage || state.message || "尚未检查"}
-        </strong>
+        <strong>{feedbackText}</strong>
         <small>
           {isTauri()
             ? "安装、登录与连通分别检查；仅在电脑端使用。"

@@ -44,7 +44,6 @@ export default function ExtensionsSettings({
       <div
         className="pen-settings-groups"
         data-pencil-node="I9rjj"
-        data-pencil-variant="T5PAc"
       >
         <section className="pen-settings-group">
           <h3>扩展管理</h3>

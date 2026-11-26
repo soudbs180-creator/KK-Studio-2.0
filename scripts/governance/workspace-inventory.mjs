@@ -96,8 +96,11 @@ export function workspaceEntry(entryPath, metadata = {}) {
   const normalized = entryPath.replaceAll("\\", "/");
   const workspaceRoot =
     process.env.KK_WORKSPACE_ROOT?.replaceAll("\\", "/") || "D:/KK Design";
-  const relative = normalized.startsWith(`${workspaceRoot}/`)
-    ? normalized.slice(workspaceRoot.length + 1)
+  const matchedRoot = [workspaceRoot, "D:/kk-studio"].find((candidate) =>
+    normalized.startsWith(`${candidate}/`),
+  );
+  const relative = matchedRoot
+    ? normalized.slice(matchedRoot.length + 1)
     : normalized;
   const kind = classifyWorkspacePath(relative);
   return {

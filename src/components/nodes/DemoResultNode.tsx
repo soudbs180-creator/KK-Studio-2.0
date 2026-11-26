@@ -1,39 +1,23 @@
 import { useContext, useRef, useState } from "react";
 import { CanvasImageCommandContext } from "../../features/creation/index.ts";
-import {
-  CANVAS_KIND_LABELS,
-  type CanvasCollectionItem,
-  type CanvasReference,
-  type DemoResult,
-  type NodeEditingProps,
-} from "../../domain/canvasItems";
+import { CANVAS_KIND_LABELS, type CanvasCollectionItem, type CanvasReference, type DemoResult, type NodeEditingProps } from "../../domain/canvasItems";
 import UiIcon from "../UiIcon";
 import DemoMediaPreview from "./DemoMediaPreview";
 import CreationComposer from "./CreationComposer";
-import {
-  assignVideoReferenceFrames,
-  readReferenceImages,
-} from "./referenceUpload";
+import { assignVideoReferenceFrames, readReferenceImages } from "./referenceUpload";
 import CanvasImageActions from "./CanvasImageActions";
 import ResultPreview from "./ResultPreview";
 import VideoShotBreakdownControl from "./VideoShotBreakdownControl.tsx";
-import {
-  useCanvasMediaContent,
-  useCanvasMediaSource,
-} from "../canvas/useCanvasMediaContent";
+import { useCanvasMediaContent, useCanvasMediaSource } from "../canvas/useCanvasMediaContent";
 
-export default function DemoResultNode({
-  item,
-  onChange,
-  onDelete,
-  editing,
-}: {
+export default function DemoResultNode(props: {
   item: CanvasCollectionItem;
   onChange: (patch: Partial<CanvasCollectionItem>) => void;
   onDelete: () => void;
   onResult: (result: DemoResult) => void;
   editing?: NodeEditingProps;
 }) {
+  const { item, onChange, onDelete, editing } = props;
   const [open, setOpen] = useState(false);
   const [imageError, setPreviewError] = useState(false);
   const command = useContext(CanvasImageCommandContext);
@@ -156,8 +140,11 @@ export default function DemoResultNode({
               src={imageSource}
               alt={item.title}
               draggable={false}
-              onLoad={() => {
+              onLoad={(event) => {
                 if (reportContentReady()) setPreviewError(false);
+                const { naturalWidth: w, naturalHeight: h } = event.currentTarget;
+                if (w > 1 && h > 1 && (item.mediaWidth !== w || item.mediaHeight !== h))
+                  onChange({ mediaWidth: w, mediaHeight: h });
               }}
               onError={() => {
                 editing?.onContentReadyChange?.(false);

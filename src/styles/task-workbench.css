@@ -28,24 +28,30 @@
 }
 .task-workbench-header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding: 26px 30px 20px;
-  border-bottom: 1px solid var(--border-subtle);
+  gap: var(--kk-workspace-inset);
+  padding: var(--kk-workspace-inset) var(--kk-workspace-pad);
+  border-bottom: var(--kk-border-width) solid var(--border-subtle);
 }
 .task-workbench-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--kk-workspace-gap);
+  border-radius: var(--kk-settings-network-status-radius);
+  background: var(--kk-bg-elevated);
   color: var(--text-accent);
   font-size: var(--kk-font-caption);
-  line-height: var(--kk-line-caption);
-  letter-spacing: 1.8px;
+  line-height: 1.6;
 }
 .task-workbench h2 {
-  margin: 6px 0 4px;
+  margin: var(--kk-control-inset) 0 var(--kk-control-inset);
   font-size: var(--kk-font-title);
   line-height: var(--kk-line-title);
   font-weight: var(--kk-font-weight-title);
 }
 .task-workbench-header p {
+  margin: 0;
   color: var(--text-secondary);
   font-size: var(--kk-font-caption);
   line-height: var(--kk-line-caption);

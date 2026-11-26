@@ -1,4 +1,4 @@
-> FROZEN (TASK-GOV-V3-G4-MIGRATE-20261111)：本共享思维中枢已退役，文件原文完整保留，不再作为协作载体。唯一任务表为 D:/kk-studio/.worktrees/TASK-COORD-LEDGER/BOARD.md；所有思维留痕改用 `node scripts/governance/kk-task.mjs log <TASK-ID> --agent <Agent> --note <note>`（旧 `ai-memory.mjs write` 已自动转发）；模块级事实与边界以 config/modules.json 登记的 <module>/MODULE.md 为准。以下历史说明仅供追溯。
+> FROZEN (TASK-GOV-V3-G4-MIGRATE-20261111)：本共享思维中枢已退役，文件原文完整保留，不再作为协作载体。唯一任务表为 D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md；所有思维留痕改用 `node scripts/governance/kk-task.mjs log <TASK-ID> --agent <Agent> --note <note>`（旧 `ai-memory.mjs write` 已自动转发）；模块级事实与边界以 config/modules.json 登记的 <module>/MODULE.md 为准。以下历史说明仅供追溯。
 
 # AI 共享思维中枢（BMAD-Inspired Agent Shared Mind）
 

@@ -58,24 +58,6 @@ function CanvasConnectionItem({
     >
       <svg className="canvas-connectors">
         <path d={geometry.path} data-testid={edge.id} />
-        {related && (
-          <g className="connection-particles" aria-hidden="true">
-            {[0, 1, 2].map((index) => (
-              <circle
-                key={index}
-                className={`connection-particle connection-particle-${index}`}
-                r={index === 0 ? "3" : "2.25"}
-              >
-                <animateMotion
-                  dur="3.2s"
-                  begin={`${index * 0.2}s`}
-                  repeatCount="indefinite"
-                  path={geometry.path}
-                />
-              </circle>
-            ))}
-          </g>
-        )}
         <path
           className="connection-hit"
           d={geometry.path}

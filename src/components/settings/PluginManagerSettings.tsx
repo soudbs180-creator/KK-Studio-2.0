@@ -156,86 +156,90 @@ export default function PluginManagerSettings({
           </p>
         </div>
       )}
-      {state.plugins.map((record) => (
-        <div key={record.id} className="plugin-manager-row">
-          <div className="plugin-manager-info">
-            <strong>{record.name}</strong>
-            <span>
-              {record.version}
-              {record.local ? " · 本地" : " · 远程"}
-              {record.enabled ? " · 已启用" : " · 已停用"}
-            </span>
-            {record.description && <p>{record.description}</p>}
-          </div>
-          <div className="plugin-manager-actions">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={record.enabled}
-              disabled={busy || state.busy.length > 0}
-              className="settings-toggle"
-              aria-label={`${record.enabled ? "停用" : "启用"} ${record.name}`}
-              onClick={() => void toggle(record.id, record.enabled)}
-            >
-              <span aria-hidden="true" />
-            </button>
-            {!record.local && (
+      <div className="plugin-manager-list">
+        {state.plugins.map((record) => (
+          <div key={record.id} className="plugin-manager-row">
+            <div className="plugin-manager-info">
+              <strong>{record.name}</strong>
+              <span>
+                {record.version}
+                {record.local ? " · 本地" : " · 远程"}
+                {record.enabled ? " · 已启用" : " · 已停用"}
+              </span>
+              {record.description && <p>{record.description}</p>}
+            </div>
+            <div className="plugin-manager-actions">
               <button
                 type="button"
-                className="settings-action"
+                role="switch"
+                aria-checked={record.enabled}
                 disabled={busy || state.busy.length > 0}
-                onClick={() => void update(record.id)}
+                className="settings-toggle"
+                aria-label={`${record.enabled ? "停用" : "启用"} ${record.name}`}
+                onClick={() => void toggle(record.id, record.enabled)}
               >
-                更新
+                <span aria-hidden="true" />
               </button>
-            )}
-            <button
-              type="button"
-              className="settings-action settings-danger-button"
-              disabled={busy || state.busy.length > 0}
-              onClick={() => void uninstall(record.id)}
-            >
-              卸载
-            </button>
+              {!record.local && (
+                <button
+                  type="button"
+                  className="settings-action"
+                  disabled={busy || state.busy.length > 0}
+                  onClick={() => void update(record.id)}
+                >
+                  更新
+                </button>
+              )}
+              <button
+                type="button"
+                className="settings-action settings-danger-button"
+                disabled={busy || state.busy.length > 0}
+                onClick={() => void uninstall(record.id)}
+              >
+                卸载
+              </button>
+            </div>
           </div>
-        </div>
-      ))}
-      <RuntimeExtensionSettings
-        busy={busy || state.busy.length > 0}
-        onFeedback={onFeedback}
-      />
-      <h3 className="settings-detail-label">从 URL 安装</h3>
-      <p className="plugin-manager-trust-note">
-        远程插件会以应用权限运行。请仅安装你信任的 HTTPS 插件地址。
-      </p>
-      <div className="plugin-manager-install">
-        <Input
-          aria-label="插件地址"
-          disabled={busy || state.busy.length > 0}
-          placeholder="https://example.com/plugin.js"
-          value={url}
-          onChange={(event) => setUrl(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              void install();
-            }
-          }}
+        ))}
+        <RuntimeExtensionSettings
+          busy={busy || state.busy.length > 0}
+          onFeedback={onFeedback}
         />
-        <Button
-          type="button"
-          className="settings-action"
-          onClick={() => void install()}
-          disabled={busy || !url.trim() || state.busy.length > 0}
-        >
-          安装
-        </Button>
       </div>
-      {(error || state.error) && (
-        <p className="settings-network-error" role="alert">
-          {error || state.error}
+      <div className="plugin-manager-url-card">
+        <h3 className="settings-detail-label">从 URL 安装</h3>
+        <p className="plugin-manager-trust-note">
+          远程插件会以应用权限运行。请仅安装你信任的 HTTPS 插件地址。
         </p>
-      )}
+        <div className="plugin-manager-install">
+          <Input
+            aria-label="插件地址"
+            disabled={busy || state.busy.length > 0}
+            placeholder="https://example.com/plugin.js"
+            value={url}
+            onChange={(event) => setUrl(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                void install();
+              }
+            }}
+          />
+          <Button
+            type="button"
+            className="settings-action"
+            onClick={() => void install()}
+            disabled={busy || !url.trim() || state.busy.length > 0}
+          >
+            安装
+          </Button>
+        </div>
+        {(error || state.error) && (
+          <p className="settings-network-error" role="alert">
+            {error || state.error}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

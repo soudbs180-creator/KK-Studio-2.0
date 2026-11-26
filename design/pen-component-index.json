@@ -1,0 +1,1558 @@
+﻿{
+    "schema":  "kk-studio.pen-component-index/1",
+    "source":  "design/kk-design.pen",
+    "updatedAt":  "2026-11-25",
+    "namespaces":  [
+                       "Brand",
+                       "Vendor",
+                       "Icon",
+                       "Atom",
+                       "Block",
+                       "Shell",
+                       "Page",
+                       "Archive"
+                   ],
+    "boards":  [
+                   {
+                       "id":  "pwULo",
+                       "name":  "00 · 功能覆盖与视觉规范总览（50 FEAT 全景索引）"
+                   },
+                   {
+                       "id":  "U2WTOM",
+                       "name":  "01 · 设计系统"
+                   },
+                   {
+                       "id":  "z3Eu0",
+                       "name":  "02 · 统一图标与品牌库"
+                   },
+                   {
+                       "id":  "board_03_components",
+                       "name":  "03 · 基础组件与业务组合"
+                   },
+                   {
+                       "id":  "board_04_pages",
+                       "name":  "04 · 页面模板（桌面 16 + 窄窗 6 + 手机 14 · 全量 36 页）"
+                   },
+                   {
+                       "id":  "fe1ew",
+                       "name":  "05 · 核心交互流程与深浅主题总检"
+                   },
+                   {
+                       "id":  "vg3I7",
+                       "name":  "06 · 页面壳与页面内容母版（原隐藏 _page_shells_for_04）"
+                   },
+                   {
+                       "id":  "WXhux",
+                       "name":  "99 · 归档组件（未引用）"
+                   }
+               ],
+    "uiComponentCount":  251,
+    "components":  [
+                       {
+                           "id":  "X3hx5D",
+                           "layer":  "Brand",
+                           "domain":  "KK Studio · 40",
+                           "name":  "KK Studio · 40"
+                       },
+                       {
+                           "id":  "JZ44z",
+                           "layer":  "Brand",
+                           "domain":  "KK Studio · 24",
+                           "name":  "KK Studio · 24"
+                       },
+                       {
+                           "id":  "quL5R",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button / 40 · 主操作反色 · 圆角"
+                       },
+                       {
+                           "id":  "R9Jozl",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button / 32 · 主操作反色 · 圆角"
+                       },
+                       {
+                           "id":  "IQ2sd",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button / 40 · 中性 · 圆角"
+                       },
+                       {
+                           "id":  "Y9tqW",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button / 32 · 中性 · 圆角"
+                       },
+                       {
+                           "id":  "QmWMl",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button / 32 · 描边 · 圆角"
+                       },
+                       {
+                           "id":  "hUW4H",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button / 32 · 无底紧凑 · 胶囊"
+                       },
+                       {
+                           "id":  "SB2X0",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "IconBtn / 44 · 无底 · 圆形(Ref)"
+                       },
+                       {
+                           "id":  "J5pii",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "IconBtn / 32 · 中性 · 禁用"
+                       },
+                       {
+                           "id":  "i6LC2",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Select / 40 · 下拉触发器"
+                       },
+                       {
+                           "id":  "m6NLi",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "RefGlyph / @ · 12px"
+                       },
+                       {
+                           "id":  "FaE9i",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "RefGlyph / @ · 14px"
+                       },
+                       {
+                           "id":  "Fgrwf",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "RefBase / 引用圆形底板"
+                       },
+                       {
+                           "id":  "gI9Eh",
+                           "layer":  "Atom",
+                           "domain":  "Mobile",
+                           "name":  "Button · 次要操作 (44)"
+                       },
+                       {
+                           "id":  "XKFP1",
+                           "layer":  "Atom",
+                           "domain":  "Canvas",
+                           "name":  "ParamOption · 文字选项 (32)"
+                       },
+                       {
+                           "id":  "neo6o",
+                           "layer":  "Atom",
+                           "domain":  "Canvas",
+                           "name":  "AspectOption · 比例选项 (56)"
+                       },
+                       {
+                           "id":  "uc7qT",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button · 40 · 中性禁用 · 圆角"
+                       },
+                       {
+                           "id":  "kS9qv",
+                           "layer":  "Block",
+                           "domain":  "ImageEdit",
+                           "name":  "CropPreview · 等比裁切预览示意"
+                       },
+                       {
+                           "id":  "kYfJ0",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "DesktopRefSlot · 桌面参考素材槽"
+                       },
+                       {
+                           "id":  "AkZc4",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button · 32 · 中性禁用 · 胶囊"
+                       },
+                       {
+                           "id":  "Sd6IQ",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "StatusSummary · 部分完成"
+                       },
+                       {
+                           "id":  "p3Cyc",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "StatusSummary · 待处理"
+                       },
+                       {
+                           "id":  "GCDqf",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "MobileSettingRow · 手机分组设置项 (64)"
+                       },
+                       {
+                           "id":  "n3aiTS",
+                           "layer":  "Atom",
+                           "domain":  "Mobile",
+                           "name":  "MenuItem · 44 · 触控默认"
+                       },
+                       {
+                           "id":  "g30KZ",
+                           "layer":  "Atom",
+                           "domain":  "Mobile",
+                           "name":  "MenuItem · 44 · 触控危险"
+                       },
+                       {
+                           "id":  "MRnAs",
+                           "layer":  "Atom",
+                           "domain":  "Asset",
+                           "name":  "KeywordTag · 关键词标签 (24)"
+                       },
+                       {
+                           "id":  "iFfQf",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Input · 32 · 已填写"
+                       },
+                       {
+                           "id":  "cLtU2",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "OptionBtn · 选项按钮轻量 (40)"
+                       },
+                       {
+                           "id":  "IKypk",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "SearchBar · 40 · 默认"
+                       },
+                       {
+                           "id":  "gwSuD",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "OptionBtn · 选项按钮 (40)"
+                       },
+                       {
+                           "id":  "l0aZLK",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button · 40 · 主操作禁用 · 胶囊"
+                       },
+                       {
+                           "id":  "nBXGc",
+                           "layer":  "Block",
+                           "domain":  "Common",
+                           "name":  "ModelOptionRow · 模型候选行"
+                       },
+                       {
+                           "id":  "VK5ql",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Switch · 桌面关闭"
+                       },
+                       {
+                           "id":  "Ho5jx",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button · 32 · 无底默认 · 胶囊"
+                       },
+                       {
+                           "id":  "c91Vfu",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button · 40 · 描边默认 · 圆角"
+                       },
+                       {
+                           "id":  "BgkKt",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "SelectField · 40 · 圆角"
+                       },
+                       {
+                           "id":  "fdYxn",
+                           "layer":  "Atom",
+                           "domain":  "Settings",
+                           "name":  "SecretField · 40 · 密钥显隐"
+                       },
+                       {
+                           "id":  "Kkjgz",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button · 40 · 无底默认 · 圆角"
+                       },
+                       {
+                           "id":  "iUxK0",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "MenuItem · 40 · 危险操作"
+                       },
+                       {
+                           "id":  "Q5NpE",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button / 40 · 主操作反色 · 胶囊"
+                       },
+                       {
+                           "id":  "arLXx",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button / 32 · 主操作反色 · 胶囊"
+                       },
+                       {
+                           "id":  "wJe4s",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button / 40 · 中性 · 胶囊"
+                       },
+                       {
+                           "id":  "o0TCkt",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button / 32 · 中性 · 胶囊"
+                       },
+                       {
+                           "id":  "oU4ny",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button / 40 · 描边 · 胶囊"
+                       },
+                       {
+                           "id":  "Q46rrQ",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button / 32 · 描边 · 胶囊"
+                       },
+                       {
+                           "id":  "F5l9fb",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button / 40 · 危险 · 胶囊"
+                       },
+                       {
+                           "id":  "PV2TB",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button / 40 · 无底 · 胶囊"
+                       },
+                       {
+                           "id":  "OHbc4",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Button / 32 · 无底顶栏 · 左对齐"
+                       },
+                       {
+                           "id":  "Ayeju",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Tab / 32 · 页签 · 默认"
+                       },
+                       {
+                           "id":  "iQUSy",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Tab / 32 · 页签 · 选中"
+                       },
+                       {
+                           "id":  "UZL07",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "IconBtn / 32 · 无底 · 圆角"
+                       },
+                       {
+                           "id":  "HQvfy",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "IconBtn / 32 · 中性 · 圆角"
+                       },
+                       {
+                           "id":  "yQ88Z",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "IconBtn / 32 · 无底 · 圆形"
+                       },
+                       {
+                           "id":  "TXosn",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "IconBtn / 32 · 中性 · 圆形"
+                       },
+                       {
+                           "id":  "BkQIh",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "IconBtn / 32 · 描边 · 圆形"
+                       },
+                       {
+                           "id":  "USzeg",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "IconBtn / 44 · 无底 · 圆角"
+                       },
+                       {
+                           "id":  "Y5quhK",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "IconBtn / 44 · 描边 · 圆形"
+                       },
+                       {
+                           "id":  "yywSl",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "IconBtn / 44 · 反色主发送 · 圆形"
+                       },
+                       {
+                           "id":  "Xe9Cv",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "IconBtn / 32 · 态·悬停"
+                       },
+                       {
+                           "id":  "P46Zs",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "IconBtn / 32 · 态·按下"
+                       },
+                       {
+                           "id":  "sN7e3",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "IconBtn / 32 · 态·焦点"
+                       },
+                       {
+                           "id":  "LKYWi",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "IconBtn / 32 · 态·禁用"
+                       },
+                       {
+                           "id":  "Dq8o5",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "IconBtn / 44 · 态·触控命中"
+                       },
+                       {
+                           "id":  "y2MNiL",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Input / 40 · 单行输入"
+                       },
+                       {
+                           "id":  "F4kNp",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "SearchBar / 32 · 默认"
+                       },
+                       {
+                           "id":  "O4QUN",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Select / 32 · 下拉触发器"
+                       },
+                       {
+                           "id":  "KI3i7",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Select / 40 · 模型选择器"
+                       },
+                       {
+                           "id":  "T2uhZ",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Textarea / 96 · 多行输入"
+                       },
+                       {
+                           "id":  "RqM76",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Switch / 标准开关"
+                       },
+                       {
+                           "id":  "VzDdI",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Switch / 44 · 触控开"
+                       },
+                       {
+                           "id":  "B56ewd",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Switch / 44 · 触控关"
+                       },
+                       {
+                           "id":  "AvpJ7",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "MenuItem / 40 · 图文菜单项"
+                       },
+                       {
+                           "id":  "jh9iU",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "StatusTag / 默认"
+                       },
+                       {
+                           "id":  "YAxVA",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "StatusSummary / 双行摘要"
+                       },
+                       {
+                           "id":  "z9RB4A",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "TaskBadge / 任务与保存入口"
+                       },
+                       {
+                           "id":  "x0DH3s",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "RefChip / 参考引用触发"
+                       },
+                       {
+                           "id":  "comp_tstat_1",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "TaskStatusGroup / 统一任务六态徽章"
+                       },
+                       {
+                           "id":  "enl2a",
+                           "layer":  "Atom",
+                           "domain":  "Common",
+                           "name":  "Keycap · 快捷键键帽 (16)"
+                       },
+                       {
+                           "id":  "bxry6",
+                           "layer":  "Shell",
+                           "domain":  "Desktop",
+                           "name":  "TopBar · 桌面应用顶栏 (1440×52)"
+                       },
+                       {
+                           "id":  "EHtjP",
+                           "layer":  "Block",
+                           "domain":  "Common",
+                           "name":  "AppMenu · 顶栏应用菜单"
+                       },
+                       {
+                           "id":  "Gm4ZJ",
+                           "layer":  "Block",
+                           "domain":  "Common",
+                           "name":  "AppMenuFile · 文件菜单组"
+                       },
+                       {
+                           "id":  "XpHST",
+                           "layer":  "Block",
+                           "domain":  "Common",
+                           "name":  "AppMenuItem · 菜单操作项"
+                       },
+                       {
+                           "id":  "Y6wKP",
+                           "layer":  "Block",
+                           "domain":  "Common",
+                           "name":  "AppMenuEdit · 编辑菜单组"
+                       },
+                       {
+                           "id":  "kUOfY",
+                           "layer":  "Block",
+                           "domain":  "Common",
+                           "name":  "AppMenuWindow · 窗口菜单组"
+                       },
+                       {
+                           "id":  "c8rqhw",
+                           "layer":  "Block",
+                           "domain":  "Common",
+                           "name":  "AppMenuHelp · 帮助菜单组"
+                       },
+                       {
+                           "id":  "x4PpLL",
+                           "layer":  "Shell",
+                           "domain":  "Desktop",
+                           "name":  "SidebarCollapsed · 收起侧栏 (72w)"
+                       },
+                       {
+                           "id":  "k0DyO",
+                           "layer":  "Shell",
+                           "domain":  "Desktop",
+                           "name":  "SidebarExpanded · 展开侧栏 (292w)"
+                       },
+                       {
+                           "id":  "HYmm4",
+                           "layer":  "Block",
+                           "domain":  "Common",
+                           "name":  "SidebarBrandBar · 品牌与收起栏"
+                       },
+                       {
+                           "id":  "opoKL",
+                           "layer":  "Block",
+                           "domain":  "Common",
+                           "name":  "PrimaryNav · 主导航列表"
+                       },
+                       {
+                           "id":  "dKNG9",
+                           "layer":  "Block",
+                           "domain":  "Common",
+                           "name":  "SidebarFooter · 侧栏底部入口"
+                       },
+                       {
+                           "id":  "qJ119",
+                           "layer":  "Block",
+                           "domain":  "Project",
+                           "name":  "SidebarProjects · 侧栏项目目录"
+                       },
+                       {
+                           "id":  "BaKkj",
+                           "layer":  "Block",
+                           "domain":  "Project",
+                           "name":  "ProjectRow · 项目列表行 (44)"
+                       },
+                       {
+                           "id":  "X4sMGS",
+                           "layer":  "Block",
+                           "domain":  "Project",
+                           "name":  "ProjectActionMenu · 项目操作菜单"
+                       },
+                       {
+                           "id":  "X8uaGU",
+                           "layer":  "Block",
+                           "domain":  "Extension",
+                           "name":  "SkillsLibrary · 扩展与技能库 (1200w)"
+                       },
+                       {
+                           "id":  "H4bPse",
+                           "layer":  "Block",
+                           "domain":  "Extension",
+                           "name":  "SkillTemplates · 技能模板浏览"
+                       },
+                       {
+                           "id":  "PCz3A",
+                           "layer":  "Block",
+                           "domain":  "Extension",
+                           "name":  "ConnectorsCatalog · 连接器目录"
+                       },
+                       {
+                           "id":  "YTzsZ",
+                           "layer":  "Block",
+                           "domain":  "Extension",
+                           "name":  "PartnersCatalog · 协作伙伴目录"
+                       },
+                       {
+                           "id":  "Hmgum",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "ImageTopToolbar · 图片选中悬浮栏"
+                       },
+                       {
+                           "id":  "NHe1B",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "AnnotateAction · 标注修改触发器"
+                       },
+                       {
+                           "id":  "qASdf",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "SendToAgentAction · 添加到对话触发器"
+                       },
+                       {
+                           "id":  "FpWkg",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "BottomToolbar · 画布底部工具栏"
+                       },
+                       {
+                           "id":  "vrZfK",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "ImageMoreMenu · 图片更多菜单"
+                       },
+                       {
+                           "id":  "u1v3jd",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "PointerHandMenu · 选择与抓手切换"
+                       },
+                       {
+                           "id":  "YQdD7",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "HelpMenu · 画布帮助菜单"
+                       },
+                       {
+                           "id":  "AJPbt",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "AddNodeMenu · 添加节点菜单"
+                       },
+                       {
+                           "id":  "foRa2",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "HudMinimap · 右上角 HUD 与小地图"
+                       },
+                       {
+                           "id":  "WPQ1I",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "CustomToolbar · 自定义悬浮栏"
+                       },
+                       {
+                           "id":  "e65Ho",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "NodeContextMenu · 节点右键菜单"
+                       },
+                       {
+                           "id":  "m8ksnP",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "StageContextMenu · 画布空白右键菜单"
+                       },
+                       {
+                           "id":  "fyLo3",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "ZoomArrangeBar · 缩放与画布整理栏"
+                       },
+                       {
+                           "id":  "l6JR4",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "EmptyUploadSlot · 卡片空态上传槽"
+                       },
+                       {
+                           "id":  "PwdAj",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "ImageNode · 图片节点卡"
+                       },
+                       {
+                           "id":  "ZrUy7",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "VideoNode · 视频节点卡"
+                       },
+                       {
+                           "id":  "lvNhX",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "VideoToolbar · 视频选中悬浮栏"
+                       },
+                       {
+                           "id":  "QBdP4",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "AudioNode · 音频节点卡"
+                       },
+                       {
+                           "id":  "KALHg",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "AudioToolbar · 音频选中悬浮栏"
+                       },
+                       {
+                           "id":  "xbkrQ",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "TextNode · 文本创作节点卡"
+                       },
+                       {
+                           "id":  "z3PRDO",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "StoryboardFlow · 漫剧分镜工作流卡"
+                       },
+                       {
+                           "id":  "La2AB",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "ComfyWorkflow · ComfyUI 节点管道卡"
+                       },
+                       {
+                           "id":  "tbZIJ",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "FileNode · 文件节点卡"
+                       },
+                       {
+                           "id":  "BWhZT",
+                           "layer":  "Block",
+                           "domain":  "Extension",
+                           "name":  "FeaturedSkillCard · 精选技能卡"
+                       },
+                       {
+                           "id":  "kQVlO",
+                           "layer":  "Block",
+                           "domain":  "Common",
+                           "name":  "InspirationCard · 首页灵感卡"
+                       },
+                       {
+                           "id":  "rSh1J",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "AttachmentAnnotator · 附件标注修改器"
+                       },
+                       {
+                           "id":  "TvV8I",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "VideoMoreMenu · 视频更多菜单"
+                       },
+                       {
+                           "id":  "eIBMj",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "AudioMoreMenu · 音频更多菜单"
+                       },
+                       {
+                           "id":  "d5Zfq",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "ModelParamsMenu · 通用模型参数面板"
+                       },
+                       {
+                           "id":  "YMJGv",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "AspectRatioPicker · 15 档画幅比例组"
+                       },
+                       {
+                           "id":  "mJ2RT",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "ComfySharedParams · ComfyUI 共享参数"
+                       },
+                       {
+                           "id":  "YVt97",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "PositivePromptField · 正向提示词字段"
+                       },
+                       {
+                           "id":  "MQNsV",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "ComfyToolEntry · ComfyUI 工具入口"
+                       },
+                       {
+                           "id":  "QtvQf",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "ModelPicker · 画布生成模型选择器"
+                       },
+                       {
+                           "id":  "Vlujp",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "ConnectedGraphStage · 多节点连线画布场景"
+                       },
+                       {
+                           "id":  "i12ABy",
+                           "layer":  "Block",
+                           "domain":  "ImageEdit",
+                           "name":  "EditViewBar · 图片编辑查看工具栏"
+                       },
+                       {
+                           "id":  "u6sUYy",
+                           "layer":  "Block",
+                           "domain":  "ImageEdit",
+                           "name":  "InpaintSelectionBar · 局部重绘选区栏"
+                       },
+                       {
+                           "id":  "comp_outpaint_1i",
+                           "layer":  "Block",
+                           "domain":  "ImageEdit",
+                           "name":  "OutpaintBar · 扩图比例与填充栏"
+                       },
+                       {
+                           "id":  "vySZd",
+                           "layer":  "Block",
+                           "domain":  "ImageEdit",
+                           "name":  "InpaintMoreMenu · 选区更多菜单"
+                       },
+                       {
+                           "id":  "K3N2W3",
+                           "layer":  "Block",
+                           "domain":  "ImageEdit",
+                           "name":  "BlendSlider · 融合度滑块 (44)"
+                       },
+                       {
+                           "id":  "O05cx",
+                           "layer":  "Block",
+                           "domain":  "ImageEdit",
+                           "name":  "EditModelFilter · 处理模型筛选"
+                       },
+                       {
+                           "id":  "U0NVUO",
+                           "layer":  "Block",
+                           "domain":  "ImageEdit",
+                           "name":  "ResultStrip · 已生成结果条"
+                       },
+                       {
+                           "id":  "PTZpR",
+                           "layer":  "Block",
+                           "domain":  "ImageEdit",
+                           "name":  "ImageLightbox · 图片双击灯箱"
+                       },
+                       {
+                           "id":  "F9jIt5",
+                           "layer":  "Block",
+                           "domain":  "ImageEdit",
+                           "name":  "ComparePicker · 对比图片选择器"
+                       },
+                       {
+                           "id":  "G8Ukj",
+                           "layer":  "Block",
+                           "domain":  "ImageEdit",
+                           "name":  "StateUpscale · 原位高清修复"
+                       },
+                       {
+                           "id":  "WvINu",
+                           "layer":  "Block",
+                           "domain":  "ImageEdit",
+                           "name":  "StateOutpaint · 原位扩图"
+                       },
+                       {
+                           "id":  "Z9iRgt",
+                           "layer":  "Block",
+                           "domain":  "ImageEdit",
+                           "name":  "StateInpaint · 原位局部重绘蒙版"
+                       },
+                       {
+                           "id":  "pQUeT",
+                           "layer":  "Block",
+                           "domain":  "ImageEdit",
+                           "name":  "StateLayerSplit · 原位图层拆分"
+                       },
+                       {
+                           "id":  "Y87bfG",
+                           "layer":  "Block",
+                           "domain":  "ImageEdit",
+                           "name":  "StateGridSplit · 原位宫格切分"
+                       },
+                       {
+                           "id":  "c77VI",
+                           "layer":  "Block",
+                           "domain":  "ImageEdit",
+                           "name":  "StateCompare · 原位双图对比"
+                       },
+                       {
+                           "id":  "QdLdX",
+                           "layer":  "Block",
+                           "domain":  "Asset",
+                           "name":  "AssetCard · 素材缩略卡"
+                       },
+                       {
+                           "id":  "ufoNk",
+                           "layer":  "Block",
+                           "domain":  "Asset",
+                           "name":  "AssetRow · 素材列表行"
+                       },
+                       {
+                           "id":  "q4eiN",
+                           "layer":  "Block",
+                           "domain":  "Asset",
+                           "name":  "AssetDetail · 选中素材详情栏"
+                       },
+                       {
+                           "id":  "OHh2i",
+                           "layer":  "Block",
+                           "domain":  "Asset",
+                           "name":  "TagManager · 标签管理面板"
+                       },
+                       {
+                           "id":  "zh8nk",
+                           "layer":  "Block",
+                           "domain":  "Asset",
+                           "name":  "InlineTagEditor · 卡片内联标签编辑"
+                       },
+                       {
+                           "id":  "CwdCG",
+                           "layer":  "Block",
+                           "domain":  "Asset",
+                           "name":  "ScopeMenu · 资源范围切换菜单"
+                       },
+                       {
+                           "id":  "TeUuy",
+                           "layer":  "Block",
+                           "domain":  "Asset",
+                           "name":  "TypeFilterMenu · 资产类型筛选菜单"
+                       },
+                       {
+                           "id":  "j1r4A",
+                           "layer":  "Block",
+                           "domain":  "Asset",
+                           "name":  "TagFilterMenu · 资产标签筛选菜单"
+                       },
+                       {
+                           "id":  "CUSuY",
+                           "layer":  "Block",
+                           "domain":  "Asset",
+                           "name":  "CanvasAssetDock · 画布停靠素材抽屉"
+                       },
+                       {
+                           "id":  "AjVj5",
+                           "layer":  "Block",
+                           "domain":  "Asset",
+                           "name":  "SearchEmptyState · 搜索无结果空态"
+                       },
+                       {
+                           "id":  "L2tmx",
+                           "layer":  "Block",
+                           "domain":  "Asset",
+                           "name":  "PromptDetailCard · 提示词详情卡"
+                       },
+                       {
+                           "id":  "j7FfuS",
+                           "layer":  "Block",
+                           "domain":  "Asset",
+                           "name":  "AssetDetailWorkspace · 素材详情工作区"
+                       },
+                       {
+                           "id":  "K85fub",
+                           "layer":  "Block",
+                           "domain":  "Asset",
+                           "name":  "CompactAssetBrowser · 紧凑资产浏览栏"
+                       },
+                       {
+                           "id":  "c27Fq7",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "CompactComposer · 轻量对话输入框"
+                       },
+                       {
+                           "id":  "Z1PxBJ",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "RefAssetCard · 会话参考素材卡"
+                       },
+                       {
+                           "id":  "an9LY",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "RefThumb · 参考缩略图 (72×72)"
+                       },
+                       {
+                           "id":  "jwpyH",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "NewChatEmpty · 新建会话引导态"
+                       },
+                       {
+                           "id":  "A69JRv",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "AddRefMenu · 添加参考来源菜单"
+                       },
+                       {
+                           "id":  "YMVAK",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "RefSourcePicker · 画布与本地参考选择器"
+                       },
+                       {
+                           "id":  "dnGcb",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "VoiceTranscriptDraft · 语音转写草稿条"
+                       },
+                       {
+                           "id":  "LMrTs",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "AgentModelPicker · 对话模型选择器"
+                       },
+                       {
+                           "id":  "cmpf_1",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "ComposerCanvasWide · 画布宽版输入框 (652w)"
+                       },
+                       {
+                           "id":  "cmpf_2h",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "ComposerCanvasNarrow · 画布窄版输入框 (358w)"
+                       },
+                       {
+                           "id":  "cmpf_3y",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "ComposerAgent · 主 Agent 对话输入框 (448w)"
+                       },
+                       {
+                           "id":  "cmpf_5d",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "ComposerHome · 首页创作输入框 (736w)"
+                       },
+                       {
+                           "id":  "MGxNe",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "AgentSessionAuth · Agent 会话与权限流"
+                       },
+                       {
+                           "id":  "l47wi9",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "AgentStepRow · Agent 执行阶段行"
+                       },
+                       {
+                           "id":  "OOVDf",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "PlanApprovalCard · 任务计划与审批卡"
+                       },
+                       {
+                           "id":  "g4S421",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "ApprovalActions · 审批操作按钮组"
+                       },
+                       {
+                           "id":  "tHtdj",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "InlinePlanEditor · 页内计划编辑器"
+                       },
+                       {
+                           "id":  "EaTKL",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "TaskRunDetail · 任务执行详情卡"
+                       },
+                       {
+                           "id":  "ZxOBs",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "DataTransferApproval · 数据传输审批卡"
+                       },
+                       {
+                           "id":  "C5yCOp",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "AgentSidebar · 工作台协同对话栏 (472w)"
+                       },
+                       {
+                           "id":  "LYmMd",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "ChatHeader · 会话顶栏（历史/新建/更多）"
+                       },
+                       {
+                           "id":  "VEpGo",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "AgentPromptHints · 对话快捷引导词"
+                       },
+                       {
+                           "id":  "oND4o",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "DirectChatComposer · 纯文本语音输入框"
+                       },
+                       {
+                           "id":  "YOARo",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "TaskQueueSidebar · 任务队列侧栏"
+                       },
+                       {
+                           "id":  "gt0uJ",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "TaskBatchResults · 批次输出与结果网格"
+                       },
+                       {
+                           "id":  "BnwUr",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "SettingsNav · 设置分组侧栏"
+                       },
+                       {
+                           "id":  "drHgD",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "DefaultModelPicker · 默认模型选择器"
+                       },
+                       {
+                           "id":  "SyzG7",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "MemoryPolicyCard · 记忆服务与范围卡"
+                       },
+                       {
+                           "id":  "F0fMLS",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "MemoryScopeMenu · 记忆作用范围菜单"
+                       },
+                       {
+                           "id":  "kKk2I",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "GeneralPanel · 通用设置面板 (680w)"
+                       },
+                       {
+                           "id":  "n6gXFS",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "ProfilePanel · 个人资料面板"
+                       },
+                       {
+                           "id":  "e2Zfw",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "UsageQuotaPanel · 套餐与用量面板"
+                       },
+                       {
+                           "id":  "J3SeF",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "ShortcutsPanel · 快捷键管理面板"
+                       },
+                       {
+                           "id":  "KDVbq",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "ShortcutConflictAlert · 快捷键冲突提示"
+                       },
+                       {
+                           "id":  "zfaxe",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "MemoryPanel · 记忆管理面板"
+                       },
+                       {
+                           "id":  "I9rjj",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "ExtensionsMcpPanel · 扩展与 MCP 面板"
+                       },
+                       {
+                           "id":  "v26Qv",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "NetworkProxyPanel · 网络与代理面板"
+                       },
+                       {
+                           "id":  "BpAQr",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "ManualProxyForm · 手动代理配置表单"
+                       },
+                       {
+                           "id":  "wbHh4",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "StorageBackupPanel · 数据与存储面板"
+                       },
+                       {
+                           "id":  "g22cg0",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "SecurityPrivacyPanel · 安全与隐私面板"
+                       },
+                       {
+                           "id":  "pQjSj",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "AppUpdatePanel · 软件更新面板"
+                       },
+                       {
+                           "id":  "T0onf",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "OpenSourceCredits · 开源致谢面板"
+                       },
+                       {
+                           "id":  "qXGm9",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "CreditRow · 开源致谢条目"
+                       },
+                       {
+                           "id":  "S0tP2",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "ConnectionsPanel · 模型接入总面板 (680w)"
+                       },
+                       {
+                           "id":  "j9vkPy",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "StepApiConfig · API 密钥接入步骤"
+                       },
+                       {
+                           "id":  "bIgHz",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "StepCliConfig · CLI 原生接入步骤"
+                       },
+                       {
+                           "id":  "fLQih",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "StepLocalRuntime · 本地模型接入步骤"
+                       },
+                       {
+                           "id":  "IjwHd",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "StepOAuthLogin · OAuth 账号接入步骤"
+                       },
+                       {
+                           "id":  "xwfhh",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "ConnectedList · 已添加连接列表"
+                       },
+                       {
+                           "id":  "yHGkq",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "ConnectionDetail · 连接详情与模型开关"
+                       },
+                       {
+                           "id":  "XL1Gj",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "ProviderPresets · 服务商预设网格"
+                       },
+                       {
+                           "id":  "yZAv0",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "EnabledModelsGroup · 已启用模型分组"
+                       },
+                       {
+                           "id":  "s2Lmvj",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "ConnectionStatusBanner · 连接状态反馈条"
+                       },
+                       {
+                           "id":  "gpP98",
+                           "layer":  "Block",
+                           "domain":  "Settings",
+                           "name":  "ScopeTierBar · 设置三层作用域切换"
+                       },
+                       {
+                           "id":  "KZjuE",
+                           "layer":  "Block",
+                           "domain":  "Canvas",
+                           "name":  "ReversePromptBar · 图像反推提示词面板"
+                       },
+                       {
+                           "id":  "Zxx9F",
+                           "layer":  "Block",
+                           "domain":  "Common",
+                           "name":  "OfflineLocalBanner · 离线与本机伴随降级条"
+                       },
+                       {
+                           "id":  "amdIY",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "AstraResearchCard · Astra 视觉调研助手卡"
+                       },
+                       {
+                           "id":  "K90Vg",
+                           "layer":  "Block",
+                           "domain":  "Chat",
+                           "name":  "AgentDispatchBudgetCard · 编排派发与预算门卡"
+                       },
+                       {
+                           "id":  "yMv6D",
+                           "layer":  "Block",
+                           "domain":  "Common",
+                           "name":  "LoadingSkeletonCard · 统一生成加载骨架卡"
+                       },
+                       {
+                           "id":  "hgib1",
+                           "layer":  "Shell",
+                           "domain":  "Settings",
+                           "name":  "ContentFrame · 设置内容容器 (816w)"
+                       },
+                       {
+                           "id":  "av3nU",
+                           "layer":  "Shell",
+                           "domain":  "Asset",
+                           "name":  "GlobalSearchShell · 全局搜索容器 (900w)"
+                       },
+                       {
+                           "id":  "Ld2S1",
+                           "layer":  "Shell",
+                           "domain":  "Asset",
+                           "name":  "GlobalSearchList · 搜索结果列表区 (900w)"
+                       },
+                       {
+                           "id":  "GuAqj",
+                           "layer":  "Shell",
+                           "domain":  "Asset",
+                           "name":  "AssetLibraryShell · 资产管理容器 (900w)"
+                       },
+                       {
+                           "id":  "ZxblT",
+                           "layer":  "Shell",
+                           "domain":  "Project",
+                           "name":  "ProjectLibraryShell · 项目库容器 (1368w)"
+                       },
+                       {
+                           "id":  "q39LiX",
+                           "layer":  "Shell",
+                           "domain":  "Desktop",
+                           "name":  "WorkspaceShell · 创作工作台整页壳 (1440w)"
+                       },
+                       {
+                           "id":  "K3TpkV",
+                           "layer":  "Page",
+                           "domain":  "Desktop",
+                           "name":  "Home · 首页与开始创作"
+                       },
+                       {
+                           "id":  "jg9Xv",
+                           "layer":  "Page",
+                           "domain":  "Desktop",
+                           "name":  "Workspace · 创作工作台（画布+协同对话）"
+                       },
+                       {
+                           "id":  "WL7K6",
+                           "layer":  "Page",
+                           "domain":  "Narrow",
+                           "name":  "ChatComposer · 窄窗对话与创作输入"
+                       },
+                       {
+                           "id":  "H3WOx",
+                           "layer":  "Page",
+                           "domain":  "Mobile",
+                           "name":  "ImageEditor · 手机图片编辑"
+                       },
+                       {
+                           "id":  "IPB7H",
+                           "layer":  "Page",
+                           "domain":  "Mobile",
+                           "name":  "NewChat · 手机新建创作对话"
+                       },
+                       {
+                           "id":  "a6WS4c",
+                           "layer":  "Page",
+                           "domain":  "Narrow",
+                           "name":  "Home · 窄窗首页"
+                       },
+                       {
+                           "id":  "Xns4o",
+                           "layer":  "Page",
+                           "domain":  "Narrow",
+                           "name":  "Projects · 窄窗项目库"
+                       },
+                       {
+                           "id":  "huwAv",
+                           "layer":  "Page",
+                           "domain":  "Narrow",
+                           "name":  "Extensions · 窄窗扩展与技能"
+                       },
+                       {
+                           "id":  "bgTCE",
+                           "layer":  "Page",
+                           "domain":  "Narrow",
+                           "name":  "SettingsNav · 窄窗设置分类"
+                       },
+                       {
+                           "id":  "cUgPj",
+                           "layer":  "Page",
+                           "domain":  "Narrow",
+                           "name":  "SettingsViewport · 窄窗设置视口壳"
+                       },
+                       {
+                           "id":  "WqHWq",
+                           "layer":  "Page",
+                           "domain":  "Narrow",
+                           "name":  "SettingsGeneral · 窄窗通用设置"
+                       },
+                       {
+                           "id":  "s4FUSY",
+                           "layer":  "Shell",
+                           "domain":  "Mobile",
+                           "name":  "PageShell · 手机标准壳 (390×844)"
+                       },
+                       {
+                           "id":  "BkSip",
+                           "layer":  "Block",
+                           "domain":  "Mobile",
+                           "name":  "TopHeader · 手机页头 (44)"
+                       },
+                       {
+                           "id":  "FG9eR",
+                           "layer":  "Block",
+                           "domain":  "Mobile",
+                           "name":  "FloatingTabCreate · 底部浮动导航（创作）"
+                       },
+                       {
+                           "id":  "xo7aH",
+                           "layer":  "Atom",
+                           "domain":  "Mobile",
+                           "name":  "Button · 主要操作 (44)"
+                       },
+                       {
+                           "id":  "hmX9E",
+                           "layer":  "Block",
+                           "domain":  "Mobile",
+                           "name":  "NarrowComposer · 窄屏创作输入区"
+                       },
+                       {
+                           "id":  "LbyhA",
+                           "layer":  "Block",
+                           "domain":  "Mobile",
+                           "name":  "InspirationCard · 窄屏灵感卡"
+                       },
+                       {
+                           "id":  "Xo4Y2",
+                           "layer":  "Block",
+                           "domain":  "Mobile",
+                           "name":  "SafeAreaBar · 手机状态与手势安全区"
+                       },
+                       {
+                           "id":  "UKaRz",
+                           "layer":  "Block",
+                           "domain":  "Mobile",
+                           "name":  "FabCreate · 悬浮新建按钮 (56)"
+                       },
+                       {
+                           "id":  "qIwsY",
+                           "layer":  "Block",
+                           "domain":  "Mobile",
+                           "name":  "CircleIconBtn · 触控圆形入口 (44)"
+                       },
+                       {
+                           "id":  "CgxJN",
+                           "layer":  "Block",
+                           "domain":  "Mobile",
+                           "name":  "CreationTypeCard · 创作类型视觉卡"
+                       },
+                       {
+                           "id":  "pgg7O",
+                           "layer":  "Block",
+                           "domain":  "Mobile",
+                           "name":  "BackButton · 触控返回按钮 (44)"
+                       },
+                       {
+                           "id":  "LS8X7",
+                           "layer":  "Block",
+                           "domain":  "Mobile",
+                           "name":  "FieldRow · 手机标签字段行"
+                       },
+                       {
+                           "id":  "W7KSO",
+                           "layer":  "Block",
+                           "domain":  "Mobile",
+                           "name":  "SquareMediaCard · 方形封面内容卡"
+                       },
+                       {
+                           "id":  "D8sjU",
+                           "layer":  "Block",
+                           "domain":  "Mobile",
+                           "name":  "EmptyStateCard · 手机空态引导卡"
+                       }
+                   ]
+}

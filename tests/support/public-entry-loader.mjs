@@ -3,8 +3,30 @@ import { existsSync, readFileSync } from "node:fs";
 import ts from "typescript";
 
 // Public feature entries also export UI. Node strips TS, but does not compile JSX.
+const contractsRoot = new URL("../../packages/creation-contracts/", import.meta.url);
+
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === "@kk-studio/creation-contracts") {
+      return {
+        url: new URL("index.ts", contractsRoot).href,
+        shortCircuit: true,
+      };
+    }
+    if (specifier === "@kk-studio/creation-contracts/routes") {
+      return {
+        url: new URL("routeRegistry.ts", contractsRoot).href,
+        shortCircuit: true,
+      };
+    }
+    if (specifier.startsWith("@kk-studio/creation-contracts/")) {
+      const sub = specifier.slice("@kk-studio/creation-contracts/".length);
+      for (const suffix of ["", ".ts", "/index.ts"]) {
+        const candidate = new URL(sub + suffix, contractsRoot);
+        if (existsSync(candidate))
+          return { url: candidate.href, shortCircuit: true };
+      }
+    }
     try {
       return nextResolve(specifier, context);
     } catch (error) {

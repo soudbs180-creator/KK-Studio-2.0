@@ -285,8 +285,9 @@ export function renderFeatures(features) {
     "",
     "1. 复制 [`_feature-template.md`](_feature-template.md) 为 `docs/features/feat-<name>.md`，填全入口、代码位置、测试、当前能力与差距。",
     "2. 在 `features.registry.json` 增加一条记录，状态从 PROTOTYPE/PLANNED 起步，并关联账本任务（新工作先在 task-ledger.json 建任务）。",
-    "3. 运行 `npm run features:write` 重新生成本看板，再运行 `npm run features:check`（已并入 `npm run lint`/`verify`）。",
-    "4. 功能做到 REAL 必须有同态运行证据（Web 与 Desktop 分别验证），并更新卡片、账本与 `docs/PROGRESS.md`；证据不足只能标 PARTIAL/PROTOTYPE。",
+    "3. 运行 `npm run features:write` 重新生成本看板，并刷新 [`../architecture/KK-CONTROL-FLOW-MAP.md`](../architecture/KK-CONTROL-FLOW-MAP.md) 进度快照；再运行 `npm run features:check`（已并入 `npm run lint`/`verify`）。",
+    "4. 同步更新控制流主图中该 FEAT 的完整/进行中标签与实线/虚线（见 `KK-CONTROL-FLOW-MAP` §0）。",
+    "5. 功能做到 REAL 必须有同态运行证据（Web 与 Desktop 分别验证），并更新卡片、账本与 `docs/PROGRESS.md`；证据不足只能标 PARTIAL/PROTOTYPE。",
     "",
   ];
 

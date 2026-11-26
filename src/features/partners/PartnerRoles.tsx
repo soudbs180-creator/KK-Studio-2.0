@@ -24,12 +24,17 @@ export default function PartnerRoles({
     onStatus?.(message);
   };
   return (
-    <div className="partner-roles">
-      <p className="extension-boundary">
-        伙伴是承担专门任务的 AI 角色。先选职责，再使用已接入的模型。
-      </p>
+    <div className="partner-roles" data-pencil-node="YTzsZ">
+      <div className="partner-roles-head">
+        <div>
+          <h2 className="catalog-section-title">协作伙伴</h2>
+          <p className="extension-boundary">
+            伙伴是承担专门任务的 AI 角色。先选职责，再使用已接入的模型。
+          </p>
+        </div>
+      </div>
       <div className="partner-role-grid" role="group" aria-label="协作角色">
-        {visible.map((role) => (
+        {visible.map((role, index) => (
           <button
             key={role.id}
             type="button"
@@ -40,8 +45,17 @@ export default function PartnerRoles({
               setStatus("");
             }}
           >
-            <strong>{role.name}</strong>
-            <span>{role.responsibility}</span>
+            <span className="partner-role-card-main">
+              <strong>{role.name}</strong>
+              <span>{role.responsibility}</span>
+            </span>
+            <em className="partner-role-badge">
+              {current?.id === role.id
+                ? "当前启用"
+                : index === 0
+                  ? "默认角色"
+                  : "可选角色"}
+            </em>
           </button>
         ))}
       </div>
@@ -52,12 +66,18 @@ export default function PartnerRoles({
       )}
       {current && (
         <div className="partner-role-detail">
-          <h3>{current.name}</h3>
-          <p>{current.deliverable}</p>
-          <p>
-            所需能力：{current.modelRequirement}
-            。在模型菜单选择本次任务的执行模型。
-          </p>
+          <div className="partner-role-detail-copy">
+            <div className="partner-role-detail-title">
+              <h3>{current.name}</h3>
+              <span className="partner-role-requirement">
+                所需能力：{current.modelRequirement}
+              </span>
+            </div>
+            <p>{current.deliverable}</p>
+            <small>
+              在模型菜单选择本次任务的执行模型。当前可应用角色说明，由创作区所选模型执行；自动分派不同模型尚未接入。
+            </small>
+          </div>
           <div className="settings-action-group">
             {onApply ? (
               <button
@@ -112,9 +132,6 @@ export default function PartnerRoles({
               </button>
             )}
           </div>
-          <small>
-            当前可应用角色说明，由创作区所选模型执行；自动分派不同模型尚未接入。
-          </small>
         </div>
       )}
       {status && !onStatus && <p role="status">{status}</p>}

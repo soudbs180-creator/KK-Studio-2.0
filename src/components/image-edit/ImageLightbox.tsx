@@ -140,6 +140,7 @@ export default function ImageLightbox({
       <div
         style={height}
         className={editing ? "image-editor-host" : "image-lightbox"}
+        data-pencil-node={editing ? undefined : "PTZpR"}
       >
         <CanvasImageNodeContext.Provider value={current}>
           {editing ? (
@@ -187,19 +188,19 @@ export default function ImageLightbox({
                 <nav
                   className="image-lightbox-navigation"
                   aria-label="图片浏览"
-                  data-pencil-node="ZJ26z"
+                  data-pencil-node="rEetx"
                 >
                   <button
                     type="button"
                     className="ui-button"
                     aria-label="上一张图片"
                     aria-disabled={currentRelatedIndex === 0}
-                    data-pencil-node="NTxrU"
+                    data-pencil-node="oMscA"
                     onClick={() => switchImage(-1)}
                   >
                     上一张
                   </button>
-                  <span aria-live="polite" data-pencil-node="D5mXma">
+                  <span aria-live="polite" data-pencil-node="a3xRS">
                     {currentRelatedIndex + 1} / {allRelated.length}
                   </span>
                   <button
@@ -209,7 +210,7 @@ export default function ImageLightbox({
                     aria-disabled={
                       currentRelatedIndex === allRelated.length - 1
                     }
-                    data-pencil-node="uhcVu"
+                    data-pencil-node="mjYnh"
                     onClick={() => switchImage(1)}
                   >
                     下一张

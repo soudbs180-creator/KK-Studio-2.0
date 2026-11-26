@@ -1,4 +1,8 @@
-import { cardLayout } from "../../domain/canvasGraph.ts";
+import {
+  cardVisualBounds,
+  connectionGeometry,
+  connectionRenderBounds,
+} from "../../domain/canvasGraph.ts";
 import { enclosingRect } from "../../domain/canvasViewport.ts";
 import type { CanvasOperationState } from "../../domain/canvasOperations.ts";
 import { loadStoredAsset } from "../creation/index.ts";
@@ -9,10 +13,17 @@ import { decodeImage } from "../image-edit/index.ts";
 export async function exportCanvasImage(
   state: CanvasOperationState,
 ): Promise<string> {
-  const rects = state.items.map((item) => ({
-    ...state.canvas.positions[item.id],
-    ...cardLayout(item),
-  }));
+  const items = new Map(state.items.map((item) => [item.id, item]));
+  const rects = state.items.flatMap((item) => {
+    const p = state.canvas.positions[item.id];
+    if (!p) return [];
+    const body = cardVisualBounds(item);
+    return [{ ...body, x: p.x + body.x, y: p.y + body.y }];
+  });
+  for (const edge of state.canvas.edges) {
+    const curve = connectionRenderBounds(edge, state.canvas.positions, items);
+    if (curve) rects.push(curve);
+  }
   const bounds = enclosingRect(rects);
   if (!bounds) throw new Error("画布为空，无法导出图片");
   const scale = Math.min(
@@ -31,24 +42,26 @@ export async function exportCanvasImage(
   ctx.scale(scale, scale);
   ctx.translate(32 - bounds.x, 32 - bounds.y);
   ctx.strokeStyle =
-    surface.getPropertyValue("--text-secondary").trim() || surface.color;
+    surface.getPropertyValue("--kk-border-default").trim() || surface.color;
+  ctx.lineWidth = 2;
   for (const edge of state.canvas.edges) {
-    const a = state.canvas.positions[edge.source],
-      b = state.canvas.positions[edge.target];
-    if (!a || !b) continue;
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
+    const curve = connectionGeometry(edge, state.canvas.positions, items);
+    if (curve) ctx.stroke(new Path2D(curve.path));
   }
+  ctx.lineWidth = 1;
   for (const item of state.items) {
-    const p = state.canvas.positions[item.id],
-      layout = cardLayout(item);
-    ctx.strokeRect(p.x, p.y, layout.width, layout.collapsedHeight);
+    const origin = state.canvas.positions[item.id];
+    if (!origin) continue;
+    const body = cardVisualBounds(item);
+    const p = { x: origin.x + body.x, y: origin.y + body.y };
+    ctx.fillStyle =
+      surface.getPropertyValue("--canvas-bg").trim() || surface.backgroundColor;
+    ctx.fillRect(p.x, p.y, body.width, body.height);
+    ctx.strokeRect(p.x, p.y, body.width, body.height);
     ctx.fillStyle =
       surface.getPropertyValue("--text-primary").trim() || surface.color;
     ctx.font = "20px sans-serif";
-    ctx.fillText(item.title, p.x + 16, p.y + 32, layout.width - 32);
+    ctx.fillText(item.title, p.x + 16, p.y + 32, body.width - 32);
     if (
       item.kind === "image" &&
       (item.assetId || item.preview || item.result?.src)
@@ -68,8 +81,8 @@ export async function exportCanvasImage(
         ? await renderLayeredArtboard(artboard)
         : await decodeImage(source!);
       const scale = Math.min(
-        (layout.width - 32) / image.width,
-        (layout.collapsedHeight - 64) / image.height,
+        (body.width - 32) / image.width,
+        (body.height - 64) / image.height,
       );
       ctx.drawImage(
         image,
@@ -85,9 +98,9 @@ export async function exportCanvasImage(
       "\n",
     );
     lines
-      .slice(0, Math.floor((layout.collapsedHeight - 56) / 22))
+      .slice(0, Math.floor((body.height - 56) / 22))
       .forEach((line, i) =>
-        ctx.fillText(line, p.x + 16, p.y + 64 + i * 22, layout.width - 32),
+        ctx.fillText(line, p.x + 16, p.y + 64 + i * 22, body.width - 32),
       );
   }
   return canvas.toDataURL("image/png");

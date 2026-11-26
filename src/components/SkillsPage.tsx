@@ -149,7 +149,13 @@ export default function SkillsPage({
       aria-label="扩展"
       data-extension-view={view}
       data-pencil-node={
-        view === "skills" ? (tab === "mine" ? "X8uaGU" : "H4bPse") : undefined
+        view === "skills"
+          ? tab === "mine"
+            ? "X8uaGU"
+            : "H4bPse"
+          : view === "plugins"
+            ? "vMhYV"
+            : undefined
       }
     >
       <div className="extensions-page-content">

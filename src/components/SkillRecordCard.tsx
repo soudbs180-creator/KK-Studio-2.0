@@ -67,7 +67,7 @@ export default function SkillRecordCard({
           </summary>
           <div
             className="skill-record-menu"
-            data-pencil-node="KVhFP"
+            data-pencil-node="S6DrNd"
             onClick={(event) => {
               if ((event.target as HTMLElement).closest("button")) {
                 closeMenu();

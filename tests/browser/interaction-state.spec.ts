@@ -34,7 +34,7 @@ test("画布背景在点和网格之间切换，且不污染对话面板", async
   expect(panelPattern).toBe("none");
 });
 
-test("视频声音默认关闭，关联连线随选中节点流动", async ({ page }) => {
+test("视频声音默认关闭，关联连线随选择高亮且无端点粒子", async ({ page }) => {
   await openWorkspace(page);
   const video = page.getByTestId("canvas-node-video1");
   await video.focus();
@@ -51,18 +51,18 @@ test("视频声音默认关闭，关联连线随选中节点流动", async ({ pa
       ".connection.is-related .canvas-connectors > path:not(.connection-hit)",
     )
     .all()) {
-    await expect(path).toHaveCSS("stroke", "rgb(58, 58, 64)");
+    await expect(path).toHaveCSS("stroke", "rgb(62, 62, 68)");
     await expect(path).toHaveCSS("stroke-width", "2px");
   }
   await expect(
-    page.locator(".connection.is-related .connection-particles circle"),
-  ).toHaveCount(6);
+    page.locator(".connection.is-related > svg.canvas-connectors circle"),
+  ).toHaveCount(0);
   await video.focus();
   await page.keyboard.press("Enter");
   await expect(page.locator(".connection.is-related")).toHaveCount(1);
   await expect(
-    page.locator(".connection.is-related .connection-particles circle"),
-  ).toHaveCount(3);
+    page.locator(".connection.is-related > svg.canvas-connectors circle"),
+  ).toHaveCount(0);
 });
 
 test("图片和视频占位图共享统一视觉尺寸", async ({ page }) => {

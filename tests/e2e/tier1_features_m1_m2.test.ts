@@ -36,8 +36,8 @@ const workspaceCss = readFileSync(
 );
 
 test("F01-T1-01: actual stylesheet owns both dark and light surface values", () => {
-  assert.match(css, /--kk-bg-surface:\s*#161616/u);
-  assert.match(css, /--kk-bg-surface:\s*#f2f2f2/u);
+  assert.match(css, /--kk-bg-surface:\s*#141416/u);
+  assert.match(css, /--kk-bg-surface:\s*#f4f5f7/u);
 });
 test("F01-T1-02: actual focus tokens retain light and dark contrasts", () => {
   assert.match(css, /--kk-focus-ring:\s*#dbdbdb/u);

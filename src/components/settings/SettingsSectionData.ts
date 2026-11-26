@@ -199,55 +199,58 @@ export const LEGACY_SETTINGS_ROUTE_ALIASES: Record<string, SettingsSection> = {
   skills: "extensions",
 };
 
-function legacySection(route: string): SettingsSection {
-  return LEGACY_SETTINGS_ROUTE_ALIASES[route] ?? DEFAULT_SETTINGS_SECTION;
+const STATIC_ROUTE_TARGETS: Record<string, ResolvedSettingsRoute> = {
+  "": { section: DEFAULT_SETTINGS_SECTION },
+  default: { section: DEFAULT_SETTINGS_SECTION },
+  home: { section: DEFAULT_SETTINGS_SECTION },
+  advanced: { section: "general", generalDetail: "advanced" },
+  updates: { section: "updates" },
+  shortcuts: { section: "shortcuts" },
+  comfy: { section: "providers", modelMethod: "local" },
+  comfyui: { section: "providers", modelMethod: "local" },
+  local: { section: "providers", modelMethod: "local" },
+  partners: { section: "providers" },
+  codex: { section: "providers" },
+  mcp: { section: "extensions", extensionsTab: "plugins" },
+  plugins: { section: "extensions", extensionsTab: "plugins" },
+  skill: { section: "extensions", extensionsTab: "skills" },
+  skills: { section: "extensions", extensionsTab: "skills" },
+};
+
+function resolveGatedAccountOrUsage(
+  normalized: string,
+): ResolvedSettingsRoute | undefined {
+  if (normalized === "profile" || normalized === "account") {
+    return isFeatureEntryEnabled("settings/account")
+      ? { section: "account" }
+      : {
+          section: DEFAULT_SETTINGS_SECTION,
+          unavailableNotice: "个人主页未开放（accountLocal 已关闭）。",
+        };
+  }
+  if (normalized === "plans" || normalized === "usage") {
+    return isFeatureEntryEnabled("settings/usage")
+      ? { section: "usage" }
+      : {
+          section: DEFAULT_SETTINGS_SECTION,
+          unavailableNotice: "套餐与积分未开放（creditsLocal 已关闭）。",
+        };
+  }
+  return undefined;
 }
 
 /** Preserve public links and stored IDs while consolidating their visible pages. */
 export function resolveSettingsRoute(route: string): ResolvedSettingsRoute {
   const normalized =
     typeof route === "string" ? route.trim().toLowerCase() : "";
-  // No deep link (or a wiped stored id) always lands on the essentials tier.
-  if (normalized === "" || normalized === "default" || normalized === "home")
-    return { section: DEFAULT_SETTINGS_SECTION };
-  if (normalized === "advanced")
-    return { section: "general", generalDetail: "advanced" };
-  if (normalized === "updates") return { section: "updates" };
+  const direct = STATIC_ROUTE_TARGETS[normalized];
+  if (direct) return { ...direct };
   const channel = MODEL_ACCESS_CHANNELS.find(
     ({ id }) => normalized === "model-" + id,
   );
   if (channel) return { section: "providers", modelMethod: channel.id };
-  if (normalized === "shortcuts") return { section: "shortcuts" };
-  if (normalized === "profile" || normalized === "account") {
-    if (!isFeatureEntryEnabled("settings/account"))
-      return {
-        section: DEFAULT_SETTINGS_SECTION,
-        unavailableNotice: "个人主页未开放（accountLocal 已关闭）。",
-      };
-    return { section: "account" };
-  }
-  if (normalized === "plans" || normalized === "usage") {
-    if (!isFeatureEntryEnabled("settings/usage"))
-      return {
-        section: DEFAULT_SETTINGS_SECTION,
-        unavailableNotice: "套餐与积分未开放（creditsLocal 已关闭）。",
-      };
-    return { section: "usage" };
-  }
-  if (["comfy", "comfyui", "local"].includes(normalized))
-    return { section: legacySection(normalized), modelMethod: "local" };
-  if (["partners", "codex"].includes(normalized))
-    return { section: legacySection(normalized) };
-  if (["mcp", "plugins"].includes(normalized))
-    return {
-      section: legacySection(normalized),
-      extensionsTab: "plugins",
-    };
-  if (["skill", "skills"].includes(normalized))
-    return {
-      section: legacySection(normalized),
-      extensionsTab: "skills",
-    };
+  const gated = resolveGatedAccountOrUsage(normalized);
+  if (gated) return gated;
   const canonical = LEGACY_SETTINGS_ROUTE_ALIASES[normalized] ?? normalized;
   const section = SETTINGS_SECTIONS.find((item) => item.id === canonical)?.id;
   return { section: section ?? DEFAULT_SETTINGS_SECTION };

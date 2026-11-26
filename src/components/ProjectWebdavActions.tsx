@@ -82,12 +82,19 @@ export default function ProjectWebdavActions({
       setBusy(false);
     }
   }
+  const filePickerRef = useRef<HTMLInputElement>(null);
   return (
-    <details open={search !== undefined ? true : undefined}>
-      <summary>通过 WebDAV 传输项目包</summary>
-      <fieldset disabled={busy}>
-        <label>
-          远端项目包地址
+    <details
+      className="project-webdav-panel"
+      open={search !== undefined ? true : undefined}
+    >
+      <summary className="project-webdav-summary">通过 WebDAV 传输项目包</summary>
+      <fieldset className="project-webdav-fieldset" disabled={busy}>
+        <p className="project-webdav-hint">
+          连接受信任的 WebDAV 云端目录，上传或拉取加密校验的 <code>.kkproject</code> 工程包。
+        </p>
+        <label className="project-webdav-field">
+          <span>远端项目包地址</span>
           <Input
             type="url"
             value={address}
@@ -97,81 +104,104 @@ export default function ProjectWebdavActions({
             }}
           />
         </label>
-        <label>
-          WebDAV 用户名
-          <Input
-            autoComplete="username"
-            value={username}
-            onChange={(e) => {
-              setUsername(e.target.value);
-              resetSelection();
-            }}
-          />
-        </label>
-        <label>
-          WebDAV 密码
-          <Input
-            type="password"
-            autoComplete="off"
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              resetSelection();
-            }}
-          />
-        </label>
+        <div className="project-webdav-credentials">
+          <label className="project-webdav-field">
+            <span>WebDAV 用户名</span>
+            <Input
+              autoComplete="username"
+              value={username}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                resetSelection();
+              }}
+            />
+          </label>
+          <label className="project-webdav-field">
+            <span>WebDAV 密码</span>
+            <Input
+              type="password"
+              autoComplete="off"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                resetSelection();
+              }}
+            />
+          </label>
+        </div>
         {search !== undefined && (
-          <>
+          <div className="project-webdav-remote">
             <button
               type="button"
-              className="settings-action"
+              className="ui-button project-webdav-list-btn"
               onClick={() => void list()}
             >
               读取当前账号的项目包
             </button>
-            <ul aria-label="云端项目包">
-              {names
-                .filter((name) =>
-                  name.toLowerCase().includes(search.toLowerCase()),
-                )
-                .map((name) => (
-                  <li key={name}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAddress(
-                          new URL(
-                            encodeURIComponent(name),
-                            new URL(".", address),
-                          ).href,
-                        );
-                        setVersion(null);
-                        setMessage("");
-                      }}
-                    >
-                      {name}
-                    </button>
-                  </li>
-                ))}
-            </ul>
+            {names.length > 0 && (
+              <ul className="project-webdav-list" aria-label="云端项目包">
+                {names
+                  .filter((name) =>
+                    name.toLowerCase().includes(search.toLowerCase()),
+                  )
+                  .map((name) => (
+                    <li key={name}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAddress(
+                            new URL(
+                              encodeURIComponent(name),
+                              new URL(".", address),
+                            ).href,
+                          );
+                          setVersion(null);
+                          setMessage("");
+                        }}
+                      >
+                        {name}
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+            )}
             {next && (
-              <button type="button" onClick={() => void list(next)}>
+              <button
+                type="button"
+                className="ui-button"
+                onClick={() => void list(next)}
+              >
                 加载更多项目包
               </button>
             )}
-          </>
+          </div>
         )}
-        <label>
-          本地项目包
-          <input
-            type="file"
-            accept=".kkproject"
-            onChange={(e) => setFile(e.target.files?.[0])}
-          />
-        </label>
-        <div className="settings-action-group">
+        <div className="project-webdav-file-row">
+          <span className="project-webdav-file-label">本地项目包</span>
+          <div className="project-webdav-file-control">
+            <button
+              type="button"
+              className="ui-button"
+              onClick={() => filePickerRef.current?.click()}
+            >
+              选择项目包文件
+            </button>
+            <span className="project-webdav-file-name">
+              {file ? file.name : "尚未选择 .kkproject 文件"}
+            </span>
+            <input
+              ref={filePickerRef}
+              className="project-webdav-file-input"
+              aria-label="本地项目包"
+              type="file"
+              accept=".kkproject"
+              onChange={(e) => setFile(e.target.files?.[0])}
+            />
+          </div>
+        </div>
+        <div className="settings-action-group project-webdav-actions">
           <button
-            className="settings-action"
+            className="primary-button"
             type="button"
             disabled={!address || !file}
             onClick={() => void transfer(true)}
@@ -179,7 +209,7 @@ export default function ProjectWebdavActions({
             上传项目包
           </button>
           <button
-            className="settings-action secondary"
+            className="ui-button"
             type="button"
             disabled={!address}
             onClick={() => void transfer(false)}
@@ -188,7 +218,7 @@ export default function ProjectWebdavActions({
           </button>
         </div>
       </fieldset>
-      {message && <p role="status">{message}</p>}
+      {message && <p className="project-webdav-status" role="status">{message}</p>}
     </details>
   );
 }

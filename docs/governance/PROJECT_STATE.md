@@ -6,6 +6,8 @@
 - source: `docs/governance/task-ledger.json`
 - supersededBy: null
 
+> **能力进度总览（给人/Agent 一眼看通断）**：[`../architecture/KK-CONTROL-FLOW-MAP.md`](../architecture/KK-CONTROL-FLOW-MAP.md)（`KK-CONTROL-FLOW-MAP`；快照随 `npm run features:write` 刷新）。
+
 | 项目 | 当前事实 |
 | --- | --- |
 | 正式工程 | D:/KK Design 的 Git 主库。承接分支和协调账本均登记在主仓的 .worktrees。 |

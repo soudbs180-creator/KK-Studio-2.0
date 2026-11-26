@@ -76,8 +76,7 @@
 .connection-drag-preview path {
   fill: none;
   stroke: var(--ui-selected);
-  stroke-width: 1.5px;
-  stroke-dasharray: 5 4;
+  stroke-width: var(--kk-border-width-focus);
 }
 
 .canvas-node.is-connection-target .image-preview,
@@ -159,26 +158,8 @@
 }
 .connection.is-active .canvas-connectors path:not(.connection-hit),
 .connection.is-related .canvas-connectors path:not(.connection-hit) {
-  stroke: var(--ui-connection);
+  stroke: var(--kk-border-default);
   stroke-width: 2px;
-}
-.connection-particles circle {
-  fill: var(--ui-selected);
-  filter: drop-shadow(0 0 3px var(--ui-selected));
-}
-.connection-particle-0 {
-  opacity: 1;
-}
-.connection-particle-1 {
-  opacity: 0.55;
-}
-.connection-particle-2 {
-  opacity: 0.22;
-}
-@media (prefers-reduced-motion: reduce) {
-  .connection-particles {
-    display: none;
-  }
 }
 .connection-delete,
 .connection-delete:active:not(:disabled) {

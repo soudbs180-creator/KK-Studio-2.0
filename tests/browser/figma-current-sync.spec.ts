@@ -191,7 +191,7 @@ test("Figma首页三封面和设计字体实际加载", async ({ page }, info) =
     ),
   ).toBe(true);
   const covers = page.locator(".start-inspiration-card img");
-  await expect(covers).toHaveCount(3);
+  await expect(covers).toHaveCount(4);
   expect(
     await covers.evaluateAll((images) =>
       images.map((image) => image.getAttribute("src")),
@@ -200,6 +200,7 @@ test("Figma首页三封面和设计字体实际加载", async ({ page }, info) =
     "/design/pen/inspiration-city.png",
     "/design/pen/inspiration-product.png",
     "/design/pen/inspiration-concert.png",
+    "/design/pen/inspiration-camera.png",
   ]);
   await expect
     .poll(() =>
@@ -213,8 +214,8 @@ test("Figma首页三封面和设计字体实际加载", async ({ page }, info) =
     )
     .toBe(true);
   const logo = page.locator("[data-brand-logo=hero]");
-  await expect(logo).toHaveCSS("width", "64px");
-  await expect(logo).toHaveCSS("height", "64px");
+  await expect(logo).toHaveCSS("width", "40px");
+  await expect(logo).toHaveCSS("height", "40px");
   await page.screenshot({
     path: info.outputPath("home-figma-resources-1440.png"),
   });

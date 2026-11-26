@@ -489,7 +489,7 @@ test("memoized edges retain selection, focus and current delete callbacks", asyn
   await action(page, "reset");
   await action(page, "select", "a");
   await expect(page.locator(".connection.is-related")).toHaveCount(1);
-  await expect(page.locator(".connection-particles circle")).toHaveCount(3);
+  await expect(page.locator(".canvas-connectors circle")).toHaveCount(0);
   await action(page, "visibility", false);
   await expect(page.locator(".connection-hit").first()).toHaveAttribute(
     "tabindex",

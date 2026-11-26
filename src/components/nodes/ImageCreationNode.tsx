@@ -136,11 +136,8 @@ export default function ImageCreationNode({
   return (
     <div
       className="image-creation"
-      style={
-        {
-          "--media-height": `${400 / aspectRatioForDimensions(item.mediaWidth ?? 1, item.mediaHeight ?? 1)}px`,
-        } as CSSProperties
-      }
+      data-pencil-node="PwdAj"
+      style={{ "--media-height": `${400 / aspectRatioForDimensions(item.mediaWidth ?? 1, item.mediaHeight ?? 1)}px` } as CSSProperties}
     >
       <div className="image-node-header">
         <span className="image-caption">{item.title}</span>
@@ -229,7 +226,7 @@ export default function ImageCreationNode({
             }}
           />
         ) : (
-          <span className="image-symbol">
+          <span className="image-symbol" data-pencil-node="l6JR4">
             <UiIcon name="image" size={24} />
           </span>
         )}
@@ -250,6 +247,7 @@ export default function ImageCreationNode({
         liked={liked}
         onLike={onToggleLike}
         onDelete={onDelete}
+        onApplyPrompt={(prompt) => onChange({ prompt })}
       />
       {!selected && error && (
         <p className="upload-feedback" role="status">

@@ -1,6 +1,14 @@
 import { addNodeChoice } from "../support/addNodeChoice.mjs";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { cssRgb } from "../helpers/designSystem.ts";
 import { expectApproxCssPx, openWorkspace } from "./helpers";
+
+async function tokenRgb(page: Page, name: string): Promise<string> {
+  const raw = await page.evaluate((token) =>
+    getComputedStyle(document.documentElement).getPropertyValue(token).trim(),
+  name);
+  return raw.startsWith("#") ? cssRgb(raw) : raw;
+}
 
 test.afterEach(async ({ page }, testInfo) => {
   await testInfo.attach("runtime", {
@@ -23,7 +31,10 @@ test("画布切换遵循36高容器，未接入的浏览器视图明确禁用", 
   await expectApproxCssPx(group, "width", 116);
   await expect(group).toHaveCSS("height", "36px");
   await expect(group).toHaveCSS("gap", "4px");
-  await expect(group).toHaveCSS("background-color", "rgb(26, 26, 26)");
+  await expect(group).toHaveCSS(
+    "background-color",
+    await tokenRgb(page, "--kk-bg-card"),
+  );
   for (const button of await group.getByRole("radio").all()) {
     await expect(button).toHaveCSS("height", "32px");
     await expect(button).toHaveCSS("font-size", "12px");
@@ -45,7 +56,10 @@ test("清晰度选择32高且文字可读，切换保留当前参数", async ({ 
   await node.getByRole("button", { name: "视频参数", exact: true }).click();
   const group = node.getByRole("group", { name: "清晰度", exact: true });
   await expect(group).toHaveCSS("gap", "4px");
-  await expect(group).toHaveCSS("background-color", "rgb(31, 31, 31)");
+  await expect(group).toHaveCSS(
+    "background-color",
+    await tokenRgb(page, "--kk-bg-input"),
+  );
   for (const button of await group.getByRole("button").all()) {
     await expect(button).toHaveCSS("height", "32px");
     await expect(button).toHaveCSS("font-size", "12px");
@@ -92,7 +106,10 @@ for (const workbenchFlags of [false, true]) {
       await expect(tabs).toHaveCSS("height", "48px");
       const group = tabs.locator(".task-workbench-tab-options");
       await expect(group).toHaveCSS("gap", "4px");
-      await expect(group).toHaveCSS("background-color", "rgb(31, 31, 31)");
+      await expect(group).toHaveCSS(
+        "background-color",
+        await tokenRgb(page, "--kk-bg-input"),
+      );
       await expect(group.getByRole("tab")).toHaveCount(workbenchFlags ? 6 : 4);
       for (const button of await group.getByRole("tab").all()) {
         await expect(button).toHaveCSS("height", "32px");
@@ -253,8 +270,8 @@ test("扩展标题靠左按内容排列，单一下划线随点击和缩放保�
       const selectedBox = (await buttons.nth(index).boundingBox())!;
       await expect
         .poll(async () => Math.round((await line.boundingBox())!.width))
-        .toBe(index === 0 ? Math.round(selectedBox.width) : 24);
-      await expect(line).toHaveCSS("height", index === 0 ? "32px" : "2px");
+        .toBe(Math.round(selectedBox.width));
+      await expect(line).toHaveCSS("height", "32px");
       await expect
         .poll(async () => {
           const selected = await buttons.nth(index).boundingBox();
@@ -350,17 +367,10 @@ test("开始页标题保留横向留白，点击后仅切换细胶囊", async ({
     }),
   );
   expect(textBoxes[1].left - textBoxes[0].right).toBeGreaterThanOrEqual(24);
-  const color = await buttons
-    .nth(0)
-    .evaluate((element) => getComputedStyle(element).color);
   await buttons.nth(1).click();
   await expect(buttons.nth(1)).toHaveAttribute("aria-selected", "true");
-  await expect(buttons.nth(1)).toHaveCSS("color", color);
-  await expect(buttons.nth(0)).toHaveCSS("color", color);
-  await expect(tabs.getByTestId("sliding-pill-indicator")).toHaveCSS(
-    "height",
-    "2px",
-  );
+  await expect(buttons.nth(1)).toHaveCSS("border-bottom-width", "1px");
+  await expect(tabs.getByTestId("sliding-pill-indicator")).toBeHidden();
 });
 
 test.describe("触控沿用相同控件规则", () => {

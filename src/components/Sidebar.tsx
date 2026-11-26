@@ -14,6 +14,10 @@ import {
   type AccountProfile,
 } from "../features/account/index.ts";
 
+function resolveSidebarPencilNode(collapsed: boolean): string {
+  return collapsed ? "x4PpLL" : "k0DyO";
+}
+
 export default function Sidebar({
   active,
   onNavigate,
@@ -113,9 +117,10 @@ export default function Sidebar({
     <aside
       ref={root}
       aria-label="工作台侧栏"
+      data-pencil-node={resolveSidebarPencilNode(collapsed)}
       className={`sidebar ${collapsed ? "is-collapsed" : ""} ${narrow ? "is-narrow" : ""}`}
     >
-      <div className="brand">
+      <div className="brand" data-pencil-node="HYmm4">
         <span className="logo">
           <BrandLogo />
         </span>
@@ -177,7 +182,7 @@ export default function Sidebar({
           }}
         />
       )}
-      <div className="account-row">
+      <div className="account-row" data-pencil-node="dKNG9">
         <button
           ref={accountTrigger}
           className="sidebar-account sidebar-control"

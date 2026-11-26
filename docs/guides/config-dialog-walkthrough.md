@@ -2,19 +2,19 @@
 
 > **这是什么**：按真实界面顺序，一步步写清「点哪里 → 每个字段和按钮叫什么、填什么 → 连通测试怎么看成功 / 失败 → 失败怎么恢复」。不需要懂代码。
 > **配套文档**：[配置单模板 · 复制填好丢给 AI](./ai-config-template.md) —— 想让 AI 代劳时用那一份。
-> **日期**：2026-11-09　**名称来源**：全部逐字取自 `src/components` 源码，对照表见本文第 9 节与交付报告。
+> **日期**：2026-11-09　**名称来源**：全部逐字取自 `src/components` 源码，源码对照见本文第 9 节。
 
-## 和已验收的 `kk-config-guide.md` 是什么关系
+## 配置指引入口
 
 | 文档 | 角色 | 位置 |
 | --- | --- | --- |
-| `kk-config-guide.md`（**已验收底稿**） | 给 AI 的完整执行指令与红线总纲（L0–L3、快照、逐步验收、密钥不落盘） | `D:\kk-studio\output\config-doc-20261109\kk-config-guide.md`（工作区产物，**不在仓库内**） |
+| [配置代理能力（FEAT-048）](../features/feat-048-config-tools.md) | 配置工具的适用范围与验证状态 | `D:/KK Design/docs/features/feat-048-config-tools.md` |
 | [`ai-config-template.md`](./ai-config-template.md) | 把需求写成一页配置单，复制给 AI | 本仓库 `docs/guides/ai-config-template.md` |
 | **本文 `config-dialog-walkthrough.md`** | 人照着界面点；核对 AI 说的按钮名是否真实存在 | 本仓库 `docs/guides/config-dialog-walkthrough.md` |
 
-- 底稿管「**AI 应该怎么做**」，本文管「**界面上现在实际有什么**」。两者不一致时：**界面事实以本文和源码为准，权限与安全红线以 `kk-config-guide.md` 为准**。
-- 底稿里描述的 `kk_config_*`、安全弹窗、快照回滚多数还属目标设计；本文凡源码里查不到的入口一律标 **【待界面落地】**，不编名字。
-- 三份文档互相链接，都**不含任何真实密钥**。
+- 界面名称以实际版本和源码为准。权限与密钥保护见 [AGENTS.md](../../AGENTS.md) 与[存储约定](../architecture/DATA-STORAGE.md)。
+- 配置代理、密钥输入和回滚的实现范围见 [FEAT-048](../features/feat-048-config-tools.md)。界面尚未提供的入口标为【待界面落地】。
+- 密钥只在设置界面填写。
 
 ## 先说清楚一件事
 
@@ -237,13 +237,13 @@
 | 「已修改，可撤销」通知 + 一键撤销 / 快照回滚 | 【待界面落地】 | 见第 7 节 |
 | 「账号授权」渠道标签 | 【待界面落地】 | 源码有定义但默认不渲染 |
 
-> 这些标注来自 `output/optimize-20261109/plan.md`（2.a、2.b、2.f、第 1 期 1.6）与 `kk-config-guide.md` 的目标流程，**不是当前已实现界面**。
+> 这些标注记录配置方案的目标。实际工具支持与验证状态见 [FEAT-048](../features/feat-048-config-tools.md)。
 
 ---
 
 ## 9. 名称 → 源码位置速查（节选）
 
-完整对照表（含每个按钮 / 字段名与行号）在交付报告：`D:\kk-studio\output\ph1-1.6-20261109\report.md`。
+按钮和字段按上表中的源码组件核对。
 
 | 名称 | 源文件（相对 `src/`） |
 | --- | --- |

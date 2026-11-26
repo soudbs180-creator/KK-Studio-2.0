@@ -22,6 +22,14 @@ export interface InputProps extends Omit<
   onClear?: () => void;
 }
 
+function resolveInputPencilNode(
+  type: string | undefined,
+  inputHeight: InputHeight,
+): string {
+  if (type === "search") return "F4kNp";
+  return inputHeight === "40px" ? "y2MNiL" : "iFfQf";
+}
+
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {
     inputHeight = "32px",
@@ -53,7 +61,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   };
 
   return (
-    <div className={`kk-input-wrapper ${className}`}>
+    <div
+      className={`kk-input-wrapper ${className}`}
+      data-pencil-node={resolveInputPencilNode(rest.type, inputHeight)}
+    >
       <div
         className={`kk-input-container kk-input--${
           inputHeight === "40px" ? "40" : "32"
@@ -107,6 +118,11 @@ export const Textarea = forwardRef<
   TextareaHTMLAttributes<HTMLTextAreaElement>
 >(function Textarea({ className = "", ...props }, ref) {
   return (
-    <textarea {...props} ref={ref} className={`kk-textarea ${className}`} />
+    <textarea
+      data-pencil-node="T2uhZ"
+      {...props}
+      ref={ref}
+      className={`kk-textarea ${className}`}
+    />
   );
 });

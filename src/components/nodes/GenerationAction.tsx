@@ -51,17 +51,31 @@ export function GenerationAction({
 }
 export function GenerationStatus({ generation }: { generation: Generation }) {
   if (generation.phase === "idle" && generation.available) return null;
+  const isLoading = generation.phase === "loading";
   return (
     <div
       className="local-generation-status"
       data-phase={generation.phase}
+      data-pencil-node={isLoading ? "yMv6D" : undefined}
       role="status"
     >
-      {generation.message}
-      {generation.configure && (
-        <button type="button" onClick={generation.configure}>
-          前往模型设置
-        </button>
+      <div className="local-generation-status-row">
+        <span>{generation.message}</span>
+        {generation.configure && (
+          <button type="button" onClick={generation.configure}>
+            前往模型设置
+          </button>
+        )}
+      </div>
+      {isLoading && (
+        <>
+          <small className="local-generation-skeleton-note">
+            关闭窗口或切换页面不会中断后台任务
+          </small>
+          <div className="local-generation-progress-track" aria-hidden="true">
+            <span className="local-generation-progress-bar" />
+          </div>
+        </>
       )}
     </div>
   );

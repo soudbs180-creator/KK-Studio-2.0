@@ -5,8 +5,8 @@ import { createPortal } from "react-dom";
 import { useDismissible } from "../useDismissible";
 import type { CanvasItemKind } from "../../domain/canvasItems";
 import type { AddMenuState } from "./useCanvasAddMenu";
-import { pluginStore } from "../../features/plugins/index.ts";
 import {
+  pluginStore,
   listPluginNodeDefinitions,
   getPluginNodesRevision,
   subscribePluginNodes,
@@ -21,20 +21,12 @@ type Choice = {
   activate?: () => void;
   group?: "tools" | "plugins";
   open?: boolean;
+  recommended?: boolean;
+  dividerBefore?: boolean;
   pluginIcon?: ReactNode;
 };
 
-export default function AddNodeMenu({
-  menu,
-  onChoose,
-  onChoosePlugin,
-  onChooseWorkflow,
-  onOpenStoryboard,
-  onOpenRecords,
-  onOpenDirector,
-  onOpenBlueprint,
-  onDismiss,
-}: {
+export default function AddNodeMenu(props: {
   menu: AddMenuState;
   onChoose: (kind: CanvasItemKind) => void;
   onChoosePlugin?: (type: string) => void;
@@ -45,32 +37,30 @@ export default function AddNodeMenu({
   onOpenBlueprint?: () => void;
   onDismiss: (restoreFocus?: boolean) => void;
 }) {
+  const {
+    menu,
+    onChoose,
+    onChoosePlugin,
+    onChooseWorkflow,
+    onOpenStoryboard,
+    onOpenRecords,
+    onOpenDirector,
+    onOpenBlueprint,
+    onDismiss,
+  } = props;
   const ref = useRef<HTMLDivElement>(null);
   const trigger = useRef(menu.trigger);
   trigger.current = menu.trigger;
-  useDismissible(
-    true,
-    ref,
-    () => onDismiss(),
-    menu.atPoint ? undefined : trigger,
-  );
-  const pluginState = useSyncExternalStore(
-    pluginStore.subscribe,
-    pluginStore.getState,
-  );
+  useDismissible(true, ref, () => onDismiss(), menu.atPoint ? undefined : trigger);
+  const pluginState = useSyncExternalStore(pluginStore.subscribe, pluginStore.getState);
   useSyncExternalStore(subscribePluginNodes, getPluginNodesRevision);
-  const enabledIds = new Set(
-    pluginState.plugins
-      .filter((record) => record.enabled)
-      .map((record) => record.id),
-  );
+  const enabledIds = new Set(pluginState.plugins.filter((r) => r.enabled).map((r) => r.id));
   const pluginEntries = listPluginNodeDefinitions().filter(
-    (entry) =>
-      enabledIds.has(entry.pluginId) &&
-      entry.definition.showInCreateMenu !== false,
+    (e) => enabledIds.has(e.pluginId) && e.definition.showInCreateMenu !== false,
   );
   const [group, setGroup] = useState<"main" | "tools" | "plugins">("main");
   const [selected, select] = useState<string>();
+  const [hovered, setHovered] = useState<string>();
   const position = useAddNodeMenuPosition(ref, menu, group, onDismiss);
   const tools: Choice[] = [
     ...(!menu.parentId && onOpenRecords
@@ -126,6 +116,7 @@ export default function AddNodeMenu({
               label: "图片",
               icon: "image",
               description: "图片素材与图像创作",
+              recommended: true,
               activate: () => onChoose("image"),
             },
             {
@@ -144,6 +135,7 @@ export default function AddNodeMenu({
               label: "3D 导演镜头台",
               icon: "boxes",
               description: "布置三维场景并调整机位",
+              dividerBefore: true,
               activate: onOpenDirector,
               open: true,
             },
@@ -168,6 +160,7 @@ export default function AddNodeMenu({
               label: "插件",
               icon: "puzzle",
               description: "需启用节点插件",
+              dividerBefore: true,
               group: plugins.length ? "plugins" : undefined,
             },
           ];
@@ -228,29 +221,49 @@ export default function AddNodeMenu({
           </button>
         )}
       </header>
-      <div className="add-node-items" key={group}>
+      <div
+        className="add-node-items"
+        key={group}
+        onPointerLeave={() => setHovered(undefined)}
+      >
         {choices.map((choice) => (
-          <button
-            key={choice.label}
-            type="button"
-            role="menuitem"
-            aria-label={choice.label}
-            aria-description={choice.description}
-            data-selected={selected === choice.label}
-            data-unavailable={!choice.activate && !choice.group}
-            onClick={() =>
-              choice.group ? navigate(choice.group) : select(choice.label)
-            }
-          >
-            <span className="add-node-icon-box">
-              {choice.pluginIcon || <UiIcon name={choice.icon} size={16} />}
-            </span>
-            <span className="add-node-label">
-              {choice.label}
-              {selected === choice.label && <small>{choice.description}</small>}
-            </span>
-            {choice.group && <UiIcon name="chevron-right" size={16} />}
-          </button>
+          <div key={choice.label} className="add-node-entry">
+            {choice.dividerBefore && (
+              <div className="add-node-divider" role="separator" />
+            )}
+            <button
+              type="button"
+              role="menuitem"
+              aria-label={choice.label}
+              aria-description={choice.description}
+              data-selected={selected === choice.label}
+              data-unavailable={!choice.activate && !choice.group}
+              onPointerEnter={() => setHovered(choice.label)}
+              onFocus={() => setHovered(choice.label)}
+              onClick={() =>
+                choice.group ? navigate(choice.group) : select(choice.label)
+              }
+              onDoubleClick={() => {
+                if (!choice.group && choice.activate) choice.activate();
+              }}
+            >
+              <span className="add-node-icon-box">
+                {choice.pluginIcon || <UiIcon name={choice.icon} size={20} />}
+              </span>
+              <span className="add-node-label">
+                <span className="add-node-title-row">
+                  <strong>{choice.label}</strong>
+                  {choice.recommended && (
+                    <em className="add-node-badge">推荐</em>
+                  )}
+                </span>
+                {(selected === choice.label || hovered === choice.label) && (
+                  <small>{choice.description}</small>
+                )}
+              </span>
+              {choice.group && <UiIcon name="chevron-right" size={16} />}
+            </button>
+          </div>
         ))}
       </div>
       {group === "main" && (

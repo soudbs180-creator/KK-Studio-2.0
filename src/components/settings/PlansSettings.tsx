@@ -89,7 +89,6 @@ export default function PlansSettings({
     <div
       className="pen-settings-groups"
       data-pencil-node="e2Zfw"
-      data-pencil-variant="QFcIr"
     >
       <section className="pen-settings-group">
         <h3>账户计费</h3>

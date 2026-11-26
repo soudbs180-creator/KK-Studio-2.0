@@ -209,7 +209,7 @@ export default function ReferenceReplacementDialog({
           <section
             key={row.source.id}
             className="reference-replacement-row"
-            data-pencil-node="EutNf"
+            data-pencil-node="YMVAK"
             aria-label={row.source.title + " 诊断"}
           >
             <h3>{row.source.title}</h3>

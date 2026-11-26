@@ -37,6 +37,7 @@ export default function CanvasHud({
   return (
     <div
       className="canvas-hud"
+      data-pencil-node="foRa2"
       onPointerDown={(event) => event.stopPropagation()}
       onWheel={(event) => event.stopPropagation()}
     >

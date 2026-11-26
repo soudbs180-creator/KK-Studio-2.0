@@ -99,7 +99,7 @@
 
 ### 7.1 前置检索门（功能升级 / 性能优化的起手式）
 
-**任何功能升级或性能优化动手实现之前，必须先检索领域内高星开源方案，或容器层象限 1 `D:/kk-studio/references/` 下的指定项目。** 无检索留痕的实现一律视为重复造轮子，按 `RULE-NO-REINVENT` 退回。
+**任何功能升级或性能优化动手实现之前，必须先检索领域内高星开源方案，或主仓 `D:/KK Design/docs/reference/` 下的指定项目。** 无检索留痕的实现按 `RULE-NO-REINVENT` 退回。
 
 - 检索范围：GitHub 领域 topic / 高星仓库（star 只是热度信号，不是通过判据）、`references/` 已收录项目、现有 `vendor/` 与 `src/integrations/` 已有适配层。
 - 检索留痕写入需求包或 `spec.md`：检索日期、关键词、候选清单、star 快照、来源 URL、许可初判、淘汰理由。**静态检索一律 `runtime_verified=false`**，不得据此提升 KK 功能真实度。

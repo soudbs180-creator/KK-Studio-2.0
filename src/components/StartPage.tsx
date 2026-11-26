@@ -4,13 +4,10 @@ import BrandLogo from "./BrandLogo";
 import FirstRunModelAccess from "./settings/FirstRunModelAccess.tsx";
 import StartComposer from "./StartComposer";
 import { useHorizontalScrollHint } from "./useHorizontalScrollHint";
-import {
-  emptyDraft,
-  type CreateProjectInput,
-  type CreationDraft,
-} from "../features/creation/index.ts";
+import { emptyDraft, type CreationProject, type CreateProjectInput, type CreationDraft } from "../features/creation/index.ts";
 import type { SkillRecord } from "../features/skills/index.ts";
 import { INSPIRATIONS } from "./startInspirations.ts";
+import { StartRecentProjects, StartScenarioBar, applyScenarioToDraft, chipScrollAriaLabel } from "./StartQuickLaunch.tsx";
 
 export default function StartPage({
   onCreateProject,
@@ -24,6 +21,9 @@ export default function StartPage({
   onRetrySave,
   skills = [],
   onApplySkill,
+  recentProjects = [],
+  onOpenProject,
+  onOpenProjects,
 }: {
   onCreateProject: (
     input: CreateProjectInput,
@@ -41,6 +41,9 @@ export default function StartPage({
   onRetrySave?: () => void;
   skills?: SkillRecord[];
   onApplySkill?: (record: SkillRecord) => string;
+  recentProjects?: readonly CreationProject[];
+  onOpenProject?: (id: string) => void;
+  onOpenProjects?: () => void;
 }) {
   const [localDraft, setLocalDraft] = useState(emptyDraft);
   const draft = externalDraft ?? localDraft;
@@ -48,12 +51,13 @@ export default function StartPage({
     "inspiration",
   );
   const [status, setStatus] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("H3 精选");
+  const [activePresetId, setActivePresetId] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("精选");
   const titleTabs = useRef<HTMLDivElement>(null);
   const { ref: chipRowRef, ...chipScroll } = useHorizontalScrollHint(activeTab);
   const filteredInspirations = INSPIRATIONS.filter(
     (item) =>
-      selectedCategory === "H3 精选" ||
+      selectedCategory === "精选" ||
       item.tag === selectedCategory ||
       (selectedCategory === "MV" && item.id === "mv-board"),
   );
@@ -62,19 +66,12 @@ export default function StartPage({
   ): void {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
-    const next =
-      event.key === "Home"
-        ? 0
-        : event.key === "End"
-          ? 1
-          : event.currentTarget.dataset.tab === "inspiration"
-            ? event.key === "ArrowRight"
-              ? 1
-              : 0
-            : event.key === "ArrowLeft"
-              ? 0
-              : 1;
-    const nextTab = next === 0 ? "inspiration" : "skill";
+    const isInsp = event.currentTarget.dataset.tab === "inspiration";
+    const toSkill =
+      event.key === "End" ||
+      (event.key !== "Home" &&
+        (isInsp ? event.key === "ArrowRight" : event.key !== "ArrowLeft"));
+    const nextTab = toSkill ? "skill" : "inspiration";
     setActiveTab(nextTab);
     document.getElementById(`start-tab-${nextTab}`)?.focus();
   }
@@ -94,12 +91,12 @@ export default function StartPage({
     }
   }
   return (
-    <section className="start-page" aria-label="开始创作">
+    <section className="start-page" aria-label="开始创作" data-pencil-node="BdD4P">
       <div className="start-hero">
-        <div className="start-brand">
+        <div className="start-brand" data-pencil-node="hbrand_2y">
           <BrandLogo variant="hero" />
           <h1>KK Design</h1>
-          <p>属于你的多模态 Agent 团队</p>
+          <p>属于你的多模态 Agent 创作工作台</p>
         </div>
         <StartComposer
           draft={draft}
@@ -112,6 +109,14 @@ export default function StartPage({
           modelConfigured={modelConfigured}
           skills={skills}
           onApplySkill={onApplySkill}
+        />
+        <StartScenarioBar
+          activePresetId={activePresetId}
+          onSelectPreset={(preset) => {
+            setActivePresetId(preset.id);
+            updateDraft(applyScenarioToDraft(draft, preset));
+            setStatus(`已载入「${preset.label}」提示词骨架，可直接开始创作。`);
+          }}
         />
         <FirstRunModelAccess
           disabled={modelConfigured}
@@ -133,6 +138,11 @@ export default function StartPage({
           </p>
         )}
       </div>
+      <StartRecentProjects
+        projects={recentProjects}
+        onOpenProject={onOpenProject}
+        onOpenAllProjects={onOpenProjects}
+      />
       <div className="start-discovery">
         <div
           ref={titleTabs}
@@ -199,26 +209,11 @@ export default function StartPage({
             <div
               ref={chipRowRef}
               className="start-chip-row"
-              aria-label={
-                chipScroll.left && chipScroll.right
-                  ? "灵感分类，可左右横向滚动查看更多"
-                  : chipScroll.left
-                    ? "灵感分类，可向左横向滚动查看更多"
-                    : chipScroll.right
-                      ? "灵感分类，可横向滚动查看更多"
-                      : "灵感分类"
-              }
+              aria-label={chipScrollAriaLabel(chipScroll.left, chipScroll.right)}
               data-can-scroll-left={chipScroll.left}
               data-can-scroll-right={chipScroll.right}
             >
-              {[
-                "H3 精选",
-                "特效包装",
-                "品牌广告",
-                "影视片头",
-                "MV",
-                "二次元 PV",
-              ].map((chip) => (
+              {["精选", "特效包装", "品牌广告", "影视片头", "MV", "二次元 PV", "商业棚拍"].map((chip) => (
                 <button
                   type="button"
                   className={selectedCategory === chip ? "is-selected" : ""}
@@ -247,9 +242,9 @@ export default function StartPage({
                   <p>可以先从提示词开始创作，或返回精选方向。</p>
                   <button
                     type="button"
-                    onClick={() => setSelectedCategory("H3 精选")}
+                    onClick={() => setSelectedCategory("精选")}
                   >
-                    返回 H3 精选
+                    返回精选
                   </button>
                 </div>
               ) : (
@@ -257,6 +252,7 @@ export default function StartPage({
                   <button
                     type="button"
                     className="start-inspiration-card"
+                    data-pencil-node="kQVlO"
                     key={item.id}
                     onClick={() => {
                       updateDraft({

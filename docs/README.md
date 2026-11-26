@@ -15,9 +15,10 @@
 1. [RULES.md](../RULES.md) — 开工铁律，禁止项优先。
 2. [AGENTS.md](../AGENTS.md) — 技术边界、UI/Figma 门禁与 Git 约束。
 3. [AI_RULES.md](../AI_RULES.md) — 协作分工与事实纪律。
-4. 本文件的索引表 — 定位当前任务需要的专项规范。
-5. [`governance/task-ledger.json`](governance/task-ledger.json) — 认领任务前必读。
-6. [governance/PROJECT_STATE.md](governance/PROJECT_STATE.md) — 当前项目事实。
+4. [architecture/KK-CONTROL-FLOW-MAP.md](architecture/KK-CONTROL-FLOW-MAP.md) — **产品进度与界面控制下钻图**（打开即看当前能力通断）。
+5. 本文件的索引表 — 定位当前任务需要的专项规范。
+6. [`governance/task-ledger.json`](governance/task-ledger.json) — 认领任务前必读。
+7. [governance/PROJECT_STATE.md](governance/PROJECT_STATE.md) — 当前项目事实。
 
 ## 工程文档
 
@@ -58,6 +59,7 @@ Zod 运行时安全副本升级见 [ADR-034](architecture/adr/ADR-034-zod-securi
 | [REPO-LAYOUT](architecture/REPO-LAYOUT.md)                                      | 目录、参考、vendor与文档生命周期规则        |
 | [DEPRECATIONS](architecture/DEPRECATIONS.md)                                    | 弃用/兼容登记与移除证据入口                 |
 | [ARCHITECTURE](architecture/ARCHITECTURE.md)                                    | 进程模型、模块依赖、数据流                  |
+| [KK-CONTROL-FLOW-MAP](architecture/KK-CONTROL-FLOW-MAP.md)                      | 界面控制与能力下钻图；进度快照随 features:write 刷新 |
 | [DATA-STORAGE](architecture/DATA-STORAGE.md)                                    | 存储 schema、生命周期、迁移                 |
 | [DATA-CLASSIFICATION](architecture/DATA-CLASSIFICATION.md)                      | 数据分级与处理约束                          |
 | [AIG-SWARM-RELAY-ARCHITECTURE](architecture/AIG-SWARM-RELAY-ARCHITECTURE.md)   | AIG 蜂群自驱接力与正交分轨协同架构规范      |

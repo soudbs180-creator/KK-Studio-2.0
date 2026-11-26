@@ -64,10 +64,10 @@ test("integration preserves approved runtime tokens and registered dimensions", 
     path.join(root, "src/styles/tokens.css"),
     "utf8",
   );
-  // Includes the desktop redraw dimensions verified against Pen zi6T6.
+  // Includes the 5-step Pen 00/01 surface luminance hierarchy & desktop redraw dimensions.
   assert.match(source, /--kk-stage-matte: var\(--kk-dark-1\);/);
   const approvedHash =
-    "36fb6e7003435f6ff16f546ed997ac246462ad48c400897e29daf6cc081ae139";
+    "404b6829d630acf6b82683dc52378dc35bf496e18a857fa772e5d8c96610a997";
   assert.equal(
     createHash("sha256").update(source.replace(/\r\n/g, "\n")).digest("hex"),
     approvedHash,

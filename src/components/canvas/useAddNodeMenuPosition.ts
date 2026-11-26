@@ -10,14 +10,20 @@ export function useAddNodeMenuPosition(
   const [position, setPosition] = useState({ x: 16, y: 16 });
   useLayoutEffect(() => {
     const place = (): void => {
-      const box = ref.current?.getBoundingClientRect();
-      if (!box) return;
+      const el = ref.current;
+      if (!el) return;
       const anchor = menu.trigger.getBoundingClientRect();
-      const top =
-        menu.atPoint || menu.parentId
-          ? menu.client.y
-          : anchor.top - box.height - 8;
-      const left = menu.atPoint || menu.parentId ? menu.client.x : anchor.left;
+      const anchoredAboveToolbar = !menu.atPoint && !menu.parentId;
+      el.style.maxHeight = anchoredAboveToolbar
+        ? `${Math.max(160, Math.floor(anchor.top - 24))}px`
+        : "";
+      const box = el.getBoundingClientRect();
+      const top = anchoredAboveToolbar
+        ? anchor.top - box.height - 12
+        : menu.client.y;
+      const left = anchoredAboveToolbar
+        ? Math.round(anchor.left + anchor.width / 2 - box.width / 2)
+        : menu.client.x;
       setPosition({
         x: Math.max(16, Math.min(left, innerWidth - box.width - 16)),
         y: Math.max(16, Math.min(top, innerHeight - box.height - 16)),

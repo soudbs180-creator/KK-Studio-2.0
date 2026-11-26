@@ -90,6 +90,11 @@ test("不同缩放下图片和两张视频连接均落在可见侧边正中", as
         ];
       });
     });
+    if (scale === "100%")
+      await test.info().attach("本地画布连线", {
+        body: await page.screenshot(),
+        contentType: "image/png",
+      });
     for (const delta of deltas.flat())
       expect(Math.abs(delta)).toBeLessThan(0.1);
   }
@@ -194,6 +199,36 @@ test("新增节点同事件连线仍遵守参考图能力限制", async ({ page 
     page.getByTestId(/^canvas-node-added-image-/).nth(0),
   ).toBeVisible();
   await expect(page.getByTestId(/^connector-added-image-/)).toHaveCount(0);
+});
+
+test("拖动时曲线吸附到目标左侧中点", async ({ page }) => {
+  await openWorkspace(page);
+  const source = (await page
+    .getByTestId("canvas-node-image")
+    .locator(".image-preview")
+    .boundingBox())!;
+  const target = (await page
+    .getByTestId("canvas-node-video1")
+    .locator(".video-placeholder")
+    .boundingBox())!;
+  await beginDrag(page);
+  await page.mouse.move(target.x + 10, target.y + 16, { steps: 6 });
+  const preview = page.getByTestId("connection-drag-preview").locator("path");
+  await expect(preview).toHaveAttribute("d", /^M[^C]+C/i);
+  const [first, last] = await preview.evaluate((node) => {
+    const curve = node as SVGPathElement;
+    return [0, curve.getTotalLength()].map((distance) => {
+      const point = curve
+        .getPointAtLength(distance)
+        .matrixTransform(curve.getScreenCTM()!);
+      return { x: point.x, y: point.y };
+    });
+  });
+  expect(first.x).toBeCloseTo(source.x + source.width, 1);
+  expect(first.y).toBeCloseTo(source.y + source.height / 2, 1);
+  expect(last.x).toBeCloseTo(target.x, 1);
+  expect(last.y).toBeCloseTo(target.y + target.height / 2, 1);
+  await page.mouse.up();
 });
 
 test("拖出取消和无效区域释放无残留，键盘随后仍能打开菜单", async ({ page }) => {

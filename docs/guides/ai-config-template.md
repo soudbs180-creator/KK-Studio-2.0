@@ -9,15 +9,15 @@
 > **Key 只在弹窗里填，不要贴进聊天、文档，也不要发给 AI。**
 > 本模板里 Key 那一栏只是一个「**这里不要填**」的占位符，不是让你填密钥的地方。
 
-## 和已验收的 `kk-config-guide.md` 是什么关系
+## 配置指引入口
 
 | 文档 | 给谁看 | 什么时候用 | 放在哪里 |
 | --- | --- | --- | --- |
-| `kk-config-guide.md`（**已验收底稿**） | AI | 想让 AI 全流程接管配置时，作为完整执行指令（环境探测 → 10 步 → 验收） | 工作区产物 `D:\kk-studio\output\config-doc-20261109\kk-config-guide.md`，**不在仓库内** |
+| [配置代理能力（FEAT-048）](../features/feat-048-config-tools.md) | AI | 核对实际支持的配置工具与验证范围 | `D:/KK Design/docs/features/feat-048-config-tools.md` |
 | **本文 `ai-config-template.md`** | 人 → 复制给 AI | 只想接一个模型 / 供应商，快速把要求说清楚 | 本仓库 `docs/guides/ai-config-template.md` |
 | [`config-dialog-walkthrough.md`](./config-dialog-walkthrough.md) | 人 | 自己手动在界面里点，或核对 AI 说的按钮名是不是真的 | 本仓库 `docs/guides/config-dialog-walkthrough.md` |
 
-- **总纲与红线来源**是 `kk-config-guide.md`：权限分级 L0–L3、写前快照、逐步验收、不撒谎、密钥只走「弹窗 → 系统凭据库」。本文是它的**单次任务简版**，只保留要填的 7 个占位块，规则和它一致；**冲突时以 `kk-config-guide.md` 为准**。
+- 权限、写入和密钥保护按 [AGENTS.md](../../AGENTS.md) 与[存储约定](../architecture/DATA-STORAGE.md)执行。应用支持的配置流程见 [FEAT-048](../features/feat-048-config-tools.md)。
 - **口径差异（要说清楚）**：底稿刻意不设任何密钥占位符；本模板按本任务要求保留一个显式占位符，但它写成 `{{API_KEY_请勿填写}}`，含义是「**此处禁止填写**」，只是用来提醒，不代表允许密钥进入文档。
 - **界面逐字对照**看 `config-dialog-walkthrough.md`；三份文档都**不含任何真实密钥**。
 
@@ -99,14 +99,14 @@
 
 | 项目 | 状态 | 说明 |
 | --- | --- | --- |
-| 权限级别 L0 / L1 / L2 的选择项 | 【待界面落地】 | 来自 `kk-config-guide.md` 的权限分级，目前只作为给 AI 的约束 |
+| 权限级别 L0 / L1 / L2 的选择项 | 【待界面落地】 | 原配置方案中的权限分级 |
 | 预算上限（周期 / 金额 / 超预算行为） | 【待界面落地】 | 同上；界面里目前没有预算输入项 |
 | 独立的「请填写 API Key」弹窗 | 【待界面落地】 | 当前版本 Key 在「设置 → 模型接入」页面内的表单里填，见配套说明第 4.3 节 |
 | 首页「让 AI 帮我配置」入口、拖入文档配置 | 【待界面落地】 | 属于目标设计，当前界面没有 |
 | 「已修改，可撤销」通知 + 一键撤销 / 快照回滚 | 【待界面落地】 | 目前失败或改错只能手动恢复，见配套说明第 7 节 |
 | 节点上的「自动（当前：xx）」、偏好「省钱 / 均衡 / 质量 / 本地优先」 | 【待界面落地】 | 属于目标设计，当前界面没有 |
 
-> 依据：`output/optimize-20261109/plan.md`（第 1 期 1.6、2.a、2.b、2.f）、`output/config-doc-20261109/kk-config-guide.md`。这些标注是**目标设计**，不是已实现功能，AI 不得以「已支持」的口吻描述。
+> 这些标注记录配置方案的目标。实际工具支持与验证状态见 [FEAT-048](../features/feat-048-config-tools.md)。
 
 ## 安全红线（复述底稿，别省略）
 

@@ -1,7 +1,7 @@
 {
-  "_freezeNotice": "FROZEN (TASK-GOV-V3-G4-MIGRATE-20261111)：active-work.json 已退役，claims 原文完整保留。活跃认领已收编进 TASK-COORD-LEDGER（见 D:/kk-studio/.worktrees/TASK-COORD-LEDGER/BOARD.md）；认领/交接请用 `node scripts/governance/kk-task.mjs claim|log`，模块事实见 config/modules.json 登记的 MODULE.md。",
+  "_freezeNotice": "FROZEN (TASK-GOV-V3-G4-MIGRATE-20261111)：active-work.json 已退役，claims 原文完整保留。活跃认领已收编进 TASK-COORD-LEDGER（见 D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md）；认领/交接请用 `node scripts/governance/kk-task.mjs claim|log`，模块事实见 config/modules.json 登记的 MODULE.md。",
   "deprecatedBy": "TASK-COORD-LEDGER",
-  "supersededBy": "D:/kk-studio/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+  "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
   "claims": [
     {
       "agent": "Codex",

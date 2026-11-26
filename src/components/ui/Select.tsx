@@ -29,6 +29,10 @@ export interface SelectProps<
   id?: string;
 }
 
+function resolveSelectPencilNode(selectHeight: "32px" | "40px"): string {
+  return selectHeight === "40px" ? "i6LC2" : "O4QUN";
+}
+
 export function Select<T extends string | number = string>({
   options,
   value,
@@ -158,6 +162,7 @@ export function Select<T extends string | number = string>({
   return (
     <div
       ref={containerRef}
+      data-pencil-node={resolveSelectPencilNode(selectHeight)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null))
           setIsOpen(false);

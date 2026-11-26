@@ -11,13 +11,73 @@ import { SettingRow, SettingsToggle } from "./SettingsControls";
 import AppUpdateSettings from "./AppUpdateSettings";
 import GeneralAdvancedPreferences from "./GeneralAdvancedPreferences";
 import SettingsStepper from "./SettingsStepper";
-
 import GeneralSystemSettings from "./GeneralSystemSettings";
+import SettingsScopeBar from "./SettingsScopeBar";
+import type { SettingsSection } from "./SettingsSectionData";
+
+type GeneralSubgroup = "creation" | "system";
+
+function resolveGeneralTitle(
+  short: boolean,
+  group: GeneralSubgroup | null,
+): string {
+  if (!short || !group) return "通用设置";
+  return group === "creation" ? "创作偏好" : "桌面与系统";
+}
+
+function resolveGeneralPencilNode(
+  short: boolean,
+  group: GeneralSubgroup | null,
+): string {
+  if (!short) return "kKk2I";
+  if (group === "creation") return "N9CXVH";
+  if (group === "system") return isTauri() ? "w1M1W" : "RbCQt";
+  return "IqadT";
+}
+
+function ShortGroupLinks({
+  hidden,
+  onSelect,
+}: {
+  hidden: boolean;
+  onSelect: (key: GeneralSubgroup, button: HTMLButtonElement) => void;
+}) {
+  const systemSummary = isTauri()
+    ? "关闭窗口行为、开机启动、防止休眠"
+    : "使用说明、版本状态与偏好重置";
+  return (
+    <div hidden={hidden} className="general-group-links">
+      {(["creation", "system"] as const).map((key) => {
+        const label = key === "creation" ? "创作偏好" : "桌面与系统";
+        return (
+          <button
+            key={key}
+            type="button"
+            className="package-setting-row"
+            aria-label={label}
+            onClick={(event) => onSelect(key, event.currentTarget)}
+          >
+            <span>
+              <strong>{label}</strong>
+              <small>
+                {key === "creation"
+                  ? "浮岛布局、撤销历史、生成水印"
+                  : systemSummary}
+              </small>
+            </span>
+            <UiIcon name="chevron-right" size={16} />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 interface GeneralSettingsProps {
   preferences: SettingsPreferences;
   onChange: (patch: Partial<SettingsPreferences>, message?: string) => void;
   onReset: () => void;
+  onNavigate?: (section: SettingsSection) => void;
   generalDetail?: "updates" | "advanced";
 }
 
@@ -25,14 +85,16 @@ export default function GeneralSettings({
   preferences,
   onChange,
   onReset,
+  onNavigate,
   generalDetail,
 }: GeneralSettingsProps) {
   const [short, setShort] = useState(
     () => window.matchMedia("(max-height: 640px)").matches,
   );
-  const [group, setGroup] = useState<"creation" | "system" | null>(null);
+  const [group, setGroup] = useState<GeneralSubgroup | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const returnTo = useRef<HTMLButtonElement | null>(null);
+
   useEffect(() => {
     const media = window.matchMedia("(max-height: 640px)");
     function resize() {
@@ -43,6 +105,7 @@ export default function GeneralSettings({
     media.addEventListener("change", resize);
     return () => media.removeEventListener("change", resize);
   }, []);
+
   useLayoutEffect(() => {
     if (short && group) heading.current?.focus();
     else if (returnTo.current) {
@@ -54,6 +117,9 @@ export default function GeneralSettings({
   if (generalDetail === "updates") {
     return <AppUpdateSettings />;
   }
+
+  const showOverview = !short || !group;
+  const showSystem = !short || group === "system";
 
   return (
     <>
@@ -72,65 +138,33 @@ export default function GeneralSettings({
         ref={heading}
         tabIndex={-1}
       >
-        {short && group
-          ? group === "creation"
-            ? "创作偏好"
-            : "桌面与系统"
-          : "通用设置"}
+        {resolveGeneralTitle(short, group)}
       </h2>
-      {(!short || !group) && (
-        <p className="settings-page-intro">
-          {short
-            ? "常用选项直接修改，其他偏好按组进入。"
-            : "偏好修改后立即生效；保存失败时保留选项并提供重试。"}
-        </p>
+      {showOverview && (
+        <>
+          <p className="settings-page-intro">
+            {short
+              ? "常用选项直接修改，其他偏好按组进入。"
+              : "偏好修改后立即生效；保存失败时保留选项并提供重试。"}
+          </p>
+          <SettingsScopeBar section="general" onNavigate={onNavigate} />
+        </>
       )}
       <div
         className="settings-general-rows"
-        data-pencil-node={
-          short
-            ? group === "creation"
-              ? "N9CXVH"
-              : group === "system"
-                ? isTauri()
-                  ? "w1M1W"
-                  : "RbCQt"
-                : "IqadT"
-            : "kKk2I"
-        }
+        data-pencil-node={resolveGeneralPencilNode(short, group)}
       >
-        {(!short || !group) && (
+        {showOverview && (
           <GeneralAppearance preferences={preferences} onChange={onChange} />
         )}
         {short && (
-          <div hidden={group !== null} className="general-group-links">
-            {(["creation", "system"] as const).map((key) => (
-              <button
-                key={key}
-                type="button"
-                className="package-setting-row"
-                aria-label={key === "creation" ? "创作偏好" : "桌面与系统"}
-                onClick={(event) => {
-                  returnTo.current = event.currentTarget;
-                  setGroup(key);
-                }}
-              >
-                <span>
-                  <strong>
-                    {key === "creation" ? "创作偏好" : "桌面与系统"}
-                  </strong>
-                  <small>
-                    {key === "creation"
-                      ? "浮岛布局、撤销历史、生成水印"
-                      : isTauri()
-                        ? "关闭窗口行为、开机启动、防止休眠"
-                        : "使用说明、版本状态与偏好重置"}
-                  </small>
-                </span>
-                <UiIcon name="chevron-right" size={16} />
-              </button>
-            ))}
-          </div>
+          <ShortGroupLinks
+            hidden={group !== null}
+            onSelect={(key, button) => {
+              returnTo.current = button;
+              setGroup(key);
+            }}
+          />
         )}
         <section
           hidden={short && group !== "creation"}
@@ -156,7 +190,6 @@ export default function GeneralSettings({
               onChange={(floatingLayout) => onChange({ floatingLayout })}
             />
           </SettingRow>
-
           <SettingRow
             id="historyLimit"
             title="撤销历史"
@@ -173,7 +206,6 @@ export default function GeneralSettings({
               onChange={(historyLimit) => onChange({ historyLimit })}
             />
           </SettingRow>
-
           <SettingRow
             id="watermark"
             title="生成内容水印"
@@ -187,16 +219,15 @@ export default function GeneralSettings({
             />
           </SettingRow>
         </section>
-        {(!short || group === "system") && (
+        {showSystem && (
           <GeneralSystemSettings
             short={short}
             preferences={preferences}
             onChange={onChange}
           />
         )}
-
         <div
-          hidden={short && group !== "system"}
+          hidden={!showSystem}
           className="settings-general-version"
           data-figma-node="655:142688"
         >
@@ -217,8 +248,7 @@ export default function GeneralSettings({
           </p>
         )}
       </div>
-
-      {(!short || group === "system" || generalDetail === "advanced") && (
+      {(showSystem || generalDetail === "advanced") && (
         <GeneralAdvancedPreferences
           open={generalDetail === "advanced"}
           onReset={onReset}

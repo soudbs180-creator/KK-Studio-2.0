@@ -1,21 +1,15 @@
-# Workspace map
+# 工作区地图
 
-Updated 2026-10-09. Paths are local audit locations; they are not portable runtime identifiers.
+更新于 2026-11-25。本机唯一工程入口为 `D:/KK Design`。
 
-| Area | Audited path | Status and handling |
-| --- | --- | --- |
-| Repository source | `D:/kk-studio/KK-Studio-2.0` | Canonical repository named by project rules. |
-| Parent container | `D:/kk-studio` | Container only; do not treat it as a second repository. |
-| Governance worktree | `D:/kk-studio/.worktrees/TASK-GOV-20261009-reorg` | Removed after the governance commits were merged into the primary checkout; branch and commits remain in Git. |
-| Product source | `src/`, `src-tauri/`, `vendor/`, `config/` | Current implementation inputs. |
-| Tests | `tests/` | Current verification inputs; test output remains scoped to its command/source. |
-| Governance | `docs/governance/` | Current maps, state, ledger, and handoff. |
-| Change evidence | `docs/changes/<date>-<task>/` | Dated, scoped evidence; historical unless linked by current state. |
-| Reference evidence | `docs/reference/` | Read-only research/reference index; competitor catalog is under `docs/reference/competitor/`. |
-| External audit output | `D:/kk-studio/output/` | Evidence staging outside the repository; retain provenance, never treat it as source code. |
-| User data | `%APPDATA%\kk-studio`, `%USERPROFILE%\.kk-memory` | Runtime data; never copy into the repository or worktree. |
-| Recovery archive | `D:/KK-Studio-recovery-20260921` | External read-only recovery source per project rules. |
+| 用途 | 入口 |
+| --- | --- |
+| 主仓、代码与设计 | `D:/KK Design`。以 [AGENTS.md](../../AGENTS.md) 和[仓库布局](../architecture/REPO-LAYOUT.md)为准。 |
+| 任务工作树 | `D:/KK Design/.worktrees/<TASK-ID>`。先查 [工作树生命周期](../engineering/WORKTREE-LIFECYCLE.md)与 Git 当前登记。 |
+| 实时任务台账 | `D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md`。从主仓运行 `npm run task` 更新台账。 |
+| 本地运行时数据 | `D:/KK Design/user-data/` 是项目约定的数据落点。具体启动实例以[存储约定](../architecture/DATA-STORAGE.md)与实际配置为准。 |
+| 日常 Windows 入口 | 桌面和开始菜单的「KK Design」。当前安装位于 `%LOCALAPPDATA%/Programs/KK Design/`。[启动与分享](../engineering/LAUNCHER.md) |
+| 参考资料与正式验证记录 | `docs/reference/` 和 `docs/changes/`。 |
+| 临时产物 | 主仓下的 `.tmp/output/`。隔离测试把产物写入其实际 checkout 的 `.tmp/`。 |
 
-The only approved location for new KK Studio worktrees is `D:/kk-studio/.worktrees`. Worktrees nested under `KK-Studio-2.0/.worktrees` and worktrees under `%USERPROFILE%\.codex` are inventoried and protected; they are not moved automatically because their owners and dirty state must be reconciled first.
-
-The root checkout may contain user dirty files and is outside this task's write scope. Do not reset, clean, move, delete, or overwrite it. Worktree paths recorded in the ledger are historical task ownership records and may no longer exist.
+台账旧记录和有日期的证据可能保留当时的绝对路径。查看当前状态时使用上表、`git worktree list --porcelain` 和[项目状态](PROJECT_STATE.md)。

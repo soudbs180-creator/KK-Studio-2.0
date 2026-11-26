@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from "react";
 import CanvasCollectionToolbar from "./CanvasCollectionToolbar";
 import CanvasCardMenu from "./CanvasCardMenu";
 import type { CanvasCollectionItem } from "../../domain/canvasItems";
-import { cardLayout } from "../../domain/canvasGraph";
+import { cardLayout, cardVisualBounds } from "../../domain/canvasGraph";
 import type { useCanvasControls } from "./useCanvasControls";
 import type { AddMenuRequest } from "./useCanvasAddMenu";
 import NodeActions from "./NodeActions";
@@ -49,6 +49,7 @@ export default function CanvasNodeFrame({
   );
   const variant = canvasNodeVariant(item);
   const layout = cardLayout(item);
+  const body = cardVisualBounds(item);
   const baseLayout = cardLayout({ ...item, canvasPresentation: undefined });
   const locked = item.canvasPresentation?.locked;
   const expanded = controls.selectedNode === id;
@@ -57,6 +58,10 @@ export default function CanvasNodeFrame({
       ref={frame}
       className={`canvas-node canvas-node-${variant} ${item.referenceOnly ? "is-reference-only" : ""} ${hasResultComposer ? "has-reference-composer" : ""} ${controls.selectedNode === id ? "is-selected" : ""} ${controls.dragging === "node" && controls.dragRef.current?.nodeId === id ? "is-dragging" : ""} ${connectionTarget ? "is-connection-target" : ""}`}
       data-canvas-node
+      data-body-left={body.x / layout.width}
+      data-body-top={body.y / layout.width}
+      data-body-width={body.width / layout.width}
+      data-body-height={body.height / layout.width}
       data-node-id={id}
       data-kind={item.kind}
       data-card-color={item.canvasPresentation?.color}

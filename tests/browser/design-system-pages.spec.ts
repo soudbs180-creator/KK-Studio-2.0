@@ -252,7 +252,7 @@ for (const theme of ["dark", "light"]) {
       const section = page.locator(".catalog-page");
       await expect
         .soft(section.locator("h1"))
-        .toHaveCSS("font-size", name === "扩展" ? "24px" : "28px");
+        .toHaveCSS("font-size", "28px");
       await expect
         .soft(section.locator(".catalog-page-search"))
         .toHaveCSS("height", "40px");

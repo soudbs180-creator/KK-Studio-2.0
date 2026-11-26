@@ -9,14 +9,14 @@ colors:
   primary-soft: "#7fd6b2"
   on-primary: "#0a0a0a"
   background: "#0a0a0a"
-  surface: "#161616"
-  surface-container: "#1a1a1a"
-  surface-container-high: "#202020"
+  surface: "#141416"
+  surface-container: "#1d1d20"
+  surface-container-high: "#252529"
   surface-variant: "#333333"
-  outline: "#3c3c3c"
+  outline: "#3e3e44"
   outline-control: "#858585"
-  outline-variant: "#292929"
-  input: "#1f1f1f"
+  outline-variant: "#2a2a2e"
+  input: "#101012"
   selected: "#2a2a2a"
   on-surface: "#dbdbdb"
   on-surface-variant: "#a0a0a0"
@@ -34,15 +34,15 @@ colors:
   light-primary-hover: "#2fbe86"
   light-primary-soft: "#7fd6b2"
   light-on-primary: "#0a0a0a"
-  light-background: "#ededed"
-  light-surface: "#f2f2f2"
-  light-surface-container: "#eeeeee"
-  light-surface-container-high: "#ececec"
+  light-background: "#ebecee"
+  light-surface: "#f4f5f7"
+  light-surface-container: "#ffffff"
+  light-surface-container-high: "#ffffff"
   light-surface-variant: "#eaeaea"
-  light-outline: "#c4c4c4"
+  light-outline: "#c2c6ce"
   light-outline-control: "#777777"
-  light-outline-variant: "#dedede"
-  light-input: "#e9e9e9"
+  light-outline-variant: "#dcdfe4"
+  light-input: "#eef0f3"
   light-selected: "#e0e0e0"
   light-on-surface: "#252525"
   light-on-surface-variant: "#626262"
@@ -180,7 +180,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: 36fb6e7003435f6ff16f546ed997ac246462ad48c400897e29daf6cc081ae139
+  sha256: 404b6829d630acf6b82683dc52378dc35bf496e18a857fa772e5d8c96610a997
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -402,31 +402,31 @@ x-kk-studio:
           value: "#0a0a0a"
           important: false
         - property: --kk-bg-card
-          value: "#1a1a1a"
+          value: "#1d1d20"
           important: false
         - property: --kk-bg-elevated
-          value: "#202020"
+          value: "#252529"
           important: false
         - property: --kk-bg-soft
           value: "#333333"
           important: false
         - property: --kk-bg-surface
-          value: "#161616"
+          value: "#141416"
           important: false
         - property: --kk-stage-matte
           value: var(--kk-dark-1)
           important: false
         - property: --kk-border-default
-          value: "#3c3c3c"
+          value: "#3e3e44"
           important: false
         - property: --kk-border-control
           value: "#858585"
           important: false
         - property: --kk-border-subtle
-          value: "#292929"
+          value: "#2a2a2e"
           important: false
         - property: --kk-bg-input
-          value: "#1f1f1f"
+          value: "#101012"
           important: false
         - property: --kk-neutral-selected
           value: "#2a2a2a"
@@ -1787,31 +1787,31 @@ x-kk-studio:
       atRules: []
       declarations:
         - property: --kk-bg-app
-          value: "#ededed"
+          value: "#ebecee"
           important: false
         - property: --kk-bg-card
-          value: "#eeeeee"
+          value: "#ffffff"
           important: false
         - property: --kk-bg-elevated
-          value: "#ececec"
+          value: "#ffffff"
           important: false
         - property: --kk-bg-soft
           value: "#eaeaea"
           important: false
         - property: --kk-bg-surface
-          value: "#f2f2f2"
+          value: "#f4f5f7"
           important: false
         - property: --kk-border-default
-          value: "#c4c4c4"
+          value: "#c2c6ce"
           important: false
         - property: --kk-border-control
           value: "#777777"
           important: false
         - property: --kk-border-subtle
-          value: "#dedede"
+          value: "#dcdfe4"
           important: false
         - property: --kk-bg-input
-          value: "#e9e9e9"
+          value: "#eef0f3"
           important: false
         - property: --kk-neutral-selected
           value: "#e0e0e0"

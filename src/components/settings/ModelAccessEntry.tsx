@@ -158,7 +158,9 @@ export default function ModelAccessEntry(
                 aria-label={channel.label}
                 onClick={() => choose(channel.id)}
               >
-                <UiIcon name={CHANNEL_ICONS[channel.id]} size={24} />
+                <span className="model-entry-icon-box" aria-hidden="true">
+                  <UiIcon name={CHANNEL_ICONS[channel.id]} size={20} />
+                </span>
                 <span>
                   <strong>{channel.label}</strong>
                   <small>{channel.desc}</small>
@@ -167,7 +169,12 @@ export default function ModelAccessEntry(
               </button>
             ))}
           </div>
-          <small>密钥默认隐藏。</small>
+          <div className="model-entry-preset-bar" data-pencil-node="S29wzV">
+            <span>
+              一键接入预设：OpenAI · Anthropic · DeepSeek · 阿里百炼 · SiliconFlow · OpenRouter
+            </span>
+          </div>
+          <small>密钥默认隐藏；仅在你点击测试时发送检测请求。</small>
         </section>
       )}
     </>

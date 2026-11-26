@@ -228,6 +228,16 @@ export function cardSelectionLayout(
   return layout;
 }
 
+function connectionBend(start: Point, end: Point): number {
+  const distance = end.x - start.x;
+  return distance > 0 ? distance * 0.45 : Math.max(48, -distance * 0.45);
+}
+
+export function connectionPath(start: Point, end: Point): string {
+  const bend = connectionBend(start, end);
+  return `M ${start.x} ${start.y} C ${start.x + bend} ${start.y}, ${end.x - bend} ${end.y}, ${end.x} ${end.y}`;
+}
+
 function connectionCurve(
   edge: CanvasConnection,
   nodes: Record<string, Point>,
@@ -250,7 +260,7 @@ function connectionCurve(
     x: to.x + target.x,
     y: to.y + target.y + target.height / 2,
   };
-  const bend = Math.max(48, Math.abs(end.x - start.x) * 0.45);
+  const bend = connectionBend(start, end);
   return { start, end, bend };
 }
 
@@ -278,12 +288,12 @@ export function connectionGeometry(
 ): { path: string; start: Point; end: Point; midpoint: Point } | null {
   const curve = connectionCurve(edge, nodes, items);
   if (!curve) return null;
-  const { start, end, bend } = curve;
+  const { start, end } = curve;
   return {
     start,
     end,
     midpoint: { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 },
-    path: `M ${start.x} ${start.y} C ${start.x + bend} ${start.y}, ${end.x - bend} ${end.y}, ${end.x} ${end.y}`,
+    path: connectionPath(start, end),
   };
 }
 

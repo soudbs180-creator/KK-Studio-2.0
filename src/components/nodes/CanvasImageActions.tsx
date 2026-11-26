@@ -13,6 +13,7 @@ import CanvasCardMenu, {
 } from "../canvas/CanvasCardMenu.tsx";
 import ImageSelectionToolbar from "../canvas/ImageSelectionToolbar";
 import ImageRedrawDialog from "./ImageRedrawDialog";
+import ReversePromptDialog from "./ReversePromptDialog";
 import type { EditorMode } from "../image-edit/ImageEditorHeader.tsx";
 import LayeredImageDialog from "../canvas/LayeredImageDialog.tsx";
 import {
@@ -25,6 +26,7 @@ type CardAction =
   | "layers"
   | "tags"
   | "grid"
+  | "reverse-prompt"
   | "image.outpaint"
   | "image.layer-split";
 
@@ -37,6 +39,7 @@ export default function CanvasImageActions({
   liked,
   onLike,
   onDelete,
+  onApplyPrompt,
   references,
 }: {
   item: CanvasCollectionItem;
@@ -47,6 +50,7 @@ export default function CanvasImageActions({
   liked?: boolean;
   onLike?: () => void;
   onDelete?: () => void;
+  onApplyPrompt?: (prompt: string) => void;
   references?: CanvasReference[];
 }) {
   const [action, setAction] = useState<CardAction>();
@@ -108,13 +112,21 @@ export default function CanvasImageActions({
       onSelect: () => setAction("tags"),
     });
   }
-  menuActions.push({
-    label: "宫格切片",
-    icon: "grid-2x2",
-    pencilNode: "E6Xucl",
-    disabledReason: editReason,
-    onSelect: () => setAction("grid"),
-  });
+  menuActions.push(
+    {
+      label: "反推提示词",
+      icon: "sparkles",
+      pencilNode: "KZjuE",
+      onSelect: () => setAction("reverse-prompt"),
+    },
+    {
+      label: "宫格切片",
+      icon: "grid-2x2",
+      pencilNode: "E6Xucl",
+      disabledReason: editReason,
+      onSelect: () => setAction("grid"),
+    },
+  );
 
   return (
     <>
@@ -240,6 +252,13 @@ export default function CanvasImageActions({
         <GridSplitDialog
           key={item.assetId}
           source={item}
+          onClose={closeAction}
+        />
+      )}
+      {action === "reverse-prompt" && (
+        <ReversePromptDialog
+          item={item}
+          onApply={onApplyPrompt}
           onClose={closeAction}
         />
       )}

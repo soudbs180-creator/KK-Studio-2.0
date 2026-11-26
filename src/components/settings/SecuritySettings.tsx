@@ -11,7 +11,6 @@ export default function SecuritySettings({
     <div
       className="pen-settings-groups"
       data-pencil-node="g22cg0"
-      data-pencil-variant="ywzms"
     >
       <section className="pen-settings-group">
         <h3>隐私</h3>

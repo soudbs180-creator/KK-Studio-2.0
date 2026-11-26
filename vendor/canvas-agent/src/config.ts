@@ -65,16 +65,26 @@ export function writeConfigFile(dir: string, file: string, config: CanvasAgentCo
     writeFileAtomic(file, content, 0o600);
 }
 
+function isStaleLegacyDesktopWorkspace(workspacePath: string): boolean {
+    if (process.env.KK_AGENT_DESKTOP !== "1") return false;
+    const normalized = workspacePath.replaceAll("/", "\\").toLowerCase();
+    const expectedPrefix = path.resolve(CONFIG_DIR).replaceAll("/", "\\").toLowerCase();
+    return (
+        !normalized.startsWith(expectedPrefix) &&
+        normalized.endsWith("\\kk-studio\\app\\agent\\codex-workspaces\\site")
+    );
+}
+
 /** 确保站点级 Codex 工作空间存在并已初始化。 */
 export function ensureSiteWorkspace(config: CanvasAgentConfig): SiteWorkspaceConfig {
     const current = config.workspace;
-    if (current?.workspacePath) {
+    if (current?.workspacePath && !isStaleLegacyDesktopWorkspace(current.workspacePath)) {
         const workspacePath = resolveWorkspacePath(current.workspacePath);
         initializeWorkspace(workspacePath);
         return { ...current, workspacePath };
     }
     const workspacePath = path.join(CONFIG_DIR, "codex-workspaces", "site");
-    const workspace = { workspacePath };
+    const workspace = { ...current, workspacePath };
     initializeWorkspace(workspacePath);
     saveConfig({ ...config, workspace });
     config.workspace = workspace;

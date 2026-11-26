@@ -47,7 +47,10 @@ export function Badge({
     .join(" ");
 
   return (
-    <span className={classNames}>
+    <span
+      className={classNames}
+      data-pencil-node={category ? "MRnAs" : "jh9iU"}
+    >
       {dot && <span className="kk-badge__dot" aria-hidden="true" />}
       {loading && (
         <span className="kk-badge__spinner" aria-hidden="true">

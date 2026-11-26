@@ -1267,6 +1267,9 @@ export default function App() {
                   modelConfigured={homeModelConfig.configured}
                   skills={skillRegistry.listRecords()}
                   onApplySkill={applySkillToHome}
+                  recentProjects={creation.projects}
+                  onOpenProject={openSavedProject}
+                  onOpenProjects={() => open("projects")}
                 />
               )}
               {(active === "workspace" || workspaceVisited) && (

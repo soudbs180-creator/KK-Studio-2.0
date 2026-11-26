@@ -36,7 +36,7 @@ export default function VoiceParameters({
     <div
       role="dialog"
       aria-label="语音参数选项"
-      data-pencil-node="Sdxrm"
+      data-pencil-node="d5Zfq"
       className="node-popover parameter-menu"
     >
       <label>

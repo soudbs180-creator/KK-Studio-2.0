@@ -30,6 +30,10 @@ const TEXT_MODES = [
   { value: "custom", label: "自己编写内容", instruction: "" },
 ] as const;
 
+function resolvePromptPencilNode(kind: string): string {
+  return kind === "audio" ? "QBdP4" : "xbkrQ";
+}
+
 export default function PromptCreationNode({
   item,
   selected,
@@ -56,7 +60,10 @@ export default function PromptCreationNode({
     if (selected) onExtraHeightChange(60);
   }, [selected, onExtraHeightChange]);
   return (
-    <div className="prompt-creation">
+    <div
+      className="prompt-creation"
+      data-pencil-node={resolvePromptPencilNode(item.kind)}
+    >
       <article className="demo-result-node" data-kind={item.kind}>
         <header>
           <span className="demo-type">

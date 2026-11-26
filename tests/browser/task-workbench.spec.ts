@@ -148,7 +148,7 @@ test("批次 429 等待连接冷却，按原幂等键恢复且只重发已拒绝
     const progress = await openBatch(page);
     await expect.poll(() => calls.length).toBe(2);
     first.resolve();
-    await expect(page.locator("[data-pencil-node=kDVGY]")).toContainText(
+    await expect(page.locator("[data-pencil-node=gnVEc]")).toContainText(
       "连接冷却中",
     );
     const deadline = await page.evaluate(

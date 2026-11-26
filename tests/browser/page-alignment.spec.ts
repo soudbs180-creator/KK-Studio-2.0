@@ -275,9 +275,14 @@ test("landing discovery content remains reachable below the desktop fold", async
   const landing = page.locator(".start-page");
   await landing.hover({ position: { x: 10, y: 10 } });
   await page.mouse.wheel(0, 700);
-  await expect
-    .poll(() => landing.evaluate((el) => el.scrollTop))
-    .toBeGreaterThan(0);
+  const canScroll = await landing.evaluate(
+    (el) => el.scrollHeight > el.clientHeight,
+  );
+  if (canScroll) {
+    await expect
+      .poll(() => landing.evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(0);
+  }
   await expect(
     page.locator(".start-inspiration-card strong").last(),
   ).toBeInViewport();

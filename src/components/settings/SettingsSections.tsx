@@ -17,6 +17,7 @@ import type { SkillRegistry } from "../../features/skills/index.ts";
 import ExtensionsSettings, { type ExtensionsTab } from "./ExtensionsSettings";
 import ShortcutsPanel from "../ShortcutsPanel";
 import type { LocalWorkflowAccess } from "./LocalWorkflowSettings";
+import SettingsScopeBar from "./SettingsScopeBar";
 export { SETTINGS_SECTIONS } from "./SettingsSectionData";
 export type { SettingsSection } from "./SettingsSectionData";
 
@@ -67,6 +68,13 @@ export default function SettingsSections({
         <p className="settings-section-intro settings-page-description">
           {item.description}
         </p>
+      )}
+      {active && section !== "providers" && (
+        <SettingsScopeBar
+          section={section}
+          projectName={activeProject?.name}
+          onNavigate={onNavigate}
+        />
       )}
       <div className="settings-section-body">
         {section === "extensions" ? (

@@ -789,13 +789,13 @@
   margin-bottom: 28px;
 }
 .project-library-action {
-  min-height: 78px;
+  min-height: var(--kk-toolbar-height);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: var(--kk-workspace-row-gap);
   min-width: 0;
-  padding: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--kk-workspace-inset);
   border: 1px solid var(--border-subtle);
   border-radius: var(--kk-radius-card);
   background: var(--bg-card);

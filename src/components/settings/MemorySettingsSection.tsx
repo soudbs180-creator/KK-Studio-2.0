@@ -132,9 +132,8 @@ export default function MemorySettingsSection({
     <div
       className="pen-settings-groups settings-memory-section"
       data-pencil-node="zfaxe"
-      data-pencil-variant={enabled ? undefined : "PNXrp"}
     >
-      <section className="pen-settings-group">
+      <section className="pen-settings-group" data-pencil-node="SyzG7">
         <h3>记忆偏好</h3>
         <SettingRow
           id="memory-enabled"

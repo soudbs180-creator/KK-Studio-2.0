@@ -94,6 +94,7 @@ export default function LocalHardwareSettings() {
       className="settings-detail-stack"
       aria-busy={busy}
     >
+      <LocalModelStorePanel />
       <div className="settings-section-heading">
         <h3 className="settings-detail-label">电脑配置与推荐</h3>
         <button
@@ -231,7 +232,6 @@ export default function LocalHardwareSettings() {
         </>
       )}
       <FastVideoRuntimePanel report={report} />
-      <LocalModelStorePanel />
     </section>
   );
 }

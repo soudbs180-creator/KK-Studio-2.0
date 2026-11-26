@@ -173,7 +173,7 @@ export default function VideoNode({
     nextReader.readAsDataURL(file);
   }
   return (
-    <div className="video-node">
+    <div className="video-node" data-pencil-node="ZrUy7">
       <span>
         <span className="video-label-icon">
           <UiIcon name="video" size={16} />

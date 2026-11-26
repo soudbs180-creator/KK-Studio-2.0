@@ -134,12 +134,13 @@ export default function TopBar({
     <header
       className={`topbar${desktop ? " desktop-titlebar" : ""}`}
       data-tauri-drag-region={desktop ? "" : undefined}
+      data-pencil-node="bxry6"
       ref={headerRef}
     >
       <strong data-tauri-drag-region={desktop ? "" : undefined}>
         KK Design
       </strong>
-      <nav ref={navRef} aria-label="应用菜单">
+      <nav ref={navRef} aria-label="应用菜单" data-pencil-node="EHtjP">
         {Object.entries(entries).map(([label, items]) => (
           <div className="top-menu" key={label}>
             <button

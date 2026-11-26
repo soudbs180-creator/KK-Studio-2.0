@@ -389,7 +389,7 @@ export function startHttpServer() {
         const result = await listCodexThreads(emit, { cwd: workspace.workspacePath, searchTerm: String(req.query.searchTerm || "") });
         res.json({ ok: true, workspace, conversation: session.conversationStateSnapshot, ...result });
     }));
-    // KK Studio: prepare only the expected empty session under the Codex mutation lock.
+    // KK Design: prepare only the expected empty session under the Codex mutation lock.
     app.post("/agent/codex/conversation/prepare", codexMutation(async (req, res) => {
         const result = await prepareIdleConversation(req.body, {
             hasClient: (clientId) => session.hasClient(clientId),

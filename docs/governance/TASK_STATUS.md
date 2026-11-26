@@ -1,4 +1,4 @@
-> status: superseded · supersededBy: BOARD.md (D:/kk-studio/.worktrees/TASK-COORD-LEDGER/BOARD.md) · 本快照已由 TASK-GOV-V3-G4-MIGRATE-20261111 收编退役；任务状态唯一入口为 TASK-COORD-LEDGER/BOARD.md；后续留痕请用 `node scripts/governance/kk-task.mjs log`，模块事实以 config/modules.json 登记的 MODULE.md 为准。原元数据块按历史原文保留（snapshot:check 生命周期门禁要求）。
+> status: superseded · supersededBy: BOARD.md (D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md) · 本快照已由 TASK-GOV-V3-G4-MIGRATE-20261111 收编退役；任务状态唯一入口为 TASK-COORD-LEDGER/BOARD.md；后续留痕请用 `node scripts/governance/kk-task.mjs log`，模块事实以 config/modules.json 登记的 MODULE.md 为准。原元数据块按历史原文保留（snapshot:check 生命周期门禁要求）。
 # Task status snapshot
 
 - docId: TASK_STATUS

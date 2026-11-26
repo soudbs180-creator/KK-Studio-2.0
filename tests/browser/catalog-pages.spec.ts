@@ -278,9 +278,9 @@ test("首页筛选无匹配项时显示真实空态并可返回精选", async ({
     ).toBeVisible();
   }
   await discovery
-    .getByRole("button", { name: "返回 H3 精选", exact: true })
+    .getByRole("button", { name: "返回精选", exact: true })
     .click();
-  await expect(discovery.locator(".start-inspiration-card")).toHaveCount(3);
+  await expect(discovery.locator(".start-inspiration-card")).toHaveCount(4);
 });
 
 test("窄屏首页分类 chips 溢出时提供横向滚动提示", async ({ page }) => {
@@ -341,9 +341,9 @@ test("首页灵感卡片媒体遵循当前桌面和手机比例", async ({ page 
           return box.width / box.height;
         }),
       );
-    expect(ratios).toHaveLength(3);
+    expect(ratios).toHaveLength(4);
     for (const ratio of ratios)
-      expect(ratio).toBeCloseTo(width < 768 ? 16 / 9 : 318 / 336, 1);
+      expect(ratio).toBeCloseTo(width < 768 ? 16 / 9 : 16 / 10, 1);
   }
 });
 

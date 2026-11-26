@@ -24,12 +24,18 @@ export default function SkillTemplates({
 }) {
   return (
     <div className="skill-template-library">
-      <header className="skill-template-header">
-        <h1>本地技能模板</h1>
-        <button className="ui-button" type="button" onClick={onBack}>
-          返回技能库 <UiIcon name="arrow-left" size={14} />
-        </button>
+      <header className="catalog-page-header skill-template-header">
+        <div>
+          <h1>本地技能模板</h1>
+          <p>本地演示 Prototype；没有联网目录、官方安装或下载统计。</p>
+        </div>
+        <div className="catalog-page-actions">
+          <button className="ui-button" type="button" onClick={onBack}>
+            返回技能库 <UiIcon name="arrow-left" size={14} />
+          </button>
+        </div>
       </header>
+      <div className="catalog-page-rule" data-pencil-node="CodAH" />
       <div className="catalog-card-grid skill-template-grid">
         {SKILL_EXAMPLES.map(([cover, name, description]) => (
           <button

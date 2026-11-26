@@ -757,7 +757,7 @@
 }
 .canvas-connectors path {
   fill: none;
-  stroke: var(--ui-connection);
+  stroke: var(--kk-border-default);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
 }

@@ -72,7 +72,6 @@ export default function ShortcutsManagementPage() {
     <div
       className="pen-settings-page"
       data-pencil-node="J3SeF"
-      data-pencil-variant="j9QQOQ"
     >
       <h2 className="settings-page-title" id="settings-section-title">
         {editing ? "快捷键管理" : "快捷键"}

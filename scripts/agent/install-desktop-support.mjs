@@ -92,6 +92,7 @@ const patches = [
     "src/agent/codex-client.ts",
     "            threadId = thread.id;\n            if (preheat)",
     '            threadId = thread.id;\n            // Persist an empty durable thread without sending a model turn.\n            await this.request("thread/name/set", { threadId, name: "KK Design" });\n            if (preheat)',
+    '            threadId = thread.id;\n            // Persist an empty durable thread without sending a model turn.\n            await this.request("thread/name/set", { threadId, name: "KK Studio" });\n            if (preheat)',
   ],
   [
     "src/agent/codex-protocol.ts",
@@ -119,7 +120,11 @@ const existingHelper = await fs.readFile(helperPath, "utf8").catch((error) => {
   if (error.code !== "ENOENT") throw error;
   return null;
 });
-if (existingHelper !== null && existingHelper !== helper)
+if (
+  existingHelper !== null &&
+  existingHelper.replaceAll("\r\n", "\n").replaceAll("KK Studio", "KK Design") !==
+    helper.replaceAll("\r\n", "\n").replaceAll("KK Studio", "KK Design")
+)
   throw Error(
     "Agent shutdown gate has local edits; reconcile before building.",
   );

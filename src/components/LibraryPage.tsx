@@ -14,10 +14,19 @@ import { SKILLS, WORKFLOWS } from "./libraryCatalogSamples";
 
 type CatalogView = "projects" | "skills" | "comfyui";
 
+function catalogShellPencilNode(view: CatalogView): string | undefined {
+  return view === "projects" ? "ZxblT" : undefined;
+}
+
+function catalogTabPencilNode(selected: boolean): string {
+  return selected ? "iQUSy" : "Ayeju";
+}
+
 function pageMeta(view: CatalogView) {
   if (view === "projects")
     return {
       title: "项目库",
+      subtitle: "整理创作页面、管理项目资产，集中呈现项目内容",
       primary: "新建项目",
       secondary: "查看教程",
     };
@@ -114,6 +123,7 @@ export default function LibraryPage({
     <section
       className={`catalog-page catalog-page-${view} page-template-shell page-template-${template}`}
       data-template={template}
+      data-pencil-node={catalogShellPencilNode(view)}
       aria-label={meta.title}
     >
       <CatalogPageHeader
@@ -155,6 +165,7 @@ export default function LibraryPage({
               key={item}
               type="button"
               role="tab"
+              data-pencil-node={catalogTabPencilNode(tab === item)}
               aria-selected={tab === item}
               onClick={() => setTab(item)}
             >
@@ -167,7 +178,7 @@ export default function LibraryPage({
             variant={view === "projects" ? "pill" : "line"}
           />
         </div>
-        <label className="catalog-page-search">
+        <label className="catalog-page-search" data-pencil-node="F4kNp">
           <UiIcon name="search" size={16} />
           <input
             aria-label={`搜索${meta.title}`}

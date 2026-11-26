@@ -2055,6 +2055,45 @@ async fn concurrency_is_locked(
 
 // ========== 主函数 ==========
 
+fn report_fatal_startup(log_root: Option<&Path>, stage: &str, detail: &str) -> ! {
+    let message = format!("{stage}\n\n{detail}");
+    eprintln!("{stage}: {detail}");
+    if let Some(root) = log_root {
+        let log_dir = root.join("logs");
+        let _ = fs::create_dir_all(&log_dir);
+        let timestamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let line = format!("[{timestamp}] {stage}: {detail}\n");
+        let _ = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(log_dir.join("startup-error.log"))
+            .and_then(|mut file| std::io::Write::write_all(&mut file, line.as_bytes()));
+    }
+    #[cfg(target_os = "windows")]
+    if std::env::var_os("CI").is_none()
+        && std::env::var_os("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS").is_none()
+        && std::env::var_os("KK_HEADLESS_STARTUP").is_none()
+    {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
+        let mut title_utf16: Vec<u16> = "KK Design 启动失败".encode_utf16().collect();
+        title_utf16.push(0);
+        let mut body_utf16: Vec<u16> = message.encode_utf16().collect();
+        body_utf16.push(0);
+        unsafe {
+            MessageBoxW(
+                std::ptr::null_mut(),
+                body_utf16.as_ptr(),
+                title_utf16.as_ptr(),
+                MB_OK | MB_ICONERROR,
+            );
+        }
+    }
+    std::process::exit(1);
+}
+
 fn main() {
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--code-project")) {
         match code_project::from_args(std::env::args_os().skip(2).collect()) {
@@ -2074,30 +2113,33 @@ fn main() {
         return;
     }
     #[cfg(windows)]
-    let Some(_workbench) =
-        workbench_instance::acquire(std::env::args_os().any(|a| a == "--switch-workspace"))
-            .expect("无法激活工作台窗口")
-    else {
+    let Some(_workbench) = (match workbench_instance::acquire(
+        std::env::args_os().any(|a| a == "--switch-workspace"),
+    ) {
+        Ok(instance) => instance,
+        Err(error) => report_fatal_startup(None, "无法激活工作台窗口", &error.to_string()),
+    }) else {
         return;
     };
-    let paths = storage_paths::AppPaths::initialize().expect("KK Design 无法初始化用户数据目录");
+    let paths = match storage_paths::AppPaths::initialize() {
+        Ok(paths) => paths,
+        Err(error) => report_fatal_startup(None, "KK Design 无法初始化用户数据目录", &error),
+    };
     let comfy_process = comfy_runtime::ComfyRuntime::with_logs(paths.root.join("logs/comfyui"));
-    let authority = match native_root_authority::NativeRootAuthority::elect(&paths)
-        .expect("KK Design 无法取得仓库所有权")
-    {
-        Some(authority) => authority,
-        None => {
+    let authority = match native_root_authority::NativeRootAuthority::elect(&paths) {
+        Ok(Some(authority)) => authority,
+        Ok(None) => {
             if let Err(error) =
                 tauri::async_runtime::block_on(native_activation::activate_existing(
                     &paths.root,
                     std::time::Duration::from_secs(10),
                 ))
             {
-                eprintln!("{error}");
-                std::process::exit(1);
+                report_fatal_startup(Some(&paths.root), "KK Design 无法唤醒已运行窗口", &error);
             }
             return;
         }
+        Err(error) => report_fatal_startup(Some(&paths.root), "KK Design 无法取得仓库所有权", &error),
     };
     let (memory_path, legacy_memory_path) = memory_paths(paths.memory.clone(), paths.isolated);
     let config_path = paths.config;
@@ -2105,10 +2147,14 @@ fn main() {
     let assets = Arc::clone(&authority.assets);
     // Legacy memory is validated and migrated only when enabled memory is first read.
     let task_host = Arc::clone(&authority.task_host);
-    let event_bus = Arc::new(
-        event_bus::EventBus::open(&paths.root.join("events.db"))
-            .expect("KK Design 无法初始化 EventBus 数据库"),
-    );
+    let event_bus = match event_bus::EventBus::open(&paths.root.join("events.db")) {
+        Ok(bus) => Arc::new(bus),
+        Err(error) => report_fatal_startup(
+            Some(&paths.root),
+            "KK Design 无法初始化 EventBus 数据库",
+            &error.to_string(),
+        ),
+    };
     let idle_weak = Arc::downgrade(&event_bus);
     tauri::async_runtime::spawn(async move {
         let mut interval = tokio::time::interval(std::time::Duration::from_secs(30));
@@ -2130,10 +2176,16 @@ fn main() {
     let setup_command_bus = Arc::clone(&command_bus);
     let setup_task_host = Arc::clone(&task_host);
     let setup_event_bus = Arc::clone(&event_bus);
-    let activation = tauri::async_runtime::block_on(native_activation::ActivationServer::start(
+    let activation = match tauri::async_runtime::block_on(native_activation::ActivationServer::start(
         Arc::clone(&authority),
-    ))
-    .expect("KK Design 无法启动窗口激活服务");
+    )) {
+        Ok(server) => server,
+        Err(error) => report_fatal_startup(
+            Some(&paths.root),
+            "KK Design 无法启动窗口激活服务",
+            &error,
+        ),
+    };
     let focus = Arc::clone(&activation.focus);
 
     let config = if config_path.exists() {

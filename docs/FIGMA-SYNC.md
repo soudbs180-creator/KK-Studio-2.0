@@ -1,6 +1,6 @@
 # Pen 设计同步与组件 Token 化规范（原 FIGMA-SYNC.md，保留文件名以兼容门禁）
 
-> **强制声明（全面转向 Pen）**：KK Design 的 UI 设计真值已全面转向 **Pen（`design/*.pen`，主稿 `design/kk-design-4screens.pen`）**，不再使用或指定旧 Figma。任何新 UI 需求或视觉调整一律先改 Pen 设计稿再落地代码，禁止再引用或回退到旧 Figma 链接。下文中保留的 `figma.tokens.json`、`tokens.figma.css`、`design/figma-component-map.json` 等文件名仅作为工程工具链与门禁脚本兼容标识。
+> **强制声明（全面转向 Pen）**：KK Design 的 UI 设计真值已全面转向 **Pen（`design/*.pen`，唯一统一主稿 `design/kk-design.pen`）**，不再使用或指定旧 Figma。任何新 UI 需求或视觉调整一律先改 Pen 设计稿再落地代码，禁止再引用或回退到旧 Figma 链接。下文中保留的 `figma.tokens.json`、`tokens.figma.css`、`design/figma-component-map.json` 等文件名仅作为工程工具链与门禁脚本兼容标识。
 
 本文件是「Pen 设计稿 → 本地 Token → 组件」同步链路与组件 Token 化的**唯一规范**。根 [AGENTS.md](../AGENTS.md) 的 `D-*` 条款引用本文件；视觉数值不在本文件定义，数值真值永远在当前 Pen 设计稿（`design/*.pen`）。登记入口见 [UI_INDEX](UI_INDEX.md)。
 
@@ -125,3 +125,10 @@ flowchart TD
 1. 查阅 [`docs/governance/ai-memory/ui-motion.md`](governance/ai-memory/ui-motion.md) 当前切片的最新交接；
 2. 查阅 [`design/figma-component-map.json`](../design/figma-component-map.json) 获取各组件的 Figma `nodeId` 与同步状态；
 3. 按照组件标注的 `data-figma-node`，通过 Figma MCP 回读最新视觉树与 Description，瞬时接续开发。
+
+## 8. Pen 主稿治理铁律（`design/kk-design.pen`）
+
+1. **画板分区**：`00` 50 FEAT 覆盖与规范总览 → `01` 设计系统 → `02` 图标与品牌库 → `03` 原子与业务组件母版 → `04` 三端页面模板 → `05` 交互流与双主题总检 → `06` 页面壳母版 → `99` 归档组件。严禁在 `04`/`05` 页面板私建 `reusable` 母版或使用 `1×1` 隐藏框藏母版。
+2. **七大命名前缀**：所有活跃母版统一命名为 `<Layer> / <Domain> / <Name>`，仅允许 `Brand`、`Vendor`、`Icon`、`Atom`、`Block`、`Shell`、`Page` 七类顶层前缀（归档板为 `Archive / ...`）；全量索引同步记录于 [`design/pen-component-index.json`](../design/pen-component-index.json)。
+3. **五阶表面明度与零裸值**：舞台底 `$kk-bg`、凹陷输入槽 `$kk-input`、侧栏面板 `$kk-surface`、内容卡片 `$kk-card`、悬浮工具条 `$kk-raised` 保持明确明度梯度；字号、字族、圆角与非品牌语义色一律消费 `$kk-*` 变量。
+4. **简约操作与审计棘轮**：单屏反色主按钮 `≤ 1`，伴随抽屉与原位修图条按需渐进显露；每次修改 `.pen` 后必须在 Pen MCP 运行 [`scripts/pen-audit/audit.js`](../scripts/pen-audit/audit.js) 对照 [`scripts/pen-audit/baseline.json`](../scripts/pen-audit/baseline.json)，违规指标只许降不许升。

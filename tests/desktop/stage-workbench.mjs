@@ -13,7 +13,8 @@ import { stageProject } from "../fixtures/stage-project.ts";
 const root = process.cwd();
 const executable = path.join(root, "src-tauri/target/release/kk-studio.exe");
 const evidence = path.join(
-  "D:/kk-studio/output/e2e-wiring-2026-11-05/desktop-stage",
+  root,
+  ".tmp/output/desktop-stage-workbench",
   String(Date.now()),
 );
 const isolated = path.join(evidence, "isolated");
