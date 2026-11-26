@@ -10,6 +10,7 @@ export interface VisualContextQuery {
   readonly brandId?: string;
   readonly projectId?: string;
   readonly productId?: string;
+  readonly taskId?: string;
   readonly categories?: readonly VisualDnaCategory[];
   readonly ephemeralRules?: readonly VisualDnaRule[];
   readonly minConfidence?: number;
@@ -35,7 +36,7 @@ function matchesScope(rule: VisualDnaRule, query: VisualContextQuery): boolean {
     case "product":
       return Boolean(query.productId && rule.scopeTargetId === query.productId);
     case "task_ephemeral":
-      return true;
+      return !rule.scopeTargetId || rule.scopeTargetId === query.taskId;
   }
 }
 
@@ -49,22 +50,36 @@ export function resolveEffectiveVisualDnaRules(
 ): VisualDnaRule[] {
   const minConf = query.minConfidence ?? 0.5;
   const categoryFilter = query.categories ? new Set(query.categories) : null;
-  const candidates = [...profile.rules, ...(query.ephemeralRules ?? [])].filter(
-    (rule) =>
+  const persisted = profile.rules.filter(
+    (rule) => rule.scope !== "task_ephemeral",
+  );
+  const transient = (query.ephemeralRules ?? []).filter(
+    (rule) => rule.scope === "task_ephemeral",
+  );
+  const candidates = [...persisted, ...transient].filter((rule) => {
+    if (rule.scope === "system_safety") return rule.source === "system_builtin";
+    return (
       rule.enabled &&
       !rule.deletedAt &&
       rule.confidence >= minConf &&
       matchesScope(rule, query) &&
-      (!categoryFilter || categoryFilter.has(rule.category)),
-  );
+      (!categoryFilter || categoryFilter.has(rule.category))
+    );
+  });
 
-  return candidates.sort(
+  candidates.sort(
     (a, b) =>
       VISUAL_DNA_SCOPE_PRECEDENCE[b.scope] -
         VISUAL_DNA_SCOPE_PRECEDENCE[a.scope] ||
       b.confidence - a.confidence ||
       a.id.localeCompare(b.id),
   );
+  const seen = new Set<string>();
+  return candidates.filter(({ id }) => {
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
 }
 
 /**
@@ -76,7 +91,11 @@ export function assembleOnDemandVisualContext(
   query: VisualContextQuery,
   products: readonly ProductIdentityDigest[] = [],
 ): AssembledVisualContext {
-  const maxChars = query.maxSummaryChars ?? 800;
+  // The character budget is for optional preferences. Built-in rules always travel whole.
+  const requestedChars = query.maxSummaryChars ?? 800;
+  const maxChars = Number.isFinite(requestedChars)
+    ? Math.max(0, requestedChars)
+    : 800;
   const rules = resolveEffectiveVisualDnaRules(profile, query);
   const selectedRules: VisualDnaRule[] = [];
   const lines: string[] = [];
@@ -84,10 +103,11 @@ export function assembleOnDemandVisualContext(
 
   for (const rule of rules) {
     const line = `[${rule.scope}] ${rule.title}：${rule.statement}`;
-    if (usedChars + line.length > maxChars && selectedRules.length > 0) break;
+    const nextSize = usedChars + line.length + (lines.length ? 1 : 0);
+    if (rule.scope !== "system_safety" && nextSize > maxChars) continue;
     selectedRules.push(rule);
     lines.push(line);
-    usedChars += line.length + 1;
+    usedChars = nextSize;
   }
 
   const productLines = products.map((p) => {
