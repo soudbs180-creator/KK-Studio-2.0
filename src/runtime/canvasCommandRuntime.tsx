@@ -23,6 +23,7 @@ import type {
   CanvasReference,
 } from "../domain/canvasItems";
 import { imageReferenceCount } from "../domain/imageReferences";
+import type { ReviewComment } from "../domain/reviewWorkflow.ts";
 import { useModelCapabilityUpdates } from "./modelCapabilityUpdates.ts";
 import type {
   ModelSelection,
@@ -58,6 +59,7 @@ export const CanvasImageCommandContext = createContext<{
   cancel: (taskId: string) => void;
   query?: (taskId: string) => Promise<void>;
   tasks: CreationTask[];
+  reviewComments?: readonly ReviewComment[];
   items?: CanvasCollectionItem[];
   updateItem?: (id: string, patch: Partial<CanvasCollectionItem>) => void;
   updateItemTags?: (id: string, tags: string[]) => string | undefined;

@@ -1282,6 +1282,7 @@ export default function App() {
                     value={{
                       projectId: activeProject?.id,
                       visionCaption,
+                      reviewComments: activeProject?.reviewComments,
                       ...canvasPorts(activeProject?.items, persistence.flush),
                       updateItemTags,
                       createTag,
