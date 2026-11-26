@@ -1,4 +1,8 @@
-import type { StageWorkItem } from "../../domain/stagePlan.ts";
+import type {
+  Stage,
+  StagePlan,
+  StageWorkItem,
+} from "../../domain/stagePlan.ts";
 import { ThreePhaseFlowCoordinator } from "./threePhaseFlow.ts";
 import { prepareAgentOperationPlan } from "./agentOperationPlan.ts";
 import type { CanvasAgentOp } from "./agentTypes.ts";
@@ -19,7 +23,10 @@ import {
 import type { CanvasCollectionItem } from "../../domain/canvasItems.ts";
 import { stageGenerationParameters } from "../../domain/stageGenerationParameters.ts";
 import { closeWorkTicket, openWorkTicket } from "./superagentSession.ts";
-import { assertVisualStageAdmission } from "./visualExecutionCoordinator.ts";
+import {
+  assertVisualPlanScope,
+  assertVisualStageAdmission,
+} from "./visualExecutionCoordinator.ts";
 
 export function createStageExecution(options: {
   getProject(): CreationProject | undefined;
@@ -27,6 +34,13 @@ export function createStageExecution(options: {
   commit(project: CreationProject): void;
   flush(): Promise<void>;
   resolveConnection(work: { model?: string; kind: string }): string;
+  approveVisualBudget?(
+    input: Pick<NonNullable<StagePlan["visual"]>, "proposal"> & {
+      stage: Stage;
+      connections: ReadonlyMap<string, string>;
+    },
+    signal: AbortSignal,
+  ): Promise<boolean>;
   generate(
     node: CanvasCollectionItem,
     prompt: string,
@@ -36,10 +50,23 @@ export function createStageExecution(options: {
   cancelTask(id: string): void;
   retryTask?(projectId: string, taskId: string): string | undefined;
 }) {
-  const active = new Map<string, AbortController>();
+  const active = new Map<
+    string,
+    { controller: AbortController; visualPlanId?: string }
+  >();
   return {
     cancel(projectId: string) {
-      active.get(projectId)?.abort();
+      const run = active.get(projectId);
+      if (!run || run.controller.signal.aborted) return;
+      run.controller.abort();
+      if (run.visualPlanId && options.getProject()?.id === projectId) {
+        const current = options.getProject();
+        const plan = current?.stagePlans?.find(
+          (entry) => entry.id === run.visualPlanId,
+        );
+        if (plan?.visual?.chatId === current?.activeChatId)
+          options.orchestrator.takeOverVisualPlan(projectId, run.visualPlanId);
+      }
     },
     async execute(
       projectId: string,
@@ -59,10 +86,24 @@ export function createStageExecution(options: {
       if (!initialPlan || !initialStage) throw new Error("阶段计划不存在");
       if (initialPlan.revision !== input.expectedRevision)
         throw new Error("计划已变化，请重新审阅");
+      if (
+        decision &&
+        (decision.planId !== input.planId ||
+          decision.stageIndex !== input.stageIndex ||
+          decision.expectedRevision !== input.expectedRevision ||
+          decision.gate !== "plan" ||
+          decision.decision !== "approve" ||
+          initialStage.status !== "plan_review")
+      )
+        throw new Error("审批与待执行阶段不一致，请重新审阅。");
+      assertVisualPlanScope(initialPlan, initial.activeChatId);
       assertVisualStageAdmission(initialPlan, initialStage);
 
       const signalController = new AbortController();
-      active.set(projectId, signalController);
+      active.set(projectId, {
+        controller: signalController,
+        visualPlanId: initialPlan.visual ? initialPlan.id : undefined,
+      });
       const signal = signalController.signal,
         chatId = initial.activeChatId;
       const read = ({ settlingReceipt = false } = {}) => {
@@ -83,16 +124,10 @@ export function createStageExecution(options: {
       let ticketId: string | undefined;
       let stopReason: LoopStopReason | undefined;
       let unsubmittedWorkId: string | undefined;
+      let executionStarted = false;
       try {
         const { project, plan, stage } = read();
         validateStage();
-        ticketId = openWorkTicket(projectId, {
-          id: `stage:${plan.id}:${stage.index}:${plan.revision}:${Date.now()}`,
-          threadId: `${projectId}:${plan.id}`,
-          text: stage.goal || stage.name,
-          source: "canvas",
-          explicit: true,
-        });
         function validateStage() {
           if (!stage.workItems.length) throw new Error("阶段没有可执行工作项");
           if (stage.workItems.some((w) => w.kind === "merge"))
@@ -106,6 +141,39 @@ export function createStageExecution(options: {
             .filter((work) => work.status !== "succeeded" && !work.taskId)
             .map((work) => [work.id, options.resolveConnection(work)]),
         );
+        if (plan.visual) {
+          if (
+            !decision &&
+            (stage.status !== "doing" ||
+              (stage.approvalGate === "plan" &&
+                stage.planApprovedAt === undefined))
+          )
+            throw new Error("请先批准当前阶段计划");
+          const confirmed = await options.approveVisualBudget?.(
+            { proposal: plan.visual.proposal, stage, connections },
+            signal,
+          );
+          const latest = read();
+          if (!confirmed) throw new Error("未确认本阶段预算，任务未发送。");
+          if (
+            latest.plan.revision !== plan.revision ||
+            latest.project.items !== project.items ||
+            stage.workItems.some(
+              (work) =>
+                connections.has(work.id) &&
+                options.resolveConnection(work) !== connections.get(work.id),
+            )
+          )
+            throw new Error("方案、画布或模型连接已变化，请重新确认预算。");
+        }
+        executionStarted = true;
+        ticketId = openWorkTicket(projectId, {
+          id: `stage:${plan.id}:${stage.index}:${plan.revision}:${Date.now()}`,
+          threadId: `${projectId}:${plan.id}`,
+          text: stage.goal || stage.name,
+          source: "canvas",
+          explicit: true,
+        });
         const { planId } = flow.startPlanning(stage.goal);
         const ops: CanvasAgentOp[] = stage.workItems
           .filter((w) => w.status === "queued")
@@ -369,7 +437,8 @@ export function createStageExecution(options: {
         flow.failExecution(
           error instanceof Error ? error.message : "阶段执行失败",
         );
-        await recordFailure();
+        if (executionStarted) await recordFailure();
+        else if (signal.aborted && initialPlan.visual) await options.flush();
         async function recordFailure() {
           const p = options.getProject();
           if (p?.id === projectId && p.activeChatId === chatId) {

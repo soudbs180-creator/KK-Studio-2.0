@@ -175,7 +175,15 @@ test("a visual proposal preserves its exact plan and chat and enters plan review
   );
 });
 
-function visualStageRuntime(input: ReturnType<typeof visualPlan>) {
+function visualStageRuntime(
+  input: ReturnType<typeof visualPlan>,
+  {
+    managed = false,
+    approveVisualBudget,
+  }: Pick<Parameters<typeof createStageExecution>[0], "approveVisualBudget"> & {
+    managed?: boolean;
+  } = {},
+) {
   let project = createProject({
     prompt: goal,
     model,
@@ -190,12 +198,15 @@ function visualStageRuntime(input: ReturnType<typeof visualPlan>) {
     project = next;
   };
   const orchestrator = createStageOrchestrator({ getProject, commit });
-  const saved = orchestrator.upsertPlan(compiled);
+  const saved = managed
+    ? orchestrator.proposeVisualPlan(input, null)
+    : orchestrator.upsertPlan(compiled);
   let submitted = 0;
   const execution = createStageExecution({
     getProject,
     commit,
     orchestrator,
+    approveVisualBudget,
     flush: async () => {},
     cancelTask: () => {},
     resolveConnection: () => "fixture-connection",
@@ -215,6 +226,7 @@ function visualStageRuntime(input: ReturnType<typeof visualPlan>) {
     orchestrator,
     projectId: project.id,
     run: execution.execute,
+    cancel: execution.cancel,
     submitted: () => submitted,
     target: (stageIndex = 0) => ({
       planId: saved.id,
@@ -223,6 +235,80 @@ function visualStageRuntime(input: ReturnType<typeof visualPlan>) {
     }),
   };
 }
+
+test("visual budget decline writes no task, and take over prevents replay of the old plan", async () => {
+  const input = visualPlan([step("generate", "generate", "visual_designer")]);
+  let settle: ((accepted: boolean) => void) | undefined;
+  const runtime = visualStageRuntime(input, {
+    managed: true,
+    approveVisualBudget: ({ proposal }, signal) => {
+      assert.equal(proposal.planId, input.planId);
+      assert.equal(signal.aborted, false);
+      return new Promise((resolve) => {
+        settle = resolve;
+      });
+    },
+  });
+  const first = runtime.target();
+  const decision = { ...first, gate: "plan", decision: "approve" } as const;
+  const cancelled = runtime.run(runtime.projectId, first, decision);
+  settle!(false);
+  await assert.rejects(cancelled, /未确认本阶段预算/);
+  assert.deepEqual(runtime.target(), first);
+  assert.equal(runtime.submitted(), 0);
+  const inFlight = runtime.run(runtime.projectId, first, decision);
+  runtime.cancel(runtime.projectId);
+  settle!(true);
+  await assert.rejects(inFlight, /abort/i);
+  assert.equal(runtime.submitted(), 0);
+  const current = runtime.target();
+  assert(runtime.orchestrator.getPlan(current.planId)?.visual?.takenOverAt);
+  await assert.rejects(runtime.run(runtime.projectId, current), /已交还人工/);
+});
+
+test("the mounted plan tool submits a VisualPlan without approving or dispatching it", () => {
+  let project = createProject({
+    prompt: goal,
+    model,
+    kind: "image",
+    attachments: [],
+  });
+  const orchestrator = createStageOrchestrator({
+    getProject: () => project,
+    commit: (next) => {
+      project = next;
+    },
+  });
+  const propose = orchestrator
+    .planTools()
+    .find(({ name }) => name === "plan_patch_stage")!.invoke;
+  const proposal = visualPlan([
+    step("generate", "generate", "visual_designer"),
+  ]);
+  proposal.projectId = project.id;
+  const request = {
+    visualPlan: proposal,
+    expectedRevision: null,
+    idempotencyKey: "draft-1",
+  };
+  const result = propose(request);
+  assert.equal(result.ok, true);
+  const saved = project.stagePlans![0];
+  assert.equal(saved.stages[0].status, "plan_review");
+  assert.equal(saved.visual?.chatId, project.activeChatId);
+  assert.equal(project.tasks.length, 0);
+  const replay = propose({ ...request, expectedRevision: saved.revision });
+  assert.equal(replay.ok, true);
+  assert.equal(project.stagePlans![0], saved);
+  assert.equal(
+    propose({
+      ...request,
+      visualPlan: { ...proposal, projectId: "another-project" },
+    }).ok,
+    false,
+  );
+  assert.equal(project.stagePlans!.length, 1);
+});
 
 test("the existing stage executor dispatches a compiled image only after plan approval", async () => {
   const input = visualPlan([

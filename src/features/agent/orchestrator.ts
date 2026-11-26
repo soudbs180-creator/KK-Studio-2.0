@@ -12,7 +12,13 @@
  */
 
 import { z } from "zod";
+import {
+  visualPlanSchema,
+  type VisualPlan,
+} from "../../../packages/creation-contracts/visualPlan.ts";
 import type { CreationProject } from "../creation/index.ts";
+import { prepareVisualStagePlan } from "../../domain/visualPlanCompiler.ts";
+import { assertVisualPlanScope } from "./visualExecutionCoordinator.ts";
 import {
   StagePlanError,
   casAdvanceStage,
@@ -147,6 +153,10 @@ function planDefinition(plan: StagePlan, includeReworkPrompt = false): string {
   return JSON.stringify({
     title: plan.title,
     createdBy: plan.createdBy,
+    visual: plan.visual && {
+      proposal: plan.visual.proposal,
+      chatId: plan.visual.chatId,
+    },
     stages: plan.stages.map((stage) => ({
       name: stage.name,
       goal: stage.goal,
@@ -412,9 +422,10 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
     });
   };
 
-  const upsertPlan = (input: CreateStagePlanInput): StagePlan => {
-    const project = projectOrThrow();
-    const plan = createStagePlan({ ...input, projectId: project.id });
+  const saveNewPlan = (
+    project: CreationProject,
+    plan: StagePlan,
+  ): StagePlan => {
     const existing = project.stagePlans?.find((item) => item.id === plan.id);
     if (existing) {
       if (planDefinition(existing) === planDefinition(plan)) return existing;
@@ -431,6 +442,43 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
     });
     return plan;
   };
+  const upsertPlan = (input: CreateStagePlanInput): StagePlan => {
+    const project = projectOrThrow();
+    return saveNewPlan(
+      project,
+      createStagePlan({ ...input, projectId: project.id }),
+    );
+  };
+  const proposeVisualPlan = (
+    proposal: VisualPlan,
+    expectedRevision: number | null,
+  ): StagePlan => {
+    const project = projectOrThrow(proposal.projectId);
+    if (!project.activeChatId) throw new StagePlanError("请先打开画布对话。");
+    if (proposal.collaborationMode === "takeover")
+      throw new StagePlanError("人工接管中，请从当前画布重新提出视觉方案。");
+    const existing = project.stagePlans?.find(
+      ({ id }) => id === proposal.planId,
+    );
+    if ((existing?.revision ?? null) !== expectedRevision)
+      throw new StagePlanError("ERR_REV_CONFLICT");
+    if (existing) assertVisualPlanScope(existing, project.activeChatId);
+    const referenceIds = proposal.assetBindings.references.map(
+      ({ assetId }) => assetId,
+    );
+    if (proposal.preservedContent.sourceAssetId)
+      referenceIds.push(proposal.preservedContent.sourceAssetId);
+    if (
+      referenceIds.some(
+        (id) => !project.items.some((item) => item.assetId === id),
+      )
+    )
+      throw new StagePlanError("视觉参考或保护原图不在当前画布中。");
+    return saveNewPlan(
+      project,
+      prepareVisualStagePlan(proposal, project.activeChatId),
+    );
+  };
   const listPlans = (): StagePlan[] => projectOrThrow().stagePlans ?? [];
   const getPlan = (planId: string): StagePlan | null =>
     options.getProject()?.stagePlans?.find((item) => item.id === planId) ??
@@ -445,6 +493,22 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
   return {
     /** 物化计划；同 id 同定义重放保留已有进度，内容变更须使用新 id。 */
     upsertPlan,
+    proposeVisualPlan,
+    takeOverVisualPlan(projectId: string, planId: string): StagePlan {
+      const project = projectOrThrow(projectId);
+      const plan = readPlan(project, planId);
+      assertVisualPlanScope(plan, project.activeChatId);
+      if (!plan.visual) return plan;
+      const updatedAt = Date.now();
+      const next = {
+        ...plan,
+        revision: plan.revision + 1,
+        updatedAt,
+        visual: { ...plan.visual, takenOverAt: updatedAt },
+      };
+      persist(project, next);
+      return next;
+    },
     listPlans,
     getPlan,
     /** 工作项结果只允许在 doing 阶段按预期 revision 推进。 */
@@ -608,6 +672,7 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
       const project = projectOrThrow(expectedProjectId);
       const plan = readPlan(project, input.planId);
       assertRevision(plan, input.expectedRevision);
+      assertVisualPlanScope(plan, project.activeChatId);
       const waiting: "plan_review" | "result_review" =
         input.gate === "plan" ? "plan_review" : "result_review";
       const pending = pendingStageApprovals(plan).some(
@@ -762,6 +827,8 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
               };
             const plan = getPlan(planId);
             if (!plan) return { ok: false, error: `计划 ${planId} 不存在。` };
+            if (plan.visual)
+              return { ok: false, error: "视觉方案状态由画布任务工作台推进。" };
             if (plan.revision !== expectedRevision)
               return {
                 ok: false,
@@ -788,8 +855,39 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
         {
           name: "plan_patch_stage",
           description:
-            "物化编排计划；同 id 同定义重放保留执行进度，修改请使用新 id。输入 { id?, expectedRevision, idempotencyKey, title, stages }。新计划使用 expectedRevision:null，已有计划使用当前 revision。",
+            "提交设计方案到任务工作台，等待用户审阅。KVIS 输入 { visualPlan, expectedRevision, idempotencyKey }，visualPlan 使用 VisualPlan v1 且 projectId 必须是当前项目。通用计划使用 { id?, expectedRevision, idempotencyKey, title, stages }。新计划 expectedRevision:null，重放用当前 revision，修改请用新 id。",
           invoke(input) {
+            if (Object.hasOwn(input, "visualPlan")) {
+              try {
+                const parsed = z
+                  .strictObject({
+                    visualPlan: visualPlanSchema,
+                    expectedRevision: z.number().int().nonnegative().nullable(),
+                    idempotencyKey: z.string().min(1).max(160),
+                  })
+                  .parse(input);
+                const plan = proposeVisualPlan(
+                  parsed.visualPlan,
+                  parsed.expectedRevision,
+                );
+                return {
+                  ok: true,
+                  planId: plan.id,
+                  revision: plan.revision,
+                  summary: stagePlanSummary(plan),
+                };
+              } catch (error) {
+                return {
+                  ok: false,
+                  ...(error instanceof Error &&
+                  error.message === "ERR_REV_CONFLICT"
+                    ? { code: "ERR_REV_CONFLICT" }
+                    : {}),
+                  error:
+                    error instanceof Error ? error.message : "视觉方案写入失败",
+                };
+              }
+            }
             const parsed = planPatchInputSchema.safeParse(input);
             if (!parsed.success) {
               const issue = parsed.error.issues[0];
@@ -850,6 +948,11 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
               const project = projectOrThrow();
               const plan = planId ? readPlan(project, planId) : null;
               if (!plan) return { ok: false, error: "没有可重排的计划。" };
+              if (plan.visual)
+                return {
+                  ok: false,
+                  error: "请以当前画布重新提出带新 ID 的视觉方案。",
+                };
               assertToolRevision(input, plan.revision);
               const failed = failedWorkItems(plan);
               if (!failed.length)

@@ -1,5 +1,16 @@
 import type { Stage, StagePlan } from "../../domain/stagePlan.ts";
 
+export function assertVisualPlanScope(
+  plan: StagePlan,
+  chatId: string | undefined,
+): void {
+  if (!plan.visual) return;
+  if (plan.visual.chatId !== chatId)
+    throw new Error("请回到提出方案的原画布对话。");
+  if (plan.visual.takenOverAt !== undefined)
+    throw new Error("此方案已交还人工，请基于当前画布提出新方案。");
+}
+
 export function assertVisualStageAdmission(
   plan: StagePlan,
   stage: Stage,
