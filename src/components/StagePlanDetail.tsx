@@ -50,7 +50,8 @@ export default function StagePlanDetail({
   }, [plan.revision]);
   const gate = stageApprovalGateFor(stage);
   const counts = stageWorkItemCounts(stage);
-  const disabled = busy || Boolean(disabledReason);
+  const takenOver = plan.visual?.takenOverAt !== undefined;
+  const disabled = busy || takenOver || Boolean(disabledReason);
   const needsPlanApproval =
     stage.approvalGate === "plan" && stage.planApprovedAt === undefined;
   const decide = (decision: "approve" | "reject", ids?: string[]) => {
@@ -65,6 +66,12 @@ export default function StagePlanDetail({
     });
   };
   function renderExecution() {
+    if (takenOver)
+      return (
+        <p className="stage-plan-guidance">
+          已交还人工。保留现有画布和任务成果，请基于当前画布提出新方案。
+        </p>
+      );
     return (
       <>
         {stage.status === "doing" && (
@@ -86,7 +93,7 @@ export default function StagePlanDetail({
             )}
             {busy && onCancel && (
               <button type="button" className="ui-button" onClick={onCancel}>
-                取消执行
+                {plan.visual ? "人工接管" : "取消执行"}
               </button>
             )}
             {stage.executionMandate && (

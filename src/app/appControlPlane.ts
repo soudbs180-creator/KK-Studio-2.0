@@ -3,6 +3,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import {
   capabilityManifestSchema,
   kernelPluginManifestSchema,
+  visualPlanSchema,
   type CapabilityPermission,
   type AssetPort,
 } from "../../packages/creation-contracts/index.ts";
@@ -660,6 +661,9 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
             : z
                 .object({
                   idempotencyKey: z.string().trim().min(1).max(160),
+                  ...(plan.name === "plan_patch_stage"
+                    ? { visualPlan: visualPlanSchema.optional() }
+                    : {}),
                   expectedRevision:
                     plan.name === "plan_patch_stage"
                       ? z.number().int().nonnegative().nullable()

@@ -6,11 +6,18 @@ import {
   serializeCreationSnapshot,
 } from "../../src/features/creation/model";
 import { stageProject } from "../fixtures/stage-project";
+import { prepareVisualStagePlan } from "../../src/domain/visualPlanCompiler";
+import { step, visualPlan } from "../support/kvisPlanFixture";
 import { expandSidebar } from "./helpers";
 
 async function openPlans(
   page: Page,
-  { empty = false, summaryOnly = false, visualReview = false } = {},
+  {
+    empty = false,
+    summaryOnly = false,
+    visualReview = false,
+    managedVisual = false,
+  } = {},
 ) {
   const project = stageProject(empty);
   for (const stage of project.stagePlans ?? [])
@@ -40,6 +47,21 @@ async function openPlans(
       requiresAdapter: true,
     };
   }
+  if (managedVisual) {
+    const proposal = visualPlan([
+      step("generate", "generate", "visual_designer"),
+    ]);
+    proposal.projectId = project.id;
+    proposal.toolAndModelRouting = {
+      ...proposal.toolAndModelRouting,
+      primaryControlStrategy: "text_to_image",
+      preferredModelId: "stage-text-test",
+    };
+    proposal.budgetAndFallback.maxEstimatedCostUsd = 2;
+    project.stagePlans = [
+      prepareVisualStagePlan(proposal, project.activeChatId!),
+    ];
+  }
   await page.goto("/");
   await page.evaluate(({ key, value }) => localStorage.setItem(key, value), {
     key: CREATION_STORAGE_KEY,
@@ -53,30 +75,32 @@ async function openPlans(
       }),
     ),
   });
-  await page.evaluate(() =>
-    localStorage.setItem(
-      "kk-studio-next:provider-connections:v1",
-      JSON.stringify([
-        {
-          id: "stage-text",
-          provider: "local fixture",
-          displayName: "Stage text",
-          kind: "user_byok",
-          baseUrl: "http://127.0.0.1:19435/v1",
-          protocol: "openai-chat",
-          authMode: "none",
-          credentialRef: "stage-local",
-          model: "stage-text-test",
-          state: "active",
-          concurrencyLimit: 1,
-          capabilities: {
-            modalities: ["text"],
-            operations: ["chat", "generate"],
-            async: false,
+  await page.evaluate(
+    (visual) =>
+      localStorage.setItem(
+        "kk-studio-next:provider-connections:v1",
+        JSON.stringify([
+          {
+            id: "stage-text",
+            provider: "local fixture",
+            displayName: "Stage text",
+            kind: "user_byok",
+            baseUrl: "http://127.0.0.1:19435/v1",
+            protocol: "openai-chat",
+            authMode: "none",
+            credentialRef: "stage-local",
+            model: "stage-text-test",
+            state: "active",
+            concurrencyLimit: 1,
+            capabilities: {
+              modalities: visual ? ["image"] : ["text"],
+              operations: visual ? ["generate"] : ["chat", "generate"],
+              async: false,
+            },
           },
-        },
-      ]),
-    ),
+        ]),
+      ),
+    managedVisual,
   );
   await page.reload();
   if ((page.viewportSize()?.width ?? 1920) >= 768) await expandSidebar(page);
@@ -96,6 +120,29 @@ async function savedPlan(page: Page) {
     return snapshot.projects?.[0]?.stagePlans?.[0];
   }, CREATION_STORAGE_KEY);
 }
+
+test("视觉方案关闭预算确认后仍待审批，无法发送任务", async ({ page }) => {
+  await openPlans(page, { managedVisual: true });
+  const original = await savedPlan(page);
+  let posts = 0;
+  await page.route("**/v1/images/generations", (route) => {
+    posts += 1;
+    return route.abort();
+  });
+  page.once("dialog", async (dialog) => {
+    expect(dialog.message()).toContain("方案上限：2 USD");
+    expect(dialog.message()).toContain("未提供可核对的报价");
+    await dialog.dismiss();
+  });
+  await page
+    .getByRole("button", { name: "批准计划并签发 Mandate 执行", exact: true })
+    .click();
+  await expect(
+    page.getByRole("region", { name: "阶段计划" }).getByRole("alert"),
+  ).toContainText("未确认本阶段预算");
+  expect(await savedPlan(page)).toEqual(original);
+  expect(posts).toBe(0);
+});
 
 test("视觉审核等待上阶段验收，缺少专用能力时保留原状态", async ({ page }) => {
   await openPlans(page, { visualReview: true });
