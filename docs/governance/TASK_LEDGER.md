@@ -406,6 +406,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-KKD-EVOLUTION-PHASE1-20261125 | KK Design 自进化第一阶段全局审计与治理收口 | IN_PROGRESS | 进行中 | P2 | none | CodexEvolution | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-FEATURE-ID-20261125 | 统一登记功能编号并收敛 FEAT-040 冲突 | REVIEW | 进行中 | P2 | none | CodexFeatureSync | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-IGNORE-USER-DATA-20261125 | 为本机运行数据和 KK Design 启动器补齐 Git 忽略 | REVIEW | 进行中 | P2 | none | CodexIgnore | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-CAPTION-APP-20261126 | KVIS 反推：桌面弹窗接真实视觉入口 | IN_PROGRESS | 进行中 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 
 ## TASK-INTEGRATION-CANDIDATE-R2-20261110 — 当前 HEAD 的唯一整合候选 R2
 
@@ -8032,4 +8033,23 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Evidence: [docs/changes/2026-11-25-local-data-ignore/verification.md](../../docs/changes/2026-11-25-local-data-ignore/verification.md)
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-25
+- Updated: 2026-11-26
+
+## TASK-KVIS-CAPTION-APP-20261126 — KVIS 反推：桌面弹窗接真实视觉入口
+
+- Goal: 隶属 TASK-KVIS-CORE-20261126。复用 KZjuE 弹窗与现有带确认的 vision.caption 应用操作，未读原图时不显示分析成功。
+- Scope: 隶属 TASK-KVIS-CORE-20261126。复用 KZjuE 弹窗与现有带确认的 vision.caption 应用操作，未读原图时不显示分析成功。
+- Display status: 进行中
+- Priority: P2 — 未记录
+- Requirement refs: none
+- Feature IDs: none
+- Owner role: task-owner:CodexPenCloseout
+- Acceptance: 确认前无网络请求，成功后可复制回填，未配置/拒绝/错误均不显示虚构结果。
+- Branch: `feat/TASK-KVIS-CORE-20261126`
+- Worktree: `D:\KK Design\.worktrees\TASK-KVIS-CORE-20261126`
+- Modules: app-shell
+- Verification: NOT_VERIFIED — NOT_VERIFIED
+- Evidence: [docs/changes/2026-11-26-kvis-priority-fixes/verification.md](../../docs/changes/2026-11-26-kvis-priority-fixes/verification.md)
+- Next action: 按验收条件完成实现、验证和文档同步
+- Last verified: 2026-11-26
 - Updated: 2026-11-26

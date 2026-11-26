@@ -31365,5 +31365,67 @@
     "nextAction": "按验收条件完成实现、验证和文档同步",
     "lastVerified": "2026-11-25",
     "reviewedBy": null
+  },
+  {
+    "id": "TASK-KVIS-CAPTION-APP-20261126",
+    "module": "app-shell",
+    "kind": "fix",
+    "title": "KVIS 反推：桌面弹窗接真实视觉入口",
+    "goal": "隶属 TASK-KVIS-CORE-20261126。复用 KZjuE 弹窗与现有带确认的 vision.caption 应用操作，未读原图时不显示分析成功。",
+    "scope": "隶属 TASK-KVIS-CORE-20261126。复用 KZjuE 弹窗与现有带确认的 vision.caption 应用操作，未读原图时不显示分析成功。",
+    "owner": "CodexPenCloseout",
+    "acceptance": [
+      "确认前无网络请求，成功后可复制回填，未配置/拒绝/错误均不显示虚构结果。"
+    ],
+    "affectedModules": [
+      "app-shell"
+    ],
+    "status": "IN_PROGRESS",
+    "branch": "feat/TASK-KVIS-CORE-20261126",
+    "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-CORE-20261126",
+    "updated": "2026-11-26",
+    "verification": "NOT_VERIFIED",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [
+      "docs/changes/2026-11-26-kvis-priority-fixes/verification.md"
+    ],
+    "dependencies": [],
+    "requirementRefs": [],
+    "featureIds": [],
+    "steps": [],
+    "log": [
+      {
+        "at": "2026-11-26T13:32:05.614Z",
+        "agent": "CodexPenCloseout",
+        "action": "CREATE",
+        "note": "created TASK-KVIS-CAPTION-APP-20261126"
+      },
+      {
+        "at": "2026-11-26T13:32:06.677Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed app-shell"
+      },
+      {
+        "at": "2026-11-26T14:07:12.652Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "Windows 原生候选回环验收通过，字节一致，取消零请求，确认一次，回填已持久化。未切日用快捷方式。",
+        "evidence": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md",
+        "sha": "33dc2e7ddb3745cbb5ef0575e624df20445ed54a"
+      }
+    ],
+    "lock": {
+      "agent": "CodexPenCloseout",
+      "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-CORE-20261126",
+      "branch": "feat/TASK-KVIS-CORE-20261126",
+      "since": "2026-11-26T13:32:06.677Z"
+    },
+    "handoffTo": null,
+    "ownerRole": "task-owner:CodexPenCloseout",
+    "displayStatus": "进行中",
+    "priority": "P2",
+    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "lastVerified": "2026-11-26"
   }
 ]
