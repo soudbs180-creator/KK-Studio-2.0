@@ -1,0 +1,27 @@
+{
+  "flag": "VITE_KK_FF_TASK_WORKBENCH_PLANNER=1",
+  "browserWorkbenchTests": 19,
+  "assets": [
+    "http://tauri.localhost/assets/index-Cxrmmf5F.js"
+  ],
+  "pageErrors": [],
+  "desktopCaption": [
+    "missing connection leaves the caption blank",
+    "native cancellation sends no image",
+    "after native confirmation the client posted the archived original to the loopback endpoint",
+    "apply persisted the returned caption and kept the original asset"
+  ],
+  "captionRequests": [
+    {
+      "model": "local-vision-fixture",
+      "imageSha256": "a3f9bb2718c206fa38b347c2b2c385b25ece2eeead6973f5b9a27143285914b6"
+    }
+  ],
+  "desktopStages": [
+    "Pending result vetoes downstream execution and leaves snapshot unchanged.",
+    "With installation missing a dedicated reviewer, execution is refused without a task receipt or snapshot write."
+  ],
+  "source": "03d726686abbf01536b497723f28f4da14b663b5",
+  "nativeProjectPackageTests": 17,
+  "executableSha256": "3212c11f516cd8caa77249efd5d26d9c3aaecc351aaf34445fd2d126e6c42e60"
+}

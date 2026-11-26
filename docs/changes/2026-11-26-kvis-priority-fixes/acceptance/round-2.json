@@ -1,0 +1,51 @@
+{
+  "round": 2,
+  "cases": [
+    {
+      "id": "kvis-caption-native-rerun",
+      "platform": "desktop",
+      "entryPoint": "KK Design Windows 验收候选，画布图片更多操作",
+      "action": "分别取消并确认一次原图分析，再把返回提示词填到画布。",
+      "expected": "取消零请求；确认发送一份归档原图；回填保留原图。",
+      "observed": "回环端点收到一次请求，图像字节 SHA-256 与原图一致。回填持久化，原图 ID 保留。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "round-2-caption-ready.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "round-2-runtime.txt"
+        }
+      ]
+    },
+    {
+      "id": "kvis-stage-admission",
+      "platform": "desktop",
+      "entryPoint": "KK Design Windows 验收候选，任务工作台 Plan",
+      "action": "先尝试越过待审批的前阶段，再批准前阶段并重试专用审核。",
+      "expected": "前序未批准时不执行；专用能力缺失时保留快照。",
+      "observed": "两次操作均显示具体原因，未产生执行回执，原快照保持。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "round-2-review-gated.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "round-2-runtime.txt"
+        }
+      ]
+    }
+  ]
+}
