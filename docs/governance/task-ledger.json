@@ -31413,14 +31413,281 @@
         "note": "Windows 原生候选回环验收通过，字节一致，取消零请求，确认一次，回填已持久化。未切日用快捷方式。",
         "evidence": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md",
         "sha": "33dc2e7ddb3745cbb5ef0575e624df20445ed54a"
+      },
+      {
+        "at": "2026-11-26T14:09:00.920Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "已绑定原生反推验收。释放模块锁，保留进展和现有候选；正式交付待总门禁。"
+      },
+      {
+        "at": "2026-11-26T15:39:34.851Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed app-shell"
+      },
+      {
+        "at": "2026-11-26T15:39:43.267Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "App 模块说明通过 Windows 字节上限。"
+      },
+      {
+        "at": "2026-11-26T15:48:54.558Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed app-shell"
+      },
+      {
+        "at": "2026-11-26T15:48:54.987Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "同一 Windows 候选完成第二轮。原生候选源码 03d72668；随后提交仅增加验收收据。全仓仍待历史治理收口。",
+        "evidence": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md",
+        "sha": "57352e293de4f63dbd20e716a2c264210479c468"
+      },
+      {
+        "at": "2026-11-26T15:48:55.326Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "本批范围验收和收据归档，释放模块锁。"
+      },
+      {
+        "at": "2026-11-26T15:50:06.348Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed app-shell"
+      },
+      {
+        "at": "2026-11-26T15:50:06.774Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "第二轮正式归档目录修正；本记录接续本地草稿 57352e29。候选源码保持 03d72668。",
+        "evidence": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md",
+        "sha": "bf5188b0ae6d18178a4ecb0860fca513873dc57a"
+      },
+      {
+        "at": "2026-11-26T15:50:07.117Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "第二轮范围验收归档，释放模块锁。"
       }
     ],
-    "lock": {
-      "agent": "CodexPenCloseout",
-      "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-CORE-20261126",
-      "branch": "feat/TASK-KVIS-CORE-20261126",
-      "since": "2026-11-26T13:32:06.677Z"
-    },
+    "lock": null,
+    "handoffTo": null,
+    "ownerRole": "task-owner:CodexPenCloseout",
+    "displayStatus": "进行中",
+    "priority": "P2",
+    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "lastVerified": "2026-11-26"
+  },
+  {
+    "id": "TASK-KVIS-EXECUTION-AUTHORITY-20261126",
+    "module": "agent",
+    "kind": "fix",
+    "title": "KVIS 执行权威：跨阶段审批和视觉能力前置校验",
+    "goal": "隶属 TASK-KVIS-CORE-20261126 §2.2。复用应用现有 StageExecutor，拒绝前阶段未审批和专用视觉步骤被普通生成代替。",
+    "scope": "隶属 TASK-KVIS-CORE-20261126 §2.2。复用应用现有 StageExecutor，拒绝前阶段未审批和专用视觉步骤被普通生成代替。",
+    "owner": "CodexPenCloseout",
+    "acceptance": [
+      "刷新保留视觉步骤；未审批或未绑定真实能力时零提交；已有非 KVIS 执行路径通过回归。"
+    ],
+    "affectedModules": [
+      "agent"
+    ],
+    "status": "IN_PROGRESS",
+    "branch": "feat/TASK-KVIS-CORE-20261126",
+    "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-CORE-20261126",
+    "updated": "2026-11-26",
+    "verification": "NOT_VERIFIED",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [
+      "docs/changes/2026-11-26-kvis-priority-fixes/verification.md"
+    ],
+    "dependencies": [],
+    "requirementRefs": [],
+    "featureIds": [],
+    "steps": [],
+    "log": [
+      {
+        "at": "2026-11-26T15:34:59.505Z",
+        "agent": "CodexPenCloseout",
+        "action": "CREATE",
+        "note": "created TASK-KVIS-EXECUTION-AUTHORITY-20261126"
+      },
+      {
+        "at": "2026-11-26T15:34:59.909Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed agent"
+      },
+      {
+        "at": "2026-11-26T15:39:22.778Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "2c817fd9 已落盘，39 项定向回归通过，生产桌面回归进行中。"
+      },
+      {
+        "at": "2026-11-26T15:39:23.319Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "实现已提交；原生候选正在验收。释放 Agent 锁，完成两份内核模块说明的长度修复。"
+      },
+      {
+        "at": "2026-11-26T15:48:38.237Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed agent"
+      },
+      {
+        "at": "2026-11-26T15:48:38.756Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "本批范围验收和收据归档，释放模块锁。"
+      },
+      {
+        "at": "2026-11-26T15:48:52.031Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed agent"
+      },
+      {
+        "at": "2026-11-26T15:48:52.472Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "同一 Windows 候选完成第二轮。原生候选源码 03d72668；随后提交仅增加验收收据。全仓仍待历史治理收口。",
+        "evidence": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md",
+        "sha": "57352e293de4f63dbd20e716a2c264210479c468"
+      },
+      {
+        "at": "2026-11-26T15:48:52.824Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "本批范围验收和收据归档，释放模块锁。"
+      },
+      {
+        "at": "2026-11-26T15:50:03.840Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed agent"
+      },
+      {
+        "at": "2026-11-26T15:50:04.261Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "第二轮正式归档目录修正；本记录接续本地草稿 57352e29。候选源码保持 03d72668。",
+        "evidence": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md",
+        "sha": "bf5188b0ae6d18178a4ecb0860fca513873dc57a"
+      },
+      {
+        "at": "2026-11-26T15:50:04.628Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "第二轮范围验收归档，释放模块锁。"
+      }
+    ],
+    "lock": null,
+    "handoffTo": null,
+    "ownerRole": "task-owner:CodexPenCloseout",
+    "displayStatus": "进行中",
+    "priority": "P2",
+    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "lastVerified": "2026-11-26"
+  },
+  {
+    "id": "TASK-KVIS-PROJECT-PACKAGE-20261126",
+    "module": "projects",
+    "kind": "fix",
+    "title": "KVIS 项目包往返保留视觉步骤",
+    "goal": "隶属 TASK-KVIS-CORE-20261126。原生项目包仅补可选 visualStep 的结构校验和往返回归。",
+    "scope": "隶属 TASK-KVIS-CORE-20261126。原生项目包仅补可选 visualStep 的结构校验和往返回归。",
+    "owner": "CodexPenCloseout",
+    "acceptance": [
+      "带视觉步骤与归档资产的项目可导出并原样恢复；非法 visualStep 拒绝；兼容无此字段旧项目。"
+    ],
+    "affectedModules": [
+      "projects"
+    ],
+    "status": "IN_PROGRESS",
+    "branch": "feat/TASK-KVIS-CORE-20261126",
+    "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-CORE-20261126",
+    "updated": "2026-11-26",
+    "verification": "NOT_VERIFIED",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [
+      "docs/changes/2026-11-26-kvis-priority-fixes/verification.md"
+    ],
+    "dependencies": [],
+    "requirementRefs": [],
+    "featureIds": [],
+    "steps": [],
+    "log": [
+      {
+        "at": "2026-11-26T15:42:15.516Z",
+        "agent": "CodexPenCloseout",
+        "action": "CREATE",
+        "note": "created TASK-KVIS-PROJECT-PACKAGE-20261126"
+      },
+      {
+        "at": "2026-11-26T15:42:15.931Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed projects"
+      },
+      {
+        "at": "2026-11-26T15:45:35.494Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "原生项目包 17 项定向测试通过，包含视觉步骤完整往返与非法布尔值拒绝。"
+      },
+      {
+        "at": "2026-11-26T15:45:35.868Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "完成范围内兼容验证，释放 Projects 锁。"
+      },
+      {
+        "at": "2026-11-26T15:48:53.293Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed projects"
+      },
+      {
+        "at": "2026-11-26T15:48:53.714Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "同一 Windows 候选完成第二轮。原生候选源码 03d72668；随后提交仅增加验收收据。全仓仍待历史治理收口。",
+        "evidence": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md",
+        "sha": "57352e293de4f63dbd20e716a2c264210479c468"
+      },
+      {
+        "at": "2026-11-26T15:48:54.079Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "本批范围验收和收据归档，释放模块锁。"
+      },
+      {
+        "at": "2026-11-26T15:50:05.084Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed projects"
+      },
+      {
+        "at": "2026-11-26T15:50:05.498Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "第二轮正式归档目录修正；本记录接续本地草稿 57352e29。候选源码保持 03d72668。",
+        "evidence": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md",
+        "sha": "bf5188b0ae6d18178a4ecb0860fca513873dc57a"
+      },
+      {
+        "at": "2026-11-26T15:50:05.882Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "第二轮范围验收归档，释放模块锁。"
+      }
+    ],
+    "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:CodexPenCloseout",
     "displayStatus": "进行中",

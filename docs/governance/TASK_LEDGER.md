@@ -407,6 +407,8 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-KKD-FEATURE-ID-20261125 | 统一登记功能编号并收敛 FEAT-040 冲突 | REVIEW | 进行中 | P2 | none | CodexFeatureSync | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-IGNORE-USER-DATA-20261125 | 为本机运行数据和 KK Design 启动器补齐 Git 忽略 | REVIEW | 进行中 | P2 | none | CodexIgnore | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-CAPTION-APP-20261126 | KVIS 反推：桌面弹窗接真实视觉入口 | IN_PROGRESS | 进行中 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-EXECUTION-AUTHORITY-20261126 | KVIS 执行权威：跨阶段审批和视觉能力前置校验 | IN_PROGRESS | 进行中 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-PROJECT-PACKAGE-20261126 | KVIS 项目包往返保留视觉步骤 | IN_PROGRESS | 进行中 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 
 ## TASK-INTEGRATION-CANDIDATE-R2-20261110 — 当前 HEAD 的唯一整合候选 R2
 
@@ -8048,6 +8050,44 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Branch: `feat/TASK-KVIS-CORE-20261126`
 - Worktree: `D:\KK Design\.worktrees\TASK-KVIS-CORE-20261126`
 - Modules: app-shell
+- Verification: NOT_VERIFIED — NOT_VERIFIED
+- Evidence: [docs/changes/2026-11-26-kvis-priority-fixes/verification.md](../../docs/changes/2026-11-26-kvis-priority-fixes/verification.md)
+- Next action: 按验收条件完成实现、验证和文档同步
+- Last verified: 2026-11-26
+- Updated: 2026-11-26
+
+## TASK-KVIS-EXECUTION-AUTHORITY-20261126 — KVIS 执行权威：跨阶段审批和视觉能力前置校验
+
+- Goal: 隶属 TASK-KVIS-CORE-20261126 §2.2。复用应用现有 StageExecutor，拒绝前阶段未审批和专用视觉步骤被普通生成代替。
+- Scope: 隶属 TASK-KVIS-CORE-20261126 §2.2。复用应用现有 StageExecutor，拒绝前阶段未审批和专用视觉步骤被普通生成代替。
+- Display status: 进行中
+- Priority: P2 — 未记录
+- Requirement refs: none
+- Feature IDs: none
+- Owner role: task-owner:CodexPenCloseout
+- Acceptance: 刷新保留视觉步骤；未审批或未绑定真实能力时零提交；已有非 KVIS 执行路径通过回归。
+- Branch: `feat/TASK-KVIS-CORE-20261126`
+- Worktree: `D:\KK Design\.worktrees\TASK-KVIS-CORE-20261126`
+- Modules: agent
+- Verification: NOT_VERIFIED — NOT_VERIFIED
+- Evidence: [docs/changes/2026-11-26-kvis-priority-fixes/verification.md](../../docs/changes/2026-11-26-kvis-priority-fixes/verification.md)
+- Next action: 按验收条件完成实现、验证和文档同步
+- Last verified: 2026-11-26
+- Updated: 2026-11-26
+
+## TASK-KVIS-PROJECT-PACKAGE-20261126 — KVIS 项目包往返保留视觉步骤
+
+- Goal: 隶属 TASK-KVIS-CORE-20261126。原生项目包仅补可选 visualStep 的结构校验和往返回归。
+- Scope: 隶属 TASK-KVIS-CORE-20261126。原生项目包仅补可选 visualStep 的结构校验和往返回归。
+- Display status: 进行中
+- Priority: P2 — 未记录
+- Requirement refs: none
+- Feature IDs: none
+- Owner role: task-owner:CodexPenCloseout
+- Acceptance: 带视觉步骤与归档资产的项目可导出并原样恢复；非法 visualStep 拒绝；兼容无此字段旧项目。
+- Branch: `feat/TASK-KVIS-CORE-20261126`
+- Worktree: `D:\KK Design\.worktrees\TASK-KVIS-CORE-20261126`
+- Modules: projects
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-26-kvis-priority-fixes/verification.md](../../docs/changes/2026-11-26-kvis-priority-fixes/verification.md)
 - Next action: 按验收条件完成实现、验证和文档同步
