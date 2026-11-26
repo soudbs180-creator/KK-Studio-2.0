@@ -5,9 +5,12 @@ import { CanvasImageCommandContext } from "../../runtime/canvasCommandRuntime.ts
 
 import { decodeImage } from "./imageProcessing.ts";
 import { readMaskDocument, type MaskDocument } from "./mask.ts";
+import type { ReviewComment } from "../../domain/reviewWorkflow.ts";
+import { buildVisualRepairDraft } from "./visualRepairDraft.ts";
 export function useMaskDocument(
   source: CanvasCollectionItem,
   onOriginalReady?: (asset: CapabilityAsset) => void,
+  repair?: ReviewComment,
 ) {
   const originalReady = useRef(onOriginalReady);
   originalReady.current = onOriginalReady;
@@ -37,8 +40,13 @@ export function useMaskDocument(
       )
         throw new Error("原图尺寸与选区不一致，请重新加载。");
       original.current = image;
+      const suggestion =
+        !saved?.regions.length && repair
+          ? buildVisualRepairDraft(source, repair, image.width, image.height)
+          : undefined;
       setDocument(
-        saved ?? { width: image.width, height: image.height, regions: [] },
+        suggestion ??
+          saved ?? { width: image.width, height: image.height, regions: [] },
       );
       undo.current = [];
       redo.current = [];

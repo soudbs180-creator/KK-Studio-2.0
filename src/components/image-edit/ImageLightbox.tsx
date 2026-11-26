@@ -10,6 +10,7 @@ import {
   ImageLightboxStage,
   InlineImageOperation,
   useAvailableImageHeight,
+  visualRepairForImage,
 } from "../../features/image-edit/index.ts";
 import ImageEditor from "./ImageEditor.tsx";
 
@@ -43,6 +44,7 @@ export default function ImageLightbox({
   const items = command?.items ?? [source],
     current = items.find((item) => item.id === id) ?? source;
   const download = original?.assetId === current.assetId ? original : undefined;
+  const repair = visualRepairForImage(current, command?.reviewComments ?? []);
   // Include source/sibling/descendant images from the same editing lineage.
   const relatedIds = new Set([source.id]);
   let changed = true;
@@ -147,6 +149,7 @@ export default function ImageLightbox({
             <ImageEditor
               key={current.assetId}
               source={current}
+              repair={repair}
               onClose={() => setEditing(false)}
             />
           ) : (

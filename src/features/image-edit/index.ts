@@ -75,6 +75,7 @@ export { default as ImageCapabilityActions } from "./ImageCapabilityActions.tsx"
 export { useImageViewport } from "./useImageViewport.ts";
 export type { ImageTool } from "./useImageViewport.ts";
 export { useMaskDocument } from "./useMaskDocument.ts";
+export { visualRepairForImage } from "./visualRepairDraft.ts";
 export { useMaskDrawing } from "./useMaskDrawing.ts";
 export { validateEdit } from "./validateEdit.ts";
 export { archiveGridSplit } from "./archiveGridSplit.ts";

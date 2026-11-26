@@ -30,6 +30,7 @@ import {
   type Point,
 } from "../../features/image-edit/index.ts";
 import type { ImageCapabilityId } from "../../../packages/creation-contracts/index.ts";
+import type { ReviewComment } from "../../domain/reviewWorkflow.ts";
 import EditComposer from "./EditComposer.tsx";
 import ImageEditorHeader, {
   ImageEditorPreviewInfo,
@@ -41,15 +42,17 @@ export default function ImageEditor({
   source,
   references: incoming = [],
   initialMode = "redraw",
+  repair,
   onClose,
 }: {
   source: CanvasCollectionItem;
   references?: CanvasReference[];
   initialMode?: EditorMode;
+  repair?: ReviewComment;
   onClose: () => void;
 }) {
   const command = useContext(CanvasImageCommandContext),
-    mask = useMaskDocument(source),
+    mask = useMaskDocument(source, undefined, repair),
     document = mask.document;
   const [tool, setTool] = useState<ImageTool>("browse"),
     [mode, setMode] = useState<EditorMode>(initialMode),
