@@ -49,6 +49,7 @@ mod provider_config;
 mod provider_model_requests;
 mod provider_transaction;
 mod scoped_memory;
+mod visual_dna;
 mod secret_filter;
 mod storage_paths;
 mod system_preferences;
@@ -2421,6 +2422,8 @@ fn main() {
             scoped_memory::memory_write_scoped,
             scoped_memory::memory_list_namespaces,
             scoped_memory::memory_reset_scoped,
+            visual_dna::visual_dna_read,
+            visual_dna::visual_dna_write,
             memory_reset_identity,
             chat_completion,
             chat_completion_stream,

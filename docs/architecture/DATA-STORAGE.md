@@ -35,6 +35,8 @@ kk-studio/
 │  └─ index.json        # 会话索引；正文后续按会话拆分
 ├─ memory/              # 旧隔离版记忆的迁移源，不再作为主存储
 │  └─ memory.json       # 首次迁移时只作种子，不覆盖已有共享文件
+├─ visual-dna/          # KVIS 专属视觉基因，本机显式初始化
+│  └─ profile.json      # 可编辑偏好、作用域与回滚修订
 ├─ assets/              # 已接线的原生素材仓库，不把原件写入 JSON
 │  ├─ records/<assetId>.json # version=1及非敏感metadata
 │  ├─ blobs/<sha256>    # 无扩展名的原始字节，内容寻址

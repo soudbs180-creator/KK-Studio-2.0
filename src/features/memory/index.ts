@@ -35,6 +35,10 @@ export const memoryService = new MemoryService({
 });
 
 export { useMemory } from "./useMemory.ts";
+export {
+  createVisualDnaStore,
+  type VisualDnaDriver,
+} from "./visualDnaStore.ts";
 
 export {
   CURRENT_MEMORY_STORE_VERSION,

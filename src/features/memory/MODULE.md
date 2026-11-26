@@ -11,6 +11,7 @@
 - 服务与单例（`index.ts` / `memoryService.ts`）：`MemoryService`、`memoryService`、`useMemory`、`createMemoryStorage`、`KK_MEMORY_DIR_NAME`、`KK_MEMORY_FILE_NAME`。
 - 采集、检索与回复（`extractor.ts`、`injector.ts`、`reply.ts`）：`extractMemoryCandidates`、`fingerprintFor`、`lexicalScore`、`selectMemoryRecords`、`formatInjectionBlock`。
 - 作用域存储 V2（`kkMemoryStore.ts`）：`KkMemoryStore`、`kkMemoryStore`、`InMemoryMemoryDriver`、`CURRENT_MEMORY_STORE_VERSION`、`formatNamespaceKey`、`parseNamespaceKey`。
+- 视觉基因：`createVisualDnaStore` 管理 Desktop 独立档案、修订、晋升与回滚。
 
 ## 依赖
 
