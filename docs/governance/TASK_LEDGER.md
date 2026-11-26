@@ -406,9 +406,9 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-KKD-EVOLUTION-PHASE1-20261125 | KK Design 自进化第一阶段全局审计与治理收口 | IN_PROGRESS | 进行中 | P2 | none | CodexEvolution | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-FEATURE-ID-20261125 | 统一登记功能编号并收敛 FEAT-040 冲突 | REVIEW | 进行中 | P2 | none | CodexFeatureSync | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-IGNORE-USER-DATA-20261125 | 为本机运行数据和 KK Design 启动器补齐 Git 忽略 | REVIEW | 进行中 | P2 | none | CodexIgnore | 按验收条件完成实现、验证和文档同步 |
-| TASK-KVIS-CAPTION-APP-20261126 | KVIS 反推：桌面弹窗接真实视觉入口 | IN_PROGRESS | 进行中 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
-| TASK-KVIS-EXECUTION-AUTHORITY-20261126 | KVIS 执行权威：跨阶段审批和视觉能力前置校验 | IN_PROGRESS | 进行中 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
-| TASK-KVIS-PROJECT-PACKAGE-20261126 | KVIS 项目包往返保留视觉步骤 | IN_PROGRESS | 进行中 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-CAPTION-APP-20261126 | KVIS 反推：桌面弹窗接真实视觉入口 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-EXECUTION-AUTHORITY-20261126 | KVIS 执行权威：跨阶段审批和视觉能力前置校验 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-PROJECT-PACKAGE-20261126 | KVIS 项目包往返保留视觉步骤 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-VISUAL-DNA-STORE-20261126 | KVIS 视觉基因：原生版本化存储 | IN_PROGRESS | 进行中 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 
 ## TASK-INTEGRATION-CANDIDATE-R2-20261110 — 当前 HEAD 的唯一整合候选 R2
@@ -8042,7 +8042,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 
 - Goal: 隶属 TASK-KVIS-CORE-20261126。复用 KZjuE 弹窗与现有带确认的 vision.caption 应用操作，未读原图时不显示分析成功。
 - Scope: 隶属 TASK-KVIS-CORE-20261126。复用 KZjuE 弹窗与现有带确认的 vision.caption 应用操作，未读原图时不显示分析成功。
-- Display status: 进行中
+- Display status: 未完成
 - Priority: P2 — 未记录
 - Requirement refs: none
 - Feature IDs: none
@@ -8053,6 +8053,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Modules: app-shell
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-26-kvis-priority-fixes/verification.md](../../docs/changes/2026-11-26-kvis-priority-fixes/verification.md)
+- External condition: Windows 原图回环已通过。真实外部视觉模型的质量验收待用户挑选并在界面确认连接。
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-26
 - Updated: 2026-11-26
@@ -8061,7 +8062,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 
 - Goal: 隶属 TASK-KVIS-CORE-20261126 §2.2。复用应用现有 StageExecutor，拒绝前阶段未审批和专用视觉步骤被普通生成代替。
 - Scope: 隶属 TASK-KVIS-CORE-20261126 §2.2。复用应用现有 StageExecutor，拒绝前阶段未审批和专用视觉步骤被普通生成代替。
-- Display status: 进行中
+- Display status: 未完成
 - Priority: P2 — 未记录
 - Requirement refs: none
 - Feature IDs: none
@@ -8072,6 +8073,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Modules: agent
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-26-kvis-priority-fixes/verification.md](../../docs/changes/2026-11-26-kvis-priority-fixes/verification.md)
+- External condition: 阶段执行前置校验已通过。完整执行权威待专用视觉审核及预算接线，再以同一候选提交独立审查。
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-26
 - Updated: 2026-11-26
@@ -8080,7 +8082,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 
 - Goal: 隶属 TASK-KVIS-CORE-20261126。原生项目包仅补可选 visualStep 的结构校验和往返回归。
 - Scope: 隶属 TASK-KVIS-CORE-20261126。原生项目包仅补可选 visualStep 的结构校验和往返回归。
-- Display status: 进行中
+- Display status: 未完成
 - Priority: P2 — 未记录
 - Requirement refs: none
 - Feature IDs: none
@@ -8091,6 +8093,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Modules: projects
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-26-kvis-priority-fixes/verification.md](../../docs/changes/2026-11-26-kvis-priority-fixes/verification.md)
+- External condition: 原生项目包往返已验证。签名交付版的导出恢复及独立复核，依赖同一 KVIS 候选通过正式交付门禁。
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-26
 - Updated: 2026-11-26

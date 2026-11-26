@@ -31380,7 +31380,7 @@
     "affectedModules": [
       "app-shell"
     ],
-    "status": "IN_PROGRESS",
+    "status": "BLOCKED",
     "branch": "feat/TASK-KVIS-CORE-20261126",
     "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-CORE-20261126",
     "updated": "2026-11-26",
@@ -31471,15 +31471,22 @@
         "agent": "CodexPenCloseout",
         "action": "RELEASE",
         "note": "第二轮范围验收归档，释放模块锁。"
+      },
+      {
+        "at": "2026-11-26T16:00:38.406Z",
+        "agent": "CodexPenCloseout",
+        "action": "BLOCK",
+        "note": "Windows 原图回环已通过。真实外部视觉模型的质量验收待用户挑选并在界面确认连接。"
       }
     ],
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:CodexPenCloseout",
-    "displayStatus": "进行中",
+    "displayStatus": "未完成",
     "priority": "P2",
     "nextAction": "按验收条件完成实现、验证和文档同步",
-    "lastVerified": "2026-11-26"
+    "lastVerified": "2026-11-26",
+    "blocker": "Windows 原图回环已通过。真实外部视觉模型的质量验收待用户挑选并在界面确认连接。"
   },
   {
     "id": "TASK-KVIS-EXECUTION-AUTHORITY-20261126",
@@ -31495,7 +31502,7 @@
     "affectedModules": [
       "agent"
     ],
-    "status": "IN_PROGRESS",
+    "status": "BLOCKED",
     "branch": "feat/TASK-KVIS-CORE-20261126",
     "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-CORE-20261126",
     "updated": "2026-11-26",
@@ -31584,15 +31591,22 @@
         "agent": "CodexPenCloseout",
         "action": "RELEASE",
         "note": "第二轮范围验收归档，释放模块锁。"
+      },
+      {
+        "at": "2026-11-26T16:00:38.932Z",
+        "agent": "CodexPenCloseout",
+        "action": "BLOCK",
+        "note": "阶段执行前置校验已通过。完整执行权威待专用视觉审核及预算接线，再以同一候选提交独立审查。"
       }
     ],
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:CodexPenCloseout",
-    "displayStatus": "进行中",
+    "displayStatus": "未完成",
     "priority": "P2",
     "nextAction": "按验收条件完成实现、验证和文档同步",
-    "lastVerified": "2026-11-26"
+    "lastVerified": "2026-11-26",
+    "blocker": "阶段执行前置校验已通过。完整执行权威待专用视觉审核及预算接线，再以同一候选提交独立审查。"
   },
   {
     "id": "TASK-KVIS-PROJECT-PACKAGE-20261126",
@@ -31608,7 +31622,7 @@
     "affectedModules": [
       "projects"
     ],
-    "status": "IN_PROGRESS",
+    "status": "BLOCKED",
     "branch": "feat/TASK-KVIS-CORE-20261126",
     "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-CORE-20261126",
     "updated": "2026-11-26",
@@ -31685,15 +31699,22 @@
         "agent": "CodexPenCloseout",
         "action": "RELEASE",
         "note": "第二轮范围验收归档，释放模块锁。"
+      },
+      {
+        "at": "2026-11-26T16:00:39.417Z",
+        "agent": "CodexPenCloseout",
+        "action": "BLOCK",
+        "note": "原生项目包往返已验证。签名交付版的导出恢复及独立复核，依赖同一 KVIS 候选通过正式交付门禁。"
       }
     ],
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:CodexPenCloseout",
-    "displayStatus": "进行中",
+    "displayStatus": "未完成",
     "priority": "P2",
     "nextAction": "按验收条件完成实现、验证和文档同步",
-    "lastVerified": "2026-11-26"
+    "lastVerified": "2026-11-26",
+    "blocker": "原生项目包往返已验证。签名交付版的导出恢复及独立复核，依赖同一 KVIS 候选通过正式交付门禁。"
   },
   {
     "id": "TASK-KVIS-VISUAL-DNA-STORE-20261126",
