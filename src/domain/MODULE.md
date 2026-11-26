@@ -6,7 +6,7 @@
 
 纯领域层，无统一 `index.ts`，按文件直接导入。承载画布图/历史/原子操作、创作快照、供应商连接状态、配置工具、网关翻译、路由分组、隐私掩码、分镜光学等纯函数与 zod schema。
 
-## 对外接口（index.ts 导出的核心符号与职责）
+## 对外接口
 
 无 `index.ts` 桶文件；每个 `src/domain/*.ts` 即出口。核心：
 
@@ -17,7 +17,7 @@
 - 网关/路由/隐私：`gatewayTranslate.ts`（`toWireBody` / `fromWireEvent` / `CanonicalRequest`）、`routingGroups.ts`（`rankAccounts` / `routeIntent`）、`privacyMask.ts`（`PrivacyMask`）、`gatewayCooldown.ts`。
 - 浏览器契约：`browserContracts.ts`、`browserSession.ts`、`browserProviderCatalog.ts`。
 
-## 依赖（仅列消费的契约、Port、事件或能力）
+## 依赖
 
 仅 `src/domain/` 内部与 zod。R6/domain 禁止 → `src/(非 domain)`；R6/frameworks 禁止 React/Tauri；R6/node 禁止 Node 核心模块。不消费 features / integrations / components。
 
