@@ -13,7 +13,9 @@ import {
 import { OntologyGraph } from "./ontologyGraph.ts";
 import { MAX_STAGE_GENERATION_COUNT } from "./stageGenerationParameters.ts";
 import {
+  casAdvanceStage,
   createStagePlan,
+  stagePlanSchema,
   type StageInput,
   type StagePlan,
   type StageWorkItem,
@@ -185,6 +187,7 @@ function compileWorkItems(
   plan: VisualPlan,
   ordered: readonly VisualPlanDagStep[],
   nowMs: number,
+  hasBudgetGate: boolean,
 ): Map<string, StageWorkItem[]> {
   const compiledPrompt = compileVisualPlanPrompt(plan);
   const taken = new Set(ordered.map(({ stepId }) => stepId));
@@ -196,7 +199,8 @@ function compileWorkItems(
   const canUseImageGeneration =
     plan.toolAndModelRouting.primaryControlStrategy === "text_to_image" &&
     plan.outputSpec.deliverableFormat === "flat_image" &&
-    plan.budgetAndFallback.maxEstimatedCostUsd === undefined &&
+    (hasBudgetGate ||
+      plan.budgetAndFallback.maxEstimatedCostUsd === undefined) &&
     !plan.reviewStandards.requireUnmaskedPixelZeroDiff &&
     !sourceAssetId &&
     lockedLayerIds.length === 0 &&
@@ -261,14 +265,33 @@ export function compileVisualPlanToStagePlan(
   rawPlan: VisualPlan,
   nowMs = Date.now(),
 ): StagePlan {
+  return buildStagePlan(rawPlan, nowMs);
+}
+
+/** Stores the contract needed by the host for budget, review and recovery. */
+export function prepareVisualStagePlan(
+  rawPlan: VisualPlan,
+  chatId: string,
+  nowMs = Date.now(),
+): StagePlan {
+  const compiled = buildStagePlan(rawPlan, nowMs, chatId);
+  return casAdvanceStage(compiled, 0, "doing", "plan_review");
+}
+
+function buildStagePlan(
+  rawPlan: VisualPlan,
+  nowMs: number,
+  chatId?: string,
+): StagePlan {
   const plan = visualPlanSchema.parse(rawPlan);
   const ordered = topologicalOrderSteps(plan.taskDependencies);
   const stages = partitionStages(
     ordered,
     plan,
-    compileWorkItems(plan, ordered, nowMs),
+    compileWorkItems(plan, ordered, nowMs, chatId !== undefined),
   );
-  return createStagePlan(
+  if (chatId !== undefined) stages[0].approvalGate = "plan";
+  const compiled = createStagePlan(
     {
       id: plan.planId,
       title: plan.visualDirection.headlineConcept.slice(0, 120),
@@ -278,6 +301,12 @@ export function compileVisualPlanToStagePlan(
     },
     nowMs,
   );
+  return chatId === undefined
+    ? compiled
+    : stagePlanSchema.parse({
+        ...compiled,
+        visual: { proposal: plan, chatId },
+      });
 }
 
 export interface CompiledVisualPrompt {

@@ -9,6 +9,7 @@ import { stageGenerationParameters } from "../../src/domain/stageGenerationParam
 import { compileVisualPlanToStagePlan } from "../../src/domain/visualPlanCompiler.ts";
 import { nextStageWorkItem } from "../../src/features/agent/orchestrator.ts";
 import { normalizeStagePlan } from "../../src/domain/stagePlan.ts";
+import { prepareVisualStagePlan } from "../../src/domain/visualPlanCompiler.ts";
 
 import {
   goal,
@@ -147,6 +148,30 @@ test("a saved plan retains the authored visual steps, including across split req
       { id: "generate", kind: "generate", requiresAdapter: true },
       { id: "review", kind: "review", requiresAdapter: true },
     ],
+  );
+});
+
+test("a visual proposal preserves its exact plan and chat and enters plan review in one snapshot", () => {
+  const proposal = visualPlan([
+    step("generate", "generate", "visual_designer"),
+  ]);
+  proposal.toolAndModelRouting.primaryControlStrategy = "text_to_image";
+  proposal.budgetAndFallback.maxEstimatedCostUsd = 2;
+  const pending = prepareVisualStagePlan(proposal, "active-chat", timestamp);
+  const restored = normalizeStagePlan(JSON.parse(JSON.stringify(pending)));
+  assert.deepEqual(
+    restored?.visual,
+    JSON.parse(JSON.stringify({ proposal, chatId: "active-chat" })),
+  );
+  assert.equal(restored?.stages[0].status, "plan_review");
+  assert.equal(restored?.stages[0].approvalGate, "plan");
+  assert.equal(
+    restored?.stages[0].workItems[0].visualStep?.requiresAdapter,
+    false,
+  );
+  assert.equal(
+    normalizeStagePlan({ ...pending, projectId: "wrong-project" }),
+    null,
   );
 });
 

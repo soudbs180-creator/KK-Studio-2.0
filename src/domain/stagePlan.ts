@@ -13,7 +13,10 @@
  */
 
 import { z } from "zod";
-import { visualPlanDagStepSchema } from "../../packages/creation-contracts/visualPlan.ts";
+import {
+  visualPlanDagStepSchema,
+  visualPlanSchema,
+} from "../../packages/creation-contracts/visualPlan.ts";
 
 export const stageStatusSchema = z.enum([
   "doing",
@@ -121,11 +124,29 @@ export const stagePlanSchema = z
     createdBy: z.enum(["agent", "user"]),
     /** 每次推进递增，作为并发写入的乐观锁（UI/编排器侧校验）。 */
     revision: z.number().int().min(0),
+    visual: z
+      .strictObject({
+        proposal: visualPlanSchema,
+        chatId: z.string().min(1).max(160),
+        takenOverAt: z.number().int().min(0).optional(),
+      })
+      .optional(),
     stages: z.array(stageSchema).min(1).max(32),
     createdAt: z.number(),
     updatedAt: z.number(),
   })
   .superRefine((plan, context) => {
+    if (
+      plan.visual &&
+      (plan.visual.proposal.planId !== plan.id ||
+        plan.visual.proposal.projectId !== plan.projectId)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["visual"],
+        message: "视觉方案与项目计划身份不一致。",
+      });
+    }
     const stageIndexes = new Set<number>();
     const ids = new Set<string>();
     const workItems = plan.stages.flatMap((stage) => stage.workItems);
