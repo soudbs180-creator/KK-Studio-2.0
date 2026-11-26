@@ -17,11 +17,10 @@
 
 ## 如何新增一个功能（任何 AI 照此执行）
 
-1. 复制 [`_feature-template.md`](_feature-template.md) 为 `docs/features/feat-<name>.md`，填全入口、代码位置、测试、当前能力与差距。
-2. 在 `features.registry.json` 增加一条记录，状态从 PROTOTYPE/PLANNED 起步，并关联账本任务（新工作先在 task-ledger.json 建任务）。
-3. 运行 `npm run features:write` 重新生成本看板，并刷新 [`../architecture/KK-CONTROL-FLOW-MAP.md`](../architecture/KK-CONTROL-FLOW-MAP.md) 进度快照；再运行 `npm run features:check`（已并入 `npm run lint`/`verify`）。
-4. 同步更新控制流主图中该 FEAT 的完整/进行中标签与实线/虚线（见 `KK-CONTROL-FLOW-MAP` §0）。
-5. 功能做到 REAL 必须有同态运行证据（Web 与 Desktop 分别验证），并更新卡片、账本与 `docs/PROGRESS.md`；证据不足只能标 PARTIAL/PROTOTYPE。
+1. 在协调台账的功能任务中登记申请，核对当前官方 main 的编号，复制 [`_feature-template.md`](_feature-template.md) 为 `docs/features/feat-<编号>-<名称>.md`。
+2. 在 `features.registry.json` 以 PLANNED 状态登记编号、卡片和开放账本任务。编号在登记 PR 合入官方 main 时生效。提交实现的候选以包含登记的 main 为基准。
+3. 运行 `npm run features:write` 生成本看板并刷新[控制流图](../architecture/KK-CONTROL-FLOW-MAP.md)的进度快照，再运行 `npm run features:check`。同步核对主图中的完成标签和连线。
+4. 保留已登记编号与卡片的绑定。功能做到 REAL 必须有同态运行证据，Web 与 Desktop 分别验证。更新卡片、账本与 `docs/PROGRESS.md`。
 
 ## 画布
 
@@ -111,5 +110,6 @@
 ## 门禁
 
 - `npm run features:check` 校验：卡片状态元数据和固定章节、路径在仓库内且类型正确、任务 ID、非 REAL 关联开放任务（排除 DONE/OBSOLETE）、REAL 非空入口/代码/测试与 DONE/PASS 任务、platforms 各平台的 runtimeEvidence 文件、全部卡片登记及看板一致。
+- 门禁从 `GOVERNANCE_BASE` 或 `origin/main` 读取已登记绑定。相同编号改绑、移除既有编号及两个记录共用一卡均会失败。
 - 门禁验证证据的结构与路径；证据内容、来源新鲜度和声明范围仍须独立审查，不能靠创建空文件证明真实能力。
 - 该检查已并入 `npm run lint` 与 `npm run verify`；新增/改动功能却不更新登记册会直接失败。

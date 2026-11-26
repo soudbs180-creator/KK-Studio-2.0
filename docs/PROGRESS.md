@@ -2,7 +2,15 @@
 
 ## 2026-11-26 Pen 桌面收口候选
 
-以 `D:/KK Design/design/kk-design.pen` 核对首页输入框和画布添加菜单。两处修复已通过 Windows 候选的实点验收，以及画布、项目和记忆持久化回归。日用快捷方式仍启动当前安装的 2.1.89。历史证据、主线冲突、独立审查和安装更新待完成。KVIS 已完成台账交接，保留原工作树与未提交成果。[验收记录](changes/2026-11-26-pen-desktop-closeout/verification.md)
+以 `D:/KK Design/design/kk-design.pen` 核对首页输入框和画布添加菜单。两处修复已通过 Windows 候选的实点验收，以及画布、项目和记忆持久化回归。Pen 候选已承接远端四个提交并解决 14 个冲突文件。历史证据、功能编号登记、独立审查和安装更新待完成。日用快捷方式仍启动当前安装的 2.1.89。KVIS 已完成台账交接，保留原工作树与未提交成果。[验收记录](changes/2026-11-26-pen-desktop-closeout/verification.md)
+
+## 2026-11-25 本机文件 Git 忽略规则候选
+
+从本地发布历史承接仓库根的用户数据目录与 KK Design 启动器忽略规则。12 个 Git 路径用例与其余规则逐字节核验通过。[验证记录](changes/2026-11-25-local-data-ignore/verification.md)
+
+## 2026-11-25 自进化第一阶段
+
+`TASK-KKD-EVOLUTION-PHASE1-20261125` 已核对官方基线、22 个本机候选提交、现有任务工作树、模块链路和 Pen 映射。首项提交门禁候选来自官方基线并保持独立。现状、执行收据及后续阻断见 [阶段一验收](changes/2026-11-25-kkd-evolution-phase1/verification.md)。
 
 ## 2026-11-23 桌面 2.1.89 承接
 
@@ -34,6 +42,14 @@
 ## 2026-11-21 桌面模型请求线路
 
 桌面候选新增跟随系统、强制直连和手动代理，原生模型检测、文本与生图使用共享策略。验证和已知边界见[本次记录](changes/2026-11-21-desktop-provider-proxy/verification.md)。V1 收口期该任务旁路搁置。
+
+## 2026-11-25 工作树回收安全
+
+2026-11-25 的工作树回收候选新增目标索引、实时台账、HEAD 漂移和目录证据保护。[验收记录](changes/2026-11-25-worktree-reclaim-safety/verification.md)。
+
+## 2026-11-25 功能编号登记
+
+阶段一编号候选保留 FEAT-040 扩图和 FEAT-052 本地模型商店。正式编号随登记提交进入官方主线。两项功能的运行证据分别由其功能候选提供。[编号验证记录](changes/2026-11-25-kkd-feature-id/verification.md)
 
 ## 2026-10-19 统一2.1.42：公开下载资产名修复（IN_PROGRESS / NOT_VERIFIED）
 
