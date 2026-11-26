@@ -1,0 +1,65 @@
+{
+  "executableSha256": "52eb37a4ee31366c58cf8ffd9c7b6ff5d24e3b46352c16de44f609b13fb7b35a",
+  "review": {
+    "passed": true,
+    "checks": [
+      "Original bytes bound to candidate and reference; independent hard veto persisted a repair pin.",
+      "Existing redraw editor loaded the bound region and instruction without submitting another request.",
+      "Explicit local repair produced a second archived asset; all RGBA channels outside the mask remained byte-identical."
+    ],
+    "requests": [
+      {
+        "model": "fixture-visual-review",
+        "hashes": [
+          "c3d671c91c2ffab3c1e080ca3422a2c67155b49da44a91804901952a895bfa11",
+          "c9db2dfdfef3c9631df79a747a76ff5f5df172515663e311ea610f2fb11afc7b"
+        ]
+      }
+    ],
+    "edits": [
+      {
+        "maskMime": "image/png",
+        "model": "image-test"
+      }
+    ],
+    "errors": [],
+    "hash": "52eb37a4ee31366c58cf8ffd9c7b6ff5d24e3b46352c16de44f609b13fb7b35a",
+    "scripts": [
+      "http://tauri.localhost/assets/index-0tJWCPm2.js"
+    ],
+    "pixels": {
+      "changed": 2160,
+      "outsideChanged": 0
+    },
+    "credentialCleaned": true
+  },
+  "source": "10a1e4c5484b82c4e4f0089d5abdad2c3e728a12",
+  "asset": [
+    "http://tauri.localhost/assets/index-0tJWCPm2.js"
+  ],
+  "installedSha256": "77dff7d14d1e6012deebcbd37aee3579a16ce23308c881aea99fa967ddcb61cf",
+  "plan": {
+    "passed": true,
+    "checks": [
+      "Native budget rejection sends no request and leaves approval unchanged.",
+      "One confirmed loopback generation is archived and enters review.",
+      "Takeover persists a stop fence; the prior archived output remains."
+    ],
+    "requests": [
+      {
+        "model": "gpt-image-1",
+        "n": 1
+      },
+      {
+        "model": "gpt-image-1",
+        "n": 1
+      }
+    ],
+    "pageErrors": [],
+    "hash": "52eb37a4ee31366c58cf8ffd9c7b6ff5d24e3b46352c16de44f609b13fb7b35a",
+    "scripts": [
+      "http://tauri.localhost/assets/index-0tJWCPm2.js"
+    ],
+    "credentialCleaned": true
+  }
+}

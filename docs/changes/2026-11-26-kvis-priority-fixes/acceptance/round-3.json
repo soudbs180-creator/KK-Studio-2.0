@@ -1,0 +1,78 @@
+{
+  "round": 3,
+  "cases": [
+    {
+      "id": "stage-plan-budget",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan",
+      "action": "关闭原生预算确认，再确认一次。",
+      "expected": "取消零请求；确认后归档输出。",
+      "observed": "取消零请求且方案保持待审批；确认后出现一个归档结果。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "budget-cancelled.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        }
+      ]
+    },
+    {
+      "id": "stage-plan-takeover",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan",
+      "action": "第二个方案运行期间接管。",
+      "expected": "记录接管时间，保留先前结果。",
+      "observed": "接管状态写入快照，先前原图编号保持相同。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "taken-over.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        }
+      ]
+    },
+    {
+      "id": "visual-review-repair",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan 与画布局部重绘",
+      "action": "确认发送审核，打开定位选区，提交局部重绘。",
+      "expected": "读取两张归档原图，硬伤拦截，保存重绘版本，选区外像素保留。",
+      "observed": "审核端依次收到候选与参考原件。硬伤产生定位备注。重绘回环生成新归档，选区外 RGBA 逐通道零变化。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "review-result.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "repair-draft.jpg"
+        },
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        }
+      ]
+    }
+  ]
+}
