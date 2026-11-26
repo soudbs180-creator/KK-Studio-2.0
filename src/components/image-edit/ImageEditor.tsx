@@ -25,12 +25,12 @@ import {
   useMaskDocument,
   useMaskDrawing,
   validateEdit,
+  visualRepairForImage,
   type ImageTool,
   type MaskRegion,
   type Point,
 } from "../../features/image-edit/index.ts";
 import type { ImageCapabilityId } from "../../../packages/creation-contracts/index.ts";
-import type { ReviewComment } from "../../domain/reviewWorkflow.ts";
 import EditComposer from "./EditComposer.tsx";
 import ImageEditorHeader, {
   ImageEditorPreviewInfo,
@@ -42,16 +42,18 @@ export default function ImageEditor({
   source,
   references: incoming = [],
   initialMode = "redraw",
-  repair,
   onClose,
 }: {
   source: CanvasCollectionItem;
   references?: CanvasReference[];
   initialMode?: EditorMode;
-  repair?: ReviewComment;
   onClose: () => void;
 }) {
   const command = useContext(CanvasImageCommandContext),
+    repair =
+      initialMode === "redraw"
+        ? visualRepairForImage(source, command?.reviewComments ?? [])
+        : undefined,
     mask = useMaskDocument(source, undefined, repair),
     document = mask.document;
   const [tool, setTool] = useState<ImageTool>("browse"),
@@ -60,7 +62,9 @@ export default function ImageEditor({
     [brushWidth, setBrushWidth] = useState(32),
     [color, setColor] = useState(EDIT_COLORS[0].color),
     [selectionOnly, setSelectionOnly] = useState(true),
-    [prompt, setPrompt] = useState(source.imageEditPrompt ?? ""),
+    [prompt, setPrompt] = useState(
+      source.imageEditPrompt ?? repair?.content ?? "",
+    ),
     [active, setActive] = useState<string>(),
     [hover, setHover] = useState<Point>();
   const [refs, setReferences] = useInitialEditReferences(source, mask.setError);
