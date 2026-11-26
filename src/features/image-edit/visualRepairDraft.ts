@@ -8,9 +8,11 @@ import { EDIT_COLORS } from "./palette.ts";
 
 export function visualRepairForImage(
   source: CanvasCollectionItem,
-  comments: readonly ReviewComment[],
+  comments: readonly ReviewComment[] = [],
+  mode = "redraw",
 ) {
   if (
+    mode !== "redraw" ||
     source.kind !== "image" ||
     !source.assetId ||
     source.imageEditDraft?.regions.length ||

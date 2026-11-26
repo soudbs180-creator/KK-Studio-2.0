@@ -37,7 +37,6 @@ import ImageEditorHeader, {
   ImageEditorViewControls,
   type EditorMode,
 } from "./ImageEditorHeader.tsx";
-
 export default function ImageEditor({
   source,
   references: incoming = [],
@@ -50,21 +49,17 @@ export default function ImageEditor({
   onClose: () => void;
 }) {
   const command = useContext(CanvasImageCommandContext),
-    repair =
-      initialMode === "redraw"
-        ? visualRepairForImage(source, command?.reviewComments ?? [])
-        : undefined,
+    repair = visualRepairForImage(source, command?.reviewComments, initialMode),
     mask = useMaskDocument(source, undefined, repair),
     document = mask.document;
+  const initialPrompt = source.imageEditPrompt ?? repair?.content ?? "";
   const [tool, setTool] = useState<ImageTool>("browse"),
     [mode, setMode] = useState<EditorMode>(initialMode),
     [capability, setCapability] = useState<ImageCapabilityId>(),
     [brushWidth, setBrushWidth] = useState(32),
     [color, setColor] = useState(EDIT_COLORS[0].color),
     [selectionOnly, setSelectionOnly] = useState(true),
-    [prompt, setPrompt] = useState(
-      source.imageEditPrompt ?? repair?.content ?? "",
-    ),
+    [prompt, setPrompt] = useState(initialPrompt),
     [active, setActive] = useState<string>(),
     [hover, setHover] = useState<Point>();
   const [refs, setReferences] = useInitialEditReferences(source, mask.setError);
