@@ -1,0 +1,44 @@
+{
+  "head": "f0a753c3e49ab0af7f49920ca1d260e1dac8d14e",
+  "hash": "4b274982de48d184b65099144dd2a4f26a30c7e1acf2d57a3466e1042ba1de71",
+  "checks": [
+    {
+      "name": "首页 / 创作灵感",
+      "passed": true,
+      "details": {
+        "width": 736,
+        "height": 152,
+        "inputHeight": 48
+      }
+    },
+    {
+      "name": "项目库入口",
+      "passed": true
+    },
+    {
+      "name": "扩展入口",
+      "passed": true
+    },
+    {
+      "name": "画布添加资源",
+      "passed": true,
+      "details": {
+        "width": 360,
+        "rowHeight": 72,
+        "previewThenConfirm": true
+      }
+    },
+    {
+      "name": "设置浮层",
+      "passed": true
+    }
+  ],
+  "pageErrors": [],
+  "runtime": {
+    "pid": 69628,
+    "script": "http://tauri.localhost/assets/index-6_T58B0q.js",
+    "mode": "production",
+    "isolatedData": true
+  },
+  "passed": true
+}

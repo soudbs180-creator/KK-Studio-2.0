@@ -1,0 +1,45 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "home-composer-desktop",
+      "platform": "desktop",
+      "entryPoint": "KK Design Windows Tauri 候选，1440 × 900 环境的首页",
+      "action": "打开首页的开始创作区",
+      "expected": "空输入框为 736 × 152 px，文字区域为 48 px，创作灵感可见。",
+      "observed": "实测 736 × 152 px 和 48 px，创作灵感可见。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "home.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        }
+      ]
+    },
+    {
+      "id": "canvas-add-audio-preview",
+      "platform": "desktop",
+      "entryPoint": "KK Design Windows Tauri 候选的隔离项目画布",
+      "action": "打开添加资源，选择音频，再点添加音频",
+      "expected": "菜单为 360 px 宽，音频行高至少 72 px。选中时画布只有预览，确认后创建一张音频卡。",
+      "observed": "实测菜单 360 px，音频行最小高度 72 px。确认前音频卡数量为零，确认后为一。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "canvas-menu.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        }
+      ]
+    }
+  ]
+}
