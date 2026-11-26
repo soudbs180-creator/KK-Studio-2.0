@@ -13,6 +13,7 @@
  */
 
 import { z } from "zod";
+import { visualPlanDagStepSchema } from "../../packages/creation-contracts/visualPlan.ts";
 
 export const stageStatusSchema = z.enum([
   "doing",
@@ -51,6 +52,14 @@ export const stageWorkItemSchema = z.object({
   taskId: z.string().min(1).max(160).optional(),
   id: z.string().min(1).max(160),
   kind: stageWorkItemKindSchema,
+  /** Authored visual operation, preserved even when its media kind looks generic. */
+  visualStep: z
+    .strictObject({
+      id: visualPlanDagStepSchema.shape.stepId,
+      kind: visualPlanDagStepSchema.shape.kind,
+      requiresAdapter: z.boolean(),
+    })
+    .optional(),
   prompt: z.string().min(1).max(4000),
   /** 宿主结果返工时给出的执行提示词；原始 prompt 保持不变以支持同 ID 重放。 */
   reworkPrompt: z.string().min(1).max(4000).optional(),

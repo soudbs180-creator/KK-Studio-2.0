@@ -190,6 +190,21 @@ function compileWorkItems(
   const taken = new Set(ordered.map(({ stepId }) => stepId));
   const compiled = new Map<string, StageWorkItem[]>();
   const { ratio, width, height, count } = plan.outputSpec;
+  const { products, references } = plan.assetBindings;
+  const { sourceAssetId, lockedLayerIds, frozenRegions } =
+    plan.preservedContent;
+  const canUseImageGeneration =
+    plan.toolAndModelRouting.primaryControlStrategy === "text_to_image" &&
+    plan.outputSpec.deliverableFormat === "flat_image" &&
+    plan.budgetAndFallback.maxEstimatedCostUsd === undefined &&
+    !plan.reviewStandards.requireUnmaskedPixelZeroDiff &&
+    !sourceAssetId &&
+    lockedLayerIds.length === 0 &&
+    frozenRegions.length === 0 &&
+    products.length === 0 &&
+    references.length === 0 &&
+    plan.editableRegions.length === 0 &&
+    plan.compositionAndWhitespace.editableCopyBlocks === 0;
   for (const step of ordered) {
     const kind = mapStepKindToWorkItemKind(step.kind);
     const dependencies = step.dependsOn.flatMap((id) =>
@@ -209,6 +224,14 @@ function compileWorkItems(
       workItems.push({
         id,
         kind,
+        visualStep: {
+          id: step.stepId,
+          kind: step.kind,
+          requiresAdapter:
+            step.kind !== "generate" ||
+            !canUseImageGeneration ||
+            !!step.skillId,
+        },
         prompt:
           kind === "image"
             ? compiledPrompt.positivePrompt

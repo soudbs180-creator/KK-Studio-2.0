@@ -12,7 +12,7 @@
 
 - 画布：`canvasGraph.ts`、`canvasItems.ts`、`canvasOperations.ts`、`canvasOperationReducer.ts`、`canvasHistory.ts`、`canvasViewport.ts`。
 - 创作/快照：`creationTypes.ts`、`creationSnapshotCodec.ts`、`creationRecovery.ts`、`stagePlan.ts`、`superagent/engine.ts`。
-- KVIS 纯领域引擎：`visualPlanCompiler.ts`、`visualReviewEngine.ts`、`visualEvolution.ts`、`visualContextAssembler.ts`。
+- KVIS：`visualPlanCompiler.ts`、`visualReviewEngine.ts`、`visualEvolution.ts`、`visualContextAssembler.ts`。
 - 连接与配置：`providerConnections.ts`（`connectionState` / `verificationStatus` / `isConnectionReady`）、`configTools.ts`（`configToolNames`、`ConfigToolName`、`configConnectionFields`、`assertConfigPayloadSafe`、`parseConfigToolInput`、`safeConfigToolResult`）。
 - 网关/路由/隐私：`gatewayTranslate.ts`（`toWireBody` / `fromWireEvent` / `CanonicalRequest`）、`routingGroups.ts`（`rankAccounts` / `routeIntent`）、`privacyMask.ts`（`PrivacyMask`）、`gatewayCooldown.ts`。
 - 浏览器契约：`browserContracts.ts`、`browserSession.ts`、`browserProviderCatalog.ts`。
@@ -25,9 +25,7 @@
 
 - 2026-11-07 `04278bfb`：R1–R8 架构违规归零、接线孤儿模块。
 - 2026-11-06 `96797c6c`：Figma 现行来源同步 + 组件三层 Token 化门禁全绿。
-- 2026-11-09 `0469a819`：PR84 快进同步快照。
 - FEAT-001 为 REAL，其余关联卡片（003/022/025/030/031/043/044 等）多为 PARTIAL。
-- KVIS 计划编译已校验依赖、审批和执行参数。双轨审核按计划规则收集证据，缺证据交人工。视觉协调器和桌面入口待接线。
 
 ## 决策与坑（≤10 条，提炼长期有效的设计约束）
 

@@ -8,6 +8,7 @@ import {
 import { stageGenerationParameters } from "../../src/domain/stageGenerationParameters.ts";
 import { compileVisualPlanToStagePlan } from "../../src/domain/visualPlanCompiler.ts";
 import { nextStageWorkItem } from "../../src/features/agent/orchestrator.ts";
+import { normalizeStagePlan } from "../../src/domain/stagePlan.ts";
 
 import {
   goal,
@@ -129,6 +130,26 @@ test("small and large sizes within the visual plan contract retain exact dimensi
   );
 });
 
+test("a saved plan retains the authored visual steps, including across split requests", () => {
+  const input = visualPlan([
+    step("generate", "generate", "visual_designer"),
+    step("review", "review", "visual_reviewer", ["generate"]),
+  ]);
+  input.outputSpec.count = 16;
+  const plan = compileVisualPlanToStagePlan(input, timestamp);
+  const restored = normalizeStagePlan(JSON.parse(JSON.stringify(plan)));
+  assert.deepEqual(
+    restored?.stages.flatMap((stage) =>
+      stage.workItems.map((work) => work.visualStep),
+    ),
+    [
+      { id: "generate", kind: "generate", requiresAdapter: true },
+      { id: "generate", kind: "generate", requiresAdapter: true },
+      { id: "review", kind: "review", requiresAdapter: true },
+    ],
+  );
+});
+
 test("the existing stage executor dispatches a compiled image only after plan approval", async () => {
   let project = createProject({
     prompt: goal,
@@ -139,6 +160,7 @@ test("the existing stage executor dispatches a compiled image only after plan ap
   const input = visualPlan([
     step("generate", "generate", "visual_designer", [], "plan"),
   ]);
+  input.toolAndModelRouting.primaryControlStrategy = "text_to_image";
   input.projectId = project.id;
   const compiled = compileVisualPlanToStagePlan(input, timestamp);
   const getProject = () => project;
