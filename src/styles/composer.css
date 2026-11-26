@@ -623,7 +623,7 @@
   box-sizing: border-box;
   --composer-target: 32px;
   --composer-glyph: 16px;
-  width: 652px;
+  width: var(--kk-composer-home-width);
   min-height: var(--kk-composer-frame-h);
   height: auto;
   max-width: calc(100% - 32px);
@@ -640,16 +640,15 @@
 .start-composer .composer-textarea {
   box-sizing: border-box;
   flex: 0 0 auto;
-  width: 400px;
-  height: 80px;
-  min-height: 80px;
+  width: 100%;
+  height: var(--kk-composer-home-text-height);
+  min-height: var(--kk-composer-home-text-height);
   font-size: var(--kk-font-body);
   line-height: var(--kk-line-body);
   max-height: calc(var(--composer-line) * var(--composer-max-lines));
 }
 
-/* Attachments are an optional second state; preserve the Figma 156px empty
-   state while allowing the real file chips to push the footer down. */
+/* Keep the Pen empty frame stable while file chips may push the footer down. */
 .start-composer:has(.start-attachment-row) {
   height: auto;
 }

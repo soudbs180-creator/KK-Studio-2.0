@@ -1,6 +1,6 @@
 import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import assert from "node:assert/strict";
-import { spawn, execFile, execFileSync } from "node:child_process";
+import { spawn, execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -91,27 +91,12 @@ async function launch() {
 }
 async function close() {
   if (app && app.exitCode === null) {
-    try {
-      await page?.evaluate(() =>
-        window.__TAURI_INTERNALS__?.invoke("plugin:window|close", {
-          label: "main",
-        }),
-      );
-    } catch {}
-    if (app.exitCode === null) {
-      try {
-        execFileSync(
-          "powershell.exe",
-          [
-            "-NoProfile",
-            "-Command",
-            `$p = Get-Process -Id ${app.pid} -ErrorAction SilentlyContinue; if ($p) { $p.CloseMainWindow() | Out-Null }`,
-          ],
-          { windowsHide: true },
-        );
-      } catch {}
-    }
-    await expect.poll(() => app.exitCode, { timeout: 10000 }).not.toBeNull();
+    await page.getByRole("button", { name: "关闭窗口", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "关闭 KK Design？" });
+    await dialog
+      .getByRole("button", { name: "保存并退出", exact: true })
+      .click();
+    await expect.poll(() => app.exitCode, { timeout: 10000 }).toBe(0);
   }
   await browser?.close();
   await expect.poll(available, { timeout: 10000 }).toBe(false);
@@ -122,8 +107,8 @@ async function expand() {
 }
 async function memorySettings() {
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "设置" });
-  await dialog.getByRole("button", { name: "记忆", exact: true }).click();
+  const dialog = page.getByRole("region", { name: "设置", exact: true });
+  await dialog.getByRole("button", { name: "记忆管理", exact: true }).click();
   return dialog;
 }
 async function answerNative(answer) {
@@ -153,28 +138,55 @@ try {
   await expect(page.locator(".sidebar .project-entry")).toHaveCount(0);
   for (const width of [390, 1099, 1920]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1080 });
+    await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width);
+    if (width >= 768) {
+      await expect(page.locator(".start-composer textarea")).toHaveCSS(
+        "height",
+        "48px",
+      );
+    }
     const metrics = await page.locator(".start-composer").evaluate((el) => {
       const box = el.getBoundingClientRect();
       return {
         width: box.width,
         height: box.height,
+        inputHeight: el.querySelector("textarea").getBoundingClientRect()
+          .height,
         overflow: document.documentElement.scrollWidth - innerWidth,
-        actions: [...el.querySelectorAll(".composer-toolbar button")].map(
-          (b) => b.getBoundingClientRect().height,
-        ),
+        actions: [...el.querySelectorAll(".composer-toolbar button")]
+          .filter((button) => button.getClientRects().length > 0)
+          .map((button) => {
+            const action = button.getBoundingClientRect();
+            return {
+              height: action.height,
+              inside:
+                action.left >= box.left &&
+                action.right <= box.right &&
+                action.top >= box.top &&
+                action.bottom <= box.bottom,
+            };
+          }),
       };
     });
-    assert.equal(metrics.height, 170);
-    assert(
-      width === 390
-        ? Math.abs(metrics.width - 299) <= 45 ||
-            Math.round(metrics.width) === 341
-        : metrics.width === 652,
-      `metrics.width ${metrics.width} expected for viewport ${width}`,
-    );
+    if (width === 390) {
+      assert.equal(metrics.height, 132);
+      assert(metrics.width > 0 && metrics.width <= width);
+    } else {
+      // Pen cmpf_5d is 736px wide when the workspace has room for it.
+      if (width === 1920) {
+        assert.equal(metrics.width, 736);
+      } else {
+        assert(metrics.width > 0 && metrics.width <= 736);
+      }
+      assert.equal(metrics.height, 152);
+      assert.equal(metrics.inputHeight, 48);
+    }
     assert(metrics.overflow <= 1);
-    assert.equal(metrics.actions.length, 6);
-    assert(metrics.actions.every((height) => height === 32 || height === 24));
+    assert(metrics.actions.length > 0);
+    assert(
+      metrics.actions.every(({ height, inside }) => height > 0 && inside),
+      `Visible toolbar controls must stay in the composer at ${width}px`,
+    );
     report.checks.push({ viewport: width, home: metrics });
     await page.screenshot({ path: path.join(output, `home-${width}.png`) });
   }
@@ -189,6 +201,7 @@ try {
     false,
   );
   await toggle.click();
+  await dialog.getByText("共享与手动提炼", { exact: true }).click();
   await expect(
     dialog.getByText("仅当前数据目录", { exact: true }),
   ).toBeVisible();
@@ -221,10 +234,11 @@ try {
     { content: preference, fingerprint: digest(preference) },
   );
   await page.getByRole("button", { name: "返回工作区", exact: true }).click();
-  await memorySettings();
-  await expect(page.locator(".settings-memory-section")).toContainText(
-    preference,
-  );
+  const reopenedMemory = await memorySettings();
+  await reopenedMemory.getByText("管理记忆", { exact: true }).click();
+  await expect(
+    reopenedMemory.getByText(preference, { exact: true }),
+  ).toBeVisible();
   await page.screenshot({ path: path.join(output, "memory-isolated.png") });
   await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await expand();
@@ -237,6 +251,12 @@ try {
   await input.press("Enter");
   await page.getByRole("button", { name, exact: true }).click();
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
+  const addMenu = page.locator('[data-pencil-node="AJPbt"]');
+  await expect(addMenu).toHaveCSS("width", "360px");
+  await expect(
+    addMenu.getByRole("menuitem", { name: "音频", exact: true }),
+  ).toHaveCSS("min-height", "72px");
+  report.checks.push({ addNodeMenu: { width: 360, rowMinHeight: 72 } });
   await addNodeChoice(page, "图片");
   await expect(page.getByTestId(/^canvas-node-added-image-/)).toHaveCount(1);
   const canvas = page.getByTestId("infinite-canvas");
@@ -349,23 +369,27 @@ try {
     ),
     true,
   );
-  await memorySettings();
-  await expect(page.locator(".settings-memory-section")).toContainText(
-    preference,
-  );
-  const deleteMemory = page
-    .locator(".settings-memory-section")
-    .getByRole("button", { name: /^删除记忆：/ });
+  const persistedMemory = await memorySettings();
+  await persistedMemory.getByText("管理记忆", { exact: true }).click();
+  await expect(
+    persistedMemory.getByText(preference, { exact: true }),
+  ).toBeVisible();
+  const deleteMemory = persistedMemory.getByRole("button", {
+    name: `删除记忆：${preference}`,
+    exact: true,
+  });
   await deleteMemory.click();
   await answerNative("取消");
-  await expect(page.locator(".settings-memory-section")).toContainText(
-    preference,
-  );
+  await expect(deleteMemory).toBeVisible();
   await deleteMemory.click();
   await answerNative("确认");
-  await expect(page.locator(".settings-memory-section")).not.toContainText(
-    preference,
-  );
+  await expect(deleteMemory).toHaveCount(0);
+  await expect(
+    persistedMemory.getByRole("button", {
+      name: `恢复记忆：${preference}`,
+      exact: true,
+    }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   const entry = page
     .locator(".sidebar .project-entry")

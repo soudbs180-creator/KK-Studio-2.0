@@ -881,7 +881,6 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
   }
   .start-page .start-composer {
     padding: calc(var(--kk-workspace-row-gap) - var(--kk-border-width));
-    min-height: calc(var(--kk-composer-frame-h) - var(--kk-border-width-focus));
   }
   .start-composer .composer-textarea {
     width: 100%;
@@ -2216,9 +2215,12 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
   }
 }
 
-/* Pen AJPbt · 画布添加节点紧凑菜单 */
+/* Pen AJPbt · 画布添加节点菜单 */
 .add-node-menu[data-pencil-node="AJPbt"] {
-  width: min(16.75rem, calc(100vw - 2 * var(--kk-workspace-inset)));
+  width: min(
+    var(--kk-canvas-add-menu-width),
+    calc(100vw - 2 * var(--kk-workspace-inset))
+  );
   gap: var(--kk-control-inset);
   padding: var(--kk-workspace-gap);
   border-radius: var(--kk-conversation-panel-radius);
@@ -2263,12 +2265,15 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
   background: var(--kk-border-subtle);
 }
 
-.add-node-menu[data-pencil-node="AJPbt"] .add-node-items > .add-node-entry > button {
+.add-node-menu[data-pencil-node="AJPbt"]
+  .add-node-items
+  > .add-node-entry
+  > button {
   display: flex;
   align-items: center;
   width: 100%;
   min-width: 0;
-  min-height: var(--kk-control-h-xl);
+  min-height: var(--kk-canvas-add-menu-row-height);
   gap: var(--kk-workspace-inset);
   padding: var(--kk-workspace-small-gap) var(--kk-workspace-row-gap);
   border-radius: var(--kk-workspace-control-radius);
@@ -2775,10 +2780,21 @@ button.settings-scope-pill:hover:not(.is-active) {
 }
 
 /* 画布节点底部参数栏防拥挤、添加节点菜单底栏与对话栏气泡层级收敛 */
-.add-node-menu[data-pencil-node="AJPbt"] .add-node-items > .add-node-entry > button {
-  min-height: 2.375rem;
+.add-node-menu[data-pencil-node="AJPbt"]
+  .add-node-items
+  > .add-node-entry
+  > button {
   gap: var(--kk-workspace-row-gap);
   padding: var(--kk-control-inset) var(--kk-workspace-gap);
+}
+
+@media (pointer: coarse) {
+  .add-node-menu[data-pencil-node="AJPbt"]
+    .add-node-items
+    > .add-node-entry
+    > button {
+    min-height: var(--kk-control-h-xl);
+  }
 }
 
 .add-node-menu[data-pencil-node="AJPbt"] .add-node-tools {
@@ -2884,7 +2900,9 @@ button.settings-scope-pill:hover:not(.is-active) {
 }
 
 .start-page .start-tabs :is(.sliding-pill-indicator, .sliding-line-indicator),
-.start-page .start-chip-row :is(.sliding-pill-indicator, .sliding-line-indicator) {
+.start-page
+  .start-chip-row
+  :is(.sliding-pill-indicator, .sliding-line-indicator) {
   display: none;
 }
 
@@ -2960,7 +2978,9 @@ button.settings-scope-pill:hover:not(.is-active) {
   }
 
   .start-page .start-tabs :is(.sliding-pill-indicator, .sliding-line-indicator),
-  .start-page .start-chip-row :is(.sliding-pill-indicator, .sliding-line-indicator) {
+  .start-page
+    .start-chip-row
+    :is(.sliding-pill-indicator, .sliding-line-indicator) {
     display: none;
   }
 

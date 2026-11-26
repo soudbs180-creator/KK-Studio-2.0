@@ -413,6 +413,21 @@ test("首页工具栏的操作项保持在各自分组边界内", async ({ page 
   );
 });
 
+test("桌面首页输入框匹配 Pen 主稿尺寸", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const composer = page.locator('[data-pencil-node="cmpf_5d"]');
+  await expect(composer).toBeVisible();
+  expect(await composer.boundingBox()).toMatchObject({
+    width: 736,
+    height: 152,
+  });
+  await expect(composer.getByRole("textbox", { name: "创作提示词" })).toHaveCSS(
+    "height",
+    "48px",
+  );
+});
+
 test("首页窄屏工具栏保持在 composer 卡片内", async ({ page }) => {
   for (const width of [360, 390, 768]) {
     await page.setViewportSize({ width, height: 720 });

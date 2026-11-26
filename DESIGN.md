@@ -180,7 +180,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: 404b6829d630acf6b82683dc52378dc35bf496e18a857fa772e5d8c96610a997
+  sha256: 16519bc06b61c34a2881398862c317079016376029fc91da955566ebef3655b0
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -295,6 +295,18 @@ x-kk-studio:
           important: false
         - property: --kk-dimension-816
           value: 51rem
+          important: false
+        - property: --kk-dimension-48
+          value: 48px
+          important: false
+        - property: --kk-dimension-72
+          value: 72px
+          important: false
+        - property: --kk-dimension-360
+          value: 360px
+          important: false
+        - property: --kk-dimension-736
+          value: 736px
           important: false
         - property: --kk-radius-0
           value: "0"
@@ -808,6 +820,12 @@ x-kk-studio:
         - property: --kk-canvas-minimap-slot-width
           value: 76px
           important: false
+        - property: --kk-canvas-add-menu-width
+          value: var(--kk-dimension-360)
+          important: false
+        - property: --kk-canvas-add-menu-row-height
+          value: var(--kk-dimension-72)
+          important: false
         - property: --kk-conversation-panel-default-width
           value: 472px
           important: false
@@ -1103,7 +1121,16 @@ x-kk-studio:
           value: var(--kk-button-icon-sm)
           important: false
         - property: --kk-composer-frame-h
-          value: var(--kk-dimension-158)
+          value: var(--kk-dimension-152)
+          important: false
+        - property: --kk-composer-home-width
+          value: var(--kk-dimension-736)
+          important: false
+        - property: --kk-composer-home-text-height
+          value: |-
+            var(
+                --kk-dimension-48
+              )
           important: false
         - property: --kk-composer-pad
           value: var(--kk-dimension-13)

@@ -62,6 +62,10 @@
   --kk-dimension-64: 4rem; /* Pencil fKree */
   --kk-dimension-432: 27rem; /* Pencil desktop preview */
   --kk-dimension-816: 51rem; /* Pencil zi6T6 */
+  --kk-dimension-48: 48px;
+  --kk-dimension-72: 72px;
+  --kk-dimension-360: 360px;
+  --kk-dimension-736: 736px;
 
   /* --- 1.4 圆角数值轴（Figma 治理页：4 / 8 / 10 / Full；容器档另行注册） --- */
   --kk-radius-0: 0;
@@ -262,6 +266,8 @@
   --kk-canvas-zoom-slot-width: 48px;
   --kk-canvas-view-slot-width: 116px;
   --kk-canvas-minimap-slot-width: 76px;
+  --kk-canvas-add-menu-width: var(--kk-dimension-360); /* Pen AJPbt */
+  --kk-canvas-add-menu-row-height: var(--kk-dimension-72); /* Pen AJPbt rows */
   --kk-conversation-panel-default-width: 472px; /* Pen H4PEvk / jiKJ6 */
   --kk-project-title-size: var(--kk-font-display);
   --kk-project-title-weight: var(--kk-font-weight-display);
@@ -374,7 +380,11 @@
   --kk-select-hug-weight: var(--kk-font-weight-body-strong);
   --kk-select-hug-radius: var(--kk-radius-control);
   --kk-select-hug-icon: var(--kk-button-icon-sm);
-  --kk-composer-frame-h: var(--kk-dimension-158);
+  --kk-composer-frame-h: var(--kk-dimension-152); /* Pen cmpf_5d */
+  --kk-composer-home-width: var(--kk-dimension-736); /* Pen cmpf_5d */
+  --kk-composer-home-text-height: var(
+    --kk-dimension-48
+  ); /* Pen cmpf_5d/G5FgE */
   --kk-composer-pad: var(--kk-dimension-13);
   --kk-canvas-bottom-toolbar-w: var(--kk-dimension-288);
   --kk-storage-notice-w: var(--kk-dimension-488);

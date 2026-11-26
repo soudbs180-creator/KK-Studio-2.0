@@ -136,7 +136,15 @@ test("加号区域磁吸，拖动只预览，释放后选类型才创建并连�
   const menu = page.getByRole("menu", { name: "新增下游卡片" });
   await expect(menu).toBeVisible();
   await expect(page.getByTestId("connection-drag-preview")).toHaveCount(0);
-  expect(await menu.boundingBox()).toMatchObject({ width: 320 });
+  // Pen AJPbt defines the desktop frame and SQ6VW the audio row.
+  expect(await menu.boundingBox()).toMatchObject({ width: 360 });
+  expect(
+    (
+      await menu
+        .getByRole("menuitem", { name: "音频", exact: true })
+        .boundingBox()
+    )?.height,
+  ).toBe(72);
   const labels = await menu
     .getByRole("menuitem")
     .evaluateAll((items) =>
