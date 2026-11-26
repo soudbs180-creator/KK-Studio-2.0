@@ -6,7 +6,7 @@
 
 应用组装层（路径 `src/app`、`src/runtime`、`src/shared`），把 domain / features / integrations 的具体实现注入 UI 与运行时。包含特性开关、Port 组装、Agent 桥、应用级 hooks、日志/存储键契约与共享 UI 原语。
 
-## 对外接口（index.ts 导出的核心符号与职责）
+## 对外接口
 
 无统一 `index.ts`；三段路径各自按文件导入。
 
@@ -17,7 +17,7 @@
 - `src/runtime/`：`canvasCommandRuntime.tsx`（`CanvasImageCommandContext` / `useCanvasImageGeneration`）、`canvasOperationsRuntime.tsx`（`CanvasOperationsContext` / `useCanvasOperationsRuntime`）、`confirmAction`、`logger.ts`（`createLogger` / `sanitizeLogValue`）、`storage-contract.ts`（`BROWSER_STORAGE_KEYS` / `DESKTOP_DATA_DIRECTORIES` / `CREDENTIAL_SERVICE`）、`appInfo.ts`（`appVersion` / `appPlatform`）。
 - `src/shared/ui/`：`Dialog.tsx` 默认导出 `Modal`、`focusDialogControl`。
 
-## 依赖（仅列消费的契约、Port、事件或能力）
+## 依赖
 
 消费 `packages/creation-contracts` 的 `ModelSelection` 等类型、`src/domain` 纯类型；注入 `src/features/*`（agent / creation / models）与 `src/integrations/providers` 的具体服务；依赖 Tauri / 浏览器 localStorage 与 DOM 事件。
 
