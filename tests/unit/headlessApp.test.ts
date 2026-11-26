@@ -21,6 +21,7 @@ import {
 } from "../../src/features/memory/index.ts";
 import { createHeadlessProjectStore } from "../../src/runtime/headlessProjectStore.ts";
 import { createHeadlessMcpServer } from "../../vendor/canvas-agent/src/server/mcp.ts";
+import { step, visualPlan } from "../support/kvisPlanFixture.ts";
 
 const require = createRequire(
   new URL("../../vendor/canvas-agent/package.json", import.meta.url),
@@ -297,6 +298,24 @@ test(
       assert.ok(!reply.isError, JSON.stringify(reply));
       return JSON.parse(reply.content[0].text);
     }
+    const proposal = visualPlan([
+      step("generate", "generate", "visual_designer"),
+    ]);
+    proposal.projectId = store.getProject()!.id;
+    const accepted = await call(plan, "plan_patch_stage", {
+      visualPlan: proposal,
+      expectedRevision: null,
+      idempotencyKey: "kvis-sdk-fixture",
+    });
+    assert.equal(accepted.ok, true);
+    const published = durable.projects[0].stagePlans?.find(
+      ({ id }) => id === proposal.planId,
+    );
+    assert.equal(published?.stages[0].status, "plan_review");
+    assert.deepEqual(
+      JSON.stringify(published?.visual?.proposal),
+      JSON.stringify(proposal),
+    );
     const createdDoc = await call(assets, "kk_document_write", {
       mode: "create",
       name: "脚本",
