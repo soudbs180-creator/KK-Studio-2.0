@@ -468,6 +468,7 @@ fn stage_plans(project: &Value) -> Result<(), String> {
                     &[
                         "id",
                         "kind",
+                        "visualStep",
                         "prompt",
                         "reworkPrompt",
                         "dependencies",
@@ -501,6 +502,27 @@ fn stage_plans(project: &Value) -> Result<(), String> {
                 text(work, "taskId", 1, 160)?;
                 texts(work, &[("model", 120), ("error", 500)])?;
                 enumeration(work, "kind", &["image", "video", "audio", "text", "merge"])?;
+                if let Some(step) = work.get("visualStep") {
+                    let fields = ["id", "kind", "requiresAdapter"];
+                    shape(step, "visualStep", &fields, &fields)?;
+                    opaque_id(step, "id", 120)?;
+                    enumeration(
+                        step,
+                        "kind",
+                        &[
+                            "analyze",
+                            "plan",
+                            "control_prep",
+                            "generate",
+                            "edit",
+                            "review",
+                            "compose",
+                        ],
+                    )?;
+                    if !step["requiresAdapter"].is_boolean() {
+                        return Err(invalid("visualStep.requiresAdapter"));
+                    }
+                }
                 enumeration(
                     work,
                     "status",

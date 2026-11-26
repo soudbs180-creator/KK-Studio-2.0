@@ -1362,6 +1362,7 @@ mod tests {
                 "createdAt": 1, "updatedAt": 1,
                 "workItems": [{
                     "id": "work-1", "kind": "image", "prompt": "Blue sphere", "reworkPrompt": "Blue glass sphere",
+                    "visualStep": {"id": "generate:blue", "kind": "generate", "requiresAdapter": false},
                     "dependencies": [], "status": "succeeded", "assetId": asset_id,
                     "createdAt": 1, "updatedAt": 1
                 }]
@@ -1381,6 +1382,14 @@ mod tests {
         let restored_assets = AssetRepository::new(target.join("assets"));
         let record = restored_assets.read(&asset_id).unwrap().unwrap();
         assert_eq!(STANDARD.decode(record.data_base64).unwrap(), original);
+        current["revision"] = Value::from(3);
+        let restored_work =
+            &mut current["projects"][0]["stagePlans"][0]["stages"][0]["workItems"][0];
+        restored_work["visualStep"]["requiresAdapter"] = json!("false");
+        snapshots.write(current, Some(2)).unwrap();
+        let invalid_package = source.join("invalid-visual-step.kkproject");
+        assert!(export_package(&snapshots, &assets, &invalid_package).is_err());
+        assert!(!invalid_package.exists());
         let _ = fs::remove_dir_all(source);
     }
 
