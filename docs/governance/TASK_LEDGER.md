@@ -409,6 +409,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-KVIS-CAPTION-APP-20261126 | KVIS 反推：桌面弹窗接真实视觉入口 | IN_PROGRESS | 进行中 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-EXECUTION-AUTHORITY-20261126 | KVIS 执行权威：跨阶段审批和视觉能力前置校验 | IN_PROGRESS | 进行中 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-PROJECT-PACKAGE-20261126 | KVIS 项目包往返保留视觉步骤 | IN_PROGRESS | 进行中 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-VISUAL-DNA-STORE-20261126 | KVIS 视觉基因：原生版本化存储 | IN_PROGRESS | 进行中 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 
 ## TASK-INTEGRATION-CANDIDATE-R2-20261110 — 当前 HEAD 的唯一整合候选 R2
 
@@ -8088,6 +8089,25 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Branch: `feat/TASK-KVIS-CORE-20261126`
 - Worktree: `D:\KK Design\.worktrees\TASK-KVIS-CORE-20261126`
 - Modules: projects
+- Verification: NOT_VERIFIED — NOT_VERIFIED
+- Evidence: [docs/changes/2026-11-26-kvis-priority-fixes/verification.md](../../docs/changes/2026-11-26-kvis-priority-fixes/verification.md)
+- Next action: 按验收条件完成实现、验证和文档同步
+- Last verified: 2026-11-26
+- Updated: 2026-11-26
+
+## TASK-KVIS-VISUAL-DNA-STORE-20261126 — KVIS 视觉基因：原生版本化存储
+
+- Goal: 隶属 TASK-KVIS-CORE-20261126 §3。独立 profile.json，本机原子写、CAS、初始化和回滚，沿用视觉规则契约。
+- Scope: 隶属 TASK-KVIS-CORE-20261126 §3。独立 profile.json，本机原子写、CAS、初始化和回滚，沿用视觉规则契约。
+- Display status: 进行中
+- Priority: P2 — 未记录
+- Requirement refs: none
+- Feature IDs: none
+- Owner role: task-owner:CodexPenCloseout
+- Acceptance: 独立于对话记忆，首次初始化，拒绝冲突和坏档覆盖，历史可回滚。
+- Branch: `feat/TASK-KVIS-CORE-20261126`
+- Worktree: `D:\KK Design\.worktrees\TASK-KVIS-CORE-20261126`
+- Modules: memory
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-26-kvis-priority-fixes/verification.md](../../docs/changes/2026-11-26-kvis-priority-fixes/verification.md)
 - Next action: 按验收条件完成实现、验证和文档同步

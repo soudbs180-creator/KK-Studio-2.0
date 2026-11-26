@@ -31694,5 +31694,68 @@
     "priority": "P2",
     "nextAction": "按验收条件完成实现、验证和文档同步",
     "lastVerified": "2026-11-26"
+  },
+  {
+    "id": "TASK-KVIS-VISUAL-DNA-STORE-20261126",
+    "module": "memory",
+    "kind": "feature",
+    "title": "KVIS 视觉基因：原生版本化存储",
+    "goal": "隶属 TASK-KVIS-CORE-20261126 §3。独立 profile.json，本机原子写、CAS、初始化和回滚，沿用视觉规则契约。",
+    "scope": "隶属 TASK-KVIS-CORE-20261126 §3。独立 profile.json，本机原子写、CAS、初始化和回滚，沿用视觉规则契约。",
+    "owner": "CodexPenCloseout",
+    "acceptance": [
+      "独立于对话记忆，首次初始化，拒绝冲突和坏档覆盖，历史可回滚。"
+    ],
+    "affectedModules": [
+      "memory"
+    ],
+    "status": "IN_PROGRESS",
+    "branch": "feat/TASK-KVIS-CORE-20261126",
+    "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-CORE-20261126",
+    "updated": "2026-11-26",
+    "verification": "NOT_VERIFIED",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [
+      "docs/changes/2026-11-26-kvis-priority-fixes/verification.md"
+    ],
+    "dependencies": [],
+    "requirementRefs": [],
+    "featureIds": [],
+    "steps": [],
+    "log": [
+      {
+        "at": "2026-11-26T15:54:02.038Z",
+        "agent": "CodexPenCloseout",
+        "action": "CREATE",
+        "note": "created TASK-KVIS-VISUAL-DNA-STORE-20261126"
+      },
+      {
+        "at": "2026-11-26T15:54:02.424Z",
+        "agent": "CodexPenCloseout",
+        "action": "CLAIM",
+        "note": "claimed memory"
+      },
+      {
+        "at": "2026-11-26T15:58:53.857Z",
+        "agent": "CodexPenCloseout",
+        "action": "PROGRESS",
+        "note": "独立本地档案、原子更新和前端回滚已经实现，13 项定向加 1 项原生通过。设置 UI 未进入现有候选。",
+        "evidence": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md",
+        "sha": "10437e09bfe48dc89ffa820b4a1f733a2129ea99"
+      },
+      {
+        "at": "2026-11-26T15:58:54.261Z",
+        "agent": "CodexPenCloseout",
+        "action": "RELEASE",
+        "note": "存储范围验证后释放模块锁。"
+      }
+    ],
+    "lock": null,
+    "handoffTo": null,
+    "ownerRole": "task-owner:CodexPenCloseout",
+    "displayStatus": "进行中",
+    "priority": "P2",
+    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "lastVerified": "2026-11-26"
   }
 ]
