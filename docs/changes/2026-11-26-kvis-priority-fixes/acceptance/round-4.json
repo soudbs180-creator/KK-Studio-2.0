@@ -1,0 +1,49 @@
+{
+  "round": 4,
+  "cases": [
+    {
+      "id": "pen-plan-approval-layout",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan",
+      "action": "打开待审批方案，查看主操作，再展开执行详情。",
+      "expected": "直接看到目标、工作项与审批操作，执行标识和监督默认折叠。",
+      "observed": "工作项与核对并执行可直接使用，详情和监督默认折叠。方案显示文生图和 1:1 比例。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        { "type": "screenshot", "file": "plan-overview.jpg" },
+        { "type": "runtime-log", "file": "runtime.txt" }
+      ]
+    },
+    {
+      "id": "pen-plan-budget-and-takeover",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan 与 Windows 预算确认",
+      "action": "取消预算确认、再次批准，然后在第二个方案运行期间人工接管。",
+      "expected": "取消不派发，肯定授权后归档产物，接管保留先前的结果。",
+      "observed": "取消后零请求，重新批准后归档一个输出。接管状态写入项目快照，已有输出保持原编号。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        { "type": "screenshot", "file": "budget-cancelled.png" },
+        { "type": "screenshot", "file": "taken-over.png" },
+        { "type": "runtime-log", "file": "runtime.txt" }
+      ]
+    },
+    {
+      "id": "pen-visual-review-and-masked-redraw",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan 与画布局部重绘",
+      "action": "执行独立审核，再从审核定位打开原位重绘。",
+      "expected": "审核检查候选和参考原件，硬伤阻断交付，重绘继承原来的选择区域。",
+      "observed": "审核核对两份原件并保存定位意见，点击提交后归档新素材，选区外 0 像素变化。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        { "type": "screenshot", "file": "review-result.png" },
+        { "type": "screenshot", "file": "repair-draft.jpg" },
+        { "type": "runtime-log", "file": "runtime.txt" }
+      ]
+    }
+  ]
+}
