@@ -154,6 +154,7 @@ function planDefinition(plan: StagePlan, includeReworkPrompt = false): string {
       workItems: stage.workItems.map((item) => ({
         id: item.id,
         kind: item.kind,
+        visualStep: item.visualStep,
         prompt: item.prompt,
         reworkPrompt: includeReworkPrompt ? item.reworkPrompt : undefined,
         dependencies: item.dependencies,

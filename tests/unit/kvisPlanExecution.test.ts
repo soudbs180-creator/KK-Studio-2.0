@@ -150,16 +150,13 @@ test("a saved plan retains the authored visual steps, including across split req
   );
 });
 
-test("the existing stage executor dispatches a compiled image only after plan approval", async () => {
+function visualStageRuntime(input: ReturnType<typeof visualPlan>) {
   let project = createProject({
     prompt: goal,
     model,
     kind: "image",
     attachments: [],
   });
-  const input = visualPlan([
-    step("generate", "generate", "visual_designer", [], "plan"),
-  ]);
   input.toolAndModelRouting.primaryControlStrategy = "text_to_image";
   input.projectId = project.id;
   const compiled = compileVisualPlanToStagePlan(input, timestamp);
@@ -169,17 +166,6 @@ test("the existing stage executor dispatches a compiled image only after plan ap
   };
   const orchestrator = createStageOrchestrator({ getProject, commit });
   const saved = orchestrator.upsertPlan(compiled);
-  const waiting = orchestrator.requestStageApproval(
-    saved.id,
-    0,
-    "plan",
-    saved.revision,
-  );
-  const target = {
-    planId: saved.id,
-    stageIndex: 0,
-    expectedRevision: waiting.revision,
-  };
   let submitted = 0;
   const execution = createStageExecution({
     getProject,
@@ -200,19 +186,82 @@ test("the existing stage executor dispatches a compiled image only after plan ap
       return { taskId: task.id };
     },
   });
-  await assert.rejects(
-    execution.execute(project.id, target),
-    /请先批准当前阶段计划/,
+  return {
+    orchestrator,
+    projectId: project.id,
+    run: execution.execute,
+    submitted: () => submitted,
+    target: (stageIndex = 0) => ({
+      planId: saved.id,
+      stageIndex,
+      expectedRevision: orchestrator.getPlan(saved.id)!.revision,
+    }),
+  };
+}
+
+test("the existing stage executor dispatches a compiled image only after plan approval", async () => {
+  const input = visualPlan([
+    step("generate", "generate", "visual_designer", [], "plan"),
+  ]);
+  const runtime = visualStageRuntime(input);
+  const { orchestrator, projectId, run, submitted } = runtime;
+  const first = runtime.target();
+  orchestrator.requestStageApproval(
+    first.planId,
+    0,
+    "plan",
+    first.expectedRevision,
   );
-  assert.equal(submitted, 0);
-  await execution.execute(project.id, target, {
+  const target = runtime.target();
+  await assert.rejects(run(projectId, target), /请先批准当前阶段计划/);
+  assert.equal(submitted(), 0);
+  await run(projectId, target, {
     ...target,
     gate: "plan",
     decision: "approve",
   });
-  assert.equal(submitted, 1);
+  assert.equal(submitted(), 1);
   assert.equal(
-    orchestrator.getPlan(saved.id)?.stages[0].status,
+    orchestrator.getPlan(target.planId)?.stages[0].status,
     "result_review",
   );
+});
+
+test("visual stages remain queued until their preceding result is approved", async () => {
+  const runtime = visualStageRuntime(
+    visualPlan([
+      step("first", "generate", "visual_designer", [], "result"),
+      step("second", "generate", "visual_designer", ["first"]),
+    ]),
+  );
+  const { orchestrator, projectId, run, submitted } = runtime;
+  await run(projectId, runtime.target());
+  const second = runtime.target(1);
+  await assert.rejects(run(projectId, second), /前一阶段结果尚未通过审批/);
+  assert.equal(submitted(), 1);
+  assert.deepEqual(runtime.target(1), second);
+
+  orchestrator.decideStage({
+    ...runtime.target(),
+    gate: "result",
+    decision: "approve",
+  });
+  const approved = runtime.target(1);
+  await assert.rejects(run(projectId, second), /计划已变化/);
+  assert.deepEqual(runtime.target(1), approved);
+  await run(projectId, approved);
+  assert.equal(submitted(), 2);
+});
+
+test("the shared stage host never submits visual review as ordinary text generation", async () => {
+  const { projectId, run, target, submitted } = visualStageRuntime(
+    visualPlan([step("review", "review", "visual_reviewer")]),
+  );
+  const review = target();
+  await assert.rejects(
+    run(projectId, review),
+    /视觉步骤 review 尚未接入专用能力/,
+  );
+  assert.equal(submitted(), 0);
+  assert.deepEqual(target(), review);
 });

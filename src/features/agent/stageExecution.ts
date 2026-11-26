@@ -19,6 +19,7 @@ import {
 import type { CanvasCollectionItem } from "../../domain/canvasItems.ts";
 import { stageGenerationParameters } from "../../domain/stageGenerationParameters.ts";
 import { closeWorkTicket, openWorkTicket } from "./superagentSession.ts";
+import { assertVisualStageAdmission } from "./visualExecutionCoordinator.ts";
 
 export function createStageExecution(options: {
   getProject(): CreationProject | undefined;
@@ -46,11 +47,24 @@ export function createStageExecution(options: {
       decision?: StageDecisionInput,
     ) {
       if (active.has(projectId)) throw new Error("阶段正在执行，请等待或取消");
+      const initial = options.getProject();
+      if (initial?.id !== projectId)
+        throw new Error("项目已切换，请重新打开阶段计划");
+      const initialPlan = initial.stagePlans?.find(
+        (plan) => plan.id === input.planId,
+      );
+      const initialStage = initialPlan?.stages.find(
+        (stage) => stage.index === input.stageIndex,
+      );
+      if (!initialPlan || !initialStage) throw new Error("阶段计划不存在");
+      if (initialPlan.revision !== input.expectedRevision)
+        throw new Error("计划已变化，请重新审阅");
+      assertVisualStageAdmission(initialPlan, initialStage);
+
       const signalController = new AbortController();
       active.set(projectId, signalController);
       const signal = signalController.signal,
-        initial = options.getProject(),
-        chatId = initial?.activeChatId;
+        chatId = initial.activeChatId;
       const read = ({ settlingReceipt = false } = {}) => {
         if (!settlingReceipt) signal.throwIfAborted();
         const p = options.getProject();
@@ -80,8 +94,6 @@ export function createStageExecution(options: {
           explicit: true,
         });
         function validateStage() {
-          if (plan.revision !== input.expectedRevision)
-            throw new Error("计划已变化，请重新审阅");
           if (!stage.workItems.length) throw new Error("阶段没有可执行工作项");
           if (stage.workItems.some((w) => w.kind === "merge"))
             throw new Error("合成工作项需先选择真实合成工作流；本阶段尚未提交");

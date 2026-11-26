@@ -10,7 +10,7 @@ import { expandSidebar } from "./helpers";
 
 async function openPlans(
   page: Page,
-  { empty = false, summaryOnly = false } = {},
+  { empty = false, summaryOnly = false, visualReview = false } = {},
 ) {
   const project = stageProject(empty);
   for (const stage of project.stagePlans ?? [])
@@ -26,6 +26,19 @@ async function openPlans(
     project.stagePlans![0].stages[1].workItems = [];
     project.stagePlans![0].stages[1].resultSummary = "阶段摘要需要调整";
     project.stagePlans![0].stages[2].workItems = [];
+  }
+  if (visualReview) {
+    const [planning, , review] = project.stagePlans![0].stages;
+    planning.status = "done";
+    planning.planApprovedAt = planning.createdAt;
+    planning.workItems[0].status = "succeeded";
+    review.name = "独立视觉审核";
+    review.workItems[0].kind = "text";
+    review.workItems[0].visualStep = {
+      id: "review",
+      kind: "review",
+      requiresAdapter: true,
+    };
   }
   await page.goto("/");
   await page.evaluate(({ key, value }) => localStorage.setItem(key, value), {
@@ -83,6 +96,30 @@ async function savedPlan(page: Page) {
     return snapshot.projects?.[0]?.stagePlans?.[0];
   }, CREATION_STORAGE_KEY);
 }
+
+test("视觉审核等待上阶段验收，缺少专用能力时保留原状态", async ({ page }) => {
+  await openPlans(page, { visualReview: true });
+  const review = page.getByRole("button", { name: /阶段 3：独立视觉审核/ });
+  const run = page.getByRole("button", { name: "执行已批准阶段", exact: true });
+  const alert = page
+    .getByRole("region", { name: "阶段计划" })
+    .getByRole("alert");
+  await review.click();
+  const initial = await savedPlan(page);
+  await run.click();
+  await expect(alert).toContainText("前一阶段结果尚未通过审批");
+  expect(await savedPlan(page)).toEqual(initial);
+  await page.getByRole("button", { name: /阶段 2：画面结果/ }).click();
+  await page.getByRole("button", { name: "批准结果", exact: true }).click();
+  await expect
+    .poll(async () => (await savedPlan(page))?.stages[1].status)
+    .toBe("done");
+  await review.click();
+  const approved = await savedPlan(page);
+  await run.click();
+  await expect(alert).toContainText("尚未接入专用能力，未发送任务");
+  expect(await savedPlan(page)).toEqual(approved);
+});
 
 test("批准计划签发 Mandate 并只提交一次真实任务，结果待审且重载保留", async ({
   page,
