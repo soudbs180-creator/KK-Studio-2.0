@@ -329,15 +329,24 @@ function collectProject(ids: Set<string>, project: CreationProject): void {
       }
     });
   });
-  project.stagePlans?.forEach((plan) =>
+  project.stagePlans?.forEach((plan) => {
+    const proposal = plan.visual?.proposal;
+    const visualAssetIds =
+      proposal?.assetBindings.references.map(({ assetId }) => assetId) ?? [];
+    if (proposal?.preservedContent.sourceAssetId)
+      visualAssetIds.push(proposal.preservedContent.sourceAssetId);
+    for (const id of visualAssetIds) {
+      checkAssetId(id);
+      ids.add(id);
+    }
     plan.stages.forEach((stage) =>
       stage.workItems.forEach((workItem) => {
         if (!workItem.assetId) return;
         checkAssetId(workItem.assetId);
         ids.add(workItem.assetId);
       }),
-    ),
-  );
+    );
+  });
   project.items.forEach((item) => {
     for (const id of [
       item.imageEditContext?.originalAssetId,

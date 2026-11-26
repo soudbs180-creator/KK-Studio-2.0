@@ -363,6 +363,15 @@ fn collect_references(snapshot: &Value, ids: &mut BTreeSet<String>) -> Result<()
                 .as_array()
                 .ok_or_else(|| failure("corrupt", "阶段计划集合无效"))?
             {
+                if let Some(visual) = plan.get("visual") {
+                    let proposal = &visual["proposal"];
+                    optional_id(&proposal["preservedContent"], "sourceAssetId", ids)?;
+                    if let Some(references) = proposal["assetBindings"]["references"].as_array() {
+                        for reference in references {
+                            optional_id(reference, "assetId", ids)?;
+                        }
+                    }
+                }
                 for stage in plan["stages"]
                     .as_array()
                     .ok_or_else(|| failure("corrupt", "阶段集合无效"))?
@@ -1356,6 +1365,7 @@ mod tests {
         current["projects"][0]["stagePlans"] = json!([{
             "id": "plan-1", "title": "Stage asset", "projectId": "p1", "createdBy": "agent",
             "revision": 0, "createdAt": 1, "updatedAt": 1,
+            "visual": {"chatId": "original-chat", "proposal": {"schemaVersion": 1, "planId": "plan-1", "projectId": "p1", "preservedContent": {"sourceAssetId": asset_id}}},
             "stages": [{
                 "index": 0, "name": "Generate", "goal": "Keep original", "status": "doing",
                 "approvalGate": "plan", "planApprovedAt": 1,
@@ -1363,7 +1373,7 @@ mod tests {
                 "workItems": [{
                     "id": "work-1", "kind": "image", "prompt": "Blue sphere", "reworkPrompt": "Blue glass sphere",
                     "visualStep": {"id": "generate:blue", "kind": "generate", "requiresAdapter": false},
-                    "dependencies": [], "status": "succeeded", "assetId": asset_id,
+                    "dependencies": [], "status": "succeeded",
                     "createdAt": 1, "updatedAt": 1
                 }]
             }]

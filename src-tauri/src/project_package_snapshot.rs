@@ -375,6 +375,7 @@ fn stage_plans(project: &Value) -> Result<(), String> {
                 "projectId",
                 "createdBy",
                 "revision",
+                "visual",
                 "stages",
                 "createdAt",
                 "updatedAt",
@@ -401,6 +402,24 @@ fn stage_plans(project: &Value) -> Result<(), String> {
         }
         enumeration(plan, "createdBy", &["agent", "user"])?;
         number(plan, "revision", 0.0, MAX_SAFE_INTEGER, true)?;
+        if let Some(visual) = plan.get("visual") {
+            shape(
+                visual,
+                "stagePlans.visual",
+                &["proposal", "chatId", "takenOverAt"],
+                &["proposal", "chatId"],
+            )?;
+            text(visual, "chatId", 1, 160)?;
+            number(visual, "takenOverAt", 0.0, MAX_SAFE_INTEGER, true)?;
+            let proposal = &visual["proposal"];
+            if proposal["schemaVersion"].as_u64() != Some(1)
+                || proposal["planId"] != plan["id"]
+                || proposal["projectId"] != project["id"]
+                || proposal.to_string().len() > 256 * 1024
+            {
+                return Err(invalid("stagePlans.visual.proposal"));
+            }
+        }
         finite(plan, "createdAt")?;
         finite(plan, "updatedAt")?;
         let stages = array(plan, "stages")?;
