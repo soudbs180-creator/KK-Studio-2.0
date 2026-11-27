@@ -1,5 +1,5 @@
-import { useRef, useState, type KeyboardEvent } from "react";
-import { SlidingPillIndicator } from "./ui/SlidingPillIndicator";
+import { useState } from "react";
+import { StartDiscoveryTabs } from "./StartDiscoveryTabs.tsx";
 import BrandLogo from "./BrandLogo";
 import FirstRunModelAccess from "./settings/FirstRunModelAccess.tsx";
 import StartComposer from "./StartComposer";
@@ -63,7 +63,6 @@ export default function StartPage({
   const [status, setStatus] = useState("");
   const [activePresetId, setActivePresetId] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("精选");
-  const titleTabs = useRef<HTMLDivElement>(null);
   const { ref: chipRowRef, ...chipScroll } = useHorizontalScrollHint(activeTab);
   const filteredInspirations = INSPIRATIONS.filter(
     (item) =>
@@ -71,20 +70,6 @@ export default function StartPage({
       item.tag === selectedCategory ||
       (selectedCategory === "MV" && item.id === "mv-board"),
   );
-  function handleDiscoveryTabKeyDown(
-    event: KeyboardEvent<HTMLButtonElement>,
-  ): void {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    const isInsp = event.currentTarget.dataset.tab === "inspiration";
-    const toSkill =
-      event.key === "End" ||
-      (event.key !== "Home" &&
-        (isInsp ? event.key === "ArrowRight" : event.key !== "ArrowLeft"));
-    const nextTab = toSkill ? "skill" : "inspiration";
-    setActiveTab(nextTab);
-    document.getElementById(`start-tab-${nextTab}`)?.focus();
-  }
   function updateDraft(
     next: CreationDraft,
     changes?: Partial<CreationDraft>,
@@ -158,44 +143,7 @@ export default function StartPage({
         onOpenAllProjects={onOpenProjects}
       />
       <div className="start-discovery">
-        <div
-          ref={titleTabs}
-          className="start-tabs"
-          role="tablist"
-          aria-label="开始创作内容"
-        >
-          <button
-            type="button"
-            role="tab"
-            id="start-tab-inspiration"
-            data-tab="inspiration"
-            aria-controls="start-panel-inspiration"
-            aria-selected={activeTab === "inspiration"}
-            tabIndex={activeTab === "inspiration" ? 0 : -1}
-            onKeyDown={handleDiscoveryTabKeyDown}
-            onClick={() => setActiveTab("inspiration")}
-          >
-            创作灵感
-          </button>
-          <button
-            type="button"
-            role="tab"
-            id="start-tab-skill"
-            data-tab="skill"
-            aria-controls="start-panel-skill"
-            aria-selected={activeTab === "skill"}
-            tabIndex={activeTab === "skill" ? 0 : -1}
-            onKeyDown={handleDiscoveryTabKeyDown}
-            onClick={() => setActiveTab("skill")}
-          >
-            技能
-          </button>
-          <SlidingPillIndicator
-            containerRef={titleTabs}
-            activeKey={activeTab}
-            variant="line"
-          />
-        </div>
+        <StartDiscoveryTabs activeTab={activeTab} setActiveTab={setActiveTab} />
         {activeTab === "skill" ? (
           <div
             id="start-panel-skill"

@@ -23,7 +23,11 @@ import FirstRunModelAccess from "./FirstRunModelAccess.tsx";
 import type { ProviderConnection } from "../../domain/providerConnections";
 import { providerChannel } from "../../domain/modelChannels";
 
-type ApiMethod = (typeof API_METHODS)[number]["id"];
+import {
+  ApiMethodTabs,
+  ChannelSegmentedNav,
+  type ApiMethod,
+} from "./ModelAccessTabs.tsx";
 
 function initialApiMethod(connection?: ProviderConnection): ApiMethod {
   return connection && providerChannel(connection) === "relay"
@@ -41,74 +45,6 @@ function resolveIntroChannel(
   return (
     MODEL_ACCESS_CHANNELS.find((entry) => entry.id === currentChannel) ??
     MODEL_ACCESS_CHANNELS[0]
-  );
-}
-
-function ApiMethodTabs({
-  apiMethod,
-  busy,
-  onSelect,
-}: {
-  apiMethod: ApiMethod;
-  busy: boolean;
-  onSelect: (method: ApiMethod) => void;
-}) {
-  return (
-    <div className="cli-tool-subnav" role="tablist" aria-label="API 服务类型">
-      {API_METHODS.map((method) => (
-        <button
-          key={method.id}
-          type="button"
-          role="tab"
-          className={`cli-subtab-btn ${apiMethod === method.id ? "is-active" : ""}`}
-          aria-selected={apiMethod === method.id}
-          aria-controls="channel-panel-api"
-          disabled={busy}
-          onClick={() => onSelect(method.id)}
-        >
-          {method.label} {method.badge}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function ChannelSegmentedNav({
-  currentChannel,
-  busy,
-  onSelect,
-}: {
-  currentChannel: ModelAccessChannel;
-  busy: boolean;
-  onSelect: (ch: ModelAccessChannel) => void;
-}) {
-  return (
-    <nav className="model-access-channel-nav" aria-label="模型接入渠道导航">
-      <div
-        className="channel-segmented-tabs"
-        role="tablist"
-        aria-label="4 大模型接入渠道"
-        data-pencil-node="S0tP2"
-      >
-        {MODEL_ACCESS_CHANNELS.map((ch) => (
-          <button
-            key={ch.id}
-            type="button"
-            role="tab"
-            data-channel={ch.id}
-            aria-selected={currentChannel === ch.id}
-            aria-controls={`channel-panel-${ch.id}`}
-            disabled={busy}
-            className={`channel-tab-button ${currentChannel === ch.id ? "is-active" : ""}`}
-            onClick={() => {
-              if (!busy) onSelect(ch.id);
-            }}
-          >
-            <span className="tab-label">{ch.label}</span>
-          </button>
-        ))}
-      </div>
-    </nav>
   );
 }
 

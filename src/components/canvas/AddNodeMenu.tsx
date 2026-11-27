@@ -1,16 +1,11 @@
 import { useAddNodeMenuPosition } from "./useAddNodeMenuPosition";
 import { supportsComfyDevice } from "../../features/comfyui/index.ts";
-import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useDismissible } from "../useDismissible";
 import type { CanvasItemKind } from "../../domain/canvasItems";
 import type { AddMenuState } from "./useCanvasAddMenu";
-import {
-  pluginStore,
-  listPluginNodeDefinitions,
-  getPluginNodesRevision,
-  subscribePluginNodes,
-} from "../../features/plugins/index.ts";
+import { useAddNodeMenuPlugins } from "./useAddNodeMenuPlugins.ts";
 import UiIcon, { type UiIconName } from "../UiIcon";
 import "../../styles/node-menu.css";
 
@@ -57,18 +52,7 @@ export default function AddNodeMenu(props: {
     () => onDismiss(),
     menu.atPoint ? undefined : trigger,
   );
-  const pluginState = useSyncExternalStore(
-    pluginStore.subscribe,
-    pluginStore.getState,
-  );
-  useSyncExternalStore(subscribePluginNodes, getPluginNodesRevision);
-  const enabledIds = new Set(
-    pluginState.plugins.filter((r) => r.enabled).map((r) => r.id),
-  );
-  const pluginEntries = listPluginNodeDefinitions().filter(
-    (e) =>
-      enabledIds.has(e.pluginId) && e.definition.showInCreateMenu !== false,
-  );
+  const plugins = useAddNodeMenuPlugins(onChoosePlugin);
   const [group, setGroup] = useState<"main" | "tools" | "plugins">("main");
   const [selected, select] = useState<string>();
   const [hovered, setHovered] = useState<string>();
@@ -97,15 +81,6 @@ export default function AddNodeMenu(props: {
       activate: onOpenBlueprint,
     },
   ];
-  const plugins: Choice[] = pluginEntries.map(({ definition }) => ({
-    label: definition.title,
-    icon: "puzzle",
-    pluginIcon: definition.icon as ReactNode,
-    description: definition.description ?? definition.title,
-    activate: onChoosePlugin
-      ? () => onChoosePlugin(definition.type)
-      : undefined,
-  }));
   const choices: Choice[] =
     group === "tools"
       ? tools

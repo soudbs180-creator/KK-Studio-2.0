@@ -12,6 +12,7 @@ import {
   readImageDimensions,
 } from "../../features/creation/index.ts";
 import CreationComposer from "./CreationComposer";
+import { imageComposerReferences } from "./imageComposerReferences.ts";
 import type {
   CanvasCollectionItem,
   CanvasReference,
@@ -85,21 +86,7 @@ export default function ImageCreationNode({
   useEffect(() => {
     if (item.referenceOnly) onExtraHeightChange(0);
   }, [item.referenceOnly, onExtraHeightChange]);
-  const incomingReferences = references ?? [];
-  const composerReferences: CanvasReference[] =
-    item.referenceSlot === "主体" && item.assetId
-      ? [
-          {
-            assetId: item.assetId,
-            title: item.title,
-            preview: image || item.preview,
-            slot: "主体",
-          },
-          ...incomingReferences.filter(
-            (reference) => reference.assetId !== item.assetId,
-          ),
-        ]
-      : incomingReferences;
+  const composerReferences = imageComposerReferences(item, image, references);
   function upload(value?: File): void {
     if (!value) return;
     if (!acceptsImageUpload(value)) {
