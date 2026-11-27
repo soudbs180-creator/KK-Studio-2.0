@@ -43,10 +43,7 @@ export default function ProfileUsagePage() {
   }
 
   return (
-    <div
-      className="pen-settings-page"
-      data-pencil-node="n6gXFS"
-    >
+    <div className="pen-settings-page" data-pencil-node="n6gXFS">
       <h2 className="settings-page-title" id="settings-section-title">
         个人资料
       </h2>

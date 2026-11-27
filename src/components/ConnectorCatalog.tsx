@@ -124,7 +124,8 @@ export default function ConnectorCatalog({
         <div>
           <h2 className="catalog-section-title">连接器目录</h2>
           <p className="connector-catalog-subtitle">
-            接入 MCP 工具与桌面创作软件，在设置中授权受信任服务后即可在对话与画布中调用。
+            接入 MCP
+            工具与桌面创作软件，在设置中授权受信任服务后即可在对话与画布中调用。
           </p>
         </div>
       </div>

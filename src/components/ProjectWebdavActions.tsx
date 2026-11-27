@@ -88,10 +88,13 @@ export default function ProjectWebdavActions({
       className="project-webdav-panel"
       open={search !== undefined ? true : undefined}
     >
-      <summary className="project-webdav-summary">通过 WebDAV 传输项目包</summary>
+      <summary className="project-webdav-summary">
+        通过 WebDAV 传输项目包
+      </summary>
       <fieldset className="project-webdav-fieldset" disabled={busy}>
         <p className="project-webdav-hint">
-          连接受信任的 WebDAV 云端目录，上传或拉取加密校验的 <code>.kkproject</code> 工程包。
+          连接受信任的 WebDAV 云端目录，上传或拉取加密校验的{" "}
+          <code>.kkproject</code> 工程包。
         </p>
         <label className="project-webdav-field">
           <span>远端项目包地址</span>
@@ -218,7 +221,11 @@ export default function ProjectWebdavActions({
           </button>
         </div>
       </fieldset>
-      {message && <p className="project-webdav-status" role="status">{message}</p>}
+      {message && (
+        <p className="project-webdav-status" role="status">
+          {message}
+        </p>
+      )}
     </details>
   );
 }

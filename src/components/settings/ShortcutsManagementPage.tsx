@@ -69,10 +69,7 @@ export default function ShortcutsManagementPage() {
   const scopes = ["global", "composer", "canvas"] as const;
 
   return (
-    <div
-      className="pen-settings-page"
-      data-pencil-node="J3SeF"
-    >
+    <div className="pen-settings-page" data-pencil-node="J3SeF">
       <h2 className="settings-page-title" id="settings-section-title">
         {editing ? "快捷键管理" : "快捷键"}
       </h2>

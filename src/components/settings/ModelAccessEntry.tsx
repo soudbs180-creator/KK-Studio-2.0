@@ -171,7 +171,8 @@ export default function ModelAccessEntry(
           </div>
           <div className="model-entry-preset-bar" data-pencil-node="S29wzV">
             <span>
-              一键接入预设：OpenAI · Anthropic · DeepSeek · 阿里百炼 · SiliconFlow · OpenRouter
+              一键接入预设：OpenAI · Anthropic · DeepSeek · 阿里百炼 ·
+              SiliconFlow · OpenRouter
             </span>
           </div>
           <small>密钥默认隐藏；仅在你点击测试时发送检测请求。</small>

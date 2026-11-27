@@ -1,5 +1,8 @@
 import UiIcon from "./UiIcon";
-import type { CreationDraft, CreationProject } from "../features/creation/index.ts";
+import type {
+  CreationDraft,
+  CreationProject,
+} from "../features/creation/index.ts";
 
 export interface ScenarioPreset {
   id: string;

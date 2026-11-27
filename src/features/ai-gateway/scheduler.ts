@@ -131,8 +131,7 @@ export interface SchedulerOptions {
   /** Optional named route groups (`group/<id>` selectors). */
   readonly routeGroups?: ReadonlyMap<string, RouteGroup>;
   readonly accountPools?:
-    | ReadonlyMap<string, AccountPool>
-    | Record<string, AccountPool>;
+    ReadonlyMap<string, AccountPool> | Record<string, AccountPool>;
   readonly stickinessManager?: DualStickinessManager;
   readonly coolingWaitLimitMs?: number;
   readonly maxConcurrency?: number;

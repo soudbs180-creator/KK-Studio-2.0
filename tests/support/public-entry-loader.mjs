@@ -3,7 +3,10 @@ import { existsSync, readFileSync } from "node:fs";
 import ts from "typescript";
 
 // Public feature entries also export UI. Node strips TS, but does not compile JSX.
-const contractsRoot = new URL("../../packages/creation-contracts/", import.meta.url);
+const contractsRoot = new URL(
+  "../../packages/creation-contracts/",
+  import.meta.url,
+);
 
 registerHooks({
   resolve(specifier, context, nextResolve) {

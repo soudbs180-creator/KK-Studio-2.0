@@ -51,12 +51,23 @@ export default function AddNodeMenu(props: {
   const ref = useRef<HTMLDivElement>(null);
   const trigger = useRef(menu.trigger);
   trigger.current = menu.trigger;
-  useDismissible(true, ref, () => onDismiss(), menu.atPoint ? undefined : trigger);
-  const pluginState = useSyncExternalStore(pluginStore.subscribe, pluginStore.getState);
+  useDismissible(
+    true,
+    ref,
+    () => onDismiss(),
+    menu.atPoint ? undefined : trigger,
+  );
+  const pluginState = useSyncExternalStore(
+    pluginStore.subscribe,
+    pluginStore.getState,
+  );
   useSyncExternalStore(subscribePluginNodes, getPluginNodesRevision);
-  const enabledIds = new Set(pluginState.plugins.filter((r) => r.enabled).map((r) => r.id));
+  const enabledIds = new Set(
+    pluginState.plugins.filter((r) => r.enabled).map((r) => r.id),
+  );
   const pluginEntries = listPluginNodeDefinitions().filter(
-    (e) => enabledIds.has(e.pluginId) && e.definition.showInCreateMenu !== false,
+    (e) =>
+      enabledIds.has(e.pluginId) && e.definition.showInCreateMenu !== false,
   );
   const [group, setGroup] = useState<"main" | "tools" | "plugins">("main");
   const [selected, select] = useState<string>();

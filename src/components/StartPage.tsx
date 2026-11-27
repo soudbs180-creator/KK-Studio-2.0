@@ -4,10 +4,20 @@ import BrandLogo from "./BrandLogo";
 import FirstRunModelAccess from "./settings/FirstRunModelAccess.tsx";
 import StartComposer from "./StartComposer";
 import { useHorizontalScrollHint } from "./useHorizontalScrollHint";
-import { emptyDraft, type CreationProject, type CreateProjectInput, type CreationDraft } from "../features/creation/index.ts";
+import {
+  emptyDraft,
+  type CreationProject,
+  type CreateProjectInput,
+  type CreationDraft,
+} from "../features/creation/index.ts";
 import type { SkillRecord } from "../features/skills/index.ts";
 import { INSPIRATIONS } from "./startInspirations.ts";
-import { StartRecentProjects, StartScenarioBar, applyScenarioToDraft, chipScrollAriaLabel } from "./StartQuickLaunch.tsx";
+import {
+  StartRecentProjects,
+  StartScenarioBar,
+  applyScenarioToDraft,
+  chipScrollAriaLabel,
+} from "./StartQuickLaunch.tsx";
 
 export default function StartPage({
   onCreateProject,
@@ -91,7 +101,11 @@ export default function StartPage({
     }
   }
   return (
-    <section className="start-page" aria-label="开始创作" data-pencil-node="BdD4P">
+    <section
+      className="start-page"
+      aria-label="开始创作"
+      data-pencil-node="BdD4P"
+    >
       <div className="start-hero">
         <div className="start-brand" data-pencil-node="hbrand_2y">
           <BrandLogo variant="hero" />
@@ -209,11 +223,22 @@ export default function StartPage({
             <div
               ref={chipRowRef}
               className="start-chip-row"
-              aria-label={chipScrollAriaLabel(chipScroll.left, chipScroll.right)}
+              aria-label={chipScrollAriaLabel(
+                chipScroll.left,
+                chipScroll.right,
+              )}
               data-can-scroll-left={chipScroll.left}
               data-can-scroll-right={chipScroll.right}
             >
-              {["精选", "特效包装", "品牌广告", "影视片头", "MV", "二次元 PV", "商业棚拍"].map((chip) => (
+              {[
+                "精选",
+                "特效包装",
+                "品牌广告",
+                "影视片头",
+                "MV",
+                "二次元 PV",
+                "商业棚拍",
+              ].map((chip) => (
                 <button
                   type="button"
                   className={selectedCategory === chip ? "is-selected" : ""}

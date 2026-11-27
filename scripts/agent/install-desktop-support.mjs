@@ -122,7 +122,9 @@ const existingHelper = await fs.readFile(helperPath, "utf8").catch((error) => {
 });
 if (
   existingHelper !== null &&
-  existingHelper.replaceAll("\r\n", "\n").replaceAll("KK Studio", "KK Design") !==
+  existingHelper
+    .replaceAll("\r\n", "\n")
+    .replaceAll("KK Studio", "KK Design") !==
     helper.replaceAll("\r\n", "\n").replaceAll("KK Studio", "KK Design")
 )
   throw Error(

@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
-import { readBrowserProvider, getBrowserProvider } from "../../features/browser/index.ts";
+import {
+  readBrowserProvider,
+  getBrowserProvider,
+} from "../../features/browser/index.ts";
 import { nativeBrowserRuntime } from "../../integrations/browser/browserRuntime.ts";
 import { Button, Select } from "../ui";
 
@@ -51,7 +54,8 @@ const ACCOUNT_PROVIDERS: ReadonlyArray<{
   {
     value: "anthropic",
     label: "Anthropic 账号（Claude 订阅与控制台）",
-    summary: "支持通过官方控制台凭据、聚合网关或受控浏览器空间连接 Claude 模型。",
+    summary:
+      "支持通过官方控制台凭据、聚合网关或受控浏览器空间连接 Claude 模型。",
     officialHint:
       "推荐路径：在 API 服务中一键填入 Anthropic 官方或聚合路由预设。",
     webTargets: [
@@ -89,8 +93,7 @@ export default function OAuthAccessPanel({
     setSessionStatus("");
     try {
       const browserId = readBrowserProvider();
-      const targetBrowser =
-        browserId === "internal" ? "chrome" : browserId;
+      const targetBrowser = browserId === "internal" ? "chrome" : browserId;
       const result = await nativeBrowserRuntime.open(targetBrowser, url, true);
       const msg = `${label} 已在${getBrowserProvider(targetBrowser).label}打开：${result.message}`;
       setSessionStatus(msg);
@@ -118,7 +121,8 @@ export default function OAuthAccessPanel({
         <div>
           <h3>授权服务商账号与网页桥接</h3>
           <p>
-            跳转至官方页面完成登录或复用 CLI 授权，无需在软件内填写账号密码；当前设备的账号授权桥接尚未接入自动令牌回调。
+            跳转至官方页面完成登录或复用 CLI
+            授权，无需在软件内填写账号密码；当前设备的账号授权桥接尚未接入自动令牌回调。
           </p>
         </div>
         <span className="model-access-config-status">受控桥接</span>
@@ -173,7 +177,9 @@ export default function OAuthAccessPanel({
                 ? `${target.capability}（遇登录或验证码由本人接管）`
                 : "网页版不支持拉起本机受控浏览器空间，请在桌面版使用"
             }
-            onClick={() => void openControlledWebSpace(target.url, target.label)}
+            onClick={() =>
+              void openControlledWebSpace(target.url, target.label)
+            }
           >
             {openingUrl === target.url ? "正在打开…" : target.label}
           </Button>
@@ -181,7 +187,9 @@ export default function OAuthAccessPanel({
       </div>
 
       <p className="oauth-security-note" role="note">
-        安全边界：网页工作台（如 Google Flow）遇到登录续期、二次验证或人机验证时将暂停并由你本人确认，绝不抓取明文 Cookie 或绕过风控挑战。
+        安全边界：网页工作台（如 Google
+        Flow）遇到登录续期、二次验证或人机验证时将暂停并由你本人确认，绝不抓取明文
+        Cookie 或绕过风控挑战。
       </p>
 
       {sessionStatus && <p role="status">{sessionStatus}</p>}

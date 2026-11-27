@@ -41,10 +41,7 @@ export default function ExtensionsSettings({
 
   if (!tab)
     return (
-      <div
-        className="pen-settings-groups"
-        data-pencil-node="I9rjj"
-      >
+      <div className="pen-settings-groups" data-pencil-node="I9rjj">
         <section className="pen-settings-group">
           <h3>扩展管理</h3>
           <SettingRow

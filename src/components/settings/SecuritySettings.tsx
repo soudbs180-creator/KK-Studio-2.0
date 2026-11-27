@@ -8,10 +8,7 @@ export default function SecuritySettings({
   onNavigate: (section: SettingsSection) => void;
 }) {
   return (
-    <div
-      className="pen-settings-groups"
-      data-pencil-node="g22cg0"
-    >
+    <div className="pen-settings-groups" data-pencil-node="g22cg0">
       <section className="pen-settings-group">
         <h3>隐私</h3>
         <SettingRow

@@ -1,20 +1,39 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { MODEL_ACCESS_CHANNELS, type ModelAccessChannel } from "../../domain/modelAccessChannels.ts";
-import { applyOnboardingTransition, evaluateOnboardingGate, type OnboardingEvent } from "../../domain/onboardingState.ts";
-import { createOnboardingRepository, ONBOARDING_STORAGE_KEY } from "../../runtime/onboardingStore.ts";
+import {
+  MODEL_ACCESS_CHANNELS,
+  type ModelAccessChannel,
+} from "../../domain/modelAccessChannels.ts";
+import {
+  applyOnboardingTransition,
+  evaluateOnboardingGate,
+  type OnboardingEvent,
+} from "../../domain/onboardingState.ts";
+import {
+  createOnboardingRepository,
+  ONBOARDING_STORAGE_KEY,
+} from "../../runtime/onboardingStore.ts";
 import { Button, Modal } from "../ui";
 import ModelProviderSettings from "./ModelProviderSettings";
 import "./first-run-model-access.css";
 
 const repository = createOnboardingRepository();
-const channelIcons = { api: "plug", cli: "terminal", local: "hard-drive", oauth: "user-round" } as const;
+const channelIcons = {
+  api: "plug",
+  cli: "terminal",
+  local: "hard-drive",
+  oauth: "user-round",
+} as const;
 
 function entryButtonLabel(rerun: boolean, resume: boolean): string {
   if (rerun) return "重新运行接入引导";
   return resume ? "继续接入引导" : "连接你的 AI";
 }
 
-function ChannelOptionList({ rerun, onSelectApi, onOpenChannel }: {
+function ChannelOptionList({
+  rerun,
+  onSelectApi,
+  onOpenChannel,
+}: {
   rerun: boolean;
   onSelectApi: () => void;
   onOpenChannel: (channel: ModelAccessChannel) => void;
@@ -31,10 +50,16 @@ function ChannelOptionList({ rerun, onSelectApi, onOpenChannel }: {
           suffixIcon={rerun ? undefined : "chevron-right"}
           aria-label={channel.title}
           aria-description={rerun ? undefined : channel.desc}
-          onClick={() => (!rerun && channel.id === "api" ? onSelectApi() : onOpenChannel(channel.id))}
+          onClick={() =>
+            !rerun && channel.id === "api"
+              ? onSelectApi()
+              : onOpenChannel(channel.id)
+          }
         >
           {channel.title}
-          {!rerun && <span className="first-run-guide-channel-desc">{channel.desc}</span>}
+          {!rerun && (
+            <span className="first-run-guide-channel-desc">{channel.desc}</span>
+          )}
         </Button>
       ))}
     </div>
@@ -42,30 +67,61 @@ function ChannelOptionList({ rerun, onSelectApi, onOpenChannel }: {
 }
 
 function FirstRunGuideShell({
-  apiStep, apiVisited, headingRef, error, channelOptions, guideActions, setApiBusy, onOpenGoogle,
+  apiStep,
+  apiVisited,
+  headingRef,
+  error,
+  channelOptions,
+  guideActions,
+  setApiBusy,
+  onOpenGoogle,
 }: {
-  apiStep: boolean; apiVisited: boolean; headingRef: RefObject<HTMLHeadingElement>; error: string;
-  channelOptions: JSX.Element; guideActions: JSX.Element; setApiBusy: (busy: boolean) => void; onOpenGoogle: () => void;
+  apiStep: boolean;
+  apiVisited: boolean;
+  headingRef: RefObject<HTMLHeadingElement>;
+  error: string;
+  channelOptions: JSX.Element;
+  guideActions: JSX.Element;
+  setApiBusy: (busy: boolean) => void;
+  onOpenGoogle: () => void;
 }) {
   return (
-    <div className="kk-modal-shell first-run-guide-shell" data-pencil-node={apiStep ? "j9vkPy" : "n90sL"}>
+    <div
+      className="kk-modal-shell first-run-guide-shell"
+      data-pencil-node={apiStep ? "j9vkPy" : "n90sL"}
+    >
       <header className="first-run-guide-top" data-pencil-node="v8LfCz">
         <span className="first-run-brand">KK Design</span>
-        <span>{apiStep ? "启动设置 / 连接 API 服务" : "启动设置 / 连接 AI（可选）"}</span>
+        <span>
+          {apiStep ? "启动设置 / 连接 API 服务" : "启动设置 / 连接 AI（可选）"}
+        </span>
       </header>
       <div className="first-run-guide-body">
         {!apiStep && (
           <div className="first-run-guide-content">
             <div className="first-run-heading-block" data-pencil-node="t3Vly">
-              <h2 ref={headingRef} tabIndex={-1}>连接你的 AI</h2>
+              <h2 ref={headingRef} tabIndex={-1}>
+                连接你的 AI
+              </h2>
               <p>选择一种方式开始创作，也可以稍后在设置中添加。</p>
             </div>
-            <div className="first-run-recommended-card" data-pencil-node="ZiddO">
-              <div className="first-run-recommended-info" data-pencil-node="GfMTT">
+            <div
+              className="first-run-recommended-card"
+              data-pencil-node="ZiddO"
+            >
+              <div
+                className="first-run-recommended-info"
+                data-pencil-node="GfMTT"
+              >
                 <strong>本机创作工作区与伴随服务已就绪</strong>
-                <span>草稿与资产实时落盘本机，随时可接入本地 ComfyUI、CLI 或云端模型路由。</span>
+                <span>
+                  草稿与资产实时落盘本机，随时可接入本地 ComfyUI、CLI
+                  或云端模型路由。
+                </span>
               </div>
-              <span className="first-run-recommended-badge">本机保护已启用</span>
+              <span className="first-run-recommended-badge">
+                本机保护已启用
+              </span>
             </div>
             <div className="first-run-other-section" data-pencil-node="yom2R">
               <span className="first-run-section-label">选择接入方式</span>
@@ -80,10 +136,20 @@ function FirstRunGuideShell({
           <div className="first-run-api" hidden={!apiStep}>
             <div className="first-run-guide-content">
               <div className="first-run-api-heading">
-                <h2 ref={apiStep ? headingRef : undefined} tabIndex={-1}>连接 API 服务</h2>
-                <p>填写服务地址，按需提供 API Key。保存后可在设置中管理这个连接。</p>
+                <h2 ref={apiStep ? headingRef : undefined} tabIndex={-1}>
+                  连接 API 服务
+                </h2>
+                <p>
+                  填写服务地址，按需提供 API Key。保存后可在设置中管理这个连接。
+                </p>
               </div>
-              <ModelProviderSettings onboarding newConnection active={apiStep} onBusyChange={setApiBusy} onOpenGoogle={onOpenGoogle} />
+              <ModelProviderSettings
+                onboarding
+                newConnection
+                active={apiStep}
+                onBusyChange={setApiBusy}
+                onOpenGoogle={onOpenGoogle}
+              />
             </div>
           </div>
         )}
@@ -96,9 +162,20 @@ function FirstRunGuideShell({
   );
 }
 
-function GuideFooterActions({ rerun, apiStep, apiBusy, onBack, onDefer, onComplete }: {
-  rerun: boolean; apiStep: boolean; apiBusy: boolean;
-  onBack: () => void; onDefer: () => void; onComplete: () => void;
+function GuideFooterActions({
+  rerun,
+  apiStep,
+  apiBusy,
+  onBack,
+  onDefer,
+  onComplete,
+}: {
+  rerun: boolean;
+  apiStep: boolean;
+  apiBusy: boolean;
+  onBack: () => void;
+  onDefer: () => void;
+  onComplete: () => void;
 }) {
   return (
     <div className="model-guide-actions">
@@ -124,8 +201,14 @@ function GuideFooterActions({ rerun, apiStep, apiBusy, onBack, onDefer, onComple
   );
 }
 
-export default function FirstRunModelAccess({ onChoose, rerun = false, disabled = false }: {
-  onChoose: (channel: ModelAccessChannel) => void; rerun?: boolean; disabled?: boolean;
+export default function FirstRunModelAccess({
+  onChoose,
+  rerun = false,
+  disabled = false,
+}: {
+  onChoose: (channel: ModelAccessChannel) => void;
+  rerun?: boolean;
+  disabled?: boolean;
 }) {
   const [config, setConfig] = useState(repository.read);
   const [step, setStep] = useState<"channels" | "api" | null>(null);
@@ -202,8 +285,12 @@ export default function FirstRunModelAccess({ onChoose, rerun = false, disabled 
       apiStep={apiStep}
       apiBusy={apiBusy}
       onBack={backToChannels}
-      onDefer={() => { if (move("defer")) closeGuide(); }}
-      onComplete={() => { if (move("complete")) closeGuide(); }}
+      onDefer={() => {
+        if (move("defer")) closeGuide();
+      }}
+      onComplete={() => {
+        if (move("complete")) closeGuide();
+      }}
     />
   );
 

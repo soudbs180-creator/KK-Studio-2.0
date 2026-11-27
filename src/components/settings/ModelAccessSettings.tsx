@@ -1,6 +1,12 @@
 import CliConnectionForm from "./CliConnectionForm";
 import { Button } from "../ui";
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { useSettingsNavigationBusy } from "./useSettingsBusy";
 import ModelAccessApiPanel from "./ModelAccessApiPanel";
 import GoogleConnectionSettings from "./GoogleConnectionSettings";
@@ -67,12 +73,23 @@ function ApiMethodTabs({
   );
 }
 
-function ChannelSegmentedNav({ currentChannel, busy, onSelect }: {
-  currentChannel: ModelAccessChannel; busy: boolean; onSelect: (ch: ModelAccessChannel) => void;
+function ChannelSegmentedNav({
+  currentChannel,
+  busy,
+  onSelect,
+}: {
+  currentChannel: ModelAccessChannel;
+  busy: boolean;
+  onSelect: (ch: ModelAccessChannel) => void;
 }) {
   return (
     <nav className="model-access-channel-nav" aria-label="模型接入渠道导航">
-      <div className="channel-segmented-tabs" role="tablist" aria-label="4 大模型接入渠道" data-pencil-node="S0tP2">
+      <div
+        className="channel-segmented-tabs"
+        role="tablist"
+        aria-label="4 大模型接入渠道"
+        data-pencil-node="S0tP2"
+      >
         {MODEL_ACCESS_CHANNELS.map((ch) => (
           <button
             key={ch.id}
@@ -83,7 +100,9 @@ function ChannelSegmentedNav({ currentChannel, busy, onSelect }: {
             aria-controls={`channel-panel-${ch.id}`}
             disabled={busy}
             className={`channel-tab-button ${currentChannel === ch.id ? "is-active" : ""}`}
-            onClick={() => { if (!busy) onSelect(ch.id); }}
+            onClick={() => {
+              if (!busy) onSelect(ch.id);
+            }}
           >
             <span className="tab-label">{ch.label}</span>
           </button>
@@ -102,20 +121,43 @@ function useGoogleOfficialFocus(
   useEffect(() => {
     if (!focusGoogle || !googleOfficialVisible) return;
     googlePanel.current?.scrollIntoView({ block: "nearest" });
-    googlePanel.current?.querySelector<HTMLInputElement>("#google-key")?.focus({ preventScroll: true });
+    googlePanel.current
+      ?.querySelector<HTMLInputElement>("#google-key")
+      ?.focus({ preventScroll: true });
     clearFocus();
   }, [focusGoogle, googleOfficialVisible, googlePanel, clearFocus]);
 }
 
-function CliChannelSection({ seen, active, currentChannel, initialMethod, initialConnection, onClose, fallbackClose, onFeedback, onBusyChange }: {
-  seen: boolean; active: boolean; currentChannel: ModelAccessChannel; initialMethod: ModelAccessChannel;
-  initialConnection?: ProviderConnection; onClose?: () => void; fallbackClose: () => void;
-  onFeedback: (message: string) => void; onBusyChange: (busy: boolean) => void;
+function CliChannelSection({
+  seen,
+  active,
+  currentChannel,
+  initialMethod,
+  initialConnection,
+  onClose,
+  fallbackClose,
+  onFeedback,
+  onBusyChange,
+}: {
+  seen: boolean;
+  active: boolean;
+  currentChannel: ModelAccessChannel;
+  initialMethod: ModelAccessChannel;
+  initialConnection?: ProviderConnection;
+  onClose?: () => void;
+  fallbackClose: () => void;
+  onFeedback: (message: string) => void;
+  onBusyChange: (busy: boolean) => void;
 }) {
   if (!seen) return null;
   const isInitialCli = initialMethod === "cli";
   return (
-    <section id="channel-panel-cli" role="tabpanel" hidden={currentChannel !== "cli"} className="channel-panel-view">
+    <section
+      id="channel-panel-cli"
+      role="tabpanel"
+      hidden={currentChannel !== "cli"}
+      className="channel-panel-view"
+    >
       <CliConnectionForm
         active={active && currentChannel === "cli"}
         connection={isInitialCli ? initialConnection : undefined}
@@ -156,8 +198,11 @@ export default function ModelAccessSettings({
   const busy = apiSaving || googleBusy || cliBusy;
   useLayoutEffect(() => setBusy(active && busy), [active, busy, setBusy]);
   const googlePanel = useRef<HTMLElement>(null);
-  const googleOfficialVisible = currentChannel === "api" && apiMethod === "official";
-  useGoogleOfficialFocus(focusGoogle, googleOfficialVisible, googlePanel, () => setFocusGoogle(false));
+  const googleOfficialVisible =
+    currentChannel === "api" && apiMethod === "official";
+  useGoogleOfficialFocus(focusGoogle, googleOfficialVisible, googlePanel, () =>
+    setFocusGoogle(false),
+  );
 
   const seenCli = useRef(false);
   if (currentChannel === "cli") seenCli.current = true;
@@ -165,7 +210,8 @@ export default function ModelAccessSettings({
   if (currentChannel !== "cli") previousChannel.current = currentChannel;
   const apiVisible = currentChannel === "api" || currentChannel === "local";
   const apiChannel = useRef<ApiMethod | "local">("official");
-  if (apiVisible) apiChannel.current = currentChannel === "local" ? "local" : apiMethod;
+  if (apiVisible)
+    apiChannel.current = currentChannel === "local" ? "local" : apiMethod;
 
   function jumpToGoogleOfficial() {
     if (busy) return;
@@ -190,7 +236,11 @@ export default function ModelAccessSettings({
             {initialConnection?.displayName ?? "模型接入"}
           </h2>
         )}
-        <ChannelSegmentedNav currentChannel={currentChannel} busy={busy} onSelect={setCurrentChannel} />
+        <ChannelSegmentedNav
+          currentChannel={currentChannel}
+          busy={busy}
+          onSelect={setCurrentChannel}
+        />
         <main className="model-access-main-content">
           <CliChannelSection
             seen={seenCli.current}

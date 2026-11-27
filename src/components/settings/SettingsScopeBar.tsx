@@ -26,7 +26,10 @@ const TIER_SCOPE_META: Record<
   },
 };
 
-const SCOPE_TARGET_SECTION: Record<"global" | "workspace" | "system", SettingsSection> = {
+const SCOPE_TARGET_SECTION: Record<
+  "global" | "workspace" | "system",
+  SettingsSection
+> = {
   global: "general",
   workspace: "providers",
   system: "storage",
@@ -45,7 +48,10 @@ export default function SettingsScopeBar({
   const meta = TIER_SCOPE_META[tier];
   const activeProjectLabel =
     projectName && projectName.trim() ? projectName.trim() : "未打开项目";
-  const scopes: Array<{ id: "global" | "workspace" | "system"; label: string }> = [
+  const scopes: Array<{
+    id: "global" | "workspace" | "system";
+    label: string;
+  }> = [
     { id: "global", label: "全局默认" },
     {
       id: "workspace",
@@ -62,7 +68,10 @@ export default function SettingsScopeBar({
       data-pencil-node="gpP98"
       data-scope={meta.scope}
     >
-      <div className="settings-scope-pills" aria-hidden={!onNavigate ? "true" : undefined}>
+      <div
+        className="settings-scope-pills"
+        aria-hidden={!onNavigate ? "true" : undefined}
+      >
         {scopes.map((entry) =>
           onNavigate ? (
             <button
@@ -71,7 +80,8 @@ export default function SettingsScopeBar({
               className={`settings-scope-pill${meta.scope === entry.id ? " is-active" : ""}`}
               aria-pressed={meta.scope === entry.id}
               onClick={() => {
-                if (meta.scope !== entry.id) onNavigate(SCOPE_TARGET_SECTION[entry.id]);
+                if (meta.scope !== entry.id)
+                  onNavigate(SCOPE_TARGET_SECTION[entry.id]);
               }}
             >
               {entry.label}

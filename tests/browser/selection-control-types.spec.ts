@@ -4,9 +4,11 @@ import { cssRgb } from "../helpers/designSystem.ts";
 import { expectApproxCssPx, openWorkspace } from "./helpers";
 
 async function tokenRgb(page: Page, name: string): Promise<string> {
-  const raw = await page.evaluate((token) =>
-    getComputedStyle(document.documentElement).getPropertyValue(token).trim(),
-  name);
+  const raw = await page.evaluate(
+    (token) =>
+      getComputedStyle(document.documentElement).getPropertyValue(token).trim(),
+    name,
+  );
   return raw.startsWith("#") ? cssRgb(raw) : raw;
 }
 

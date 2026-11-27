@@ -19,7 +19,8 @@ const existing = await fs.readFile(helper, "utf8").catch((error) => {
   if (error.code !== "ENOENT") throw error;
   return null;
 });
-const normBrand = (s) => s.replaceAll("\r\n", "\n").replaceAll("KK Studio", "KK Design");
+const normBrand = (s) =>
+  s.replaceAll("\r\n", "\n").replaceAll("KK Studio", "KK Design");
 if (existing !== null && normBrand(existing) !== normBrand(template))
   throw new Error(
     "Agent idle-preparation helper has local edits; reconcile before building.",
@@ -46,7 +47,10 @@ const route =
     }));
 `.replaceAll("\n", eol);
 if (source.includes('"/agent/codex/conversation/prepare"')) {
-  if (!normBrand(source).includes(normBrand(route)) || !source.includes(importLine))
+  if (
+    !normBrand(source).includes(normBrand(route)) ||
+    !source.includes(importLine)
+  )
     throw new Error(
       "Agent preparation route differs from the reviewed integration.",
     );

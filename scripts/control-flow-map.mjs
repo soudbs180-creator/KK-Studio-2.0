@@ -3,8 +3,7 @@
  * from docs/features/features.registry.json. Used by features:check / features:write.
  */
 
-export const CONTROL_FLOW_MAP_PATH =
-  "docs/architecture/KK-CONTROL-FLOW-MAP.md";
+export const CONTROL_FLOW_MAP_PATH = "docs/architecture/KK-CONTROL-FLOW-MAP.md";
 
 const START = "<!-- CONTROL-FLOW-PROGRESS:START -->";
 const END = "<!-- CONTROL-FLOW-PROGRESS:END -->";
@@ -62,7 +61,11 @@ export function renderControlFlowProgress(features) {
 
 export function validateControlFlowMap(features, source, mapPath) {
   const issues = [];
-  if (typeof source !== "string" || !source.includes(START) || !source.includes(END)) {
+  if (
+    typeof source !== "string" ||
+    !source.includes(START) ||
+    !source.includes(END)
+  ) {
     issues.push(
       `${mapPath}: missing ${START} … ${END} progress block; restore from template or run features:write after fixing markers`,
     );

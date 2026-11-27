@@ -172,7 +172,8 @@ export default function LocalModelStorePanel() {
         <div>
           <h3 className="settings-detail-label">可下载本地模型（推荐）</h3>
           <p className="settings-section-intro">
-            一键选择目录下载精选本地权重，或连接已启动的 Ollama / ComfyUI 引擎。首次启动绝不静默下载。
+            一键选择目录下载精选本地权重，或连接已启动的 Ollama / ComfyUI
+            引擎。首次启动绝不静默下载。
           </p>
         </div>
         <button

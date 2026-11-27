@@ -23,7 +23,8 @@ export const INSPIRATIONS = [
   {
     id: "studio-camera",
     title: "极简工业相机 · 棚拍布光",
-    description: "还原金属皮革微距质感与侧逆轮廓光，一键衔接高清精修与图层拆分。",
+    description:
+      "还原金属皮革微距质感与侧逆轮廓光，一键衔接高清精修与图层拆分。",
     image: "/design/pen/inspiration-camera",
     tag: "商业棚拍",
   },

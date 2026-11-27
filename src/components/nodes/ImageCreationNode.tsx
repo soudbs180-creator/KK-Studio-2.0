@@ -137,7 +137,11 @@ export default function ImageCreationNode({
     <div
       className="image-creation"
       data-pencil-node="PwdAj"
-      style={{ "--media-height": `${400 / aspectRatioForDimensions(item.mediaWidth ?? 1, item.mediaHeight ?? 1)}px` } as CSSProperties}
+      style={
+        {
+          "--media-height": `${400 / aspectRatioForDimensions(item.mediaWidth ?? 1, item.mediaHeight ?? 1)}px`,
+        } as CSSProperties
+      }
     >
       <div className="image-node-header">
         <span className="image-caption">{item.title}</span>
