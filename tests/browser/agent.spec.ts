@@ -10,6 +10,7 @@ import {
   CREATION_STORAGE_KEY,
   type CreationSnapshot,
 } from "../../src/features/creation/model";
+import { step, visualPlan } from "../support/kvisPlanFixture";
 const productionOrigin = "http://127.0.0.1:1423";
 const png =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
@@ -1395,6 +1396,129 @@ test("真实 Agent 表单允许立即发送下一条，执行中重复提交只�
       "第一条快速消息",
       "第二条快速消息",
     ]);
+  } finally {
+    await agent.close();
+  }
+});
+
+test("KVIS 构图示意按方案修订归档，重开保留同一张本地参考卡", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const agent = await fixture(true);
+  const providerRequests: string[] = [];
+  page.on("request", (request) => {
+    if (/\/v1\/(images|chat\/completions)/.test(request.url()))
+      providerRequests.push(request.url());
+  });
+  try {
+    await page.addInitScript(
+      (url) => localStorage.setItem("canvas-agent-url", url),
+      agent.url,
+    );
+    await project(page);
+    await openConversationOptions(page);
+    await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
+    await openConversationOptions(page);
+    await expect(
+      page.getByText("Codex 主 Agent · 已连接", { exact: true }),
+    ).toBeVisible();
+    await page.getByLabel("会话更多", { exact: true }).click();
+    const tools = () =>
+      agent.received.catalogs.at(-1)?.tools.map(({ name }) => name);
+    await expect.poll(tools).toContain("kk_visual_archive_guide");
+
+    async function call(name: string, input: Record<string, unknown>) {
+      const requestId = crypto.randomUUID();
+      const count = agent.received.turns.length;
+      await page.getByLabel("对话内容").fill("验证 " + name);
+      await page.getByRole("button", { name: "发送消息", exact: true }).click();
+      await expect.poll(() => agent.received.turns.length).toBe(count + 1);
+      agent.emit("tool_call", { requestId, name, input });
+      const receipt = () =>
+        agent.received.tools.find((reply) => reply.requestId === requestId);
+      await expect.poll(receipt).toBeTruthy();
+      return receipt()!;
+    }
+
+    const context = await call("kk_get_runtime_context", {});
+    expect(context.error).toBeUndefined();
+    const proposal = visualPlan([
+      step("generate", "generate", "visual_designer"),
+    ]);
+    proposal.projectId = (context.result as { projectId: string }).projectId;
+    proposal.toolAndModelRouting.selectedSkillIds.push(
+      "visual.svg-composition-control",
+    );
+    proposal.outputSpec = {
+      ...proposal.outputSpec,
+      width: 4096,
+      height: 2048,
+      ratio: "2:1",
+    };
+    const submitted = await call("plan_patch_stage", {
+      visualPlan: proposal,
+      expectedRevision: null,
+      idempotencyKey: "visual-guide-test",
+    });
+    expect(submitted.error).toBeUndefined();
+    expect(submitted.result).toMatchObject({ ok: true });
+    const revision = (await readCanvasSnapshot(page)).projects
+      .find(({ id }) => id === proposal.projectId)!
+      .stagePlans!.find(({ id }) => id === proposal.planId)!.revision;
+    const request = { planId: proposal.planId, expectedRevision: revision };
+    const stale = await call("kk_visual_archive_guide", {
+      ...request,
+      expectedRevision: revision + 1,
+    });
+    expect(stale.error).toBe("MCP_ACTION_FAILED");
+    expect(
+      (await readCanvasSnapshot(page)).projects
+        .find(({ id }) => id === proposal.projectId)!
+        .items.some(({ id }) => id.startsWith("kvis-guide-")),
+    ).toBe(false);
+    const saved = await call("kk_visual_archive_guide", request);
+    expect(saved.error).toBeUndefined();
+    expect(saved.result).toMatchObject({
+      nodeId: expect.stringMatching(/^kvis-guide-/),
+      assetId: expect.stringMatching(/^asset-/),
+      width: 2048,
+      height: 1024,
+    });
+    const repeated = await call("kk_visual_archive_guide", request);
+    expect(repeated.error).toBeUndefined();
+    expect(repeated.result).toEqual(saved.result);
+
+    const result = saved.result as { nodeId: string; assetId: string };
+    const items = async () =>
+      (await readCanvasSnapshot(page)).projects
+        .find(({ id }) => id === proposal.projectId)!
+        .items.filter(({ id }) => id === result.nodeId);
+    await expect
+      .poll(items)
+      .toMatchObject([
+        { title: "构图示意", assetId: result.assetId, referenceOnly: true },
+      ]);
+    await page.reload();
+    await page.getByRole("button", { name: "项目库", exact: true }).click();
+    await page
+      .locator(".project-library-card")
+      .filter({ hasText: "Agent 验证项目" })
+      .click();
+    const card = page.getByTestId(`canvas-node-${result.nodeId}`);
+    await expect(card.getByText("构图示意", { exact: true })).toBeVisible();
+    await expect
+      .poll(() =>
+        card
+          .getByRole("img", { name: "参考图片" })
+          .evaluate((image: HTMLImageElement) => [
+            image.naturalWidth,
+            image.naturalHeight,
+          ]),
+      )
+      .toEqual([2048, 1024]);
+    await expect.poll(items).toHaveLength(1);
+    expect(providerRequests).toEqual([]);
   } finally {
     await agent.close();
   }

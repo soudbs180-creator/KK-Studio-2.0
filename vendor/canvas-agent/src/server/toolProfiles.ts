@@ -17,10 +17,10 @@ const projectRecords = ["kk_document_write","kk_document_get","kk_document_list"
 // Profiles select mounted declarations and authorize the same names at dispatch.
 export const toolProfiles = {
     inspect,
-    canvas: [...inspect, ...projectRecords, ...generation, "canvas_apply_ops", "canvas_create_attachment_nodes", "canvas_create_reverse_prompt_flow", "kk_agent_run_solo", "kk_agent_run_team", "kk_agent_get_team"],
+    canvas: [...inspect, ...projectRecords, ...generation, "canvas_apply_ops", "canvas_create_attachment_nodes", "canvas_create_reverse_prompt_flow", "kk_visual_archive_guide", "kk_agent_run_solo", "kk_agent_run_team", "kk_agent_get_team"],
     generation: [...inspect, ...generation, "canvas_create_generation_flow", "canvas_create_attachment_nodes"],
     plan: [...inspect, "plan_get_stage_status", "plan_update_stage_state", "plan_patch_stage", "plan_replan", "kk_agent_run_solo", "kk_agent_run_team", "kk_agent_get_team"],
-    assets: [...inspect, ...projectRecords, "canvas_create_attachment_nodes", "canvas_create_reverse_prompt_flow", "kk_canvas_decompose_image", "kk_archive_grid_split", "kk_vision_caption", "kk_agent_grade_references"],
+    assets: [...inspect, ...projectRecords, "canvas_create_attachment_nodes", "canvas_create_reverse_prompt_flow", "kk_canvas_decompose_image", "kk_archive_grid_split", "kk_vision_caption", "kk_visual_archive_guide", "kk_agent_grade_references"],
     config: [...inspect, ...configToolNames, "kk_settings_shortcuts", "kk_memory_list", "kk_memory_edit", "kk_memory_delete", "kk_memory_restore"],
     delegate: ["codebuddy_consult"],
 } as const;

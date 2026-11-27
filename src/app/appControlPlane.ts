@@ -38,6 +38,7 @@ import {
   VISUAL_CAPTION_PORT,
   visualCaptionCapability,
   visualCaptionInput,
+  visualGuideCapability,
   visualIntelligenceCapabilitySchemas,
   visualIntelligencePlugin,
   type VisualIntelligencePorts,
@@ -70,6 +71,11 @@ import {
   memoryReviewActions,
   type AppMemoryReview,
 } from "./appMemoryReview.ts";
+import {
+  archiveVisualGuide,
+  visualGuideArchiveInput,
+  type SaveVisualGuide,
+} from "./appVisualGuide.ts";
 
 const empty = z.strictObject({});
 const assetId = z.string().min(1).max(160);
@@ -83,6 +89,7 @@ const jsonResult = z.string().min(1);
 
 interface AppControlPlaneOptions {
   saveProjectRecords?: SaveProjectRecords;
+  saveVisualGuide?: SaveVisualGuide;
   getProject(): CreationProject | undefined;
   getScopeSignal?(): AbortSignal;
   getProjects(): readonly CreationProject[];
@@ -509,6 +516,28 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
       "read_only",
     ),
   };
+  const saveGuide = options.saveVisualGuide;
+  const guide =
+    saveGuide &&
+    action(
+      "kk_visual_archive_guide",
+      "将当前对话已保存的构图示意归档成画布图片，无需调用模型。expectedRevision 使用方案当前修订。",
+      visualGuideArchiveInput,
+      "mutating",
+      (input, signal) =>
+        archiveVisualGuide(input, {
+          getProject: options.getProject,
+          isWritable: () => isCanvasAvailable() && options.isProjectWritable(),
+          compile: (plan) =>
+            host.runCapability(
+              visualGuideCapability.id,
+              plan,
+              capabilityContext(signal),
+            ),
+          save: saveGuide,
+          signal,
+        }),
+    );
   const project = {
     "kk.image-edit": [
       pluginAction("kk_archive_grid_split", gridInput, grid, "mutating"),
@@ -521,6 +550,7 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
         "mutating",
         ["canvas:read", "asset:read"],
       ),
+      ...(guide ? [guide] : []),
     ],
     "kk.creation": [
       pluginAction(

@@ -13,6 +13,7 @@
 - 已记录适配（非完整 diff）：条件会话准备、账号额度、受保护的生成图片读取、规范工作空间路径；桌面内存凭据、专用配置目录、动态端口、原生所有权握手、停止接单门。依据：vendor/README.md、scripts/agent/install-desktop-support.mjs 与当前 server/http.ts。
 - Zod 运行时 4.6.7 及 canvas/schemas.ts 两处兼容调整，依据：[Zod 验证](../../docs/changes/2026-10-28-zod-security/verification.md)。该历史记录仍有其余依赖公告，不代表全量安全清零。
 - Codex 锁版本与新持久线程 historyMode 适配记录见 vendor/README.md；不得迁移或覆盖既有线程数据。
+- KK 本地构图归档工具 `kk_visual_archive_guide` 在 `src/server/toolProfiles.ts` 归入 Canvas 和 Assets。宿主实现经动态工具投影发布。
 - 相对真实固定上游 SHA 的完整补丁集：UNKNOWN。安装脚本的锚点补丁不是全部历史差异，不可拿它覆盖现有源码。
 
 ## 同步与验证步骤（后续操作方案，本轮未执行）

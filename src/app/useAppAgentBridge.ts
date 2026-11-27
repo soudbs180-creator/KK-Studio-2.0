@@ -160,6 +160,20 @@ export function useAppAgentBridge({
         });
         await persistence.flush();
       },
+      async saveVisualGuide(project, item) {
+        if (!isProjectWritable() || getProject() !== project)
+          throw new Error("画布已修改，请重新读取方案。");
+        if (!project.items.some(({ id }) => id === item.id)) {
+          const items = [...project.items, item];
+          updateProject(project.id, (current) => ({
+            ...current,
+            items,
+            updatedAt: Date.now(),
+          }));
+          replaceCanvasItems(items);
+        }
+        await persistence.flush();
+      },
       isCanvasVisible: () =>
         live.current.screen === "workspace" && !live.current.modal,
       getProjects: () => creationRef.current.projects,

@@ -8,6 +8,8 @@ KVIS 方向比选保存完整审核依据。用户选定通过审核的方向后
 
 KVIS 任务工作台支持保存产品档案、按当前画布指定六种参考图用途，并在试稿计划审批中核对档案版本和逐图影响范围。[项目档案与用途隔离](../changes/2026-11-26-kvis-priority-fixes/adr-product-visual-inputs.md)
 
+KVIS 画布 Agent 可从当前方案保存本地构图示意。`kk_visual_archive_guide` 使用指定方案修订，归档 PNG 参考卡后返回素材与节点 ID。[构图归档验收条件](../changes/2026-11-26-kvis-priority-fixes/spec.md#本地构图示意归档)
+
 - 状态：PARTIAL
 - 领域：intelligence
 - 最近更新：2026-11-17
