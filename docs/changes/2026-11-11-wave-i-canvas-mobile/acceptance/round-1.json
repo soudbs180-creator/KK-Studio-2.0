@@ -1,0 +1,49 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "recovery-notice-pass-through",
+      "platform": "browser",
+      "entryPoint": "320 和 390 宽的 Edge 生产项目库",
+      "action": "触发隔离项目修订冲突，检查恢复提示容器的空白命中和恢复按钮，同时检查项目卡可命中。",
+      "expected": "提示文字保持可见，空白不拦截其他元素，恢复按钮仍可正常点击。",
+      "observed": "两个窄窗的空白命中均落到提示外，项目卡与两个恢复动作均可获得点击。390 宽实际下载并重新读取成功。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "notice-pointer-320.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "notice-pointer-390.png"
+        }
+      ]
+    },
+    {
+      "id": "canvas-composer-narrow-current",
+      "platform": "browser",
+      "entryPoint": "320 和 390 宽的 Edge 生产画布",
+      "action": "打开带图片的项目，缩放后触摸模型、参数和提示词编辑控件。",
+      "expected": "当前画布的控件保持命中，可打开菜单和编辑，并支持键盘关闭后恢复焦点。",
+      "observed": "两种宽度均通过生产画布的触摸、缩放和参数弹层断言。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "canvas-composer-320.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "canvas-composer-390.png"
+        }
+      ]
+    }
+  ]
+}
