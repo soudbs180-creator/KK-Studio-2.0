@@ -84,6 +84,10 @@ interface AppControlPlaneOptions {
   getProjects(): readonly CreationProject[];
   getRuntimeContext(): Record<string, unknown>;
   getPlanTools(): PlanTool[];
+  snapshotVisualRules?(
+    plan: z.infer<typeof visualPlanSchema>,
+    project: CreationProject,
+  ): Promise<z.infer<typeof visualPlanSchema>>;
   runTeam?: AppTeamRunner;
   canDecompose(): boolean;
   isProjectWritable(): boolean;
@@ -671,17 +675,42 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
                 })
                 .catchall(z.unknown()),
           plan.name === "plan_get_stage_status" ? "read_only" : "mutating",
-          async (input) => {
+          async (input, signal) => {
             if (
               plan.name !== "plan_get_stage_status" &&
               !options.isProjectWritable()
             )
               throw new Error("项目不可写。");
+            const project = options.getProject();
+            let prepared = input;
+            if (
+              plan.name === "plan_patch_stage" &&
+              input.visualPlan &&
+              project &&
+              options.snapshotVisualRules
+            ) {
+              prepared = {
+                ...input,
+                visualPlan: await options.snapshotVisualRules(
+                  visualPlanSchema.parse(input.visualPlan),
+                  project,
+                ),
+              };
+              signal.throwIfAborted();
+              const live = options.getProject();
+              if (
+                !live ||
+                live.id !== project.id ||
+                live.activeChatId !== project.activeChatId ||
+                !options.isProjectWritable()
+              )
+                throw new Error("画布对话已切换，请重新提交视觉方案。");
+            }
             const current = options
               .getPlanTools()
               .find(({ name }) => name === plan.name);
             if (!current) throw new Error("当前计划宿主未就绪。");
-            const result = current.invoke(input);
+            const result = current.invoke(prepared);
             if (plan.name !== "plan_get_stage_status")
               await options.flushPlan?.();
             return result;

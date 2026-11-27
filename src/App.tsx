@@ -1,4 +1,5 @@
 import { canvasPorts } from "./app/taskPorts.ts";
+import { snapshotDesktopVisualRules } from "./app/appVisualDna.ts";
 import { storyboardAssets } from "./features/workflows/index.ts";
 import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
@@ -1936,12 +1937,16 @@ export default function App() {
                               ({ assetId }) => assetId,
                             ),
                           );
+                          const withRules = await snapshotDesktopVisualRules(
+                            draft,
+                            project,
+                          );
                           readVisualInputProject(
                             project.id,
                             project.activeChatId,
                           );
                           const saved = stageOrchestrator.proposeVisualPlan(
-                            draft,
+                            withRules,
                             null,
                           );
                           await persistence.flush();

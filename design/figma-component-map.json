@@ -4,6 +4,16 @@
   "description": "Figma component/master <-> local implementation <-> token prefix <-> sync status. Rules: docs/FIGMA-SYNC.md §3-§4. Managed base components and icons registered for 100% tokenization.",
   "components": [
     {
+      "id": "visual-dna-rule-management",
+      "name": "视觉基因与规则管理",
+      "pen": {"page": "05 · UI交互与界面状态", "nodeId": "yTP0W"},
+      "local": {"paths": ["src/components/settings/VisualDnaSettings.tsx", "src/components/settings/VisualRulePromotion.tsx"]},
+      "tokens": ["--kk-space", "--kk-hit"],
+      "status": "SYNCED",
+      "verifiedAt": "2026-11-27",
+      "notes": "使用现有设置分组与标准输入。当前规则、晋升评估、历史确认分别对应 N4Nnd、y1uOK、CTc8y。"
+    },
+    {
       "id": "project-visual-inputs",
       "name": "产品档案与参考图用途",
       "pen": { "page": "05 · UI交互与界面状态", "nodeId": "ZGPKi" },

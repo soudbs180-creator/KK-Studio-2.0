@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { createAppControlPlane } from "./appControlPlane.ts";
+import { snapshotDesktopVisualRules } from "./appVisualDna.ts";
 import {
   appComfyDecomposition,
   findDecompositionWorkflow,
@@ -147,6 +148,7 @@ export function useAppAgentBridge({
       !live.current.conversationDisabledReason;
     return createAppControlPlane({
       getProject,
+      snapshotVisualRules: snapshotDesktopVisualRules,
       isProjectWritable,
       async saveProjectRecords(id, previous, next) {
         if (!isProjectWritable() || getProject()?.id !== id)

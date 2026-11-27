@@ -10,6 +10,7 @@ import { SettingRow } from "./SettingsControls";
 import { Select } from "../ui";
 import MemoryRecordsList, { MemoryRecordActions } from "./MemoryRecordsList";
 import OntologyCertificationPanel from "./OntologyCertificationPanel";
+import VisualDnaSettingsEntry from "./VisualDnaSettingsEntry";
 import { useMemory } from "../../features/memory/index.ts";
 export default function MemorySettingsSection({
   onFeedback,
@@ -184,6 +185,7 @@ export default function MemorySettingsSection({
       <p role="alert" hidden={!settingsError}>
         {settingsError}
       </p>
+      <VisualDnaSettingsEntry project={activeProject} />
       {enabled && (
         <>
           <section className="pen-settings-group">

@@ -1,5 +1,7 @@
 # 长期记忆服务（FEAT-020）
 
+桌面「记忆管理 → 视觉基因」提供独立的本机视觉规则档案。可按当前范围查看规则、用已验收样本审批留白规则晋升及回退版本。[视觉基因管理决策](../changes/2026-11-26-kvis-priority-fixes/adr-visual-dna-management.md)
+
 - 状态：PARTIAL
 - 领域：platform
 - 最近更新：2026-11-04

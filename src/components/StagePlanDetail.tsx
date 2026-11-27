@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  REFERENCE_USE_LABELS,
-  type VisualControlStrategy,
-} from "../../packages/creation-contracts/index.ts";
+import { type VisualControlStrategy } from "../../packages/creation-contracts/index.ts";
 import {
   stageApprovalGateFor,
   type Stage,
@@ -17,7 +14,7 @@ import StagePlanExecutionDetails from "./StagePlanExecutionDetails";
 import StageVisualReviews from "./StageVisualReviews";
 import StagePlanWorkItems from "./StagePlanWorkItems";
 import { Button } from "./ui";
-import { VisualInputThumbnail } from "./VisualReferenceEditor";
+import StagePlanDesignInputs from "./StagePlanDesignInputs";
 
 const controlLabels: Record<VisualControlStrategy, string> = {
   deterministic_local: "本机处理",
@@ -58,8 +55,6 @@ export default function StagePlanDetail({
   }, [plan.revision]);
   const gate = stageApprovalGateFor(stage);
   const proposal = plan.visual?.proposal;
-  const confirmed = proposal?.assetBindings.confirmedInputs;
-  const productVersion = proposal?.assetBindings.products[0]?.revision;
   const strategy = proposal?.toolAndModelRouting.primaryControlStrategy;
   const ratio = proposal?.outputSpec.ratio;
   const goal =
@@ -159,34 +154,7 @@ export default function StagePlanDetail({
           </p>
         )}
       </header>
-      {confirmed && (
-        <section
-          className="visual-inputs-group"
-          aria-label="本次设计输入"
-          data-pencil-node="wauiJ"
-        >
-          <h4>本次设计输入</h4>
-          {confirmed.productBrief && (
-            <details>
-              <summary>产品档案 · 第 {productVersion} 版</summary>
-              <p>{confirmed.productBrief}</p>
-            </details>
-          )}
-          <ul className="visual-inputs-list">
-            {confirmed.references.map(({ assetId, role, feature }) => (
-              <li className="visual-inputs-row" key={assetId}>
-                <VisualInputThumbnail assetId={assetId} />
-                <p>
-                  仅影响{REFERENCE_USE_LABELS[role]} · {feature}
-                </p>
-              </li>
-            ))}
-          </ul>
-          <p className="stage-plan-guidance">
-            试稿发送已确认的要点。参考原图留在本地。
-          </p>
-        </section>
-      )}
+      {proposal && <StagePlanDesignInputs proposal={proposal} />}
       {stage.resultSummary && <p>{stage.resultSummary}</p>}
       {!comparison && stage.workItems.length > 0 && (
         <StagePlanWorkItems items={stage.workItems} finish={finish} />

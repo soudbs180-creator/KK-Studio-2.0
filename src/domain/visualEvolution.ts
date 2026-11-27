@@ -293,7 +293,10 @@ export function extractEvolutionCandidates(
       scope: head.proposedScope,
       scopeTargetId: head.proposedScopeTargetId,
       category: head.category,
-      title: `${head.category} 进化候选 #${index}`,
+      title:
+        head.category === "composition_whitespace_ratio"
+          ? "安全留白"
+          : `${head.category} 进化候选 #${index}`,
       statement: head.observation,
       parameters: head.parameters,
       supportingSignalIds: group.map((s) => s.signalId),
@@ -317,8 +320,8 @@ export interface VisualBenchmarkSample {
   readonly assetId: string;
   readonly expectedVerdict: "approved" | "rejected";
   readonly whitespaceRatio: number;
-  readonly hasBurnedInCopy: boolean;
-  readonly lensMm: number;
+  readonly hasBurnedInCopy?: boolean;
+  readonly lensMm?: number;
   readonly subjectAreaRatio?: number;
   readonly conciseNaturalPrompt?: boolean;
   readonly restrainedEffects?: boolean;
@@ -362,10 +365,12 @@ export function evaluateCandidateAgainstBenchmark(
       !Number.isFinite(sample.whitespaceRatio) ||
       sample.whitespaceRatio < 0 ||
       sample.whitespaceRatio > 1 ||
-      !Number.isFinite(sample.lensMm) ||
-      sample.lensMm < 4 ||
-      sample.lensMm > 2000 ||
-      typeof sample.hasBurnedInCopy !== "boolean"
+      (sample.lensMm !== undefined &&
+        (!Number.isFinite(sample.lensMm) ||
+          sample.lensMm < 4 ||
+          sample.lensMm > 2000)) ||
+      (sample.hasBurnedInCopy !== undefined &&
+        typeof sample.hasBurnedInCopy !== "boolean")
     ) {
       regressions.push(`样本 ${sample.sampleId}: 历史证据无效`);
       continue;
@@ -379,10 +384,12 @@ export function evaluateCandidateAgainstBenchmark(
     const lensRange = parameters?.preferredLensMmRange;
     if (
       lensRange &&
-      (sample.lensMm < lensRange[0] || sample.lensMm > lensRange[1])
+      (sample.lensMm === undefined ||
+        sample.lensMm < lensRange[0] ||
+        sample.lensMm > lensRange[1])
     ) {
       regressions.push(
-        `样本 ${sample.sampleId}: 历史合格焦段 ${sample.lensMm}mm 超出候选区间 [${lensRange[0]}, ${lensRange[1]}]`,
+        `样本 ${sample.sampleId}: 焦段缺失或超出候选区间 [${lensRange[0]}, ${lensRange[1]}]`,
       );
     }
     const subject = parameters?.subjectAreaRatioRange;
@@ -406,9 +413,9 @@ export function evaluateCandidateAgainstBenchmark(
       regressions.push(`样本 ${sample.sampleId}: 特效控制缺少候选验证`);
     if (
       parameters?.burnInBrandCopyProhibited === true &&
-      sample.hasBurnedInCopy
+      sample.hasBurnedInCopy !== false
     )
-      regressions.push(`样本 ${sample.sampleId}: 仍有品牌文案烤入像素`);
+      regressions.push(`样本 ${sample.sampleId}: 文案分层缺少候选验证`);
   }
   return {
     passed: regressions.length === 0,
@@ -544,7 +551,13 @@ export function applyApprovedEvolutionCandidate(
     title: verified.title,
     statement: verified.statement,
     parameters: verified.parameters,
-    caseAssetIds: [],
+    caseAssetIds: [
+      ...new Set(
+        approval.benchmarkSamples
+          .filter(({ expectedVerdict }) => expectedVerdict === "approved")
+          .map(({ assetId }) => assetId),
+      ),
+    ].slice(0, 32),
     source: "feedback_evolved",
     sourceRefs: verified.supportingSignalIds.slice(0, 32),
     version: 1,

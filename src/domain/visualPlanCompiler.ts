@@ -12,6 +12,7 @@ import {
   layeredArtboardSchema,
 } from "./layeredSceneModel.ts";
 import { OntologyGraph } from "./ontologyGraph.ts";
+import { visualPlanDnaNotes } from "./visualPlanDna.ts";
 import { MAX_STAGE_GENERATION_COUNT } from "./stageGenerationParameters.ts";
 import {
   casAdvanceStage,
@@ -361,12 +362,17 @@ export function compileVisualPlanPrompt(
   const whitespacePercent = Math.round(
     plan.compositionAndWhitespace.minWhitespaceRatio * 100,
   );
+  const dna = visualPlanDnaNotes(plan)
+    .map(({ preference }) => preference)
+    .join(" ")
+    .slice(0, 800);
 
   const coreClauses = [
     plan.visualDirection.headlineConcept,
     ...confirmedReferenceClauses(plan),
     `主体落位与占比：${plan.subjectPlacement.orientation}（画面占比约 ${subjectPercent}%）`,
     `构图与留白：${plan.compositionAndWhitespace.layoutArchetype}，预留至少 ${whitespacePercent}% 干净安全留白`,
+    dna && `本次视觉规则：${dna}`,
     `商业光学：${opticsClause}`,
     `光线与材质：${plan.lightingMaterialColor.keyLight}，${plan.lightingMaterialColor.fillAndRimLight}，重点表现${plan.lightingMaterialColor.surfaceMaterialFocus}，${plan.lightingMaterialColor.backgroundCleanliness}`,
     plan.poseAndSpatialRelation
@@ -382,11 +388,14 @@ export function compileVisualPlanPrompt(
       ? [
           `(${plan.visualDirection.headlineConcept}:1.15)`,
           ...confirmedReferenceClauses(plan),
+          dna,
           opticsClause,
           plan.lightingMaterialColor.surfaceMaterialFocus,
           plan.lightingMaterialColor.keyLight,
           plan.lightingMaterialColor.backgroundCleanliness,
-        ].join(", ")
+        ]
+          .filter(Boolean)
+          .join(", ")
       : coreClauses.join("；") + "。";
 
   const negativePrompt = [
