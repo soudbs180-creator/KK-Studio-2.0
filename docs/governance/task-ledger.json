@@ -15933,15 +15933,13 @@
     "affectedModules": [
       "mcp"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/ONBOARD-MCP",
     "worktree": "D:/kk-studio/.worktrees/ONBOARD-MCP",
-    "updated": "2026-11-12",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/ONBOARD-MCP/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -16105,11 +16103,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "unallocated",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-12",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "ONBOARD-CROSSPLATFORM",
@@ -16214,15 +16217,13 @@
     "affectedModules": [
       "capabilities"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-PLUGIN-KERNEL-A1-20261111",
     "worktree": "D:/kk-studio/.worktrees/TASK-PLUGIN-KERNEL-A1-20261111",
-    "updated": "2026-11-11",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-PLUGIN-KERNEL-A1-20261111/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -16272,11 +16273,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-11",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-OSS-GOVERNANCE-RULE-20261111",
@@ -16295,15 +16301,13 @@
     "affectedModules": [
       "governance"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "main",
     "worktree": "D:/kk-studio/KK-Studio-2.0",
-    "updated": "2026-11-11",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/oss-governance-rule-20261111/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -16346,11 +16350,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:WorkBuddy",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-11",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-PLUGIN-MCP-PROJECTION-A2-20261111",
@@ -16369,15 +16378,13 @@
     "affectedModules": [
       "mcp"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-PLUGIN-MCP-PROJECTION-A2-20261111",
     "worktree": "D:/kk-studio/.worktrees/TASK-PLUGIN-MCP-PROJECTION-A2-20261111",
-    "updated": "2026-11-11",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-PLUGIN-MCP-PROJECTION-A2-20261111/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -16505,11 +16512,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-11",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-PLUGIN-PILOT-BROWSER-A3-20261111",
@@ -16528,15 +16540,13 @@
     "affectedModules": [
       "browser"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-PLUGIN-PILOT-BROWSER-A3-20261111",
     "worktree": "D:/kk-studio/.worktrees/TASK-PLUGIN-PILOT-BROWSER-A3-20261111",
-    "updated": "2026-11-11",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-PLUGIN-PILOT-BROWSER-A3-20261111/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -16579,11 +16589,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Doubao",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-11",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-PLUGIN-SWAP-TEST-A4-20261111",
@@ -16602,15 +16617,13 @@
     "affectedModules": [
       "browser"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-PLUGIN-SWAP-TEST-A4-20261111",
     "worktree": "D:/kk-studio/.worktrees/TASK-PLUGIN-SWAP-TEST-A4-20261111",
-    "updated": "2026-11-11",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-PLUGIN-SWAP-TEST-A4-20261111/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -16659,11 +16672,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Doubao",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-11",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-AI-GATEWAY-S1-20261111",
@@ -16682,15 +16700,13 @@
     "affectedModules": [
       "ai-gateway"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-AI-GATEWAY-S1-20261111",
     "worktree": "D:/kk-studio/.worktrees/TASK-AI-GATEWAY-S1-20261111",
-    "updated": "2026-11-11",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-AI-GATEWAY-S1-20261111/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -16818,11 +16834,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-11",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-AI-GATEWAY-S1-R8-20261111",
@@ -16839,15 +16860,13 @@
     "affectedModules": [
       "governance"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-AI-GATEWAY-S1-20261111",
     "worktree": "D:/kk-studio/.worktrees/TASK-AI-GATEWAY-S1-20261111",
-    "updated": "2026-11-11",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-AI-GATEWAY-S1-20261111/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -16896,11 +16915,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-11",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-UI-PARITY-AUDIT-U1-20261111",
@@ -16918,18 +16942,13 @@
     "affectedModules": [
       "governance"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "main",
     "worktree": "D:/kk-studio/KK-Studio-2.0",
-    "updated": "2026-11-16",
-    "verification": "Read-only handoff self-review, approved by the owner",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/ui-parity-u1-20261111/review-ready-20261113/report.md",
-      "D:/kk-studio/output/ui-parity-u1-20261111/current-pencil-20261115/report.md",
-      "D:/kk-studio/output/ui-parity-u1-20261111/current-pencil-20261115/self-review.md",
-      "D:\\kk-studio\\output\\TASK-GOV-OWNER-APPROVED-CLOSE-20261115\\approvals\\TASK-UI-PARITY-AUDIT-U1-20261111.json"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 4 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -17137,11 +17156,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-15",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-WORKFLOW-W1-GRID-PRE-20261111",
@@ -17159,15 +17183,13 @@
     "affectedModules": [
       "image-edit"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-WORKFLOW-W1-GRID-PRE-20261111",
     "worktree": "D:/kk-studio/.worktrees/TASK-WORKFLOW-W1-GRID-PRE-20261111",
-    "updated": "2026-11-12",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-WORKFLOW-W1-GRID-PRE-20261111/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -17222,11 +17244,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "unallocated",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-12",
-    "reviewedBy": "Doubao"
+    "reviewedBy": "Doubao",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-WORKFLOW-W1-QUEUE-PRE-20261111",
@@ -17244,15 +17271,13 @@
     "affectedModules": [
       "creation"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-WORKFLOW-W1-QUEUE-PRE-20261111",
     "worktree": "D:/kk-studio/.worktrees/TASK-WORKFLOW-W1-QUEUE-PRE-20261111",
-    "updated": "2026-11-12",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-WORKFLOW-W1-QUEUE-PRE-20261111/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -17307,11 +17332,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "unallocated",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-12",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-WORKFLOW-W2-CRITIQUE-PRE-20261111",
@@ -17329,15 +17359,13 @@
     "affectedModules": [
       "agent"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-WORKFLOW-W2-CRITIQUE-PRE-20261111",
     "worktree": "D:/kk-studio/.worktrees/TASK-WORKFLOW-W2-CRITIQUE-PRE-20261111",
-    "updated": "2026-11-12",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-WORKFLOW-W2-CRITIQUE-PRE-20261111/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -17404,11 +17432,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "unallocated",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-12",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-AGENT-NATIVE-CONTROL-M1-20261112",
@@ -17426,15 +17459,13 @@
     "affectedModules": [
       "app-shell"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-AGENT-NATIVE-CONTROL-M1-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-AGENT-NATIVE-CONTROL-M1-20261112",
-    "updated": "2026-11-16",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-AGENT-NATIVE-CONTROL-M1-20261112/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -17494,11 +17525,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "unallocated",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-16",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-AGENT-NATIVE-SAFETY-M2-20261112",
@@ -17516,15 +17552,13 @@
     "affectedModules": [
       "mcp"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-AGENT-NATIVE-SAFETY-M2-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-AGENT-NATIVE-SAFETY-M2-20261112",
-    "updated": "2026-11-16",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-AGENT-NATIVE-SAFETY-M2-20261112/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -17597,11 +17631,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "unallocated",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-16",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-CANVAS-LAYERED-PRE-20261112",
@@ -17619,15 +17658,13 @@
     "affectedModules": [
       "canvas"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-CANVAS-LAYERED-PRE-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-CANVAS-LAYERED-PRE-20261112",
-    "updated": "2026-11-12",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-CANVAS-LAYERED-PRE-20261112/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -17688,11 +17725,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "unallocated",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-12",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-COMFYUI-DECOMP-ADAPTER-20261112",
@@ -17711,15 +17753,13 @@
     "affectedModules": [
       "comfyui"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-COMFYUI-DECOMP-ADAPTER-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-COMFYUI-DECOMP-ADAPTER-20261112",
-    "updated": "2026-11-12",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-COMFYUI-DECOMP-ADAPTER-20261112/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -17767,11 +17807,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Antigravity",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-12",
-    "reviewedBy": "Doubao"
+    "reviewedBy": "Doubao",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-CAPABILITIES-W1-BRIDGE-20261112",
@@ -17790,15 +17835,13 @@
     "affectedModules": [
       "capabilities"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-CAPABILITIES-W1-BRIDGE-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-CAPABILITIES-W1-BRIDGE-20261112",
-    "updated": "2026-11-12",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-CAPABILITIES-W1-BRIDGE-20261112/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -17943,11 +17986,16 @@
     "lock": null,
     "handoffTo": "Doubao",
     "ownerRole": "task-owner:Codex-W1-Repair",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-12",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-GOV-DELEGATED-HANDOFF-20261112",
@@ -17964,15 +18012,13 @@
     "affectedModules": [
       "governance"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "fix/TASK-GOV-DELEGATED-HANDOFF-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-GOV-DELEGATED-HANDOFF-20261112",
-    "updated": "2026-11-13",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-GOV-DELEGATED-HANDOFF-20261112/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -18064,11 +18110,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Antigravity",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-13",
-    "reviewedBy": "Codex"
+    "reviewedBy": "Codex",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-UI-DESIGN-FIRST-U15-20261112",
@@ -18086,18 +18137,13 @@
     "affectedModules": [
       "governance"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "main",
     "worktree": "D:/kk-studio/KK-Studio-2.0",
-    "updated": "2026-11-19",
-    "verification": "Read-only handoff self-review, approved by the owner",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-UI-DESIGN-FIRST-U15-20261112/report.md",
-      "D:/kk-studio/output/TASK-UI-DESIGN-FIRST-U15-20261112/current-pencil-20261115/report.md",
-      "D:/kk-studio/output/TASK-UI-DESIGN-FIRST-U15-20261112/current-pencil-20261115/self-review.md",
-      "D:\\kk-studio\\output\\TASK-GOV-OWNER-APPROVED-CLOSE-20261115\\approvals\\TASK-UI-DESIGN-FIRST-U15-20261112.json"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 4 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -18385,11 +18431,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-15",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-GOV-OWNER-APPROVED-CLOSE-20261115",
@@ -18408,13 +18459,10 @@
     "status": "OBSOLETE",
     "branch": "feat/TASK-GOV-OWNER-APPROVED-CLOSE-20261115",
     "worktree": "D:/kk-studio/.worktrees/TASK-GOV-OWNER-APPROVED-CLOSE-20261115",
-    "updated": "2026-11-16",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 2 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/TASK-GOV-OWNER-APPROVED-CLOSE-20261115/report.md",
-      "D:/kk-studio/output/TASK-GOV-OWNER-APPROVED-CLOSE-20261115/implementation-close.md"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -18499,9 +18547,14 @@
     "ownerRole": "task-owner:Codex",
     "displayStatus": "未完成",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-15",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-UI-MODULE-ALIGN-U2-IMAGE-EDIT-20261112",
@@ -18521,12 +18574,10 @@
     "status": "PARTIAL",
     "branch": "feat/TASK-UI-MODULE-ALIGN-U2-IMAGE-EDIT-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-UI-MODULE-ALIGN-U2-IMAGE-EDIT-20261112",
-    "updated": "2026-11-22",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-IMAGE-EDIT-20261112/report.md"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -18692,9 +18743,14 @@
     "ownerRole": "task-owner:Codex",
     "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-15",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-UI-MODULE-ALIGN-U2-CREATION-20261112",
@@ -18714,12 +18770,10 @@
     "status": "PARTIAL",
     "branch": "feat/TASK-UI-MODULE-ALIGN-U2-CREATION-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-UI-MODULE-ALIGN-U2-CREATION-20261112",
-    "updated": "2026-11-22",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-CREATION-20261112/report.md"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -18875,9 +18929,14 @@
     "ownerRole": "task-owner:Codex",
     "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-15",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-UI-MODULE-ALIGN-U2-AGENT-20261112",
@@ -18897,12 +18956,10 @@
     "status": "PARTIAL",
     "branch": "feat/TASK-UI-MODULE-ALIGN-U2-AGENT-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-UI-MODULE-ALIGN-U2-AGENT-20261112",
-    "updated": "2026-11-22",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-AGENT-20261112/report.md"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -19058,9 +19115,14 @@
     "ownerRole": "task-owner:Codex",
     "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-15",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-UI-MODULE-ALIGN-U2-CANVAS-20261112",
@@ -19080,12 +19142,10 @@
     "status": "PARTIAL",
     "branch": "feat/TASK-UI-MODULE-ALIGN-U2-CANVAS-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-UI-MODULE-ALIGN-U2-CANVAS-20261112",
-    "updated": "2026-11-22",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-CANVAS-20261112/report.md"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -19255,9 +19315,14 @@
     "ownerRole": "task-owner:Codex",
     "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-15",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112",
@@ -19274,18 +19339,13 @@
     "affectedModules": [
       "settings"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112",
-    "updated": "2026-11-15",
-    "verification": "Implementation self-review, approved by the owner",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112/u2e-final-report.md",
-      "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112/windows-acceptance/final-installed/runtime.json",
-      "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112/windows-acceptance/self-review.md",
-      "D:\\kk-studio\\output\\TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112\\windows-acceptance\\TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112-owner-approval.json"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 4 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -19463,11 +19523,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-15",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-U2E-INBOUND-HOST-20261115",
@@ -19483,18 +19548,13 @@
     "affectedModules": [
       "mcp"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112",
-    "updated": "2026-11-15",
-    "verification": "Implementation self-review, approved by the owner",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112/u2e-final-report.md",
-      "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112/windows-acceptance/final-installed/runtime.json",
-      "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112/windows-acceptance/self-review.md",
-      "D:\\kk-studio\\output\\TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112\\windows-acceptance\\TASK-U2E-INBOUND-HOST-20261115-owner-approval.json"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 4 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -19561,11 +19621,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-15",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-U2E-SETTINGS-DEFERRED-20261115",
@@ -19632,16 +19697,13 @@
     "affectedModules": [
       "app-shell"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "main",
     "worktree": "D:/kk-studio/KK-Studio-2.0",
-    "updated": "2026-11-16",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-U2-INTEGRATION-ACCEPTANCE-20261115/report.md",
-      "D:/kk-studio/output/TASK-U2-INTEGRATION-ACCEPTANCE-20261115/phase1-smoke-5e2ca643/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 2 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -19998,12 +20060,17 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-16",
     "reviewedBy": "Codex-U2-Independent",
-    "blocker": "Local main is 309fa006; build and 15 focused tests passed. Browser smoke blocked by EACCES on fixed localhost preview 127.0.0.1:1423. Runner stopped; no permission bypass, retry, push or deployment."
+    "blocker": "Local main is 309fa006; build and 15 focused tests passed. Browser smoke blocked by EACCES on fixed localhost preview 127.0.0.1:1423. Runner stopped; no permission bypass, retry, push or deployment.",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-U2-BASELINE-52-20261115",
@@ -20020,16 +20087,13 @@
     "affectedModules": [
       "app-shell"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "fix/TASK-U2-BASELINE-52-20261115",
     "worktree": "D:/kk-studio/.worktrees/TASK-U2-BASELINE-52-20261115",
-    "updated": "2026-11-17",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-U2-BASELINE-52-20261115/report.md",
-      "D:/kk-studio/output/TASK-U2-BASELINE-52-20261115/p1-repair/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 2 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -20245,11 +20309,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-17",
-    "reviewedBy": "Codex-U2-Spec"
+    "reviewedBy": "Codex-U2-Spec",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-U2-CREATION-SHARED-COOLDOWN-20261116",
@@ -20265,15 +20334,13 @@
     "affectedModules": [
       "creation"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "fix/TASK-U2-CREATION-SHARED-COOLDOWN-20261116",
     "worktree": "D:/kk-studio/.worktrees/TASK-U2-CREATION-SHARED-COOLDOWN-20261116",
-    "updated": "2026-11-17",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-U2-CREATION-SHARED-COOLDOWN-20261116/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -20340,11 +20407,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-17",
-    "reviewedBy": "Codex-U2-Standards"
+    "reviewedBy": "Codex-U2-Standards",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-LOCAL-COMFY-BOOTSTRAP-20261116",
@@ -20362,16 +20434,13 @@
     "affectedModules": [
       "comfyui"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-LOCAL-COMFY-BOOTSTRAP-20261116",
     "worktree": "D:/kk-studio/.worktrees/TASK-LOCAL-COMFY-BOOTSTRAP-20261116",
-    "updated": "2026-11-16",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-LOCAL-COMFY-BOOTSTRAP-20261116/closeout-40f2c224/report.md",
-      "D:/kk-studio/output/TASK-LOCAL-COMFY-BOOTSTRAP-20261116/closeout-0ed5d2f9/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 2 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -20506,11 +20575,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-16",
-    "reviewedBy": "Codex-Comfy-Independent"
+    "reviewedBy": "Codex-Comfy-Independent",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-RELEASE-NOTICES-20261116",
@@ -20527,16 +20601,13 @@
     "affectedModules": [
       "governance"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "chore/TASK-RELEASE-NOTICES-20261116",
     "worktree": "D:/kk-studio/.worktrees/TASK-RELEASE-NOTICES-20261116",
-    "updated": "2026-11-16",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-RELEASE-NOTICES-20261116/phase1-land/report.md",
-      "D:/kk-studio/output/TASK-RELEASE-NOTICES-20261116/phase1-payload-fix/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 2 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -20625,12 +20696,17 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex-License",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-16",
     "blocker": "源码应用受工作树数量门禁阻断：53/4；冻结历史树不复用。准备 output 可审差量和离线测试，待协调者提供获准隔离写域。未申请或持有产品模块锁。",
-    "reviewedBy": "Codex-Release-Independent"
+    "reviewedBy": "Codex-Release-Independent",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-CLOSEOUT-WORKTREE-SWEEP-Z1-20261112",
@@ -20648,15 +20724,13 @@
     "affectedModules": [
       "governance"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "main",
     "worktree": "D:/kk-studio/KK-Studio-2.0",
-    "updated": "2026-11-16",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-CLOSEOUT-WORKTREE-SWEEP-Z1-20261112/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -20725,11 +20799,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-16",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-WORKFLOW-GRID-BATCH-W1-20261112",
@@ -20745,15 +20824,13 @@
     "affectedModules": [
       "image-edit"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-WORKFLOW-GRID-BATCH-W1-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-WORKFLOW-GRID-BATCH-W1-20261112",
-    "updated": "2026-11-16",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-WORKFLOW-GRID-BATCH-W1-20261112/governance-recheck-20261116/review-handoff.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -20827,12 +20904,17 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-16",
     "blocker": "当前隔离候选 5/6 门禁通过。主线与候选同有 7 条容器证据归属 lint 违规；产品接线还需独占宿主流程。保留候选和锁，未 submit。",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-WORKFLOW-REF-PRODUCT-W2-20261112",
@@ -20848,15 +20930,13 @@
     "affectedModules": [
       "agent"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-WORKFLOW-REF-PRODUCT-W2-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-WORKFLOW-REF-PRODUCT-W2-20261112",
-    "updated": "2026-11-16",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-WORKFLOW-REF-PRODUCT-W2-20261112/governance-recheck-20261116/review-handoff.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -20930,12 +21010,17 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-16",
     "blocker": "当前隔离候选 5/6 门禁通过。主线与候选同有 7 条容器证据归属 lint 违规；产品接线还需独占宿主流程。保留候选和锁，未 submit。",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-CANVAS-LAYERED-STUDIO-S2-20261112",
@@ -20951,15 +21036,13 @@
     "affectedModules": [
       "canvas"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-CANVAS-LAYERED-STUDIO-S2-20261112",
     "worktree": "D:/kk-studio/.worktrees/TASK-CANVAS-LAYERED-STUDIO-S2-20261112",
-    "updated": "2026-11-16",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-CANVAS-LAYERED-STUDIO-S2-20261112/delivery-20261116/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -21047,12 +21130,17 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-16",
     "blocker": "共享3A/3B备份缺parent令lint失败，主仓同样复现；生产队列接指定Comfy Port需要app-shell独占授权，均在本任务白名单外。",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-GOV-EVIDENCE-LINT-20261116",
@@ -21068,15 +21156,13 @@
     "affectedModules": [
       "governance"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "main",
     "worktree": "D:/kk-studio/KK-Studio-2.0",
-    "updated": "2026-11-16",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-GOV-EVIDENCE-LINT-20261116/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -21124,11 +21210,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-16",
-    "reviewedBy": "Antigravity"
+    "reviewedBy": "Antigravity",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-UI-MODEL-PICKER-20261116",
@@ -21145,18 +21236,13 @@
     "affectedModules": [
       "models"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-UI-MODEL-PICKER-20261116",
     "worktree": "D:/kk-studio/.worktrees/TASK-UI-MODEL-PICKER-20261116",
-    "updated": "2026-11-16",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-UI-MODEL-PICKER-20261116/closeout-96ac63d7/report.md",
-      "D:/kk-studio/output/TASK-UI-MODEL-PICKER-20261116/closeout-42edbde0/report.md",
-      "D:/kk-studio/output/TASK-UI-MODEL-PICKER-20261116/closeout-37df3daf/report.md",
-      "D:/kk-studio/output/TASK-UI-MODEL-PICKER-20261116/closeout-5e2ca643/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 4 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -21330,11 +21416,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-16",
-    "reviewedBy": "Codex-ModelPicker-Independent"
+    "reviewedBy": "Codex-ModelPicker-Independent",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-UI-OPTICAL-METRICS-20261116",
@@ -21350,16 +21441,13 @@
     "affectedModules": [
       "canvas"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/TASK-UI-OPTICAL-METRICS-20261116",
     "worktree": "D:/kk-studio/.worktrees/TASK-UI-OPTICAL-METRICS-20261116",
-    "updated": "2026-11-16",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/pencil-product-metrics-2026-11-16/closeout-cb533e17/report.md",
-      "D:/kk-studio/output/pencil-product-metrics-2026-11-16/closeout-b1812c5e/report.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 2 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -21463,11 +21551,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-16",
-    "reviewedBy": "Codex-Optical-Independent"
+    "reviewedBy": "Codex-Optical-Independent",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-AGENT-LOOP-STOP-REASON-20261117",
@@ -21493,21 +21586,17 @@
       "tests/unit",
       "docs/governance/task-ledger.json"
     ],
-    "status": "DONE",
-    "displayStatus": "已完成",
+    "status": "PARTIAL",
+    "displayStatus": "进行中",
     "priority": "P0",
     "risk": "medium",
     "reviewRequired": true,
-    "evidence": [
-      "D:/kk-studio/output/TASK-AGENT-LOOP-STOP-REASON-20261117/report-79be28c2.md",
-      "D:/kk-studio/output/TASK-AGENT-LOOP-STOP-REASON-20261117/report-e855f1c2.md",
-      "D:/kk-studio/output/TASK-AGENT-LOOP-STOP-REASON-20261117/report-b56ee21d.md"
-    ],
-    "verification": "仅完成 LobeHub packages/agent-runtime/src/loop/index.ts 单文件只读对照与 KK 现有 agent 目录清点；未实现、未跑单测、未做三端构建，三端行为一致性未验证。",
-    "verificationResult": "PASS",
-    "updated": "2026-11-17",
+    "evidence": [],
+    "verification": "当前候选无法复核 3 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "updated": "2026-11-27",
     "lastVerified": "2026-11-17",
-    "nextAction": "先写 spec 固定停止原因枚举与 step 契约，再派发 src/domain 纯函数与两端各一个最小 step 用例；三端一致性用例未跑通前不合入。",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "requirementRefs": [
       "D:/kk-studio/docs/05-references/competitive/lobehub-canary-2026-11-17.md"
     ],
@@ -21586,7 +21675,12 @@
     ],
     "lock": null,
     "handoffTo": null,
-    "reviewedBy": "Codex-7A2-Independent"
+    "reviewedBy": "Codex-7A2-Independent",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-AGENT-SIGNAL-PIPELINE-20261117",
@@ -21613,21 +21707,17 @@
       "tests/unit",
       "docs/governance/task-ledger.json"
     ],
-    "status": "DONE",
-    "displayStatus": "已完成",
+    "status": "PARTIAL",
+    "displayStatus": "进行中",
     "priority": "P0",
     "risk": "high",
     "reviewRequired": true,
-    "evidence": [
-      "D:/kk-studio/output/TASK-AGENT-SIGNAL-PIPELINE-20261117/report-a2f2774a.md",
-      "D:/kk-studio/output/TASK-AGENT-SIGNAL-PIPELINE-20261117/report-c480a8d6.md",
-      "D:/kk-studio/output/TASK-AGENT-SIGNAL-PIPELINE-20261117/report-0590a608.md"
-    ],
-    "verification": "仅读 LobeHub agent-signal SKILL.md 与 KK 五处事件通道文件名；未读实现、未跑任何测试，本地化改造成本未评估。",
-    "verificationResult": "PASS",
-    "updated": "2026-11-17",
+    "evidence": [],
+    "verification": "当前候选无法复核 3 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "updated": "2026-11-27",
     "lastVerified": "2026-11-17",
-    "nextAction": "先出 spec 固定四类契约与 journal 兜底方案，再以 quotaSignals 作零行为变更的换形验证；成本评估结论未出前不排期后续 policy。",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "requirementRefs": [
       "D:/kk-studio/docs/05-references/competitive/lobehub-canary-2026-11-17.md"
     ],
@@ -21748,7 +21838,12 @@
     ],
     "lock": null,
     "handoffTo": null,
-    "reviewedBy": "Codex-7A3-Independent"
+    "reviewedBy": "Codex-7A3-Independent",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-ACCEPTANCE-EVIDENCE-CONTRACT-20261117",
@@ -21774,20 +21869,19 @@
       "tests/unit",
       "docs/governance/task-ledger.json"
     ],
-    "status": "DONE",
-    "displayStatus": "已完成",
+    "status": "PARTIAL",
+    "displayStatus": "进行中",
     "priority": "P1",
     "risk": "medium",
     "reviewRequired": true,
     "evidence": [
-      "D:/kk-studio/output/TASK-ACCEPTANCE-EVIDENCE-CONTRACT-20261117/report.md",
       "docs/changes/2026-11-17-acceptance-evidence-contract/verification.md"
     ],
-    "verification": "仅读 LobeHub acceptance SKILL.md 的硬规则与证据覆盖条款，并对照 KK 现有 TESTING.md、verification 包与 output 回执口径；未实现门禁脚本、未改造任何交付包。",
-    "verificationResult": "PASS",
-    "updated": "2026-11-17",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "updated": "2026-11-27",
     "lastVerified": "2026-11-17",
-    "nextAction": "先定 cases/requiredEvidence/round 的最小 schema 与一个真实交付包做试点，脚本与模板同批提交；门禁表与索引同批更新。",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "requirementRefs": [
       "D:/kk-studio/docs/05-references/competitive/lobehub-canary-2026-11-17.md"
     ],
@@ -21898,7 +21992,12 @@
     ],
     "lock": null,
     "handoffTo": null,
-    "reviewedBy": "Codex-6B-Spec"
+    "reviewedBy": "Codex-6B-Spec",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-CROSSPLATFORM-ROUTE-SINGLE-SOURCE-20261117",
@@ -21923,21 +22022,17 @@
       "AGENTS.md",
       "docs/governance/task-ledger.json"
     ],
-    "status": "DONE",
-    "displayStatus": "已完成",
+    "status": "PARTIAL",
+    "displayStatus": "进行中",
     "priority": "P1",
     "risk": "low",
     "reviewRequired": true,
-    "evidence": [
-      "D:/kk-studio/output/TASK-CROSSPLATFORM-ROUTE-SINGLE-SOURCE-20261117/report.md",
-      "D:/kk-studio/output/TASK-CROSSPLATFORM-ROUTE-SINGLE-SOURCE-20261117/repair-report.md",
-      "D:/kk-studio/output/TASK-CROSSPLATFORM-ROUTE-SINGLE-SOURCE-20261117/final-report.md"
-    ],
-    "verification": "仅读 LobeHub AGENTS.md 的路由单源条款与 desktopRouter.sync 测试存在性，并对照 KK 的 R-REPO-03 三端顺序条款；未定位 KK 现有三端入口的实际落点，未写任何测试。",
-    "verificationResult": "PASS",
-    "updated": "2026-11-19",
+    "evidence": [],
+    "verification": "当前候选无法复核 3 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "updated": "2026-11-27",
     "lastVerified": "2026-11-17",
-    "nextAction": "先只读盘点三端入口与路由登记现状，确认可收敛为单源的最小集合，再写单测与登记表；不先动页面实现。",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "requirementRefs": [
       "D:/kk-studio/docs/05-references/competitive/lobehub-canary-2026-11-17.md"
     ],
@@ -22072,7 +22167,12 @@
     ],
     "lock": null,
     "handoffTo": "Antigravity",
-    "reviewedBy": "Codex-7D-Independent"
+    "reviewedBy": "Codex-7D-Independent",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-OSS-ATTRIBUTION-LOBEHUB-20261117",
@@ -22094,19 +22194,17 @@
       "config/oss-attributions.json",
       "docs/governance/task-ledger.json"
     ],
-    "status": "DONE",
-    "displayStatus": "已完成",
+    "status": "PARTIAL",
+    "displayStatus": "进行中",
     "priority": "P1",
     "risk": "low",
     "reviewRequired": true,
-    "evidence": [
-      "D:/kk-studio/output/TASK-OSS-ATTRIBUTION-LOBEHUB-20261117/report.md"
-    ],
-    "verification": "仅读 LobeHub 根 LICENSE 正文并对照 COMPETITIVE-LEARNING-POLICY 的 S1 判据；未咨询对方许可、未跑 governance:check。",
-    "verificationResult": "PASS",
-    "updated": "2026-11-17",
+    "evidence": [],
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "updated": "2026-11-27",
     "lastVerified": "2026-11-17",
-    "nextAction": "按七字段补记录并把核验来源写进 note，跑 npm run governance:check；确认 oss 目录仍为空后再合入。",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "requirementRefs": [
       "D:/kk-studio/docs/05-references/competitive/lobehub-canary-2026-11-17.md"
     ],
@@ -22175,7 +22273,12 @@
     ],
     "lock": null,
     "handoffTo": null,
-    "reviewedBy": "Codex-6A-Independent"
+    "reviewedBy": "Codex-6A-Independent",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-AGENT-TEAM-MODE-20261117",
@@ -22199,21 +22302,17 @@
       "tests/unit",
       "docs/governance/task-ledger.json"
     ],
-    "status": "DONE",
-    "displayStatus": "已完成",
+    "status": "PARTIAL",
+    "displayStatus": "进行中",
     "priority": "P2",
     "risk": "medium",
     "reviewRequired": true,
-    "evidence": [
-      "D:/kk-studio/output/TASK-AGENT-TEAM-MODE-20261117/report-e7f5d90e.md",
-      "D:/kk-studio/output/TASK-AGENT-TEAM-MODE-20261117/report-7e7720ae.md",
-      "D:/kk-studio/output/TASK-AGENT-TEAM-MODE-20261117/report-ba29d8c1.md"
-    ],
-    "verification": "仅对照 LobeHub groupOrchestration 两个实现文件的存在性与其文档口径，并读 KK docs/agent-dispatch.md 现成规则；未核验上游实现，未写任何模式用例。",
-    "verificationResult": "PASS",
-    "updated": "2026-11-17",
+    "evidence": [],
+    "verification": "当前候选无法复核 3 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "updated": "2026-11-27",
     "lastVerified": "2026-11-17",
-    "nextAction": "先把 mode 与 supervisor 记录并入现有派工契约（不新建调度器），用顺序与并行两种模式各跑一个用例后再评估迭代模式。",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "requirementRefs": [
       "D:/kk-studio/docs/05-references/competitive/lobehub-canary-2026-11-17.md"
     ],
@@ -22318,7 +22417,12 @@
     ],
     "lock": null,
     "handoffTo": null,
-    "reviewedBy": "Codex-7C-Independent-Standards"
+    "reviewedBy": "Codex-7C-Independent-Standards",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-MEMORY-REVIEW-SURFACE-20261117",
@@ -22343,20 +22447,17 @@
       "docs/MEMORY-CONTRACT.md",
       "docs/governance/task-ledger.json"
     ],
-    "status": "DONE",
-    "displayStatus": "已完成",
+    "status": "PARTIAL",
+    "displayStatus": "进行中",
     "priority": "P2",
     "risk": "medium",
     "reviewRequired": true,
-    "evidence": [
-      "D:/kk-studio/output/TASK-MEMORY-REVIEW-SURFACE-20261117/report.md",
-      "D:/kk-studio/output/TASK-MEMORY-REVIEW-SURFACE-20261117/report-04.md"
-    ],
-    "verification": "仅读 LobeHub README 对 Memory 的可审阅口径与 agent-signal 的写入时机条款，并清点 KK memory feature 现有文件；未核验上游实现，未改任何记忆代码或界面。",
-    "verificationResult": "PASS",
-    "updated": "2026-11-17",
+    "evidence": [],
+    "verification": "当前候选无法复核 2 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "updated": "2026-11-27",
     "lastVerified": "2026-11-17",
-    "nextAction": "先在 MEMORY-CONTRACT 里补来源回指与写入时机条款，再按契约实现编辑删除写路径；界面等 Figma 定稿后单独派发。",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "requirementRefs": [
       "D:/kk-studio/docs/05-references/competitive/lobehub-canary-2026-11-17.md"
     ],
@@ -22427,7 +22528,12 @@
     ],
     "lock": null,
     "handoffTo": null,
-    "reviewedBy": "Codex-7A1-Independent"
+    "reviewedBy": "Codex-7A1-Independent",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-AGENT-SIGNAL-PIPELINE-7B-20261117",
@@ -22445,18 +22551,13 @@
     "affectedModules": [
       "agent"
     ],
-    "status": "DONE",
+    "status": "PARTIAL",
     "branch": "feat/agent-signal-pipeline-20261117",
     "worktree": "D:/kk-studio/.worktrees/TASK-AGENT-SIGNAL-PIPELINE-20261117",
-    "updated": "2026-11-17",
-    "verification": "NOT_VERIFIED",
-    "verificationResult": "PASS",
-    "evidence": [
-      "D:/kk-studio/output/TASK-AGENT-SIGNAL-PIPELINE-7B-20261117/report-32d45489.md",
-      "D:/kk-studio/output/TASK-AGENT-SIGNAL-PIPELINE-7B-20261117/report-07b7c0ac.md",
-      "D:/kk-studio/output/TASK-AGENT-SIGNAL-PIPELINE-7B-20261117/report-5e1926e2.md",
-      "D:/kk-studio/output/TASK-AGENT-SIGNAL-PIPELINE-7B-20261117/report-511bff70.md"
-    ],
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 4 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -22601,11 +22702,16 @@
     "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:Codex",
-    "displayStatus": "已完成",
+    "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-17",
-    "reviewedBy": "Codex-7B-Independent"
+    "reviewedBy": "Codex-7B-Independent",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-UI-CANVAS-INLINE-AUDIT-20261117",
@@ -22816,12 +22922,10 @@
     "status": "PARTIAL",
     "branch": "feat/TASK-PROVIDERS-CLI-OAUTH-20261118",
     "worktree": "D:/kk-studio/.worktrees/TASK-PROVIDERS-CLI-OAUTH-20261118",
-    "updated": "2026-11-19",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/TASK-PROVIDERS-CLI-OAUTH-20261118/verification.md"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -22906,10 +23010,15 @@
     "ownerRole": "task-owner:Codex",
     "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-18",
     "blocker": "依赖 TASK-AI-GATEWAY-001。main a92178f0 的公开入口缺少配置账本与就绪契约。等待上游独审且获批合入 main 后，从新基线建树并只锁 providers。",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-AGENT-GATEWAY-SAFETY-20261118",
@@ -22931,12 +23040,10 @@
     "status": "PARTIAL",
     "branch": "feat/TASK-AGENT-GATEWAY-SAFETY-20261118",
     "worktree": "D:/kk-studio/.worktrees/TASK-AGENT-GATEWAY-SAFETY-20261118",
-    "updated": "2026-11-19",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/TASK-AGENT-GATEWAY-SAFETY-20261118/report.md"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -23045,10 +23152,15 @@
     "ownerRole": "task-owner:Codex",
     "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-18",
     "blocker": "依赖 TASK-AI-GATEWAY-001 经独审和批准合入 main。当前 a92178f0 未导出所需六项接口。Agent 任务暂不持锁。",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-APP-SHELL-GATEWAY-HOST-20261118",
@@ -23232,12 +23344,10 @@
     "status": "PARTIAL",
     "branch": "feat/generation-server-unified-route",
     "worktree": "D:/kk-studio/.worktrees/TASK-GEN-SERVER-UNIFIED-ROUTE-20261118",
-    "updated": "2026-11-19",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/TASK-GEN-SERVER-UNIFIED-ROUTE-20261118/report.md"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -23308,9 +23418,14 @@
     "ownerRole": "unallocated",
     "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-19",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-KK-DESIGN-RUST-ROADMAP-20261119",
@@ -23331,12 +23446,10 @@
     "status": "BLOCKED",
     "branch": "feat/TASK-KK-DESIGN-RUST-ROADMAP-20261119",
     "worktree": "D:/kk-studio/.worktrees/TASK-KK-DESIGN-RUST-ROADMAP-20261119",
-    "updated": "2026-11-20",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/kk-design-parallel-20261119/report.md"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -23554,10 +23667,15 @@
     "ownerRole": "task-owner:Codex",
     "displayStatus": "未完成",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-19",
     "reviewedBy": null,
-    "blocker": "候选 50de8ac 的全量 verify 仍报 1127 条迁移历史证据引用缺失，后续功能证据、文档链接与存量格式校验未过。development 保留现有版本，待门禁和用户批准。"
+    "blocker": "候选 50de8ac 的全量 verify 仍报 1127 条迁移历史证据引用缺失，后续功能证据、文档链接与存量格式校验未过。development 保留现有版本，待门禁和用户批准。",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-KKD-CANVAS-VISIBILITY-20261119",
@@ -23576,12 +23694,10 @@
     "status": "REVIEW",
     "branch": "feat/TASK-KKD-CANVAS-VISIBILITY-20261119",
     "worktree": "D:/kk-studio/.worktrees/TASK-KKD-CANVAS-VISIBILITY-20261119",
-    "updated": "2026-11-19",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/kk-design-parallel-20261119/canvas-selector.md"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -23626,9 +23742,14 @@
     "ownerRole": "task-owner:Codex-Canvas",
     "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-19",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-KKD-TOOLBAR-SWAP-20261119",
@@ -23695,13 +23816,10 @@
     "status": "REVIEW",
     "branch": "feat/TASK-KKD-EXECUTOR-SWAP-20261119",
     "worktree": "D:/kk-studio/.worktrees/TASK-KKD-EXECUTOR-SWAP-20261119",
-    "updated": "2026-11-19",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 2 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/TASK-KKD-EXECUTOR-SWAP-20261119/report.md",
-      "D:/kk-studio/output/TASK-KKD-EXECUTOR-SWAP-20261119/roundtrip-4067f7f.md"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -23759,9 +23877,14 @@
     "ownerRole": "task-owner:Codex-Executor",
     "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-19",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-KKD-MINIMAX-ZIP-20261119",
@@ -23780,12 +23903,10 @@
     "status": "REVIEW",
     "branch": "feat/TASK-KKD-MINIMAX-ZIP-20261119",
     "worktree": "D:/kk-studio/.worktrees/TASK-KKD-MINIMAX-ZIP-20261119",
-    "updated": "2026-11-19",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/kkd-minimax-zip-20261119/report.md"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -23867,9 +23988,14 @@
     "ownerRole": "task-owner:Codex",
     "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-19",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-KKD-CANVAS-TOOLBAR-20261119",
@@ -23888,13 +24014,10 @@
     "status": "REVIEW",
     "branch": "feat/TASK-KKD-CANVAS-TOOLBAR-20261119",
     "worktree": "D:/kk-studio/.worktrees/TASK-KKD-CANVAS-TOOLBAR-20261119",
-    "updated": "2026-11-19",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 2 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/kk-design-parallel-20261119/toolbar.md",
-      "D:/kk-studio/output/kk-design-parallel-20261119/toolbar-42b6316.md"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -23952,9 +24075,14 @@
     "ownerRole": "task-owner:Codex-Toolbar",
     "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-19",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-KKD-EXECUTOR-GUARD-20261119",
@@ -23973,13 +24101,10 @@
     "status": "REVIEW",
     "branch": "feat/TASK-KK-DESIGN-RUST-ROADMAP-20261119",
     "worktree": "D:/kk-studio/.worktrees/TASK-KK-DESIGN-RUST-ROADMAP-20261119",
-    "updated": "2026-11-19",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 2 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/kk-design-parallel-20261119/executor-guard.md",
-      "D:/kk-studio/output/kk-design-parallel-20261119/closeout-impl-grid-green.log"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -24057,9 +24182,14 @@
     "ownerRole": "task-owner:Codex",
     "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-19",
-    "reviewedBy": "Codex-KKD-Independent"
+    "reviewedBy": "Codex-KKD-Independent",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-KKD-FIRST-WAVE-20261119",
@@ -24078,12 +24208,10 @@
     "status": "PARTIAL",
     "branch": "feat/TASK-KK-DESIGN-RUST-ROADMAP-20261119",
     "worktree": "D:/kk-studio/.worktrees/TASK-KK-DESIGN-RUST-ROADMAP-20261119",
-    "updated": "2026-11-22",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/kk-design-parallel-20261119/closeout-impl-browser-9ee96f4.log"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -24213,10 +24341,15 @@
     "ownerRole": "task-owner:Codex",
     "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-19",
     "blocker": "候选 c325ace，A/B 独审已通过，D 主机校验 P1。释放 canvas 后 capabilities 独占锁因 MiniMax ZIP 和索引任务在持锁而未获分配。整仓门禁仍有基线失败。",
-    "reviewedBy": "Codex-KKD-Independent"
+    "reviewedBy": "Codex-KKD-Independent",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-KKD-AOCI-INDEX-20261119",
@@ -24235,12 +24368,10 @@
     "status": "REVIEW",
     "branch": "feat/TASK-KKD-AOCI-INDEX-20261119",
     "worktree": "D:/kk-studio/.worktrees/TASK-KKD-AOCI-INDEX-20261119",
-    "updated": "2026-11-19",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/kk-design-parallel-20261119/aoci-index-report.md"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -24368,9 +24499,14 @@
     "ownerRole": "task-owner:Codex-AOCI",
     "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-19",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-KKD-EXCHANGE-HUD-20261119",
@@ -24389,12 +24525,10 @@
     "status": "PARTIAL",
     "branch": "feat/TASK-KK-DESIGN-RUST-ROADMAP-20261119",
     "worktree": "D:\\kk-studio\\.worktrees\\TASK-KK-DESIGN-RUST-ROADMAP-20261119",
-    "updated": "2026-11-22",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/kk-design-parallel-20261119/kk-hud-dialog-submit-wH5Tqh/receipt.json"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -24438,9 +24572,14 @@
     "ownerRole": "task-owner:Codex",
     "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-19",
-    "reviewedBy": null
+    "reviewedBy": null,
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-KKD-PROJECTS-BASELINE-20261119",
@@ -24459,12 +24598,10 @@
     "status": "PARTIAL",
     "branch": "feat/TASK-KK-DESIGN-RUST-ROADMAP-20261119",
     "worktree": "D:/kk-studio/.worktrees/TASK-KK-DESIGN-RUST-ROADMAP-20261119",
-    "updated": "2026-11-22",
-    "verification": "NOT_VERIFIED",
+    "updated": "2026-11-27",
+    "verification": "当前候选无法复核 1 条历史附件。原判定及指针见 docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json。",
     "verificationResult": "NOT_VERIFIED",
-    "evidence": [
-      "D:/kk-studio/output/kk-design-parallel-20261119/baseline-fix-50de8ac.md"
-    ],
+    "evidence": [],
     "dependencies": [],
     "requirementRefs": [],
     "featureIds": [],
@@ -24514,9 +24651,14 @@
     "ownerRole": "task-owner:Codex",
     "displayStatus": "进行中",
     "priority": "P2",
-    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "nextAction": "从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。",
     "lastVerified": "2026-11-19",
-    "reviewedBy": "Codex-Zip-Review"
+    "reviewedBy": "Codex-Zip-Review",
+    "evidenceCorrection": {
+      "status": "originals-unavailable",
+      "sourceSnapshot": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+      "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.json"
+    }
   },
   {
     "id": "TASK-KKD-PEN-FINAL-UI-20261119",

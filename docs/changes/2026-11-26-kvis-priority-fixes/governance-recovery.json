@@ -1,0 +1,1038 @@
+{
+  "parent": "TASK-KVIS-HISTORICAL-GOVERNANCE-20261127",
+  "status": "historical",
+  "source": {
+    "originalKvisHead": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+    "main": "285c7c6571089ed48f8427c8185e1241dee2f0c7",
+    "coordinationLedger": "2bf143ee4bf19a1f6b5cd25a458f6c4a83c0c185",
+    "importingReleaseSnapshot": "f472a20dc6bcf6f82a804f4835c14fe2c048d27c",
+    "historicalFindingsIn": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md"
+  },
+  "supersededBy": "docs/changes/2026-11-26-kvis-priority-fixes/governance-recovery.md",
+  "projection": {
+    "taskRecordsPreserved": 406,
+    "correctedRecords": 59,
+    "previousDoneResultsAwaitingReverification": 41,
+    "nonAffectedRecordsUnchanged": 347
+  },
+  "historyReplay": {
+    "source": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+    "offending": [
+      "53d056adc17bf8b7ddb6d339503005df0ab5b5d6",
+      "96159f857f8a6aefe84cda481a28bce057530a0e",
+      "1901dc39c79d5e45c2f470f8e0955e8631df2e1f"
+    ],
+    "initialParent": "e4383a1e323c895286d9f08fe901a27e341a10da",
+    "tip": "edc0b619103e77e00e89a73a915e11a9301db27b",
+    "sameSourceTree": true,
+    "firstProjection": {
+      "sha": "87529dc06518fd2bda77cb5c3130b2d129c6d8cf",
+      "governanceExit": 1,
+      "reason": "The first-offender guard exposed the earlier ledger edit in 53d056ad after 96159f85 was removed"
+    },
+    "entries": [
+      {
+        "original": "53d056adc17bf8b7ddb6d339503005df0ab5b5d6",
+        "candidate": "cf5e895499e9e3cba4e43c6faa609aa58f76712a",
+        "action": "remove-ledger-write-preserve-product-change"
+      },
+      {
+        "original": "1901dc39c79d5e45c2f470f8e0955e8631df2e1f",
+        "candidate": "3eb8841c6a8ea8a693180ff848db0a04991d972e",
+        "action": "restore-governed-view-generated-from-removed-ledger"
+      },
+      {
+        "original": "069a9829f0fc4b4e673fd3d7f866e16fc79aeb8f",
+        "candidate": "2e6081d39eef75e77330b0932a5c49a14fa92a8b",
+        "action": "inherit-previous-governed-ledger"
+      },
+      {
+        "original": "96159f857f8a6aefe84cda481a28bce057530a0e",
+        "candidate": "2e6081d39eef75e77330b0932a5c49a14fa92a8b",
+        "action": "exclude-direct-ledger-write"
+      },
+      {
+        "original": "3eed1967305bcd01187b5e4424ab690c64d1b340",
+        "candidate": "b4f23fb8edd1b89889f91b46ce4440324c2049e0",
+        "action": "inherit-previous-governed-ledger"
+      },
+      {
+        "original": "f6f5443f07c1e13414757a72147c15a4c239ccd4",
+        "candidate": "56219f27adabed6cf119a59d079d3fe53cf6bede",
+        "action": "inherit-previous-governed-ledger"
+      },
+      {
+        "original": "f472a20dc6bcf6f82a804f4835c14fe2c048d27c",
+        "candidate": "166ac51ed76e4ab55821c43eb3a8ef19b045478d",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "c94edb5bc3a96e6f6e25964ec22ec0f40b89ade2",
+        "candidate": "cc23720455b56d8fdc7e9c50b19d0175125bba9d",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "de31566523fb181e864753457be03d8d93332625",
+        "candidate": "837983da80a3c0eed023e5bb944931a8d0a02d37",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "6d0ed41c4de638c94816e0af8dfa66e737544d91",
+        "candidate": "4775c14e01282676190689115f255c5c867e347d",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "af50e84838992787eef3919064248b09465d0ae0",
+        "candidate": "ed3ba51deff2bd1c724145136665769457a24686",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "57567193e03edc3bf0f37d4c9e6f4db9f00c3867",
+        "candidate": "ada235d8c52f3639b05bde0383f3fb404dfe5be0",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "28dd9a1d136a67f9e04a884eb6d17ee07d73ac62",
+        "candidate": "ea5a0bf90780bca2e082662dd787c7d76a5966a8",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "fe6395bebf0d1fa0a048d7c4f4f181b5dc6874a2",
+        "candidate": "f96039d53c06f34f490e6c9c4f36802ee2d2f713",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "91f6e8732e6378b2192c82373165adbfcd36a7d0",
+        "candidate": "76f5ae75d536beb6153bb414ef1dab1c6168d4a8",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "33dc2e7ddb3745cbb5ef0575e624df20445ed54a",
+        "candidate": "ab85a63a159d8856e266bd5c9e4e8fd30eeb8077",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "0746d93f734d735741ee0ebc92781677e902a51a",
+        "candidate": "61a56f61b0f099a1a75abe7395a2c1517936e9e0",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "8c64a7bb814a1d9fe92e0de0ec1a453b33804f9a",
+        "candidate": "8c8245f579da2eb39d342da81ee559cb4f895ed6",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "88c5d7a85dd2a78a52331bbc23601680169da972",
+        "candidate": "575e7dd702d770643c74f6265dc69a7f56f2bc94",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "2c817fd996a35e4fa1a5268c08eb059aa944c0f4",
+        "candidate": "dc324f838b7434fea1b9a38f6b3fedf196799eeb",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "c065b6cd02ab136ea37acb9b2770cc7ce9b763f1",
+        "candidate": "7857391f3501c4a689cd03ada93ffd3f108c81c1",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "04b4d1ed55fb18f271c0724c8ccf01cc6123928f",
+        "candidate": "c7d3156bfe8a2991a1cce5e6a54b51d119ff3af2",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "03d726686abbf01536b497723f28f4da14b663b5",
+        "candidate": "d31135efe575f76941f011f9641a032a981ef082",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "bf5188b0ae6d18178a4ecb0860fca513873dc57a",
+        "candidate": "1f9f9eed4df2a289d28a2ab5ce0969cacd9b2a0f",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "2c22554311ef432e330dc7098cfeaaad55da586e",
+        "candidate": "c1b299bcaa7701aec500803b98c6c6d208027cbd",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "eab238d6c722d4475e78f84ae4d29e1b6a8f6759",
+        "candidate": "434490e213305873f4a13e90d1d78e16fd8a4c1a",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "10437e09bfe48dc89ffa820b4a1f733a2129ea99",
+        "candidate": "e2eeacb27402e055b09410e1904fa710daf3f5a2",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "43fb8b9a87c057bc508e2b8bc2a6bb4f8af0d7fe",
+        "candidate": "d1e7b81b95da2b44d884fb462bcb4a91c2103bfe",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "637299f34a6a8263e5a07b986aa2e0cd7c77d846",
+        "candidate": "d4304096dad8b27bf248d7e5af67356a31f75d38",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "cea04678d3473bc7cc621bc064184a871c4a41d1",
+        "candidate": "f43e0cea09629ca2ee546655bfaf8cebf0c3caa3",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "5508dea210e27fb3cf93bd9a56429385b9b971f8",
+        "candidate": "a4a11d6d3a6410c5dde5ec1aabd2b2ffa0ebcd41",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "b9348a45e47186eb9dc714d64c191ca313abe37a",
+        "candidate": "a3a22530779684546a46323da1e90bf8832f7aaa",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "31144349a5972a019f631ea3a2aba7a03ce55576",
+        "candidate": "7fe59ddc2fb010f49e42765b31cee089a47a560e",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "bca0e8c0fbc2944bdc934379dc4c294709f91155",
+        "candidate": "ab5948cb5604e199bcd6f87b8aa73105caa41633",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "6b33c339957065cec4dc636f55dbf14413b9642a",
+        "candidate": "61e7d8040ccd1141c8453e464d7a238de157c51f",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "89f96e482ed877f78bc0fd5aacab36b3b5f3deae",
+        "candidate": "bd1fd759b0458c55ad5d3f5e676e8cce520e75cf",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "700a1a1077e5283879e839a77b1c9907c2f6b2c9",
+        "candidate": "fd22656ec2a92c1762dd35163943470f6a202490",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "71c9d34c3618e8d971753e55ba33003fd7093495",
+        "candidate": "b9cee62ae5e8767b7273424ba37b690c73ed42f8",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "10a1e4c5484b82c4e4f0089d5abdad2c3e728a12",
+        "candidate": "016a451757c0cabf665c2e687d55dd5f068abef5",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "c88183292fd0fef5555b33d3e4e4c40afca1f6f1",
+        "candidate": "3af18f8d576991c83337bad267d652ac5d97e14a",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "c5024345635b0e682c87c72ce0607a95140b9e8f",
+        "candidate": "c848b8a29a25dc776ec6548576aed67a342454b6",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "d173423920b895a6dfe9d430b29817c44bca36d9",
+        "candidate": "3f34d7bb20b35d0ab5eff3970cf80cac64138d76",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "30ff5f33fc339fda3157fe43ab5fc33ecc27f5e7",
+        "candidate": "e09dae1a1851367da1f1c3b340a2bbd232850882",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "1fff1cbacfd65891e11760ebae6de793346a0f03",
+        "candidate": "926fd127c77e7d009289677b46e987b76964ebdf",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "d4f04332b72e6721d09a78f147b705a9f108dd11",
+        "candidate": "2f709fc8f3c310046154265c2e333c1b5995d019",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "fc265e92ad462426deae810f7ef4a90662a66362",
+        "candidate": "772fbfc14086262c6625e645596fb31e54646d10",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "eb2cad6659ff1541a77d76c20526173195589fb2",
+        "candidate": "6e87112dcaeaa0a17e0ed27dcf7ec4bf078c0a24",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "873156ab3dfe06d534f50fc4525cd1809b264294",
+        "candidate": "df1b1f2338668fe0ca4e750a611fdaa3f250b2d0",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "70b6d37bf3cc86f69dcf2c9a301c66a4ad1edbf5",
+        "candidate": "733a8cc4622a50d2177c70ceba71ebc3da1725ea",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "25a1febe40126f9b76e2dafaffb240f89717f7ea",
+        "candidate": "8b732652c3020089ddb4e637a63eadfb43c0cea9",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "714a225a217795399b3db60421831c1180a92092",
+        "candidate": "2f5a5c63cc5ce443d1462fbb5537728725db6bcc",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "a385b6fb84522b5383aff52130eda7cc8331f470",
+        "candidate": "009e4f26a0028300a608089d8480697e385b44b6",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "b7b04958cd37d5dde93be0beaea3b751cac68bbc",
+        "candidate": "49e217001ce04079234718f9d98f335944d67979",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "2fb57dad394dd4b447a77f1ac3d3dc03a7e6ad8b",
+        "candidate": "75c50da9ffafe98ecd8c833efbc9f29071d42121",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "acb49aa692aba32a4d0f1299c72a0be352a23ae6",
+        "candidate": "f2b039fd3f5b6c649cbc3d850f741a5ab4ff2f7b",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "fc7941670de94eb3b96371198b7bdc9efd34c3fb",
+        "candidate": "122255f812bcbfee898d80c719ff1223d4352bd1",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "cb17c8f15e67fc198aebe483e38af3ba8de621c1",
+        "candidate": "e49c13695d9227e8d3936b9387dfdbdd02c26dcb",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "8eb24b01ba7437367d19330103785bcaf7f20c50",
+        "candidate": "4f185a1c7833e8946bc8a704a9afc878e4a5b28a",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "c08af999685465b320ff300137e395485bd03e59",
+        "candidate": "560b595304021b23f7f9a21c07fef6e7a6a8084b",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "a0e47b888cc66826edc9e484a021d24d3070fb4e",
+        "candidate": "7c06234fb6739efb1a672098b00c8039bf24aee4",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "3207b70da2c2305a760557e0508cbe03a25be608",
+        "candidate": "71d2540c730363591d35f4c295519e80e8ee3048",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "3fa66a7d17d0ab745a39854e10c4e87dd0060568",
+        "candidate": "a21c8e9aa40beaed14b0e0fa3fbfcb49bba97a87",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "78ffadf31ee010e4b53304f90006d0157eb90ff0",
+        "candidate": "85fa2142532b4d85a8046425fb0df500fe9d939d",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "e269485953290e358ffa96bcb97555b5b2c09ea8",
+        "candidate": "34c322a372922c2e3f197875901d0cd1df417165",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "9df75cd28f9d1b59ab4b621fee0f4e03806ec307",
+        "candidate": "ae63a887f0437565c28c764e1a2e2689b1154e29",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "5bc2ee418af02632005e60fcea99915e882b0fc4",
+        "candidate": "2a57cea440f66fc950ce552a961e898cdabb89f4",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "4ef55717b020703c55b5a96c58fa4a1304a365e8",
+        "candidate": "bc3eb88c8a02e07c6f0722fee63387e93e3ad0b1",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "b714373f6c4ade1ecdb86a2e04153a83aec7ed7a",
+        "candidate": "f6bbbaab6710449532c02cbc8268189f0d656c83",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "26ffef556029df20b21bb11bdabf4c32a9b17327",
+        "candidate": "664b2c474e550b0be32797ad017482ccff8cc254",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "b84a162dd50494547d3411edf9af4a3050ab59fa",
+        "candidate": "de2d0c1e2ceb324d64515f7e05ac62e975080bf7",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "c9fc70dc1dac165af9b415040838a9e2c3eecefa",
+        "candidate": "2f68605f17fa4e72cfa84a8758376a1335811bc8",
+        "action": "preserve-tree"
+      },
+      {
+        "original": "1e69feb9dc4e0e2d78439fbb76c6ce0f7218c4ab",
+        "candidate": "edc0b619103e77e00e89a73a915e11a9301db27b",
+        "action": "preserve-tree"
+      }
+    ],
+    "secondProjection": {
+      "sha": "c7ca4ecea462a6c2162f90fae08e52bafd28e80d",
+      "governanceExit": 1,
+      "reason": "The generated ledger view in 1901dc39 still inherited the rejected earlier snapshot pair on replay",
+      "deliveryViolations": 199,
+      "sourceDeliveryViolations": 199
+    }
+  },
+  "evidenceAudit": {
+    "status": "ORIGINALS_NOT_RECOVERED",
+    "references": 95,
+    "distinctWindowsPaths": 91,
+    "tasks": [
+      {
+        "taskId": "ONBOARD-MCP",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-12",
+        "missing": [
+          "D:/kk-studio/output/ONBOARD-MCP/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-PLUGIN-KERNEL-A1-20261111",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-11",
+        "missing": [
+          "D:/kk-studio/output/TASK-PLUGIN-KERNEL-A1-20261111/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-OSS-GOVERNANCE-RULE-20261111",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-11",
+        "missing": [
+          "D:/kk-studio/output/oss-governance-rule-20261111/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-PLUGIN-MCP-PROJECTION-A2-20261111",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-11",
+        "missing": [
+          "D:/kk-studio/output/TASK-PLUGIN-MCP-PROJECTION-A2-20261111/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-PLUGIN-PILOT-BROWSER-A3-20261111",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-11",
+        "missing": [
+          "D:/kk-studio/output/TASK-PLUGIN-PILOT-BROWSER-A3-20261111/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-PLUGIN-SWAP-TEST-A4-20261111",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-11",
+        "missing": [
+          "D:/kk-studio/output/TASK-PLUGIN-SWAP-TEST-A4-20261111/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-AI-GATEWAY-S1-20261111",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-11",
+        "missing": [
+          "D:/kk-studio/output/TASK-AI-GATEWAY-S1-20261111/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-AI-GATEWAY-S1-R8-20261111",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-11",
+        "missing": [
+          "D:/kk-studio/output/TASK-AI-GATEWAY-S1-20261111/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-UI-PARITY-AUDIT-U1-20261111",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-15",
+        "missing": [
+          "D:/kk-studio/output/ui-parity-u1-20261111/review-ready-20261113/report.md",
+          "D:/kk-studio/output/ui-parity-u1-20261111/current-pencil-20261115/report.md",
+          "D:/kk-studio/output/ui-parity-u1-20261111/current-pencil-20261115/self-review.md",
+          "D:\\kk-studio\\output\\TASK-GOV-OWNER-APPROVED-CLOSE-20261115\\approvals\\TASK-UI-PARITY-AUDIT-U1-20261111.json"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-WORKFLOW-W1-GRID-PRE-20261111",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-12",
+        "missing": [
+          "D:/kk-studio/output/TASK-WORKFLOW-W1-GRID-PRE-20261111/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-WORKFLOW-W1-QUEUE-PRE-20261111",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-12",
+        "missing": [
+          "D:/kk-studio/output/TASK-WORKFLOW-W1-QUEUE-PRE-20261111/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-WORKFLOW-W2-CRITIQUE-PRE-20261111",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-12",
+        "missing": [
+          "D:/kk-studio/output/TASK-WORKFLOW-W2-CRITIQUE-PRE-20261111/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-AGENT-NATIVE-CONTROL-M1-20261112",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-16",
+        "missing": [
+          "D:/kk-studio/output/TASK-AGENT-NATIVE-CONTROL-M1-20261112/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-AGENT-NATIVE-SAFETY-M2-20261112",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-16",
+        "missing": [
+          "D:/kk-studio/output/TASK-AGENT-NATIVE-SAFETY-M2-20261112/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-CANVAS-LAYERED-PRE-20261112",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-12",
+        "missing": [
+          "D:/kk-studio/output/TASK-CANVAS-LAYERED-PRE-20261112/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-COMFYUI-DECOMP-ADAPTER-20261112",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-12",
+        "missing": [
+          "D:/kk-studio/output/TASK-COMFYUI-DECOMP-ADAPTER-20261112/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-CAPABILITIES-W1-BRIDGE-20261112",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-12",
+        "missing": [
+          "D:/kk-studio/output/TASK-CAPABILITIES-W1-BRIDGE-20261112/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-GOV-DELEGATED-HANDOFF-20261112",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-13",
+        "missing": [
+          "D:/kk-studio/output/TASK-GOV-DELEGATED-HANDOFF-20261112/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-UI-DESIGN-FIRST-U15-20261112",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-15",
+        "missing": [
+          "D:/kk-studio/output/TASK-UI-DESIGN-FIRST-U15-20261112/report.md",
+          "D:/kk-studio/output/TASK-UI-DESIGN-FIRST-U15-20261112/current-pencil-20261115/report.md",
+          "D:/kk-studio/output/TASK-UI-DESIGN-FIRST-U15-20261112/current-pencil-20261115/self-review.md",
+          "D:\\kk-studio\\output\\TASK-GOV-OWNER-APPROVED-CLOSE-20261115\\approvals\\TASK-UI-DESIGN-FIRST-U15-20261112.json"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-GOV-OWNER-APPROVED-CLOSE-20261115",
+        "recordedStatus": "OBSOLETE",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-15",
+        "missing": [
+          "D:/kk-studio/output/TASK-GOV-OWNER-APPROVED-CLOSE-20261115/report.md",
+          "D:/kk-studio/output/TASK-GOV-OWNER-APPROVED-CLOSE-20261115/implementation-close.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-UI-MODULE-ALIGN-U2-IMAGE-EDIT-20261112",
+        "recordedStatus": "PARTIAL",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-15",
+        "missing": [
+          "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-IMAGE-EDIT-20261112/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-UI-MODULE-ALIGN-U2-CREATION-20261112",
+        "recordedStatus": "PARTIAL",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-15",
+        "missing": [
+          "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-CREATION-20261112/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-UI-MODULE-ALIGN-U2-AGENT-20261112",
+        "recordedStatus": "PARTIAL",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-15",
+        "missing": [
+          "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-AGENT-20261112/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-UI-MODULE-ALIGN-U2-CANVAS-20261112",
+        "recordedStatus": "PARTIAL",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-15",
+        "missing": [
+          "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-CANVAS-20261112/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-15",
+        "missing": [
+          "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112/u2e-final-report.md",
+          "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112/windows-acceptance/final-installed/runtime.json",
+          "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112/windows-acceptance/self-review.md",
+          "D:\\kk-studio\\output\\TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112\\windows-acceptance\\TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112-owner-approval.json"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-U2E-INBOUND-HOST-20261115",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-15",
+        "missing": [
+          "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112/u2e-final-report.md",
+          "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112/windows-acceptance/final-installed/runtime.json",
+          "D:/kk-studio/output/TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112/windows-acceptance/self-review.md",
+          "D:\\kk-studio\\output\\TASK-UI-MODULE-ALIGN-U2-SETTINGS-20261112\\windows-acceptance\\TASK-U2E-INBOUND-HOST-20261115-owner-approval.json"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-U2-INTEGRATION-ACCEPTANCE-20261115",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-16",
+        "missing": [
+          "D:/kk-studio/output/TASK-U2-INTEGRATION-ACCEPTANCE-20261115/report.md",
+          "D:/kk-studio/output/TASK-U2-INTEGRATION-ACCEPTANCE-20261115/phase1-smoke-5e2ca643/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-U2-BASELINE-52-20261115",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-17",
+        "missing": [
+          "D:/kk-studio/output/TASK-U2-BASELINE-52-20261115/report.md",
+          "D:/kk-studio/output/TASK-U2-BASELINE-52-20261115/p1-repair/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-U2-CREATION-SHARED-COOLDOWN-20261116",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-17",
+        "missing": [
+          "D:/kk-studio/output/TASK-U2-CREATION-SHARED-COOLDOWN-20261116/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-LOCAL-COMFY-BOOTSTRAP-20261116",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-16",
+        "missing": [
+          "D:/kk-studio/output/TASK-LOCAL-COMFY-BOOTSTRAP-20261116/closeout-40f2c224/report.md",
+          "D:/kk-studio/output/TASK-LOCAL-COMFY-BOOTSTRAP-20261116/closeout-0ed5d2f9/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-RELEASE-NOTICES-20261116",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-16",
+        "missing": [
+          "D:/kk-studio/output/TASK-RELEASE-NOTICES-20261116/phase1-land/report.md",
+          "D:/kk-studio/output/TASK-RELEASE-NOTICES-20261116/phase1-payload-fix/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-CLOSEOUT-WORKTREE-SWEEP-Z1-20261112",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-16",
+        "missing": [
+          "D:/kk-studio/output/TASK-CLOSEOUT-WORKTREE-SWEEP-Z1-20261112/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-WORKFLOW-GRID-BATCH-W1-20261112",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-16",
+        "missing": [
+          "D:/kk-studio/output/TASK-WORKFLOW-GRID-BATCH-W1-20261112/governance-recheck-20261116/review-handoff.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-WORKFLOW-REF-PRODUCT-W2-20261112",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-16",
+        "missing": [
+          "D:/kk-studio/output/TASK-WORKFLOW-REF-PRODUCT-W2-20261112/governance-recheck-20261116/review-handoff.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-CANVAS-LAYERED-STUDIO-S2-20261112",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-16",
+        "missing": [
+          "D:/kk-studio/output/TASK-CANVAS-LAYERED-STUDIO-S2-20261112/delivery-20261116/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-GOV-EVIDENCE-LINT-20261116",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-16",
+        "missing": [
+          "D:/kk-studio/output/TASK-GOV-EVIDENCE-LINT-20261116/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-UI-MODEL-PICKER-20261116",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-16",
+        "missing": [
+          "D:/kk-studio/output/TASK-UI-MODEL-PICKER-20261116/closeout-96ac63d7/report.md",
+          "D:/kk-studio/output/TASK-UI-MODEL-PICKER-20261116/closeout-42edbde0/report.md",
+          "D:/kk-studio/output/TASK-UI-MODEL-PICKER-20261116/closeout-37df3daf/report.md",
+          "D:/kk-studio/output/TASK-UI-MODEL-PICKER-20261116/closeout-5e2ca643/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-UI-OPTICAL-METRICS-20261116",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-16",
+        "missing": [
+          "D:/kk-studio/output/pencil-product-metrics-2026-11-16/closeout-cb533e17/report.md",
+          "D:/kk-studio/output/pencil-product-metrics-2026-11-16/closeout-b1812c5e/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-AGENT-LOOP-STOP-REASON-20261117",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-17",
+        "missing": [
+          "D:/kk-studio/output/TASK-AGENT-LOOP-STOP-REASON-20261117/report-79be28c2.md",
+          "D:/kk-studio/output/TASK-AGENT-LOOP-STOP-REASON-20261117/report-e855f1c2.md",
+          "D:/kk-studio/output/TASK-AGENT-LOOP-STOP-REASON-20261117/report-b56ee21d.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-AGENT-SIGNAL-PIPELINE-20261117",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-17",
+        "missing": [
+          "D:/kk-studio/output/TASK-AGENT-SIGNAL-PIPELINE-20261117/report-a2f2774a.md",
+          "D:/kk-studio/output/TASK-AGENT-SIGNAL-PIPELINE-20261117/report-c480a8d6.md",
+          "D:/kk-studio/output/TASK-AGENT-SIGNAL-PIPELINE-20261117/report-0590a608.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-ACCEPTANCE-EVIDENCE-CONTRACT-20261117",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-17",
+        "missing": [
+          "D:/kk-studio/output/TASK-ACCEPTANCE-EVIDENCE-CONTRACT-20261117/report.md"
+        ],
+        "availableInSource": [
+          "docs/changes/2026-11-17-acceptance-evidence-contract/verification.md"
+        ]
+      },
+      {
+        "taskId": "TASK-CROSSPLATFORM-ROUTE-SINGLE-SOURCE-20261117",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-17",
+        "missing": [
+          "D:/kk-studio/output/TASK-CROSSPLATFORM-ROUTE-SINGLE-SOURCE-20261117/report.md",
+          "D:/kk-studio/output/TASK-CROSSPLATFORM-ROUTE-SINGLE-SOURCE-20261117/repair-report.md",
+          "D:/kk-studio/output/TASK-CROSSPLATFORM-ROUTE-SINGLE-SOURCE-20261117/final-report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-OSS-ATTRIBUTION-LOBEHUB-20261117",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-17",
+        "missing": [
+          "D:/kk-studio/output/TASK-OSS-ATTRIBUTION-LOBEHUB-20261117/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-AGENT-TEAM-MODE-20261117",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-17",
+        "missing": [
+          "D:/kk-studio/output/TASK-AGENT-TEAM-MODE-20261117/report-e7f5d90e.md",
+          "D:/kk-studio/output/TASK-AGENT-TEAM-MODE-20261117/report-7e7720ae.md",
+          "D:/kk-studio/output/TASK-AGENT-TEAM-MODE-20261117/report-ba29d8c1.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-MEMORY-REVIEW-SURFACE-20261117",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-17",
+        "missing": [
+          "D:/kk-studio/output/TASK-MEMORY-REVIEW-SURFACE-20261117/report.md",
+          "D:/kk-studio/output/TASK-MEMORY-REVIEW-SURFACE-20261117/report-04.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-AGENT-SIGNAL-PIPELINE-7B-20261117",
+        "recordedStatus": "DONE",
+        "recordedVerificationResult": "PASS",
+        "previousVerificationDate": "2026-11-17",
+        "missing": [
+          "D:/kk-studio/output/TASK-AGENT-SIGNAL-PIPELINE-7B-20261117/report-32d45489.md",
+          "D:/kk-studio/output/TASK-AGENT-SIGNAL-PIPELINE-7B-20261117/report-07b7c0ac.md",
+          "D:/kk-studio/output/TASK-AGENT-SIGNAL-PIPELINE-7B-20261117/report-5e1926e2.md",
+          "D:/kk-studio/output/TASK-AGENT-SIGNAL-PIPELINE-7B-20261117/report-511bff70.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-PROVIDERS-CLI-OAUTH-20261118",
+        "recordedStatus": "PARTIAL",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-18",
+        "missing": [
+          "D:/kk-studio/output/TASK-PROVIDERS-CLI-OAUTH-20261118/verification.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-AGENT-GATEWAY-SAFETY-20261118",
+        "recordedStatus": "PARTIAL",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-18",
+        "missing": [
+          "D:/kk-studio/output/TASK-AGENT-GATEWAY-SAFETY-20261118/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-GEN-SERVER-UNIFIED-ROUTE-20261118",
+        "recordedStatus": "PARTIAL",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-19",
+        "missing": [
+          "D:/kk-studio/output/TASK-GEN-SERVER-UNIFIED-ROUTE-20261118/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-KK-DESIGN-RUST-ROADMAP-20261119",
+        "recordedStatus": "BLOCKED",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-19",
+        "missing": [
+          "D:/kk-studio/output/kk-design-parallel-20261119/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-KKD-CANVAS-VISIBILITY-20261119",
+        "recordedStatus": "REVIEW",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-19",
+        "missing": [
+          "D:/kk-studio/output/kk-design-parallel-20261119/canvas-selector.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-KKD-EXECUTOR-SWAP-20261119",
+        "recordedStatus": "REVIEW",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-19",
+        "missing": [
+          "D:/kk-studio/output/TASK-KKD-EXECUTOR-SWAP-20261119/report.md",
+          "D:/kk-studio/output/TASK-KKD-EXECUTOR-SWAP-20261119/roundtrip-4067f7f.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-KKD-MINIMAX-ZIP-20261119",
+        "recordedStatus": "REVIEW",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-19",
+        "missing": [
+          "D:/kk-studio/output/kkd-minimax-zip-20261119/report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-KKD-CANVAS-TOOLBAR-20261119",
+        "recordedStatus": "REVIEW",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-19",
+        "missing": [
+          "D:/kk-studio/output/kk-design-parallel-20261119/toolbar.md",
+          "D:/kk-studio/output/kk-design-parallel-20261119/toolbar-42b6316.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-KKD-EXECUTOR-GUARD-20261119",
+        "recordedStatus": "REVIEW",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-19",
+        "missing": [
+          "D:/kk-studio/output/kk-design-parallel-20261119/executor-guard.md",
+          "D:/kk-studio/output/kk-design-parallel-20261119/closeout-impl-grid-green.log"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-KKD-FIRST-WAVE-20261119",
+        "recordedStatus": "PARTIAL",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-19",
+        "missing": [
+          "D:/kk-studio/output/kk-design-parallel-20261119/closeout-impl-browser-9ee96f4.log"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-KKD-AOCI-INDEX-20261119",
+        "recordedStatus": "REVIEW",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-19",
+        "missing": [
+          "D:/kk-studio/output/kk-design-parallel-20261119/aoci-index-report.md"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-KKD-EXCHANGE-HUD-20261119",
+        "recordedStatus": "PARTIAL",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-19",
+        "missing": [
+          "D:/kk-studio/output/kk-design-parallel-20261119/kk-hud-dialog-submit-wH5Tqh/receipt.json"
+        ],
+        "availableInSource": []
+      },
+      {
+        "taskId": "TASK-KKD-PROJECTS-BASELINE-20261119",
+        "recordedStatus": "PARTIAL",
+        "recordedVerificationResult": "NOT_VERIFIED",
+        "previousVerificationDate": "2026-11-19",
+        "missing": [
+          "D:/kk-studio/output/kk-design-parallel-20261119/baseline-fix-50de8ac.md"
+        ],
+        "availableInSource": []
+      }
+    ]
+  }
+}
