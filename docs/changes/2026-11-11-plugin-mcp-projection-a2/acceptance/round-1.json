@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "plugin-mcp-live-catalog-replacement",
+      "platform": "cli",
+      "entryPoint": "真实 MCP SDK client 的工具目录和调用入口",
+      "action": "连接生产投影绑定器，调用第一版工具，替换目录并监听通知，再卸载工具。",
+      "expected": "活连接收到目录变化。无效参数被拒，新工具出现，最后目录清空。",
+      "observed": "旧调用成功，第二版目录回读仅含 second，收到实际变更通知，卸载后目录为 0。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "mcp-projection-sdk.txt"
+        }
+      ]
+    }
+  ]
+}

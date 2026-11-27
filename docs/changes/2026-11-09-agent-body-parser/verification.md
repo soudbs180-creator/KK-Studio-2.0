@@ -82,3 +82,9 @@ CONFLICT：复核期间，其他进程同时修改 `http.ts` 的解析错误处�
 FACT：另读到 `src-tauri/agent-runtime/agent/node_modules/body-parser/package.json` 仍为 **2.3.0**。这是现存桌面打包运行树，不能用 vendor 安装树 2.4.0 宣称其已修复。本次未重打包、覆盖或启动该运行树，未检查安装中的二进制/Hosted Windows，也未运行全仓 verify、Figma 或真实 Provider。当前结论为 **PARTIAL：源码依赖候选及有界漏洞对照已核实，完整 Agent 测试受 EPERM 阻断，桌面运行包修复尚未验证**。
 
 独立只读预审由新的 reviewer 上下文完成，范围为 `review-snapshot/snapshot.json` 绑定的五项 dirty 候选文件及原始日志抽查；base/head 均为上述完整 SHA。未发现需修正的新增 P0–P3 finding，并发解析错误处理中间件另行检查且未发现具体集成缺陷。审查未重跑测试，结论仍为 PARTIAL / NOT_VERIFIED；这不是正式提交审批、发布验收或完整测试通过证明。审查后仅追加本段收据，代码和锁文件不变。
+
+## 2026-11-27 现场验收补证
+
+当前生产源码 `9976efc480a336e9d9b44021adbe205155f43c97`。在隔离目录运行当前构建的普通 HTTP 兼容路径。历史状态码和审计记录按各自版本保留，本轮覆盖正常数据与普通输入错误；桌面发布继续独立核验。运行日志 SHA-256 为 `3c777a456028348240462b7a0bbc26904aafcb7d1c0f7faf346e0cbf4aed7446`。
+
+[本轮场景与附件](acceptance/round-1.json)。

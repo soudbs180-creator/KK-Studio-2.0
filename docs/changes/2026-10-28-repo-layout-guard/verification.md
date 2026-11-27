@@ -12,3 +12,9 @@ base 61bf4b81ea35969c1c60e9d991ce4dddc9425fc2；本卡前置是任务树内P0/OR
 - 主checkout原21个dirty文件sha256全部不变（primary-protection.json）；产品src/packages/vendor/mobile/src-tauri均无本卡改动。未运行产品浏览器/原生/发布检查，因为仅治理变化；已有浏览器3项代表失败保持原状态，不把快速全绿称作完整verify全绿。
 
 当前作者自审，独审NOT VERIFIED。完整verify、main分叉整合及候选回收仍开放；不能为立即合流而覆盖主checkout用户修改、绕过审核或改写历史。
+
+## 2026-11-27 现场验收补证
+
+当前生产源码 `9976efc480a336e9d9b44021adbe205155f43c97`。使用真实 Git 对象和工作树运行生产门禁。另一个用于浏览器输出的分支曾有旧超限图片，另存日志，本轮读回目标验收分支的结果。运行日志 SHA-256 为 `6531b824e48601945aa223b4c44cfbe03db80a952720d47e561f1ec264b70058`。
+
+[本轮场景与附件](acceptance/round-1.json)。

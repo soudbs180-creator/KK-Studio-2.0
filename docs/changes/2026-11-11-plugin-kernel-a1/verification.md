@@ -23,3 +23,9 @@ lint 的代码健康门禁当前按主线配置为 advisory，仍报告 17 个�
 任务认领和 submit 复用 G2 CLI（864c90a9）与权威 coord 工作树；主仓尚无 task script，临时 npm 路由位于 output 证据目录。未引入该治理候选的其他改动。提交 SHA 与 task submit 回执另见该目录 submission.log / report.md。
 
 本轮测试使用本地工厂与注入 Port/parser，仅证明内核契约。没有 Desktop/Web 业务插件迁移、真实 Provider、GPU、第三方沙箱或发布验收。
+
+## 2026-11-27 现场验收补证
+
+当前生产源码 `9976efc480a336e9d9b44021adbe205155f43c97`。直接操纵原 PluginHost，两个实例为受控本地插件。三组定向联测共 20 项通过，含 manifest、异常隔离和贡献。第三方沙箱与独立安装沿原范围。运行日志 SHA-256 为 `46a7216419716f1861cc923fd7870bfc3c4eb732b3f0dc33bb390184e62eb429`。
+
+[本轮场景与附件](acceptance/round-1.json)。

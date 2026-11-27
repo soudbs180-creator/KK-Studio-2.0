@@ -29,3 +29,9 @@ A2 专项 8/8：新增/替换/卸载、同源动作、JSON Schema 校验与动�
 首轮全量出现的 feature 环、配置契约换行、署名 inventory 与 test lint 失败均已修正。保留原断言：动作表通过 Port 注入消除依赖环；配置生成逐字节复制；新增署名对应精确 4 条记录并校验来源；新 SDK 测试按路径门禁移至 tests/canvas-agent。图谱合法同名 ID 的红灯见 red-graph-identities.log，分类节点修正后 8/8。
 
 lint 默认健康度以旧 origin/main 为基线，仍输出 16 条 advisory findings（另 2 条显式 allowed），不是零告警；指定任务基线 894aa135 的新增健康问题为 0，收据 health-task-base-final.json。UI 的 25 条设计告警与构建大 chunk 告警未通过放宽基线处理。一次额外命令的 PowerShell 重定向包装出错，已用两个独立命令重跑并保留最终独立收据，未据包装退出码宣称通过。
+
+## 2026-11-27 现场验收补证
+
+当前生产源码 `9976efc480a336e9d9b44021adbe205155f43c97`。真实 SDK 连接上的 handler 与目录直接通过生产投影绑定器。注入的是本地工具定义与传输端口；20 项联测也覆盖设置审批、目录长轮询和模块图。运行日志 SHA-256 为 `e4bdc49c30f81b4b38fd3117bcb35980c37d57bc2d01500b5bf94ff025472725`。
+
+[本轮场景与附件](acceptance/round-1.json)。

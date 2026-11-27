@@ -1,0 +1,4 @@
+{"phase":"candidate pending","activeSubscribers":["old"],"callsStarted":1}
+{"phase":"candidate active","activeSubscriber":"new"}
+{"phase":"pre-existing action drained","originalResult":"old-task"}
+{"phase":"retired old instance","disposeCount":1}
