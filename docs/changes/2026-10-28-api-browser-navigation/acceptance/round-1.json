@@ -1,0 +1,27 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "api-model-selection-and-archive",
+      "entryPoint": "生产首页图像模型选择和项目归档状态",
+      "platform": "browser",
+      "action": "在当前模型设置配置受控官方 API，使用图像分类选择确切模型并从项目验证归档、失败和重开。",
+      "expected": "窄屏等待归档时状态可见，重开恢复结果。失败只重试对应的持久化动作。",
+      "observed": "390 与桌面归档场景通过。原改动覆盖的附件草稿和调度规格随同通过。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "saving-390.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "saving-1920.png"
+        }
+      ]
+    }
+  ]
+}
