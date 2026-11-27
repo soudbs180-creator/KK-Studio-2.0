@@ -415,6 +415,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-KVIS-COMPOSITION-GUIDE-20261127 | KVIS 本地构图示意归档到画布 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-runtime | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-FEATURE-RESERVE-20261127 | 预留 FEAT-041 至 FEAT-051 并衔接 KVIS 交付 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-reservation | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-FORMAT-DELIVERY-20261127 | KVIS 全仓格式与历史交付收口 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-delivery | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-PRODUCTION-BROWSER-20261127 | KVIS 生产浏览器回归与全量校验 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-browser | 按验收条件完成实现、验证和文档同步 |
 
 ## TASK-INTEGRATION-CANDIDATE-R2-20261110 — 当前 HEAD 的唯一整合候选 R2
 
@@ -8215,6 +8216,25 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Modules: governance
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-11-governance-v3/verification.md](../../docs/changes/2026-11-11-governance-v3/verification.md), [docs/changes/2026-11-11-plugin-kernel-a1/verification.md](../../docs/changes/2026-11-11-plugin-kernel-a1/verification.md), [docs/changes/2026-11-11-plugin-mcp-projection-a2/verification.md](../../docs/changes/2026-11-11-plugin-mcp-projection-a2/verification.md), [docs/changes/2026-11-12-ai-gateway-s1/verification.md](../../docs/changes/2026-11-12-ai-gateway-s1/verification.md), [docs/changes/2026-11-16-canvas-layered-s2/verification.md](../../docs/changes/2026-11-16-canvas-layered-s2/verification.md), [docs/changes/2026-11-16-ui-optical-metrics/verification.md](../../docs/changes/2026-11-16-ui-optical-metrics/verification.md), [docs/changes/2026-11-17-agent-team-mode/verification.md](../../docs/changes/2026-11-17-agent-team-mode/verification.md), [docs/changes/2026-11-17-headless-route-kernel/verification.md](../../docs/changes/2026-11-17-headless-route-kernel/verification.md), [docs/changes/2026-11-27-kvis-format-delivery/verification.md](../../docs/changes/2026-11-27-kvis-format-delivery/verification.md)
+- Next action: 按验收条件完成实现、验证和文档同步
+- Last verified: 2026-11-27
+- Updated: 2026-11-27
+
+## TASK-KVIS-PRODUCTION-BROWSER-20261127 — KVIS 生产浏览器回归与全量校验
+
+- Goal: parent: TASK-KVIS-FORMAT-DELIVERY-20261127. Scope: 14 confirmed browser failures in design-corrections, design-system, figma-483-ui, figma-governance-layout, figma-shared-controls, image-compare, runtime-ui, settings-consolidation, settings-scroll and ui-details. Allow these specs, corresponding browser fixture, directly related shell, catalog and settings styles or components, app-shell module card and delivery evidence. Keep the shared Pen and main workspace intact.
+- Scope: parent: TASK-KVIS-FORMAT-DELIVERY-20261127. Scope: 14 confirmed browser failures in design-corrections, design-system, figma-483-ui, figma-governance-layout, figma-shared-controls, image-compare, runtime-ui, settings-consolidation, settings-scroll and ui-details. Allow these specs, corresponding browser fixture, directly related shell, catalog and settings styles or components, app-shell module card and delivery evidence. Keep the shared Pen and main workspace intact.
+- Display status: 进行中
+- Priority: P2 — 未记录
+- Requirement refs: none
+- Feature IDs: none
+- Owner role: task-owner:codex-kvis-browser
+- Acceptance: All 14 original production browser scenarios pass against the current Pen and default npm run verify completes.
+- Branch: `codex/TASK-KVIS-PRODUCTION-BROWSER-20261127-receipts`
+- Worktree: `D:\KK Design\.worktrees\TASK-KVIS-PRODUCTION-BROWSER-20261127-RECEIPTS`
+- Modules: app-shell
+- Verification: NOT_VERIFIED — NOT_VERIFIED
+- Evidence: [docs/changes/2026-11-27-kvis-production-browser/verification.md](../../docs/changes/2026-11-27-kvis-production-browser/verification.md)
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-27
 - Updated: 2026-11-27

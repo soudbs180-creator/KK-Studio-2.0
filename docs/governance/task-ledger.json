@@ -32528,5 +32528,102 @@
     "priority": "P2",
     "nextAction": "按验收条件完成实现、验证和文档同步",
     "lastVerified": "2026-11-27"
+  },
+  {
+    "id": "TASK-KVIS-PRODUCTION-BROWSER-20261127",
+    "module": "app-shell",
+    "kind": "kernel",
+    "title": "KVIS 生产浏览器回归与全量校验",
+    "goal": "parent: TASK-KVIS-FORMAT-DELIVERY-20261127. Scope: 14 confirmed browser failures in design-corrections, design-system, figma-483-ui, figma-governance-layout, figma-shared-controls, image-compare, runtime-ui, settings-consolidation, settings-scroll and ui-details. Allow these specs, corresponding browser fixture, directly related shell, catalog and settings styles or components, app-shell module card and delivery evidence. Keep the shared Pen and main workspace intact.",
+    "scope": "parent: TASK-KVIS-FORMAT-DELIVERY-20261127. Scope: 14 confirmed browser failures in design-corrections, design-system, figma-483-ui, figma-governance-layout, figma-shared-controls, image-compare, runtime-ui, settings-consolidation, settings-scroll and ui-details. Allow these specs, corresponding browser fixture, directly related shell, catalog and settings styles or components, app-shell module card and delivery evidence. Keep the shared Pen and main workspace intact.",
+    "owner": "codex-kvis-browser",
+    "acceptance": [
+      "All 14 original production browser scenarios pass against the current Pen and default npm run verify completes."
+    ],
+    "affectedModules": [
+      "app-shell"
+    ],
+    "status": "IN_PROGRESS",
+    "branch": "codex/TASK-KVIS-PRODUCTION-BROWSER-20261127-receipts",
+    "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-PRODUCTION-BROWSER-20261127-RECEIPTS",
+    "updated": "2026-11-27",
+    "verification": "NOT_VERIFIED",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [
+      "docs/changes/2026-11-27-kvis-production-browser/verification.md"
+    ],
+    "dependencies": [],
+    "requirementRefs": [],
+    "featureIds": [],
+    "steps": [],
+    "log": [
+      {
+        "at": "2026-11-27T13:31:24.105Z",
+        "agent": "codex-kvis-browser",
+        "action": "CREATE",
+        "note": "created TASK-KVIS-PRODUCTION-BROWSER-20261127"
+      },
+      {
+        "at": "2026-11-27T13:31:24.946Z",
+        "agent": "codex-kvis-browser",
+        "action": "CLAIM",
+        "note": "claimed app-shell"
+      },
+      {
+        "at": "2026-11-27T13:43:30.590Z",
+        "agent": "codex-kvis-browser",
+        "action": "PROGRESS",
+        "note": "Default verify exit 0. Original 14 browser regressions all pass; receipt and runtime screenshots committed.",
+        "evidence": "docs/changes/2026-11-27-kvis-production-browser/verification.md",
+        "sha": "054fc5249187ba4f69bfb7f8ebaf210be9d68a0a"
+      },
+      {
+        "at": "2026-11-27T13:44:27.481Z",
+        "agent": "codex-kvis-browser",
+        "action": "SUBMIT",
+        "note": "submitted docs/changes/2026-11-27-kvis-production-browser/verification.md",
+        "evidence": "docs/changes/2026-11-27-kvis-production-browser/verification.md",
+        "sha": "9976efc480a336e9d9b44021adbe205155f43c97"
+      },
+      {
+        "at": "2026-11-27T13:44:28.200Z",
+        "agent": "codex-kvis-browser",
+        "action": "RELEASE",
+        "note": "Submitted exact browser candidate for independent review; release kernel lock for historical work."
+      },
+      {
+        "at": "2026-11-27T13:46:28.180Z",
+        "agent": "codex-kvis-browser-independent",
+        "action": "REVIEW_PASS",
+        "note": "PASS 350233eefa37aa48dfbae94d27e33e8169e98a03 > 9976efc480a336e9d9b44021adbe205155f43c97. Pen, CSS, 14 browser checks, verify hashes and delivery delta checked."
+      },
+      {
+        "at": "2026-11-27T14:03:58.567Z",
+        "agent": "codex-kvis-browser",
+        "action": "CLAIM",
+        "note": "claimed app-shell"
+      },
+      {
+        "at": "2026-11-27T14:04:00.253Z",
+        "agent": "codex-kvis-browser",
+        "action": "PROGRESS",
+        "note": "New local candidate preserves original verified code and records a smaller, directly captured home composer screenshot.",
+        "evidence": "docs/changes/2026-11-27-kvis-production-browser/verification.md",
+        "sha": "10a6e57737bb15481a493eceb7d7fd184808a67b"
+      }
+    ],
+    "lock": {
+      "agent": "codex-kvis-browser",
+      "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-PRODUCTION-BROWSER-20261127-RECEIPTS",
+      "branch": "codex/TASK-KVIS-PRODUCTION-BROWSER-20261127-receipts",
+      "since": "2026-11-27T14:03:58.567Z"
+    },
+    "handoffTo": null,
+    "ownerRole": "task-owner:codex-kvis-browser",
+    "displayStatus": "进行中",
+    "priority": "P2",
+    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "lastVerified": "2026-11-27",
+    "reviewedBy": "codex-kvis-browser-independent"
   }
 ]
