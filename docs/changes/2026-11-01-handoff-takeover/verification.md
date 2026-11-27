@@ -80,3 +80,9 @@
 - 独立 review：fresh W0 独立只读复审 PASS，范围 `b93b4e7f..56e8b9f2`；56e8b9f2 仅为 docs-only 收据提交，代码 reviewed head 仍为 c50ba15e。
 - 用户产品验收和发布授权：未发生。
 - 未关闭风险：TASK-MOD-P6-1、TASK-COMFY-PHYSICAL-20261030、TASK-MOD-P6-HOST/OUTPAINT/UPSCALE/LAYER-SPLIT、TASK-MOD-P7、TASK-MOD-P1-G、TASK-FIGMA-PARITY-AUDIT-20261027、TASK-DELIVERY-MAIN-20261030。
+
+## 2026-11-28 历史验收补录
+
+本轮覆盖原 AC-2 和 AC-3 两项，预检失败是预期结果。真实 checkpoint 和模型推理没有取得回合，原项目接管备份与合流状态继续按原记录。
+
+[本轮场景与附件](acceptance/round-1.json)。

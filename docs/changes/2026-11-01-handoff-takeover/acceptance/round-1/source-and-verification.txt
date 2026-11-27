@@ -1,0 +1,19 @@
+{
+  "originalGateSource": "b2a13816ec05a7594ec8b6b17729620de601a9e6",
+  "identicalGateFileSha256": "79047244b4a373af3032d5f3a611f1383a296adca0ecd664e75653b702a8625b",
+  "runnerSource": "71064b0e38de58aacd704c75da0be36deae37743",
+  "checks": [
+    {
+      "run": "55702117-4208-45b7-9d07-b63df3979291",
+      "expectedProcessExit": 0,
+      "result": "skipped",
+      "reportSha256": "61982723f1cb397a03ffdce22ad3d7d49623f36561b04070a62e1bcbb585624a"
+    },
+    {
+      "run": "f94f773e-1246-4b06-b7d6-cc8d4f63244c",
+      "expectedProcessExit": 1,
+      "result": "unexpected",
+      "reportSha256": "0daaacb4abe502bc025e01999b371fef68cad5d7d38357410d6ce05871204c68"
+    }
+  ]
+}

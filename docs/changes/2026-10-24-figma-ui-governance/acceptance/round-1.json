@@ -1,0 +1,28 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "figma-ui-governance-local-storage-and-media",
+      "platform": "browser",
+      "entryPoint": "生产 Web 的画布编组存储、参考帧和灯箱入口",
+      "action": "实跑原契约相邻的已有浏览器操作，另调用快照和参考索引测试，验证删除成员过滤与媒体角色保留。",
+      "expected": "编组参与快照持久化，视频帧角色保留，产品中灯箱与参考预览可进入。",
+      "observed": "本地数据 12/12，生产 Web 参考媒体三项和灯箱入口一项首轮通过，保存实际首尾帧界面。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "desktop-reference-frames.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "browser-and-source.txt"
+        }
+      ]
+    }
+  ]
+}

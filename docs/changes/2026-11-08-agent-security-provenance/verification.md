@@ -43,3 +43,9 @@
 - 插件权限限定测试：8 pass / 0 fail / 0 skip，含 production never evaluates new code；不代表真实浏览器或原生隔离验收。
 - 仓库目录检查脚本退出 0；未修改任何规则或基线。
 - Git whitespace 与新增文件 UTF-8/本地相对链接另作最终检查；没有运行完整 verify 或 Agent 编译/测试（本轮未改变 Agent 实现/依赖）。
+
+## 2026-11-28 历史验收补录
+
+此轮保存历史依赖身份与静态追溯结果。原公告记录保留各自时点，原 vendor 固定提交为 UNKNOWN。范围为只读审计与插件门回归，依赖版本保持原记录。
+
+[本轮场景与附件](acceptance/round-1.json)。

@@ -147,3 +147,9 @@
 文本能力残留清理：111:1495的图像比例/分辨率与数量控件已隐藏，图像场景原参数保持可见；独立回读见text-capability-visibility-read.json。隐藏节点检索需关闭skipInvisibleInstanceChildren，初次null检索失败原件保留，未把null当作通过。模型项选择后与页外标签的完整联动尚未逐次验收。
 
 本轮文档门禁：governance:write/check为165任务、0违规；markdown:check为131活动文件、0链接违规；features:check为37项、0违规；本包Prettier与限定路径git diff --check通过。日志位于D:/kk-studio/output/logs/figma-design-checkpoint-20261026/。这些检查不替代应用测试、播放器或原生运行。
+
+## 2026-11-28 历史验收补录
+
+原源码 37035631。轮次覆盖该版生产 Web 的局部契约。原 Figma 03 母版审计、04/05 播放器、正式原生与原全量边界继续保留。
+
+[本轮场景与附件](acceptance/round-1.json)。

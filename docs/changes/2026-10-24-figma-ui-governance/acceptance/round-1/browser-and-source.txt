@@ -1,0 +1,15 @@
+{
+  "source": "e10cafbac962ff6d2187f0ba2ae92e36c0f79d32",
+  "unit": {
+    "run": "groups-and-media-unit",
+    "sha256": "5bd182a297c338fde711cdab895dfe40af780062bc0d2557d4654f2ceaf9f53f",
+    "checksPassed": 12
+  },
+  "browserReportSha256": "93a970d90de29e1094144cfd8ea10fe5bb6f93a54ce21d057d36fb848450e27d",
+  "browserChecks": [
+    "混合上传视频与竖图时首尾帧各占一个且缩略图保持72高",
+    "图片首尾帧保持72高、横向交换且预览和移除仍可用",
+    "视频结果卡上传、交换和重开后保留首尾帧",
+    "archived image previews expose the shared lightbox and edit actions"
+  ]
+}

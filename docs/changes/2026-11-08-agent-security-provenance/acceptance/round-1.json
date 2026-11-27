@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "agent-original-lock-and-provenance-evidence",
+      "platform": "cli",
+      "entryPoint": "原 Agent 锁文件与 vendor 来源记录",
+      "action": "将原审计的七个生产依赖逐一与原 lock 匹配，并核对三个 vendor 上游声明。复跑现行插件默认门验证。",
+      "expected": "七个锁项与原报告一致，能追溯的来源可从原仓回读，未知的准确上游 SHA 保留。",
+      "observed": "原锁 7/7 匹配，原三个来源文档可逐份读取。生产插件门专项 8/8 通过。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "source-and-verification.txt"
+        }
+      ]
+    }
+  ]
+}

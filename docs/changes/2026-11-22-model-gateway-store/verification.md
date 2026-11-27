@@ -47,3 +47,9 @@ node --test tests/unit/localModelStore.test.ts tests/unit/providerPoolRouting.te
 - Intent/Spec/Plan：本目录
 - ADR-048：已 ACCEPTED（设计）
 - FEAT-052：PARTIAL
+
+## 2026-11-28 历史验收补录
+
+模型的受控字节通过实际本地磁盘安装代码。公开大文件下载、FastVideo GPU 推理及正式安装继续沿原独立验收。
+
+[本轮场景与附件](acceptance/round-1.json)。
