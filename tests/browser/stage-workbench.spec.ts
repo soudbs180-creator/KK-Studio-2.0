@@ -8,6 +8,7 @@ import {
 import { stageProject } from "../fixtures/stage-project";
 import { prepareVisualStagePlan } from "../../src/domain/visualPlanCompiler";
 import { step, visualPlan } from "../support/kvisPlanFixture";
+import { productFidelityFixture } from "../support/kvisProductFidelityFixture";
 import { expandSidebar } from "./helpers";
 
 async function openPlans(
@@ -18,9 +19,17 @@ async function openPlans(
     visualReview = false,
     managedVisual = false,
     managedVisualSpend = 0,
+    productFidelity,
+  }: {
+    empty?: boolean;
+    summaryOnly?: boolean;
+    visualReview?: boolean;
+    managedVisual?: boolean;
+    managedVisualSpend?: number;
+    productFidelity?: "valid" | "pixel-leak";
   } = {},
 ) {
-  const project = stageProject(empty);
+  let project = stageProject(empty);
   for (const stage of project.stagePlans ?? [])
     for (const item of stage.stages.flatMap((s) => s.workItems))
       item.model = "stage-text-test";
@@ -76,6 +85,24 @@ async function openPlans(
     }
   }
   await page.goto("/");
+  let productAssets: Awaited<ReturnType<typeof seedFidelityAssets>> | undefined;
+  if (productFidelity) {
+    productAssets = await seedFidelityAssets(
+      page,
+      productFidelity === "pixel-leak",
+    );
+    const now = Date.now() - 2000;
+    const fixture = productFidelityFixture(
+      project,
+      productAssets.source.id,
+      productAssets.candidate.id,
+      now,
+    );
+    project = fixture.project;
+    project.stagePlans = [
+      prepareVisualStagePlan(fixture.proposal, project.activeChatId!, now),
+    ];
+  }
   await page.evaluate(({ key, value }) => localStorage.setItem(key, value), {
     key: CREATION_STORAGE_KEY,
     value: JSON.stringify(
@@ -125,6 +152,63 @@ async function openPlans(
   await page.getByRole("button", { name: "打开任务列表" }).click();
   await page.getByRole("button", { name: "打开任务工作台" }).click();
   await page.getByRole("tab", { name: "Plan", exact: true }).click();
+  return productAssets;
+}
+
+async function seedFidelityAssets(page: Page, corrupted: boolean) {
+  return page.evaluate(async (leak) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 64;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#909090";
+    ctx.fillRect(0, 0, 64, 64);
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const open = indexedDB.open("kk-studio-assets", 1);
+      open.onupgradeneeded = () => open.result.createObjectStore("blobs");
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error);
+    });
+    async function archive() {
+      const url = canvas.toDataURL("image/png");
+      const blob = await (await fetch(url)).blob();
+      const hash = await crypto.subtle.digest(
+        "SHA-256",
+        await blob.arrayBuffer(),
+      );
+      const sha256 = Array.from(new Uint8Array(hash), (value) =>
+        value.toString(16).padStart(2, "0"),
+      ).join("");
+      const id = `asset-${sha256.slice(0, 24)}`;
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction("blobs", "readwrite");
+        tx.objectStore("blobs").put(
+          {
+            blob,
+            metadata: {
+              assetId: id,
+              mime: "image/png",
+              source: "upload",
+              sha256,
+              tags: [],
+            },
+          },
+          id,
+        );
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      return { id, url };
+    }
+    try {
+      const source = await archive();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 4, 1);
+      if (leak) ctx.fillRect(24, 24, 1, 1);
+      return { source, candidate: await archive() };
+    } finally {
+      db.close();
+    }
+  }, corrupted);
 }
 
 async function savedPlan(page: Page) {
@@ -133,6 +217,106 @@ async function savedPlan(page: Page) {
     return snapshot.projects?.[0]?.stagePlans?.[0];
   }, CREATION_STORAGE_KEY);
 }
+
+test("产品保真接收掩码内编辑并用两张原件执行独立审核", async ({ page }) => {
+  const assets = (await openPlans(page, { productFidelity: "valid" }))!;
+  let reviews = 0;
+  await page.route("http://127.0.0.1:19435/api/pricing", (route) =>
+    route.fulfill({ json: { success: true, data: [], group_ratio: {} } }),
+  );
+  await page.route("http://127.0.0.1:19435/v1/chat/completions", (route) => {
+    reviews++;
+    const parts = route.request().postDataJSON().messages[0].content;
+    expect(parts[0].text).toContain("岩灰音箱");
+    expect(
+      parts
+        .slice(1)
+        .map(({ image_url }: { image_url: { url: string } }) => image_url.url),
+    ).toEqual([assets.candidate.url, assets.source.url]);
+    const evidence = JSON.stringify({
+      observations: [
+        "component_count_and_topology",
+        "product_identity_consistency",
+        "product_proportion_geometry",
+      ].map((category) => ({
+        category,
+        status: "passed",
+        confidence: 0.98,
+        evidenceSummary: "两份图像的主体部件、配色和比例对应。",
+        violatedRuleId:
+          category === "component_count_and_topology"
+            ? "structure"
+            : `product.speaker.${category}`,
+      })),
+      softScores: [
+        "composition_and_whitespace",
+        "material_and_lighting_realism",
+        "brand_style_consistency",
+        "visual_dna_alignment",
+      ].map((category) => ({
+        category,
+        score: 0.91,
+        confidence: 0.98,
+        rationale: "保留机身材质。",
+      })),
+    });
+    return route.fulfill({
+      contentType: "text/event-stream",
+      body: `data: ${JSON.stringify({ choices: [{ delta: { content: evidence } }] })}\n\ndata: [DONE]\n\n`,
+    });
+  });
+  await page.getByRole("button", { name: "核对并执行", exact: true }).click();
+  await expect
+    .poll(async () => (await savedPlan(page)).stages[0].status)
+    .toBe("result_review");
+  expect(reviews).toBe(0);
+  await page.getByRole("button", { name: "批准结果", exact: true }).click();
+  await page.getByRole("button", { name: /阶段 2：独立视觉质量审核/ }).click();
+  page.once("dialog", async (dialog) => {
+    expect(dialog.message()).toContain(`第 1 版的标准原图 ${assets.source.id}`);
+    await dialog.accept();
+  });
+  await page
+    .getByRole("button", { name: "执行已批准阶段", exact: true })
+    .click();
+  await expect
+    .poll(async () => (await savedPlan(page)).stages[1].status)
+    .toBe("result_review");
+  const [report] = (await savedPlan(page)).visual.reviewReports;
+  expect(report).toMatchObject({
+    candidateAssetId: assets.candidate.id,
+    verdict: "approved",
+  });
+  expect(report.hardChecks).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        id: "hard.unmasked-preservation",
+        status: "passed",
+        referenceAssetId: assets.source.id,
+      }),
+    ]),
+  );
+  expect(reviews).toBe(1);
+  await page.getByRole("button", { name: "批准结果", exact: true }).click();
+  await expect
+    .poll(async () => (await savedPlan(page)).stages[1].status)
+    .toBe("done");
+});
+
+test("产品保护区单像素污染会在审核请求前拒绝", async ({ page }) => {
+  await openPlans(page, { productFidelity: "pixel-leak" });
+  const initial = await savedPlan(page);
+  let reviewCalls = 0;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/chat/completions")) reviewCalls++;
+  });
+  await page.getByRole("button", { name: "核对并执行", exact: true }).click();
+  await expect(
+    page.getByRole("region", { name: "阶段计划" }).getByRole("alert"),
+  ).toContainText("非编辑区域发生像素变化");
+  expect(await savedPlan(page)).toEqual(initial);
+  expect(reviewCalls).toBe(0);
+});
 
 test("视觉方案关闭预算确认后仍待审批，无法发送任务", async ({ page }) => {
   await openPlans(page, { managedVisual: true });

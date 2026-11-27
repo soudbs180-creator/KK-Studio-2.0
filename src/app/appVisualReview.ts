@@ -26,11 +26,17 @@ export async function requestAppVisualReviews(
   if (!project || project.id !== plan.projectId || !candidates.length)
     throw new Error("审核项目已变化，原图未发送。");
   const repairs = candidates.filter(({ repairTask }) => repairTask).length;
-  const label =
-    repairs === candidates.length ? "确认局部返工复审" : "确认独立视觉审核";
+  const product = candidates[0].productDigest;
+  const label = product
+    ? "确认独立产品审核"
+    : repairs === candidates.length
+      ? "确认局部返工复审"
+      : "确认独立视觉审核";
   const approved = await authorizeVisualBudget({
     title: label,
-    summary: `将逐张审核 ${candidates.length} 张候选${references.length ? `，每次附上 ${references.length} 张参考原图` : ""}。`,
+    summary: product
+      ? `将发送已核验的编辑结果与「${product.name}」第 ${product.revision} 版的标准原图 ${product.primaryReferenceAssetIds[0]}，供模型对照审核。`
+      : `将逐张审核 ${candidates.length} 张候选${references.length ? `，每次附上 ${references.length} 张参考原图` : ""}。`,
     plan: stagePlan,
     project,
     signal,
@@ -85,17 +91,20 @@ export async function requestAppVisualReviews(
     const group = await Promise.allSettled(
       candidates
         .slice(start, start + limitPerGroup)
-        .map(({ item, repairTask, directionBrief }) =>
-          reviewVisualCandidate({
-            plan,
-            candidate: item,
-            references,
-            repairTask,
-            directionBrief,
-            connection: route,
-            signal,
-            validateScope,
-          }),
+        .map(
+          ({ item, repairTask, directionBrief, productEdit, productDigest }) =>
+            reviewVisualCandidate({
+              plan,
+              candidate: item,
+              references,
+              repairTask,
+              productEdit,
+              productDigest,
+              directionBrief,
+              connection: route,
+              signal,
+              validateScope,
+            }),
         ),
     );
     for (const result of group) {
