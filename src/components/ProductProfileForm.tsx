@@ -1,36 +1,47 @@
 import { useState, type FormEvent } from "react";
 import {
   productIdentitySchema,
+  type ProductComponentSpec,
   type ProductIdentityProfile,
 } from "../../packages/creation-contracts/index.ts";
 import { Button, Input } from "./ui";
+import type { ProductImageAnalysis } from "../app/appProductImageAnalysis.ts";
+import ProductStandardImageField from "./ProductStandardImageField";
 export type VisualInputImage = { id: string; title: string };
+
+const newComponent = (): ProductComponentSpec => ({
+  id: crypto.randomUUID(),
+  name: "",
+  exactCount: 1,
+  relativePosition: "",
+  requiredInAngles: [],
+  critical: true,
+});
 export default function ProductProfileForm({
   images,
   profile,
+  analysis,
   busy,
   onCancel,
   onSave,
 }: {
   images: VisualInputImage[];
   profile?: ProductIdentityProfile;
+  analysis?: ProductImageAnalysis;
   busy: boolean;
   onCancel(): void;
   onSave(profile: ProductIdentityProfile): void;
 }) {
   const [error, setError] = useState("");
-  const [components, setComponents] = useState(
+  const [components, setComponents] = useState<ProductComponentSpec[]>(
     () =>
-      profile?.components ?? [
-        {
-          id: crypto.randomUUID(),
-          name: "",
-          exactCount: 1,
-          relativePosition: "",
-          requiredInAngles: [],
-          critical: true,
-        },
-      ],
+      profile?.components ??
+      (analysis?.components.length
+        ? analysis.components.map((part) => ({
+            ...newComponent(),
+            ...part,
+          }))
+        : [newComponent()]),
   );
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -103,7 +114,7 @@ export default function ProductProfileForm({
             <Input
               inputHeight="40px"
               name="name"
-              defaultValue={profile?.name}
+              defaultValue={profile?.name ?? analysis?.name ?? undefined}
               maxLength={160}
               required
             />
@@ -113,41 +124,29 @@ export default function ProductProfileForm({
             <Input
               inputHeight="40px"
               name="category"
-              defaultValue={profile?.category}
+              defaultValue={
+                profile?.category ?? analysis?.category ?? undefined
+              }
               maxLength={80}
               required
             />
           </label>
         </div>
-        <label>
-          产品标准图
-          <select
-            name="canonical"
-            defaultValue={profile?.canonicalAssetId ?? ""}
-            required
-          >
-            <option value="" disabled>
-              从当前画布选择
-            </option>
-            {profile &&
-              !images.some(({ id }) => id === profile.canonicalAssetId) && (
-                <option value={profile.canonicalAssetId}>
-                  沿用已归档标准图
-                </option>
-              )}
-            {images.map(({ id, title }) => (
-              <option key={id} value={id}>
-                {title}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ProductStandardImageField
+          images={images}
+          assetId={profile?.canonicalAssetId ?? analysis?.assetId}
+          unverified={analysis?.unverified}
+        />
         <label>
           外形特征
           <Input
             inputHeight="40px"
             name="outline"
-            defaultValue={profile?.geometryInvariants.silhouetteSummary}
+            defaultValue={
+              profile?.geometryInvariants.silhouetteSummary ??
+              analysis?.outline ??
+              undefined
+            }
             maxLength={400}
             required
           />
@@ -162,7 +161,10 @@ export default function ProductProfileForm({
               min="0.01"
               max="20"
               step="any"
-              defaultValue={profile?.geometryInvariants.aspectRatioRange[0]}
+              defaultValue={
+                profile?.geometryInvariants.aspectRatioRange[0] ??
+                analysis?.aspectRatioRange?.[0]
+              }
               required
             />
           </label>
@@ -175,7 +177,10 @@ export default function ProductProfileForm({
               min="0.01"
               max="20"
               step="any"
-              defaultValue={profile?.geometryInvariants.aspectRatioRange[1]}
+              defaultValue={
+                profile?.geometryInvariants.aspectRatioRange[1] ??
+                analysis?.aspectRatioRange?.[1]
+              }
               required
             />
           </label>
@@ -185,7 +190,11 @@ export default function ProductProfileForm({
               inputHeight="40px"
               name="material"
               maxLength={200}
-              defaultValue={profile?.materialsAndColors[0]}
+              defaultValue={
+                profile?.materialsAndColors[0] ??
+                analysis?.material ??
+                undefined
+              }
               required
             />
           </label>
@@ -195,7 +204,9 @@ export default function ProductProfileForm({
               inputHeight="40px"
               name="color"
               maxLength={80}
-              defaultValue={profile?.skus[0]?.colorName}
+              defaultValue={
+                profile?.skus[0]?.colorName ?? analysis?.color ?? undefined
+              }
               required
             />
           </label>
@@ -257,19 +268,7 @@ export default function ProductProfileForm({
             type="button"
             heightTier="40px"
             variant="secondary"
-            onClick={() =>
-              setComponents([
-                ...components,
-                {
-                  id: crypto.randomUUID(),
-                  name: "",
-                  exactCount: 1,
-                  relativePosition: "",
-                  requiredInAngles: [],
-                  critical: true,
-                },
-              ])
-            }
+            onClick={() => setComponents([...components, newComponent()])}
           >
             添加组件
           </Button>

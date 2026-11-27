@@ -1,4 +1,5 @@
 import { canvasPorts } from "./app/taskPorts.ts";
+import { analyzeAppProductImage } from "./app/appProductImageAnalysis.ts";
 import { snapshotDesktopVisualRules } from "./app/appVisualDna.ts";
 import { prepareDirectedVisualDraft } from "./domain/visualDirectionPlanning.ts";
 import { storyboardAssets } from "./features/workflows/index.ts";
@@ -1882,6 +1883,17 @@ export default function App() {
                     visualInputActions={
                       activeProject && {
                         models: visualDraftModels(),
+                        analyzeProduct(assetId, signal) {
+                          return analyzeAppProductImage(
+                            assetId,
+                            () =>
+                              readVisualInputProject(
+                                activeProject.id,
+                                activeProject.activeChatId,
+                              ),
+                            signal,
+                          );
+                        },
                         async saveProduct(profile) {
                           await assertArchivedImages([
                             profile.canonicalAssetId,

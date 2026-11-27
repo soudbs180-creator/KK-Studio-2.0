@@ -4,6 +4,16 @@
   "description": "Figma component/master <-> local implementation <-> token prefix <-> sync status. Rules: docs/FIGMA-SYNC.md §3-§4. Managed base components and icons registered for 100% tokenization.",
   "components": [
     {
+      "id": "product-standard-image-analysis",
+      "name": "标准图档案草稿",
+      "pen": { "page": "05 · UI交互与界面状态", "nodeId": "eMdJl" },
+      "local": { "paths": ["src/components/ProductImageAnalysisForm.tsx", "src/components/ProductStandardImageField.tsx", "src/components/ProductProfileForm.tsx"] },
+      "tokens": ["--kk-space", "--kk-hit"],
+      "status": "SYNCED",
+      "verifiedAt": "2026-11-27",
+      "notes": "标准图发送确认沿用原生确认。草稿核对反馈对应 xLMYx，保存前不写档案。"
+    },
+    {
       "id": "stage-visual-direction",
       "name": "视觉分工与构图预览",
       "pen": { "page": "05 · UI交互与界面状态", "nodeId": "M6D0t" },

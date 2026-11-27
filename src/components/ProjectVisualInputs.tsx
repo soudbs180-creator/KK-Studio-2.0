@@ -4,11 +4,13 @@ import {
   type ProductIdentityProfile,
 } from "../../packages/creation-contracts/index.ts";
 import type { CreationProject } from "../domain/creationTypes.ts";
+import type { ProductImageAnalysis } from "../app/appProductImageAnalysis.ts";
 import {
   latestProductProfiles,
   projectVisualReferences,
 } from "../domain/projectVisualInputs.ts";
 import ProductProfileForm from "./ProductProfileForm";
+import ProductImageAnalysisForm from "./ProductImageAnalysisForm";
 import VisualReferenceEditor, {
   VisualInputThumbnail,
 } from "./VisualReferenceEditor";
@@ -16,6 +18,10 @@ import { Button, Input, ModalDialog } from "./ui";
 
 export interface ProjectVisualInputActions {
   models: string[];
+  analyzeProduct?(
+    assetId: string,
+    signal: AbortSignal,
+  ): Promise<ProductImageAnalysis>;
   saveProduct(profile: ProductIdentityProfile): Promise<void>;
   saveReferences(
     refs: ConfirmedVisualReference[],
@@ -51,6 +57,8 @@ export default function ProjectVisualInputs({
     profiles.length === 1 ? profiles[0].productId : "",
   );
   const [editor, setEditor] = useState<string | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysis, setAnalysis] = useState<ProductImageAnalysis>();
   const [referenceOpen, setReferenceOpen] = useState(false);
   const [goal, setGoal] = useState("");
   const [modelId, setModelId] = useState(
@@ -100,17 +108,40 @@ export default function ProjectVisualInputs({
           data-pencil-node="CbzS3"
         >
           <h3>产品档案</h3>
-          {editor !== null ? (
+          {analyzing && actions.analyzeProduct ? (
+            <ProductImageAnalysisForm
+              images={images}
+              busy={busy}
+              onCancel={() => {
+                setAnalyzing(false);
+                setError("");
+              }}
+              onAnalyze={(assetId, signal) =>
+                run(async () => {
+                  const draft = await actions.analyzeProduct!(assetId, signal);
+                  signal.throwIfAborted();
+                  setAnalysis(draft);
+                  setEditor("");
+                  setAnalyzing(false);
+                })
+              }
+            />
+          ) : editor !== null ? (
             <ProductProfileForm
               key={editor}
               profile={profiles.find((entry) => entry.productId === editor)}
+              analysis={analysis}
               images={images}
               busy={busy}
-              onCancel={() => setEditor(null)}
+              onCancel={() => {
+                setAnalysis(undefined);
+                setEditor(null);
+              }}
               onSave={(profile) =>
                 void run(async () => {
                   await actions.saveProduct(profile);
                   setProductId(profile.productId);
+                  setAnalysis(undefined);
                   setEditor(null);
                 }, "产品档案已保存。")
               }
@@ -152,6 +183,20 @@ export default function ProjectVisualInputs({
                 >
                   新建产品档案
                 </Button>
+                {actions.analyzeProduct && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    heightTier="40px"
+                    disabled={busy || !images.length}
+                    onClick={() => {
+                      setError("");
+                      setAnalyzing(true);
+                    }}
+                  >
+                    从标准图新建
+                  </Button>
+                )}
                 {product && (
                   <Button
                     type="button"
