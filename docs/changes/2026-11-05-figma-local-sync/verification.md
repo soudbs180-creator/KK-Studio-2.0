@@ -126,3 +126,9 @@ MCP桌面首轮编译成功但来源护栏FAIL：10:54:43Z到10:56:02Z期间HEAD
 - 独立手机设置当前来源：分组无底/无内边距；内容左右16/顶部24/组间32，主题选择组控制48高/R8、未选control-idle/次文字、选中control-selected/主文字。浅色bg-app #ededed / text-primary #252525，深色bg-app #0a0a0a / text-primary #dbdbdb。本地现有Mobile source JSON仍以Cherry为历史基础，颜色差异已确认；续验使用既有JSON→generated编译入口记录当前Figma角色，不新增平行管线或手改生成文件。
 - Mobile高级功能在当前Figma对应区块hidden，源码仍有真实业务入口；这是设计状态冲突，保留业务入口，不根据截图删除。当前字体、全页/六态/像素和原生手机验收不能由本轮局部修复代填。
 - 原127入口仍有旧Agent/Google迁移失败的读取保护；本轮只查看设置，没有点击重新读取/下载、没有清空或覆盖任何旧资料。
+
+## 2026-11-28 历史验收补录
+
+本轮用 96797c6c 原源码复验已知本地同步范围。原 Figma 页截图、像素基线、Desktop 和全量状态按原独立证据保留。
+
+[本轮场景与附件](acceptance/round-1.json)。

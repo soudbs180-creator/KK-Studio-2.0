@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "parity-historical-tool-contract",
+      "platform": "cli",
+      "entryPoint": "原 Figma 一致性工具的 token、几何、像素判定",
+      "action": "在原历史源码运行精确 19 项，包括别名一致、容差、尺寸和 1px 裁剪。",
+      "expected": "实际 comparator 能区分相等、超差和尺寸不一致，原映射可检测过期。",
+      "observed": "19 项全部通过。原路径带空格时第一次失败，使用无空格隔离入口重跑，测试和源码保持原字节。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "source-and-verification.txt"
+        }
+      ]
+    }
+  ]
+}

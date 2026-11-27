@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "historical-rule-and-tier-token-regression",
+      "platform": "cli",
+      "entryPoint": "原 40094d67 的规则与三层 Token 门禁",
+      "action": "在原树执行 rules、tokens 和原有的规则/Token 两个测试文件，检查合法层级与非法裸字面量。",
+      "expected": "原规则门禁零违规，Token 零新增回归，原回归全过。",
+      "observed": "规则和 Token 门禁退出 0，定向 13/13，无跳过。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "source-and-verification.txt"
+        }
+      ]
+    }
+  ]
+}

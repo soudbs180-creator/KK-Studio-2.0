@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "historical-figma-rules-and-projection",
+      "platform": "cli",
+      "entryPoint": "原 Git 规则、派生规范与文档门禁",
+      "action": "逐项核对 Figma 优先、既有目标免改、非 UI 例外及派生规范的有效来源，并在原树运行文档和治理校验。",
+      "expected": "规范路由和例外条件出自同一历史版本。文档和治理门禁通过。",
+      "observed": "原规则、规范索引和派生文档可由 Git 逐份回读。Markdown 与治理均退出 0，台账 165 条无违规。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "source-and-verification.txt"
+        }
+      ]
+    }
+  ]
+}

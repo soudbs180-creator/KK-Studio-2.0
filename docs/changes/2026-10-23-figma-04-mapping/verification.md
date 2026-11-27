@@ -38,3 +38,9 @@
 运行链路和证据：开发页 `http://127.0.0.1:1421/`（Vite development，`src/main.tsx` → `src/App.tsx`，当前 route `/`）；构建预览 `http://127.0.0.1:1423/`（Vite preview，`data-runtime-mode=production`、`data-runtime-entry=src/main.tsx`，加载 `dist/assets/index-BmAYQ3b_.js` / `index-BMXy4dCF.css`）。390×844 实测顶栏 56px、首页输入 340.6667×132px（x=24.6667、y=216.6667），项目库两卡 x=16/203、171×78；1440×1000 实测顶栏 40px、首页输入 652×170px，项目库两卡 616×78。原始 DOM/computed 记录保存在 [`output/mobile-ui-20261024/receipt.json`](../../../output/mobile-ui-20261024/receipt.json)。
 
 本次 `npm run typecheck`、`npm run build`、`npm run lint`、`npm run ui:check` 和 `git diff --check` 通过；`npm test` 并行首轮出现一次 `desktopAgentRuntime.test.ts` readiness 超时，未改动源码的串行重跑为 2260 passed、20 skipped、0 failed，故保留首轮失败并以重跑结果作为当前门禁结果。lint 的既有版本漂移、code-health/footguns advisory 和 ui:check 的 25 个 orphan-token warning 未由本次改动引入或清除。
+
+## 2026-11-28 历史验收补录
+
+复核 9d8d51708499b702b5cc6aa3a8dda2f9a576e7e3 中的原映射。原 JSON 字节保存在附件，另记完整版本与哈希。旧主题截图与原工具在线读回尚未找到。整体工具栏、05 与本地同步按原记录。
+
+[本轮场景与附件](acceptance/round-1.json)。

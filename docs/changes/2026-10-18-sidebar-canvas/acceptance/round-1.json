@@ -1,0 +1,28 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "native-isolated-sidebar-reopen",
+      "platform": "browser",
+      "entryPoint": "Windows Tauri 的隔离工作台侧栏",
+      "action": "新建并命名实验项目，置顶，在最近更新与任务优先之间切换，正常保存退出后重开。",
+      "expected": "重开后同项目仍置顶，任务优先仍勾选，数据根保持隔离。",
+      "observed": "实际 Tauri 连续三次启闭，重开后置顶、排序与项目名称均保持，保存实际侧栏照片。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "native-sidebar-reopened.jpg"
+        },
+        {
+          "type": "runtime-log",
+          "file": "browser-and-source.txt"
+        }
+      ]
+    }
+  ]
+}

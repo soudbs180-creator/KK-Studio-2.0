@@ -1,0 +1,61 @@
+{
+  "source": "71c9d34c3618e8d971753e55ba33003fd7093495",
+  "exeSha256": "c1a1947e609fa9b45f3cba5e609dce22b945b84ef15d307d513960470156fd0d",
+  "checks": [
+    {
+      "normalExit": 0
+    },
+    {
+      "sortMode": "priority",
+      "pinnedProjectCount": 1,
+      "firstCloseSha256": "d00f5ce05470c7a50f05b69b0af299c68d6841830e19df4e9f919cd7e5a3694b"
+    },
+    {
+      "normalExit": 0
+    },
+    {
+      "normalExit": 0
+    },
+    {
+      "unchangedSnapshotSha256": "d00f5ce05470c7a50f05b69b0af299c68d6841830e19df4e9f919cd7e5a3694b",
+      "coldReopens": 2,
+      "byteIdentical": 1906
+    }
+  ],
+  "launches": [
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "nativeRoute": "http://tauri.localhost",
+      "isolationConfirmed": true,
+      "scripts": [
+        "http://tauri.localhost/assets/index-0IzCOwc4.js"
+      ]
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "nativeRoute": "http://tauri.localhost",
+      "isolationConfirmed": true,
+      "scripts": [
+        "http://tauri.localhost/assets/index-0IzCOwc4.js"
+      ]
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "nativeRoute": "http://tauri.localhost",
+      "isolationConfirmed": true,
+      "scripts": [
+        "http://tauri.localhost/assets/index-0IzCOwc4.js"
+      ]
+    }
+  ],
+  "rawProofSha256": "248ebd7906c126e285d18d7c6d5ade86c097e389c0e335a2d5287584ff34552c"
+}

@@ -14,3 +14,9 @@
   - `node --import ./tests/support/public-entry-loader.mjs --test tests/unit/rulesAndTokenGovernance.test.ts tests/unit/designTokensLint.test.ts` → PASS（13/13 通过）
 - **基线已知问题（`PRE-EXISTING FAILURE`）**：
   - 全量 `npm test` 在未预编译 `vendor/canvas-agent/dist` 的新 worktree 中有 2 个既有测试文件失败（`tests/unit/desktopAgentRuntime.test.ts`、`tests/unit/zodCollectionBounds.test.ts`），与本次规则及 Token 治理无关，日志存于 `D:/kk-studio/output/logs/rules-governance-2026-11-05/baseline-test.log`。
+
+## 2026-11-28 历史验收补录
+
+在原规则提交重放本地可验证范围。线上 Figma 变量仍保留原工具失败和 DESIGN_PENDING，无外部写入。
+
+[本轮场景与附件](acceptance/round-1.json)。

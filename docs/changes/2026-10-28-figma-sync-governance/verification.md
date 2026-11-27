@@ -93,3 +93,9 @@
 - `governance:check`、`markdown:check`、`index:check`、`snapshot:check` 均通过；对应收据 `mobile-chat-layout/doc-checks.json`。本阶段不改产品代码，未运行产品构建/单测或本地UI。
 
 未验证原型播放器点击/横滚、键盘与动态内容、所有主题/全文件状态、本地产品及真实生成；整体任务PARTIAL，不能称100%落地完成。
+
+## 2026-11-28 历史验收补录
+
+从 370356317067f864bfafb491f3bd827aaeaafd2d 回读并补录原件 [校正清单](correction-review.md)，原 SHA-256 0468d67b011fc1300cf02fba11058c91c8d4478f34788cfeb11fafc2574fb57b。编号轮次覆盖原审计记录恢复，用户指出的旧回归与全页视觉待验继续保留。
+
+[本轮场景与附件](acceptance/round-1.json)。

@@ -1,0 +1,18 @@
+{
+  "originalCommit": "40094d6739613dc89eb99353f6eeb1f7b1b6460c",
+  "checks": [
+    {
+      "run": "rules-original-1",
+      "sha256": "f26d9cd1d3b19bec7764a60d24848de5d5abf76f9e4cbfb08cd3e2c8fdf3ae06"
+    },
+    {
+      "run": "rules-original-2",
+      "sha256": "3021ca84690b4e3490454d3d2a06114d50bde7cbcd1c6e03a5cbee0a3f8ba632"
+    },
+    {
+      "run": "rules-original-3",
+      "sha256": "f47ca3c7caaec26de79c6faef0af5d86a415685c594a1b0bded77e25463ff9d3",
+      "checksPassed": 13
+    }
+  ]
+}

@@ -79,3 +79,9 @@ f3b1e41的最终事实审核CHANGES REQUIRED：SPEC-FINAL-001/P2及STD-EVIDENCE-
 旧793产物在真实creation IndexedDB readwrite事务持有时，两新增用例稳定RED2/2：run12208c2e-ea2c-4af7-bf3c-443df013d2f6，完整失败与部分结果后429的cooldown均读到active，非mock/延长timeout。App两条failure标记原条件整体前移到publish与awaitflush之前，healthy仍在成功保存后、租约/身份/取消保护不变。定向63 unit通过。原始严格429断言未改；定向provider-scheduling14/14 PASS/0retry，日志provider-health-browser-green-2.log。首轮新增case后半因首页回默认Codex、未重新选择合成API的harness失配保留（13PASS/1FAIL），补明确模型选择后14全绿，不把此误作产品错误。
 
 没有新增产品抽象或存储；跨标签页通用read-map-set竞争未在本轮证明，不扩大为全跨tab保证。新的完整verify/当前源官方EXE/Native验收、最终文档与审核仍待后续精确收据。补修前2164e413 EXE及完整dist已逐字节保全prebuild39-reviewfix-8605aa73-d17d-461d-a766-d3048ae3a15f/receipt SHA0ba943bc4adc6596ad42a5275e71cbeaf8cea1eb5263badf94516f2e885b7206；默认Roaming/WebView再次保存2797文件350163965B，round源/副本hashPASS，receipt52c15fd9。后续独立源重查遇到一份BrowserMetrics.pma已不在当前源，错误原样保留；这是快照之后的源变化，归档副本仍保留，不伪称后续独立源全量0差异。初始2763文件的完整独立0mismatch仍为其原时点事实。
+
+## 2026-11-28 历史验收补录
+
+本轮为能绑定 71c9d34c 和 EXE 哈希的 Windows 生产候选。原几何六状态的旧 Native 回执继续沿用原记录，现行 Web 宽图和磁盘项目包已另跑。前两次脚本定位失败保留原日志。
+
+[本轮场景与附件](acceptance/round-1.json)。

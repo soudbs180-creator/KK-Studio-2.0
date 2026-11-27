@@ -69,3 +69,9 @@ P2补修：模块私有WeakSet仅记normalizer收到原始finite时间的对象�
 ## 后继source176兼容复验（旧d5闭环保留）
 
 Gateway本地流修复后官方40 EXEd8e7/input49ad再次真实默认无CDP2周期11份raw/完整JSON（含全部时间/revision2698）保持9项目11聊天22消息，独立97项保存证据审核5905104f通过；当前UI两周期可编辑/canonical相等，blockedRequests1目标未记，不宣称全网络隔离。完整source176 Node2055/Agent204/Edge854首试、双轴及Native Canvas分阶段完整数据验收详见[后继验证](../2026-10-18-gateway-stream/verification.md)。原d5、477失败/940拒收和所有RED保持原义，不以旧EXE或旧通过代填新包。
+
+## 2026-11-28 历史验收补录
+
+旧用户资料原副本未找到，当前 Native 使用新建隔离项目，参与测试的 EXE 与 71c9d34c 的原本机构建收据哈希一致。真实历史日志和当前现场分别核对。
+
+[本轮场景与附件](acceptance/round-1.json)。
