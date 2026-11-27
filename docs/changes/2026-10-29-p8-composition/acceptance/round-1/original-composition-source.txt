@@ -1,0 +1,1 @@
+{"entry":"TypeScript parser over original Git files","base":"792759611c60f698366b755f94198071c6c65c27","head":"0b675ec7011c9ca126ea8aa648ac8883b6f993bd","cssImportOrder":28,"jsxSha256":"55232d1d47d503034e3c4ef0922a84283c7297d3a9552bec9163ad4e0e5e6026","sameJsx":true}

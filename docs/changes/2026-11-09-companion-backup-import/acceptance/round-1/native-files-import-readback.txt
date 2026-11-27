@@ -1,0 +1,15 @@
+{
+  "candidate": "e10cafbac962ff6d2187f0ba2ae92e36c0f79d32",
+  "entry": "Windows native project_package preflight and import to temporary target",
+  "nodeBackupVersions": [
+    2,
+    3
+  ],
+  "checkedCases": {
+    "v2-v3-real-file-import": "real_node_v2_v3_backups_restore_all_assets_chats_and_extensions",
+    "preflight-source-readonly": "invalid_manifests_fail_before_writes_and_preserve_sources",
+    "publication-rollback": "import_faults_remove_only_owned_staging_and_can_retry"
+  },
+  "caseStatus": "passed",
+  "sourceHashBound": "f3ea9b4e429184e151aaa67fea5eeccabe6aa6e150cb5ae32f5b0b0d909f9bc7"
+}

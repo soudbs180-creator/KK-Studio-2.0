@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "companion-native-v2-v3-readback",
+      "platform": "cli",
+      "entryPoint": "Windows 上真实 Native 预检、导入和项目仓储入口",
+      "action": "在临时目录导入原 Companion 生成的 v2/v3 备份。逐项读回聊天、元数据、引用及原件，同时注入失败检查暂存清理。",
+      "expected": "预检无写入。发布后 Native 读回完整，源字节未变。失败保护源和目标，重试后能发布。",
+      "observed": "13 项 Windows 原生文件回归通过，覆盖两个实际备份格式、原件逐字节读回、回滚及重试。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "native-files-import-readback.txt"
+        }
+      ]
+    }
+  ]
+}

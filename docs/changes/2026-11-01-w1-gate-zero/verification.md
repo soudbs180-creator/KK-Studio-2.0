@@ -46,3 +46,9 @@
 - 包 A、B 已形成独立提交并通过各自定向门禁。
 - 包 C 已完成主线全量运行和逐项分类，但 228 项仍阻断完整交付；没有删除测试、加入 skip、降低重试或批量 dismiss。
 - 当前 W1 工作树仍是有界候选，未声称 Hosted、Desktop、真实 provider 或 release 已通过。
+
+## 2026-11-28 现场验收补证
+
+复杂度对应原提交 `3eae01c21ea7359201ca0d7b88aee92d093192bc`。Windows 临时文件重命名使用当前运行源码 `e10cafbac962ff6d2187f0ba2ae92e36c0f79d32`，错误注入仅作用于受控目录。此前 Edge 失败清单仍按原来源。
+
+[本轮场景与附件](acceptance/round-1.json)。

@@ -32,3 +32,9 @@ VITE_CAPABILITIES_INPAINT仅字符串true启用，默认关闭；测试注入独
 ## 未关闭项
 
 严格PNG零差异及原窄屏UI门禁仍未通过，TASK-MOD-P2保持PARTIAL；未做完整verify、独立审查、Tauri重建/重启、真实计费Provider/ComfyUI、Hosted、main整合。功能卡保持PARTIAL。P1-G、Zod严格依赖声明的4处URL限制及四文档其他P/STD/ORG继续各自开放；此卡不表示整套完成。主checkout21个dirty文件和四份原文须在提交前核对hash，实际回执单独外置。
+
+## 2026-11-28 现场验收补证
+
+原提交 `6ac48d6ce9c2867e953fe56ebf2f05fd55e475bb` 的 ON/OFF 回合为 `b4339b31-764c-4e7d-87f5-02481bff0475` 与 `bd66ac4f-cf4a-4a9a-bc94-df536372c20a`，受控上游，各 2/2。此次同态截图重新取得相同字节；原轮次像素失败原样保留。现行裁切切回重绘的缺陷由本次候选 `e10cafbac962ff6d2187f0ba2ae92e36c0f79d32` 修复并独立复验。
+
+[本轮场景与附件](acceptance/round-1.json)。

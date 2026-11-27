@@ -1,0 +1,45 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p8-original-jsx-css-order",
+      "platform": "cli",
+      "entryPoint": "原装配迁移前后的 Git 对象与 TypeScript AST",
+      "action": "抽出 App 主返回 JSX 及 CSS import，逐项比较原提交前后。",
+      "expected": "主返回结构与 28 条 CSS 导入顺序相同。",
+      "observed": "两个实际 Git 对象经同一解析工具比对，主返回与 CSS 顺序相同。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-composition-source.txt"
+        }
+      ]
+    },
+    {
+      "id": "p8-production-workspace-and-settings",
+      "platform": "browser",
+      "entryPoint": "生产 Web 工作台与设置入口",
+      "action": "以 1920 和 390 宽度打开真实项目并运行工作台、设置、关闭和稳定渲染采样。",
+      "expected": "两种宽度可完成导航，工作台保持活动项目和现有会话。",
+      "observed": "原两组浏览器用例 2/2 通过，保留 390 工作台及 1920 设置截图。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "workspace-390.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "settings-1920.png"
+        }
+      ]
+    }
+  ]
+}

@@ -63,3 +63,9 @@ TASK-MOD-MODEL-DRAFT：现有浏览器供应商通知测试在已保存元数据
 MODEL-DRAFT补充复核：整对象签名仍因enabled/isDefault偏好变化重置草稿，独审预检指出后补真实默认/启停RED。签名现仅账号/模型及实际回填的kind/sizes/family/variant/aliases/image；增强浏览器包含默认/启停/原保存及真实元数据false/3更新，1/1通过。最终根2405通过/20跳过/0失败、类型0、增量lint0、production build0（model-draft-final-*）；Hosted cc8e5f7c Mobile与deploy-linux success，verify同3项基线失败，非全套通过。
 
 455cbb6d MODEL-DRAFT获得正式只读增量PASS，偏好丢草稿问题关闭。随后最终UI门真实失败：ProviderModelCatalog412行超过400（final-58-ui.log/exit1保留）；仅将型号显示分组三个受控输入原样提取ModelDisplayFields，父组件387行，未放宽边界。源码属性/标签/限制/回调AST一致（model-fields-jsx-proof-v2.log；最初printer受缩进影响的失败保留），ui:check0、类型0、增量lint0、根2405通过/20跳过/0失败；重新构建及四浏览器/当前SHA补审与桌面构建以最终回执为准。旧455构建不冒称提取后构建。
+
+## 2026-11-28 现场验收补证
+
+原装配比对为 `792759611c60f698366b755f94198071c6c65c27` 到 `0b675ec7011c9ca126ea8aa648ac8883b6f993bd`。新浏览器用当前源码 `e10cafbac962ff6d2187f0ba2ae92e36c0f79d32`，报告 SHA-256 为 `93a970d90de29e1094144cfd8ea10fe5bb6f93a54ce21d057d36fb848450e27d`。两套源码的历史像素对拍与硬件结果保持原出处。
+
+[本轮场景与附件](acceptance/round-1.json)。
