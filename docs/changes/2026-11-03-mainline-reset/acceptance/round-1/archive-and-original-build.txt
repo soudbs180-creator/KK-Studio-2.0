@@ -1,0 +1,38 @@
+{
+  "source": "71064b0e38de58aacd704c75da0be36deae37743",
+  "rebuiltAsset": "index-BgoEbRgA.js",
+  "sha256MatchesHistoricEntry": "b53028fcd9172ffe916abb1820986ec30e34b49c8d0052edd676aea8b193b5c6",
+  "run": "1ad6f44f-ffa0-4eda-b204-03d957f62b99",
+  "reportSha256": "c8e0fb539961b94c7cf5ac152a242c3d177f691d8229b1ae052a3b4bcd5043ac",
+  "stats": {
+    "startTime": "2026-11-27T16:21:24.743Z",
+    "duration": 23554.677,
+    "expected": 18,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "archivedDocuments": [
+    {
+      "sourcePath": "docs/PROGRESS.md",
+      "archivedPath": "docs/archive/PROGRESS_20261103.md",
+      "linesRetained": 1437,
+      "beforeSha256": "9c27bd5c439a3010f43a4db9a3bf17e068c00c0b09707faf1a45bf96a98d5062",
+      "archivedSha256": "9c06399033596d24e77ab7d07454890835c443af587981e61a9143601ae86b74"
+    },
+    {
+      "sourcePath": "docs/governance/PROJECT_STATE.md",
+      "archivedPath": "docs/archive/PROJECT_STATE_20261103.md",
+      "linesRetained": 104,
+      "beforeSha256": "6274c49fcdd1c352f8b6cebc9af65d860ef47baa720d94765306be32f2b9ca5c",
+      "archivedSha256": "517f5bab72199c0b0d7435c05a24e83ec2e0a1fa08a922284d173876c4681937"
+    },
+    {
+      "sourcePath": "docs/governance/AI_HANDOFF.md",
+      "archivedPath": "docs/archive/AI_HANDOFF_20261103.md",
+      "linesRetained": 120,
+      "beforeSha256": "68e3af81f5358d2a03043a3801c755ab6d3e410b80546a302f331faef0e044ee",
+      "archivedSha256": "dbdd4b78b0a7b64c945ff3886cd320e9cb174bcdb21b59eac6a3dac2a338fa79"
+    }
+  ]
+}
