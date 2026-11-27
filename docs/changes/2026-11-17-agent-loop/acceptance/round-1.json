@@ -1,0 +1,41 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "agent-loop-durable-checkpoint-replay",
+      "platform": "cli",
+      "entryPoint": "生产 runAgentLoop 与 resume 嵌入接口",
+      "action": "先执行读阶段并等待审批，将检查点写入隔离文件。第二个进程恢复状态并核对修订后只执行待批准写入。",
+      "expected": "等待动作不计步，重启不重放已经读取的阶段，成本按每一步累计。",
+      "observed": "停在 parked，1 步、消耗 2。第二进程取得 done，累计 2 步、消耗 5，实际宿主文本文件修订推进一次。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "agent-loop-runtime.txt"
+        }
+      ]
+    },
+    {
+      "id": "agent-loop-stop-branches",
+      "platform": "cli",
+      "entryPoint": "生产 Agent Loop 执行接口",
+      "action": "逐项运行零步上限、一步上限、无上下文、预算、故障与中断的受控宿主回调。",
+      "expected": "限制在调用下一步前生效，显式中止或错误有自己的终态。",
+      "observed": "观察到 max_steps、no_next_context、cost_limit、error、interrupted。零步上限没有执行宿主回调。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "agent-loop-runtime.txt"
+        }
+      ]
+    }
+  ]
+}

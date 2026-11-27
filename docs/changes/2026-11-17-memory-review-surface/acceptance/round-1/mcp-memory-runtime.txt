@@ -1,0 +1,6 @@
+{"action":"kk_memory_list","transport":"MCP SDK","succeeded":true}
+{"action":"kk_memory_edit","transport":"MCP SDK","succeeded":true}
+{"action":"kk_memory_list","transport":"MCP SDK","succeeded":true}
+{"action":"kk_memory_delete","transport":"MCP SDK","succeeded":true}
+{"action":"kk_memory_restore","transport":"MCP SDK","succeeded":true}
+{"operation":"in-flight stale project receipt","rejected":true}

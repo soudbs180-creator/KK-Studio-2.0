@@ -1,0 +1,41 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "headless-production-sdk-approval",
+      "platform": "cli",
+      "entryPoint": "createHeadlessApp 经 MCP SDK 的 plan 工具入口",
+      "action": "同一进程启动生产工具目录，使用受控 HTTP 模型，先拒绝再批准单兵和团队派单。",
+      "expected": "未授权时没有派单；获批时返回真实运行记录，限流后收敛。",
+      "observed": "拒批 0 个请求。单兵和团队累计 3 个本机请求，限流后新增 1 个请求并收敛。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "headless-sdk-runtime.txt"
+        }
+      ]
+    },
+    {
+      "id": "headless-production-project-scope",
+      "platform": "cli",
+      "entryPoint": "MCP SDK 的 assets 和 config 工具入口",
+      "action": "写入并回读受控项目，操作记忆、拆层、宫格、参考图。触发旧作用域操作并切换上下文。",
+      "expected": "审批和保存由宿主管，活动项目切换使过期结果拒绝且撤回工具。",
+      "observed": "持久修订读回为 9。旧作用域在途写入拒绝，连接上的工具目录撤回至 0。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "headless-sdk-runtime.txt"
+        }
+      ]
+    }
+  ]
+}
