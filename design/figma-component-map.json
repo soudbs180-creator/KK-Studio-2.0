@@ -4,6 +4,16 @@
   "description": "Figma component/master <-> local implementation <-> token prefix <-> sync status. Rules: docs/FIGMA-SYNC.md §3-§4. Managed base components and icons registered for 100% tokenization.",
   "components": [
     {
+      "id": "stage-visual-direction",
+      "name": "视觉分工与构图预览",
+      "pen": { "page": "05 · UI交互与界面状态", "nodeId": "M6D0t" },
+      "local": { "paths": ["src/components/StageVisualDirection.tsx", "src/components/StagePlanDesignInputs.tsx"] },
+      "tokens": ["--kk-space", "--kk-hit"],
+      "status": "SYNCED",
+      "verifiedAt": "2026-11-27",
+      "notes": "审批卡内按需展开视觉分工、镜头和构图。主体与留白区由方案坐标渲染。"
+    },
+    {
       "id": "visual-dna-rule-management",
       "name": "视觉基因与规则管理",
       "pen": {"page": "05 · UI交互与界面状态", "nodeId": "yTP0W"},

@@ -27,7 +27,7 @@ AgentHost 可注入 `mcpProjection`，共享动作经 MCP 同源投影（ADR-040
 - 2026-11-06 `6891d5b9`：硬件调度、外部 Bridge、防碰撞。
 - FEAT-009 对话、FEAT-030 Agent 编排、FEAT-020 长期记忆、FEAT-038 模型网关均 PARTIAL / PROTOTYPE。
 - ADR-022：每 chat 保存主 Agent 选择、新聊天默认 Codex、切换保留输入不发送。
-- KVIS 方向比选、审核、费用、接管及隔离试稿共用审批。
+- KVIS 区分规划、执行和审核角色，沿用阶段审批。
 
 ## 决策与坑
 

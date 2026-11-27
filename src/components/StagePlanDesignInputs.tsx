@@ -4,6 +4,7 @@ import {
 } from "../../packages/creation-contracts/index.ts";
 import { visualPlanDnaNotes } from "../domain/visualPlanDna.ts";
 import { VisualInputThumbnail } from "./VisualReferenceEditor";
+import StageVisualDirection from "./StageVisualDirection";
 
 export default function StagePlanDesignInputs({
   proposal,
@@ -16,6 +17,7 @@ export default function StagePlanDesignInputs({
   const refs = proposal.assetBindings.appliedDnaRuleRefs;
   return (
     <>
+      <StageVisualDirection key={proposal.planId} plan={proposal} />
       {confirmed && (
         <section
           className="visual-inputs-group"

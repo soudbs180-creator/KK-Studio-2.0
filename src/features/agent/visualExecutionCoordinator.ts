@@ -1,4 +1,17 @@
 import type { Stage, StagePlan } from "../../domain/stagePlan.ts";
+import type { VisualPlanDagStep } from "../../../packages/creation-contracts/index.ts";
+import {
+  visualRoleForStep,
+  visualRoleLabels,
+} from "../../domain/visualDirectionPlanning.ts";
+
+export function assertVisualStepRole(step: VisualPlanDagStep): void {
+  const expected = visualRoleForStep[step.kind];
+  if (expected !== step.role)
+    throw new Error(
+      `视觉步骤「${step.title}」须由${visualRoleLabels[expected]}处理。`,
+    );
+}
 
 export function assertVisualPlanScope(
   plan: StagePlan,
@@ -16,7 +29,7 @@ export function assertVisualStageAdmission(
   stage: Stage,
   canReview = false,
 ): void {
-  if (!stage.workItems.some((work) => work.visualStep)) return;
+  if (!plan.visual && !stage.workItems.some((work) => work.visualStep)) return;
 
   if (
     plan.stages.some(
@@ -24,6 +37,24 @@ export function assertVisualStageAdmission(
     )
   ) {
     throw new Error("前一阶段结果尚未通过审批，请先完成前一阶段。");
+  }
+  if (plan.visual) {
+    for (const { visualStep } of stage.workItems) {
+      const authored = plan.visual.proposal.taskDependencies.find(
+        ({ stepId }) => stepId === visualStep?.id,
+      );
+      if (!authored || authored.kind !== visualStep?.kind)
+        throw new Error("阶段与已审批的视觉方案不符，未发送任务。");
+      assertVisualStepRole(authored);
+      if (
+        authored.kind === "review" &&
+        authored.skillId &&
+        authored.skillId !== "visual.image-quality-assess"
+      )
+        throw new Error(
+          `审核技能 ${authored.skillId} 尚未接入专用能力，未发送任务。`,
+        );
+    }
   }
   const unsupported = stage.workItems.find(
     ({ visualStep, kind }) =>

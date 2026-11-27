@@ -24,7 +24,10 @@ import {
   visualReviewReportSchema,
   type VisualReviewReport,
 } from "../../../packages/creation-contracts/visualReview.ts";
-import { assertVisualPlanScope } from "./visualExecutionCoordinator.ts";
+import {
+  assertVisualPlanScope,
+  assertVisualStepRole,
+} from "./visualExecutionCoordinator.ts";
 import {
   replanAfterTakeover,
   snapshotVisualReferences,
@@ -484,6 +487,7 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
     if (!project.activeChatId) throw new StagePlanError("请先打开画布对话。");
     if (proposal.collaborationMode === "takeover")
       throw new StagePlanError("人工接管中，请从当前画布重新提出视觉方案。");
+    proposal.taskDependencies.forEach(assertVisualStepRole);
     assertProjectVisualInputs(project, proposal);
     const existing = project.stagePlans?.find(
       ({ id }) => id === proposal.planId,

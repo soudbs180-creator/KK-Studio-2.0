@@ -10,6 +10,7 @@ import { compileVisualPlanToStagePlan } from "../../src/domain/visualPlanCompile
 import { nextStageWorkItem } from "../../src/features/agent/orchestrator.ts";
 import { normalizeStagePlan } from "../../src/domain/stagePlan.ts";
 import { prepareVisualStagePlan } from "../../src/domain/visualPlanCompiler.ts";
+import { assertVisualStageAdmission } from "../../src/features/agent/visualExecutionCoordinator.ts";
 
 import {
   goal,
@@ -18,6 +19,48 @@ import {
   timestamp,
   visualPlan,
 } from "../support/kvisPlanFixture.ts";
+
+test("the visual director cannot submit or resume a generation stage as its author", () => {
+  const project = createProject({
+    prompt: goal,
+    model,
+    kind: "image",
+    attachments: [],
+  });
+  const input = visualPlan([step("generate", "generate", "visual_director")]);
+  input.projectId = project.id;
+  const orchestrator = createStageOrchestrator({
+    getProject: () => project,
+    commit: () => assert.fail("should reject the proposed plan"),
+  });
+  assert.throws(
+    () => orchestrator.proposeVisualPlan(input, null),
+    /须由视觉设计师/,
+  );
+  const stored = prepareVisualStagePlan(
+    input,
+    project.activeChatId!,
+    timestamp,
+  );
+  assert.throws(
+    () => assertVisualStageAdmission(stored, stored.stages[0]),
+    /须由视觉设计师/,
+  );
+});
+
+test("a specialist review cannot fall through to general review", () => {
+  const input = visualPlan([
+    {
+      ...step("review", "review", "visual_reviewer"),
+      skillId: "visual.product-consistency-check",
+    },
+  ]);
+  const stored = prepareVisualStagePlan(input, "fixture-chat", timestamp);
+  assert.throws(
+    () => assertVisualStageAdmission(stored, stored.stages[0], true),
+    /visual.product-consistency-check 尚未接入专用能力/,
+  );
+});
 
 test("ordinary stage order still preserves successful dependencies", () => {
   const plan = compileVisualPlanToStagePlan(
