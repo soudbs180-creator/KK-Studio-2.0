@@ -1,0 +1,49 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "production-composers-and-shell",
+      "platform": "browser",
+      "entryPoint": "生产页面首页、项目画布和工作台",
+      "action": "打开首页输入与画布模型、参数菜单，再进入真实生产工作台。",
+      "expected": "首页桌面输入区为 736 × 152，画布操作胶囊容纳参数文字，生产工作台沿用当前 Pen 表面和控制几何。",
+      "observed": "首页、画布参数弹层和生产工作台断言通过。截图保留实际构建中的页面布局。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "home-composer-1920.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "production-workspace-1920.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "canvas-composer.png"
+        }
+      ]
+    },
+    {
+      "id": "extension-catalog-alignment",
+      "platform": "browser",
+      "entryPoint": "工作台侧栏的扩展技能库",
+      "action": "打开技能库，查看分类、筛选搜索、技能列表及权限说明。",
+      "expected": "标题、分类、卡片和说明共用左轴。筛选搜索在分类右侧，搜索框贴内容右轴。",
+      "observed": "浏览器读取元素边框盒后通过相应轴线和居中断言。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "extensions-1920.png"
+        }
+      ]
+    }
+  ]
+}
