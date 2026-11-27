@@ -230,6 +230,17 @@ function assertRevision(plan: StagePlan, expectedRevision: number): void {
 }
 
 /** 结果被拒后，使选中项及其所有下游依赖失效，避免复用旧素材或旧审批。 */
+function isRejectedVisualGuide(
+  plan: StagePlan,
+  stage: StagePlan["stages"][number],
+) {
+  return (
+    stage.status === "blocked" &&
+    stage.workItems[0]?.status === "succeeded" &&
+    isVisualGuideStage(plan, stage)
+  );
+}
+
 function reworkRejectedResults(
   plan: StagePlan,
   stageIndex: number,
@@ -906,6 +917,10 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
       const project = projectOrThrow(projectId);
       const plan = readPlan(project, planId);
       assertRevision(plan, revision);
+      if (plan.stages.some((stage) => isRejectedVisualGuide(plan, stage)))
+        throw new StagePlanError(
+          "构图结果已拒绝，请调整构图并提交新的视觉方案。",
+        );
       const next = replanAfterTakeover(project, plan);
       persist(project, next);
       return next;
@@ -1146,13 +1161,38 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
             ? "blocked"
             : "doing",
       );
-      let next =
-        input.gate === "result" && input.decision === "reject"
-          ? reworkRejectedResults(advanced, input.stageIndex, input.reworkItems)
-          : advanced;
       const stage = plan.stages.find(
         ({ index }) => index === input.stageIndex,
       )!;
+      const rejectsResult =
+        input.gate === "result" && input.decision === "reject";
+      if (rejectsResult && isVisualGuideStage(plan, stage)) {
+        if (input.directionReportId !== undefined)
+          throw new StagePlanError("当前操作不接受方向选择。");
+        const blocked = casAdvanceStage(
+          advanced,
+          stage.index,
+          "doing",
+          "blocked",
+        );
+        const rejected = {
+          ...blocked,
+          stages: blocked.stages.map((entry) =>
+            entry.index === stage.index
+              ? {
+                  ...entry,
+                  resultSummary:
+                    "构图结果已拒绝，请调整构图并提交新的视觉方案。",
+                }
+              : entry,
+          ),
+        };
+        persist(project, rejected);
+        return rejected;
+      }
+      let next = rejectsResult
+        ? reworkRejectedResults(advanced, input.stageIndex, input.reworkItems)
+        : advanced;
       if (
         input.decision === "approve" &&
         input.gate === "result" &&
@@ -1245,6 +1285,11 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
       const project = projectOrThrow(expectedProjectId);
       const plan = readPlan(project, planId);
       assertRevision(plan, expectedRevision);
+      const stage = plan.stages.find(({ index }) => index === stageIndex);
+      if (stage && isRejectedVisualGuide(plan, stage))
+        throw new StagePlanError(
+          "构图结果已拒绝，请调整构图并提交新的视觉方案。",
+        );
       const requeued = retryStageWorkItems(plan, stageIndex);
       const next = casAdvanceStage(requeued, stageIndex, "blocked", "doing");
       persist(project, next);
@@ -1374,7 +1419,7 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
         {
           name: "plan_patch_stage",
           description:
-            "提交设计方案到任务工作台，等待用户审阅。KVIS 输入 { visualPlan, expectedRevision, idempotencyKey }，visualPlan 使用 VisualPlan v1 且 projectId 必须是当前项目。用户要求方向比选时可用 directionComparison:{drafts:[{stepId,brief}],reviewStepId,finishStepId,draftSize?}，2 至 3 个不同独立 generate 草稿、一个依赖全部草稿的 review 和一个仅依赖 review 的 generate，设置正数预算上限。本机构图归档可独立用 control_prep 步骤，role 为 visual_designer，skillId 与 selectedSkillIds 均使用 visual.svg-composition-control。通用计划使用 { id?, expectedRevision, idempotencyKey, title, stages }。新计划 expectedRevision:null，重放用当前 revision，修改请用新 id。",
+            "提交设计方案到任务工作台，等待用户审阅。KVIS 输入 { visualPlan, expectedRevision, idempotencyKey }，visualPlan 使用 VisualPlan v1 且 projectId 必须是当前项目。用户要求方向比选时可用 directionComparison:{drafts:[{stepId,brief}],reviewStepId,finishStepId,draftSize?}，2 至 3 个不同独立 generate 草稿、一个依赖全部草稿的 review 和一个仅依赖 review 的 generate，设置正数预算上限。本机构图归档可独立用 control_prep 步骤，role 为 visual_designer，requiresApprovalGate 为 plan，skillId 与 selectedSkillIds 均使用 visual.svg-composition-control。通用计划使用 { id?, expectedRevision, idempotencyKey, title, stages }。新计划 expectedRevision:null，重放用当前 revision，修改请用新 id。",
           invoke(input) {
             if (Object.hasOwn(input, "visualPlan")) {
               try {

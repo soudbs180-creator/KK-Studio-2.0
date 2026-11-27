@@ -522,6 +522,63 @@ test("an approved composition preparation stage archives its reference without a
     runtime.run(runtime.projectId, runtime.target(1)),
     /前一阶段结果尚未通过审批/,
   );
+  const rejected = runtime.orchestrator.decideStage({
+    ...runtime.target(),
+    gate: "result",
+    decision: "reject",
+    reworkItems: [{ id: "guide", prompt: "主体改为靠右" }],
+  });
+  assert.equal(rejected.stages[0].status, "blocked");
+  assert.equal(
+    runtime.getProject().items.find(({ id }) => id === "reference-guide")
+      ?.assetId,
+    guide?.workItems[0].assetId,
+  );
+  assert.throws(
+    () => runtime.orchestrator.retryStage(target.planId, 0, rejected.revision),
+    /提交新的视觉方案/,
+  );
+  await assert.rejects(
+    runtime.run(runtime.projectId, runtime.target()),
+    /请先批准当前阶段计划/,
+  );
+  assert.equal(guideCalls, 1);
+});
+
+test("a later composition step cannot run when its authored plan approval is absent", async () => {
+  const input = visualGuidePlan();
+  input.taskDependencies = [
+    step("generate", "generate", "visual_designer"),
+    {
+      ...input.taskDependencies[0],
+      dependsOn: ["generate"],
+      requiresApprovalGate: undefined,
+    },
+  ];
+  const runtime = visualStageRuntime(input, {
+    managed: true,
+    approveVisualBudget: async () => true,
+    async archiveVisualGuide() {
+      assert.fail("an ungated stage must never call the archive");
+    },
+  });
+  const initial = runtime.target();
+  await runtime.run(runtime.projectId, initial, {
+    ...initial,
+    gate: "plan",
+    decision: "approve",
+  });
+  runtime.orchestrator.decideStage({
+    ...runtime.target(),
+    gate: "result",
+    decision: "approve",
+  });
+  const target = runtime.target(1);
+  await assert.rejects(
+    runtime.run(runtime.projectId, target),
+    /视觉步骤 guide 尚未接入专用能力/,
+  );
+  assert.deepEqual(runtime.target(1), target);
 });
 
 test("composition preparation requires a selected skill and an installed archive port", async () => {

@@ -34,6 +34,7 @@ export function isVisualGuideStage(plan: StagePlan, stage: Stage): boolean {
   const operation = stage.workItems[0]?.visualStep;
   const skill = "visual.svg-composition-control";
   return (
+    stage.approvalGate === "plan" &&
     stage.workItems.length === 1 &&
     operation?.kind === "control_prep" &&
     proposal?.toolAndModelRouting.selectedSkillIds.includes(skill) === true &&
@@ -106,9 +107,14 @@ export function assertVisualStageAdmission(
           `审核技能 ${authored.skillId} 尚未接入专用能力，未发送任务。`,
         );
     }
+    if (
+      canArchiveGuide &&
+      expectedStage.approvalGate === "plan" &&
+      isVisualGuideStage(plan, stage)
+    )
+      return;
     authorizedWork = expectedStage.workItems;
   }
-  if (canArchiveGuide && isVisualGuideStage(plan, stage)) return;
   const unsupported = authorizedWork.find(
     ({ visualStep, kind }, index) =>
       visualStep !== undefined &&
