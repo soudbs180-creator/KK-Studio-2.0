@@ -20,3 +20,9 @@ PARTIAL；实现与限定回归已完成，独立审查及主线交付未完成�
 日志、原始run目录、SHA清单与最终源码回执在容器 `output/p3-decoupling-2026-10-28/`。源码检查点7550ac2a后继续补真实StoragePort及Codex分发修复；浏览器报告metadata保存检查点SHA，实际脏树源码/构建指纹由最终回执绑定，不能将其冒充干净提交构建。
 
 保留中间失败：首次28个接线/夹具问题、同名R8、UI barrel的CSS顺序、并行build导致EPERM、旧“储存/登录账号/本地”测试定位及P2旧PNG差异。已修复项有新日志，旧日志不改。未验证：独立审查、Tauri/安装包、真实Provider、Hosted、完整verify及main合入；四份原文总范围没有全部完成。
+
+## 2026-11-28 现场验收补证
+
+生产源码 `e10cafbac962ff6d2187f0ba2ae92e36c0f79d32`，正式浏览器运行 `cb0b1aa0-853f-4e7a-9ac3-3d325db6118c`，报告 SHA-256 `93a970d90de29e1094144cfd8ea10fe5bb6f93a54ce21d057d36fb848450e27d`。 本轮相关规格 14 项均首轮通过。现行依赖门禁相对固定主线 R4 为零。 外部 Provider、旧原生、历史像素与独审按原包的记录范围。
+
+[本轮场景与附件](acceptance/round-1.json)。

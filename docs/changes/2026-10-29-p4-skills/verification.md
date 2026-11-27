@@ -19,3 +19,9 @@ PARTIAL；本目标原有20条R1边已清零。P4源码收敛完成：367条唯�
 当前完整verify未完成；P3原9项浏览器失败仍开放，未据此改产品UI。独立审查NOT_VERIFIED（用户不使用子代理），Tauri/真实Provider/Hosted/main未验；四份需求的其他P、STD和ORG任务仍开放。所有阶段保持PARTIAL，不能以R1=0或source fixture证明全部交付。
 
 最终补验：ON run ce94fccb-431a-43a0-81c2-81a72fe70cf4 为5/5，OFF run 085777bb-4dee-4cf1-bcdb-4e6b7f961bb0 为9/9，Agent另3/3重复通过。本机服务实际Edge生产smoke通过。与P3的归一化任务/资产/HTTP/DOM也一致。严格PNG仍失败：native-before在(1182,988)有1个像素/1灰阶差异，其余3张相同；本次OFF同路径4/4通过且重复PNG相同，没有在本次同路径重复中复现该差异。保留历史相同位置波动证据，不把严格零差异记为PASS。包体按同一gzip量测为257762→272631字节，+14869，预算16384字节内；构建日志Vite报告约274.92KB。原始图、源码/构建/归档SHA与完整限制见容器output/p4-p5-2026-10-29/final-receipt.json。
+
+## 2026-11-28 现场验收补证
+
+原 P4 `972adc011e040b6db76284de1daea42d8b2167cb`. 当前技能浏览器回合 `cacd5ac4-2bd2-41e2-b660-bb400e22e509`，报告 SHA-256 为 `2ce6059fe71108a0afc52888b33ac0331cf5d7ed9d9aa21492f7004b52f55cdc`。应用范围使用隔离浏览器草稿。
+
+[本轮场景与附件](acceptance/round-1.json)。

@@ -1,0 +1,41 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "chat-migration-native-original-and-restart",
+      "platform": "cli",
+      "entryPoint": "Windows 原生项目库迁移和重启恢复入口",
+      "action": "在隔离根目录迁移旧资料，读回归档字节并真实关闭后重开文件仓，检查失败中断恢复和未来格式拒绝。",
+      "expected": "历史文件保全，原生主备与权威标记保持，失败可以继续执行或安全停止。",
+      "observed": "12 个 Windows 文件 I/O 场景通过，包括真实仓储重开、旧写者保护与未知快照拒绝。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "isolated-native-migration.txt"
+        }
+      ]
+    },
+    {
+      "id": "chat-migration-web-scope",
+      "platform": "browser",
+      "entryPoint": "生产 Edge 项目库中的普通历史对话",
+      "action": "进入旧聊天，分别编辑和发送并在离线重新打开实际项目。",
+      "expected": "项目和会话的草稿保持原归属，可从浏览器实际存储回读。",
+      "observed": "普通旧聊天通过项目、会话权威及手机宽重开的实际回归。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "legacy-chat-reopened-phone.png"
+        }
+      ]
+    }
+  ]
+}

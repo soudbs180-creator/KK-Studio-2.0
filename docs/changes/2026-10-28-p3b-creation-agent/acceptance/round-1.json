@@ -1,0 +1,28 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p3b-agent-compose-and-project-scope",
+      "platform": "browser",
+      "entryPoint": "实际项目对话、Agent 执行和平台草稿",
+      "action": "切换对话执行入口，从工作台送入受控请求，检查发送按冻结项目与附件作用域结算。",
+      "expected": "旧聊天进入正确的链路，迟到结果和附件只写所属项目，Agent 状态随实际事件回执。",
+      "observed": "受控本机 Agent 协议与相邻对话、附件用例全部通过，执行态有真实界面证据。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "agent-execution-1920.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "current-architecture.txt"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "native-cost-receipt-identity-and-persistence",
+      "platform": "cli",
+      "entryPoint": "生产归档恢复与 Windows 原生项目包读回",
+      "action": "给恢复器提供显式估价、后一张冲突报价和异项目报价；再通过原生包验证费用回执身份往返。",
+      "expected": "首张估价按真实任务绑定，异项目和后续冲突不改原价，token 与模拟费用保持独立。",
+      "observed": "首张 0.08 USD 保留，异身份状态待核对且无报价。Windows 本地项目包实际完成回执往返。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "task-archive-quote-readback.txt"
+        }
+      ]
+    }
+  ]
+}

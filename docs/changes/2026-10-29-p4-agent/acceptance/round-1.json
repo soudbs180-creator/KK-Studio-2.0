@@ -1,0 +1,32 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p4-agent-public-route-behavior",
+      "platform": "browser",
+      "entryPoint": "实际 Agent 会话主页及画布执行状态",
+      "action": "启动和恢复当前会话，通过共享 Agent 入口发送受控流程，展开或收起执行过程。",
+      "expected": "连接恢复可达，显示信息来自实际会话而非重复的状态来源，异常后仍能继续。",
+      "observed": "六组连接恢复及一组状态执行用例通过，窄窗真实入口及执行态可读。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "agent-home-ready-390.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "agent-execution-390.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "original-p4-architecture.txt"
+        }
+      ]
+    }
+  ]
+}

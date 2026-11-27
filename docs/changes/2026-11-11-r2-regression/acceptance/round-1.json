@@ -1,0 +1,45 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "r2-original-source-index-match",
+      "platform": "cli",
+      "entryPoint": "原 R2 证据索引与对应 Git 对象",
+      "action": "按原索引查找三组旧任务的意图、规格和路线，复制并读回原 SHA-256。",
+      "expected": "命中可读来源的原文件哈希、大小一致。",
+      "observed": "九份原文匹配并逐份恢复。旧安装器和未命中的外部运行日志仍缺。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-archive-source-readback.txt"
+        }
+      ]
+    },
+    {
+      "id": "r2-production-default-and-enabled-tabs",
+      "platform": "browser",
+      "entryPoint": "生产 Edge 的默认设置、任务工作台和单独开启的构建",
+      "action": "验证正式四渠道和官方表单，先在默认构建核对 Plan/Export 关闭，再在单独开关构建核对批准和页签可达。",
+      "expected": "默认行为遵守开关，启用后真实工作台触发受控流程。",
+      "observed": "生产网络设置与默认场景通过，开关套件 25/25 通过。当前全量 verify 退出 0。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "r2-network-existing-fields.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "r2-enabled-workbench.png"
+        }
+      ]
+    }
+  ]
+}

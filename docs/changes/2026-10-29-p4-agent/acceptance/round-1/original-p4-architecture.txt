@@ -1,0 +1,3 @@
+Original dependency scan at 972adc011e040b6db76284de1daea42d8b2167cb against cf73c8425b359035e99da5f8a5db5b0db7697080
+Architecture: R1=0, R2=11, R3=0, R4=0, R5=0, R6=2, R7=0, R8=0; 0 violations.
+No tracked CSS source changed in the exact original diff.

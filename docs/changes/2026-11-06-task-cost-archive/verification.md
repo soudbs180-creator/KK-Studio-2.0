@@ -21,3 +21,9 @@
 - 执行：Cursor，按雷达信箱接力。基准 `main@0ef0064e`。
 - 复跑 `taskCostArchive.test.ts`、`providerCostReceipt.test.ts`、`taskCostReceipt.test.ts`：15 项通过。桌面边界是测试注入的 `task_host_list`，不是已安装的 Desktop，也没有向供应商发起扣费。
 - 账本 `TASK-TASKSTATE-002` 改为记录上述事实，状态保持 PARTIAL。旧句「生产归档路径没有消费 applyTaskCostReceipt」已过时。
+
+## 2026-11-28 现场验收补证
+
+当前源码 `e10cafbac962ff6d2187f0ba2ae92e36c0f79d32`。宿主响应来自隔离夹具，Native 项目包进行真实本地写入和读取。无外部供应商费用请求。
+
+[本轮场景与附件](acceptance/round-1.json)。

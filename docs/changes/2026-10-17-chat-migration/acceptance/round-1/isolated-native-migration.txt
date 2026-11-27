@@ -1,0 +1,10 @@
+{
+  "source": "e10cafbac962ff6d2187f0ba2ae92e36c0f79d32",
+  "entry": "Windows native_root_authority in an isolated repository",
+  "archivedOriginalBytes": true,
+  "realFileRestart": true,
+  "resumablePublicationFailures": true,
+  "rejectedFutureSnapshots": true,
+  "verifiedCases": 12,
+  "fullLogSha256": "469e4dac61deaed3067f998e8152ac2fa27c43b47a99ce5933060424e0573a19"
+}

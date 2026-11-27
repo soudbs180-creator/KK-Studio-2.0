@@ -112,3 +112,9 @@ Desktop/Web 2.1.37（Mobile 2.1.1规划），冻结源码89b8291b；默认原9�
 ### 剩余边界
 
 本任务保持PARTIAL/NOT_VERIFIED：本地保全、迁移、编辑、历史持久化和运行恢复完成；正常新回复仍需账号解除额度后一次明确受理及回复实测。当前150任务85DONE、49PARTIAL、12TODO、3BLOCKED、1IN_PROGRESS，65开放；未批量关闭旧统一/Provider/12AI/垃圾箱/账号/VPS/Web/Mobile/签名任务，也未提升37功能成熟度或冒填runtimeEvidence。后续从现有v3继续，绝不将旧v2覆盖默认库。无push/merge/远端规则修改或发布；Delivery和最终文档精确HEAD复审以提交后外部收据为准。
+
+## 2026-11-28 现场验收补证
+
+生产源码 `e10cafbac962ff6d2187f0ba2ae92e36c0f79d32`，正式浏览器运行 `cb0b1aa0-853f-4e7a-9ac3-3d325db6118c`，报告 SHA-256 `93a970d90de29e1094144cfd8ea10fe5bb6f93a54ce21d057d36fb848450e27d`。 Windows 场景使用自有隔离数据。Node Companion 与 Native 各自运行的原外部证据单列。
+
+[本轮场景与附件](acceptance/round-1.json)。

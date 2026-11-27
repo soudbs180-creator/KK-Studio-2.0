@@ -1,0 +1,31 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "r2-original-provider-disclosure",
+      "platform": "browser",
+      "entryPoint": "原 R2 生产 Edge 的首页模型菜单与设置",
+      "action": "按原提交进入模型接入，选择官方 API、查看渐进披露和紧凑渠道，并实际保存模型和连接。",
+      "expected": "保存之间边界清楚，模型选取保留明确连接身份，四个现行于该提交的频道显示。",
+      "observed": "原三个焦点测试全通过，官方连接保存、紧凑主题设置和模型选择来源可读。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "original-api-model.jpg"
+        },
+        {
+          "type": "screenshot",
+          "file": "original-settings-save.jpg"
+        },
+        {
+          "type": "screenshot",
+          "file": "original-settings-channels.jpg"
+        }
+      ]
+    }
+  ]
+}
