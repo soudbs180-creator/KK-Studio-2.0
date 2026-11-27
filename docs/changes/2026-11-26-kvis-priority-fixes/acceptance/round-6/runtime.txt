@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "checks": [
+    "Public catalog fixture went through the real read-only client; native cancellation starts zero generation requests and writes no budget reservation.",
+    "The next stage sees the first stage's reserve; cancelling the over-budget confirmation keeps generation count at one.",
+    "Taking over before dispatch and replanning preserved the first asset and reserve, and did not submit the pending work.",
+    "Explicit approval resumed just the replanned stage; its new output returned to result review.",
+    "Taking over after dispatch retained the original unknown supplier task, and even another explicit attempt did not resend it."
+  ],
+  "requests": [
+    {
+      "model": "gpt-image-1",
+      "n": 1
+    },
+    {
+      "model": "gpt-image-1",
+      "n": 1
+    },
+    {
+      "model": "gpt-image-1",
+      "n": 1
+    }
+  ],
+  "quotes": 6,
+  "prompts": [
+    "Owned Windows confirmation",
+    "Owned Windows confirmation",
+    "Owned Windows confirmation",
+    "Owned Windows confirmation",
+    "Owned Windows confirmation"
+  ],
+  "pageErrors": [],
+  "hash": "5186de7fb730dd5aa29ca2cda74ccf4d480cb0a3a4a6639746cbf648860a16dd",
+  "scripts": [
+    "http://tauri.localhost/assets/index-CYE3-e0W.js"
+  ],
+  "publicCatalog": {
+    "readOnly": true,
+    "success": false,
+    "reason": "供应商地址解析到了受限网络"
+  },
+  "credentialCleaned": true
+}
