@@ -62,6 +62,36 @@ test("a specialist review cannot fall through to general review", () => {
   );
 });
 
+test("restored work cannot bypass the adapter required by its visual proposal", () => {
+  const input = visualPlan([step("generate", "generate", "visual_designer")]);
+  const stored = prepareVisualStagePlan(input, "fixture-chat", timestamp);
+  const raw = JSON.parse(JSON.stringify(stored));
+  raw.stages[0].workItems[0].visualStep.requiresAdapter = false;
+  const restored = normalizeStagePlan(raw)!;
+
+  assert.throws(
+    () => assertVisualStageAdmission(restored, restored.stages[0]),
+    /尚未接入专用能力/,
+  );
+});
+
+test("restored visual work cannot substitute the operation of another stage", () => {
+  const input = visualPlan([
+    step("first", "generate", "visual_designer", [], "plan"),
+    step("second", "generate", "visual_designer", ["first"], "plan"),
+  ]);
+  input.toolAndModelRouting.primaryControlStrategy = "text_to_image";
+  const stored = prepareVisualStagePlan(input, "fixture-chat", timestamp);
+  const raw = JSON.parse(JSON.stringify(stored));
+  raw.stages[0].workItems[0].visualStep.id = "second";
+  const restored = normalizeStagePlan(raw)!;
+
+  assert.throws(
+    () => assertVisualStageAdmission(restored, restored.stages[0]),
+    /阶段与已审批的视觉方案不符/,
+  );
+});
+
 test("ordinary stage order still preserves successful dependencies", () => {
   const plan = compileVisualPlanToStagePlan(
     visualPlan([

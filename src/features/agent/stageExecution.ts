@@ -624,6 +624,12 @@ export function createStageExecution(options: {
                 node.prompt!,
                 signal,
                 () => {
+                  const project = options.getProject();
+                  if (
+                    project?.id !== projectId ||
+                    project.activeChatId !== chatId
+                  )
+                    return "项目或聊天已切换，阶段未继续派发";
                   try {
                     const latest = read();
                     assertIsolatedDraftInput(latest.project);
