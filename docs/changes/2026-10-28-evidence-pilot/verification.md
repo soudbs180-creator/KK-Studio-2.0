@@ -15,3 +15,9 @@ base 93fd8763dee83a60c939d95bc430873cec7ee73e，当前任务树候选。62份log
 首次lint因控制字符正则写法失败，改用Unicode控制字符类别后通过；代码健康首报CC21（advisory）也未忽略，按职责拆出文件副本校验后重跑。最终快速门禁与格式结果见validated-*.log及对应exit回执；最终单元2345项，2325 pass/0 fail/20 skip。没有产品源码或版本变化；未重复浏览器/原生/发布，已有浏览器失败及main分叉状态保留。
 
 复验命令（在本checkout根）：`node scripts/governance/check-evidence-manifest.mjs docs/changes/2026-10-08-model-capabilities/evidence-manifest.json <container>`。本机container为D:/kk-studio；不指定时只验证结构，不证明外部文件可恢复。恢复副本只写新空目录，不覆盖用户或主工程。当前只有作者自审，独审/完整verify/main整合和ORG-6推广仍未完成。
+
+## 2026-11-27 现场验收补证
+
+从原提交 `bf2e2b6f` 取得 62 条清单，而后读取每条来源 Git 对象并从隔离容器复核原字节。首包 62/62，1,357,699 字节，SHA-256 同源。现行追加清单的 86 份也经只读副本校验通过，其中包含其他批次。原归档目录和主工作树没有被覆盖。
+
+[本轮场景与附件](acceptance/round-1.json)。

@@ -1,0 +1,49 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "wave-o-canvas-and-project-actions",
+      "platform": "browser",
+      "entryPoint": "生产版画布与项目库",
+      "action": "按原审计范围运行添加、连线、撤销、菜单、项目删除与恢复，以及重新进入后的状态回读。",
+      "expected": "窄屏菜单和项目入口可命中，撤销与恢复保持已有数据和焦点语义。",
+      "observed": "画布和项目组原覆盖范围通过。截图来自当次窄窗真实窗口命中场景。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "menu-short-390.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "trash-menu-390-844.png"
+        }
+      ]
+    },
+    {
+      "id": "wave-o-settings-and-agent-actions",
+      "platform": "browser",
+      "entryPoint": "生产版设置分类与 Agent 执行面板",
+      "action": "进入现行设置接入和 Agent，检查分类可达、连接恢复、审批期间禁用及执行折叠。",
+      "expected": "设置按钮可触控，Agent 状态与审批跟随实际协议回执。",
+      "observed": "原核对的浏览器设置和 Agent 场景通过。同一运行也复验首页创建、保存及重开。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "settings-extensions-390.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "execution-390.png"
+        }
+      ]
+    }
+  ]
+}

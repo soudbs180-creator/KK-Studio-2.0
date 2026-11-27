@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "historical-pilot-restoration",
+      "platform": "cli",
+      "entryPoint": "原归档清单与独立的恢复目录",
+      "action": "按原提交的清单，从 Git 原对象恢复 62 个文件到新目录并逐个读回。",
+      "expected": "恢复文件的字节数、SHA-256 和来源 Git blob 逐项相等。",
+      "observed": "62 个原件、1,357,699 字节全部匹配。后续批次在同一隔离容器中也能读回，单独计数。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-file-restoration.txt"
+        }
+      ]
+    }
+  ]
+}
