@@ -40,8 +40,12 @@ test("product-mask adoption rejects protected overlap and ambiguous or foreign r
   const mask = structuredClone(task);
   mask.imageEdit.document.regions[0].runs = [[20, 20, 21]];
   Object.assign(mask.imageEdit.crop, { x: 20, y: 20, width: 1, height: 1 });
+  const archivedProtection = structuredClone(task);
+  archivedProtection.imageEdit.document.regions[0].runs = [[0, 49, 50]];
+  Object.assign(archivedProtection.imageEdit.crop, { x: 49, width: 1 });
   for (const tasks of [
     [mask],
+    [archivedProtection],
     [{ ...task, originChatId: "other-chat" }],
     [task, { ...task, id: "another" }],
   ]) {

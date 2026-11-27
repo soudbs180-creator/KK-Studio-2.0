@@ -80,7 +80,32 @@ export function resolveProductFidelitySource(
     )
   )
     throw new Error("标准原图与该产品档案版本或画布中的参考用途不符。");
-  return { profile, binding, sourceAssetId, frozenRegions };
+  if (
+    (binding.skuId !== undefined &&
+      !profile.skus.some(
+        ({ skuId, viewAssetIds }, index) =>
+          skuId === binding.skuId &&
+          (viewAssetIds.canonical
+            ? viewAssetIds.canonical === sourceAssetId
+            : index === 0),
+      )) ||
+    (binding.functionalStateId !== undefined &&
+      !profile.functionalStates.some(
+        ({ stateId, referenceAssetId }) =>
+          stateId === binding.functionalStateId &&
+          (!referenceAssetId || referenceAssetId === sourceAssetId),
+      ))
+  )
+    throw new Error("所选配色或产品状态与本次标准图不符。");
+  return {
+    profile,
+    binding,
+    sourceAssetId,
+    frozenRegions: [
+      ...frozenRegions,
+      ...profile.protectedRegions.map(({ bounds }) => bounds),
+    ],
+  };
 }
 
 export function productFidelityEdit(
@@ -118,6 +143,11 @@ export function productFidelityEdit(
     return;
 
   const { width, height, regions } = snapshot.document;
+  if (
+    width !== visual.proposal.outputSpec.width ||
+    height !== visual.proposal.outputSpec.height
+  )
+    return;
   const runs = mergeRuns(
     regions
       .filter(({ id }) => snapshot.crop.regionIds.includes(id))

@@ -17,7 +17,7 @@
 
 <!-- CONTROL-FLOW-PROGRESS:START -->
 
-> 本块由 `npm run features:write` 从 `docs/features/features.registry.json` 自动刷新（2026-11-23）。手改会被门禁打回。
+> 本块由 `npm run features:write` 从 `docs/features/features.registry.json` 自动刷新（2026-11-27）。手改会被门禁打回。
 
 ## 当前进度快照（打开本文件先看这里）
 
@@ -85,6 +85,7 @@
 | FEAT-052 | 本地模型商店与统一网关路由 | PARTIAL（进行中） | backend |
 
 <!-- CONTROL-FLOW-PROGRESS:END -->
+
 
 
 ## 1. 主图（控制流 + 回流）
@@ -171,6 +172,7 @@ flowchart TB
     C10["KVIS 视觉分工 / 构图预览 / 角色校验 · 进行中"]
     C11["KVIS 标准图分析 / 人工核对并保存 · 进行中"]
     C12["KVIS 本地构图示意 / 画布参考卡 · 进行中"]
+    C13["KVIS 产品档案 / 蒙版保真 / 独立审核 · 进行中"]
     C1 --> C2
     C2 -.-> C3
     C2 -.-> C4
@@ -182,10 +184,12 @@ flowchart TB
     C2 --> C10
     C11 --> C8
     C10 --> C12
+    C8 --> C13
   end
   C1 -.-> EXE
   C2 -.-> EXE
   C12 -->|归档本地参考图| CV
+  C13 -.->|核验已有编辑结果并审批审核| EXE
 
   subgraph EXE["③ 执行层"]
     E1["TaskHost 派活/排队/成败"]

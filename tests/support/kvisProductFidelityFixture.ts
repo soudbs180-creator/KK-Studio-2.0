@@ -23,6 +23,14 @@ export function productFidelityFixture(
       silhouetteSummary: "圆角机身",
     },
     materialsAndColors: ["磨砂铝"],
+    protectedRegions: [
+      {
+        id: "logotype",
+        label: "铭牌区",
+        bounds: { x: 0.75, y: 0, width: 0.25, height: 0.125 },
+        reason: "保留铭牌原像素",
+      },
+    ],
     skus: [
       {
         skuId: "standard",

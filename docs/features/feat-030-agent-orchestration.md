@@ -10,6 +10,8 @@ KVIS 任务工作台支持保存产品档案、按当前画布指定六种参考
 
 KVIS 画布 Agent 可从当前方案保存本地构图示意。`kk_visual_archive_guide` 使用指定方案修订，归档 PNG 参考卡后返回素材与节点 ID。[构图归档验收条件](../changes/2026-11-26-kvis-priority-fixes/spec.md#本地构图示意归档)
 
+单产品蒙版保真方案可接纳现有编辑器归档的结果。工作台按指定标准图与保护区核验，独立审核另行确认候选和标准图。 [产品保真验收条件](../changes/2026-11-26-kvis-priority-fixes/spec.md#单产品蒙版保真)
+
 - 状态：PARTIAL
 - 领域：intelligence
 - 最近更新：2026-11-17
