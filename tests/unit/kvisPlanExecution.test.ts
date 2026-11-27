@@ -253,7 +253,11 @@ function visualStageRuntime(
   {
     managed = false,
     approveVisualBudget,
-  }: Pick<Parameters<typeof createStageExecution>[0], "approveVisualBudget"> & {
+    archiveVisualGuide,
+  }: Pick<
+    Parameters<typeof createStageExecution>[0],
+    "approveVisualBudget" | "archiveVisualGuide"
+  > & {
     managed?: boolean;
   } = {},
 ) {
@@ -280,6 +284,7 @@ function visualStageRuntime(
     commit,
     orchestrator,
     approveVisualBudget,
+    archiveVisualGuide,
     flush: async () => {},
     cancelTask: () => {},
     resolveConnection: () => "fixture-connection",
@@ -297,6 +302,8 @@ function visualStageRuntime(
   });
   return {
     orchestrator,
+    getProject,
+    commit,
     projectId: project.id,
     run: execution.execute,
     cancel: execution.cancel,
@@ -448,4 +455,135 @@ test("the shared stage host never submits visual review as ordinary text generat
   );
   assert.equal(submitted(), 0);
   assert.deepEqual(target(), review);
+});
+
+function visualGuidePlan(selected = true) {
+  const guide = {
+    ...step("guide", "control_prep", "visual_designer", [], "plan"),
+    skillId: "visual.svg-composition-control",
+  };
+  const input = visualPlan([
+    guide,
+    step("generate", "generate", "visual_designer", [guide.stepId]),
+  ]);
+  if (selected) input.toolAndModelRouting.selectedSkillIds.push(guide.skillId);
+  return input;
+}
+
+test("an approved composition preparation stage archives its reference without a provider task", async () => {
+  let getProject: () => ReturnType<typeof createProject>;
+  let guideCalls = 0;
+  const runtime = visualStageRuntime(visualGuidePlan(), {
+    managed: true,
+    approveVisualBudget: async () =>
+      assert.fail("local guide has no payable work"),
+    async archiveVisualGuide({ planId, expectedRevision }, signal, save) {
+      guideCalls++;
+      assert.equal(signal.aborted, false);
+      assert.equal(planId, "visual-plan");
+      assert.equal(expectedRevision, getProject().stagePlans?.[0].revision);
+      await save(getProject(), {
+        id: "reference-guide",
+        kind: "image",
+        title: "Guide",
+        assetId: "asset-0123456789abcdef01234567",
+        referenceOnly: true,
+      });
+    },
+  });
+  getProject = runtime.getProject;
+  const target = runtime.target();
+  await assert.rejects(
+    runtime.run(runtime.projectId, target),
+    /请先批准当前阶段计划/,
+  );
+  assert.equal(guideCalls, 0);
+  await runtime.run(runtime.projectId, target, {
+    ...target,
+    gate: "plan",
+    decision: "approve",
+  });
+  const project = runtime.getProject();
+  const guide = project.stagePlans?.[0].stages[0];
+  assert.equal(guideCalls, 1);
+  assert.equal(runtime.submitted(), 0);
+  assert.equal(project.tasks.length, 0);
+  assert.equal(
+    project.items.find((item) => item.id === "reference-guide")?.referenceOnly,
+    true,
+  );
+  assert.equal(guide?.status, "result_review");
+  assert.equal(guide?.workItems[0].status, "succeeded");
+  assert.equal(guide?.workItems[0].assetId, "asset-0123456789abcdef01234567");
+  await assert.rejects(
+    runtime.run(runtime.projectId, runtime.target(1)),
+    /前一阶段结果尚未通过审批/,
+  );
+});
+
+test("composition preparation requires a selected skill and an installed archive port", async () => {
+  const missingPort = visualStageRuntime(visualGuidePlan(), { managed: true });
+  const notSelected = visualStageRuntime(visualGuidePlan(false), {
+    managed: true,
+    async archiveVisualGuide() {
+      assert.fail("a plan must select the guide skill");
+    },
+  });
+  for (const runtime of [missingPort, notSelected]) {
+    const target = runtime.target();
+    await assert.rejects(
+      runtime.run(runtime.projectId, target, {
+        ...target,
+        gate: "plan",
+        decision: "approve",
+      }),
+      /视觉步骤 guide 尚未接入专用能力/,
+    );
+    assert.deepEqual(runtime.target(), target);
+    assert.equal(
+      runtime
+        .getProject()
+        .items.some(
+          ({ id }) => id === "reference-guide" || id === "stale-guide",
+        ),
+      false,
+    );
+  }
+});
+
+test("a composition archive finishing after a chat switch cannot write the stage or canvas", async () => {
+  let getProject: () => ReturnType<typeof createProject>;
+  let switchChat: (project: ReturnType<typeof createProject>) => void;
+  const runtime = visualStageRuntime(visualGuidePlan(), {
+    managed: true,
+    async archiveVisualGuide(_input, _signal, save) {
+      const original = getProject();
+      switchChat({ ...original, activeChatId: "different-chat" });
+      await save(original, {
+        id: "stale-guide",
+        kind: "image",
+        title: "Guide",
+        assetId: "asset-0123456789abcdef01234567",
+        referenceOnly: true,
+      });
+    },
+  });
+  getProject = runtime.getProject;
+  switchChat = runtime.commit;
+  const target = runtime.target();
+  await assert.rejects(
+    runtime.run(runtime.projectId, target, {
+      ...target,
+      gate: "plan",
+      decision: "approve",
+    }),
+    /项目或聊天已切换/,
+  );
+  assert.equal(
+    runtime
+      .getProject()
+      .items.some(({ id }) => id === "reference-guide" || id === "stale-guide"),
+    false,
+  );
+  assert.deepEqual(runtime.target(), target);
 });

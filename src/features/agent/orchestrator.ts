@@ -17,6 +17,7 @@ import {
   type VisualPlan,
 } from "../../../packages/creation-contracts/visualPlan.ts";
 import type { CreationProject } from "../creation/index.ts";
+import type { CanvasCollectionItem } from "../../domain/canvasItems.ts";
 import { prepareVisualStagePlan } from "../../domain/visualPlanCompiler.ts";
 import { assertProjectVisualInputs } from "../../domain/projectVisualInputs.ts";
 import { projectReviewFindingsToCanvasComments } from "../../domain/visualReviewEngine.ts";
@@ -26,7 +27,9 @@ import {
 } from "../../../packages/creation-contracts/visualReview.ts";
 import {
   assertVisualPlanScope,
+  assertVisualStageAdmission,
   assertVisualStepRole,
+  isVisualGuideStage,
 } from "./visualExecutionCoordinator.ts";
 import {
   replanAfterTakeover,
@@ -540,6 +543,77 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
     /** 物化计划；同 id 同定义重放保留已有进度，内容变更须使用新 id。 */
     upsertPlan,
     proposeVisualPlan,
+    recordVisualGuide(
+      input: {
+        planId: string;
+        stageIndex: number;
+        expectedRevision: number;
+        item: CanvasCollectionItem;
+        approvePlan: boolean;
+      },
+      projectId: string,
+    ) {
+      const project = projectOrThrow(projectId);
+      const plan = readPlan(project, input.planId);
+      assertRevision(plan, input.expectedRevision);
+      assertVisualPlanScope(plan, project.activeChatId);
+      const stage = plan.stages.find(({ index }) => index === input.stageIndex);
+      const { item } = input;
+      if (
+        !stage ||
+        !isVisualGuideStage(plan, stage) ||
+        stage.status !== (input.approvePlan ? "plan_review" : "doing") ||
+        (stage.approvalGate === "plan" &&
+          !input.approvePlan &&
+          stage.planApprovedAt === undefined) ||
+        stage.workItems[0].status !== "queued" ||
+        item.kind !== "image" ||
+        !item.referenceOnly ||
+        !item.assetId
+      )
+        throw new StagePlanError("构图准备阶段、审批或参考图已变化，未保存。");
+      assertVisualStageAdmission(plan, stage, false, false, true);
+      const existing = project.items.find(({ id }) => id === item.id);
+      if (
+        existing &&
+        (!existing.referenceOnly ||
+          existing.kind !== "image" ||
+          existing.assetId !== item.assetId)
+      )
+        throw new StagePlanError("构图示意卡片已被修改，未覆盖。");
+      const approved = input.approvePlan
+        ? casAdvanceStage(plan, stage.index, "plan_review", "doing")
+        : plan;
+      const updatedAt = Date.now();
+      const next = casAdvanceStage(
+        {
+          ...approved,
+          stages: approved.stages.map((entry) =>
+            entry.index !== stage.index
+              ? entry
+              : {
+                  ...entry,
+                  resultSummary: "构图示意已归档为画布参考图，等待确认。",
+                  workItems: [
+                    {
+                      ...entry.workItems[0],
+                      assetId: item.assetId,
+                      status: "succeeded",
+                      updatedAt,
+                    },
+                  ],
+                },
+          ),
+        },
+        stage.index,
+        "doing",
+        "result_review",
+      );
+      persist(
+        existing ? project : { ...project, items: [...project.items, item] },
+        next,
+      );
+    },
     recordProductFidelityEdit(
       input: {
         planId: string;
@@ -1300,7 +1374,7 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
         {
           name: "plan_patch_stage",
           description:
-            "提交设计方案到任务工作台，等待用户审阅。KVIS 输入 { visualPlan, expectedRevision, idempotencyKey }，visualPlan 使用 VisualPlan v1 且 projectId 必须是当前项目。用户要求方向比选时可用 directionComparison:{drafts:[{stepId,brief}],reviewStepId,finishStepId,draftSize?}，2 至 3 个不同独立 generate 草稿、一个依赖全部草稿的 review 和一个仅依赖 review 的 generate，设置正数预算上限。通用计划使用 { id?, expectedRevision, idempotencyKey, title, stages }。新计划 expectedRevision:null，重放用当前 revision，修改请用新 id。",
+            "提交设计方案到任务工作台，等待用户审阅。KVIS 输入 { visualPlan, expectedRevision, idempotencyKey }，visualPlan 使用 VisualPlan v1 且 projectId 必须是当前项目。用户要求方向比选时可用 directionComparison:{drafts:[{stepId,brief}],reviewStepId,finishStepId,draftSize?}，2 至 3 个不同独立 generate 草稿、一个依赖全部草稿的 review 和一个仅依赖 review 的 generate，设置正数预算上限。本机构图归档可独立用 control_prep 步骤，role 为 visual_designer，skillId 与 selectedSkillIds 均使用 visual.svg-composition-control。通用计划使用 { id?, expectedRevision, idempotencyKey, title, stages }。新计划 expectedRevision:null，重放用当前 revision，修改请用新 id。",
           invoke(input) {
             if (Object.hasOwn(input, "visualPlan")) {
               try {

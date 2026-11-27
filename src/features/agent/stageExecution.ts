@@ -36,6 +36,7 @@ import { closeWorkTicket, openWorkTicket } from "./superagentSession.ts";
 import {
   assertVisualPlanScope,
   assertVisualStageAdmission,
+  isVisualGuideStage,
 } from "./visualExecutionCoordinator.ts";
 import {
   visualReviewTargets,
@@ -83,6 +84,14 @@ export function createStageExecution(options: {
     },
     signal: AbortSignal,
   ): Promise<boolean | VisualBudgetAuthorization>;
+  archiveVisualGuide?(
+    input: { planId: string; expectedRevision: number },
+    signal: AbortSignal,
+    save: (
+      project: CreationProject,
+      item: CanvasCollectionItem,
+    ) => Promise<void>,
+  ): Promise<unknown>;
   reviewVisualWork?(
     input: StageVisualReviewRequest,
     signal: AbortSignal,
@@ -167,6 +176,9 @@ export function createStageExecution(options: {
         )
           ? options.reviewVisualWork
           : undefined;
+      const archiveGuide = isVisualGuideStage(initialPlan, initialStage)
+        ? options.archiveVisualGuide
+        : undefined;
       const productEdit = Boolean(
         initialPlan.visual &&
         isProductFidelityPlan(initialPlan.visual.proposal) &&
@@ -179,6 +191,7 @@ export function createStageExecution(options: {
         initialStage,
         Boolean(reviewPort),
         productEdit,
+        Boolean(archiveGuide),
       );
       const repairOnly = input.repairOnly === true;
       if (
@@ -215,6 +228,35 @@ export function createStageExecution(options: {
       let executionStarted = false;
       try {
         const { project, plan, stage } = read();
+        if (archiveGuide) {
+          if (
+            !decision &&
+            (stage.status !== "doing" ||
+              (stage.approvalGate === "plan" &&
+                stage.planApprovedAt === undefined))
+          )
+            throw new Error("请先批准当前阶段计划。");
+          await archiveGuide(
+            { planId: plan.id, expectedRevision: plan.revision },
+            signal,
+            async (bound, item) => {
+              if (read().project !== bound)
+                throw new Error("画布已修改，请重新读取方案。");
+              options.orchestrator.recordVisualGuide(
+                {
+                  planId: plan.id,
+                  stageIndex: stage.index,
+                  expectedRevision: plan.revision,
+                  item,
+                  approvePlan: Boolean(decision),
+                },
+                projectId,
+              );
+              await options.flush();
+            },
+          );
+          return;
+        }
         if (productEdit) {
           if (
             !decision &&

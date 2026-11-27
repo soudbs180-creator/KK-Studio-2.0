@@ -29,11 +29,27 @@ export function assertVisualPlanScope(
     throw new Error("此方案已交还人工，请基于当前画布提出新方案。");
 }
 
+export function isVisualGuideStage(plan: StagePlan, stage: Stage): boolean {
+  const proposal = plan.visual?.proposal;
+  const operation = stage.workItems[0]?.visualStep;
+  const skill = "visual.svg-composition-control";
+  return (
+    stage.workItems.length === 1 &&
+    operation?.kind === "control_prep" &&
+    proposal?.toolAndModelRouting.selectedSkillIds.includes(skill) === true &&
+    proposal.taskDependencies.some(
+      ({ stepId, kind, skillId }) =>
+        stepId === operation.id && kind === "control_prep" && skillId === skill,
+    )
+  );
+}
+
 export function assertVisualStageAdmission(
   plan: StagePlan,
   stage: Stage,
   canReview = false,
   canAdoptProductEdit = false,
+  canArchiveGuide = false,
 ): void {
   if (!plan.visual && !stage.workItems.some((work) => work.visualStep)) return;
 
@@ -92,6 +108,7 @@ export function assertVisualStageAdmission(
     }
     authorizedWork = expectedStage.workItems;
   }
+  if (canArchiveGuide && isVisualGuideStage(plan, stage)) return;
   const unsupported = authorizedWork.find(
     ({ visualStep, kind }, index) =>
       visualStep !== undefined &&
