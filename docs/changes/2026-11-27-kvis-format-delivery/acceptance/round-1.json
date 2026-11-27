@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "reconcile-historical-delivery-records",
+      "platform": "cli",
+      "entryPoint": "实时协调台账的证据绑定与 Git 历史读取",
+      "action": "读取八份旧验证原件的 Git blob，绑定后回读任务快照，再逐条比较旧 Pen 入口和历史诊断。",
+      "expected": "八份原件及旧 Pen README 字节一致。引用缺失和已迁移入口的诊断可收口，其余历史验证状态保留。",
+      "observed": "快照回读八份原件，归档路径的 README 与原 blob 一致。仅消除对应 16 条诊断，原有 183 条继续保留。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        }
+      ]
+    }
+  ]
+}
