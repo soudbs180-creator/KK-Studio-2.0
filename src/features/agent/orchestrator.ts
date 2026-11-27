@@ -43,6 +43,12 @@ import {
   visualReviewTargets,
 } from "./visualReviewTargets.ts";
 import {
+  isProductFidelityPlan,
+  requiredProductChecks,
+  requireUniqueProductFidelityEdit,
+  resolveProductFidelitySource,
+} from "./productFidelity.ts";
+import {
   StagePlanError,
   casAdvanceStage,
   createStagePlan,
@@ -488,7 +494,10 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
     if (proposal.collaborationMode === "takeover")
       throw new StagePlanError("人工接管中，请从当前画布重新提出视觉方案。");
     proposal.taskDependencies.forEach(assertVisualStepRole);
-    assertProjectVisualInputs(project, proposal);
+    const protectedProduct = isProductFidelityPlan(proposal)
+      ? resolveProductFidelitySource(project, proposal)
+      : undefined;
+    if (!protectedProduct) assertProjectVisualInputs(project, proposal);
     const existing = project.stagePlans?.find(
       ({ id }) => id === proposal.planId,
     );
@@ -506,10 +515,15 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
       )
     )
       throw new StagePlanError("视觉参考或保护原图不在当前画布中。");
-    return saveNewPlan(
-      project,
-      prepareVisualStagePlan(proposal, project.activeChatId),
-    );
+    const plan = prepareVisualStagePlan(proposal, project.activeChatId);
+    if (protectedProduct) {
+      plan.stages[0].goal =
+        `${protectedProduct.profile.name} · 档案第 ${protectedProduct.binding.revision} 版 · 标准图 ${protectedProduct.sourceAssetId}。从原图完成局部重绘，选区避开产品保护区。`.slice(
+          0,
+          400,
+        );
+    }
+    return saveNewPlan(project, plan);
   };
   const listPlans = (): StagePlan[] => projectOrThrow().stagePlans ?? [];
   const getPlan = (planId: string): StagePlan | null =>
@@ -526,6 +540,68 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
     /** 物化计划；同 id 同定义重放保留已有进度，内容变更须使用新 id。 */
     upsertPlan,
     proposeVisualPlan,
+    recordProductFidelityEdit(
+      input: {
+        planId: string;
+        stageIndex: number;
+        expectedRevision: number;
+        taskId: string;
+        assetId: string;
+        approvePlan: boolean;
+      },
+      projectId: string,
+    ) {
+      const project = projectOrThrow(projectId);
+      const plan = readPlan(project, input.planId);
+      assertRevision(plan, input.expectedRevision);
+      assertVisualPlanScope(plan, project.activeChatId);
+      const stage = plan.stages.find(({ index }) => index === input.stageIndex);
+      if (
+        !plan.visual ||
+        stage?.index !== 0 ||
+        stage.status !== (input.approvePlan ? "plan_review" : "doing") ||
+        (!input.approvePlan && stage.planApprovedAt === undefined) ||
+        stage.workItems.length !== 1 ||
+        stage.workItems[0].visualStep?.kind !== "edit" ||
+        stage.workItems[0].status !== "queued"
+      )
+        throw new StagePlanError("保真编辑阶段或审批状态已变化，未保存。");
+      const candidate = requireUniqueProductFidelityEdit(project, plan);
+      if (
+        candidate.task.id !== input.taskId ||
+        candidate.candidateAssetId !== input.assetId
+      )
+        throw new StagePlanError("保真编辑结果已变化，请重新核验。");
+      const approved = input.approvePlan
+        ? casAdvanceStage(plan, stage.index, "plan_review", "doing")
+        : plan;
+      const updatedAt = Date.now();
+      const next = casAdvanceStage(
+        {
+          ...approved,
+          stages: approved.stages.map((entry) =>
+            entry.index !== stage.index
+              ? entry
+              : {
+                  ...entry,
+                  resultSummary:
+                    "标准原图与档案版次相符，产品保护区与掩码外像素零变化，等待确认编辑结果。",
+                  workItems: entry.workItems.map((work) => ({
+                    ...work,
+                    taskId: input.taskId,
+                    assetId: input.assetId,
+                    status: "succeeded",
+                    updatedAt,
+                  })),
+                },
+          ),
+        },
+        stage.index,
+        "doing",
+        "result_review",
+      );
+      persist(project, next);
+    },
     recordVisualReviews(input: {
       planId: string;
       stageIndex: number;
@@ -574,16 +650,26 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
       const receipts = reports.map((report, index) => {
         const target = targets[index];
         const previousAssetId = target.repairTask?.imageEdit?.sourceAssetId;
+        const pixelReference =
+          target.productEdit?.sourceAssetId ?? previousAssetId;
         if (
           report.planId !== plan.id ||
           report.candidateAssetId !== target.candidateAssetId ||
-          (previousAssetId &&
+          (pixelReference &&
             report.verdict === "approved" &&
             !report.hardChecks.some(
               (finding) =>
                 finding.id === "hard.unmasked-preservation" &&
                 finding.status === "passed" &&
-                finding.referenceAssetId === previousAssetId,
+                finding.referenceAssetId === pixelReference,
+            )) ||
+          (target.productEdit &&
+            report.verdict === "approved" &&
+            !requiredProductChecks.every((category) =>
+              report.hardChecks.some(
+                (check) =>
+                  check.category === category && check.status === "passed",
+              ),
             ))
         )
           throw new StagePlanError("审核报告与候选或返工像素证据不一致。");

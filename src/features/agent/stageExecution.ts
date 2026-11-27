@@ -41,6 +41,11 @@ import {
   visualReviewTargets,
   type VisualReviewTarget,
 } from "./visualReviewTargets.ts";
+import {
+  isProductFidelityPlan,
+  requireUniqueProductFidelityEdit,
+} from "./productFidelity.ts";
+import { verifyArchivedEditPixels } from "./visualReviewer.ts";
 
 export interface StageVisualReviewRequest {
   plan: VisualPlan;
@@ -162,10 +167,18 @@ export function createStageExecution(options: {
         )
           ? options.reviewVisualWork
           : undefined;
+      const productEdit = Boolean(
+        initialPlan.visual &&
+        isProductFidelityPlan(initialPlan.visual.proposal) &&
+        initialStage.index === 0 &&
+        initialStage.workItems.length === 1 &&
+        initialStage.workItems[0].visualStep?.kind === "edit",
+      );
       assertVisualStageAdmission(
         initialPlan,
         initialStage,
         Boolean(reviewPort),
+        productEdit,
       );
       const repairOnly = input.repairOnly === true;
       if (
@@ -202,6 +215,41 @@ export function createStageExecution(options: {
       let executionStarted = false;
       try {
         const { project, plan, stage } = read();
+        if (productEdit) {
+          if (
+            !decision &&
+            (stage.status !== "doing" || stage.planApprovedAt === undefined)
+          )
+            throw new Error("请先在工作台批准保真编辑计划。");
+          const candidate = requireUniqueProductFidelityEdit(project, plan);
+          const proof = await verifyArchivedEditPixels(
+            candidate.snapshot,
+            candidate.candidateAssetId,
+            signal,
+          );
+          if (
+            !proof.intact ||
+            proof.mutatedPixelCount !== 0 ||
+            proof.maxChannelDelta !== 0
+          )
+            throw new Error(
+              "标准图的非编辑区域发生像素变化，不能采用本次编辑结果。",
+            );
+          read();
+          options.orchestrator.recordProductFidelityEdit(
+            {
+              planId: plan.id,
+              stageIndex: stage.index,
+              expectedRevision: plan.revision,
+              taskId: candidate.task.id,
+              assetId: candidate.candidateAssetId,
+              approvePlan: Boolean(decision),
+            },
+            projectId,
+          );
+          await options.flush();
+          return;
+        }
         validateStage();
         function validateStage() {
           if (!stage.workItems.length) throw new Error("阶段没有可执行工作项");

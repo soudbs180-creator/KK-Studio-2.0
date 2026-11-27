@@ -1,4 +1,5 @@
 import type { CreationTask } from "../../domain/creationTypes.ts";
+import { extractProductIdentityDigest } from "../../../packages/creation-contracts/index.ts";
 import { rectangleMask, subtractRuns } from "../../domain/imageEditMask.ts";
 import type {
   StagePlan,
@@ -6,12 +7,18 @@ import type {
   StageWorkItem,
 } from "../../domain/stagePlan.ts";
 import type { CreationProject } from "../creation/index.ts";
+import {
+  isProductFidelityPlan,
+  productFidelityEdit,
+} from "./productFidelity.ts";
 
 export interface VisualReviewTarget {
   originalAssetId: string;
   candidateAssetId: string;
   sourceTaskId: string;
   repairTask?: CreationTask;
+  productEdit?: NonNullable<CreationTask["imageEdit"]>;
+  productDigest?: ReturnType<typeof extractProductIdentityDigest>;
 }
 
 function imageOutputs(task: CreationTask) {
@@ -51,12 +58,28 @@ export function originalReviewTargets(
       return [];
     const outputs = imageOutputs(task);
     if (!outputs.includes(dependency.assetId)) return [];
+    const needsProductProof = isProductFidelityPlan(visual.proposal);
+    const product = needsProductProof
+      ? productFidelityEdit(project, plan, task)
+      : undefined;
+    if (needsProductProof && product?.candidateAssetId !== dependency.assetId)
+      return [];
     for (const assetId of outputs) {
       if (targets.has(assetId)) continue;
       targets.set(assetId, {
         originalAssetId: assetId,
         candidateAssetId: assetId,
         sourceTaskId: task.id,
+        ...(product && {
+          productEdit: product.snapshot,
+          productDigest: {
+            ...extractProductIdentityDigest(product.profile, {
+              skuId: product.binding.skuId,
+              stateId: product.binding.functionalStateId,
+            }),
+            primaryReferenceAssetIds: [product.sourceAssetId],
+          },
+        }),
       });
     }
   }
@@ -79,6 +102,7 @@ export function visualReviewTargets(
     );
     const latest = history.at(-1);
     if (latest?.verdict === "approved") return [];
+    if (target.productEdit) return repairOnly ? [] : [target];
     const repairLimit = Math.min(
       2,
       plan.visual!.proposal.budgetAndFallback.maxIterations,

@@ -5,6 +5,10 @@ import {
   visualRoleLabels,
 } from "../../domain/visualDirectionPlanning.ts";
 import { prepareVisualStagePlan } from "../../domain/visualPlanCompiler.ts";
+import {
+  isProductFidelityPlan,
+  productConsistencySkill,
+} from "./productFidelity.ts";
 
 export function assertVisualStepRole(step: VisualPlanDagStep): void {
   const expected = visualRoleForStep[step.kind];
@@ -29,6 +33,7 @@ export function assertVisualStageAdmission(
   plan: StagePlan,
   stage: Stage,
   canReview = false,
+  canAdoptProductEdit = false,
 ): void {
   if (!plan.visual && !stage.workItems.some((work) => work.visualStep)) return;
 
@@ -40,6 +45,8 @@ export function assertVisualStageAdmission(
     throw new Error("前一阶段结果尚未通过审批，请先完成前一阶段。");
   }
   let authorizedWork = stage.workItems;
+  const protectedProduct =
+    !!plan.visual && isProductFidelityPlan(plan.visual.proposal);
   if (plan.visual) {
     const { proposal, chatId } = plan.visual;
     const expectedStage = prepareVisualStagePlan(
@@ -76,7 +83,8 @@ export function assertVisualStageAdmission(
       if (
         authored.kind === "review" &&
         authored.skillId &&
-        authored.skillId !== "visual.image-quality-assess"
+        authored.skillId !== "visual.image-quality-assess" &&
+        !(protectedProduct && authored.skillId === productConsistencySkill)
       )
         throw new Error(
           `审核技能 ${authored.skillId} 尚未接入专用能力，未发送任务。`,
@@ -88,6 +96,11 @@ export function assertVisualStageAdmission(
     ({ visualStep, kind }, index) =>
       visualStep !== undefined &&
       !(canReview && visualStep.kind === "review") &&
+      !(
+        protectedProduct &&
+        canAdoptProductEdit &&
+        visualStep.kind === "edit"
+      ) &&
       (visualStep.requiresAdapter ||
         stage.workItems[index].visualStep?.requiresAdapter ||
         visualStep.kind !== "generate" ||
