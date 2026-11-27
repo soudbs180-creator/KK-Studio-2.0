@@ -414,7 +414,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-KVIS-DESKTOP-PLAN-20261127 | KVIS 桌面方案、预算和接管入口 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-COMPOSITION-GUIDE-20261127 | KVIS 本地构图示意归档到画布 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-runtime | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-FEATURE-RESERVE-20261127 | 预留 FEAT-041 至 FEAT-051 并衔接 KVIS 交付 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-reservation | 按验收条件完成实现、验证和文档同步 |
-| TASK-KVIS-FORMAT-DELIVERY-20261127 | KVIS 全仓格式与历史交付收口 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-delivery | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-FORMAT-DELIVERY-20261127 | KVIS 全仓格式与历史交付收口 | BLOCKED | 未完成 | P2 | none | codex-kvis-delivery | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-PRODUCTION-BROWSER-20261127 | KVIS 生产浏览器回归与全量校验 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-browser | 按验收条件完成实现、验证和文档同步 |
 
 ## TASK-INTEGRATION-CANDIDATE-R2-20261110 — 当前 HEAD 的唯一整合候选 R2
@@ -8205,7 +8205,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 
 - Goal: 按固定候选日志只整理 26 个既有格式文件，先运行完整默认 verify，再按出处核对并修复 199 条历史交付诊断。
 - Scope: 按固定候选日志只整理 26 个既有格式文件，先运行完整默认 verify，再按出处核对并修复 199 条历史交付诊断。
-- Display status: 进行中
+- Display status: 未完成
 - Priority: P2 — 未记录
 - Requirement refs: none
 - Feature IDs: none
@@ -8216,7 +8216,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Modules: governance
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-11-governance-v3/verification.md](../../docs/changes/2026-11-11-governance-v3/verification.md), [docs/changes/2026-11-11-plugin-kernel-a1/verification.md](../../docs/changes/2026-11-11-plugin-kernel-a1/verification.md), [docs/changes/2026-11-11-plugin-mcp-projection-a2/verification.md](../../docs/changes/2026-11-11-plugin-mcp-projection-a2/verification.md), [docs/changes/2026-11-12-ai-gateway-s1/verification.md](../../docs/changes/2026-11-12-ai-gateway-s1/verification.md), [docs/changes/2026-11-16-canvas-layered-s2/verification.md](../../docs/changes/2026-11-16-canvas-layered-s2/verification.md), [docs/changes/2026-11-16-ui-optical-metrics/verification.md](../../docs/changes/2026-11-16-ui-optical-metrics/verification.md), [docs/changes/2026-11-17-agent-team-mode/verification.md](../../docs/changes/2026-11-17-agent-team-mode/verification.md), [docs/changes/2026-11-17-headless-route-kernel/verification.md](../../docs/changes/2026-11-17-headless-route-kernel/verification.md), [docs/changes/2026-11-27-kvis-format-delivery/verification.md](../../docs/changes/2026-11-27-kvis-format-delivery/verification.md), [docs/changes/2026-11-10-agent-presence/verification.md](../../docs/changes/2026-11-10-agent-presence/verification.md), [docs/changes/2026-11-10-design-composer/verification.md](../../docs/changes/2026-11-10-design-composer/verification.md), [docs/changes/2026-11-10-onboarding-primary-agent/verification.md](../../docs/changes/2026-11-10-onboarding-primary-agent/verification.md), [docs/changes/2026-11-11-unified-capability-contract/verification.md](../../docs/changes/2026-11-11-unified-capability-contract/verification.md), [docs/changes/2026-11-15-reference-replacement/verification.md](../../docs/changes/2026-11-15-reference-replacement/verification.md), [docs/changes/2026-11-16-agent-native-control-m1/verification.md](../../docs/changes/2026-11-16-agent-native-control-m1/verification.md), [docs/changes/2026-11-16-agent-native-safety-m2/verification.md](../../docs/changes/2026-11-16-agent-native-safety-m2/verification.md), [docs/changes/2026-11-16-comfy-local-starter/verification.md](../../docs/changes/2026-11-16-comfy-local-starter/verification.md), [docs/changes/2026-11-16-model-picker-parity/verification.md](../../docs/changes/2026-11-16-model-picker-parity/verification.md), [docs/changes/2026-11-17-agent-loop/verification.md](../../docs/changes/2026-11-17-agent-loop/verification.md), [docs/changes/2026-11-17-agent-signal-pipeline/verification.md](../../docs/changes/2026-11-17-agent-signal-pipeline/verification.md), [docs/changes/2026-11-17-memory-review-surface/verification.md](../../docs/changes/2026-11-17-memory-review-surface/verification.md), [docs/changes/2026-11-11-wave-h-project-trash/verification.md](../../docs/changes/2026-11-11-wave-h-project-trash/verification.md), [docs/changes/2026-11-11-wave-i-canvas-mobile/verification.md](../../docs/changes/2026-11-11-wave-i-canvas-mobile/verification.md), [docs/changes/2026-10-28-agent-browser-navigation/verification.md](../../docs/changes/2026-10-28-agent-browser-navigation/verification.md), [docs/changes/2026-10-28-api-browser-navigation/verification.md](../../docs/changes/2026-10-28-api-browser-navigation/verification.md), [docs/changes/2026-10-28-browser-gate/verification.md](../../docs/changes/2026-10-28-browser-gate/verification.md), [docs/changes/2026-11-11-wave-n-flags-canvas/verification.md](../../docs/changes/2026-11-11-wave-n-flags-canvas/verification.md)
-- External condition: 格式恢复，整仓 verify 仍受修复前同样的 14 项生产浏览器失败阻塞。历史交付剩 183 条，结构缺件、真实历史轮次及签名验收需原件或重新验收。
+- External condition: 默认 verify 已通过，历史 183→101。100 个编号验收缺原件或需重新实测，1 次签名覆盖安装缺可审计安装器与实际升级收据。分支归属另报 86 条。
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-27
 - Updated: 2026-11-27

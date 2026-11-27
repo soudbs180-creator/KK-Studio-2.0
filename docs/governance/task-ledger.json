@@ -32409,7 +32409,7 @@
     "affectedModules": [
       "governance"
     ],
-    "status": "IN_PROGRESS",
+    "status": "BLOCKED",
     "branch": "codex/TASK-KVIS-FORMAT-DELIVERY-20261127-receipts",
     "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-FORMAT-DELIVERY-20261127-RECEIPTS",
     "updated": "2026-11-27",
@@ -32728,21 +32728,28 @@
         "action": "PROGRESS",
         "note": "历史补录与六组真实浏览器复验已迁入新候选，原文和原候选验收记录均保留。",
         "sha": "e68d201f18f00dba961d4c8544c0dc1c0a1e3cdb"
+      },
+      {
+        "at": "2026-11-27T14:05:45.491Z",
+        "agent": "codex-kvis-delivery",
+        "action": "BLOCK",
+        "note": "默认 verify 已通过，历史 183→101。100 个编号验收缺原件或需重新实测，1 次签名覆盖安装缺可审计安装器与实际升级收据。分支归属另报 86 条。"
+      },
+      {
+        "at": "2026-11-27T14:05:46.209Z",
+        "agent": "codex-kvis-delivery",
+        "action": "RELEASE",
+        "note": "Preserve local candidate and release the governance lock while historical evidence remains pending."
       }
     ],
-    "lock": {
-      "agent": "codex-kvis-delivery",
-      "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-FORMAT-DELIVERY-20261127-RECEIPTS",
-      "branch": "codex/TASK-KVIS-FORMAT-DELIVERY-20261127-receipts",
-      "since": "2026-11-27T14:05:05.820Z"
-    },
+    "lock": null,
     "handoffTo": null,
     "ownerRole": "task-owner:codex-kvis-delivery",
-    "displayStatus": "进行中",
+    "displayStatus": "未完成",
     "priority": "P2",
     "nextAction": "按验收条件完成实现、验证和文档同步",
     "lastVerified": "2026-11-27",
-    "blocker": "格式恢复，整仓 verify 仍受修复前同样的 14 项生产浏览器失败阻塞。历史交付剩 183 条，结构缺件、真实历史轮次及签名验收需原件或重新验收。"
+    "blocker": "默认 verify 已通过，历史 183→101。100 个编号验收缺原件或需重新实测，1 次签名覆盖安装缺可审计安装器与实际升级收据。分支归属另报 86 条。"
   },
   {
     "id": "TASK-KVIS-PRODUCTION-BROWSER-20261127",

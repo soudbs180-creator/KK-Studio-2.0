@@ -21,3 +21,18 @@ parent: TASK-KVIS-FORMAT-DELIVERY-20261127
 - 2026-11-17-headless-route-kernel 补录 `plan.md`、`review.md`。来源为 [spec.md](../2026-11-17-headless-route-kernel/spec.md)，Git blob 为 `cd87301a9c72553155aeb32f670e3591bf7500e8`。
 - 2026-11-17-memory-review-surface 补录 `plan.md`、`verification.md`、`review.md`。来源为 [spec.md](../2026-11-17-memory-review-surface/spec.md)，Git blob 为 `a35c8f0d7d89bd6ba38b66a04505124b8a723702`。
 - 2026-11-17-unified-gateway-core 补录 `review.md`。来源为 [verification.md](../2026-11-17-unified-gateway-core/verification.md)，Git blob 为 `49d36003bd922ed48e622fbed4ad4e764ae81e85`。
+
+## 生产浏览器复验与剩余
+
+以下六个包在当前生产构建重新取得编号验收。每包保留旧证据与旧结论，新轮次只覆盖本次实际观察。
+
+- [窄窗项目回收与冲突恢复](../2026-11-11-wave-h-project-trash/acceptance/round-1.json)
+- [窄窗提示层与画布操作](../2026-11-11-wave-i-canvas-mobile/acceptance/round-1.json)
+- [主 Agent 入口、恢复和原件保护](../2026-10-28-agent-browser-navigation/acceptance/round-1.json)
+- [API 模型入口与结果归档](../2026-10-28-api-browser-navigation/acceptance/round-1.json)
+- [设置入口和浏览器门禁范围](../2026-10-28-browser-gate/acceptance/round-1.json)
+- [任务工作台开关及窄窗画布](../2026-11-11-wave-n-flags-canvas/acceptance/round-1.json)
+
+同口径诊断减少 82 条。49 个文件缺失、15 个包完整性提示、12 个台账绑定提示与 6 个编号轮次已消除。剩余 100 个包尚需原始附件或适用运行环境下的复验，另有 1 次需签名安装器和保留数据升级回执的 Windows 覆盖安装。公开发布接口当时返回 v2.1.40，v2.1.89 的标签发布查询返回 404。[公开发布记录](https://github.com/soudbs180-creator/KK-Studio-2.0/releases/tag/v2.1.40)
+
+分支归属检查另报 86 条历史包绑定到其他分支的诊断。当前浏览器候选的单独交付检查已通过。
