@@ -6,9 +6,8 @@ import type {
 export function imageComposerReferences(
   item: CanvasCollectionItem,
   image: string | undefined,
-  references?: CanvasReference[],
+  incomingReferences: CanvasReference[],
 ): CanvasReference[] {
-  const incomingReferences = references ?? [];
   return item.referenceSlot === "主体" && item.assetId
     ? [
         {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SlidingPillIndicator } from "./ui/SlidingPillIndicator";
 import { StartDiscoveryTabs } from "./StartDiscoveryTabs.tsx";
 import BrandLogo from "./BrandLogo";
 import FirstRunModelAccess from "./settings/FirstRunModelAccess.tsx";

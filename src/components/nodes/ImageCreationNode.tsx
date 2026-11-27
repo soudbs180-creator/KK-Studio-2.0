@@ -86,7 +86,12 @@ export default function ImageCreationNode({
   useEffect(() => {
     if (item.referenceOnly) onExtraHeightChange(0);
   }, [item.referenceOnly, onExtraHeightChange]);
-  const composerReferences = imageComposerReferences(item, image, references);
+  const incomingReferences = references ?? [];
+  const composerReferences = imageComposerReferences(
+    item,
+    image,
+    incomingReferences,
+  );
   function upload(value?: File): void {
     if (!value) return;
     if (!acceptsImageUpload(value)) {
