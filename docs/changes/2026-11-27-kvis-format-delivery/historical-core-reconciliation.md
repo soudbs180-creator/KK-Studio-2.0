@@ -1,0 +1,23 @@
+parent: TASK-KVIS-FORMAT-DELIVERY-20261127
+
+# 2026-11-27 历史交付结构补录
+
+核对基线为 GitHub main `6322adbb3d2c0fc46dd5e0ebab4fc5da585a4b0b`。现存原文的 Git blob 与候选导入提交 `23f34a12df6dcdb2118cb15001ed0223ce6cf1fe` 相同。本轮补录 15 个包的 49 个核心文档，文档内保留原任务与现场证据边界。
+
+另查 154 个未被分支引用的 Git 提交，155 个缺失核心文件或轮次的路径均无恢复命中。旧外部报告目录当前不可读。编号验收和签名安装保持原有状态。
+
+- 2026-11-10-agent-presence 补录 `plan.md`、`verification.md`、`review.md`。来源为 [roadmap.md](../2026-11-10-agent-presence/roadmap.md)，Git blob 为 `db1dbd897da8240180626b8c7b353b4f377c42e4`。
+- 2026-11-10-design-composer 补录 `plan.md`、`verification.md`、`review.md`。来源为 [roadmap.md](../2026-11-10-design-composer/roadmap.md)，Git blob 为 `06b2aebb26e8db77727e652f4d515c6c534cd221`。
+- 2026-11-10-onboarding-primary-agent 补录 `plan.md`、`verification.md`、`review.md`。来源为 [progress.md](../2026-11-10-onboarding-primary-agent/progress.md)，Git blob 为 `de196d0caca43b9d49245b29aa42748ee2148651`。
+- 2026-11-11-unified-capability-contract 补录 `plan.md`、`verification.md`、`review.md`。来源为 [roadmap.md](../2026-11-11-unified-capability-contract/roadmap.md)，Git blob 为 `d890418a8b98ede91e9f113e53bfcdf4e727e15b`。
+- 2026-11-12-ai-gateway-s1 补录 `plan.md`、`review.md`。来源为 [spec.md](../2026-11-12-ai-gateway-s1/spec.md)，Git blob 为 `b4c43c9fc6559a100a31dbabb8e53abfa23e6830`。
+- 2026-11-15-reference-replacement 补录 `intent.md`、`plan.md`、`verification.md`、`review.md`。来源为 [spec.md](../2026-11-15-reference-replacement/spec.md)，Git blob 为 `1b2f2a6a0f4f1ff8c5de296dbbffe5eef01576f9`。
+- 2026-11-16-agent-native-control-m1 补录 `intent.md`、`plan.md`、`verification.md`、`review.md`。来源为 [spec.md](../2026-11-16-agent-native-control-m1/spec.md)，Git blob 为 `bb0224b6110ae1a25d6852b698bf01238c2bef6c`。
+- 2026-11-16-agent-native-safety-m2 补录 `intent.md`、`spec.md`、`plan.md`、`verification.md`、`review.md`。来源为 [adr.md](../2026-11-16-agent-native-safety-m2/adr.md)，Git blob 为 `db488f675c573268fe14130acf78ad0aff595fcf`。
+- 2026-11-16-comfy-local-starter 补录 `intent.md`、`plan.md`、`verification.md`、`review.md`。来源为 [spec.md](../2026-11-16-comfy-local-starter/spec.md)，Git blob 为 `6569835aa01de770576f4a2d43105617ac00d24c`。
+- 2026-11-16-model-picker-parity 补录 `intent.md`、`plan.md`、`verification.md`、`review.md`。来源为 [spec.md](../2026-11-16-model-picker-parity/spec.md)，Git blob 为 `19031098e60b242d71e0af9b73a09f56ad736e43`。
+- 2026-11-17-agent-loop 补录 `intent.md`、`plan.md`、`verification.md`、`review.md`。来源为 [spec.md](../2026-11-17-agent-loop/spec.md)，Git blob 为 `c44fd03ac06a0b4d344dbc363bf4b7ba832629c3`。
+- 2026-11-17-agent-signal-pipeline 补录 `intent.md`、`plan.md`、`verification.md`、`review.md`。来源为 [spec.md](../2026-11-17-agent-signal-pipeline/spec.md)，Git blob 为 `2e69a3a99500a08c85031ed81533496c30fbd1d6`。
+- 2026-11-17-headless-route-kernel 补录 `plan.md`、`review.md`。来源为 [spec.md](../2026-11-17-headless-route-kernel/spec.md)，Git blob 为 `cd87301a9c72553155aeb32f670e3591bf7500e8`。
+- 2026-11-17-memory-review-surface 补录 `plan.md`、`verification.md`、`review.md`。来源为 [spec.md](../2026-11-17-memory-review-surface/spec.md)，Git blob 为 `a35c8f0d7d89bd6ba38b66a04505124b8a723702`。
+- 2026-11-17-unified-gateway-core 补录 `review.md`。来源为 [verification.md](../2026-11-17-unified-gateway-core/verification.md)，Git blob 为 `49d36003bd922ed48e622fbed4ad4e764ae81e85`。
