@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "checks": [
+    "Original bytes bound to candidate and reference; independent hard veto persisted a repair pin.",
+    "Existing redraw editor loaded the bound region and instruction without submitting another request.",
+    "Explicit local repair produced a second archived asset; all RGBA channels outside the mask remained byte-identical.",
+    "The archive event prompted for review of only the repaired candidate. Its prior version and original reference stayed bound; the passed sibling was not re-sent. Result remains pending user approval."
+  ],
+  "requests": [
+    {
+      "model": "fixture-visual-review",
+      "hashes": [
+        "c3d671c91c2ffab3c1e080ca3422a2c67155b49da44a91804901952a895bfa11",
+        "c9db2dfdfef3c9631df79a747a76ff5f5df172515663e311ea610f2fb11afc7b"
+      ]
+    },
+    {
+      "model": "fixture-visual-review",
+      "hashes": [
+        "567c4eea51fc5af9a50f9d73e783c69da8dc97f82fc59db9d804315034435662",
+        "c9db2dfdfef3c9631df79a747a76ff5f5df172515663e311ea610f2fb11afc7b"
+      ]
+    },
+    {
+      "model": "fixture-visual-review",
+      "hashes": [
+        "4165c92a14bce2469a1f434612b5559b380cc8a832c3cd33a77acfbfd6fae7c3",
+        "c9db2dfdfef3c9631df79a747a76ff5f5df172515663e311ea610f2fb11afc7b"
+      ]
+    }
+  ],
+  "edits": [
+    {
+      "maskMime": "image/png",
+      "model": "image-test"
+    }
+  ],
+  "errors": [],
+  "hash": "af3d44643c8aa919d9a89a82261c227b33beaa14e7584a2358b92d718b5dd6ab",
+  "scripts": [
+    "http://tauri.localhost/assets/index-DW_iI5B0.js"
+  ],
+  "pixels": {
+    "changed": 2160,
+    "outsideChanged": 0
+  },
+  "credentialCleaned": true
+}

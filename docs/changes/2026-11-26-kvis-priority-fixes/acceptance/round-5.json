@@ -1,0 +1,55 @@
+{
+  "round": 5,
+  "cases": [
+    {
+      "id": "multi-candidate-visual-review",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan",
+      "action": "执行已批准的独立视觉审核，确认发送两张候选及参考原图。",
+      "expected": "逐张核对归档原图，分别保存结论。有硬伤的候选阻断交付并定位返工。",
+      "observed": "发起两次候选审核。候选原件各有独立回执，界面显示 1 / 2 通过。硬伤保留定位意见。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "multi-review.jpg"
+        },
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        }
+      ]
+    },
+    {
+      "id": "masked-repair-and-automatic-re-review",
+      "platform": "desktop",
+      "entryPoint": "画布局部重绘及任务工作台 Plan",
+      "action": "用审核位置开启重绘，提交归档，再回应自动出现的复审确认。",
+      "expected": "重绘继承指定位置，选区外像素一致。仅复审发生变化的候选，审核完成后仍需用户批准。",
+      "observed": "旧图和新版本分别保留，选区外像素变化为 0。复审仅增加一次审核请求，显示 2 / 2 通过和批准结果按钮。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "repair-draft.jpg"
+        },
+        {
+          "type": "screenshot",
+          "file": "re-review.jpg"
+        },
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        }
+      ]
+    }
+  ]
+}
