@@ -35,6 +35,7 @@ export function approvedVisualRuleSamples(project?: CreationProject) {
         planId: plan.id,
         title: plan.title,
         assetId: receipt.candidateAssetId,
+        approvedAt: final.updatedAt,
         productIds: visual.proposal.assetBindings.products.map(
           ({ productId }) => productId,
         ),

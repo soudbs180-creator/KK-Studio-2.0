@@ -301,7 +301,14 @@ export function extractEvolutionCandidates(
       parameters: head.parameters,
       supportingSignalIds: group.map((s) => s.signalId),
       distinctTaskCount: distinctTasks,
-      confidence: Number(baseConfidence.toFixed(2)),
+      confidence: Number(
+        (enoughForPromotion &&
+        distinctTasks >= 2 &&
+        group.every(({ kind }) => kind === "accepted_delivery")
+          ? Math.max(0.5, baseConfidence)
+          : baseConfidence
+        ).toFixed(2),
+      ),
       conflictsWithRuleIds: conflicts,
       status: enoughForPromotion
         ? "ready_for_approval"
