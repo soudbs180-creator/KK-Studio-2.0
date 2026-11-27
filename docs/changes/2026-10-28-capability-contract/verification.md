@@ -30,3 +30,9 @@
 - 本卡没有重跑完整verify、Agent/原生安装/Hosted/真实Provider；父候选浏览器与main分叉问题仍开放。P1-G治理字段、StoragePort/PermissionPort、P2跨manifest图环/实际适配器筛选/双路径对拍未实施，不能用本次两个契约文件代表整份P1或四文档完成。
 
 最终提交、全输入指纹、打包sha256、主checkout21个dirty文件和四份来源保护校验单独记录到容器回执。所有失败日志按原结果保留，不把作者自审写成独立审查。
+
+## 2026-11-27 现场验收补证
+
+源码 `9976efc480a336e9d9b44021adbe205155f43c97`。直接运行契约公开消费者，Node 限定用例及独立契约类型检查通过。原规格不引入运行态队列或实际权限控制。独立运行日志 SHA-256 为 `10cab4b2677a699e0be80f82a6e3c144ce80c37bd97805bf1810ffc504a7dbfb`。
+
+[本轮场景与附件](acceptance/round-1.json)。

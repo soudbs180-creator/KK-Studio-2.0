@@ -43,3 +43,9 @@
 - 全部测试均基于离线 mock/fixture 适配器、临时裸仓与内存中转对象，未发起真实付费 Provider HTTP/WS 请求，未联调真实 CLI 登录、真实浏览器 OAuth、真实 Windows DPAPI 宿主、Tauri 安装版多开进程或本机物理显卡 ComfyUI。
 - `generation-server`、`providers`、`agent` 与 `app-shell` 的跨切片接线与 UI 对齐已拆分写入 `D:/kk-studio/output/gateway-learning-20261118/UNIFIED-BATTLEFRONT-PLAN-AND-PROMPTS.md`，按并行波次派发后续 Agent 实施。
 - `FEAT-038`、`TASK-AI-GATEWAY-001` 与 `TASK-MODEL-ROUTE-POLICY-20261117` 按规范等待独立审查（不自审、不擅自合入 `main`）。
+
+## 2026-11-27 现场验收补证
+
+源码 `9976efc480a336e9d9b44021adbe205155f43c97`。实际执行核心调度器的入口，测试适配器负责计数。完整网关和外部适配器接线沿用原 PARTIAL 边界。独立运行日志 SHA-256 为 `516e90e383d7731d5da6465d75662d6b64329b85c3208b64d654e6db10228d17`。
+
+[本轮场景与附件](acceptance/round-1.json)。

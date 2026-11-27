@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "cost-explicit-sse-quote-publication",
+      "platform": "cli",
+      "entryPoint": "生产文本 SSE 消费器与任务发布函数",
+      "action": "从本机 HTTP 读取两张显式估价及 token 使用，将第一张交给生产任务发布，再以后一张重复尝试。",
+      "expected": "token 不生成估价，冲突无法覆盖已保存首张回执，实扣保持未知。",
+      "observed": "生产 SSE 读取了 2 张报价，第一张 0.08 USD 进入任务并保持。5 个 token 单独存放，实际费用无值。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "text-sse-cost-publication.txt"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+{"entry":"previewRoutePlan","selected":"ch-1","randomCalls":0,"affinityCreated":false,"credentialRefExposed":false}
+{"entry":"dispatch","rejectedCode":"STALE_ROUTE_PLAN","outboundSubmissions":0}

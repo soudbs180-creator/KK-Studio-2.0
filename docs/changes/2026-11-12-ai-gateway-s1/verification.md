@@ -14,3 +14,9 @@ parent: TASK-AI-GATEWAY-S1-20261111
 - MODULE.md ≤4000B；仅 AI 网关、必要测试和规格/许可记录变化；UI/TSX/CSS、browser/mcp 源码、锁文件及任务快照零改动。生成步骤产生的纯 EOL 副作用还原后再交付。
 
 TASK-AI-GATEWAY-001/FEAT-038 保持 PARTIAL。S1 停在 submit 等独立上下文精确 SHA 审查，严禁自审或合 main。
+
+## 2026-11-27 现场验收补证
+
+源码 `9976efc480a336e9d9b44021adbe205155f43c97`。同一生产 Scheduler 配装到真实回环 HTTP 及同进程调用，模拟的是上游适配器和账号标识。DPAPI 系统和外部付费服务仍依据独立记录。独立运行日志 SHA-256 为 `64564ee9b5ef2c4320a6d2d61f0138c942d5c2af439119402a0d12bc029e23f7`。
+
+[本轮场景与附件](acceptance/round-1.json)。

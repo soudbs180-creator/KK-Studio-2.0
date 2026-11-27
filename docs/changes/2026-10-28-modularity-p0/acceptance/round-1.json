@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p0-real-repository-dependency-ratchet",
+      "platform": "cli",
+      "entryPoint": "真实源码依赖图和 Git 历史基线",
+      "action": "从精确主线读已登记架构基线，依标准治理命令扫描当前源码和包依赖图。",
+      "expected": "R1–R8 相对既有基线无新增违规。",
+      "observed": "主线基准下 R1–R8 全为 0，违规为 0。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "architecture-live-graph.txt"
+        }
+      ]
+    }
+  ]
+}
