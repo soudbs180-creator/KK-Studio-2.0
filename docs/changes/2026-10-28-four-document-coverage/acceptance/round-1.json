@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "original-four-architecture-sources",
+      "platform": "cli",
+      "entryPoint": "原四文档和仓库中的原始来源清单",
+      "action": "逐份读取完整原文，复制到隔离目录再读回，按原证据计算 SHA-256、字节、行数，并对照标题索引。",
+      "expected": "4 份来源都可读，原件和副本逐字节相同，四份的大小和摘要匹配原来源清单。",
+      "observed": "4/4 匹配，1,280 行和 157 个原标题索引合计一致。附件含每份文件的摘要。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-document-readback.txt"
+        }
+      ]
+    }
+  ]
+}
