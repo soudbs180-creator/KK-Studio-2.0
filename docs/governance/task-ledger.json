@@ -32410,8 +32410,8 @@
       "governance"
     ],
     "status": "IN_PROGRESS",
-    "branch": "codex/TASK-KVIS-FORMAT-DELIVERY-20261127",
-    "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-FORMAT-DELIVERY-20261127",
+    "branch": "codex/TASK-KVIS-FORMAT-DELIVERY-20261127-receipts",
+    "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-FORMAT-DELIVERY-20261127-RECEIPTS",
     "updated": "2026-11-27",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
@@ -32424,7 +32424,25 @@
       "docs/changes/2026-11-16-ui-optical-metrics/verification.md",
       "docs/changes/2026-11-17-agent-team-mode/verification.md",
       "docs/changes/2026-11-17-headless-route-kernel/verification.md",
-      "docs/changes/2026-11-27-kvis-format-delivery/verification.md"
+      "docs/changes/2026-11-27-kvis-format-delivery/verification.md",
+      "docs/changes/2026-11-10-agent-presence/verification.md",
+      "docs/changes/2026-11-10-design-composer/verification.md",
+      "docs/changes/2026-11-10-onboarding-primary-agent/verification.md",
+      "docs/changes/2026-11-11-unified-capability-contract/verification.md",
+      "docs/changes/2026-11-15-reference-replacement/verification.md",
+      "docs/changes/2026-11-16-agent-native-control-m1/verification.md",
+      "docs/changes/2026-11-16-agent-native-safety-m2/verification.md",
+      "docs/changes/2026-11-16-comfy-local-starter/verification.md",
+      "docs/changes/2026-11-16-model-picker-parity/verification.md",
+      "docs/changes/2026-11-17-agent-loop/verification.md",
+      "docs/changes/2026-11-17-agent-signal-pipeline/verification.md",
+      "docs/changes/2026-11-17-memory-review-surface/verification.md",
+      "docs/changes/2026-11-11-wave-h-project-trash/verification.md",
+      "docs/changes/2026-11-11-wave-i-canvas-mobile/verification.md",
+      "docs/changes/2026-10-28-agent-browser-navigation/verification.md",
+      "docs/changes/2026-10-28-api-browser-navigation/verification.md",
+      "docs/changes/2026-10-28-browser-gate/verification.md",
+      "docs/changes/2026-11-11-wave-n-flags-canvas/verification.md"
     ],
     "dependencies": [],
     "requirementRefs": [],
@@ -32514,20 +32532,217 @@
         "note": "登记本次 KVIS 格式与历史交付核对记录。",
         "evidence": "docs/changes/2026-11-27-kvis-format-delivery/verification.md",
         "sha": "75d7e7e05c9afb33400c212c5b3840608d7e4a83"
+      },
+      {
+        "at": "2026-11-27T11:57:43.187Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "26 项格式及 5 个组件行数冲突修复。默认 verify 到生产浏览器 1015 过、14 失败、3 跳过；修复前候选同 14 项在相同断言位置复现。补跑任务工作台 25、设计预览 9、插件开发验证通过，像素对照 1 项跳过。历史交付 199→183，16 条有出处地关闭，余项未搜到可用原件。",
+        "evidence": "docs/changes/2026-11-27-kvis-format-delivery/verification.md",
+        "sha": "350233eefa37aa48dfbae94d27e33e8169e98a03"
+      },
+      {
+        "at": "2026-11-27T11:57:43.994Z",
+        "agent": "codex-kvis-delivery",
+        "action": "BLOCK",
+        "note": "格式恢复，整仓 verify 仍受修复前同样的 14 项生产浏览器失败阻塞。历史交付剩 183 条，结构缺件、真实历史轮次及签名验收需原件或重新验收。"
+      },
+      {
+        "at": "2026-11-27T11:57:44.724Z",
+        "agent": "codex-kvis-delivery",
+        "action": "RELEASE",
+        "note": "本轮本地候选与日志已归档，释放治理模块锁。"
+      },
+      {
+        "at": "2026-11-27T13:45:08.074Z",
+        "agent": "codex-kvis-delivery",
+        "action": "CLAIM",
+        "note": "claimed governance"
+      },
+      {
+        "at": "2026-11-27T13:45:25.360Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "全量 verify 已通过。核对 15 个包的文档缺件、原件来源及台账绑定，历史验收仍以原件或实际复验为准。",
+        "sha": "9976efc480a336e9d9b44021adbe205155f43c97"
+      },
+      {
+        "at": "2026-11-27T13:47:27.586Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind historical provenance index for 2026-11-10-agent-presence. Original runtime acceptance status is preserved.",
+        "evidence": "docs/changes/2026-11-10-agent-presence/verification.md",
+        "sha": "7dd36fff05bb3abd3dc144d6177eab0fefd4d7ad"
+      },
+      {
+        "at": "2026-11-27T13:47:28.350Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind historical provenance index for 2026-11-10-design-composer. Original runtime acceptance status is preserved.",
+        "evidence": "docs/changes/2026-11-10-design-composer/verification.md",
+        "sha": "7dd36fff05bb3abd3dc144d6177eab0fefd4d7ad"
+      },
+      {
+        "at": "2026-11-27T13:47:29.097Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind historical provenance index for 2026-11-10-onboarding-primary-agent. Original runtime acceptance status is preserved.",
+        "evidence": "docs/changes/2026-11-10-onboarding-primary-agent/verification.md",
+        "sha": "7dd36fff05bb3abd3dc144d6177eab0fefd4d7ad"
+      },
+      {
+        "at": "2026-11-27T13:47:29.859Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind historical provenance index for 2026-11-11-unified-capability-contract. Original runtime acceptance status is preserved.",
+        "evidence": "docs/changes/2026-11-11-unified-capability-contract/verification.md",
+        "sha": "7dd36fff05bb3abd3dc144d6177eab0fefd4d7ad"
+      },
+      {
+        "at": "2026-11-27T13:47:30.620Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind historical provenance index for 2026-11-15-reference-replacement. Original runtime acceptance status is preserved.",
+        "evidence": "docs/changes/2026-11-15-reference-replacement/verification.md",
+        "sha": "7dd36fff05bb3abd3dc144d6177eab0fefd4d7ad"
+      },
+      {
+        "at": "2026-11-27T13:47:31.407Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind historical provenance index for 2026-11-16-agent-native-control-m1. Original runtime acceptance status is preserved.",
+        "evidence": "docs/changes/2026-11-16-agent-native-control-m1/verification.md",
+        "sha": "7dd36fff05bb3abd3dc144d6177eab0fefd4d7ad"
+      },
+      {
+        "at": "2026-11-27T13:47:32.203Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind historical provenance index for 2026-11-16-agent-native-safety-m2. Original runtime acceptance status is preserved.",
+        "evidence": "docs/changes/2026-11-16-agent-native-safety-m2/verification.md",
+        "sha": "7dd36fff05bb3abd3dc144d6177eab0fefd4d7ad"
+      },
+      {
+        "at": "2026-11-27T13:47:32.943Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind historical provenance index for 2026-11-16-comfy-local-starter. Original runtime acceptance status is preserved.",
+        "evidence": "docs/changes/2026-11-16-comfy-local-starter/verification.md",
+        "sha": "7dd36fff05bb3abd3dc144d6177eab0fefd4d7ad"
+      },
+      {
+        "at": "2026-11-27T13:47:33.709Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind historical provenance index for 2026-11-16-model-picker-parity. Original runtime acceptance status is preserved.",
+        "evidence": "docs/changes/2026-11-16-model-picker-parity/verification.md",
+        "sha": "7dd36fff05bb3abd3dc144d6177eab0fefd4d7ad"
+      },
+      {
+        "at": "2026-11-27T13:47:34.472Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind historical provenance index for 2026-11-17-agent-loop. Original runtime acceptance status is preserved.",
+        "evidence": "docs/changes/2026-11-17-agent-loop/verification.md",
+        "sha": "7dd36fff05bb3abd3dc144d6177eab0fefd4d7ad"
+      },
+      {
+        "at": "2026-11-27T13:47:35.211Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind historical provenance index for 2026-11-17-agent-signal-pipeline. Original runtime acceptance status is preserved.",
+        "evidence": "docs/changes/2026-11-17-agent-signal-pipeline/verification.md",
+        "sha": "7dd36fff05bb3abd3dc144d6177eab0fefd4d7ad"
+      },
+      {
+        "at": "2026-11-27T13:47:35.975Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind historical provenance index for 2026-11-17-memory-review-surface. Original runtime acceptance status is preserved.",
+        "evidence": "docs/changes/2026-11-17-memory-review-surface/verification.md",
+        "sha": "7dd36fff05bb3abd3dc144d6177eab0fefd4d7ad"
+      },
+      {
+        "at": "2026-11-27T13:54:33.871Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind current production browser re-acceptance for 2026-11-11-wave-h-project-trash. Original verification stays append-only.",
+        "evidence": "docs/changes/2026-11-11-wave-h-project-trash/verification.md",
+        "sha": "96ead23e45d32acd66e101ac0126f87197f48972"
+      },
+      {
+        "at": "2026-11-27T13:54:34.668Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind current production browser re-acceptance for 2026-11-11-wave-i-canvas-mobile. Original verification stays append-only.",
+        "evidence": "docs/changes/2026-11-11-wave-i-canvas-mobile/verification.md",
+        "sha": "96ead23e45d32acd66e101ac0126f87197f48972"
+      },
+      {
+        "at": "2026-11-27T13:59:03.548Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind new production navigation receipt for 2026-10-28-agent-browser-navigation. Keep historical verification append-only.",
+        "evidence": "docs/changes/2026-10-28-agent-browser-navigation/verification.md",
+        "sha": "8dff2ca5939cb41ff289a39f36c81bece97d6e16"
+      },
+      {
+        "at": "2026-11-27T13:59:04.299Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind new production navigation receipt for 2026-10-28-api-browser-navigation. Keep historical verification append-only.",
+        "evidence": "docs/changes/2026-10-28-api-browser-navigation/verification.md",
+        "sha": "8dff2ca5939cb41ff289a39f36c81bece97d6e16"
+      },
+      {
+        "at": "2026-11-27T13:59:05.065Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind new production navigation receipt for 2026-10-28-browser-gate. Keep historical verification append-only.",
+        "evidence": "docs/changes/2026-10-28-browser-gate/verification.md",
+        "sha": "8dff2ca5939cb41ff289a39f36c81bece97d6e16"
+      },
+      {
+        "at": "2026-11-27T14:01:13.329Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Bind Wave N retest for default and flagged workbench and narrow browser canvas.",
+        "evidence": "docs/changes/2026-11-11-wave-n-flags-canvas/verification.md",
+        "sha": "6e4181a677f2ab6e1d6ccbee4f7933355138bfee"
+      },
+      {
+        "at": "2026-11-27T14:03:57.791Z",
+        "agent": "codex-kvis-delivery",
+        "action": "RELEASE",
+        "note": "Pause writes while the browser evidence candidate is prepared with layout-compliant receipts."
+      },
+      {
+        "at": "2026-11-27T14:05:05.820Z",
+        "agent": "codex-kvis-delivery",
+        "action": "CLAIM",
+        "note": "claimed governance"
+      },
+      {
+        "at": "2026-11-27T14:05:07.567Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "历史补录与六组真实浏览器复验已迁入新候选，原文和原候选验收记录均保留。",
+        "sha": "e68d201f18f00dba961d4c8544c0dc1c0a1e3cdb"
       }
     ],
     "lock": {
       "agent": "codex-kvis-delivery",
-      "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-FORMAT-DELIVERY-20261127",
-      "branch": "codex/TASK-KVIS-FORMAT-DELIVERY-20261127",
-      "since": "2026-11-27T11:31:43.559Z"
+      "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-FORMAT-DELIVERY-20261127-RECEIPTS",
+      "branch": "codex/TASK-KVIS-FORMAT-DELIVERY-20261127-receipts",
+      "since": "2026-11-27T14:05:05.820Z"
     },
     "handoffTo": null,
     "ownerRole": "task-owner:codex-kvis-delivery",
     "displayStatus": "进行中",
     "priority": "P2",
     "nextAction": "按验收条件完成实现、验证和文档同步",
-    "lastVerified": "2026-11-27"
+    "lastVerified": "2026-11-27",
+    "blocker": "格式恢复，整仓 verify 仍受修复前同样的 14 项生产浏览器失败阻塞。历史交付剩 183 条，结构缺件、真实历史轮次及签名验收需原件或重新验收。"
   },
   {
     "id": "TASK-KVIS-PRODUCTION-BROWSER-20261127",
