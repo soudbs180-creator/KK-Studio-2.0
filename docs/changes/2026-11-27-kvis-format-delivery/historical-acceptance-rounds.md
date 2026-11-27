@@ -2,9 +2,9 @@ parent: TASK-KVIS-FORMAT-DELIVERY-20261127
 
 # 2026-11-27 历史验收轮次追踪
 
-以 GitHub main `6322adbb3d2c0fc46dd5e0ebab4fc5da585a4b0b` 为对照。本表覆盖这一轮起始的 100 个缺轮次变更包。已补 63 个轮次，待补 37 个。本次新增 27 个。新轮次按各自附件实测范围成立。历史失败、独立复核与原包未验平台保留在各自记录中。
+以 GitHub main `6322adbb3d2c0fc46dd5e0ebab4fc5da585a4b0b` 为对照。本表覆盖这一轮起始的 100 个缺轮次变更包。已补 65 个轮次，待补 35 个。本次新增 29 个。新轮次按各自附件实测范围成立。历史失败、独立复核与原包未验平台保留在各自记录中。
 
-9 包找回原件或原始来源，其中 R2 回归同时完成现行复验。其余 54 包用对应历史提交、当前生产入口或原规范允许的受控上游重新验证。界面和 CLI 分别保存实际截图或运行回执。早期全量验证和本次各复跑的具体范围见包内。旧外置报告根当前不可读。
+10 包找回原件或原始来源，其中 R2 回归和旧主线归档同时完成复验。其余 55 包用对应历史提交、当前生产入口或原规范允许的受控上游重新验证。界面和 CLI 分别保存实际截图或运行回执。早期全量验证和本次各复跑的具体范围见包内。旧外置报告根当前不可读。
 
 Windows 签名升级等待适用的签名安装器。含分支名的只读交付检查仍额外报 86 条历史归属。按用户顺序，跨分支归属等待验收轮次后处理。
 
@@ -15,7 +15,7 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 | 3 | [2026-10-18-coldstart-local](../2026-10-18-coldstart-local/spec.md)，Spec：启动恢复与同值持久化幂等 | 需相同来源的 Native 运行产物和资料副本，逐次关闭、冷启并比较持久化写入。 |
 | 4 | [2026-10-18-gateway-stream](../2026-10-18-gateway-stream/spec.md)，Spec：增量流、取消与一次响应边界 | [已重新验证](../2026-10-18-gateway-stream/acceptance/round-1.json) |
 | 5 | [2026-10-18-issue-68-main-closeout](../2026-10-18-issue-68-main-closeout/spec.md)，Spec：Issue 68 main 合后结项 | [原 CI 包和 Native 截图](../2026-10-18-issue-68-main-closeout/acceptance/round-1.json) |
-| 6 | [2026-10-18-local-guards](../2026-10-18-local-guards/spec.md)，Spec：本地安全检查、凭据状态和测试证据 | 已定位最后的历史源码提交 92643d67。原 Native GUI 回执及旧日常启动收据未找到，需用隔离 Desktop 回放。 |
+| 6 | [2026-10-18-local-guards](../2026-10-18-local-guards/spec.md)，Spec：本地安全检查、凭据状态和测试证据 | [已重新验证](../2026-10-18-local-guards/acceptance/round-1.json) |
 | 7 | [2026-10-18-sidebar-canvas](../2026-10-18-sidebar-canvas/spec.md)，Spec：复用现有持久源和真实几何 | Web 宽图连线已复验，Windows 项目包能保留侧栏偏好。仍缺真实 Native 窄窗、关闭重开及侧栏持久化回执。 |
 | 8 | [2026-10-21-figma-first-rules](../2026-10-21-figma-first-rules/spec.md)，Spec：Figma 设计真值与本地派生规范 | 需找到原 Figma 规则版本和当时派生稿，核对设计真值迁移前的范围。 |
 | 9 | [2026-10-23-figma-04-mapping](../2026-10-23-figma-04-mapping/spec.md)，Spec：编号与平台差异 | 需找回旧 04、05 页面版次或原映射清单，核对编号及平台差异。 |
@@ -62,7 +62,7 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 | 50 | [2026-11-01-w1-gate-zero](../2026-11-01-w1-gate-zero/spec.md)，W1 Gate Zero 规格 | [已重新验证](../2026-11-01-w1-gate-zero/acceptance/round-1.json) |
 | 51 | [2026-11-02-w1-browser-closeout](../2026-11-02-w1-browser-closeout/spec.md)，验收与边界 | 保留原批次说明。仍缺 228 条稳定编号的原分类 JSON 和 119 项逐条 PASS 映射。 |
 | 52 | [2026-11-03-comfy-production](../2026-11-03-comfy-production/spec.md)，交付范围 | 需真实本机 GPU/工作流，或旧 Desktop 的源图、生成回执、归档和重载原件。 |
-| 53 | [2026-11-03-mainline-reset](../2026-11-03-mainline-reset/spec.md)，验收与设计依据 | 原源码 71064b0e 与后续验收文档均可定位。原 926 项报告、同源码 Native 构建及 W1 逐条回执待找回或复验。 |
+| 53 | [2026-11-03-mainline-reset](../2026-11-03-mainline-reset/spec.md)，验收与设计依据 | [原归档和同源码 Web 复验](../2026-11-03-mainline-reset/acceptance/round-1.json) |
 | 54 | [2026-11-04-e2e-wiring](../2026-11-04-e2e-wiring/spec.md)，Spec：生产接线与兼容边界 | [已补本地范围复验](../2026-11-04-e2e-wiring/acceptance/round-1.json) |
 | 55 | [2026-11-04-multimodal](../2026-11-04-multimodal/spec.md)，多模态提交与归档契约 | [已补本地范围复验](../2026-11-04-multimodal/acceptance/round-1.json) |
 | 56 | [2026-11-05-figma-local-sync](../2026-11-05-figma-local-sync/spec.md)，同步规格 | 需原设计版本、节点读回及当次本地实现的可比证据。 |
@@ -126,4 +126,5 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 - 原局部重绘开关使用同一历史提交重建，OFF 与 ON 各 2/2，四对前后截图逐字节相同。原失败留档。
 - 当前 Windows 原生项目包 55/55，含 Companion v2/v3 备份导入、原件保护及故障重试。旧聊天迁移另做 12 项原生专项。实际 Companion HTTP 服务重启及备份恢复通过。
 - 找回原冻结和派单登记，核对首轮 50 个工作树及后补 4 个工作树。原 R2 回归从 Git 找回九份原文，同时记录当前 25 项开关套件通过。
+- 原工程防护六文件复跑 54/54。旧主线 Web 入口摘要与历史相同，四份布局规格 18/18，三份归档正文与原提交吻合。
 - Windows 签名覆盖安装等待适用安装器。86 条跨分支绑定留待编号轮次完成后处置。
