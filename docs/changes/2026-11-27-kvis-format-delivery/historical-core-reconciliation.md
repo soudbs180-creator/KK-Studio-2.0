@@ -39,4 +39,4 @@ parent: TASK-KVIS-FORMAT-DELIVERY-20261127
 
 ## 历史验收补录续验
 
-逐项验收记录、原件出处和仍缺的环境见[本轮 100 项追踪](historical-acceptance-rounds.md)。现已补 33 个轮次。剩余 67 个轮次与 1 项 Windows 签名覆盖安装；86 项跨分支归属等待后续阶段。
+逐项验收记录、原件出处和仍缺的环境见[本轮 100 项追踪](historical-acceptance-rounds.md)。现已补 36 个轮次。剩余 64 个轮次与 1 项 Windows 签名覆盖安装；86 项跨分支归属等待后续阶段。

@@ -2,9 +2,9 @@ parent: TASK-KVIS-FORMAT-DELIVERY-20261127
 
 # 2026-11-27 历史验收轮次追踪
 
-以 GitHub main `6322adbb3d2c0fc46dd5e0ebab4fc5da585a4b0b` 为对照。本表覆盖这一轮起始的 100 个缺轮次变更包。已补 33 个轮次，待补 67 个。新轮次按各自附件实测范围成立。历史失败、独立复核与原包未验平台保留在各自记录中。
+以 GitHub main `6322adbb3d2c0fc46dd5e0ebab4fc5da585a4b0b` 为对照。本表覆盖这一轮起始的 100 个缺轮次变更包。已补 36 个轮次，待补 64 个。新轮次按各自附件实测范围成立。历史失败、独立复核与原包未验平台保留在各自记录中。
 
-4 包找回原件或原始来源。其余 29 包用对应历史提交、当前生产入口或原规范允许的受控上游重新验证。界面和 CLI 分别保存实际截图或运行回执。早期全量验证和本次各复跑的具体范围见包内。旧外置报告根当前不可读。
+6 包找回原件或原始来源。其余 30 包用对应历史提交、当前生产入口或原规范允许的受控上游重新验证。界面和 CLI 分别保存实际截图或运行回执。早期全量验证和本次各复跑的具体范围见包内。旧外置报告根当前不可读。
 
 Windows 签名升级等待适用的签名安装器。含分支名的只读交付检查仍额外报 86 条历史归属。按用户顺序，跨分支归属等待验收轮次后处理。
 
@@ -23,7 +23,7 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 | 11 | [2026-10-24-figma-ui-governance](../2026-10-24-figma-ui-governance/spec.md)，Spec：治理范围与本地契约 | 寻找原 Figma 状态稿和对应页面证据，当前 Pen 只用于另起的现行验收。 |
 | 12 | [2026-10-25-figma-04-05-rework](../2026-10-25-figma-04-05-rework/spec.md)，Spec：04/05设计整理与准确性 | 待补。按原规格和验证记录核实对应环境。 |
 | 13 | [2026-10-25-figma-control-readability](../2026-10-25-figma-control-readability/spec.md)，Spec：Figma 先行修复 | 待补。按原规格和验证记录核实对应环境。 |
-| 14 | [2026-10-26-ai-drama-canvas-research](../2026-10-26-ai-drama-canvas-research/spec.md)，历史研究范围补录 | 待补。按原规格和验证记录核实对应环境。 |
+| 14 | [2026-10-26-ai-drama-canvas-research](../2026-10-26-ai-drama-canvas-research/spec.md)，历史研究范围补录 | [恢复原静态研究成果](../2026-10-26-ai-drama-canvas-research/acceptance/round-1.json) |
 | 15 | [2026-10-26-kk-optimization-roadmap](../2026-10-26-kk-optimization-roadmap/spec.md)，路线草案范围 | 待补。按原规格和验证记录核实对应环境。 |
 | 16 | [2026-10-27-figma-parity-audit](../2026-10-27-figma-parity-audit/spec.md)，Figma 复刻一致性审计规格 | 待补。按原规格和验证记录核实对应环境。 |
 | 17 | [2026-10-28-capability-contract](../2026-10-28-capability-contract/spec.md)，声明与Port设计 | [已重新验证](../2026-10-28-capability-contract/acceptance/round-1.json) |
@@ -40,7 +40,7 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 | 28 | [2026-10-28-p3e-agent-memory-prompts](../2026-10-28-p3e-agent-memory-prompts/spec.md)，TASK-MOD-P3E 边界与验收 | 待补。按原规格和验证记录核实对应环境。 |
 | 29 | [2026-10-28-provider-browser-contract](../2026-10-28-provider-browser-contract/spec.md)，当前契约、替代范围与保留项 | [已重新验证](../2026-10-28-provider-browser-contract/acceptance/round-1.json) |
 | 30 | [2026-10-28-repo-layout-guard](../2026-10-28-repo-layout-guard/spec.md)，约束与验收 | [已重新验证](../2026-10-28-repo-layout-guard/acceptance/round-1.json) |
-| 31 | [2026-10-28-repo-layout](../2026-10-28-repo-layout/spec.md)，ORG-1 验收 | 待补。按原规格和验证记录核实对应环境。 |
+| 31 | [2026-10-28-repo-layout](../2026-10-28-repo-layout/spec.md)，ORG-1 验收 | [已重新验证](../2026-10-28-repo-layout/acceptance/round-1.json) |
 | 32 | [2026-10-28-zod-security](../2026-10-28-zod-security/spec.md)，TASK-SEC-ZOD-20261028 规格 | 待补。按原规格和验证记录核实对应环境。 |
 | 33 | [2026-10-29-p4-agent](../2026-10-29-p4-agent/spec.md)，TASK-MOD-P4-AGENT 边界与验收 | 待补。按原规格和验证记录核实对应环境。 |
 | 34 | [2026-10-29-p4-creation](../2026-10-29-p4-creation/spec.md)，TASK-MOD-P4-CREATION 边界与验收 | 待补。按原规格和验证记录核实对应环境。 |
@@ -56,7 +56,7 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 | 44 | [2026-10-29-p6-upscale](../2026-10-29-p6-upscale/spec.md)，高清修复 Spec | 待补。按原规格和验证记录核实对应环境。 |
 | 45 | [2026-10-29-p7-asset-lineage](../2026-10-29-p7-asset-lineage/spec.md)，资产溯源对齐 Spec | 待补。按原规格和验证记录核实对应环境。 |
 | 46 | [2026-10-29-p8-composition](../2026-10-29-p8-composition/spec.md)，P8 规格 | 待补。按原规格和验证记录核实对应环境。 |
-| 47 | [2026-10-30-main-physical-org6](../2026-10-30-main-physical-org6/spec.md)，验收与安全边界 | 待补。按原规格和验证记录核实对应环境。 |
+| 47 | [2026-10-30-main-physical-org6](../2026-10-30-main-physical-org6/spec.md)，验收与安全边界 | [从 Git 恢复 ORG6 1,200 份原件](../2026-10-30-main-physical-org6/acceptance/round-1.json) |
 | 48 | [2026-11-01-handoff-takeover](../2026-11-01-handoff-takeover/spec.md)，Spec：主线接管与 P6 live 测试基线收口 | 本机 8188 和 18188 无监听服务。真实 P6 回放需具备原规定模型的本机 ComfyUI。 |
 | 49 | [2026-11-01-p6-p7-delivery](../2026-11-01-p6-p7-delivery/spec.md)，P6/P7 体验补齐规格 | 找到了原验证说明。真实推理和产物仍需原报告/附件，或指定本机工作流现场回放。 |
 | 50 | [2026-11-01-w1-gate-zero](../2026-11-01-w1-gate-zero/spec.md)，W1 Gate Zero 规格 | 待补。按原规格和验证记录核实对应环境。 |
@@ -113,6 +113,7 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 
 ## 本轮代表性证据
 
+- ORG6 以原迁出提交与其父提交为准，恢复 1,200 份原件、160,288,854 字节，逐份读回匹配 60 份原清单。
 - Issue 68 原 CI 验收包含 827 项 Edge 记录和 11 项 Windows 隔离验收。归档试点按原清单恢复 62 份原件。另有四份架构原文完整匹配原来源摘要。
 - 11 月 6 日原质量运行的 Mobile Web 归档含 40 项通过。同一运行的完整 Verify 仍为历史失败。
 - 生产浏览器批次取得 81/81、57/57 和 227 通过、1 跳过。组合站 Mobile Web 有 49/49。模型选择器独立移动复验 2/2。
