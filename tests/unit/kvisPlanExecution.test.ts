@@ -471,18 +471,22 @@ function visualGuidePlan(selected = true) {
 }
 
 test("an approved composition preparation stage archives its reference without a provider task", async () => {
-  let getProject: () => ReturnType<typeof createProject>;
   let guideCalls = 0;
   const runtime = visualStageRuntime(visualGuidePlan(), {
     managed: true,
     approveVisualBudget: async () =>
       assert.fail("local guide has no payable work"),
-    async archiveVisualGuide({ planId, expectedRevision }, signal, save) {
+    async archiveVisualGuide(
+      { planId, expectedRevision },
+      signal,
+      save,
+    ): Promise<void> {
+      const project = runtime.getProject();
       guideCalls++;
       assert.equal(signal.aborted, false);
       assert.equal(planId, "visual-plan");
-      assert.equal(expectedRevision, getProject().stagePlans?.[0].revision);
-      await save(getProject(), {
+      assert.equal(expectedRevision, project.stagePlans?.[0].revision);
+      await save(project, {
         id: "reference-guide",
         kind: "image",
         title: "Guide",
@@ -491,7 +495,6 @@ test("an approved composition preparation stage archives its reference without a
       });
     },
   });
-  getProject = runtime.getProject;
   const target = runtime.target();
   await assert.rejects(
     runtime.run(runtime.projectId, target),
@@ -552,13 +555,11 @@ test("composition preparation requires a selected skill and an installed archive
 });
 
 test("a composition archive finishing after a chat switch cannot write the stage or canvas", async () => {
-  let getProject: () => ReturnType<typeof createProject>;
-  let switchChat: (project: ReturnType<typeof createProject>) => void;
   const runtime = visualStageRuntime(visualGuidePlan(), {
     managed: true,
-    async archiveVisualGuide(_input, _signal, save) {
-      const original = getProject();
-      switchChat({ ...original, activeChatId: "different-chat" });
+    async archiveVisualGuide(_input, _signal, save): Promise<void> {
+      const original = runtime.getProject();
+      runtime.commit({ ...original, activeChatId: "different-chat" });
       await save(original, {
         id: "stale-guide",
         kind: "image",
@@ -568,8 +569,6 @@ test("a composition archive finishing after a chat switch cannot write the stage
       });
     },
   });
-  getProject = runtime.getProject;
-  switchChat = runtime.commit;
   const target = runtime.target();
   await assert.rejects(
     runtime.run(runtime.projectId, target, {
