@@ -381,6 +381,15 @@ fn collect_references(snapshot: &Value, ids: &mut BTreeSet<String>) -> Result<()
                         .ok_or_else(|| failure("corrupt", "阶段工作项集合无效"))?
                     {
                         optional_id(work, "assetId", ids)?;
+                        if let Some(receipts) = work["visualReviewReceipts"].as_array() {
+                            for receipt in receipts {
+                                for field in
+                                    ["originalAssetId", "candidateAssetId", "previousAssetId"]
+                                {
+                                    optional_id(receipt, field, ids)?;
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1431,6 +1440,54 @@ mod tests {
             .unwrap_err()
             .starts_with("corrupt:"));
         assert!(!package_path.exists());
+        let _ = fs::remove_dir_all(source);
+    }
+
+    #[test]
+    fn exports_review_receipt_assets_and_retains_repair_lineage() {
+        let source = fixture_root();
+        let (snapshots, assets, asset_id, _) = seed(&source);
+        let mut current = snapshots.read().unwrap().snapshot.unwrap();
+        current["revision"] = json!(2);
+        current["projects"][0]["items"] = json!([]);
+        current["projects"][0]["tasks"] = json!([]);
+        current["projects"][0]["stagePlans"] = json!([{
+            "id": "review-plan", "title": "Repair", "projectId": "p1", "createdBy": "agent",
+            "revision": 1, "createdAt": 1, "updatedAt": 1,
+            "stages": [{
+                "index": 0, "name": "Review", "goal": "Verify repair", "status": "result_review",
+                "createdAt": 1, "updatedAt": 1,
+                "workItems": [{
+                    "id":"review", "kind":"text", "prompt":"Review", "dependencies":[],
+                    "status":"succeeded", "createdAt":1, "updatedAt":1,
+                    "visualStep":{"id":"review", "kind":"review", "requiresAdapter":true},
+                    "visualReviewReceipts":[{
+                        "reportId":"report-1", "originalAssetId":asset_id, "candidateAssetId":asset_id,
+                        "previousAssetId":asset_id, "sourceTaskId":"task-1", "verdict":"approved"
+                    }]
+                }]
+            }]
+        }]);
+        snapshots.write(current.clone(), Some(1)).unwrap();
+        let package = source.join("reviewed.kkproject");
+        assert_eq!(
+            export_package(&snapshots, &assets, &package)
+                .unwrap()
+                .asset_ids,
+            vec![asset_id]
+        );
+        let target = source.join("restored-review");
+        import_package(&package, &target).unwrap();
+        let restored = SnapshotRepository::new(target.join("projects").join("creation-v2.json"));
+        assert_eq!(
+            restored.read().unwrap().snapshot.unwrap(),
+            crate::native_root_authority::migrated_snapshot(&current)
+        );
+        current["revision"] = json!(3);
+        current["projects"][0]["stagePlans"][0]["stages"][0]["workItems"][0]
+            ["visualReviewReceipts"][0]["verdict"] = json!("assumed");
+        snapshots.write(current, Some(2)).unwrap();
+        assert!(export_package(&snapshots, &assets, &source.join("bad-review.kkproject")).is_err());
         let _ = fs::remove_dir_all(source);
     }
 

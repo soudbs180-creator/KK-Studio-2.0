@@ -13,6 +13,7 @@
  */
 
 import { z } from "zod";
+import { VISUAL_REVIEW_VERDICTS } from "../../packages/creation-contracts/visualReview.ts";
 import {
   visualPlanDagStepSchema,
   visualPlanSchema,
@@ -50,6 +51,19 @@ export const stageWorkItemKindSchema = z.enum([
 ]);
 export type StageWorkItemKind = z.infer<typeof stageWorkItemKindSchema>;
 
+const stageAssetId = z.string().regex(/^asset-[0-9a-f]{24}$/);
+const visualReviewReceiptSchema = z.strictObject({
+  reportId: z.string().min(1).max(120),
+  originalAssetId: stageAssetId,
+  candidateAssetId: stageAssetId,
+  sourceTaskId: z.string().min(1).max(160),
+  previousAssetId: stageAssetId.optional(),
+  verdict: z.enum(VISUAL_REVIEW_VERDICTS),
+});
+export type StageVisualReviewReceipt = z.infer<
+  typeof visualReviewReceiptSchema
+>;
+
 export const stageWorkItemSchema = z.object({
   sourceNodeId: z.string().min(1).max(160).optional(),
   taskId: z.string().min(1).max(160).optional(),
@@ -63,6 +77,7 @@ export const stageWorkItemSchema = z.object({
       requiresAdapter: z.boolean(),
     })
     .optional(),
+  visualReviewReceipts: z.array(visualReviewReceiptSchema).max(48).optional(),
   prompt: z.string().min(1).max(4000),
   /** 宿主结果返工时给出的执行提示词；原始 prompt 保持不变以支持同 ID 重放。 */
   reworkPrompt: z.string().min(1).max(4000).optional(),
@@ -79,10 +94,7 @@ export const stageWorkItemSchema = z.object({
     .optional(),
   error: z.string().max(500).optional(),
   /** 成功产出的本地资产 id（素材注册完成证明）。 */
-  assetId: z
-    .string()
-    .regex(/^asset-[0-9a-f]{24}$/)
-    .optional(),
+  assetId: stageAssetId.optional(),
   createdAt: z.number(),
   updatedAt: z.number(),
 });

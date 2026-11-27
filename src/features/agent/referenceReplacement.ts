@@ -95,6 +95,7 @@ export async function requestReferenceVision(
   signal: AbortSignal,
   json = false,
   references: readonly CanvasCollectionItem[] = [],
+  validateScope?: () => void,
 ) {
   const asset = source.assetId && (await loadStoredAsset(source.assetId));
   if (!asset || asset.assetId !== source.assetId || source.kind !== "image")
@@ -156,6 +157,7 @@ export async function requestReferenceVision(
   try {
     const key = await loadApiKey(connection.baseUrl, connection.credentialRef);
     signal.throwIfAborted();
+    validateScope?.();
     reservation.assertCurrent();
     const response = await fetch(
       connection.baseUrl.replace(/\/+$/, "") + "/chat/completions",

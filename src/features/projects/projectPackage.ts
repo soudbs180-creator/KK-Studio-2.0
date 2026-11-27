@@ -341,9 +341,17 @@ function collectProject(ids: Set<string>, project: CreationProject): void {
     }
     plan.stages.forEach((stage) =>
       stage.workItems.forEach((workItem) => {
-        if (!workItem.assetId) return;
-        checkAssetId(workItem.assetId);
-        ids.add(workItem.assetId);
+        const reviewed =
+          workItem.visualReviewReceipts?.flatMap((receipt) => [
+            receipt.originalAssetId,
+            receipt.candidateAssetId,
+            receipt.previousAssetId,
+          ]) ?? [];
+        for (const id of [workItem.assetId, ...reviewed]) {
+          if (!id) continue;
+          checkAssetId(id);
+          ids.add(id);
+        }
       }),
     );
   });

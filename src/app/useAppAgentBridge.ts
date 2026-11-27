@@ -17,7 +17,7 @@ import {
   desktopAgentLifecycle,
   googleAgentConnection,
   referenceReplacementConnections,
-  reviewVisualCandidate,
+  findVisualRepairStage,
   type StageOrchestrator,
   AgentToolRuntime,
 } from "../features/agent/index.ts";
@@ -41,6 +41,7 @@ import { isConnectionReady } from "../domain/providerConnections.ts";
 import { enabledModelsForConnection } from "../features/models/index.ts";
 import { type AppTaskCoordinationParams } from "./taskPorts.ts";
 import { createAppTeamRunner, type AppTeamRunner } from "./appTeamRunner.ts";
+import { requestAppVisualReviews } from "./appVisualReview.ts";
 
 interface AppAgentBridgeParams extends Pick<
   AppTaskCoordinationParams,
@@ -442,42 +443,12 @@ export function useAppAgentBridge({
           replaceCanvasItems(p.items);
         },
         flush: persistence.flush,
-        async reviewVisualWork(input, signal) {
-          const select = () =>
-            referenceReplacementConnections().vision.find(isConnectionReady);
-          const route = select();
-          if (!route)
-            throw new Error("请先配置可读取原图的视觉模型，审核任务未发送。");
-          const project = creationRef.current.projects.find(
-            ({ id }) => id === activeProjectIdRef.current,
-          );
-          const limit = input.plan.budgetAndFallback.maxEstimatedCostUsd;
-          const referenceDescription = input.references.length
-            ? `和 ${input.references.length} 张参考原图`
-            : "";
-          const approved = await confirmAction(
-            `确认独立视觉审核\n将候选原图${referenceDescription}发送给 ${route.displayName} · ${route.model}。\n方案上限：${limit === undefined ? "未设置" : `${limit} USD`}\n审核可能产生费用，供应商未提供可核对的报价。`,
-          );
-          signal.throwIfAborted();
-          if (!approved) throw new Error("已取消独立视觉审核，原图未发送。");
-          const current = creationRef.current.projects.find(
-            ({ id }) => id === activeProjectIdRef.current,
-          );
-          const liveRoute = select();
-          if (
-            current?.id !== project?.id ||
-            current?.activeChatId !== project?.activeChatId ||
-            current?.items !== project?.items ||
-            current?.stagePlans !== project?.stagePlans ||
-            liveRoute?.id !== route.id ||
-            liveRoute?.model !== route.model ||
-            liveRoute?.baseUrl !== route.baseUrl ||
-            liveRoute?.credentialRef !== route.credentialRef ||
-            liveRoute?.protocol !== route.protocol
-          )
-            throw new Error("审核方案、画布或连接已变化，原图未发送。");
-          return reviewVisualCandidate({ ...input, connection: route, signal });
-        },
+        reviewVisualWork: (input, signal) =>
+          requestAppVisualReviews(input, signal, () =>
+            creationRef.current.projects.find(
+              ({ id }) => id === activeProjectIdRef.current,
+            ),
+          ),
         async approveVisualBudget({ proposal, stage, connections }, signal) {
           signal.throwIfAborted();
           const resolveRoutes = () => {
@@ -549,6 +520,19 @@ export function useAppAgentBridge({
       }),
     [stageOrchestrator],
   );
+  const seenRepairReviews = useRef(new Set<string>());
+  useEffect(() => {
+    if (saveState !== "saved" || !activeProject) return;
+    const repair = findVisualRepairStage(activeProject, {
+      excludeTaskIds: seenRepairReviews.current,
+    });
+    if (!repair) return;
+    for (const id of repair.repairTaskIds) seenRepairReviews.current.add(id);
+    // Refusal or provider failure leaves the repair available through the stage's retry action.
+    void stageExecution
+      .execute(activeProject.id, { ...repair, repairOnly: true })
+      .catch(() => {});
+  }, [activeProject, saveState, stageExecution]);
   const { collaboration } = agentCanvasBridge;
   const teamRunning = useSyncExternalStore(
     collaboration.subscribe,
@@ -612,6 +596,27 @@ export function useAppAgentBridge({
     agentViewRef,
     stageOrchestrator,
     stageExecution,
+    retryVisualReview(
+      projectId: string,
+      planId: string,
+      stageIndex: number,
+      expectedRevision: number,
+    ) {
+      const project = creationRef.current.projects.find(
+        ({ id }) => id === activeProjectIdRef.current,
+      );
+      if (
+        project?.id !== projectId ||
+        !findVisualRepairStage(project, { planId, stageIndex })
+      )
+        return;
+      return stageExecution.execute(projectId, {
+        planId,
+        stageIndex,
+        expectedRevision,
+        repairOnly: true,
+      });
+    },
     collaboration,
     teamRunning,
     teamApproval,

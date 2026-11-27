@@ -31,6 +31,16 @@ import {
   assertVisualPlanScope,
   assertVisualStageAdmission,
 } from "./visualExecutionCoordinator.ts";
+import {
+  visualReviewTargets,
+  type VisualReviewTarget,
+} from "./visualReviewTargets.ts";
+
+export interface StageVisualReviewRequest {
+  plan: VisualPlan;
+  candidates: readonly (VisualReviewTarget & { item: CanvasCollectionItem })[];
+  references: readonly CanvasCollectionItem[];
+}
 
 export function createStageExecution(options: {
   getProject(): CreationProject | undefined;
@@ -46,13 +56,9 @@ export function createStageExecution(options: {
     signal: AbortSignal,
   ): Promise<boolean>;
   reviewVisualWork?(
-    input: {
-      plan: VisualPlan;
-      candidate: CanvasCollectionItem;
-      references: readonly CanvasCollectionItem[];
-    },
+    input: StageVisualReviewRequest,
     signal: AbortSignal,
-  ): Promise<VisualReviewReport>;
+  ): Promise<VisualReviewReport[]>;
   generate(
     node: CanvasCollectionItem,
     prompt: string,
@@ -82,7 +88,12 @@ export function createStageExecution(options: {
     },
     async execute(
       projectId: string,
-      input: { planId: string; stageIndex: number; expectedRevision: number },
+      input: {
+        planId: string;
+        stageIndex: number;
+        expectedRevision: number;
+        repairOnly?: boolean;
+      },
       decision?: StageDecisionInput,
     ) {
       if (active.has(projectId)) throw new Error("阶段正在执行，请等待或取消");
@@ -121,6 +132,12 @@ export function createStageExecution(options: {
         initialStage,
         Boolean(reviewPort),
       );
+      const repairOnly = input.repairOnly === true;
+      if (
+        repairOnly &&
+        (!reviewPort || initialStage.status !== "blocked" || decision)
+      )
+        throw new Error("当前阶段没有待复审的局部返工。");
 
       const signalController = new AbortController();
       active.set(projectId, {
@@ -257,7 +274,7 @@ export function createStageExecution(options: {
         });
         if (decision) options.orchestrator.decideStage(decision, projectId);
         else if (
-          stage.status !== "doing" ||
+          (!repairOnly && stage.status !== "doing") ||
           (stage.approvalGate === "plan" && stage.planApprovedAt === undefined)
         )
           throw new Error("请先批准当前阶段计划");
@@ -271,9 +288,19 @@ export function createStageExecution(options: {
           },
         );
         await options.flush();
-        const pending = read()
-          .stage.workItems.filter((work) => work.status !== "succeeded")
+        const started = read();
+        const pending = started.stage.workItems
+          .filter((work) =>
+            repairOnly
+              ? work.status === "failed" &&
+                visualReviewTargets(started.project, started.plan, work, true)
+                  .length > 0
+              : work.status !== "succeeded",
+          )
           .map((work) => work.id);
+        if (repairOnly && !pending.length)
+          throw new Error("暂未找到已归档、与该审核绑定的返工结果。");
+        let reviewBlocked: string | undefined;
         const receipt = await runAgentLoop<string[]>({
           initialContext: pending,
           maxSteps: Math.max(1, pending.length),
@@ -302,7 +329,21 @@ export function createStageExecution(options: {
             new Error("阶段未能推进到结果审批")
           );
         }
+        if (reviewBlocked) throw new Error(reviewBlocked);
 
+        const settled = read();
+        if (repairOnly) {
+          if (
+            settled.stage.workItems.some((work) => work.status !== "succeeded")
+          )
+            throw new Error("已复审本次返工，其他审核工作项仍需处理。");
+          options.orchestrator.retryStage(
+            plan.id,
+            stage.index,
+            settled.plan.revision,
+            projectId,
+          );
+        }
         closeWorkTicket(projectId, ticketId, "ready");
         options.orchestrator.requestStageApproval(
           plan.id,
@@ -319,7 +360,11 @@ export function createStageExecution(options: {
           const current = read();
           const work = nextStageWorkItem(current.plan, stage.index, remaining);
           if (!work) throw new Error("工作项依赖未完成或存在循环，阶段已停止");
-          if (!["queued", "running"].includes(work.status))
+          if (
+            !(repairOnly
+              ? work.status === "failed"
+              : ["queued", "running"].includes(work.status))
+          )
             throw new Error("请先解除阻断后重试失败工作项");
           if (reviewPort) {
             await reviewWork(current, work, reviewPort);
@@ -463,35 +508,26 @@ export function createStageExecution(options: {
           review: NonNullable<typeof reviewPort>,
         ) {
           const proposal = current.plan.visual!.proposal;
-          const preceding = current.plan.stages
-            .flatMap((entry) => entry.workItems)
-            .filter(
-              (entry) =>
-                work.dependencies.includes(entry.id) &&
-                entry.assetId &&
-                entry.taskId,
+          const targets = visualReviewTargets(
+            current.project,
+            current.plan,
+            work,
+            repairOnly,
+          );
+          if (!targets.length)
+            throw new Error(
+              "没有可审核的新候选原图，请核对前序归档或局部返工结果。",
             );
-          const basis = preceding[0];
-          const sourceTask = current.project.tasks.find(
-            ({ id }) => id === basis?.taskId,
-          );
-          const outputs = sourceTask?.outputs?.filter(({ assetId }) =>
-            Boolean(assetId),
-          );
-          if (
-            preceding.length !== 1 ||
-            !sourceTask ||
-            outputs?.length !== 1 ||
-            outputs[0].assetId !== basis.assetId
-          )
-            throw new Error("请先选定一份可追溯的候选原图，再执行独立审核。");
-          const candidate: CanvasCollectionItem = {
-            id: sourceTask.sourceItemId ?? basis.id,
-            title: "审核候选",
-            description: stage.name,
-            kind: "image",
-            assetId: basis.assetId,
-          };
+          const candidates = targets.map((target, index) => ({
+            ...target,
+            item: {
+              id: target.candidateAssetId,
+              title: `审核候选 ${index + 1}`,
+              description: stage.name,
+              kind: "image" as const,
+              assetId: target.candidateAssetId,
+            },
+          }));
           const referenceIds = new Set(
             proposal.assetBindings.references.map(({ assetId }) => assetId),
           );
@@ -506,28 +542,26 @@ export function createStageExecution(options: {
           });
           const allowed = flow.executeStep("stage_visual_review");
           if (!allowed.allowed) throw new Error(allowed.reason);
-          const report = await review(
-            { plan: proposal, candidate, references },
+          const reports = await review(
+            { plan: proposal, candidates, references },
             signal,
           );
           const latest = read();
           if (
             latest.plan.revision !== current.plan.revision ||
-            latest.project.items !== current.project.items ||
-            report.planId !== proposal.planId ||
-            report.candidateAssetId !== candidate.assetId
+            latest.project.items !== current.project.items
           )
             throw new Error("审核对象或画布已变化，审核结果未写入。");
-          options.orchestrator.recordVisualReview({
+          const outcome = options.orchestrator.recordVisualReviews({
             planId: current.plan.id,
             stageIndex: stage.index,
             workItemId: work.id,
             expectedRevision: latest.plan.revision,
-            report,
-            sourceTaskId: sourceTask.id,
+            reports,
+            repairOnly,
           });
           await options.flush();
-          if (report.verdict !== "approved") throw new Error(report.summary);
+          if (!outcome.approved) reviewBlocked = outcome.summary;
         }
       } catch (error) {
         stopReason ??= resolveStopReason({

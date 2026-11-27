@@ -488,6 +488,7 @@ fn stage_plans(project: &Value) -> Result<(), String> {
                         "id",
                         "kind",
                         "visualStep",
+                        "visualReviewReceipts",
                         "prompt",
                         "reworkPrompt",
                         "dependencies",
@@ -540,6 +541,54 @@ fn stage_plans(project: &Value) -> Result<(), String> {
                     )?;
                     if !step["requiresAdapter"].is_boolean() {
                         return Err(invalid("visualStep.requiresAdapter"));
+                    }
+                }
+                if let Some(receipts) = work.get("visualReviewReceipts") {
+                    let receipts = receipts
+                        .as_array()
+                        .filter(|rows| rows.len() <= 48)
+                        .ok_or_else(|| invalid("visualReviewReceipts"))?;
+                    for receipt in receipts {
+                        let required = [
+                            "reportId",
+                            "originalAssetId",
+                            "candidateAssetId",
+                            "sourceTaskId",
+                            "verdict",
+                        ];
+                        shape(
+                            receipt,
+                            "visualReviewReceipts",
+                            &[
+                                "reportId",
+                                "originalAssetId",
+                                "candidateAssetId",
+                                "sourceTaskId",
+                                "verdict",
+                                "previousAssetId",
+                            ],
+                            &required,
+                        )?;
+                        text(receipt, "reportId", 1, 120)?;
+                        text(receipt, "sourceTaskId", 1, 160)?;
+                        enumeration(
+                            receipt,
+                            "verdict",
+                            &[
+                                "approved",
+                                "needs_targeted_repair",
+                                "rejected_replan",
+                                "requires_human_review",
+                            ],
+                        )?;
+                        for field in ["originalAssetId", "candidateAssetId", "previousAssetId"] {
+                            if let Some(id) = receipt.get(field) {
+                                super::asset_validation::asset_id(
+                                    id.as_str().ok_or_else(|| invalid(field))?,
+                                )
+                                .map_err(|_| invalid(field))?;
+                            }
+                        }
                     }
                 }
                 enumeration(

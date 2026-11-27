@@ -121,6 +121,7 @@ export interface VisualReviewEvaluationInput {
   readonly candidateSubjectFrame?: NormalizedBounds;
   readonly productDigest?: ProductIdentityDigest;
   readonly pixelPreservation?: UnmaskedPixelVerificationResult;
+  readonly pixelReferenceAssetId?: string;
   readonly textLayerContrast?: { foregroundHex: string; backgroundHex: string };
   readonly visionObservations?: readonly VisionSemanticObservation[];
   readonly softScoreInputs?: Partial<
@@ -146,13 +147,15 @@ function buildDeterministicHardChecks(
   const { plan, productDigest, pixelPreservation, candidateDimensions } = input;
 
   if (plan.reviewStandards.requireUnmaskedPixelZeroDiff) {
+    const referenceAssetId =
+      input.pixelReferenceAssetId ?? plan.preservedContent.sourceAssetId;
     if (!pixelPreservation) {
       findings.push({
         id: "hard.unmasked-preservation",
         category: "unmasked_content_preservation",
         status: "unverified",
         violatedRuleId: "rule.freeze-unmasked-pixels",
-        referenceAssetId: plan.preservedContent.sourceAssetId,
+        referenceAssetId,
         evidenceSummary:
           "局部编辑任务要求校验非修改区零漂移，但尚未提供原图与结果图的 RGBA 比对回执。",
         confidence: 1,
@@ -170,7 +173,7 @@ function buildDeterministicHardChecks(
         status: intact ? "passed" : "failed",
         region: pixelPreservation.leakedBounds,
         violatedRuleId: "rule.freeze-unmasked-pixels",
-        referenceAssetId: plan.preservedContent.sourceAssetId,
+        referenceAssetId,
         evidenceSummary: intact
           ? "确定性像素比对确认：掩码区域外 RGBA 0 像素变化。"
           : `非掩码保护区的最大通道偏差为 ${pixelPreservation.maxChannelDelta}，不满足零差要求。`,

@@ -1,5 +1,7 @@
 # Agent 编排与画布交付契约（FEAT-030）
 
+KVIS 的逐候选回执绑定归档原件。局部重绘后可进入复审确认，审核全部通过后仍需结果审批。[回执与兼容决策](../changes/2026-11-26-kvis-priority-fixes/adr-visual-review-receipts.md)
+
 - 状态：PARTIAL
 - 领域：intelligence
 - 最近更新：2026-11-17

@@ -27,7 +27,7 @@ AgentHost 可注入 `mcpProjection`，共享动作经 MCP 同源投影（ADR-040
 - 2026-11-06 `6891d5b9`：硬件调度、外部 Bridge、防碰撞。
 - FEAT-009 对话、FEAT-030 Agent 编排、FEAT-020 长期记忆、FEAT-038 模型网关均 PARTIAL / PROTOTYPE。
 - ADR-022：每 chat 保存主 Agent 选择、新聊天默认 Codex、切换保留输入不发送。
-- U2C/W2：单图与批次替换已接，`kk.agent` 待装配。KVIS 跨阶段执行先校验审批。
+- U2C/W2：单图和批次替换已接。KVIS 逐张审核，复审校验返工来源和掩码外像素。
 
 ## 决策与坑
 

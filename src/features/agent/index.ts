@@ -201,6 +201,8 @@ export {
 export { createStageOrchestrator } from "./orchestrator.ts";
 export { createStageExecution } from "./stageExecution.ts";
 export { reviewVisualCandidate } from "./visualReviewer.ts";
+export { findVisualRepairStage } from "./visualReviewTargets.ts";
+export type { StageVisualReviewRequest } from "./stageExecution.ts";
 export { createConversationRewind } from "./conversationRewind.ts";
 export type {
   StageOrchestratorOptions,

@@ -498,6 +498,7 @@ export default function App() {
     agentViewRef,
     stageOrchestrator,
     stageExecution,
+    retryVisualReview,
     collaboration,
     teamRunning,
     teamApproval,
@@ -1875,6 +1876,16 @@ export default function App() {
                       stageIndex,
                       revision,
                     ) => {
+                      const review = retryVisualReview(
+                        projectId,
+                        planId,
+                        stageIndex,
+                        revision,
+                      );
+                      if (review) {
+                        await review;
+                        return;
+                      }
                       stageOrchestrator.retryStage(
                         planId,
                         stageIndex,

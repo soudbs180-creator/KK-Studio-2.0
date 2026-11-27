@@ -25,6 +25,10 @@ import {
 } from "../../../packages/creation-contracts/visualReview.ts";
 import { assertVisualPlanScope } from "./visualExecutionCoordinator.ts";
 import {
+  originalReviewTargets,
+  visualReviewTargets,
+} from "./visualReviewTargets.ts";
+import {
   StagePlanError,
   casAdvanceStage,
   createStagePlan,
@@ -282,6 +286,7 @@ function reworkRejectedResults(
                   : work.reworkPrompt,
                 status: "queued" as const,
                 assetId: undefined,
+                visualReviewReceipts: undefined,
                 taskId: undefined,
                 sourceNodeId: undefined,
                 error: undefined,
@@ -504,13 +509,13 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
     /** 物化计划；同 id 同定义重放保留已有进度，内容变更须使用新 id。 */
     upsertPlan,
     proposeVisualPlan,
-    recordVisualReview(input: {
+    recordVisualReviews(input: {
       planId: string;
       stageIndex: number;
       workItemId: string;
       expectedRevision: number;
-      report: VisualReviewReport;
-      sourceTaskId: string;
+      reports: VisualReviewReport[];
+      repairOnly: boolean;
     }) {
       const project = projectOrThrow();
       const plan = readPlan(project, input.planId);
@@ -518,56 +523,118 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
       assertVisualPlanScope(plan, project.activeChatId);
       const stage = plan.stages.find(({ index }) => index === input.stageIndex);
       const item = stage?.workItems.find(({ id }) => id === input.workItemId);
-      const report = visualReviewReportSchema.parse(input.report);
-      const sourceTask = project.tasks.find(
-        ({ id }) => id === input.sourceTaskId,
-      );
-      const isBound = plan.stages
-        .flatMap(({ workItems }) => workItems)
-        .some(
-          (work) =>
-            item?.dependencies.includes(work.id) &&
-            work.taskId === sourceTask?.id &&
-            work.assetId === report.candidateAssetId,
-        );
       if (
         !plan.visual ||
-        report.planId !== plan.id ||
-        stage?.status !== "doing" ||
+        stage?.status !== (input.repairOnly ? "blocked" : "doing") ||
         item?.visualStep?.kind !== "review" ||
-        item.status !== "queued" ||
-        !isBound ||
-        !sourceTask?.outputs?.some(
-          ({ assetId }) => assetId === report.candidateAssetId,
-        )
+        item.status !== (input.repairOnly ? "failed" : "queued")
       )
         throw new StagePlanError("审核报告与当前工作项或候选原图不一致。");
-      const findings = report.hardChecks.filter(
-        (finding) => finding.status !== "passed",
+      const targets = visualReviewTargets(
+        project,
+        plan,
+        item,
+        input.repairOnly,
       );
-      const projected = projectReviewFindingsToCanvasComments(
-        report,
-        sourceTask.id,
-      ).map((comment, index) => {
-        const finding = findings[index];
-        return finding.status === "failed" &&
-          finding.remediation === "localized_inpaint" &&
-          finding.region &&
-          finding.repairInstruction
-          ? { ...comment, reviewTaskId: `kvis-repair-${report.reportId}` }
-          : comment;
+      const reports = input.reports.map((report) =>
+        visualReviewReportSchema.parse(report),
+      );
+      const history = item.visualReviewReceipts ?? [];
+      if (
+        !targets.length ||
+        targets.length !== reports.length ||
+        new Set([...history, ...reports].map((row) => row.reportId)).size !==
+          history.length + reports.length
+      )
+        throw new StagePlanError("候选审核证据不完整或重复，未保存。");
+      const updatedAt = Date.now();
+      let reviewComments = [...(project.reviewComments ?? [])];
+      const receipts = reports.map((report, index) => {
+        const target = targets[index];
+        const previousAssetId = target.repairTask?.imageEdit?.sourceAssetId;
+        if (
+          report.planId !== plan.id ||
+          report.candidateAssetId !== target.candidateAssetId ||
+          (previousAssetId &&
+            report.verdict === "approved" &&
+            !report.hardChecks.some(
+              (finding) =>
+                finding.id === "hard.unmasked-preservation" &&
+                finding.status === "passed" &&
+                finding.referenceAssetId === previousAssetId,
+            ))
+        )
+          throw new StagePlanError("审核报告与候选或返工像素证据不一致。");
+        if (report.verdict === "approved" && target.repairTask) {
+          const regions = target.repairTask.imageEdit!.crop.regionIds;
+          reviewComments = reviewComments.map((comment) =>
+            comment.status === "open" &&
+            comment.assetId === previousAssetId &&
+            regions.includes(`review-${comment.id}`.slice(0, 120))
+              ? { ...comment, status: "done" }
+              : comment,
+          );
+        }
+        const findings = report.hardChecks.filter(
+          (finding) => finding.status !== "passed",
+        );
+        reviewComments.push(
+          ...projectReviewFindingsToCanvasComments(
+            report,
+            target.repairTask?.id ?? target.sourceTaskId,
+            updatedAt,
+          ).map((comment, findingIndex) => {
+            const finding = findings[findingIndex];
+            return finding.status === "failed" &&
+              finding.remediation === "localized_inpaint" &&
+              finding.region &&
+              finding.repairInstruction
+              ? { ...comment, reviewTaskId: `kvis-repair-${report.reportId}` }
+              : comment;
+          }),
+        );
+        return {
+          reportId: report.reportId,
+          originalAssetId: target.originalAssetId,
+          candidateAssetId: report.candidateAssetId,
+          sourceTaskId: target.sourceTaskId,
+          previousAssetId,
+          verdict: report.verdict,
+        };
       });
-      const reviewComments = [...(project.reviewComments ?? []), ...projected];
       if (reviewComments.length > 500)
         throw new StagePlanError("当前项目的审核备注已达保存上限。");
-      const updatedAt = Date.now();
-      const approved = report.verdict === "approved";
+      const allReceipts = [...history, ...receipts];
+      if (allReceipts.length > 48)
+        throw new StagePlanError("当前工作项已达审核记录上限，请重新规划。");
+      const originals = originalReviewTargets(project, plan, item);
+      const latestByAsset = new Map(
+        allReceipts.map((row) => [row.originalAssetId, row]),
+      );
+      const passed = originals.flatMap((target) => {
+        const last = latestByAsset.get(target.originalAssetId);
+        return last?.verdict === "approved" &&
+          last.sourceTaskId === target.sourceTaskId
+          ? [last]
+          : [];
+      });
+      const failure = reports.find((row) => row.verdict !== "approved");
+      const approved = !failure && passed.length === originals.length;
+      const detail =
+        failure?.summary ??
+        (approved ? "等待结果确认。" : "其余候选仍需处理。");
+      const summary = (
+        originals.length > 1
+          ? `独立审核：${passed.length} / ${originals.length} 通过。${detail}`
+          : (failure?.summary ??
+            (approved ? "独立审核通过，等待结果确认。" : detail))
+      ).slice(0, 500);
       const stages = plan.stages.map((entry) =>
         entry.index !== stage.index
           ? entry
           : {
               ...entry,
-              resultSummary: report.summary,
+              resultSummary: summary,
               updatedAt,
               workItems: entry.workItems.map((work) =>
                 work.id !== item.id
@@ -577,8 +644,11 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
                       status: approved
                         ? ("succeeded" as const)
                         : ("failed" as const),
-                      assetId: report.candidateAssetId,
-                      error: approved ? undefined : report.summary,
+                      assetId: approved
+                        ? passed[0]?.candidateAssetId
+                        : (failure?.candidateAssetId ?? item.assetId),
+                      error: approved ? undefined : summary,
+                      visualReviewReceipts: allReceipts,
                       updatedAt,
                     },
               ),
@@ -589,6 +659,7 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
         { ...plan, stages, updatedAt, revision: plan.revision + 1 },
         reviewComments,
       );
+      return { approved, summary };
     },
     takeOverVisualPlan(projectId: string, planId: string): StagePlan {
       const project = projectOrThrow(projectId);
