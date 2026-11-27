@@ -17,3 +17,9 @@ Failures retained:
 4. `tests/browser/settings-latest-layout.spec.ts:243`: expected tablist `5 大模型接入渠道` is absent.
 
 No product code or test assertion was changed. Pixel baselines, Native/full-window, real Provider/OAuth, signing, clean-machine and physical-device evidence remain NOT_VERIFIED.
+
+## 2026-11-27 现场验收补证
+
+在 `9976efc480a336e9d9b44021adbe205155f43c97` 上复跑原三组规格：Edge 对应两组 23 项通过，Mobile Web 入口 22 项通过，零重试。Edge 运行 `93d1c2f5-3373-44cd-a17f-fbbfecb52be4`，报告 SHA-256 为 `a888d0b474f56f2ac7659faacf9336a77bb97b39c3b70855f5cb518526dfabd0`。移动报告 `bac355be-c2c6-49bd-ab1a-1026ec03372c` SHA-256 为 `56abf18a78c966ac4a3ca12241ed8f2c29a4f481e0e82b023809fc86f2331107`。原 19/23 结果及旧设计依据保留。Native、实体设备、真账户及签名仍需独立凭据。
+
+[本轮场景与附件](acceptance/round-1.json)。

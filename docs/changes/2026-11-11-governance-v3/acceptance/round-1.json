@@ -1,0 +1,41 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "governance-live-coordinator-lock",
+      "platform": "cli",
+      "entryPoint": "隔离 Git 协调仓的任务命令",
+      "action": "从两个独立工作目录同时抢同模块锁，各自读回任务列表，再释放锁并让另一工作目录接手。",
+      "expected": "两个进程最多一方写入，交接前后读回一致。",
+      "observed": "协调命令各写 Git 记录。竞争仅一方成功，另一方释放后可接手，两侧工作树读回一致。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "git-coordinator-race.txt"
+        }
+      ]
+    },
+    {
+      "id": "governance-live-coordinator-snapshot",
+      "platform": "cli",
+      "entryPoint": "隔离协调仓的只读快照出口",
+      "action": "在隔离工作树请求协调仓将提交后的两条任务输出为只读快照。",
+      "expected": "快照读回含两条记录和最新已接手状态。",
+      "observed": "快照确有两条记录。整个协作过程留下六个真实协调仓提交。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "git-coordinator-race.txt"
+        }
+      ]
+    }
+  ]
+}

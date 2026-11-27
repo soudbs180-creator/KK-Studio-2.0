@@ -146,3 +146,9 @@
 - 全部写演练在容器 `.tmp` coord 副本（排除 `.git/.lock`、`KK_COORD_DIR`+`KK_COORD_NO_GIT=1`）执行后清理；主仓、冻结 R2、真实 coord 的 HEAD/状态集合与 R2 收尾指纹一致，真实 coord 4/4 文件逐字节相同。未 stage/commit/push/merge/切流。
 
 完整报告与逐命令原始输出：`D:/kk-studio/output/gov-v3-g6-round3-20261111/report.md`；对抗脚本：`D:/kk-studio/output/scripts/gov-v3-g6-round3-20261111/`。切流须待老大批准后执行，同步消除 delivery 3 项。
+
+## 2026-11-27 现场验收补证
+
+用协调实现 `25a1adac6e9c035457fdf1a830e09394f4d3ceba` 在隔离 Git 仓重做并发抢锁、交接及只读快照。日志 SHA-256 为 `c3e9833ad653c13db825b01263365d08732ff041393943853496cff20b7019f8`。此前 G6 的分轮意见、模板和插件替换验证在原文中分别保留。
+
+[本轮场景与附件](acceptance/round-1.json)。
