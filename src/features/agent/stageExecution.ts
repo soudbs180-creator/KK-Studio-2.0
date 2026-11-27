@@ -571,6 +571,20 @@ export function createStageExecution(options: {
                 prompt: work.reworkPrompt ?? work.prompt,
               };
               const p = read().project;
+              function assertIsolatedDraftInput(project: CreationProject) {
+                if (
+                  plan.visual?.proposal.assetBindings.confirmedInputs &&
+                  !selected &&
+                  project.canvas.edges.some(
+                    ({ target, kind }) =>
+                      target === sourceId && kind !== "result",
+                  )
+                )
+                  throw new Error(
+                    "隔离试稿仅使用已确认要点。请移除生成节点上的输入连线。",
+                  );
+              }
+              assertIsolatedDraftInput(p);
               const alreadyPresent = p.items.some(
                 (item) => item.id === node.id,
               );
@@ -612,6 +626,7 @@ export function createStageExecution(options: {
                 () => {
                   try {
                     const latest = read();
+                    assertIsolatedDraftInput(latest.project);
                     validateReplannedReferences(latest.project, latest.plan);
                     if (selected) validateSelectedReference(latest);
                     if (options.resolveConnection(work) !== connectionId)

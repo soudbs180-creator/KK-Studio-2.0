@@ -22,6 +22,7 @@ export const stageStatusLabels: Record<StageStatus, string> = {
 };
 
 export interface StagePlanActions {
+  preferredPlanId?: string;
   onExecuteStage?: (
     projectId: string,
     planId: string,
@@ -56,8 +57,9 @@ export default function TaskWorkbenchStages({
   onRetryStage,
   onRequestPlanApproval,
   stageWriteDisabledReason,
+  preferredPlanId = "",
 }: StagePlanActions & { project?: CreationProject }) {
-  const [planId, setPlanId] = useState("");
+  const [planId, setPlanId] = useState(preferredPlanId);
   const [stageIndex, setStageIndex] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

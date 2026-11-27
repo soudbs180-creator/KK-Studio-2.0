@@ -79,6 +79,13 @@ import ImageLightbox from "./components/image-edit/ImageLightbox.tsx";
 import CreationStorageNotice from "./components/CreationStorageNotice";
 import { createProjectCanvas } from "./domain/projectCanvas";
 import {
+  createConfirmedVisualDraft,
+  projectVisualReferences,
+  saveProjectProduct,
+  saveProjectVisualReferences,
+} from "./domain/projectVisualInputs.ts";
+import { loadStoredAsset } from "./features/creation/index.ts";
+import {
   parseModelProvider,
   MODEL_PROVIDER_STORAGE_KEY,
 } from "./domain/modelProvider";
@@ -145,6 +152,18 @@ const SkillsPage = shellPanels[ROUTES.skills.load];
 const ShortcutsPanel = shellPanels[ROUTES.shortcuts.load];
 const InfoPanel = shellPanels[ROUTES.help.load];
 const TaskWorkbench = shellPanels[ROUTES.tasks.load];
+
+function visualDraftModels() {
+  const counts = new Map<string, number>();
+  for (const connection of readProviderConnections()) {
+    if (!isConnectionReady(connection)) continue;
+    for (const model of enabledModelsForConnection(connection)) {
+      if (model.kind === "image")
+        counts.set(model.id, (counts.get(model.id) ?? 0) + 1);
+    }
+  }
+  return [...counts].filter(([, count]) => count === 1).map(([id]) => id);
+}
 
 function validateHomeCodexPreconditions(
   input: CreateProjectInput,
@@ -281,6 +300,25 @@ export default function App() {
       ),
     };
     commitCreation(next);
+  }
+
+  function readVisualInputProject(projectId: string, chatId?: string) {
+    const current = creationRef.current;
+    const project = current.projects.find(({ id }) => id === projectId);
+    if (
+      !project ||
+      current.activeProjectId !== projectId ||
+      !chatId ||
+      project.activeChatId !== chatId
+    )
+      throw new Error("画布对话已切换，请重新打开设计输入。");
+    return projectChatView(project);
+  }
+
+  async function assertArchivedImages(ids: string[]) {
+    const images = await Promise.all([...new Set(ids)].map(loadStoredAsset));
+    if (images.some((image) => !image?.mime.startsWith("image/")))
+      throw new Error("参考原图缺失，请重新归档图片。");
   }
 
   const {
@@ -1839,6 +1877,78 @@ export default function App() {
                 ) : modal === "tasks" ? (
                   <TaskWorkbench
                     project={activeProject}
+                    visualInputActions={
+                      activeProject && {
+                        models: visualDraftModels(),
+                        async saveProduct(profile) {
+                          await assertArchivedImages([
+                            profile.canonicalAssetId,
+                          ]);
+                          readVisualInputProject(
+                            activeProject.id,
+                            activeProject.activeChatId,
+                          );
+                          updateProject(activeProject.id, (project) => ({
+                            ...project,
+                            visualInputs: saveProjectProduct(project, profile),
+                            updatedAt: Date.now(),
+                          }));
+                          await persistence.flush();
+                        },
+                        async saveReferences(refs, previous) {
+                          await assertArchivedImages(
+                            refs.map(({ assetId }) => assetId),
+                          );
+                          const project = readVisualInputProject(
+                            activeProject.id,
+                            activeProject.activeChatId,
+                          );
+                          if (
+                            !sameJson(
+                              projectVisualReferences(project),
+                              previous,
+                            )
+                          )
+                            throw new Error("参考图用途已变化，请重新确认。");
+                          updateProject(project.id, (current) => ({
+                            ...current,
+                            visualInputs: saveProjectVisualReferences(
+                              current,
+                              refs,
+                            ),
+                            updatedAt: Date.now(),
+                          }));
+                          await persistence.flush();
+                        },
+                        async createDraft(goal, productId, modelId) {
+                          const project = readVisualInputProject(
+                            activeProject.id,
+                            activeProject.activeChatId,
+                          );
+                          const draft = createConfirmedVisualDraft(
+                            project,
+                            goal,
+                            productId,
+                            modelId,
+                          );
+                          await assertArchivedImages(
+                            draft.assetBindings.confirmedInputs!.references.map(
+                              ({ assetId }) => assetId,
+                            ),
+                          );
+                          readVisualInputProject(
+                            project.id,
+                            project.activeChatId,
+                          );
+                          const saved = stageOrchestrator.proposeVisualPlan(
+                            draft,
+                            null,
+                          );
+                          await persistence.flush();
+                          return saved.id;
+                        },
+                      }
+                    }
                     stageWriteDisabledReason={
                       saveState === "saved" || saveState === "saving"
                         ? undefined

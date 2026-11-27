@@ -1,4 +1,5 @@
 import { projectRecordsSchema } from "./projectRecords.ts";
+import { projectVisualInputsSchema } from "./projectVisualInputs.ts";
 import { projectAssetRefSchema } from "./assets.ts";
 import { layeredCanvasImageSchema } from "./layeredSceneModel.ts";
 import {
@@ -1443,6 +1444,11 @@ function normalizeProjectFields(
 
   const { chats, activeChatId } = resolveProjectChats(candidate, version);
   return {
+    ...(candidate.visualInputs === undefined
+      ? {}
+      : {
+          visualInputs: projectVisualInputsSchema.parse(candidate.visualInputs),
+        }),
     ...(candidate.projectRecords === undefined
       ? {}
       : {

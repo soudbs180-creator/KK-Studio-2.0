@@ -67,10 +67,7 @@ export const REFERENCE_ROLE_ISOLATION_POLICY: Readonly<
       "roughness_and_specularity",
       "anisotropic_reflection",
     ],
-    forbiddenCarryover: [
-      "overall_shape_transfer",
-      "foreign_brand_markings",
-    ],
+    forbiddenCarryover: ["overall_shape_transfer", "foreign_brand_markings"],
   },
   pose: {
     role: "pose",
@@ -79,10 +76,7 @@ export const REFERENCE_ROLE_ISOLATION_POLICY: Readonly<
       "hand_grip_articulation",
       "gaze_and_orientation",
     ],
-    forbiddenCarryover: [
-      "foreign_held_object_identity",
-      "background_clutter",
-    ],
+    forbiddenCarryover: ["foreign_held_object_identity", "background_clutter"],
   },
   background: {
     role: "background",
@@ -181,6 +175,56 @@ export const typedVisualReferenceSchema = z.strictObject({
   allowMultiRoleReuse: z.boolean().default(false),
 });
 export type TypedVisualReference = z.infer<typeof typedVisualReferenceSchema>;
+
+export const CONFIRMED_REFERENCE_FEATURES = {
+  product_identity: ["产品结构与固有色"],
+  composition: ["主体居中", "主体靠左", "主体靠右", "顶部留白", "右侧留白"],
+  style: ["低饱和影调", "清透柔和影调", "高反差影调", "暖色影调", "冷色影调"],
+  material: ["细密磨砂", "拉丝纹理", "镜面反光", "哑光表面", "织物纹理"],
+  pose: ["单手握持", "双手托举", "手部指向", "站立侧身", "坐姿"],
+  background: ["纯色背景", "浅色台面", "暗色台面", "室内远景", "开阔室外"],
+} as const;
+
+export const REFERENCE_USE_LABELS = {
+  product_identity: "产品主体",
+  composition: "构图",
+  style: "风格",
+  material: "材质",
+  pose: "姿态",
+  background: "背景",
+} satisfies Record<Exclude<VisualReferenceRole, "mask">, string>;
+
+export const confirmedVisualReferenceSchema = typedVisualReferenceSchema
+  .pick({ assetId: true })
+  .extend({
+    role: z.enum([
+      "product_identity",
+      "composition",
+      "style",
+      "material",
+      "pose",
+      "background",
+    ]),
+    feature: z.string().max(40),
+  })
+  .refine(
+    ({ role, feature }) =>
+      CONFIRMED_REFERENCE_FEATURES[role].some((option) => option === feature),
+    { path: ["feature"], message: "参考要点须属于所选用途。" },
+  );
+export type ConfirmedVisualReference = z.infer<
+  typeof confirmedVisualReferenceSchema
+>;
+
+export const confirmedVisualReferencesSchema = z
+  .array(confirmedVisualReferenceSchema)
+  .max(6)
+  .refine(
+    (refs) =>
+      new Set(refs.map(({ assetId }) => assetId)).size === refs.length &&
+      new Set(refs.map(({ role }) => role)).size === refs.length,
+    "每张图只能承担一种用途，每种用途只选择一张参考图。",
+  );
 
 /** Prevents silent mixing of product identity with style/composition/background reference images. */
 export function validateTypedVisualReferences(
@@ -349,7 +393,10 @@ export interface ProductIdentityDigest {
   readonly selectedState?: ProductFunctionalState;
   readonly primaryReferenceAssetIds: readonly string[];
   readonly criticalComponents: ReadonlyArray<
-    Pick<ProductComponentSpec, "id" | "name" | "exactCount" | "relativePosition">
+    Pick<
+      ProductComponentSpec,
+      "id" | "name" | "exactCount" | "relativePosition"
+    >
   >;
   readonly aspectRatioRange: readonly [number, number];
   readonly silhouetteSummary: string;
@@ -391,7 +438,8 @@ export function extractProductIdentityDigest(
     if (skuView) refSet.add(skuView);
     else if (baseView) refSet.add(baseView);
   }
-  if (selectedState?.referenceAssetId) refSet.add(selectedState.referenceAssetId);
+  if (selectedState?.referenceAssetId)
+    refSet.add(selectedState.referenceAssetId);
   if (refSet.size === 0) refSet.add(profile.canonicalAssetId);
 
   return {

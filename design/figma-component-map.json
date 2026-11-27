@@ -4,6 +4,18 @@
   "description": "Figma component/master <-> local implementation <-> token prefix <-> sync status. Rules: docs/FIGMA-SYNC.md §3-§4. Managed base components and icons registered for 100% tokenization.",
   "components": [
     {
+      "id": "project-visual-inputs",
+      "name": "产品档案与参考图用途",
+      "pen": { "page": "05 · UI交互与界面状态", "nodeId": "ZGPKi" },
+      "local": {
+        "paths": ["src/components/ProjectVisualInputs.tsx", "src/components/ProductProfileForm.tsx", "src/components/VisualReferenceEditor.tsx", "src/styles/stage-workbench.css"]
+      },
+      "tokens": ["--kk-space", "--kk-hit"],
+      "status": "SYNCED",
+      "verifiedAt": "2026-11-27",
+      "notes": "复用 40 档输入、按钮和标准下拉。工作台审批使用 wauiJ 展示固定版次与确认要点。"
+    },
+    {
       "id": "stage-visual-directions",
       "name": "方向比选与审核依据",
       "pen": { "page": "05 · UI交互与界面状态", "nodeId": "dQn1L" },

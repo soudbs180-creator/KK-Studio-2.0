@@ -9,6 +9,7 @@ import {
 import type { CanvasCollectionItem } from "../../domain/canvasItems.ts";
 import type { CreationTask } from "../../domain/creationTypes.ts";
 import type { ProviderConnection } from "../../domain/providerConnections.ts";
+import { confirmedReferenceClauses } from "../../domain/visualPlanCompiler.ts";
 import {
   evaluateVisualReview,
   verifyUnmaskedPixelsUnchanged,
@@ -118,6 +119,7 @@ export async function reviewVisualCandidate(
     `observations 类别使用：${VISUAL_HARD_CHECK_CATEGORIES.join("、")}。组件结构使用 component_count_and_topology。`,
     `softScores 数组使用 category、score、confidence、rationale，可选 suggestion、relatedDnaRuleId，类别为 ${VISUAL_SOFT_SCORE_CATEGORIES.join("、")}。`,
     `硬约束 ${JSON.stringify(plan.hardConstraints)}`,
+    ...confirmedReferenceClauses(plan),
     `共同审美目标 ${JSON.stringify({ audience: plan.purposeAndAudience, tone: plan.visualDirection.commercialTone, preferences: plan.softPreferences })}`,
     ...(input.directionBrief
       ? [

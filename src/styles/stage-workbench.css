@@ -7,6 +7,93 @@
   color: var(--text-primary);
 }
 
+.visual-inputs-entry {
+  margin-block-start: var(--ui-space-3);
+}
+
+.visual-inputs-panel,
+.visual-inputs-group {
+  display: grid;
+  gap: var(--ui-space-3);
+  min-width: 0;
+}
+
+.visual-inputs-panel {
+  gap: var(--ui-space-5);
+  font-size: var(--kk-font-body);
+}
+
+.visual-inputs-panel p,
+.visual-inputs-panel h3,
+.visual-inputs-panel h4,
+.visual-inputs-panel fieldset {
+  margin: 0;
+}
+
+.visual-inputs-panel section {
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-panel);
+  background: var(--bg-card);
+}
+
+.visual-inputs-panel fieldset {
+  border: 0;
+  padding: 0;
+}
+
+.visual-inputs-panel label {
+  display: grid;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.visual-inputs-panel select {
+  width: 100%;
+  min-height: var(--kk-hit-touch);
+  padding-inline: var(--ui-space-3);
+  border: var(--kk-border-width) solid var(--border-default);
+  border-radius: var(--ui-radius-control);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.visual-inputs-fields {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, calc(5 * var(--kk-hit-touch))), 1fr)
+  );
+  gap: var(--ui-space-3);
+}
+
+.visual-inputs-row,
+.visual-inputs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-3);
+}
+
+.visual-inputs-panel .visual-inputs-group > button {
+  justify-self: start;
+}
+
+.visual-inputs-list {
+  display: grid;
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.visual-inputs-thumbnail {
+  width: var(--kk-hit-touch);
+  height: var(--kk-hit-touch);
+  border-radius: var(--ui-radius-control);
+  object-fit: cover;
+}
+
 .stage-plan-panel p {
   margin: 0;
   line-height: var(--kk-role-action-line);

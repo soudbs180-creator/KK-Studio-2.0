@@ -18,6 +18,7 @@ import {
 } from "../../../packages/creation-contracts/visualPlan.ts";
 import type { CreationProject } from "../creation/index.ts";
 import { prepareVisualStagePlan } from "../../domain/visualPlanCompiler.ts";
+import { assertProjectVisualInputs } from "../../domain/projectVisualInputs.ts";
 import { projectReviewFindingsToCanvasComments } from "../../domain/visualReviewEngine.ts";
 import {
   visualReviewReportSchema,
@@ -483,6 +484,7 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
     if (!project.activeChatId) throw new StagePlanError("请先打开画布对话。");
     if (proposal.collaborationMode === "takeover")
       throw new StagePlanError("人工接管中，请从当前画布重新提出视觉方案。");
+    assertProjectVisualInputs(project, proposal);
     const existing = project.stagePlans?.find(
       ({ id }) => id === proposal.planId,
     );

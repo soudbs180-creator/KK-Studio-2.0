@@ -49,6 +49,7 @@ export function statusLabel(task: CreationTask): string {
 }
 
 export default function TaskWorkbenchContent({
+  preferredPlanId,
   selected,
   outputs,
   tab,
@@ -87,6 +88,7 @@ export default function TaskWorkbenchContent({
   if (activeTab === "plan")
     return (
       <TaskWorkbenchStages
+        preferredPlanId={preferredPlanId}
         key={project?.id ?? "no-project"}
         project={project}
         onStageDecision={onStageDecision}

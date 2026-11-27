@@ -277,6 +277,26 @@ function collectAttachment(
 
 function collectProject(ids: Set<string>, project: CreationProject): void {
   for (const ref of project.projectAssetRefs ?? []) ids.add(ref.id);
+  for (const profile of project.visualInputs?.profiles ?? []) {
+    for (const id of [
+      profile.canonicalAssetId,
+      ...Object.values(profile.views),
+      ...profile.skus.flatMap((sku) => Object.values(sku.viewAssetIds)),
+      ...profile.functionalStates.map((state) => state.referenceAssetId),
+      ...profile.verifiedCorrectAssetIds,
+    ]) {
+      if (!id) continue;
+      checkAssetId(id);
+      ids.add(id);
+    }
+  }
+  for (const refs of Object.values(
+    project.visualInputs?.referencesByChat ?? {},
+  ))
+    for (const { assetId } of refs) {
+      checkAssetId(assetId);
+      ids.add(assetId);
+    }
   for (const group of project.projectRecords?.compositions ?? [])
     for (const version of group.versions)
       for (const member of version.members) {
@@ -333,6 +353,9 @@ function collectProject(ids: Set<string>, project: CreationProject): void {
     const proposal = plan.visual?.proposal;
     const visualAssetIds =
       proposal?.assetBindings.references.map(({ assetId }) => assetId) ?? [];
+    for (const { assetId } of proposal?.assetBindings.confirmedInputs
+      ?.references ?? [])
+      visualAssetIds.push(assetId);
     if (proposal?.preservedContent.sourceAssetId)
       visualAssetIds.push(proposal.preservedContent.sourceAssetId);
     for (const report of plan.visual?.reviewReports ?? []) {

@@ -6,6 +6,8 @@ KVIS 的阶段费用累积在同一方案。接管后按当前画布重排，保
 
 KVIS 方向比选保存完整审核依据。用户选定通过审核的方向后，唯一精绘步骤进入独立审批。[方向比选与报告归档](../changes/2026-11-26-kvis-priority-fixes/adr-visual-directions.md)
 
+KVIS 任务工作台支持保存产品档案、按当前画布指定六种参考图用途，并在试稿计划审批中核对档案版本和逐图影响范围。[项目档案与用途隔离](../changes/2026-11-26-kvis-priority-fixes/adr-product-visual-inputs.md)
+
 - 状态：PARTIAL
 - 领域：intelligence
 - 最近更新：2026-11-17

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  confirmedVisualReferencesSchema,
   normalizedBoundsSchema,
   typedVisualReferenceSchema,
   validateTypedVisualReferences,
@@ -188,6 +189,12 @@ export const visualPlanSchema = z
     assetBindings: z.strictObject({
       products: z.array(visualPlanProductBindingSchema).max(8).default([]),
       references: z.array(typedVisualReferenceSchema).max(16).default([]),
+      confirmedInputs: z
+        .strictObject({
+          references: confirmedVisualReferencesSchema,
+          productBrief: safeText(1500).optional(),
+        })
+        .optional(),
       appliedDnaRuleRefs: z
         .array(
           z.strictObject({
@@ -378,6 +385,20 @@ export const visualPlanSchema = z
     const hasLockedProduct = plan.assetBindings.products.some(
       (p) => p.strictIdentityLock,
     );
+    if (
+      plan.assetBindings.confirmedInputs &&
+      (plan.assetBindings.references.length > 0 ||
+        plan.preservedContent.sourceAssetId !== undefined ||
+        plan.assetBindings.products.length > 1 ||
+        Boolean(plan.assetBindings.confirmedInputs.productBrief) !==
+          (plan.assetBindings.products.length === 1))
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["assetBindings", "confirmedInputs"],
+        message: "隔离试稿只接受已确认要点和一份固定版本的产品档案。",
+      });
+    }
     if (
       hasLockedProduct &&
       plan.toolAndModelRouting.primaryControlStrategy === "text_to_image"

@@ -101,6 +101,7 @@ export interface ImportedTaskRecord {
 }
 export interface CreationProject {
   projectRecords?: import("./projectRecords.ts").ProjectRecords;
+  visualInputs?: import("./projectVisualInputs.ts").ProjectVisualInputs;
   importedWorkspaceId?: string;
   projectAssetRefs?: import("./assets").ProjectAssetRef[];
   importedGroupLayouts?: ImportedGroupLayout[];

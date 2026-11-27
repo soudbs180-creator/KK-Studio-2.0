@@ -15,6 +15,9 @@ import {
 } from "./TaskWorkbenchVisibility";
 import UiIcon from "./UiIcon";
 import { Button, Badge } from "./ui";
+import ProjectVisualInputs, {
+  type ProjectVisualInputActions,
+} from "./ProjectVisualInputs";
 
 const TAB_LABELS: Record<WorkbenchTab, string> = {
   queue: "Queue",
@@ -42,6 +45,7 @@ export default function TaskWorkbench({
   onRetryStage,
   onRequestPlanApproval,
   stageWriteDisabledReason,
+  visualInputActions,
 }: {
   project?: CreationProject;
   onClose: () => void;
@@ -53,8 +57,11 @@ export default function TaskWorkbench({
   onRetryTask: (taskId: string) => void;
   onRetryOutput: (taskId: string, outputIndex: number) => void;
   onCommentsChange: (comments: ReviewComment[]) => void;
+  visualInputActions?: ProjectVisualInputActions;
 } & StagePlanActions) {
   const [tab, setTab] = useState<WorkbenchTab>("queue");
+  const [visualInputsOpen, setVisualInputsOpen] = useState(false);
+  const [preferredPlanId, setPreferredPlanId] = useState("");
   const [selectedId, setSelectedId] = useState(project?.tasks.at(-1)?.id ?? "");
   const tasks = project?.tasks ?? [];
   const selected = tasks.find((task) => task.id === selectedId) ?? tasks.at(-1);
@@ -184,7 +191,22 @@ export default function TaskWorkbench({
               ))}
             </div>
           </nav>
+          {activeTab === "plan" && project && visualInputActions && (
+            <div className="visual-inputs-entry">
+              <Button
+                type="button"
+                variant="secondary"
+                heightTier="40px"
+                disabled={Boolean(stageWriteDisabledReason)}
+                onClick={() => setVisualInputsOpen(true)}
+              >
+                产品档案与参考图
+              </Button>
+            </div>
+          )}
           <TaskWorkbenchContent
+            key={preferredPlanId}
+            preferredPlanId={preferredPlanId}
             selected={selected}
             outputs={outputs}
             tab={activeTab}
@@ -207,6 +229,18 @@ export default function TaskWorkbench({
           />
         </div>
       </div>
+      {visualInputsOpen && project && visualInputActions && (
+        <ProjectVisualInputs
+          key={`${project.id}:${project.activeChatId}`}
+          project={project}
+          actions={visualInputActions}
+          onClose={() => setVisualInputsOpen(false)}
+          onDraft={(planId) => {
+            setPreferredPlanId(planId);
+            setVisualInputsOpen(false);
+          }}
+        />
+      )}
     </section>
   );
 }

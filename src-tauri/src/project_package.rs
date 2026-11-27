@@ -322,6 +322,47 @@ fn collect_references(snapshot: &Value, ids: &mut BTreeSet<String>) -> Result<()
                 optional_id(asset, "id", ids)?;
             }
         }
+        let inputs = &project["visualInputs"];
+        for profile in inputs["profiles"].as_array().into_iter().flatten() {
+            optional_id(profile, "canonicalAssetId", ids)?;
+            let sku_views = profile["skus"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|sku| &sku["viewAssetIds"]);
+            for views in std::iter::once(&profile["views"]).chain(sku_views) {
+                if let Some(views) = views.as_object() {
+                    for view in views.values() {
+                        let id = view
+                            .as_str()
+                            .ok_or_else(|| failure("corrupt", "产品角度图无效"))?;
+                        asset_id(id)?;
+                        ids.insert(id.into());
+                    }
+                }
+            }
+            for state in profile["functionalStates"].as_array().into_iter().flatten() {
+                optional_id(state, "referenceAssetId", ids)?;
+            }
+            for value in profile["verifiedCorrectAssetIds"]
+                .as_array()
+                .into_iter()
+                .flatten()
+            {
+                let id = value
+                    .as_str()
+                    .ok_or_else(|| failure("corrupt", "产品成片引用无效"))?;
+                asset_id(id)?;
+                ids.insert(id.into());
+            }
+        }
+        if let Some(chats) = inputs["referencesByChat"].as_object() {
+            for refs in chats.values() {
+                for reference in refs.as_array().into_iter().flatten() {
+                    optional_id(reference, "assetId", ids)?;
+                }
+            }
+        }
         for group in project["projectRecords"]["compositions"]
             .as_array()
             .into_iter()
@@ -367,6 +408,13 @@ fn collect_references(snapshot: &Value, ids: &mut BTreeSet<String>) -> Result<()
                     let proposal = &visual["proposal"];
                     optional_id(&proposal["preservedContent"], "sourceAssetId", ids)?;
                     if let Some(references) = proposal["assetBindings"]["references"].as_array() {
+                        for reference in references {
+                            optional_id(reference, "assetId", ids)?;
+                        }
+                    }
+                    if let Some(references) =
+                        proposal["assetBindings"]["confirmedInputs"]["references"].as_array()
+                    {
                         for reference in references {
                             optional_id(reference, "assetId", ids)?;
                         }

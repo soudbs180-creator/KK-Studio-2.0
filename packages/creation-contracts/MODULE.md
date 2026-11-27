@@ -15,7 +15,7 @@
 仅 Zod 4.6.7、semver 7.8.5 与 @types/semver；ES2022、`types=[]`、`skipLibCheck=true`。不依赖 `src/`、DOM、Node、React、Tauri。
 
 ## 当前状态（≤5 行，结合 feat 卡片与近期变更）
-- KVIS 视觉方案支持有预算上限的可选方向比选图。
+- KVIS 视觉方案支持限预算方向比选及六种参考用途的限定要点，隔离试稿固定产品版次。
 - 2026-11-11 `5dbf7812`（A1）：契约升 1.6.0，新增内核 `KernelPluginManifest` 与 `Mobile` file-lock 同步；旧包消费者收窄为 `PluginPackageManifest`。
 - 2026-11-05 `752f7dbd`：P0–P4 接线完成；FEAT-006/007/031 PARTIAL，Mobile 经本地 file 依赖消费。
 

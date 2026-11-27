@@ -1,4 +1,5 @@
 import {
+  REFERENCE_USE_LABELS,
   type ProductIdentityProfile,
   type VisualPlan,
   type VisualPlanDagStep,
@@ -214,7 +215,9 @@ function compileWorkItems(
     !sourceAssetId &&
     lockedLayerIds.length === 0 &&
     frozenRegions.length === 0 &&
-    products.length === 0 &&
+    (products.length === 0 ||
+      (plan.assetBindings.confirmedInputs &&
+        products.every((product) => !product.strictIdentityLock))) &&
     references.length === 0 &&
     plan.editableRegions.length === 0 &&
     plan.compositionAndWhitespace.editableCopyBlocks === 0;
@@ -361,6 +364,7 @@ export function compileVisualPlanPrompt(
 
   const coreClauses = [
     plan.visualDirection.headlineConcept,
+    ...confirmedReferenceClauses(plan),
     `主体落位与占比：${plan.subjectPlacement.orientation}（画面占比约 ${subjectPercent}%）`,
     `构图与留白：${plan.compositionAndWhitespace.layoutArchetype}，预留至少 ${whitespacePercent}% 干净安全留白`,
     `商业光学：${opticsClause}`,
@@ -377,6 +381,7 @@ export function compileVisualPlanPrompt(
     format === "comfy_weighted"
       ? [
           `(${plan.visualDirection.headlineConcept}:1.15)`,
+          ...confirmedReferenceClauses(plan),
           opticsClause,
           plan.lightingMaterialColor.surfaceMaterialFocus,
           plan.lightingMaterialColor.keyLight,
@@ -404,6 +409,21 @@ export function compileVisualPlanPrompt(
     negativePrompt,
     textOverlayInstruction,
   };
+}
+
+export function confirmedReferenceClauses(plan: VisualPlan): string[] {
+  const confirmed = plan.assetBindings.confirmedInputs;
+  if (!confirmed) return [];
+  const product =
+    confirmed.productBrief && `产品档案（仅主体）：${confirmed.productBrief}`;
+  return [
+    "按下列已确认用途应用各要点，仅在各自字段内生效。",
+    ...(product ? [product] : []),
+    ...confirmed.references.map(
+      ({ role, feature }) =>
+        `参考图仅影响${REFERENCE_USE_LABELS[role]}：${feature}`,
+    ),
+  ];
 }
 
 function escapeXmlAttr(value: string): string {
