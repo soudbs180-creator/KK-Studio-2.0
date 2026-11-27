@@ -4,6 +4,8 @@ KVIS 的逐候选回执绑定归档原件。局部重绘后可进入复审确认
 
 KVIS 的阶段费用累积在同一方案。接管后按当前画布重排，保留归档成果并重新审批。[预算与重排契约](../changes/2026-11-26-kvis-priority-fixes/adr-visual-budget-takeover.md)
 
+KVIS 方向比选保存完整审核依据。用户选定通过审核的方向后，唯一精绘步骤进入独立审批。[方向比选与报告归档](../changes/2026-11-26-kvis-priority-fixes/adr-visual-directions.md)
+
 - 状态：PARTIAL
 - 领域：intelligence
 - 最近更新：2026-11-17

@@ -98,6 +98,27 @@
   padding: var(--kk-space-3);
   border-bottom: var(--kk-border-width) solid var(--border-subtle);
 }
+
+.stage-direction-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--kk-space-3);
+}
+
+.stage-direction-grid > li {
+  min-width: 0;
+  align-content: start;
+  border: 0;
+  border-radius: var(--ui-radius-panel);
+  background: var(--bg-input);
+}
+
+.stage-direction-preview {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: var(--ui-radius-panel);
+  background: var(--bg-card);
+}
 .stage-work-item-heading {
   display: flex;
   flex-wrap: wrap;
@@ -173,6 +194,9 @@
 }
 
 @media (max-width: 767px) {
+  .stage-direction-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .task-workbench:has(.stage-plan-panel) .task-workbench-layout {
     grid-template-columns: minmax(0, 1fr);
   }

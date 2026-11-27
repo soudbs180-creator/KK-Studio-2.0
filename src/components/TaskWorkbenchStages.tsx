@@ -5,7 +5,10 @@ import {
   type StageStatus,
 } from "../domain/stagePlan";
 import type { CreationProject } from "../features/creation/index.ts";
-import type { StageDecisionInput } from "../features/agent/index.ts";
+import {
+  isDirectionFinish,
+  type StageDecisionInput,
+} from "../features/agent/index.ts";
 import { visualPlanBudget } from "../domain/visualPlanBudget.ts";
 import StagePlanDetail from "./StagePlanDetail";
 import StageWorkbenchModal from "./StageWorkbenchModal";
@@ -163,7 +166,12 @@ export default function TaskWorkbenchStages({
                     <strong>
                       阶段 {index + 1}：{item.name}
                     </strong>
-                    <span>{stageStatusLabels[item.status]}</span>
+                    <span>
+                      {isDirectionFinish(plan, item) &&
+                      !plan.visual?.directionSelection
+                        ? "等待方向选择"
+                        : stageStatusLabels[item.status]}
+                    </span>
                   </button>
                 </li>
               ))}
@@ -203,7 +211,10 @@ export default function TaskWorkbenchStages({
             busy={busy}
             disabledReason={stageWriteDisabledReason}
             onDecision={(input) =>
-              run(() => onStageDecision(project.id, input))
+              run(async () => {
+                await onStageDecision(project.id, input);
+                if (input.directionReportId) setStageIndex(null);
+              })
             }
             onRetry={() =>
               run(async () => {

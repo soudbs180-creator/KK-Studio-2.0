@@ -30,6 +30,11 @@ import {
 } from "./visualTakeover.ts";
 import type { VisualBudgetEntry } from "../../domain/visualPlanBudget.ts";
 import {
+  getDirectionFinishSource,
+  isDirectionReview,
+  visualDirectionRows,
+} from "./visualDirections.ts";
+import {
   originalReviewTargets,
   visualReviewTargets,
 } from "./visualReviewTargets.ts";
@@ -85,6 +90,7 @@ export interface StageDecisionInput {
   /** 当前待审批门，与状态校验一致（plan / result）。 */
   gate: StageApprovalGate;
   decision: "approve" | "reject";
+  directionReportId?: string;
   /** 结果拒绝时需返工的工作项；省略表示本阶段全部。可同时给出修改后的 prompt。 */
   reworkItems?: Array<{ id: string; prompt?: string }>;
 }
@@ -545,9 +551,14 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
         visualReviewReportSchema.parse(report),
       );
       const history = item.visualReviewReceipts ?? [];
+      const archivedReports = plan.visual.reviewReports ?? [];
+      const reportIds = new Set(
+        archivedReports.map(({ reportId }) => reportId),
+      );
       if (
         !targets.length ||
         targets.length !== reports.length ||
+        reports.some(({ reportId }) => reportIds.has(reportId)) ||
         new Set([...history, ...reports].map((row) => row.reportId)).size !==
           history.length + reports.length
       )
@@ -612,6 +623,9 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
       const allReceipts = [...history, ...receipts];
       if (allReceipts.length > 48)
         throw new StagePlanError("当前工作项已达审核记录上限，请重新规划。");
+      const reviewReports = [...archivedReports, ...reports];
+      if (reviewReports.length > 128)
+        throw new StagePlanError("当前计划已达完整审核报告保存上限。");
       const originals = originalReviewTargets(project, plan, item);
       const latestByAsset = new Map(
         allReceipts.map((row) => [row.originalAssetId, row]),
@@ -624,9 +638,29 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
           : [];
       });
       const failure = reports.find((row) => row.verdict !== "approved");
-      const approved = !failure && passed.length === originals.length;
+      const comparison = isDirectionReview(plan, stage);
+      const reportMap = new Map(
+        reviewReports.map((report) => [report.reportId, report]),
+      );
+      const approved = comparison
+        ? originals.length ===
+            plan.visual.proposal.directionComparison!.drafts.length &&
+          originals.every((target) => {
+            const receipt = latestByAsset.get(target.originalAssetId);
+            return (
+              receipt?.sourceTaskId === target.sourceTaskId &&
+              reportMap.has(receipt.reportId)
+            );
+          }) &&
+          passed.some(
+            (receipt) =>
+              reportMap.get(receipt.reportId)?.requiresHumanJudgment === false,
+          )
+        : !failure && passed.length === originals.length;
       const detail =
-        failure?.summary ??
+        (comparison && approved
+          ? "请选择一个通过审核的方向继续。"
+          : failure?.summary) ??
         (approved ? "等待结果确认。" : "其余候选仍需处理。");
       const summary = (
         originals.length > 1
@@ -661,7 +695,13 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
       );
       persist(
         project,
-        { ...plan, stages, updatedAt, revision: plan.revision + 1 },
+        {
+          ...plan,
+          stages,
+          visual: { ...plan.visual, reviewReports },
+          updatedAt,
+          revision: plan.revision + 1,
+        },
         reviewComments,
       );
       return { approved, summary };
@@ -895,6 +935,9 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
       const project = projectOrThrow(expectedProjectId);
       const plan = readPlan(project, planId);
       assertRevision(plan, expectedRevision);
+      const stage = plan.stages.find(({ index }) => index === stageIndex);
+      if (gate === "plan" && stage)
+        getDirectionFinishSource(project, plan, stage);
       const expected: "plan_review" | "result_review" =
         gate === "plan" ? "plan_review" : "result_review";
       const next = casAdvanceStage(plan, stageIndex, "doing", expected);
@@ -937,10 +980,79 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
             ? "blocked"
             : "doing",
       );
-      const next =
+      let next =
         input.gate === "result" && input.decision === "reject"
           ? reworkRejectedResults(advanced, input.stageIndex, input.reworkItems)
           : advanced;
+      const stage = plan.stages.find(
+        ({ index }) => index === input.stageIndex,
+      )!;
+      if (
+        input.decision === "approve" &&
+        input.gate === "result" &&
+        isDirectionReview(plan, stage)
+      ) {
+        const rows = visualDirectionRows(plan);
+        const selected = rows.find(
+          ({ report, grade }) =>
+            report?.reportId === input.directionReportId && grade === "A",
+        );
+        if (
+          rows.length < 2 ||
+          rows.some(({ report }) => !report) ||
+          !selected?.report ||
+          !selected.assetId ||
+          !project.items.some(
+            ({ kind, assetId, referenceSlot }) =>
+              kind === "image" &&
+              assetId === selected.assetId &&
+              referenceSlot !== "Mask",
+          )
+        )
+          throw new StagePlanError(
+            "请在当前画布选定一个审核通过且有归档原图的方向。",
+          );
+        const finish = plan.visual!.proposal.directionComparison!.finishStepId;
+        const finishStage = next.stages.find(({ workItems }) =>
+          workItems.some(({ visualStep }) => visualStep?.id === finish),
+        );
+        if (
+          !finishStage ||
+          finishStage.status !== "doing" ||
+          finishStage.workItems.some(({ status }) => status !== "queued")
+        )
+          throw new StagePlanError("后续精绘的状态已变化，请重新审阅。");
+        next = casAdvanceStage(next, finishStage.index, "doing", "plan_review");
+        next = {
+          ...next,
+          visual: {
+            ...next.visual!,
+            directionSelection: {
+              draftStepId: selected.stepId,
+              candidateAssetId: selected.assetId,
+              reportId: selected.report.reportId,
+            },
+          },
+          stages: next.stages.map((entry) =>
+            entry.index === finishStage.index
+              ? {
+                  ...entry,
+                  goal: `方向 ${selected.letter} · ${selected.title}`,
+                  workItems: entry.workItems.map((work) => ({
+                    ...work,
+                    reworkPrompt:
+                      `沿用已选方向 ${selected.letter}「${selected.title}」及其归档草稿。${selected.brief}\n${work.prompt}`.slice(
+                        0,
+                        4000,
+                      ),
+                  })),
+                }
+              : entry,
+          ),
+        };
+      } else if (input.directionReportId !== undefined) {
+        throw new StagePlanError("当前操作不接受方向选择。");
+      }
       persist(project, next);
       return next;
     },
@@ -1096,7 +1208,7 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
         {
           name: "plan_patch_stage",
           description:
-            "提交设计方案到任务工作台，等待用户审阅。KVIS 输入 { visualPlan, expectedRevision, idempotencyKey }，visualPlan 使用 VisualPlan v1 且 projectId 必须是当前项目。通用计划使用 { id?, expectedRevision, idempotencyKey, title, stages }。新计划 expectedRevision:null，重放用当前 revision，修改请用新 id。",
+            "提交设计方案到任务工作台，等待用户审阅。KVIS 输入 { visualPlan, expectedRevision, idempotencyKey }，visualPlan 使用 VisualPlan v1 且 projectId 必须是当前项目。用户要求方向比选时可用 directionComparison:{drafts:[{stepId,brief}],reviewStepId,finishStepId,draftSize?}，2 至 3 个不同独立 generate 草稿、一个依赖全部草稿的 review 和一个仅依赖 review 的 generate，设置正数预算上限。通用计划使用 { id?, expectedRevision, idempotencyKey, title, stages }。新计划 expectedRevision:null，重放用当前 revision，修改请用新 id。",
           invoke(input) {
             if (Object.hasOwn(input, "visualPlan")) {
               try {

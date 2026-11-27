@@ -126,8 +126,16 @@ function validateEntryIdentity(entry, where, ids) {
     issues.push(`${where}: id must be kebab-case`);
   if (ids.has(entry?.id)) issues.push(`${where}: duplicate id`);
   ids.add(entry?.id);
-  if (!/^\d+:\d+$/.test(entry?.figma?.nodeId ?? ""))
+  if (entry?.pen) {
+    if (
+      !/^[A-Za-z0-9_-]{1,120}$/.test(entry.pen.nodeId ?? "") ||
+      typeof entry.pen.page !== "string" ||
+      !entry.pen.page.trim()
+    )
+      issues.push(`${where}: pen.page and a Pencil node ID are required`);
+  } else if (!/^\d+:\d+$/.test(entry?.figma?.nodeId ?? "")) {
     issues.push(`${where}: figma.nodeId must look like 123:456`);
+  }
   if (!MAP_STATUSES.includes(entry?.status))
     issues.push(`${where}: status must be one of ${MAP_STATUSES.join(", ")}`);
   return issues;

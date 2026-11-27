@@ -4,28 +4,17 @@ import {
   stageApprovalGateFor,
   type Stage,
   type StagePlan,
-  type StageWorkItemKind,
-  type StageWorkItemStatus,
 } from "../domain/stagePlan";
-import type { StageDecisionInput } from "../features/agent/index.ts";
+import {
+  isDirectionFinish,
+  isDirectionReview,
+  type StageDecisionInput,
+} from "../features/agent/index.ts";
 import StagePlanExecutionDetails from "./StagePlanExecutionDetails";
+import StageVisualReviews from "./StageVisualReviews";
+import StagePlanWorkItems from "./StagePlanWorkItems";
 import { Button } from "./ui";
 
-const workStatusLabels: Record<StageWorkItemStatus, string> = {
-  queued: "待执行",
-  running: "执行中",
-  partial: "部分成功",
-  succeeded: "已成功",
-  failed: "失败",
-  cancelled: "已取消",
-};
-const workKindLabels: Record<StageWorkItemKind, string> = {
-  text: "文本",
-  image: "图片",
-  video: "视频",
-  audio: "音频",
-  merge: "合并",
-};
 const controlLabels: Record<VisualControlStrategy, string> = {
   deterministic_local: "本机处理",
   mask_inpaint: "局部重绘",
@@ -73,9 +62,15 @@ export default function StagePlanDetail({
       : stage.goal;
   const takenOver = plan.visual?.takenOverAt !== undefined;
   const disabled = busy || takenOver || Boolean(disabledReason);
+  const comparison = isDirectionReview(plan, stage);
+  const finish = isDirectionFinish(plan, stage);
   const needsPlanApproval =
     stage.approvalGate === "plan" && stage.planApprovedAt === undefined;
-  const decide = (decision: "approve" | "reject", ids?: string[]) => {
+  const decide = (
+    decision: "approve" | "reject",
+    ids?: string[],
+    directionReportId?: string,
+  ) => {
     if (!gate) return;
     void onDecision({
       planId: plan.id,
@@ -83,6 +78,7 @@ export default function StagePlanDetail({
       expectedRevision: plan.revision,
       gate,
       decision,
+      ...(directionReportId ? { directionReportId } : {}),
       ...(ids ? { reworkItems: ids.map((id) => ({ id })) } : {}),
     });
   };
@@ -104,6 +100,12 @@ export default function StagePlanDetail({
         </div>
       );
     if (stage.status !== "doing") return null;
+    if (finish && !plan.visual?.directionSelection)
+      return (
+        <p className="stage-plan-guidance">
+          请先在方向比选中选择一个通过审核的方向。
+        </p>
+      );
     const interrupt = busy && onCancel;
     const action =
       interrupt || (needsPlanApproval ? onRequestPlanApproval : onExecute);
@@ -152,40 +154,29 @@ export default function StagePlanDetail({
         )}
       </header>
       {stage.resultSummary && <p>{stage.resultSummary}</p>}
-      {stage.workItems.length > 0 && (
-        <ul className="stage-work-items">
-          {stage.workItems.map((item, index) => (
-            <li key={item.id}>
-              <div className="stage-work-item-heading">
-                <strong>
-                  {index + 1} ·{" "}
-                  {item.visualStep?.kind === "review"
-                    ? "视觉审核"
-                    : workKindLabels[item.kind]}
-                </strong>
-                <span>{workStatusLabels[item.status]}</span>
-              </div>
-              {item.prompt && <p>{item.prompt}</p>}
-              {item.reworkPrompt && <p>返工指令：{item.reworkPrompt}</p>}
-              {item.error && (
-                <p className="stage-plan-error">失败原因：{item.error}</p>
-              )}
-            </li>
-          ))}
-        </ul>
+      {!comparison && stage.workItems.length > 0 && (
+        <StagePlanWorkItems items={stage.workItems} finish={finish} />
       )}
+      <StageVisualReviews
+        plan={plan}
+        stage={stage}
+        canSelect={comparison && gate === "result" && !disabled && !rework}
+        onSelect={(id) => decide("approve", undefined, id)}
+      />
       <div className="stage-plan-controls">
         {renderExecution()}
         {gate && !rework && !takenOver && (
           <div className="stage-plan-actions">
-            <Button
-              variant="primary"
-              heightTier="40px"
-              disabled={disabled}
-              onClick={() => decide("approve")}
-            >
-              {busy ? "处理中…" : gate === "plan" ? "核对并执行" : "批准结果"}
-            </Button>
+            {!(comparison && gate === "result") && (
+              <Button
+                variant="primary"
+                heightTier="40px"
+                disabled={disabled}
+                onClick={() => decide("approve")}
+              >
+                {busy ? "处理中…" : gate === "plan" ? "核对并执行" : "批准结果"}
+              </Button>
+            )}
             <Button
               heightTier="40px"
               disabled={disabled}

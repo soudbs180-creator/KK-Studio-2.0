@@ -486,11 +486,23 @@ export function useAppAgentBridge({
               stage.name +
               " · " +
               works.reduce((sum, work) => sum + work.units, 0) +
-              " 项输出",
+              " 项输出" +
+              (stagePlan.visual?.directionSelection &&
+              stage.workItems.some(
+                ({ visualStep }) =>
+                  visualStep?.id ===
+                  stagePlan.visual?.proposal.directionComparison?.finishStepId,
+              )
+                ? "\n精绘会将所选方向的归档草稿作为唯一参考原图。"
+                : ""),
             plan: stagePlan,
             project,
             works,
             signal,
+            enforceLimit:
+              stagePlan.visual?.proposal.directionComparison?.drafts.some(
+                ({ stepId }) => stage.workItems.some(({ id }) => id === stepId),
+              ),
           });
           if (!approval) return false;
           return {

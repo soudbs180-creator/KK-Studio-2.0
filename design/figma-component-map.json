@@ -4,6 +4,18 @@
   "description": "Figma component/master <-> local implementation <-> token prefix <-> sync status. Rules: docs/FIGMA-SYNC.md §3-§4. Managed base components and icons registered for 100% tokenization.",
   "components": [
     {
+      "id": "stage-visual-directions",
+      "name": "方向比选与审核依据",
+      "pen": { "page": "05 · UI交互与界面状态", "nodeId": "dQn1L" },
+      "local": {
+        "paths": ["src/components/StageVisualReviews.tsx", "src/styles/stage-workbench.css"]
+      },
+      "tokens": ["--kk-space", "--kk-hit"],
+      "status": "SYNCED",
+      "verifiedAt": "2026-11-27",
+      "notes": "审批卡显示草稿、结论和按需展开的依据。选择与禁用直接复用标准按钮，键盘焦点沿用阶段面板。"
+    },
+    {
       "id": "title-tabs",
       "name": "标题页签 / Title Tabs",
       "figma": {

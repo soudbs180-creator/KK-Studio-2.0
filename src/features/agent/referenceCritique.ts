@@ -243,6 +243,10 @@ export interface ReferenceCritiqueMatrix {
 
 const GRADE_ORDER: Record<ReferenceGrade, number> = { A: 0, B: 1, C: 2 };
 
+export function compareReferenceGrades(a: ReferenceGrade, b: ReferenceGrade) {
+  return GRADE_ORDER[a] - GRADE_ORDER[b];
+}
+
 function compareIds(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
@@ -294,7 +298,7 @@ export function buildMultiReferenceMatrix(
   });
   graded.sort(
     (a, b) =>
-      GRADE_ORDER[a.grade] - GRADE_ORDER[b.grade] ||
+      compareReferenceGrades(a.grade, b.grade) ||
       b.score - a.score ||
       compareIds(a.referenceId, b.referenceId),
   );

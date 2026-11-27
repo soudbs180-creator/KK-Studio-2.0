@@ -101,6 +101,7 @@ export async function authorizeVisualBudget({
   works,
   signal,
   linkedTaskIds,
+  enforceLimit,
 }: {
   title: string;
   summary: string;
@@ -109,6 +110,7 @@ export async function authorizeVisualBudget({
   works: readonly BillableWork[];
   signal: AbortSignal;
   linkedTaskIds?: readonly string[];
+  enforceLimit?: boolean;
 }) {
   signal.throwIfAborted();
   const requests = new Map<string, Promise<unknown>>();
@@ -142,6 +144,16 @@ export async function authorizeVisualBudget({
     budget: { limit, spent: before.accountedUsd },
     estimatedCost: estimate,
   });
+  if (
+    enforceLimit &&
+    works.length &&
+    (missing || before.unknown || gate.needsConfirmation)
+  )
+    throw new Error(
+      missing || before.unknown
+        ? "方向草稿需先取得可核对的供应商报价和累计费用，任务未发送。"
+        : `方向草稿预计 ${visualUsd(estimate)}，超出剩余 ${visualUsd(gate.remaining)}。任务未发送。`,
+    );
   const several = rows.length > 5 ? rows.slice(0, 5) : rows;
   const priceLines = several.map(
     ({ model, connection, rate }) =>

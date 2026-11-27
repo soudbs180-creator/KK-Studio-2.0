@@ -371,6 +371,16 @@ fn collect_references(snapshot: &Value, ids: &mut BTreeSet<String>) -> Result<()
                             optional_id(reference, "assetId", ids)?;
                         }
                     }
+                    if let Some(reports) = visual["reviewReports"].as_array() {
+                        for report in reports {
+                            optional_id(report, "candidateAssetId", ids)?;
+                            if let Some(findings) = report["hardChecks"].as_array() {
+                                for finding in findings {
+                                    optional_id(finding, "referenceAssetId", ids)?;
+                                }
+                            }
+                        }
+                    }
                 }
                 for stage in plan["stages"]
                     .as_array()
@@ -1459,7 +1469,17 @@ mod tests {
                 "proposal":{"schemaVersion":1,"planId":"review-plan","projectId":"p1"},
                 "referenceNodes":[{"assetId":asset_id,"nodeId":"reference","revision":2}],
                 "budgetEntries":[{"id":"56c52afe-a8c2-4800-9750-764134b94011","stageIndex":0,
-                    "workItemId":"review","connectionId":"connection-a","quotedUsd":0.08}]
+                    "workItemId":"review","connectionId":"connection-a","quotedUsd":0.08}],
+                "reviewReports":[{
+                    "schemaVersion":1,"reportId":"report-1","planId":"review-plan",
+                    "candidateAssetId":asset_id,"reviewedAt":"2026-11-27T00:00:00.000Z",
+                    "verdict":"approved","overallSoftScore":0.9,"requiresHumanJudgment":false,"summary":"审核完成",
+                    "hardChecks":[{"id":"hard.structure","category":"component_count_and_topology","status":"passed",
+                        "violatedRuleId":"structure","evidenceSummary":"结构清晰","confidence":0.96,"remediation":"none",
+                        "requiresHumanJudgment":false,"referenceAssetId":asset_id}],
+                    "softScores":[{"category":"composition_and_whitespace","score":0.9,"status":"passed",
+                        "rationale":"主体附近有留白","confidence":0.94}]
+                }]
             },
             "stages": [{
                 "index": 0, "name": "Review", "goal": "Verify repair", "status": "result_review",

@@ -200,6 +200,11 @@ export {
 } from "./homeAgentRecovery.ts";
 export { createStageOrchestrator } from "./orchestrator.ts";
 export { createStageExecution } from "./stageExecution.ts";
+export {
+  isDirectionFinish,
+  isDirectionReview,
+  visualDirectionRows,
+} from "./visualDirections.ts";
 export { reviewVisualCandidate } from "./visualReviewer.ts";
 export { findVisualRepairStage } from "./visualReviewTargets.ts";
 export type { StageVisualReviewRequest } from "./stageExecution.ts";

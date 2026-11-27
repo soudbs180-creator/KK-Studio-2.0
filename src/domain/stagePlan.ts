@@ -13,7 +13,10 @@
  */
 
 import { z } from "zod";
-import { VISUAL_REVIEW_VERDICTS } from "../../packages/creation-contracts/visualReview.ts";
+import {
+  VISUAL_REVIEW_VERDICTS,
+  visualReviewReportSchema,
+} from "../../packages/creation-contracts/visualReview.ts";
 import {
   visualPlanDagStepSchema,
   visualPlanSchema,
@@ -162,6 +165,14 @@ export const stagePlanSchema = z
           .max(32)
           .optional(),
         budgetEntries: z.array(visualBudgetEntrySchema).max(512).optional(),
+        reviewReports: z.array(visualReviewReportSchema).max(128).optional(),
+        directionSelection: z
+          .strictObject({
+            draftStepId: visualPlanDagStepSchema.shape.stepId,
+            reportId: z.string().min(1).max(120),
+            candidateAssetId: stageAssetId,
+          })
+          .optional(),
       })
       .optional(),
     stages: z.array(stageSchema).min(1).max(32),
@@ -183,6 +194,52 @@ export const stagePlanSchema = z
     const stageIndexes = new Set<number>();
     const ids = new Set<string>();
     const workItems = plan.stages.flatMap((stage) => stage.workItems);
+    const reports = plan.visual?.reviewReports ?? [];
+    if (
+      new Set(reports.map(({ reportId }) => reportId)).size !==
+        reports.length ||
+      reports.some(({ planId }) => planId !== plan.id)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["visual", "reviewReports"],
+        message: "审核报告身份重复或与计划不符。",
+      });
+    }
+    const selected = plan.visual?.directionSelection;
+    if (selected) {
+      const direction = plan.visual?.proposal.directionComparison;
+      const draft = workItems.find(({ id }) => id === selected.draftStepId);
+      const review = workItems.find(({ id }) => id === direction?.reviewStepId);
+      const report = reports.find(
+        ({ reportId }) => reportId === selected.reportId,
+      );
+      const latest = review?.visualReviewReceipts
+        ?.filter(
+          ({ originalAssetId, sourceTaskId }) =>
+            originalAssetId === draft?.assetId &&
+            sourceTaskId === draft?.taskId,
+        )
+        .at(-1);
+      if (
+        !direction?.drafts.some(
+          ({ stepId }) => stepId === selected.draftStepId,
+        ) ||
+        !draft?.assetId ||
+        !draft.taskId ||
+        latest?.reportId !== selected.reportId ||
+        latest?.verdict !== "approved" ||
+        report?.verdict !== "approved" ||
+        report.candidateAssetId !== selected.candidateAssetId ||
+        latest.candidateAssetId !== selected.candidateAssetId
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: ["visual", "directionSelection"],
+          message: "选定方向与最新通过的报告不一致。",
+        });
+      }
+    }
     plan.stages.forEach((stage, stageIndex) => {
       if (stage.planApprovedAt !== undefined && stage.approvalGate !== "plan")
         context.addIssue({

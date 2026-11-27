@@ -28,6 +28,10 @@ import type { CanvasCollectionItem } from "../../domain/canvasItems.ts";
 import { stageGenerationParameters } from "../../domain/stageGenerationParameters.ts";
 import type { VisualBudgetEntry } from "../../domain/visualPlanBudget.ts";
 import { validateReplannedReferences } from "./visualTakeover.ts";
+import {
+  getDirectionFinishSource,
+  visualDirectionRows,
+} from "./visualDirections.ts";
 import { closeWorkTicket, openWorkTicket } from "./superagentSession.ts";
 import {
   assertVisualPlanScope,
@@ -42,7 +46,10 @@ export interface StageVisualReviewRequest {
   plan: VisualPlan;
   stagePlan: StagePlan;
   reserveReview(connectionId: string, quotedUsd?: number): Promise<void>;
-  candidates: readonly (VisualReviewTarget & { item: CanvasCollectionItem })[];
+  candidates: readonly (VisualReviewTarget & {
+    item: CanvasCollectionItem;
+    directionBrief?: string;
+  })[];
   references: readonly CanvasCollectionItem[];
 }
 
@@ -147,6 +154,7 @@ export function createStageExecution(options: {
         throw new Error("审批与待执行阶段不一致，请重新审阅。");
       assertVisualPlanScope(initialPlan, initial.activeChatId);
       validateReplannedReferences(initial, initialPlan);
+      getDirectionFinishSource(initial, initialPlan, initialStage);
       const reviewPort =
         initialPlan.visual &&
         initialStage.workItems.every(
@@ -450,9 +458,21 @@ export function createStageExecution(options: {
           async function acceptWorkItem(work: StageWorkItem) {
             let taskId = work.taskId;
             if (taskId && work.status === "queued") {
-              const old = read().project.tasks.find((t) => t.id === taskId);
+              const existing = read();
+              const old = existing.project.tasks.find((t) => t.id === taskId);
               if (!old || old.status === "unknown")
                 throw new Error("原任务受理状态不明，请先核对供应商");
+              const selected = getDirectionFinishSource(
+                existing.project,
+                existing.plan,
+                stage,
+              );
+              if (
+                selected &&
+                (old.attachments.length !== 1 ||
+                  old.attachments[0].assetId !== selected.node.assetId)
+              )
+                throw new Error("原任务参考图与选定方向不一致，请先核对。");
               options.orchestrator.updateWorkItem({
                 planId: plan.id,
                 stageIndex: stage.index,
@@ -526,6 +546,11 @@ export function createStageExecution(options: {
               if (!sourceId) throw new Error("缺少已批准的节点身份");
               const live = read();
               authorization?.validate(live.project, live.plan, work.id);
+              const selected = getDirectionFinishSource(
+                live.project,
+                live.plan,
+                stage,
+              );
               unsubmittedWorkId = work.id;
               options.orchestrator.updateWorkItem({
                 planId: plan.id,
@@ -546,8 +571,28 @@ export function createStageExecution(options: {
                 prompt: work.reworkPrompt ?? work.prompt,
               };
               const p = read().project;
-              if (!p.items.some((i) => i.id === node.id))
-                options.commit({ ...p, items: [...p.items, node] });
+              const alreadyPresent = p.items.some(
+                (item) => item.id === node.id,
+              );
+              if (!alreadyPresent) {
+                const edges = selected
+                  ? [
+                      ...p.canvas.edges,
+                      {
+                        id: `direction-${sourceId}`,
+                        source: selected.node.id,
+                        target: sourceId,
+                        kind: "reference" as const,
+                      },
+                    ]
+                  : p.canvas.edges;
+                options.commit({
+                  ...p,
+                  items: [...p.items, node],
+                  canvas: { ...p.canvas, edges },
+                });
+              }
+              if (selected) validateSelectedReference(read());
               await options.flush();
               read();
               const connectionId = connections.get(work.id);
@@ -568,6 +613,7 @@ export function createStageExecution(options: {
                   try {
                     const latest = read();
                     validateReplannedReferences(latest.project, latest.plan);
+                    if (selected) validateSelectedReference(latest);
                     if (options.resolveConnection(work) !== connectionId)
                       return "模型连接已变化，请重新确认。";
                     authorization?.validate(
@@ -604,6 +650,30 @@ export function createStageExecution(options: {
               await options.flush();
               read();
               if (receipt.error) throw new Error(receipt.error);
+
+              function validateSelectedReference(
+                latest: ReturnType<typeof read>,
+              ) {
+                const current = getDirectionFinishSource(
+                  latest.project,
+                  latest.plan,
+                  stage,
+                );
+                const incoming = latest.project.canvas.edges.filter(
+                  ({ target, kind }) =>
+                    target === sourceId && kind !== "result",
+                );
+                if (
+                  !current ||
+                  current.node.id !== selected?.node.id ||
+                  current.node.assetId !== selected?.node.assetId ||
+                  incoming.length !== 1 ||
+                  incoming[0].source !== current.node.id ||
+                  latest.project.items.find(({ id }) => id === sourceId)
+                    ?.assetId
+                )
+                  throw new Error("精绘参考必须是选定方向的唯一归档图。");
+              }
             }
 
             return taskId;
@@ -647,8 +717,18 @@ export function createStageExecution(options: {
             throw new Error(
               "没有可审核的新候选原图，请核对前序归档或局部返工结果。",
             );
+          const directions = visualDirectionRows(current.plan);
+          const originalWork = current.plan.stages.flatMap(
+            ({ workItems }) => workItems,
+          );
           const candidates = targets.map((target, index) => ({
             ...target,
+            directionBrief: directions.find(({ stepId }) =>
+              originalWork.some(
+                ({ id, taskId }) =>
+                  id === stepId && taskId === target.sourceTaskId,
+              ),
+            )?.brief,
             item: {
               id: target.candidateAssetId,
               title: `审核候选 ${index + 1}`,

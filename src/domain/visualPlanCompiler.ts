@@ -180,6 +180,15 @@ function partitionStages(
     // The existing executor requests result review after a plan-approved stage.
     stages[0].approvalGate = "plan";
   }
+  const direction = plan.directionComparison;
+  if (direction) {
+    stages[0].name = "方向草稿";
+    stages[0].goal = "生成独立方向草稿，用于统一审核。";
+    stages[1].name = "方向比选";
+    stages[1].goal = "查看统一审核依据，再选定一个方向。";
+    stages[2].name = "所选方向精绘";
+    stages[2].approvalGate = "plan";
+  }
   return stages;
 }
 
@@ -215,7 +224,11 @@ function compileWorkItems(
       compiled.get(id)!.map((work) => work.id),
     );
     const workItems: StageWorkItem[] = [];
-    let remaining = kind === "image" ? count : 1;
+    const draft = plan.directionComparison?.drafts.find(
+      ({ stepId }) => stepId === step.stepId,
+    );
+    const comparedDraftSize = draft && plan.directionComparison?.draftSize;
+    let remaining = kind === "image" && !draft ? count : 1;
     let batchNumber = 1;
     while (remaining > 0) {
       let id = step.stepId;
@@ -238,14 +251,23 @@ function compileWorkItems(
         },
         prompt:
           kind === "image"
-            ? compiledPrompt.positivePrompt
+            ? draft
+              ? `${compiledPrompt.positivePrompt}\n方向草稿：${step.title}。${draft.brief}`.slice(
+                  0,
+                  4000,
+                )
+              : compiledPrompt.positivePrompt
             : `[${step.role}${step.skillId ? `:${step.skillId}` : ""}] ${step.title}`,
         dependencies: [...new Set(dependencies)],
         status: "queued",
         model: plan.toolAndModelRouting.preferredModelId,
         params:
           kind === "image"
-            ? { ratio, imageSize: `${width}x${height}`, count: batchCount }
+            ? {
+                ratio,
+                imageSize: comparedDraftSize || `${width}x${height}`,
+                count: batchCount,
+              }
             : { count: 1 },
         createdAt: nowMs,
         updatedAt: nowMs,

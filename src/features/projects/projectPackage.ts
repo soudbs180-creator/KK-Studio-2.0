@@ -335,6 +335,12 @@ function collectProject(ids: Set<string>, project: CreationProject): void {
       proposal?.assetBindings.references.map(({ assetId }) => assetId) ?? [];
     if (proposal?.preservedContent.sourceAssetId)
       visualAssetIds.push(proposal.preservedContent.sourceAssetId);
+    for (const report of plan.visual?.reviewReports ?? []) {
+      visualAssetIds.push(report.candidateAssetId);
+      for (const finding of report.hardChecks)
+        if (finding.referenceAssetId)
+          visualAssetIds.push(finding.referenceAssetId);
+    }
     for (const id of visualAssetIds) {
       checkAssetId(id);
       ids.add(id);

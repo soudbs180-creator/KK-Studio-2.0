@@ -13,7 +13,207 @@ const MAX_SAFE_INTEGER: f64 = 9_007_199_254_740_991.0;
 const MEDIA_LIMIT: usize = 16 * 1024 * 1024;
 const KINDS: &[&str] = &["image", "video", "audio", "text"];
 
-fn validate_visual_plan_execution(visual: &Value) -> Result<(), String> {
+fn validate_visual_report_archive(visual: &Value, plan_id: &Value) -> Result<(), String> {
+    let mut reports = HashMap::new();
+    let verdicts = [
+        "approved",
+        "needs_targeted_repair",
+        "rejected_replan",
+        "requires_human_review",
+    ];
+    if visual.get("reviewReports").is_some() {
+        let rows = array(visual, "reviewReports")?;
+        if rows.len() > 128 {
+            return Err(invalid("reviewReports"));
+        }
+        let fields = [
+            "schemaVersion",
+            "reportId",
+            "planId",
+            "candidateAssetId",
+            "reviewedAt",
+            "verdict",
+            "hardChecks",
+            "softScores",
+            "overallSoftScore",
+            "requiresHumanJudgment",
+            "summary",
+        ];
+        for report in rows {
+            shape(report, "reviewReports", &fields, &fields)?;
+            text(report, "reportId", 1, 120)?;
+            text(report, "candidateAssetId", 30, 30)?;
+            text(report, "reviewedAt", 1, 64)?;
+            text(report, "summary", 1, 500)?;
+            number(report, "overallSoftScore", 0.0, 1.0, false)?;
+            enumeration(report, "verdict", &verdicts)?;
+            if report["schemaVersion"].as_u64() != Some(1)
+                || &report["planId"] != plan_id
+                || report["requiresHumanJudgment"].as_bool().is_none()
+                || reports
+                    .insert(report["reportId"].as_str().unwrap(), report)
+                    .is_some()
+            {
+                return Err(invalid("reviewReports.identity"));
+            }
+            let hard = array(report, "hardChecks")?;
+            let soft = array(report, "softScores")?;
+            if hard.is_empty() || hard.len() > 32 || soft.is_empty() || soft.len() > 16 {
+                return Err(invalid("reviewReports.findings"));
+            }
+            for check in hard {
+                let required = [
+                    "id",
+                    "category",
+                    "status",
+                    "violatedRuleId",
+                    "evidenceSummary",
+                    "confidence",
+                    "remediation",
+                    "requiresHumanJudgment",
+                ];
+                shape(
+                    check,
+                    "hardChecks",
+                    &[
+                        "id",
+                        "category",
+                        "status",
+                        "violatedRuleId",
+                        "evidenceSummary",
+                        "confidence",
+                        "remediation",
+                        "requiresHumanJudgment",
+                        "region",
+                        "referenceAssetId",
+                        "repairInstruction",
+                    ],
+                    &required,
+                )?;
+                for field in ["id", "violatedRuleId"] {
+                    text(check, field, 1, 120)?;
+                }
+                for field in ["evidenceSummary", "repairInstruction"] {
+                    text(check, field, 1, 400)?;
+                }
+                enumeration(
+                    check,
+                    "category",
+                    &[
+                        "product_identity_consistency",
+                        "component_count_and_topology",
+                        "product_proportion_geometry",
+                        "human_pose_and_product_usage",
+                        "requirement_fulfillment",
+                        "unmasked_content_preservation",
+                        "protected_marking_integrity",
+                        "gibberish_text_or_deformation",
+                    ],
+                )?;
+                enumeration(check, "status", &["passed", "failed", "unverified"])?;
+                enumeration(
+                    check,
+                    "remediation",
+                    &[
+                        "none",
+                        "localized_inpaint",
+                        "restore_protected_pixels",
+                        "outpaint_whitespace",
+                        "switch_svg_control",
+                        "replace_editable_text_layer",
+                        "replan_optics_or_pose",
+                        "human_takeover",
+                    ],
+                )?;
+                text(check, "referenceAssetId", 30, 30)?;
+                number(check, "confidence", 0.0, 1.0, false)?;
+                validate_report_region(check)?;
+                if check["requiresHumanJudgment"].as_bool().is_none()
+                    || (report["verdict"] == "approved" && check["status"] != "passed")
+                    || (check["status"] == "unverified" && report["requiresHumanJudgment"] != true)
+                {
+                    return Err(invalid("hardChecks.verdict"));
+                }
+            }
+            for score in soft {
+                let required = ["category", "score", "status", "rationale", "confidence"];
+                shape(
+                    score,
+                    "softScores",
+                    &[
+                        "category",
+                        "score",
+                        "status",
+                        "rationale",
+                        "confidence",
+                        "region",
+                        "relatedDnaRuleId",
+                        "suggestion",
+                    ],
+                    &required,
+                )?;
+                enumeration(
+                    score,
+                    "category",
+                    &[
+                        "composition_and_whitespace",
+                        "material_and_lighting_realism",
+                        "brand_style_consistency",
+                        "visual_dna_alignment",
+                    ],
+                )?;
+                enumeration(score, "status", &["passed", "needs_polish", "unverified"])?;
+                for field in ["rationale", "suggestion"] {
+                    text(score, field, 1, 300)?;
+                }
+                text(score, "relatedDnaRuleId", 1, 120)?;
+                number(score, "score", 0.0, 1.0, false)?;
+                number(score, "confidence", 0.0, 1.0, false)?;
+                validate_report_region(score)?;
+            }
+        }
+    }
+    if let Some(choice) = visual.get("directionSelection") {
+        let fields = ["draftStepId", "reportId", "candidateAssetId"];
+        shape(choice, "directionSelection", &fields, &fields)?;
+        text(choice, "draftStepId", 1, 120)?;
+        text(choice, "reportId", 1, 120)?;
+        text(choice, "candidateAssetId", 30, 30)?;
+        let report = reports
+            .get(choice["reportId"].as_str().unwrap())
+            .ok_or_else(|| invalid("directionSelection.reportId"))?;
+        if report["candidateAssetId"] != choice["candidateAssetId"]
+            || report["verdict"] != "approved"
+            || report["requiresHumanJudgment"] != false
+        {
+            return Err(invalid("directionSelection"));
+        }
+    }
+    Ok(())
+}
+
+fn validate_report_region(value: &Value) -> Result<(), String> {
+    if let Some(region) = value.get("region") {
+        let fields = ["x", "y", "width", "height"];
+        shape(region, "reviewReports.region", &fields, &fields)?;
+        for field in fields {
+            number(region, field, 0.0, 1.0, false)?;
+        }
+        let (x, y, w, h) = (
+            region["x"].as_f64().unwrap(),
+            region["y"].as_f64().unwrap(),
+            region["width"].as_f64().unwrap(),
+            region["height"].as_f64().unwrap(),
+        );
+        if w <= 0.0 || h <= 0.0 || x + w > 1.000001 || y + h > 1.000001 {
+            return Err(invalid("reviewReports.region"));
+        }
+    }
+    Ok(())
+}
+
+fn validate_visual_plan_execution(visual: &Value, plan_id: &Value) -> Result<(), String> {
+    validate_visual_report_archive(visual, plan_id)?;
     if visual.get("referenceNodes").is_some() {
         let nodes = array(visual, "referenceNodes")?;
         if nodes.len() > 32 {
@@ -468,13 +668,15 @@ fn stage_plans(project: &Value) -> Result<(), String> {
                     "replannedAt",
                     "referenceNodes",
                     "budgetEntries",
+                    "reviewReports",
+                    "directionSelection",
                 ],
                 &["proposal", "chatId"],
             )?;
             text(visual, "chatId", 1, 160)?;
             number(visual, "takenOverAt", 0.0, MAX_SAFE_INTEGER, true)?;
             number(visual, "replannedAt", 0.0, MAX_SAFE_INTEGER, true)?;
-            validate_visual_plan_execution(visual)?;
+            validate_visual_plan_execution(visual, &plan["id"])?;
             let proposal = &visual["proposal"];
             if proposal["schemaVersion"].as_u64() != Some(1)
                 || proposal["planId"] != plan["id"]

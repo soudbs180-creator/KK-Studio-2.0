@@ -85,12 +85,13 @@ export async function requestAppVisualReviews(
     const group = await Promise.allSettled(
       candidates
         .slice(start, start + limitPerGroup)
-        .map(({ item, repairTask }) =>
+        .map(({ item, repairTask, directionBrief }) =>
           reviewVisualCandidate({
             plan,
             candidate: item,
             references,
             repairTask,
+            directionBrief,
             connection: route,
             signal,
             validateScope,

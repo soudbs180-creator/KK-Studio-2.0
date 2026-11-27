@@ -127,7 +127,15 @@ export const visualPlanDagStepSchema = z.strictObject({
   stepId: safeId,
   title: safeText(120),
   role: z.enum(VISUAL_AGENT_ROLES),
-  kind: z.enum(["analyze", "plan", "control_prep", "generate", "edit", "review", "compose"]),
+  kind: z.enum([
+    "analyze",
+    "plan",
+    "control_prep",
+    "generate",
+    "edit",
+    "review",
+    "compose",
+  ]),
   skillId: visualSkillIdSchema.optional(),
   dependsOn: z.array(safeId).max(16).default([]),
   requiresApprovalGate: z.enum(["plan", "result"]).optional(),
@@ -231,7 +239,10 @@ export const visualPlanSchema = z
     }),
     editableRegions: z.array(normalizedBoundsSchema).max(32).default([]),
     hardConstraints: z.array(visualPlanHardConstraintSchema).min(1).max(32),
-    softPreferences: z.array(visualPlanSoftPreferenceSchema).max(32).default([]),
+    softPreferences: z
+      .array(visualPlanSoftPreferenceSchema)
+      .max(32)
+      .default([]),
     toolAndModelRouting: z.strictObject({
       primaryControlStrategy: z.enum(VISUAL_CONTROL_STRATEGIES),
       selectedSkillIds: z.array(visualSkillIdSchema).min(1).max(8),
@@ -255,6 +266,20 @@ export const visualPlanSchema = z
       requireUnmaskedPixelZeroDiff: z.boolean(),
     }),
     taskDependencies: z.array(visualPlanDagStepSchema).min(1).max(24),
+    directionComparison: z
+      .strictObject({
+        drafts: z
+          .array(z.strictObject({ stepId: safeId, brief: safeText(400) }))
+          .min(2)
+          .max(3),
+        reviewStepId: safeId,
+        finishStepId: safeId,
+        draftSize: z
+          .string()
+          .regex(/^\d{2,4}x\d{2,4}$/)
+          .optional(),
+      })
+      .optional(),
     budgetAndFallback: z.strictObject({
       maxIterations: z.number().int().min(1).max(5),
       costTier: visualSkillCostTierSchema,
@@ -292,6 +317,63 @@ export const visualPlanSchema = z
         path: ["taskDependencies"],
         message: "VisualPlan 任务依赖存在循环或悬空节点",
       });
+    }
+    const comparison = plan.directionComparison;
+    if (comparison) {
+      const { drafts, reviewStepId, finishStepId } = comparison;
+      const byId = new Map(
+        plan.taskDependencies.map((step) => [step.stepId, step]),
+      );
+      const draftIds = new Set(drafts.map(({ stepId }) => stepId));
+      const reviewed = byId.get(reviewStepId);
+      const finished = byId.get(finishStepId);
+      const uniqueBriefs = new Set(
+        drafts.map(({ brief }) =>
+          brief.normalize("NFKC").replace(/\s+/g, " ").toLowerCase(),
+        ),
+      );
+      const validSize = comparison.draftSize?.split("x").map(Number);
+      if (
+        plan.collaborationMode !== "assist" ||
+        !(
+          plan.budgetAndFallback.maxEstimatedCostUsd &&
+          plan.budgetAndFallback.maxEstimatedCostUsd > 0
+        ) ||
+        draftIds.size !== drafts.length ||
+        uniqueBriefs.size !== drafts.length ||
+        byId.size !== drafts.length + 2 ||
+        draftIds.has(finishStepId) ||
+        draftIds.has(reviewStepId) ||
+        [...draftIds].some((id) => {
+          const draft = byId.get(id);
+          return (
+            draft?.kind !== "generate" ||
+            draft.dependsOn.length !== 0 ||
+            Boolean(draft.requiresApprovalGate)
+          );
+        }) ||
+        reviewed?.kind !== "review" ||
+        reviewed.requiresApprovalGate === "plan" ||
+        reviewed.dependsOn.length !== draftIds.size ||
+        new Set(reviewed.dependsOn).size !== draftIds.size ||
+        reviewed.dependsOn.some((id) => !draftIds.has(id)) ||
+        finished?.kind !== "generate" ||
+        finished.dependsOn.length !== 1 ||
+        finished.dependsOn[0] !== reviewStepId ||
+        (validSize &&
+          (validSize.some((edge) => edge < 64) ||
+            validSize[0] > plan.outputSpec.width ||
+            validSize[1] > plan.outputSpec.height ||
+            validSize[0] * plan.outputSpec.height !==
+              validSize[1] * plan.outputSpec.width))
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["directionComparison"],
+          message:
+            "方向比选须有预算上限、2 至 3 个不同草稿、一次统一审核和一个依赖该审核的继续步骤。草稿尺寸须与成品同画幅。",
+        });
+      }
     }
     const hasLockedProduct = plan.assetBindings.products.some(
       (p) => p.strictIdentityLock,
