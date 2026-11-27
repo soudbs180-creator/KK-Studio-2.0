@@ -24,7 +24,7 @@ test("latest Figma shell is loaded by the real production page", async ({
   await expect(page.locator(".sidebar")).toHaveCSS("width", "220px");
   await expect(page.locator(".sidebar")).toHaveCSS(
     "background-color",
-    "rgb(22, 22, 22)",
+    "rgb(20, 20, 22)",
   );
   await page.screenshot({
     path: test.info().outputPath("runtime/after-landing.png"),
@@ -38,7 +38,7 @@ test("latest Figma shell is loaded by the real production page", async ({
   await waitForConversationPanelSettled(page);
   await expect(page.locator(".conversation-panel")).toHaveCSS(
     "background-color",
-    "rgb(22, 22, 22)",
+    "rgb(20, 20, 22)",
   );
   const boxes = await page.evaluate(() =>
     Object.fromEntries(

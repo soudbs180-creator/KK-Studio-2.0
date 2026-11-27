@@ -99,7 +99,7 @@ test("工具与帮助菜单保持可读尺寸、快捷键三栏及窄屏可用",
   const panel = page.getByRole("dialog", { name: "快捷按键" });
   await expect(panel.locator(".shortcuts-panel")).toHaveCSS(
     "border-top-color",
-    "rgb(60, 60, 60)",
+    "rgb(62, 62, 68)", // Pen shared control outline
   );
   for (const tab of ["全局", "画布", "文件"]) {
     await panel.getByRole("tab", { name: tab, exact: true }).click();

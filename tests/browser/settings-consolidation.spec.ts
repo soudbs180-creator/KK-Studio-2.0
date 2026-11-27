@@ -160,9 +160,9 @@ test("本地检测仅点击后执行，网页明确需要本机能力", async ({
   await hardware
     .getByRole("button", { name: "检测电脑配置", exact: true })
     .click();
-  await expect(hardware.getByRole("status")).toContainText(
-    "请在桌面版使用本机检测",
-  );
+  await expect(
+    hardware.getByRole("status").filter({ hasText: "请在桌面版使用本机检测" }),
+  ).toBeVisible();
   await expandCustomRelay(page);
   await expect(
     page.getByRole("combobox", { name: "认证方式", exact: true }),
@@ -363,7 +363,14 @@ test("原工作流可导出，取消删除与保存失败不丢记录", async ({
     .getByRole("button", { name: "删除 保留工作流", exact: true })
     .click();
   await page.getByRole("button", { name: "确认删除", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("删除未能保存");
+  await expect(
+    page
+      .locator("details.settings-disclosure")
+      .filter({
+        has: page.locator("summary").filter({ hasText: "ComfyUI 工作流" }),
+      })
+      .getByRole("alert"),
+  ).toContainText("删除未能保存");
   await expect(page.getByText("保留工作流", { exact: true })).toBeVisible();
   expect(
     await page.evaluate(() =>
@@ -403,9 +410,11 @@ test("硬件检测失败保留本地草稿并释放导航锁，不显示底层�
   });
   await page.getByRole("button", { name: "检测电脑配置", exact: true }).click();
   const hardware = page.getByRole("region", { name: "电脑配置与本地模型推荐" });
-  await expect(hardware.getByRole("alert")).toContainText(
-    "本机硬件检测不可用，请重试",
-  );
+  await expect(
+    hardware
+      .getByRole("alert")
+      .filter({ hasText: "本机硬件检测不可用，请重试" }),
+  ).toBeVisible();
   await expect(page.getByLabel("提供商", { exact: true })).toHaveValue(
     "检测失败也要保留",
   );

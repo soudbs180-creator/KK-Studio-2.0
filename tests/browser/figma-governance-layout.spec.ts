@@ -33,8 +33,9 @@ test("approved composer and shell geometry stays stable at phone and desktop siz
   await page.goto("/");
   const desktopComposer = await rect(page, ".start-composer");
   expect(desktopComposer).not.toBeNull();
-  expect(Math.round(desktopComposer!.width)).toBe(652);
-  expect(Math.round(desktopComposer!.height)).toBe(156);
+  // Desktop home composer in Pen cmpf_5d.
+  expect(Math.round(desktopComposer!.width)).toBe(736);
+  expect(Math.round(desktopComposer!.height)).toBe(152);
 
   const sidebar = page.locator(".sidebar");
   await page.getByRole("button", { name: "展开侧边栏", exact: true }).click();

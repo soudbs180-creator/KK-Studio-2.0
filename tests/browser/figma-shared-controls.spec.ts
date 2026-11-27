@@ -130,7 +130,9 @@ for (const width of [320, 390, 768, 1920]) {
         );
       }
     }
-    if (width === 1920) expect(data.frame.height).toBe(156);
+    if (width === 1920) {
+      expect(data.frame).toEqual({ width: 736, height: 152 });
+    }
     if (width === 390) expect(data.frame.height).toBe(132);
     if (width < 768) {
       for (const name of ["搜索", "切换项目", "打开设置", "应用功能菜单"]) {

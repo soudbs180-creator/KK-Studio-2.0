@@ -74,7 +74,7 @@ test("two canvas images open a comparison and the slider supports keyboard steps
 
   const dialog = page.getByRole("dialog", { name: "图片对比" });
   await expect(dialog).toBeVisible();
-  await expect(dialog).toHaveCSS("background-color", "rgb(22, 22, 22)");
+  await expect(dialog).toHaveCSS("background-color", "rgb(20, 20, 22)");
   await expect
     .poll(async () => (await dialog.boundingBox())?.width ?? 0)
     .toBeGreaterThan(1000);

@@ -159,10 +159,31 @@ test("扩展标题、两层标签、帮助和卡片共用内容轴线", async ({
       parentWidth: section.parentElement!.getBoundingClientRect().width,
     }));
   expect(shell.width).toBe(shell.parentWidth);
+  const selects = page.locator(".catalog-page-skills");
+  const tabs = selects.getByRole("tablist", { name: "扩展分类" });
+  const toolbar = selects.locator(".catalog-page-toolbar");
+  const header = selects.locator(".catalog-page-header");
+  const headerBox = (await header.boundingBox())!;
+  const tabsBox = (await tabs.boundingBox())!;
+  const search = selects.locator(".catalog-page-search");
+  await expect(
+    search.getByRole("textbox", { name: "搜索 技能" }),
+  ).toBeVisible();
+  const searchBox = (await search.boundingBox())!;
+  const toolbarBox = (await toolbar.boundingBox())!;
+  // Pen X8uaGU places the search and filter on the right of the category row.
+  expect(toolbarBox.x).toBeGreaterThanOrEqual(tabsBox.x + tabsBox.width);
+  expect(
+    Math.abs(searchBox.x + searchBox.width - headerBox.x - headerBox.width),
+  ).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(
+      toolbarBox.y + toolbarBox.height / 2 - tabsBox.y - tabsBox.height / 2,
+    ),
+  ).toBeLessThanOrEqual(1);
   const selectors = [
     ".catalog-page-header",
     ".catalog-page-top-tabs",
-    ".catalog-page-toolbar",
     ".catalog-section-title",
     ".skill-record-list",
     ".skill-permissions",

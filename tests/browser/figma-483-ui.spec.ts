@@ -55,8 +55,9 @@ test("Figma 483 首页输入保持紧凑尺寸，额外能力仍可访问", asyn
   await page.goto("/");
   const composer = page.locator(".start-composer");
   const desktop = (await composer.boundingBox())!;
-  expect(desktop.width).toBe(652);
-  expect(desktop.height).toBe(156);
+  // Pen cmpf_5d is the desktop home composer.
+  expect(desktop.width).toBe(736);
+  expect(desktop.height).toBe(152);
   await expect(page.locator(".start-prompt-library")).toHaveCount(0);
   await expect(
     composer.getByRole("button", { name: "开始创建项目" }),
@@ -288,9 +289,25 @@ test("Figma 483 画布输入与模型菜单采用独立尺寸", async ({ page })
   expect(modelGeometry.fontSize).toBeGreaterThanOrEqual(12);
   expect(modelGeometry.alignment).toBe("center");
   expect(modelGeometry.hit).toBe(true);
-  expect(
-    (await composer.locator(".image-params").boundingBox())!.width,
-  ).toBeCloseTo(119 * zoom, 1);
+  // Pen cmpf_1p uses an inline parameter capsule with a model-dependent label.
+  const params = composer.locator(".image-params");
+  const parameterGeometry = await params.evaluate((button) => {
+    const box = button.getBoundingClientRect();
+    const label = button.querySelector("span")!;
+    return {
+      height: box.height,
+      labelFits: label.scrollWidth <= label.clientWidth,
+      right: box.right,
+    };
+  });
+  expect(parameterGeometry.height).toBeCloseTo(32 * zoom, 1);
+  expect(parameterGeometry.labelFits).toBe(true);
+  expect(parameterGeometry.right).toBeLessThanOrEqual(frame.x + frame.width);
+  await params.click();
+  await expect(
+    composer.getByRole("dialog", { name: "图片参数" }),
+  ).toBeVisible();
+  await params.click();
   await composer.getByRole("button", { name: "画布模型" }).click();
   const menu = composer.getByRole("menu", { name: "选择模型" });
   const box = (await menu.boundingBox())!;

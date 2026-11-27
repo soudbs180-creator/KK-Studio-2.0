@@ -764,6 +764,12 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
     height: 100%;
   }
 
+  .workspace-panel .settings-panel[data-navigation] .settings-nav {
+    flex: none;
+    overflow: visible;
+    scrollbar-gutter: auto;
+  }
+
   .workspace-panel .settings-content {
     height: 100%;
     padding: var(--kk-pen-settings-content-top) var(--kk-workspace-pad)
@@ -3351,9 +3357,10 @@ button.settings-scope-pill:hover:not(.is-active) {
   border-radius: var(--kk-settings-network-status-radius);
 }
 
-.plugin-manager .settings-danger-button:hover:not(:disabled) {
-  border-color: var(--kk-text-danger);
-  color: var(--kk-text-danger);
+.plugin-manager .settings-danger-button:is(:hover, :active):not(:disabled) {
+  background: var(--ui-danger-surface);
+  border-color: var(--ui-danger);
+  color: var(--ui-danger);
 }
 
 .plugin-manager-url-card {
