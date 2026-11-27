@@ -459,6 +459,7 @@ export function useAppAgentBridge({
           replaceCanvasItems(p.items);
         },
         flush: persistence.flush,
+        archiveVisualGuide: controlPlane.archiveGuide,
         reviewVisualWork: (input, signal) =>
           requestAppVisualReviews(input, signal, () =>
             creationRef.current.projects.find(
@@ -571,7 +572,7 @@ export function useAppAgentBridge({
             ?.tasks.find((t) => !before.has(t.id))?.id;
         },
       }),
-    [stageOrchestrator],
+    [stageOrchestrator, controlPlane],
   );
   const seenRepairReviews = useRef(new Set<string>());
   useEffect(() => {

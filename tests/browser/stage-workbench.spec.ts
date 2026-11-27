@@ -19,6 +19,7 @@ async function openPlans(
     visualReview = false,
     managedVisual = false,
     managedVisualSpend = 0,
+    compositionGuide = false,
     productFidelity,
   }: {
     empty?: boolean;
@@ -26,6 +27,7 @@ async function openPlans(
     visualReview?: boolean;
     managedVisual?: boolean;
     managedVisualSpend?: number;
+    compositionGuide?: boolean;
     productFidelity?: "valid" | "pixel-leak";
   } = {},
 ) {
@@ -57,17 +59,29 @@ async function openPlans(
       requiresAdapter: true,
     };
   }
-  if (managedVisual) {
+  if (managedVisual || compositionGuide) {
+    const guide = {
+      ...step("guide", "control_prep", "visual_designer", [], "plan"),
+      skillId: "visual.svg-composition-control",
+    };
     const proposal = visualPlan([
-      step("generate", "generate", "visual_designer"),
+      ...(compositionGuide ? [guide] : []),
+      step(
+        "generate",
+        "generate",
+        "visual_designer",
+        compositionGuide ? [guide.stepId] : [],
+      ),
     ]);
+    if (compositionGuide)
+      proposal.toolAndModelRouting.selectedSkillIds.push(guide.skillId);
     proposal.projectId = project.id;
     proposal.toolAndModelRouting = {
       ...proposal.toolAndModelRouting,
       primaryControlStrategy: "text_to_image",
       preferredModelId: "stage-text-test",
     };
-    proposal.budgetAndFallback.maxEstimatedCostUsd = 2;
+    if (managedVisual) proposal.budgetAndFallback.maxEstimatedCostUsd = 2;
     project.stagePlans = [
       prepareVisualStagePlan(proposal, project.activeChatId!),
     ];
@@ -217,6 +231,56 @@ async function savedPlan(page: Page) {
     return snapshot.projects?.[0]?.stagePlans?.[0];
   }, CREATION_STORAGE_KEY);
 }
+
+test("KVIS 工作台批准构图准备后归档本地参考图并等待结果审批", async ({
+  page,
+}) => {
+  await openPlans(page, { compositionGuide: true });
+  const overview = () =>
+    page.evaluate((key) => {
+      const project = JSON.parse(localStorage.getItem(key) ?? "{}")
+        .projects?.[0];
+      const plan = project?.stagePlans?.[0];
+      return {
+        status: plan?.stages[0].status,
+        workAssetId: plan?.stages[0].workItems[0].assetId,
+        references: project?.items.filter(({ id }: { id: string }) =>
+          id.startsWith("kvis-guide-"),
+        ),
+        taskCount: project?.tasks.length,
+        budgetEntries: plan?.visual?.budgetEntries,
+      };
+    }, CREATION_STORAGE_KEY);
+  const original = await overview();
+  expect(original).toMatchObject({ status: "plan_review", references: [] });
+  const providerRequests: string[] = [];
+  page.on("request", (request) => {
+    if (/\/api\/pricing|\/v1\/(images|chat\/completions)/.test(request.url()))
+      providerRequests.push(request.url());
+  });
+  await page.getByRole("button", { name: "核对并执行", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "批准结果", exact: true }),
+  ).toBeVisible();
+  await expect.poll(overview).toMatchObject({
+    status: "result_review",
+    workAssetId: expect.stringMatching(/^asset-/),
+    references: [
+      {
+        kind: "image",
+        referenceOnly: true,
+        assetId: expect.stringMatching(/^asset-/),
+      },
+    ],
+    taskCount: original.taskCount,
+    budgetEntries: original.budgetEntries,
+  });
+  const archived = await overview();
+  expect(archived.references[0].assetId).toBe(archived.workAssetId);
+  expect(providerRequests).toEqual([]);
+  await page.reload();
+  await expect.poll(overview).toEqual(archived);
+});
 
 test("产品保真接收掩码内编辑并用两张原件执行独立审核", async ({ page }) => {
   const assets = (await openPlans(page, { productFidelity: "valid" }))!;

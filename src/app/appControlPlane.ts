@@ -517,6 +517,25 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
     ),
   };
   const saveGuide = options.saveVisualGuide;
+  function archiveGuide(
+    input: z.infer<typeof visualGuideArchiveInput>,
+    signal: AbortSignal,
+    save: SaveVisualGuide,
+    isWritable = options.isProjectWritable,
+  ) {
+    return archiveVisualGuide(input, {
+      getProject: options.getProject,
+      isWritable,
+      compile: (plan) =>
+        host.runCapability(
+          visualGuideCapability.id,
+          plan,
+          capabilityContext(signal),
+        ),
+      save,
+      signal,
+    });
+  }
   const guide =
     saveGuide &&
     action(
@@ -525,18 +544,12 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
       visualGuideArchiveInput,
       "mutating",
       (input, signal) =>
-        archiveVisualGuide(input, {
-          getProject: options.getProject,
-          isWritable: () => isCanvasAvailable() && options.isProjectWritable(),
-          compile: (plan) =>
-            host.runCapability(
-              visualGuideCapability.id,
-              plan,
-              capabilityContext(signal),
-            ),
-          save: saveGuide,
+        archiveGuide(
+          input,
           signal,
-        }),
+          saveGuide,
+          () => isCanvasAvailable() && options.isProjectWritable(),
+        ),
     );
   const project = {
     "kk.image-edit": [
@@ -785,6 +798,7 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
   return {
     host,
     actions,
+    archiveGuide,
     projection,
     ready,
     refresh,
