@@ -62,3 +62,9 @@ UI采用本 spec 的当前 Figma，软件更新页删除全部模拟计时器/�
 随后 f4484119 产品源码的独立生产构建（index-DfSDbPqq.js）在1423重跑：app-update-honesty、conversation-submit-scope、generation-save-status共9/9首试通过，workers1/retries0；run b0fccc17、实际Desktop Web窄屏390/1099/1920保存恢复与迟到回执均有验证。更新页1920/390截图已目视确认无原文案重叠；这只是Web生产模式，不替代当前Tauri。测试后仅增加了分宽截图路径，产品源码未再变化。最新根2441通过/20跳过，根type/lint均0。
 
 正式限定独审 base9b1038a7→headf4484119 PASS：IR-MERGE-01/02均关闭，独立141项通过，其余已审组合未发现新增P0/P1/P2。该结论不覆盖完整verify/当前产物/整批完成。Hosted f448质量41010826324仍待，guards41010826352成功；Windows41010826289构建失败：Agent运行目录发布 rename EPERM，已有有限重试仍失败，原日志完整保留为hosted-windows-f4484119.log，不扩大重试或假称环境偶发。原生cargo check通过，正式当前EXE/安装和Hosted终局仍待。GitHub连接器更新PR正文遭403 Resource not accessible by integration，代码已正常push，未绕过访问控制。
+
+## 2026-11-27 现场验收补证
+
+以原迁出提交 `9a23709ad838ad9a0f8b3bc767c60a5d37687858` 的清单及父提交 `be730617ace5013295b85a22133259b32ad6ffec` 恢复原 E2 附件。原件在本机单独目录复原。真实 Comfy 生产回合、独审、主线和签名继续以原各项记录为准。
+
+[本轮场景与附件](acceptance/round-1.json)。

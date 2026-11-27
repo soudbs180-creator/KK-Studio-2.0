@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "org1-original-git-ignore-contract",
+      "platform": "cli",
+      "entryPoint": "隔离 Git 仓与 ORG-1 的原始前后版本规则",
+      "action": "将原两个提交的 .gitignore 逐个读入同一独立仓库，由 Git 对十条路径实际求值。",
+      "expected": "三个临时路径改为忽略，七个正常源码、测试、参考和历史文档位置保持可跟踪。",
+      "observed": "原始 .gitignore 的新增三个模式如预期生效，已核对七个正常输入不转为忽略。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "historical-org1-git-ignore.txt"
+        }
+      ]
+    }
+  ]
+}

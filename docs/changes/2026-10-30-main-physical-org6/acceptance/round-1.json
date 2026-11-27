@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "org6-e2-original-file-recovery",
+      "platform": "cli",
+      "entryPoint": "原迁出提交、父提交 Git 对象及独立归档复原目录",
+      "action": "按 60 份原始清单读取 1,200 个删除路径在父提交的 blob，重新落盘并读回每份 SHA-256。",
+      "expected": "迁出清单、父提交对象和恢复副本逐项匹配，文件数与字节数等于历史迁出清单。",
+      "observed": "1,200 个原始文件共 160,288,854 字节全部匹配。全量读回清单的摘要已保存。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-org6-archive-readback.txt"
+        }
+      ]
+    }
+  ]
+}
