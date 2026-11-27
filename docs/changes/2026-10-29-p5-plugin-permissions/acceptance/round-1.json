@@ -1,0 +1,50 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p5-declared-permissions-legacy-compatibility",
+      "platform": "cli",
+      "entryPoint": "现行插件装载门、权限与存储",
+      "action": "用随包插件与受控可测试插件调用声明的权限，核对默认关闭新包和记录回滚。",
+      "expected": "身份、授权和活跃状态均满足时才分派；可信旧插件保留，新包默认不求值。",
+      "observed": "已登记的五项权限、默认门、安装更新失败回滚和陈旧启动回执用例全部通过。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "plugin-authorization-and-retention.txt"
+        }
+      ]
+    },
+    {
+      "id": "p5-production-legacy-retention",
+      "platform": "browser",
+      "entryPoint": "生产设置与真实旧插件画布",
+      "action": "配置无效插件地址，并在窄窗恢复随包插件项目。",
+      "expected": "设置明确拒绝无效地址，已有节点与内容在刷新后仍完整。",
+      "observed": "生产规格通过，保留实际拒绝提示和刷新后的四个随包插件。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "plugin-disabled-address.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "trusted-plugins-reopened.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "plugin-production-cases.txt"
+        }
+      ]
+    }
+  ]
+}

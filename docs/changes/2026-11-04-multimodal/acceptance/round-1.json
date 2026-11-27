@@ -1,0 +1,32 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "multimodal-actual-browser-input-and-archive",
+      "platform": "browser",
+      "entryPoint": "生产首页、文本节点、图片节点及视频资源",
+      "action": "从实际组件提交文本、图片、音频与视频相关输入，保存后重新进入。对比受控协议的离线、取消、迟到和相同项目回执。",
+      "expected": "保存前显示真实任务阶段，参考角色与首尾帧保持，归档或校验失败不显示成功。",
+      "observed": "现行五个规格通过。文本经本机实际 HTTP SSE 回放，图片重载可读，音频提交走受控协议，视频和首尾帧保存可重开。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "reference-frames.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "text-result.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "production-multimodal-run.txt"
+        }
+      ]
+    }
+  ]
+}

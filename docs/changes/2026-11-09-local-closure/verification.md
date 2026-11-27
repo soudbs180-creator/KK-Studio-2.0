@@ -38,3 +38,9 @@ Hosted 只查到 cc222004 的旧 quality failure，未对未提交候选触发�
 最终桌面脚本补充独立审查 PASS，原 check 顺序/目的及超时保持，断言 46→47；未知归属 fixture 符合当前 scope 契约。原产品 SHA 审查报告不改写，补充记录位于容器 `output/closure-20261109/final-review/launcher-test-final-review.json`。
 
 最后一次 `npm run lint` 与 `npm run format:check` 均退出 0；lint 仍输出 code-health 的 3 项非强制诊断（两个既有 memsearch catch 与 Windows 证据留存 catch），加 2 项明确允许的测试规模提示。原 advisory 执行模式未改变，不据退出 0 宣称全仓健康债务清零。
+
+## 2026-11-28 现场验收补证
+
+生产源码 `e10cafbac962ff6d2187f0ba2ae92e36c0f79d32`，正式浏览器运行 `cb0b1aa0-853f-4e7a-9ac3-3d325db6118c`，报告 SHA-256 `93a970d90de29e1094144cfd8ea10fe5bb6f93a54ce21d057d36fb848450e27d`。 本轮覆盖存储保护、服务重启和备份恢复。当前官方安装生命周期、TaskHost 桌面 GUI、Hosted、真实 Provider、外部来源与性能验收继续沿原记录。
+
+[本轮场景与附件](acceptance/round-1.json)。

@@ -1,0 +1,32 @@
+{
+  "commit": "9dd4268a00cbbbd26a475eb699a76889ecd52689",
+  "registrySha256": "8582edcad977b0371689b58fa9b32018395424feda49280b8b2cbb55a96c71d3",
+  "ledgerSha256": "06059db7298933bb696b6d5146358a6143b292bba32b9ee133e88ae64d830b75",
+  "registeredWorktrees": 54,
+  "totalTasks": 295,
+  "candidateTask": "TASK-INTEGRATION-CANDIDATE-R2-20261110",
+  "candidateState": "IN_PROGRESS",
+  "lanes": [
+    {
+      "id": "PARALLEL-A-FORMAT-DESKTOP-20261110",
+      "status": "IN_PROGRESS",
+      "verificationResult": "NOT_VERIFIED"
+    },
+    {
+      "id": "TASK-PARALLEL-B-FIGMA-UI-20261110",
+      "status": "PARTIAL",
+      "verificationResult": "PARTIAL"
+    },
+    {
+      "id": "PARALLEL-C-STORAGE-SECURITY-PROVIDER-20261110",
+      "status": "IN_PROGRESS",
+      "verificationResult": "NOT_VERIFIED"
+    }
+  ],
+  "newUniqueRegistrations": [
+    "PARALLEL-A-FORMAT-DESKTOP-20261110",
+    "PARALLEL-C-STORAGE-SECURITY-PROVIDER-20261110",
+    "TASK-PARALLEL-B-FIGMA-UI-20261110",
+    "TASK-R2-FORMAT-AUDIT-20261110"
+  ]
+}

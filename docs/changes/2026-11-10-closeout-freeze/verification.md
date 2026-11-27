@@ -20,3 +20,9 @@
 - [ ] 经审核批准后合并 main。
 
 当前状态：治理、登记、交付结构、基础单测、Agent 门禁与 UI 测试契约修复已完成；格式债务、Native/Hosted/真实 Provider 等验收仍未完成，R2 仍 NOT_VERIFIED，禁止合并。
+
+## 2026-11-28 现场验收补证
+
+找回原登记提交 05c3d817987c8a2027b013d1c6da0ce43b36234f 中的登记及同树台账，对照原父提交做只读复核。R2 全量、Desktop、Hosted 和独审沿原冻结记录未结束。
+
+[本轮场景与附件](acceptance/round-1.json)。

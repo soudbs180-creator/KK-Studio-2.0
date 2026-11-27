@@ -1,0 +1,13 @@
+{
+  "source": "e10cafbac962ff6d2187f0ba2ae92e36c0f79d32",
+  "binarySha256": "8061f7cb782e3043bd6cb5e44dd20267e84d40c643fa5e98a2b94b03fc9fe98d",
+  "cases": [
+    "malformed_packages_fail_before_any_destination_write",
+    "all_import_faults_preserve_sources_remove_staging_and_allow_retry",
+    "restore_legacy_desktop_snapshot_preserves_source_and_checks_originals",
+    "real_node_v2_v3_backups_restore_all_assets_chats_and_extensions"
+  ],
+  "total": 55,
+  "actual": "Windows native filesystem target",
+  "logSha256": "7caf2c6f1d5338192d84ccc0806872d13e021d359b65f3c56c6d9b3648ba4d9e"
+}

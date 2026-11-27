@@ -1,0 +1,13 @@
+{
+  "source": "e10cafbac962ff6d2187f0ba2ae92e36c0f79d32",
+  "originalP4Source": "972adc011e040b6db76284de1daea42d8b2167cb",
+  "originalArchitectureSha256": "6a8dad26540b62160589740db6c7468bf01d3e2c74d442f0e1462d594b602d9b",
+  "currentArchitectureSha256": "6a520aa73347cced4ada34771c1aa60cb53c6aae3eeaed8ab7f4ce414051922c",
+  "checks": [
+    "✔ permissions require matching identity, declaration, grant and a live session (2.4139ms)",
+    "✔ package fetch omits credentials and redirects, and production never evaluates new code (38.1442ms)",
+    "✔ experimental package update rolls back on invalid integrity and rejects changed identities (27.6963ms)",
+    "✔ package persistence failure restores the prior active plugin and installed record (16.3037ms)",
+    "✔ startup import cannot reactivate a plugin after uninstall (0.9138ms)"
+  ]
+}

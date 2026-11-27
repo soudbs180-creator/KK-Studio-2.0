@@ -1,0 +1,63 @@
+{
+  "source": "e10cafbac962ff6d2187f0ba2ae92e36c0f79d32",
+  "run": "cb0b1aa0-853f-4e7a-9ac3-3d325db6118c",
+  "reportSha256": "93a970d90de29e1094144cfd8ea10fe5bb6f93a54ce21d057d36fb848450e27d",
+  "suiteChecks": [
+    {
+      "file": "home-media.spec.ts",
+      "count": 3,
+      "titles": [
+        "首页选择 video 后提交对应参数并归档",
+        "首页选择 audio 后提交对应参数并归档",
+        "首页选择 custom-voice 后提交对应参数并归档"
+      ]
+    },
+    {
+      "file": "text-generation.spec.ts",
+      "count": 11,
+      "titles": [
+        "文本节点只用真实连接，缺配置明确禁用并保留草稿",
+        "文本节点选模忽略旧的图像生成筛选",
+        "文本请求经真实产品链生成中文、保存并在刷新后恢复",
+        "长文案可编辑保存并刷新恢复，不覆盖提示词或截断正文",
+        "文本排队期间删除来源节点，异步检查完成后也不得发送",
+        "文本断流不得伪装成功或自动重复请求",
+        "文本空响应不得伪装成功或自动重复请求",
+        "文本 HTTP 拒绝可以修正后重试，失败正文不会泄漏",
+        "文本离线时保留输入且不发送请求",
+        "文本受理后取消保持 unknown，迟到内容不发布成功结果",
+        "本机真实 HTTP SSE 在完成前显示流式草稿，完整结束后才保存结果"
+      ]
+    },
+    {
+      "file": "generation-save-status.spec.ts",
+      "count": 7,
+      "titles": [
+        "1099px HUD 取消真实命中并隔离迟到结果",
+        "Web returned image stays saving until archival, then survives reload 390",
+        "Web returned image stays saving until archival, then survives reload 1099",
+        "Web returned image stays saving until archival, then survives reload 1920",
+        "Web archival failure exposes its reason and does not offer an ordinary retry",
+        "Web final snapshot write failure preserves generation success and retries only the save",
+        "native recovered text distinguishes an archived receipt from a failed project save"
+      ]
+    },
+    {
+      "file": "reference-media.spec.ts",
+      "count": 3,
+      "titles": [
+        "混合上传视频与竖图时首尾帧各占一个且缩略图保持72高",
+        "图片首尾帧保持72高、横向交换且预览和移除仍可用",
+        "视频结果卡上传、交换和重开后保留首尾帧"
+      ]
+    },
+    {
+      "file": "video-upload-persistence.spec.ts",
+      "count": 2,
+      "titles": [
+        "视频上传归档为 kk-asset 引用，刷新后恢复本地预览",
+        "视频上传拒绝空文件、超过 100 MB 和非 MP4/WebM 类型"
+      ]
+    }
+  ]
+}
