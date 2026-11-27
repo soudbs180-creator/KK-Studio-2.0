@@ -119,6 +119,15 @@
   border-radius: var(--ui-radius-panel);
   background: var(--bg-card);
 }
+
+.stage-direction-evidence {
+  display: grid;
+  gap: var(--kk-space-3);
+  padding: var(--kk-space-3);
+  min-width: 0;
+  border-radius: var(--ui-radius-panel);
+  background: var(--bg-input);
+}
 .stage-work-item-heading {
   display: flex;
   flex-wrap: wrap;
@@ -163,13 +172,15 @@
   font-weight: var(--kk-settings-row-title-weight);
   cursor: pointer;
 }
-.stage-plan-extra > div {
+.stage-plan-extra > div,
+.stage-visual-report {
   display: grid;
   gap: var(--ui-space-2);
   padding-block: var(--ui-space-2);
   overflow-wrap: anywhere;
 }
-.stage-plan-extra .stage-item-meta {
+.stage-plan-extra .stage-item-meta,
+.stage-visual-report .stage-item-meta {
   padding-block: var(--ui-space-2);
   border-top: var(--kk-border-width) solid var(--border-subtle);
 }
