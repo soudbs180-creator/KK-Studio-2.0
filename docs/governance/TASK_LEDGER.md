@@ -412,6 +412,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-KVIS-VISUAL-DNA-STORE-20261126 | KVIS 视觉基因：原生版本化存储 | IN_PROGRESS | 进行中 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-LOCAL-REPAIR-20261127 | KVIS 局部审核意见接重绘编辑器 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-DESKTOP-PLAN-20261127 | KVIS 桌面方案、预算和接管入口 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-COMPOSITION-GUIDE-20261127 | KVIS 本地构图示意归档到画布 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-runtime | 按验收条件完成实现、验证和文档同步 |
 
 ## TASK-INTEGRATION-CANDIDATE-R2-20261110 — 当前 HEAD 的唯一整合候选 R2
 
@@ -8158,3 +8159,22 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-26
 - Updated: 2026-11-26
+
+## TASK-KVIS-COMPOSITION-GUIDE-20261127 — KVIS 本地构图示意归档到画布
+
+- Goal: parent: TASK-KVIS-CORE-20261126 | 复用构图编译器、视觉插件、素材仓和工作台项目提交，将当前对话已保存的指定修订构图示意归档为本地画布图片。
+- Scope: parent: TASK-KVIS-CORE-20261126 | 复用构图编译器、视觉插件、素材仓和工作台项目提交，将当前对话已保存的指定修订构图示意归档为本地画布图片。
+- Display status: 进行中
+- Priority: P2 — 未记录
+- Requirement refs: none
+- Feature IDs: none
+- Owner role: task-owner:CodexKVIS
+- Acceptance: 从当前对话的指定方案修订保存，生成零供应商请求，重复调用不新增卡片，切换或过期拒绝，重开保留资产。
+- Branch: `codex/TASK-KVIS-EXECUTION-AUTHORITY-20261126`
+- Worktree: `D:\KK Design\.worktrees\TASK-KVIS-EXECUTION-AUTHORITY-20261126`
+- Modules: app-shell
+- Verification: NOT_VERIFIED — NOT_VERIFIED
+- Evidence: [docs/changes/2026-11-27-kvis-guide-stage/verification.md](../../docs/changes/2026-11-27-kvis-guide-stage/verification.md)
+- Next action: 按验收条件完成实现、验证和文档同步
+- Last verified: 2026-11-27
+- Updated: 2026-11-27

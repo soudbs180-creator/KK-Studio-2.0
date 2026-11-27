@@ -32230,5 +32230,87 @@
     "nextAction": "按验收条件完成实现、验证和文档同步",
     "lastVerified": "2026-11-26",
     "blocker": "通过真实挂载的 MCP 工具提交并持久化待审批设计方案；正式验收等待全仓门禁、独立审查和签名候选。"
+  },
+  {
+    "id": "TASK-KVIS-COMPOSITION-GUIDE-20261127",
+    "module": "app-shell",
+    "kind": "feature",
+    "title": "KVIS 本地构图示意归档到画布",
+    "goal": "parent: TASK-KVIS-CORE-20261126 | 复用构图编译器、视觉插件、素材仓和工作台项目提交，将当前对话已保存的指定修订构图示意归档为本地画布图片。",
+    "scope": "parent: TASK-KVIS-CORE-20261126 | 复用构图编译器、视觉插件、素材仓和工作台项目提交，将当前对话已保存的指定修订构图示意归档为本地画布图片。",
+    "owner": "codex-kvis-runtime",
+    "acceptance": [
+      "从当前对话的指定方案修订保存，生成零供应商请求，重复调用不新增卡片，切换或过期拒绝，重开保留资产。"
+    ],
+    "affectedModules": [
+      "app-shell"
+    ],
+    "status": "IN_PROGRESS",
+    "branch": "codex/TASK-KVIS-EXECUTION-AUTHORITY-20261126",
+    "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-EXECUTION-AUTHORITY-20261126",
+    "updated": "2026-11-27",
+    "verification": "NOT_VERIFIED",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [
+      "docs/changes/2026-11-27-kvis-guide-stage/verification.md"
+    ],
+    "dependencies": [],
+    "requirementRefs": [],
+    "featureIds": [],
+    "steps": [],
+    "log": [
+      {
+        "at": "2026-11-27T08:16:20.100Z",
+        "agent": "CodexKVIS",
+        "action": "CREATE",
+        "note": "created TASK-KVIS-COMPOSITION-GUIDE-20261127"
+      },
+      {
+        "at": "2026-11-27T08:16:21.096Z",
+        "agent": "CodexKVIS",
+        "action": "CLAIM",
+        "note": "claimed app-shell"
+      },
+      {
+        "at": "2026-11-27T08:28:37.917Z",
+        "agent": "CodexKVIS",
+        "action": "PROGRESS",
+        "note": "本地构图归档已接到正式宿主工具。生产 Edge 2 通过，过期拦截、重复零新增、重开读取 PNG 和零供应商请求均验证，根测试 3410 与 Agent 217 通过。Windows 重建及正式全仓门禁仍待完成。",
+        "evidence": "docs/changes/2026-11-26-kvis-priority-fixes/verification.md",
+        "sha": "4ef55717b020703c55b5a96c58fa4a1304a365e8"
+      },
+      {
+        "at": "2026-11-27T08:28:38.846Z",
+        "agent": "CodexKVIS",
+        "action": "RELEASE",
+        "note": "证据已记录，保留候选供 Windows 验收和独审。"
+      },
+      {
+        "at": "2026-11-27T10:03:41.870Z",
+        "agent": "codex-kvis-runtime",
+        "action": "CLAIM",
+        "note": "claimed app-shell"
+      },
+      {
+        "at": "2026-11-27T10:06:23.267Z",
+        "agent": "codex-kvis-runtime",
+        "action": "PROGRESS",
+        "note": "工作台构图阶段的独立实施证据包。阶段执行端定向测试已通过，生产构建与工作台回归继续。",
+        "evidence": "docs/changes/2026-11-27-kvis-guide-stage/verification.md",
+        "sha": "30c87f8d41d7a5c78aec4499b1611975c958bbb7"
+      }
+    ],
+    "lock": {
+      "agent": "codex-kvis-runtime",
+      "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-EXECUTION-AUTHORITY-20261126",
+      "branch": "codex/TASK-KVIS-EXECUTION-AUTHORITY-20261126",
+      "since": "2026-11-27T10:03:41.870Z"
+    },
+    "handoffTo": null,
+    "ownerRole": "task-owner:CodexKVIS",
+    "displayStatus": "进行中",
+    "priority": "P2",
+    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "lastVerified": "2026-11-27"
   }
 ]
