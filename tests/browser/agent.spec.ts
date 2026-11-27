@@ -1605,6 +1605,7 @@ test("M1 生产宿主归档当前会话附件，验证探针、宫格归档与 C
       plugins: expect.arrayContaining(
         [
           "kk.image-edit",
+          "kk.visual-intelligence",
           "kk.creation",
           "kk.agent",
           "kk.canvas",

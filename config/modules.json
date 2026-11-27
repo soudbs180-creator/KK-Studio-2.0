@@ -337,6 +337,15 @@
       "interface": "stable"
     },
     {
+      "id": "visual-intelligence",
+      "kind": "plugin",
+      "paths": ["src/features/visual-intelligence"],
+      "featureIds": ["FEAT-045", "FEAT-046"],
+      "card": "src/features/visual-intelligence/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "changing"
+    },
+    {
       "id": "workflows",
       "kind": "plugin",
       "paths": ["src/features/workflows"],

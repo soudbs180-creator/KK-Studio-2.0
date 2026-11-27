@@ -34,6 +34,14 @@ import {
   imageDecompositionResultSchema,
   type ImageDecompositionResult,
 } from "../features/canvas/index.ts";
+import {
+  VISUAL_CAPTION_PORT,
+  visualCaptionCapability,
+  visualCaptionInput,
+  visualIntelligenceCapabilitySchemas,
+  visualIntelligencePlugin,
+  type VisualIntelligencePorts,
+} from "../features/visual-intelligence/index.ts";
 import { createMcpPluginProjection } from "../features/mcp/index.ts";
 import { taskStatusPage } from "../domain/taskStatusPage.ts";
 import { generationStatusInput } from "../domain/nativeAgentTools.ts";
@@ -70,10 +78,6 @@ const gridInput = z.strictObject({
   rows: z.union([z.literal(2), z.literal(3)]),
   outerMarginPx: z.number().int().nonnegative().optional(),
   gutterPx: z.number().int().nonnegative().optional(),
-});
-const captionInput = z.strictObject({
-  assetId,
-  connectionId: z.string().min(1).max(160),
 });
 const jsonResult = z.string().min(1);
 
@@ -127,8 +131,10 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
   const schemas = new Map<string, CapabilityParser>([
     ...agentCapabilitySchemas,
     ...canvasCapabilitySchemas,
+    ...visualIntelligenceCapabilitySchemas,
   ]);
   type Events = Record<never, never>;
+  type Ports = CanvasPluginPorts & VisualIntelligencePorts;
   const made = <T extends Record<string, unknown>>(
     id: string,
     title: string,
@@ -228,11 +234,7 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
       );
     },
   );
-  const vision = made(
-    "vision.caption",
-    "使用指定视觉连接分析原图，发送前由用户确认",
-    "docs/features/feat-045-reverse-prompt-flow.md",
-    captionInput,
+  const requestCaption: VisualIntelligencePorts[typeof VISUAL_CAPTION_PORT] =
     async ({ assetId, connectionId }, signal) => {
       if (!isCanvasAvailable() || !options.isProjectWritable())
         throw new Error("请打开可写项目中的原图。");
@@ -312,8 +314,7 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
       verifyScope();
       if (result.fellBack) throw new Error("视觉连接未返回图像分析结果。");
       return { text: result.text, adapter: result.source };
-    },
-  );
+    };
   const task = made(
     "creation.task-status",
     "读取当前项目的任务及各产物状态",
@@ -348,11 +349,7 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
   function appPlugin(
     id: string,
     ...capabilities: (
-      | typeof grid
-      | typeof vision
-      | typeof task
-      | typeof trash
-      | typeof shortcuts
+      typeof grid | typeof task | typeof trash | typeof shortcuts
     )[]
   ) {
     const manifest = kernelPluginManifestSchema.parse({
@@ -369,14 +366,14 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
       settingsSchema: { type: "object", additionalProperties: false },
       storageNamespace: id,
     });
-    const factory: PluginFactory<Events, CanvasPluginPorts> = () => ({
+    const factory: PluginFactory<Events, Ports> = () => ({
       capabilities: Object.fromEntries(
         capabilities.map(({ manifest, run }) => [manifest.id, run]),
       ),
     });
     return { manifest, factory };
   }
-  const host = new PluginHost<Events, CanvasPluginPorts>({
+  const host = new PluginHost<Events, Ports>({
     schemas,
     events: {},
     ports: {
@@ -384,10 +381,12 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
         version: "1.0.0",
         value: options.decomposition,
       },
+      [VISUAL_CAPTION_PORT]: { version: "1.0.0", value: requestCaption },
     },
   });
   const plugins = [
-    appPlugin("kk.image-edit", grid, vision),
+    appPlugin("kk.image-edit", grid),
+    visualIntelligencePlugin,
     appPlugin("kk.creation", task),
     agentPlugin,
     canvasPlugin,
@@ -436,6 +435,7 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
     parameters: z.ZodType<T>,
     descriptor: { manifest: typeof grid.manifest },
     riskLevel: ToolDefinition["riskLevel"],
+    permissions?: readonly CapabilityPermission[],
   ) =>
     action(
       name,
@@ -447,7 +447,7 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
           await host.runCapability(
             descriptor.manifest.id,
             input,
-            capabilityContext(signal),
+            capabilityContext(signal, permissions),
           ),
         );
       },
@@ -512,7 +512,15 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
   const project = {
     "kk.image-edit": [
       pluginAction("kk_archive_grid_split", gridInput, grid, "mutating"),
-      pluginAction("kk_vision_caption", captionInput, vision, "mutating"),
+    ],
+    [visualIntelligencePlugin.manifest.id]: [
+      pluginAction(
+        "kk_vision_caption",
+        visualCaptionInput,
+        { manifest: visualCaptionCapability },
+        "mutating",
+        ["canvas:read", "asset:read"],
+      ),
     ],
     "kk.creation": [
       pluginAction(
