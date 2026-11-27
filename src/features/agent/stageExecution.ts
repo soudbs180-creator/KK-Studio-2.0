@@ -26,6 +26,8 @@ import {
 } from "../creation/index.ts";
 import type { CanvasCollectionItem } from "../../domain/canvasItems.ts";
 import { stageGenerationParameters } from "../../domain/stageGenerationParameters.ts";
+import type { VisualBudgetEntry } from "../../domain/visualPlanBudget.ts";
+import { validateReplannedReferences } from "./visualTakeover.ts";
 import { closeWorkTicket, openWorkTicket } from "./superagentSession.ts";
 import {
   assertVisualPlanScope,
@@ -38,8 +40,20 @@ import {
 
 export interface StageVisualReviewRequest {
   plan: VisualPlan;
+  stagePlan: StagePlan;
+  reserveReview(connectionId: string, quotedUsd?: number): Promise<void>;
   candidates: readonly (VisualReviewTarget & { item: CanvasCollectionItem })[];
   references: readonly CanvasCollectionItem[];
+}
+
+interface VisualBudgetAuthorization {
+  quotes: ReadonlyMap<string, number>;
+  validate(
+    project: CreationProject,
+    plan: StagePlan,
+    workId: string,
+    reserved?: boolean,
+  ): void;
 }
 
 export function createStageExecution(options: {
@@ -51,10 +65,12 @@ export function createStageExecution(options: {
   approveVisualBudget?(
     input: Pick<NonNullable<StagePlan["visual"]>, "proposal"> & {
       stage: Stage;
+      project: CreationProject;
+      stagePlan: StagePlan;
       connections: ReadonlyMap<string, string>;
     },
     signal: AbortSignal,
-  ): Promise<boolean>;
+  ): Promise<boolean | VisualBudgetAuthorization>;
   reviewVisualWork?(
     input: StageVisualReviewRequest,
     signal: AbortSignal,
@@ -73,6 +89,16 @@ export function createStageExecution(options: {
     { controller: AbortController; visualPlanId?: string }
   >();
   return {
+    replan(projectId: string, planId: string, revision: number) {
+      if (active.has(projectId))
+        throw new Error("正在确认停止状态，请稍后重排。");
+      const plan = options.orchestrator.replanVisualTakeover(
+        projectId,
+        planId,
+        revision,
+      );
+      return options.flush().then(() => plan);
+    },
     cancel(projectId: string) {
       const run = active.get(projectId);
       if (!run || run.controller.signal.aborted) return;
@@ -120,6 +146,7 @@ export function createStageExecution(options: {
       )
         throw new Error("审批与待执行阶段不一致，请重新审阅。");
       assertVisualPlanScope(initialPlan, initial.activeChatId);
+      validateReplannedReferences(initial, initialPlan);
       const reviewPort =
         initialPlan.visual &&
         initialStage.workItems.every(
@@ -175,8 +202,27 @@ export function createStageExecution(options: {
             throw new Error("合成工作项需先选择真实合成工作流；本阶段尚未提交");
           if (stage.workItems.some((w) => !w.model))
             throw new Error("请为每个工作项指定已配置的真实模型，再批准执行");
+          if (
+            plan.visual?.replannedAt !== undefined &&
+            stage.workItems.some((work) => {
+              if (!work.taskId || work.status === "succeeded") return false;
+              const previous = project.tasks.find(
+                ({ id }) => id === work.taskId,
+              );
+              return (
+                !previous ||
+                !["succeeded", "failed", "cancelled", "partial"].includes(
+                  previous.status,
+                )
+              );
+            })
+          )
+            throw new Error(
+              "原任务受理或结果尚未确认，请在任务列表核对供应商；本阶段未发送。",
+            );
           stage.workItems.forEach(stageGenerationParameters);
         }
+        let authorization: VisualBudgetAuthorization | undefined;
         const connections = new Map(
           (reviewPort ? [] : stage.workItems)
             .filter((work) => work.status !== "succeeded" && !work.taskId)
@@ -191,11 +237,18 @@ export function createStageExecution(options: {
           )
             throw new Error("请先批准当前阶段计划");
           const confirmed = await options.approveVisualBudget?.(
-            { proposal: plan.visual.proposal, stage, connections },
+            {
+              proposal: plan.visual.proposal,
+              project,
+              stagePlan: plan,
+              stage,
+              connections,
+            },
             signal,
           );
           const latest = read();
           if (!confirmed) throw new Error("未确认本阶段预算，任务未发送。");
+          if (typeof confirmed === "object") authorization = confirmed;
           if (
             latest.plan.revision !== plan.revision ||
             latest.project.items !== project.items ||
@@ -371,6 +424,29 @@ export function createStageExecution(options: {
             return remaining.filter((id) => id !== work.id);
           }
           const taskId = await acceptWorkItem(work);
+          async function reserveBudget(
+            workId: string,
+            connectionId: string,
+            quotedUsd?: number,
+          ) {
+            const current = read();
+            const entry: VisualBudgetEntry = {
+              id: crypto.randomUUID(),
+              stageIndex: stage.index,
+              workItemId: workId,
+              connectionId,
+              quotedUsd,
+            };
+            options.orchestrator.recordVisualBudgetEntry(
+              projectId,
+              plan.id,
+              current.plan.revision,
+              entry,
+            );
+            await options.flush();
+            read();
+            return entry;
+          }
           async function acceptWorkItem(work: StageWorkItem) {
             let taskId = work.taskId;
             if (taskId && work.status === "queued") {
@@ -391,12 +467,38 @@ export function createStageExecution(options: {
                 old.status !== "running" &&
                 old.status !== "queued"
               ) {
+                const prior = read();
+                authorization?.validate(prior.project, prior.plan, work.id);
+                const retryBudget =
+                  plan.visual && old.providerConnectionId
+                    ? await reserveBudget(
+                        work.id,
+                        old.providerConnectionId,
+                        authorization?.quotes.get(work.id),
+                      )
+                    : undefined;
+                if (retryBudget) {
+                  const current = read();
+                  authorization?.validate(
+                    current.project,
+                    current.plan,
+                    work.id,
+                    true,
+                  );
+                }
                 const retried = options.retryTask?.(projectId, taskId);
                 if (!retried)
                   throw new Error(
                     "原任务没有安全可重试的输出，请在任务面板核对后继续",
                   );
                 taskId = retried;
+                if (retryBudget)
+                  options.orchestrator.recordVisualBudgetEntry(
+                    projectId,
+                    plan.id,
+                    read({ settlingReceipt: true }).plan.revision,
+                    { ...retryBudget, taskId },
+                  );
                 options.orchestrator.bindWorkItemTask(
                   plan.id,
                   stage.index,
@@ -422,6 +524,8 @@ export function createStageExecution(options: {
                 work.sourceNodeId ??
                 (planned?.type === "add_node" ? planned.id : undefined);
               if (!sourceId) throw new Error("缺少已批准的节点身份");
+              const live = read();
+              authorization?.validate(live.project, live.plan, work.id);
               unsubmittedWorkId = work.id;
               options.orchestrator.updateWorkItem({
                 planId: plan.id,
@@ -446,6 +550,15 @@ export function createStageExecution(options: {
                 options.commit({ ...p, items: [...p.items, node] });
               await options.flush();
               read();
+              const connectionId = connections.get(work.id);
+              const budgetEntry =
+                plan.visual && connectionId
+                  ? await reserveBudget(
+                      work.id,
+                      connectionId,
+                      authorization?.quotes.get(work.id),
+                    )
+                  : undefined;
               unsubmittedWorkId = undefined;
               const receipt = await options.generate(
                 node,
@@ -453,9 +566,18 @@ export function createStageExecution(options: {
                 signal,
                 () => {
                   try {
-                    read();
+                    const latest = read();
+                    validateReplannedReferences(latest.project, latest.plan);
+                    if (options.resolveConnection(work) !== connectionId)
+                      return "模型连接已变化，请重新确认。";
+                    authorization?.validate(
+                      latest.project,
+                      latest.plan,
+                      work.id,
+                      Boolean(budgetEntry),
+                    );
                   } catch {
-                    return "项目或聊天已切换，阶段未继续派发";
+                    return "项目、画布、模型或累计费用已变化，阶段未继续派发";
                   }
                 },
               );
@@ -464,6 +586,13 @@ export function createStageExecution(options: {
                 throw new Error(receipt.error ?? "任务未受理");
               }
               taskId = receipt.taskId;
+              if (budgetEntry)
+                options.orchestrator.recordVisualBudgetEntry(
+                  projectId,
+                  plan.id,
+                  read({ settlingReceipt: true }).plan.revision,
+                  { ...budgetEntry, taskId },
+                );
               // Accepted task IDs belong to the project even after a chat switch.
               options.orchestrator.bindWorkItemTask(
                 plan.id,
@@ -542,13 +671,42 @@ export function createStageExecution(options: {
           });
           const allowed = flow.executeStep("stage_visual_review");
           if (!allowed.allowed) throw new Error(allowed.reason);
+          let reviewRevision = current.plan.revision;
           const reports = await review(
-            { plan: proposal, candidates, references },
+            {
+              plan: proposal,
+              stagePlan: current.plan,
+              candidates,
+              references,
+              async reserveReview(connectionId, quotedUsd) {
+                const latest = read();
+                if (
+                  latest.plan.revision !== reviewRevision ||
+                  latest.project.items !== current.project.items
+                )
+                  throw new Error("审核对象或画布已变化，审核未继续。");
+                const entry: VisualBudgetEntry = {
+                  id: crypto.randomUUID(),
+                  stageIndex: stage.index,
+                  workItemId: work.id,
+                  connectionId,
+                  quotedUsd,
+                };
+                reviewRevision = options.orchestrator.recordVisualBudgetEntry(
+                  projectId,
+                  plan.id,
+                  reviewRevision,
+                  entry,
+                ).revision;
+                await options.flush();
+                read();
+              },
+            },
             signal,
           );
           const latest = read();
           if (
-            latest.plan.revision !== current.plan.revision ||
+            latest.plan.revision !== reviewRevision ||
             latest.project.items !== current.project.items
           )
             throw new Error("审核对象或画布已变化，审核结果未写入。");

@@ -13,6 +13,61 @@ const MAX_SAFE_INTEGER: f64 = 9_007_199_254_740_991.0;
 const MEDIA_LIMIT: usize = 16 * 1024 * 1024;
 const KINDS: &[&str] = &["image", "video", "audio", "text"];
 
+fn validate_visual_plan_execution(visual: &Value) -> Result<(), String> {
+    if visual.get("referenceNodes").is_some() {
+        let nodes = array(visual, "referenceNodes")?;
+        if nodes.len() > 32 {
+            return Err(invalid("visual.referenceNodes"));
+        }
+        for node in nodes {
+            shape(
+                node,
+                "visual.referenceNodes",
+                &["assetId", "nodeId", "revision"],
+                &["assetId", "nodeId"],
+            )?;
+            text(node, "assetId", 1, 160)?;
+            text(node, "nodeId", 1, 160)?;
+            number(node, "revision", 0.0, MAX_SAFE_INTEGER, true)?;
+        }
+    }
+    if visual.get("budgetEntries").is_some() {
+        let entries = array(visual, "budgetEntries")?;
+        if entries.len() > 512 {
+            return Err(invalid("visual.budgetEntries"));
+        }
+        let mut ids = HashSet::new();
+        for entry in entries {
+            let required = ["id", "stageIndex", "workItemId", "connectionId"];
+            shape(
+                entry,
+                "visual.budgetEntries",
+                &[
+                    "id",
+                    "stageIndex",
+                    "workItemId",
+                    "connectionId",
+                    "taskId",
+                    "quotedUsd",
+                ],
+                &required,
+            )?;
+            let uuid = entry["id"]
+                .as_str()
+                .and_then(|id| uuid::Uuid::parse_str(id).ok());
+            if uuid.is_none() || !ids.insert(uuid) {
+                return Err(invalid("visual.budgetEntries.id"));
+            }
+            number(entry, "stageIndex", 0.0, 31.0, true)?;
+            text(entry, "workItemId", 1, 160)?;
+            text(entry, "connectionId", 1, 120)?;
+            text(entry, "taskId", 1, 200)?;
+            number(entry, "quotedUsd", 0.0, 1_000_000_000.0, false)?;
+        }
+    }
+    Ok(())
+}
+
 fn invalid(field: &str) -> String {
     format!("corrupt: 项目包快照字段 {field} 无法完整读取")
 }
@@ -406,11 +461,20 @@ fn stage_plans(project: &Value) -> Result<(), String> {
             shape(
                 visual,
                 "stagePlans.visual",
-                &["proposal", "chatId", "takenOverAt"],
+                &[
+                    "proposal",
+                    "chatId",
+                    "takenOverAt",
+                    "replannedAt",
+                    "referenceNodes",
+                    "budgetEntries",
+                ],
                 &["proposal", "chatId"],
             )?;
             text(visual, "chatId", 1, 160)?;
             number(visual, "takenOverAt", 0.0, MAX_SAFE_INTEGER, true)?;
+            number(visual, "replannedAt", 0.0, MAX_SAFE_INTEGER, true)?;
+            validate_visual_plan_execution(visual)?;
             let proposal = &visual["proposal"];
             if proposal["schemaVersion"].as_u64() != Some(1)
                 || proposal["planId"] != plan["id"]
@@ -658,7 +722,11 @@ fn stage_plans(project: &Value) -> Result<(), String> {
                 || (status == "plan_review" && (gate != Some("plan") || approved))
                 || (gate == Some("plan")
                     && !approved
-                    && work_items.iter().any(|work| work["status"] != "queued"))
+                    && work_items.iter().any(|work| {
+                        work["status"] != "queued"
+                            && !(plan["visual"].get("replannedAt").is_some()
+                                && work["status"] == "succeeded")
+                    }))
                 || (matches!(status, "result_review" | "done")
                     && ((gate == Some("plan") && !approved)
                         || work_items.iter().any(|work| work["status"] != "succeeded")))

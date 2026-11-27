@@ -478,6 +478,14 @@ fn provider_network_preferences(state: State<AppState>) -> Result<task_host::Pre
 }
 
 #[tauri::command]
+async fn provider_public_pricing(
+    state: State<'_, AppState>,
+    host: String,
+) -> Result<serde_json::Value, String> {
+    task_host::public_provider_pricing(&state.task_host.network, &host).await
+}
+
+#[tauri::command]
 fn save_provider_network_preferences(
     state: State<AppState>,
     preferences: task_host::Preferences,
@@ -2372,6 +2380,7 @@ fn main() {
             provider_models_cancel,
             provider_models_release,
             provider_models_fetch,
+            provider_public_pricing,
             provider_network_preferences,
             save_provider_network_preferences,
             provider_network_routes,

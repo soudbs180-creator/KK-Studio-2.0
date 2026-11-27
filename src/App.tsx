@@ -1876,6 +1876,17 @@ export default function App() {
                       stageIndex,
                       revision,
                     ) => {
+                      if (
+                        stageOrchestrator.getPlan(planId)?.visual
+                          ?.takenOverAt !== undefined
+                      ) {
+                        await stageExecution.replan(
+                          projectId,
+                          planId,
+                          revision,
+                        );
+                        return;
+                      }
                       const review = retryVisualReview(
                         projectId,
                         planId,

@@ -36,6 +36,34 @@ mod text;
 mod token_usage;
 use network::{Operation, OutboundProxy, Route};
 pub(crate) use network::{Preferences, ProviderNetwork, Routes};
+
+pub(crate) async fn public_provider_pricing(
+    network: &ProviderNetwork,
+    host: &str,
+) -> Result<serde_json::Value, String> {
+    if !matches!(host, "api.12ai.org" | "cdn.12ai.org" | "new.12ai.org") {
+        return Err("此连接没有已知的公开价格目录".into());
+    }
+    let url = reqwest::Url::parse(&format!("https://{host}/api/pricing"))
+        .map_err(|_| "价格目录无效")?;
+    let (client, _) = network.client(&url).await.map_err(str::to_owned)?;
+    let response = client
+        .get(url)
+        .timeout(std::time::Duration::from_secs(6))
+        .send()
+        .await
+        .map_err(|_| "供应商价格目录不可用")?;
+    if !response.status().is_success() {
+        return Err("供应商价格目录不可用".into());
+    }
+    let mut bytes = Vec::new();
+    let mut stream = response.bytes_stream();
+    while let Some(chunk) = stream.next().await {
+        let chunk = chunk.map_err(|_| "未能读取供应商价格目录")?;
+        append_bounded_chunk(&mut bytes, &chunk, 2 * 1024 * 1024)?;
+    }
+    serde_json::from_slice(&bytes).map_err(|_| "供应商价格目录格式无效".into())
+}
 pub(crate) use provider::{discover_models, validate_provider_options};
 
 const MAX_ID: usize = 160;

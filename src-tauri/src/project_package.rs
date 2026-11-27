@@ -1454,6 +1454,13 @@ mod tests {
         current["projects"][0]["stagePlans"] = json!([{
             "id": "review-plan", "title": "Repair", "projectId": "p1", "createdBy": "agent",
             "revision": 1, "createdAt": 1, "updatedAt": 1,
+            "visual": {
+                "chatId":"chat-default", "replannedAt":2,
+                "proposal":{"schemaVersion":1,"planId":"review-plan","projectId":"p1"},
+                "referenceNodes":[{"assetId":asset_id,"nodeId":"reference","revision":2}],
+                "budgetEntries":[{"id":"56c52afe-a8c2-4800-9750-764134b94011","stageIndex":0,
+                    "workItemId":"review","connectionId":"connection-a","quotedUsd":0.08}]
+            },
             "stages": [{
                 "index": 0, "name": "Review", "goal": "Verify repair", "status": "result_review",
                 "createdAt": 1, "updatedAt": 1,

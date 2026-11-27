@@ -128,6 +128,15 @@ export const stageSchema = z.object({
 });
 export type Stage = z.infer<typeof stageSchema>;
 
+const visualBudgetEntrySchema = z.strictObject({
+  id: z.string().uuid(),
+  stageIndex: z.number().int().min(0).max(31),
+  workItemId: z.string().min(1).max(160),
+  connectionId: z.string().min(1).max(120),
+  taskId: z.string().min(1).max(200).optional(),
+  quotedUsd: z.number().min(0).max(1_000_000_000).optional(),
+});
+
 export const stagePlanSchema = z
   .object({
     id: z.string().min(1).max(160),
@@ -141,6 +150,18 @@ export const stagePlanSchema = z
         proposal: visualPlanSchema,
         chatId: z.string().min(1).max(160),
         takenOverAt: z.number().int().min(0).optional(),
+        replannedAt: z.number().int().min(0).optional(),
+        referenceNodes: z
+          .array(
+            z.strictObject({
+              assetId: z.string().min(1).max(160),
+              nodeId: z.string().min(1).max(160),
+              revision: z.number().int().min(0).optional(),
+            }),
+          )
+          .max(32)
+          .optional(),
+        budgetEntries: z.array(visualBudgetEntrySchema).max(512).optional(),
       })
       .optional(),
     stages: z.array(stageSchema).min(1).max(32),
@@ -181,7 +202,14 @@ export const stagePlanSchema = z
       if (
         stage.approvalGate === "plan" &&
         stage.planApprovedAt === undefined &&
-        stage.workItems.some((item) => item.status !== "queued")
+        stage.workItems.some(
+          (item) =>
+            item.status !== "queued" &&
+            !(
+              plan.visual?.replannedAt !== undefined &&
+              item.status === "succeeded"
+            ),
+        )
       )
         context.addIssue({
           code: "custom",

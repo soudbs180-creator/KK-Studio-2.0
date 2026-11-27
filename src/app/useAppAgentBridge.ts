@@ -35,8 +35,8 @@ import {
   setPluginRuntime,
 } from "../features/plugins/index.ts";
 import { appVersion } from "../runtime/appInfo";
-import { confirmAction } from "../runtime/confirmAction.ts";
-import { evaluateBudgetGate } from "../features/agent-dispatch/index.ts";
+import { authorizeVisualBudget } from "./appVisualBudget.ts";
+import { stageGenerationParameters } from "../domain/stageGenerationParameters.ts";
 import { isConnectionReady } from "../domain/providerConnections.ts";
 import { enabledModelsForConnection } from "../features/models/index.ts";
 import { type AppTaskCoordinationParams } from "./taskPorts.ts";
@@ -449,44 +449,69 @@ export function useAppAgentBridge({
               ({ id }) => id === activeProjectIdRef.current,
             ),
           ),
-        async approveVisualBudget({ proposal, stage, connections }, signal) {
-          signal.throwIfAborted();
-          const resolveRoutes = () => {
-            const configured = readProviderConnections();
-            return [...new Set(connections.values())].map((id) => {
-              const route = configured.find((entry) => entry.id === id);
-              if (!route) throw new Error("模型连接已变化，请重新选择。");
-              return { id, name: route.displayName, baseUrl: route.baseUrl };
-            });
+        async approveVisualBudget(
+          { project, stagePlan, stage, connections },
+          signal,
+        ) {
+          const routes = readProviderConnections();
+          const works = stage.workItems.flatMap((work) => {
+            if (work.status === "succeeded" || !work.model) return [];
+            const task = project.tasks.find(({ id }) => id === work.taskId);
+            const id = connections.get(work.id) ?? task?.providerConnectionId;
+            const connection = routes.find((route) => route.id === id);
+            if (!connection)
+              throw new Error("原绑定模型连接不可用，请核对任务。");
+            if (
+              task &&
+              ["queued", "running", "succeeded"].includes(task.status)
+            )
+              return [];
+            const units =
+              task?.status === "partial"
+                ? Math.max(1, task.requestedOutputs - task.completedOutputs)
+                : Number(stageGenerationParameters(work).count);
+            return [{ id: work.id, model: work.model, connection, units }];
+          });
+          const scope = (route: (typeof routes)[number]) => [
+            route.id,
+            route.baseUrl,
+            route.protocol,
+            route.authMode,
+            route.credentialRef,
+            route.kind,
+          ];
+          const approval = await authorizeVisualBudget({
+            title: "确认视觉阶段预算",
+            summary:
+              stage.name +
+              " · " +
+              works.reduce((sum, work) => sum + work.units, 0) +
+              " 项输出",
+            plan: stagePlan,
+            project,
+            works,
+            signal,
+          });
+          if (!approval) return false;
+          return {
+            quotes: approval.quotes,
+            validate(current, plan, workId, reserved) {
+              const expected = works.find(
+                (work) => work.id === workId,
+              )?.connection;
+              const live = readProviderConnections().find(
+                (route) => route.id === expected?.id,
+              );
+              if (
+                expected &&
+                (!live ||
+                  JSON.stringify(scope(live)) !==
+                    JSON.stringify(scope(expected)))
+              )
+                throw new Error("模型连接已变化，请重新确认预算。");
+              approval.validate(current, plan, workId, reserved);
+            },
           };
-          const routes = resolveRoutes();
-          const limit = proposal.budgetAndFallback.maxEstimatedCostUsd;
-          // The stage has no provider quote. An unpriced connection cannot spend against a USD limit automatically.
-          const budget = {
-            budgetClass: "paid",
-            budget: { remaining: 0 },
-          } as const;
-          const gate = evaluateBudgetGate(budget);
-          const outputs = stage.workItems
-            .filter((work) => work.status !== "succeeded")
-            .reduce((sum, work) => sum + Number(work.params?.count ?? 1), 0);
-          const models = [
-            ...new Set(
-              stage.workItems.map(({ model }) => model).filter(Boolean),
-            ),
-          ].join("、");
-          const accepted =
-            gate.needsConfirmation &&
-            (await confirmAction(
-              `确认视觉阶段预算\n${stage.name} · ${outputs} 项输出\n模型：${models}\n连接：${routes.map(({ name }) => name).join("、") || "现有任务绑定"}\n方案上限：${limit === undefined ? "未设置" : `${limit} USD`}\n供应商未提供可核对的报价，继续可能产生费用。仅授权本阶段。`,
-            ));
-          signal.throwIfAborted();
-          if (
-            accepted &&
-            JSON.stringify(routes) !== JSON.stringify(resolveRoutes())
-          )
-            throw new Error("模型连接在确认期间已变化，请重新审阅。");
-          return evaluateBudgetGate({ ...budget, confirmed: accepted }).allow;
         },
         resolveConnection: (work) => {
           const candidates = readProviderConnections().filter(

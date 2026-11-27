@@ -17,6 +17,7 @@ async function openPlans(
     summaryOnly = false,
     visualReview = false,
     managedVisual = false,
+    managedVisualSpend = 0,
   } = {},
 ) {
   const project = stageProject(empty);
@@ -61,6 +62,18 @@ async function openPlans(
     project.stagePlans = [
       prepareVisualStagePlan(proposal, project.activeChatId!),
     ];
+    if (managedVisualSpend) {
+      const plan = project.stagePlans[0];
+      plan.visual!.budgetEntries = [
+        {
+          id: crypto.randomUUID(),
+          stageIndex: 0,
+          workItemId: plan.stages[0].workItems[0].id,
+          connectionId: "stage-text",
+          quotedUsd: managedVisualSpend,
+        },
+      ];
+    }
   }
   await page.goto("/");
   await page.evaluate(({ key, value }) => localStorage.setItem(key, value), {
@@ -142,6 +155,46 @@ test("视觉方案关闭预算确认后仍待审批，无法发送任务", async
     page.getByRole("region", { name: "阶段计划" }).getByRole("alert"),
   ).toContainText("未确认本阶段预算");
   expect(await savedPlan(page)).toEqual(original);
+  expect(posts).toBe(0);
+});
+
+test("目录估算与累计费用超出预算时明确提示，取消不提交", async ({ page }) => {
+  await page.route("http://127.0.0.1:19435/api/pricing", (route) =>
+    route.fulfill({
+      json: {
+        success: true,
+        data: [
+          {
+            model_name: "stage-text-test",
+            quota_type: 1,
+            model_price: 0.08,
+            enable_groups: ["default"],
+          },
+        ],
+        group_ratio: { default: 1 },
+      },
+    }),
+  );
+  await openPlans(page, { managedVisual: true, managedVisualSpend: 1.95 });
+  let posts = 0;
+  await page.route("**/v1/images/generations", (route) => {
+    posts += 1;
+    return route.abort();
+  });
+  const message = page.waitForEvent("dialog").then(async (dialog) => {
+    const message = dialog.message();
+    await dialog.dismiss();
+    return message;
+  });
+  await page.getByRole("button", { name: "核对并执行", exact: true }).click();
+  const text = await message;
+  expect(text).toContain("目录估算 0.08 USD");
+  expect(text).toContain("待核对估算 1.95 USD");
+  expect(text).toContain("剩余 0.05 USD");
+  expect(text).toContain("预计超过剩余预算");
+  await expect(
+    page.getByRole("region", { name: "阶段计划" }).getByRole("alert"),
+  ).toContainText("未确认本阶段预算");
   expect(posts).toBe(0);
 });
 

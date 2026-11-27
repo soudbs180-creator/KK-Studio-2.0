@@ -25,6 +25,11 @@ import {
 } from "../../../packages/creation-contracts/visualReview.ts";
 import { assertVisualPlanScope } from "./visualExecutionCoordinator.ts";
 import {
+  replanAfterTakeover,
+  snapshotVisualReferences,
+} from "./visualTakeover.ts";
+import type { VisualBudgetEntry } from "../../domain/visualPlanBudget.ts";
+import {
   originalReviewTargets,
   visualReviewTargets,
 } from "./visualReviewTargets.ts";
@@ -667,11 +672,80 @@ export function createStageOrchestrator(options: StageOrchestratorOptions) {
       assertVisualPlanScope(plan, project.activeChatId);
       if (!plan.visual) return plan;
       const updatedAt = Date.now();
+      let referenceNodes = plan.visual.referenceNodes;
+      if (!referenceNodes) {
+        try {
+          referenceNodes = snapshotVisualReferences(
+            project,
+            plan.visual.proposal,
+          );
+        } catch {
+          // Takeover must remain available even after a reference was removed.
+        }
+      }
       const next = {
         ...plan,
         revision: plan.revision + 1,
         updatedAt,
-        visual: { ...plan.visual, takenOverAt: updatedAt },
+        visual: { ...plan.visual, takenOverAt: updatedAt, referenceNodes },
+      };
+      persist(project, next);
+      return next;
+    },
+    replanVisualTakeover(
+      projectId: string,
+      planId: string,
+      revision: number,
+    ): StagePlan {
+      const project = projectOrThrow(projectId);
+      const plan = readPlan(project, planId);
+      assertRevision(plan, revision);
+      const next = replanAfterTakeover(project, plan);
+      persist(project, next);
+      return next;
+    },
+    recordVisualBudgetEntry(
+      projectId: string,
+      planId: string,
+      revision: number,
+      entry: VisualBudgetEntry,
+    ): StagePlan {
+      const project = projectOrThrow(projectId);
+      const plan = readPlan(project, planId);
+      assertRevision(plan, revision);
+      if (!plan.visual?.budgetEntries?.some(({ id }) => id === entry.id))
+        assertVisualPlanScope(plan, project.activeChatId);
+      if (
+        !plan.visual ||
+        !plan.stages.some(
+          (stage) =>
+            stage.index === entry.stageIndex &&
+            stage.workItems.some(({ id }) => id === entry.workItemId),
+        )
+      )
+        throw new StagePlanError("预算记录与方案工作项不符。");
+      const entries = plan.visual.budgetEntries ?? [];
+      const original = entries.find(({ id }) => id === entry.id);
+      if (
+        original &&
+        (original.stageIndex !== entry.stageIndex ||
+          original.workItemId !== entry.workItemId ||
+          original.connectionId !== entry.connectionId ||
+          original.quotedUsd !== entry.quotedUsd ||
+          original.taskId)
+      )
+        throw new StagePlanError("预算记录已绑定或目标已变化。");
+      const updatedAt = Date.now();
+      const next = {
+        ...plan,
+        revision: plan.revision + 1,
+        updatedAt,
+        visual: {
+          ...plan.visual,
+          budgetEntries: original
+            ? entries.map((row) => (row.id === entry.id ? entry : row))
+            : [...entries, entry],
+        },
       };
       persist(project, next);
       return next;

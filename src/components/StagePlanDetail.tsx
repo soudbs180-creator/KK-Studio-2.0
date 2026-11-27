@@ -94,9 +94,19 @@ export default function StagePlanDetail({
   function renderExecution() {
     if (takenOver)
       return (
-        <p className="stage-plan-guidance">
-          已交还人工。保留现有画布和任务成果，请基于当前画布提出新方案。
-        </p>
+        <div className="stage-plan-actions">
+          <Button
+            variant="primary"
+            heightTier="40px"
+            disabled={busy || Boolean(disabledReason)}
+            onClick={() => void onRetry()}
+          >
+            按当前画布重排
+          </Button>
+          <p className="stage-plan-guidance">
+            已交还人工。重排会保留已归档结果，并重新确认后续工作。
+          </p>
+        </div>
       );
     if (stage.status !== "doing") return null;
     const interrupt = busy && onCancel;
@@ -171,7 +181,7 @@ export default function StagePlanDetail({
       )}
       <div className="stage-plan-controls">
         {renderExecution()}
-        {gate && !rework && (
+        {gate && !rework && !takenOver && (
           <div className="stage-plan-actions">
             <Button
               variant="primary"
@@ -248,7 +258,7 @@ export default function StagePlanDetail({
             </div>
           </div>
         )}
-        {stage.status === "blocked" && (
+        {stage.status === "blocked" && !takenOver && (
           <div className="stage-plan-actions">
             <Button
               variant="primary"
