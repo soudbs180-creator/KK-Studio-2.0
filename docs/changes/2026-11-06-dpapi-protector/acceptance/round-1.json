@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "dpapi-controlled-runner-frames",
+      "platform": "cli",
+      "entryPoint": "Node 直接调用生产 DPAPI Port 和受控 runner",
+      "action": "对隔离值执行 protect、unprotect，再让受控后台报告含测试值的错误。",
+      "expected": "命令参数保持固定，数据走 stdin，正确读回，失败只保留固定错误代码。",
+      "observed": "受控端口收到三次预期操作。正常往返、参数无载荷、错误脱敏均通过。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "controlled-port-runtime.txt"
+        }
+      ]
+    }
+  ]
+}

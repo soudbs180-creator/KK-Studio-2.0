@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "zod-lock-and-resolved-runtime",
+      "platform": "cli",
+      "entryPoint": "Node 在主包及随包 Agent 的真实模块解析入口",
+      "action": "对照原锁文件和现行安装，通过两个真实模块解析位置校验基本对象输入。",
+      "expected": "两套版本与对应锁项及原修复记录一致，好输入可读，坏输入被拒。",
+      "observed": "主包及 Agent 实际都加载 4.6.7，普通输入和无效输入的验证行为通过。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "installed-zod-versions-and-compat.txt"
+        }
+      ]
+    }
+  ]
+}

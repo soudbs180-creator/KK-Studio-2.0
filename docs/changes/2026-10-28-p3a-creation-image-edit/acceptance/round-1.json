@@ -1,0 +1,32 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p3a-image-edit-live-ports",
+      "platform": "browser",
+      "entryPoint": "生产 Web 的已归档图片编辑、派发和归档",
+      "action": "从真实编辑器对原生蒙版和标注回退分别选择区域、批准单笔受控请求，完成后从原项目刷新。",
+      "expected": "同一资产端口供给已归档输入，选区外每个 RGBA 字节保留，任务和归档在刷新后原样读回。",
+      "observed": "两个分支的真实应用链路各一次 HTTP 请求，修复版恢复证据相同。现行架构 R4 为 0。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "native-mask.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "fallback-mask.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "current-architecture.txt"
+        }
+      ]
+    }
+  ]
+}
