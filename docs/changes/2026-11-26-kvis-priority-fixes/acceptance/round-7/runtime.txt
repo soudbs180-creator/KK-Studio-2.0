@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "hash": "f238b7b91717d1ed4557b13477f663ccbd66bbb389cb3342b35482a8505b71a0",
+  "checks": [
+    "The independent reviewer read each archived draft. All reports, including the veto with a region and repair instruction, were persisted and displayed.",
+    "Choosing B opened exactly one separate approval. The final request used just B's archived image bytes as its reference."
+  ],
+  "drafts": [
+    {
+      "direction": 0,
+      "requestSize": "1024x1024",
+      "sha": "958c220497b9d60c8a7e14faeffe195b5327bde393e70929be42693bf9d1a3ea"
+    },
+    {
+      "direction": 1,
+      "requestSize": "1024x1024",
+      "sha": "93502c1214f001d3d5774e2f6223bb8ccd03e25ea541a515c78d63ad7ae30be0"
+    },
+    {
+      "direction": 2,
+      "requestSize": "1024x1024",
+      "sha": "9f8d128449bcf5c198bdc1d24e581f2764b2946ebafd78a3513467a1f5e84207"
+    }
+  ],
+  "reviews": [
+    {
+      "direction": 0,
+      "sha": "958c220497b9d60c8a7e14faeffe195b5327bde393e70929be42693bf9d1a3ea"
+    },
+    {
+      "direction": 1,
+      "sha": "93502c1214f001d3d5774e2f6223bb8ccd03e25ea541a515c78d63ad7ae30be0"
+    },
+    {
+      "direction": 2,
+      "sha": "9f8d128449bcf5c198bdc1d24e581f2764b2946ebafd78a3513467a1f5e84207"
+    }
+  ],
+  "finishes": [
+    {
+      "references": [
+        "93502c1214f001d3d5774e2f6223bb8ccd03e25ea541a515c78d63ad7ae30be0"
+      ],
+      "model": "gpt-image-1",
+      "size": "1024x1024"
+    }
+  ],
+  "errors": [],
+  "scripts": [
+    "http://tauri.localhost/assets/index-Ddgd8FR_.js"
+  ],
+  "credentialCleaned": true
+}

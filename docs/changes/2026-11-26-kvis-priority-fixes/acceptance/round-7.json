@@ -1,0 +1,34 @@
+{
+  "round": 7,
+  "cases": [
+    {
+      "id": "direction-comparison-structured-review",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan",
+      "action": "批准生成 A/B/C 草稿并逐个审核，随后打开 C 的审核依据。",
+      "expected": "每个方向有独立的报告。硬约束失败禁选，完整报告在卡片组下方展开。",
+      "observed": "三次审核各自收到对应方向的归档原件。A 被推荐，C 因硬约束失败禁选。全宽报告展示硬约束、审美分项、置信度、问题定位和修复意见。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        {"type": "screenshot", "file": "directions.jpg"},
+        {"type": "screenshot", "file": "evidence.jpg"},
+        {"type": "runtime-log", "file": "runtime.txt"}
+      ]
+    },
+    {
+      "id": "single-approved-direction-finish",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan",
+      "action": "选定 B，确认精绘审批，完成后重开页面。",
+      "expected": "选定时等待审批。批准后仅派发一次精绘，使用 B 的归档原图。重开页面保留选择和报告。",
+      "observed": "选定时生成请求数未增加。批准后只有一次图片编辑，唯一参考图的 SHA-256 匹配 B 的归档原图。重开页面保留选择和报告。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        {"type": "screenshot", "file": "selected.jpg"},
+        {"type": "runtime-log", "file": "runtime.txt"}
+      ]
+    }
+  ]
+}
