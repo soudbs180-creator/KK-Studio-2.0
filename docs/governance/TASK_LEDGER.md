@@ -413,6 +413,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-KVIS-LOCAL-REPAIR-20261127 | KVIS 局部审核意见接重绘编辑器 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-DESKTOP-PLAN-20261127 | KVIS 桌面方案、预算和接管入口 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-COMPOSITION-GUIDE-20261127 | KVIS 本地构图示意归档到画布 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-runtime | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-FEATURE-RESERVE-20261127 | 预留 FEAT-041 至 FEAT-051 并衔接 KVIS 交付 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-reservation | 按验收条件完成实现、验证和文档同步 |
 
 ## TASK-INTEGRATION-CANDIDATE-R2-20261110 — 当前 HEAD 的唯一整合候选 R2
 
@@ -8175,6 +8176,25 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Modules: app-shell
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-27-kvis-guide-stage/verification.md](../../docs/changes/2026-11-27-kvis-guide-stage/verification.md)
+- Next action: 按验收条件完成实现、验证和文档同步
+- Last verified: 2026-11-27
+- Updated: 2026-11-27
+
+## TASK-KVIS-FEATURE-RESERVE-20261127 — 预留 FEAT-041 至 FEAT-051 并衔接 KVIS 交付
+
+- Goal: parent: TASK-KVIS-CORE-20261126 | 从已核实主线准备仅含 PLANNED 的既有 11 个功能编号，保留身份和卡片路径。随后独审、获批和主线登记，再承接现有实现证据。
+- Scope: parent: TASK-KVIS-CORE-20261126 | 从已核实主线准备仅含 PLANNED 的既有 11 个功能编号，保留身份和卡片路径。随后独审、获批和主线登记，再承接现有实现证据。
+- Display status: 进行中
+- Priority: P2 — 未记录
+- Requirement refs: none
+- Feature IDs: none
+- Owner role: task-owner:CodexKVIS
+- Acceptance: 相对实际主线只新增 11 个 PLANNED 编号，既有编号不动，功能登记和治理通过。
+- Branch: `codex/TASK-KVIS-FEATURE-RESERVE-20261127`
+- Worktree: `D:\KK Design\.worktrees\TASK-KVIS-FEATURE-RESERVE-20261127`
+- Modules: governance
+- Verification: NOT_VERIFIED — NOT_VERIFIED
+- Evidence: [docs/changes/2026-11-27-kvis-feature-reservations/verification.md](../../docs/changes/2026-11-27-kvis-feature-reservations/verification.md)
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-27
 - Updated: 2026-11-27

@@ -1,5 +1,10 @@
 # 当前进度
 
+## 2026-11-27 KVIS 功能编号预留
+
+沿远端主线登记 FEAT-041 至 FEAT-051 的 11 个功能编号及对应卡片，状态均为 `PLANNED`。编号进入主线后，KVIS 候选继续提交各自的实现和运行证据。[编号验证记录](changes/2026-11-27-kvis-feature-reservations/verification.md)
+
+
 ## 2026-11-27 KVIS 工作台构图准备
 
 阶段审批接入现有 SVG 构图技能。工作台保存本地参考图和阶段回执后等待结果确认。[实施记录](changes/2026-11-27-kvis-guide-stage/verification.md)
