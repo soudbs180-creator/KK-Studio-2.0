@@ -11,7 +11,7 @@
 无统一 `index.ts`；三段路径各自按文件导入。
 
 - `src/app/featureFlags.ts`：`FEATURE_FLAG_IDS`、`FeatureFlagId`、`featureFlagEnvKey`、`readFeatureFlagDefaults`、`isEnabled`、`listFeatureFlags`。
-- `src/app/headlessApp.ts`：`createHeadlessApp` 组装六插件与 MCP。
+- `src/app/headlessApp.ts`：`createHeadlessApp` 装配内核插件与 MCP。
 - `src/app/taskPorts.ts`：`canvasPorts(items, flush)`、`submitPorts(homeModelConfig)`、`AppTaskCoordinationParams`。
 - `src/app/` hooks：`useAppAgentBridge`、`useAppAgentState`、`useAppSettings`、`useAppSkills`、`useAppTaskCoordination`、`useActiveProjectConversation`、`useHomeModelConfig`、`useStoryboardWorkflow`。
 - `src/runtime/`：`canvasCommandRuntime.tsx`（`CanvasImageCommandContext` / `useCanvasImageGeneration`）、`canvasOperationsRuntime.tsx`（`CanvasOperationsContext` / `useCanvasOperationsRuntime`）、`confirmAction`、`logger.ts`（`createLogger` / `sanitizeLogValue`）、`storage-contract.ts`（`BROWSER_STORAGE_KEYS` / `DESKTOP_DATA_DIRECTORIES` / `CREDENTIAL_SERVICE`）、`appInfo.ts`（`appVersion` / `appPlatform`）。

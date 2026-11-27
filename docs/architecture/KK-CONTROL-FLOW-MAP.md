@@ -133,6 +133,7 @@ flowchart TB
       N11["音频节点 007 · 进行中"]
       N12["分镜/光学/拉片 044 · 进行中"]
       N13["反推编排 045 · 进行中"]
+      N14["KVIS 视觉插件 / vision.caption 046 · 原型"]
     end
   end
 
@@ -154,6 +155,8 @@ flowchart TB
   N11 -.-> EXE
   N12 -.-> EXE
   N13 -.-> EXE
+  N13 -.->|确认发送原图| N14
+  N14 -.->|成功结果可回填| CV
 
   subgraph CHPATH["②b 对话侧能力"]
     C1["对话聊天 009 · 进行中"]

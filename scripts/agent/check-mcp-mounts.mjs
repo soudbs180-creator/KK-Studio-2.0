@@ -154,6 +154,7 @@ export async function checkMcpMounts() {
       statuses.map(({ id, state }) => [id, state]),
       [
         ["kk.image-edit", "ACTIVE"],
+        ["kk.visual-intelligence", "ACTIVE"],
         ["kk.creation", "ACTIVE"],
         ["kk.agent", "ACTIVE"],
         ["kk.canvas", "ACTIVE"],

@@ -26,6 +26,7 @@
 
 ## 当前能力
 
+- `kk.visual-intelligence` 经内核装配 `vision.caption`。画布和 MCP 使用同一 `kk_vision_caption` 操作，原图与模型连接经宿主确认。真实模型质量仍待验收。
 - 反推提示词流程的状态编排与结果读取契约已实现，并有单元与工具契约测试覆盖。
 - 两个画布 MCP 工具已在 vendor `schemas.ts` 与 `server/mcp.ts` 注册。
 

@@ -592,6 +592,15 @@ test(
     assert.ok(
       durable.projects[0].items.some(({ id }) => id === reference.configNodeId),
     );
+    assert.equal(
+      await workspace.host.unregisterPlugin("kk.visual-intelligence"),
+      true,
+    );
+    const remainingTools = (await assets.listTools()).tools.map(
+      ({ name }) => name,
+    );
+    assert.equal(remainingTools.includes("kk_vision_caption"), false);
+    assert.equal(remainingTools.includes("kk_archive_grid_split"), true);
 
     let internalSteps = 0;
     const internal = await workspace.agent.collaboration.runSolo({
