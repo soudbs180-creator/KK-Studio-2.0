@@ -39,8 +39,11 @@ export function isVisualGuideStage(plan: StagePlan, stage: Stage): boolean {
     operation?.kind === "control_prep" &&
     proposal?.toolAndModelRouting.selectedSkillIds.includes(skill) === true &&
     proposal.taskDependencies.some(
-      ({ stepId, kind, skillId }) =>
-        stepId === operation.id && kind === "control_prep" && skillId === skill,
+      ({ stepId, kind, skillId, requiresApprovalGate }) =>
+        stepId === operation.id &&
+        kind === "control_prep" &&
+        skillId === skill &&
+        requiresApprovalGate === "plan",
     )
   );
 }

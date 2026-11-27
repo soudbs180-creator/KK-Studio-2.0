@@ -589,7 +589,17 @@ test("composition preparation requires a selected skill and an installed archive
       assert.fail("a plan must select the guide skill");
     },
   });
-  for (const runtime of [missingPort, notSelected]) {
+  const ungated = visualGuidePlan();
+  ungated.taskDependencies[0].requiresApprovalGate = undefined;
+  const missingAuthoredGate = visualStageRuntime(ungated, {
+    managed: true,
+    async archiveVisualGuide() {
+      assert.fail(
+        "a compiled first-stage gate cannot replace authored approval",
+      );
+    },
+  });
+  for (const runtime of [missingPort, notSelected, missingAuthoredGate]) {
     const target = runtime.target();
     await assert.rejects(
       runtime.run(runtime.projectId, target, {
