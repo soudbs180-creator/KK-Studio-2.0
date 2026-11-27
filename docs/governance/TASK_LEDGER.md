@@ -414,6 +414,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-KVIS-DESKTOP-PLAN-20261127 | KVIS 桌面方案、预算和接管入口 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-COMPOSITION-GUIDE-20261127 | KVIS 本地构图示意归档到画布 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-runtime | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-FEATURE-RESERVE-20261127 | 预留 FEAT-041 至 FEAT-051 并衔接 KVIS 交付 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-reservation | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-FORMAT-DELIVERY-20261127 | KVIS 全仓格式与历史交付收口 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-delivery | 按验收条件完成实现、验证和文档同步 |
 
 ## TASK-INTEGRATION-CANDIDATE-R2-20261110 — 当前 HEAD 的唯一整合候选 R2
 
@@ -8195,6 +8196,25 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Modules: governance
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-27-kvis-feature-reservations/verification.md](../../docs/changes/2026-11-27-kvis-feature-reservations/verification.md)
+- Next action: 按验收条件完成实现、验证和文档同步
+- Last verified: 2026-11-27
+- Updated: 2026-11-27
+
+## TASK-KVIS-FORMAT-DELIVERY-20261127 — KVIS 全仓格式与历史交付收口
+
+- Goal: 按固定候选日志只整理 26 个既有格式文件，先运行完整默认 verify，再按出处核对并修复 199 条历史交付诊断。
+- Scope: 按固定候选日志只整理 26 个既有格式文件，先运行完整默认 verify，再按出处核对并修复 199 条历史交付诊断。
+- Display status: 进行中
+- Priority: P2 — 未记录
+- Requirement refs: none
+- Feature IDs: none
+- Owner role: task-owner:codex-kvis-delivery
+- Acceptance: 格式名单严格一致且业务行为保留；全量 verify 实跑；史料原件与失败状态保留，交付诊断逐项复核。
+- Branch: `codex/TASK-KVIS-FORMAT-DELIVERY-20261127`
+- Worktree: `D:\KK Design\.worktrees\TASK-KVIS-FORMAT-DELIVERY-20261127`
+- Modules: governance
+- Verification: NOT_VERIFIED — NOT_VERIFIED
+- Evidence: [docs/changes/2026-11-11-governance-v3/verification.md](../../docs/changes/2026-11-11-governance-v3/verification.md), [docs/changes/2026-11-11-plugin-kernel-a1/verification.md](../../docs/changes/2026-11-11-plugin-kernel-a1/verification.md), [docs/changes/2026-11-11-plugin-mcp-projection-a2/verification.md](../../docs/changes/2026-11-11-plugin-mcp-projection-a2/verification.md), [docs/changes/2026-11-12-ai-gateway-s1/verification.md](../../docs/changes/2026-11-12-ai-gateway-s1/verification.md), [docs/changes/2026-11-16-canvas-layered-s2/verification.md](../../docs/changes/2026-11-16-canvas-layered-s2/verification.md), [docs/changes/2026-11-16-ui-optical-metrics/verification.md](../../docs/changes/2026-11-16-ui-optical-metrics/verification.md), [docs/changes/2026-11-17-agent-team-mode/verification.md](../../docs/changes/2026-11-17-agent-team-mode/verification.md), [docs/changes/2026-11-17-headless-route-kernel/verification.md](../../docs/changes/2026-11-17-headless-route-kernel/verification.md), [docs/changes/2026-11-27-kvis-format-delivery/verification.md](../../docs/changes/2026-11-27-kvis-format-delivery/verification.md)
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-27
 - Updated: 2026-11-27

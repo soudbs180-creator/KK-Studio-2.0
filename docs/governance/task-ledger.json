@@ -32394,5 +32394,139 @@
     "priority": "P2",
     "nextAction": "按验收条件完成实现、验证和文档同步",
     "lastVerified": "2026-11-27"
+  },
+  {
+    "id": "TASK-KVIS-FORMAT-DELIVERY-20261127",
+    "module": "governance",
+    "kind": "governance",
+    "title": "KVIS 全仓格式与历史交付收口",
+    "goal": "按固定候选日志只整理 26 个既有格式文件，先运行完整默认 verify，再按出处核对并修复 199 条历史交付诊断。",
+    "scope": "按固定候选日志只整理 26 个既有格式文件，先运行完整默认 verify，再按出处核对并修复 199 条历史交付诊断。",
+    "owner": "codex-kvis-delivery",
+    "acceptance": [
+      "格式名单严格一致且业务行为保留；全量 verify 实跑；史料原件与失败状态保留，交付诊断逐项复核。"
+    ],
+    "affectedModules": [
+      "governance"
+    ],
+    "status": "IN_PROGRESS",
+    "branch": "codex/TASK-KVIS-FORMAT-DELIVERY-20261127",
+    "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-FORMAT-DELIVERY-20261127",
+    "updated": "2026-11-27",
+    "verification": "NOT_VERIFIED",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [
+      "docs/changes/2026-11-11-governance-v3/verification.md",
+      "docs/changes/2026-11-11-plugin-kernel-a1/verification.md",
+      "docs/changes/2026-11-11-plugin-mcp-projection-a2/verification.md",
+      "docs/changes/2026-11-12-ai-gateway-s1/verification.md",
+      "docs/changes/2026-11-16-canvas-layered-s2/verification.md",
+      "docs/changes/2026-11-16-ui-optical-metrics/verification.md",
+      "docs/changes/2026-11-17-agent-team-mode/verification.md",
+      "docs/changes/2026-11-17-headless-route-kernel/verification.md",
+      "docs/changes/2026-11-27-kvis-format-delivery/verification.md"
+    ],
+    "dependencies": [],
+    "requirementRefs": [],
+    "featureIds": [],
+    "steps": [],
+    "log": [
+      {
+        "at": "2026-11-27T11:31:42.686Z",
+        "agent": "codex-kvis-delivery",
+        "action": "CREATE",
+        "note": "created TASK-KVIS-FORMAT-DELIVERY-20261127"
+      },
+      {
+        "at": "2026-11-27T11:31:43.559Z",
+        "agent": "codex-kvis-delivery",
+        "action": "CLAIM",
+        "note": "claimed governance"
+      },
+      {
+        "at": "2026-11-27T11:49:14.032Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "核对旧验证文档原件，来源 23f34a12df6dcdb2118cb15001ed0223ce6cf1fe，blob 9ac8ea8124dbcccf293c02cbe42299f8b5a03cf3。本记录用于历史出处审计。",
+        "evidence": "docs/changes/2026-11-11-governance-v3/verification.md",
+        "sha": "75d7e7e05c9afb33400c212c5b3840608d7e4a83"
+      },
+      {
+        "at": "2026-11-27T11:49:14.881Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "核对旧验证文档原件，来源 23f34a12df6dcdb2118cb15001ed0223ce6cf1fe，blob d5b839dd3962b0f6be9e2ff20e0d5a8666d57606。本记录用于历史出处审计。",
+        "evidence": "docs/changes/2026-11-11-plugin-kernel-a1/verification.md",
+        "sha": "75d7e7e05c9afb33400c212c5b3840608d7e4a83"
+      },
+      {
+        "at": "2026-11-27T11:49:15.816Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "核对旧验证文档原件，来源 23f34a12df6dcdb2118cb15001ed0223ce6cf1fe，blob 90db7bd8d32793776f5927d6eb884f67e876deef。本记录用于历史出处审计。",
+        "evidence": "docs/changes/2026-11-11-plugin-mcp-projection-a2/verification.md",
+        "sha": "75d7e7e05c9afb33400c212c5b3840608d7e4a83"
+      },
+      {
+        "at": "2026-11-27T11:49:16.671Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "核对旧验证文档原件，来源 23f34a12df6dcdb2118cb15001ed0223ce6cf1fe，blob 8e92cf61f270c8c90131a35a4f877bac5ead9676。本记录用于历史出处审计。",
+        "evidence": "docs/changes/2026-11-12-ai-gateway-s1/verification.md",
+        "sha": "75d7e7e05c9afb33400c212c5b3840608d7e4a83"
+      },
+      {
+        "at": "2026-11-27T11:49:17.461Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "核对旧验证文档原件，来源 23f34a12df6dcdb2118cb15001ed0223ce6cf1fe，blob 511a896f7332b9583535c7e06ec1a7361685fcb1。本记录用于历史出处审计。",
+        "evidence": "docs/changes/2026-11-16-canvas-layered-s2/verification.md",
+        "sha": "75d7e7e05c9afb33400c212c5b3840608d7e4a83"
+      },
+      {
+        "at": "2026-11-27T11:49:18.341Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "核对旧验证文档原件，来源 23f34a12df6dcdb2118cb15001ed0223ce6cf1fe，blob 33359941c9588c7177787a7bd23f75ddccbd99e3。本记录用于历史出处审计。",
+        "evidence": "docs/changes/2026-11-16-ui-optical-metrics/verification.md",
+        "sha": "75d7e7e05c9afb33400c212c5b3840608d7e4a83"
+      },
+      {
+        "at": "2026-11-27T11:49:19.194Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "核对旧验证文档原件，来源 23f34a12df6dcdb2118cb15001ed0223ce6cf1fe，blob dda845c4b383ec7f353adea4ad970c03a69ee502。本记录用于历史出处审计。",
+        "evidence": "docs/changes/2026-11-17-agent-team-mode/verification.md",
+        "sha": "75d7e7e05c9afb33400c212c5b3840608d7e4a83"
+      },
+      {
+        "at": "2026-11-27T11:49:20.082Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "核对旧验证文档原件，来源 23f34a12df6dcdb2118cb15001ed0223ce6cf1fe，blob 1ddbeaf137ec00280d62716ecaed14842be68909。本记录用于历史出处审计。",
+        "evidence": "docs/changes/2026-11-17-headless-route-kernel/verification.md",
+        "sha": "75d7e7e05c9afb33400c212c5b3840608d7e4a83"
+      },
+      {
+        "at": "2026-11-27T11:49:20.922Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "登记本次 KVIS 格式与历史交付核对记录。",
+        "evidence": "docs/changes/2026-11-27-kvis-format-delivery/verification.md",
+        "sha": "75d7e7e05c9afb33400c212c5b3840608d7e4a83"
+      }
+    ],
+    "lock": {
+      "agent": "codex-kvis-delivery",
+      "worktree": "D:\\KK Design\\.worktrees\\TASK-KVIS-FORMAT-DELIVERY-20261127",
+      "branch": "codex/TASK-KVIS-FORMAT-DELIVERY-20261127",
+      "since": "2026-11-27T11:31:43.559Z"
+    },
+    "handoffTo": null,
+    "ownerRole": "task-owner:codex-kvis-delivery",
+    "displayStatus": "进行中",
+    "priority": "P2",
+    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "lastVerified": "2026-11-27"
   }
 ]
