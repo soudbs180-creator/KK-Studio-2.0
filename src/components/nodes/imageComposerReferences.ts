@@ -9,8 +9,7 @@ export function imageComposerReferences(
   references?: CanvasReference[],
 ): CanvasReference[] {
   const incomingReferences = references ?? [];
-  return;
-  item.referenceSlot === "主体" && item.assetId
+  return item.referenceSlot === "主体" && item.assetId
     ? [
         {
           assetId: item.assetId,
