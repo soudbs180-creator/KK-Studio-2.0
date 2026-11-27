@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "hash": "b59d1f6560eaa92b3b2bce998159a274c45e7043d2a78347d119ef1190d030de",
+  "checks": [
+    "One accepted plan was observational only. Two independent plans yielded an enabled project-scoped approval. The unclear sample stayed unverified and outside the candidate evidence.",
+    "The candidate, measured evidence, and pending decision returned after reload. No rule was promoted."
+  ],
+  "errors": [],
+  "scripts": [
+    "http://tauri.localhost/assets/index-BRzST87v.js"
+  ],
+  "measurements": [
+    "护肤主图试稿 · 未验证",
+    "护肤主图试稿 · 估算留白 91.0%",
+    "便携音箱试稿 · 估算留白 84.6%"
+  ]
+}
