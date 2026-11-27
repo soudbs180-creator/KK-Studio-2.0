@@ -234,7 +234,7 @@ async function savedPlan(page: Page) {
 
 test("KVIS 工作台批准构图准备后归档本地参考图并等待结果审批", async ({
   page,
-}) => {
+}, testInfo) => {
   await openPlans(page, { compositionGuide: true });
   const overview = () =>
     page.evaluate((key) => {
@@ -278,8 +278,62 @@ test("KVIS 工作台批准构图准备后归档本地参考图并等待结果审
   const archived = await overview();
   expect(archived.references[0].assetId).toBe(archived.workAssetId);
   expect(providerRequests).toEqual([]);
+  await testInfo.attach("approved-guide-result", {
+    body: await page.screenshot({ type: "jpeg", quality: 78 }),
+    contentType: "image/jpeg",
+  });
+  const runtime = await page.evaluate(() => ({
+    browser: navigator.userAgent,
+    bundle: [...document.scripts].find(({ src }) =>
+      src.includes("/assets/index-"),
+    )?.src,
+  }));
   await page.reload();
   await expect.poll(overview).toEqual(archived);
+  const describeState = ({
+    status,
+    workAssetId,
+    references,
+    taskCount,
+    budgetEntries,
+  }: Awaited<ReturnType<typeof overview>>) => ({
+    status,
+    workAssetId,
+    references: references.map(
+      ({
+        id,
+        assetId,
+        kind,
+        referenceOnly,
+        mediaWidth,
+        mediaHeight,
+      }: {
+        id: string;
+        assetId: string;
+        kind: string;
+        referenceOnly: boolean;
+        mediaWidth: number;
+        mediaHeight: number;
+      }) => ({ id, assetId, kind, referenceOnly, mediaWidth, mediaHeight }),
+    ),
+    taskCount,
+    budgetEntries: budgetEntries?.length ?? 0,
+  });
+  await testInfo.attach("approved-guide-runtime", {
+    body: JSON.stringify(
+      {
+        ...runtime,
+        sourceHead: testInfo.project.metadata.sourceHead,
+        before: describeState(original),
+        after: describeState(archived),
+        reopened: describeState(await overview()),
+        providerRequests,
+      },
+      null,
+      2,
+    ),
+    contentType: "text/plain",
+  });
 });
 
 test("产品保真接收掩码内编辑并用两张原件执行独立审核", async ({ page }) => {
