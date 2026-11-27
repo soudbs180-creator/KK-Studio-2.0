@@ -1,0 +1,16 @@
+{
+  "source": "92643d6729caa667a89779cdba7b37eee614f938",
+  "playwrightActualRunner": true,
+  "fixtureCredentialsOnly": true,
+  "count": 54,
+  "rawSha256": "981fba02d71e0e31bc045aab66b0d4e23aefeabf2db20e6b2f28794d0488c0e5",
+  "readback": [
+    "layered store does not publish a credential when its first durable write fails",
+    "layered store preserves its saved credential when rotation fails",
+    "layered store follows durable commit order when concurrent rotations finish out of order",
+    "a cancelled Playwright run preserves historical receipts, screenshots and reports",
+    "a reporter-failed Playwright run preserves historical receipts, screenshots and reports",
+    "worktree policy CLI fails closed outside a Git checkout",
+    "worktree policy CLI reuses a registered checkout with an exhausted budget"
+  ]
+}
