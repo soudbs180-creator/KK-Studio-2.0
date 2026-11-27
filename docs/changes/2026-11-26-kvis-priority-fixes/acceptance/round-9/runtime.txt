@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "hash": "f7d16898616f1858b6be58b61f4621a6e3c38e6e6fb7ed5735c92ca82c200ffc",
+  "checks": [
+    "The approved sample was linked to a saved project rule. A failing benchmark blocked approval, and global view excluded the promoted project rule.",
+    "A new draft used the project rule and 30% in its stored generation prompt. Rollback created revision 3, restored the previous rule set on reload, and new drafts used 25%. The earlier plan stayed pinned."
+  ],
+  "errors": [],
+  "scripts": [
+    "http://tauri.localhost/assets/index-lmt6L4ER.js"
+  ]
+}
