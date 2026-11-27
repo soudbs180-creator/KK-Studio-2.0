@@ -1,0 +1,44 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "bundle": "http://127.0.0.1:1423/assets/index-AjSSWIEP.js",
+  "sourceHead": "26da76c6024cf1359d061194877e4d70e9812992",
+  "before": {
+    "status": "plan_review",
+    "references": [],
+    "taskCount": 0,
+    "budgetEntries": 0
+  },
+  "after": {
+    "status": "result_review",
+    "workAssetId": "asset-9cce5151d8ea9d5816e1de3e",
+    "references": [
+      {
+        "id": "kvis-guide-fbb950ce87fc6da7b1f1bf497c717b8f2bf3d1fbceed9b1c9aeee4aedbc54d47",
+        "assetId": "asset-9cce5151d8ea9d5816e1de3e",
+        "kind": "image",
+        "referenceOnly": true,
+        "mediaWidth": 1024,
+        "mediaHeight": 1024
+      }
+    ],
+    "taskCount": 0,
+    "budgetEntries": 0
+  },
+  "reopened": {
+    "status": "result_review",
+    "workAssetId": "asset-9cce5151d8ea9d5816e1de3e",
+    "references": [
+      {
+        "id": "kvis-guide-fbb950ce87fc6da7b1f1bf497c717b8f2bf3d1fbceed9b1c9aeee4aedbc54d47",
+        "assetId": "asset-9cce5151d8ea9d5816e1de3e",
+        "kind": "image",
+        "referenceOnly": true,
+        "mediaWidth": 1024,
+        "mediaHeight": 1024
+      }
+    ],
+    "taskCount": 0,
+    "budgetEntries": 0
+  },
+  "providerRequests": []
+}
