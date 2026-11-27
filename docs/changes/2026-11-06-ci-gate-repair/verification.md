@@ -187,3 +187,9 @@ GitHub 运行 `42225937415` 与 `42225937453` 的失败点：
 - quality #544 `verify` 在浏览器段失败 6 项：视图切换 `toHaveCSS(width, "116px")` 收到 `116.016px`；`frontend` 任务按钮盒模型出现 `96.015625`。根因是内容撑宽叠字体亚像素，不是 Figma 尺寸合同变化。
 - 修复：令牌 `--kk-canvas-view-slot-width: 116px` → `--kk-canvas-view-w`，HUD 切换组固定宽度；`frontend` 几何断言改用半像素容差助手。本地定向：`canvas-navigation` / `selection-control-types` / `figma-current-sync` / `frontend` 无限画布用例通过；`design:sync` / `design:check` / `tokens:check` 通过。
 - 推送后以新 SHA 的 Hosted verify 为准，不沿用 #544 失败结论。
+
+## 2026-11-27 现场验收补证
+
+恢复的是主线同步治理阶段原 GitHub Actions 工件 13510808154，来源提交 `4990025b6a5ac391407aa5b4030a29b5b165018f`。压缩包 SHA-256 与 GitHub 服务端一致，为 `a6f76b2430d33625ef2ca7ec25ee761380cbcc7dc72f968f47ab29913a158107`。既有记录明确同一运行完整 Verify 失败，后续修复与其他平台保持原有独立结果。 [原质量运行](https://github.com/soudbs180-creator/KK-Studio-2.0/actions/runs/42232887750)
+
+[本轮场景与附件](acceptance/round-1.json)。

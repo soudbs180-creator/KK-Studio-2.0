@@ -25,3 +25,9 @@ Figma 前置：2026-11-05 新增并回读 [B1/B2/B4 设计](https://www.figma.co
 对照 origin/main `9b1038a75a62`，`npm run health:check` 在拆分前为 3 blocking、2 allowed（advisory，退出码 0）。阻断项是 `StartComposer` CC 23、`normalizeDraft` CC 22、`createProject` CC 31。
 
 三处只把分支抽到同文件纯函数：`homeGenerationGate`、`persistedDraftKind`、`codexGenerationDescription`、`sizedImage`、`parsedProjectMedia`、`creationItemParameters`。拆分后同一命令为 0 blocking、2 allowed。`creation.test.ts`、`mediaTask.test.ts`、`homeMediaSelection.test.ts`、`composerLayout.test.ts` 共 31 项通过。完整 `npm run verify` 与 Desktop 验收未跑，本任务仍是进行中。
+
+## 2026-11-27 现场验收补证
+
+生产构建源码 `9976efc480a336e9d9b44021adbe205155f43c97`，浏览器运行 `323c4214-bbc7-4697-bcee-55ad5bc3bc4a`，报告 SHA-256 `904a2cb63bdd86fbf3e5e2c5a6f14be668d8b8c390eca69a432b65eddd9f6ada`。 同批生产 Web 深水规格 5 项通过。文本上游使用受控响应。本轮补证对应浏览器可操作路径，Native 安装、外部 Provider 与历史全量门禁结果保留在原记录。
+
+[本轮场景与附件](acceptance/round-1.json)。

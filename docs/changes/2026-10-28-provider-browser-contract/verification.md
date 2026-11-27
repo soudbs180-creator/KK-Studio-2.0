@@ -31,3 +31,9 @@ base b8acad1c；修改候选未提交时执行，固定1423/真实Edge/productio
 本追加的当前快速门禁结果、保护指纹与提交另存最终回执。完整verify/当前独审/Tauri运行/main整合尚未完成，P0/ORG不关闭，P1/P2未实施。
 
 当前候选快速门禁：typecheck、lint、format、ui及build均exit0；单元2345项，2325 pass/0 fail/20 skip。保留ui设计25warning/1info、5处历史版本文案及CHANGELOG漂移、large-chunk警告。lint显式GOVERNANCE_BASE=b8acad1c31eef37b1702c30a428bdff966525551，以本卡父候选作增量比较；默认main比较在未合流的P0/ORG bootstrap处仍报2项，不把本卡lint通过当作main整合通过。生成账本视图被格式工具改排引起的1项stale已重新生成，最终178任务0违规。hud-width-candidate.json确认原主checkout21个dirty文件及4份需求来源SHA不变；原始失败日志、JSON与三宽截图均保留。
+
+## 2026-11-27 现场验收补证
+
+生产构建源码 `9976efc480a336e9d9b44021adbe205155f43c97`，浏览器运行 `323c4214-bbc7-4697-bcee-55ad5bc3bc4a`，报告 SHA-256 `904a2cb63bdd86fbf3e5e2c5a6f14be668d8b8c390eca69a432b65eddd9f6ada`。 当前三组用例 26 项通过。上游由受控测试服务返回。原 HUD 指针、旧候选失败及真实 Provider、安装端界限留在原记录。
+
+[本轮场景与附件](acceptance/round-1.json)。

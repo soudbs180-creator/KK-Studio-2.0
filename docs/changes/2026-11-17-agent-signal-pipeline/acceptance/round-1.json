@@ -1,0 +1,41 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "signal-dispatch-loopback-rate-limit",
+      "platform": "cli",
+      "entryPoint": "调度器的失败与备选入口",
+      "action": "从本机 HTTP 读取 429 交给生产调度器，再传同一受理键和新的预算。",
+      "expected": "首次落一次额度信号并选备选。同键回执可读回，当前预算重新求值，冷却不延长。",
+      "observed": "首次选择 backup。同键应用计数 1，冷却持续到 61000，零预算返回需人工确认。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "dispatch-failure-runtime.txt"
+        }
+      ]
+    },
+    {
+      "id": "signal-journal-separation-and-expiry",
+      "platform": "cli",
+      "entryPoint": "同进程调度额度 Journal",
+      "action": "创建不同 scope、同键异目标，充满记录容量后再次调用并推进注册表时钟。",
+      "expected": "不同 scope 独立，同键不可跨目标，满容量保留旧项，到期后可回收。",
+      "observed": "不同 scope 独立用尽，满 2048 保留已有回执，24 小时到期后重新接受。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "dispatch-failure-runtime.txt"
+        }
+      ]
+    }
+  ]
+}
