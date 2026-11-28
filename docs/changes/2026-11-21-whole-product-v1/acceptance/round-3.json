@@ -1,0 +1,25 @@
+{
+  "round": 3,
+  "cases": [
+    {
+      "id": "desktop-v1-real-text-and-owner-signoff",
+      "platform": "desktop",
+      "entryPoint": "用户本人在日常 KK Design 2.1.89 的 Desktop V1 终验走查",
+      "action": "在核对身份的日常安装版走查项目创建、Codex 文本、本机 ComfyUI 图片、失败提示与恢复、退出重开及必选 UI。",
+      "expected": "用户确认整包必选主路径与 UI，通过后登记可执行文件与构建输入摘要。",
+      "observed": "用户明确回复「Desktop V1 终验通过」。当前安装版 EXE 哈希与第 1、2 轮及安装版构建收据一致。截图来自第 2 轮同一安装版的重开复验。",
+      "status": "pass",
+      "requiredEvidence": ["runtime-log", "screenshot"],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "owner-signoff.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "reference-round-2-codex-reopened.jpg"
+        }
+      ]
+    }
+  ]
+}

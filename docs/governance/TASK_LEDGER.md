@@ -166,6 +166,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-KKD-FEATURE-ID-20261125 | 统一登记功能编号并收敛 FEAT-040 冲突 | REVIEW | 进行中 | P2 | none | CodexFeatureSync | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-IGNORE-USER-DATA-20261125 | 为本机运行数据和 KK Design 启动器补齐 Git 忽略 | REVIEW | 进行中 | P2 | none | CodexIgnore | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-FEATURE-RESERVE-20261127 | 预留 FEAT-041 至 FEAT-051 并衔接 KVIS 交付 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-reservation | 按验收条件完成实现、验证和文档同步 |
+| TASK-WHOLE-V1-20261121 | Desktop整包V1跑通、UI过关与基线迭代规矩 | IN_PROGRESS | 进行中 | P0 | T5, BACKEND-TEXT-NODE, BACKEND-CONVERSATION | codex-kvis-delivery | 候选通过全量 verify、交付检查与独审后，经授权提 PR，CI 通过且获批合入后关闭任务。 |
 
 ## TASK-MOD-GATE-BOOTSTRAP — 主线原生首建架构与目录基线
 
@@ -3209,3 +3210,22 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-27
 - Updated: 2026-11-27
+
+## TASK-WHOLE-V1-20261121 — Desktop整包V1跑通、UI过关与基线迭代规矩
+
+- Goal: 冻结Desktop整包V1完成定义，盘点能力，搁置旁路，消除挡整盘项并完成用户终验钉基线，之后按保基线-收新能力-抬基线迭代
+- Scope: docs/changes/2026-11-21-whole-product-v1, docs/governance/PROJECT_STATE.md, docs/governance/AI_HANDOFF.md, docs/PROGRESS.md, docs/governance/task-ledger.json；产品挡项仅限plan P0队列
+- Display status: 进行中
+- Priority: P0 — 模块迭代缺少整包终验；整盘跑通是后续所有增量的前置
+- Requirement refs: user:整盘跑通UI过关可持续迭代, docs/governance/PROJECT_GOALS.md, docs/features/BACKEND-ROADMAP.md
+- Feature IDs: FEAT-001, FEAT-002, FEAT-008, FEAT-009, FEAT-014, FEAT-015, FEAT-022, FEAT-023, FEAT-031, FEAT-032
+- Owner role: implementer
+- Acceptance: scope-map标明已计入/补缺口/迁旧缝/演示以后且REAL勿重做; V1算进不算进与UI过关标准冻结；旁路nextAction搁置; 用户walkthrough主路径与UI必选项通过并钉版本身份; iteration-rules在钉基线后生效；未终验不得宣称整包完成
+- Branch: `codex/TASK-WHOLE-V1-20261121-owner-signoff`
+- Worktree: `D:/KK Design/.worktrees/TASK-WHOLE-V1-20261121`
+- Modules: docs/changes/2026-11-21-whole-product-v1, docs/governance/task-ledger.json, docs/governance/PROJECT_STATE.md, docs/governance/AI_HANDOFF.md, docs/PROGRESS.md
+- Verification: NOT_VERIFIED — 用户于 2026-11-28 签认日常安装版 KK Design 2.1.89 的 Desktop V1 必选流程与 UI。版本摘要及三轮证据见 verification.md，合入门禁待验。
+- Evidence: [docs/changes/2026-11-21-whole-product-v1/scope-map.md](../../docs/changes/2026-11-21-whole-product-v1/scope-map.md), [docs/changes/2026-11-21-whole-product-v1/intent.md](../../docs/changes/2026-11-21-whole-product-v1/intent.md), [docs/changes/2026-11-21-whole-product-v1/spec.md](../../docs/changes/2026-11-21-whole-product-v1/spec.md), [docs/changes/2026-11-21-whole-product-v1/plan.md](../../docs/changes/2026-11-21-whole-product-v1/plan.md), [docs/changes/2026-11-21-whole-product-v1/walkthrough.md](../../docs/changes/2026-11-21-whole-product-v1/walkthrough.md), [docs/changes/2026-11-21-whole-product-v1/iteration-rules.md](../../docs/changes/2026-11-21-whole-product-v1/iteration-rules.md), [docs/changes/2026-11-21-whole-product-v1/verification.md](../../docs/changes/2026-11-21-whole-product-v1/verification.md), [docs/changes/2026-11-21-whole-product-v1/blockers-queue.md](../../docs/changes/2026-11-21-whole-product-v1/blockers-queue.md), [docs/changes/2026-11-21-whole-product-v1/acceptance/round-3.json](../../docs/changes/2026-11-21-whole-product-v1/acceptance/round-3.json)
+- Next action: 候选通过全量 verify、交付检查与独审后，经授权提 PR，CI 通过且获批合入后关闭任务。
+- Last verified: 2026-11-22
+- Updated: 2026-11-28
