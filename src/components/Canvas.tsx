@@ -30,33 +30,31 @@ import { useCanvasGroups } from "./canvas/useCanvasGroups";
 import { useCanvasReferenceFrames } from "./canvas/useCanvasReferenceFrames";
 import { useCanvasWorkflowSourceFocus } from "./canvas/canvasWorkflowSource.ts";
 
-export default function Canvas({
-  projectId,
-  comfyRuntime,
-  onFlush,
-  operationDisabledReason,
-  onAtomicChange,
-  onPersistDesignCard,
-  agentViewRef,
-  onAgentViewChange,
-  projectStatus,
-  teamActions,
-  covered = false,
-  onOpen,
-  chatOpen = true,
-  onOpenChat,
-  onOpenTasks,
-  tasks,
-  onCancelTask,
-  onRetryTask,
-  items,
-  onItemsChange,
-  likedIds,
-  onToggleLike,
-  initialCanvas,
-  importedGroupLayouts,
-  onCanvasChange,
-}: CanvasProps) {
+export default function Canvas(props: CanvasProps) {
+  const {
+    projectId,
+    comfyRuntime,
+    onAtomicChange,
+    agentViewRef,
+    onAgentViewChange,
+    projectStatus,
+    teamActions,
+    covered = false,
+    onOpen,
+    chatOpen = true,
+    onOpenChat,
+    onOpenTasks,
+    tasks,
+    onCancelTask,
+    onRetryTask,
+    items,
+    onItemsChange,
+    likedIds,
+    onToggleLike,
+    initialCanvas,
+    importedGroupLayouts,
+    onCanvasChange,
+  } = props;
   const { contextMenu, setContextMenu, rightGesture, handleContextMenu } =
     useCanvasContextMenu();
   const controls = useCanvasControls({
@@ -110,17 +108,7 @@ export default function Canvas({
     });
   const { operations, minimapVisible, setMinimapVisible } =
     useCanvasOperationRuntime(
-      {
-        projectId,
-        items,
-        onItemsChange,
-        onCanvasChange,
-        onFlush,
-        covered,
-        operationDisabledReason,
-        onAtomicChange,
-        onPersistDesignCard,
-      },
+      props,
       controls,
       { edges, setEdges },
       groups,

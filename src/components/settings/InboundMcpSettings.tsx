@@ -2,11 +2,9 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { z } from "zod";
 import { agentConnection } from "../../features/agent/index.ts";
-import {
-  INBOUND_MCP_TARGETS,
-  INBOUND_MCP_TOKEN_ENV,
-} from "../../features/mcp/index.ts";
-import { SettingRow, SettingsToggle } from "./SettingsControls.tsx";
+import { INBOUND_MCP_TOKEN_ENV } from "../../features/mcp/index.ts";
+import { SettingRow } from "./SettingsControls.tsx";
+import InboundMcpTargets from "./InboundMcpTargets.tsx";
 import { useSettingsNavigationBusy } from "./useSettingsBusy.ts";
 
 const stateSchema = z.object({
@@ -48,20 +46,7 @@ type Pairing = {
   revision: number;
 };
 
-const names = {
-  "claude-code": "Claude Code",
-  "codebuddy-enterprise": "CodeBuddy Enterprise",
-  "codex-cli": "Codex CLI",
-};
 const unavailable = "请在带本机配置能力的桌面版管理入站 MCP。";
-const statusText = {
-  on: "条目已写入",
-  off: "未启用",
-  foreign: "已有外部同名配置",
-  changed: "配置已在外部修改",
-  error: "配置不可读取",
-  unavailable: "请先选择项目目录",
-};
 
 async function configure(request: Request) {
   const reply = replySchema.parse(
@@ -276,75 +261,14 @@ export default function InboundMcpSettings() {
           项目目录：{state.projectDir}
         </p>
       )}
-      <div className="settings-detail-stack">
-        {INBOUND_MCP_TARGETS.map((target) => {
-          const status = state?.targets.find(
-            (entry) => entry.id === target.id,
-          )?.status;
-          const scope = target.scope === "project" ? "项目级" : "用户级";
-          const shared = target.relativePath === ".mcp.json";
-          const id = "inbound-" + target.id;
-          const description = status ? statusText[status] : "尚未读取";
-          const disabledReason = !desktop
-            ? unavailable
-            : busy
-              ? "配置操作进行中"
-              : status !== "on" && status !== "off"
-                ? description
-                : undefined;
-          return (
-            <SettingRow
-              key={id}
-              id={id}
-              title={names[target.client] + " · " + scope}
-              description={
-                shared
-                  ? description + " · 与另一客户端共用 .mcp.json"
-                  : description
-              }
-            >
-              <SettingsToggle
-                id={id}
-                checked={status === "on"}
-                disabledReason={disabledReason}
-                onChange={(enabled) =>
-                  void run({
-                    action: "set",
-                    targetId: target.id,
-                    enabled,
-                    url,
-                    ...(enabled &&
-                    target.client === "codex-cli" &&
-                    grant?.url === url
-                      ? { paired: true }
-                      : {}),
-                  })
-                }
-              />
-              {grant &&
-                !busy &&
-                status === "on" &&
-                target.client === "codex-cli" && (
-                  <button
-                    type="button"
-                    className="settings-action secondary"
-                    onClick={() =>
-                      void run({
-                        action: "set",
-                        targetId: target.id,
-                        enabled: true,
-                        url: grant.url,
-                        paired: true,
-                      })
-                    }
-                  >
-                    应用临时配对配置
-                  </button>
-                )}
-            </SettingRow>
-          );
-        })}
-      </div>
+      <InboundMcpTargets
+        targets={state?.targets}
+        desktop={desktop}
+        busy={busy}
+        url={url}
+        pairedUrl={grant?.url}
+        onSet={(request) => void run({ action: "set", ...request })}
+      />
       {busy && <p role="status">正在处理入站 MCP…</p>}
       {message && <p role="status">{message}</p>}
       {error && (
