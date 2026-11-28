@@ -1,0 +1,28 @@
+{
+  "round": 3,
+  "cases": [
+    {
+      "id": "inbound-mcp-native-settings-pairing",
+      "platform": "desktop",
+      "entryPoint": "Windows 桌面设置 → 扩展与 MCP → 管理服务 → 入站 MCP",
+      "action": "打开隔离项目并使用随包 Agent。从桌面设置创建临时授权。在独立客户端目录由随包配置宿主生成 Codex 配置，从进程环境给真实 Codex 与外部 MCP 客户端传递授权。用设置撤销，再创建新授权。",
+      "expected": "外部客户端只读当前工作区，配置仅保存环境变量名；旧授权撤销后被拒绝。",
+      "observed": "真实外部 Codex 发现 3 个只读工具，外部 MCP SDK 读回当前桌面项目，撤销后旧授权为 401。重新授权可连接，关闭桌面后失效。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log",
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "desktop.jpg"
+        }
+      ]
+    }
+  ]
+}
