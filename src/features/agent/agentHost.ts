@@ -167,6 +167,7 @@ export function createAgentHost(options: AgentHostOptions) {
     signal: AbortSignal | undefined,
     execute: (assertCurrent: () => void) => Promise<T>,
     getRevision: (() => number | undefined) | undefined = options.getRevision,
+    flushAfter = true,
   ): Promise<T> {
     const scope = scopeKey();
     const check = () => {
@@ -178,7 +179,7 @@ export function createAgentHost(options: AgentHostOptions) {
     const run = async () => {
       check();
       const result = await execute(check);
-      await options.flush?.();
+      if (flushAfter) await options.flush?.();
       return result;
     };
     if (!isTauri()) {
@@ -693,12 +694,17 @@ export function createAgentHost(options: AgentHostOptions) {
     ): Promise<AgentOpResult> {
       if (context?.mutation) {
         const { mutation, ...execution } = context;
+        const op = ops.length === 1 ? ops[0] : undefined;
+        const savesBeforePublish =
+          op?.type === "canvas_operation" &&
+          op.operation.op === "compose_design";
         return runMutation(
           mutation.expectedRevision,
           context.signal,
           (assertMutationCurrent) =>
             applyRevisionedBatch(ops, { ...execution, assertMutationCurrent }),
           getCanvasRevision,
+          !savesBeforePublish,
         );
       }
       const result: AgentOpResult = { applied: [], rejected: [], tasks: [] };

@@ -542,3 +542,61 @@ test("streamed chat messages leave the read canvas revision valid for a write", 
   );
   assert.notEqual(host.getSnapshot()!.revision, expectedRevision);
 });
+
+test("a durable design receipt does not depend on a later project flush", async () => {
+  const project = createProject({
+    kind: "text",
+    prompt: "",
+    model: "",
+    attachments: [],
+  });
+  const receipt = { assetRef: "asset-000000000000000000000000" };
+  let saved = false;
+  const host = createAgentHost({
+    getProject: () => project,
+    getRevision: () => 4,
+    getView: () => ({
+      getState: () => ({
+        selectedNodeIds: [],
+        viewport: { x: 0, y: 0, scale: 1 },
+      }),
+      selectNodes() {},
+      setViewport() {},
+      async executeOperation(_op, assertCurrent) {
+        assertCurrent?.();
+        saved = true;
+        return { success: true, op: "compose_design", data: receipt };
+      },
+    }),
+    flush: async () => {
+      throw new Error("subsequent unrelated save failed");
+    },
+    commit() {},
+    generate: async () => assert.fail("unexpected generation"),
+  });
+  const mutation = {
+    expectedRevision: host.getSnapshot()!.revision!,
+    idempotencyKey: "durable-design",
+  };
+  const result = await host.applyOps(
+    [
+      {
+        type: "canvas_operation",
+        operation: {
+          op: "compose_design",
+          payload: {
+            cardId: "design",
+            title: "Design",
+            position: { x: 40, y: 50 },
+            template: {},
+            run: {},
+          },
+        },
+      },
+    ],
+    { mutation, signal: new AbortController().signal },
+  );
+  assert(saved);
+  assert.equal(result.applied.length, 1);
+  assert.deepEqual(result.outputs, [{ operationIndex: 0, data: receipt }]);
+});
