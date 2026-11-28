@@ -10959,5 +10959,76 @@
     "priority": "P2",
     "nextAction": "按验收条件完成实现、验证和文档同步",
     "lastVerified": "2026-11-28"
+  },
+  {
+    "id": "TASK-WINDOWS-SIGNED-INSTALLER-20261129",
+    "module": "governance",
+    "kind": "governance",
+    "title": "准备 Windows 2.1.89 正式签名出包流水线",
+    "goal": "从 GitHub 主线安全手动构建、校验并留存 Windows 签名安装器，梳理 2.1.89 源码与签名配置前置条件",
+    "scope": "从 GitHub 主线安全手动构建、校验并留存 Windows 签名安装器，梳理 2.1.89 源码与签名配置前置条件",
+    "owner": "codex-kvis-windows-signing",
+    "acceptance": [
+      "保留普通 PR 出包流程，并对手动签名校验主线和版本",
+      "独立验签成功后才提供签名工件"
+    ],
+    "affectedModules": [
+      "governance"
+    ],
+    "status": "IN_PROGRESS",
+    "branch": "codex/TASK-WINDOWS-SIGNED-INSTALLER-20261129",
+    "worktree": "D:/KK Design/.worktrees/TASK-WINDOWS-SIGNED-INSTALLER-20261129",
+    "updated": "2026-11-28",
+    "verification": "NOT_VERIFIED",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [
+      "docs/changes/2026-11-29-windows-signed-installer/verification.md"
+    ],
+    "dependencies": [],
+    "requirementRefs": [],
+    "featureIds": [],
+    "steps": [],
+    "log": [
+      {
+        "at": "2026-11-28T17:06:10.964Z",
+        "agent": "codex-kvis-windows-signing",
+        "action": "CREATE",
+        "note": "created TASK-WINDOWS-SIGNED-INSTALLER-20261129"
+      },
+      {
+        "at": "2026-11-28T17:06:12.040Z",
+        "agent": "codex-kvis-windows-signing",
+        "action": "CLAIM",
+        "note": "claimed governance"
+      },
+      {
+        "at": "2026-11-28T17:09:06.715Z",
+        "agent": "codex-kvis-windows-signing",
+        "action": "PROGRESS",
+        "note": "已准备独立 Windows 签名流水线候选。2.1.89 产品源码尚待主线承接，已列明公钥、私钥与工件验签条件。",
+        "evidence": "docs/changes/2026-11-29-windows-signed-installer/verification.md",
+        "sha": "d08c61c9a94e3b4da30bd9f0198acae821129c60"
+      },
+      {
+        "at": "2026-11-28T17:14:12.428Z",
+        "agent": "codex-kvis-windows-signing",
+        "action": "PROGRESS",
+        "note": "预审后将签名作业独立到受限 Environment，原 PR 和标签流程原样保留。验签同时绑定源版本、安装器、签名和实际配置摘要。",
+        "evidence": "docs/changes/2026-11-29-windows-signed-installer/verification.md",
+        "sha": "4b84a345b132b4fdd1c916979be72b4244fd1374"
+      }
+    ],
+    "lock": {
+      "agent": "codex-kvis-windows-signing",
+      "worktree": "D:/KK Design/.worktrees/TASK-WINDOWS-SIGNED-INSTALLER-20261129",
+      "branch": "codex/TASK-WINDOWS-SIGNED-INSTALLER-20261129",
+      "since": "2026-11-28T17:06:12.040Z"
+    },
+    "handoffTo": null,
+    "ownerRole": "task-owner:codex-kvis-windows-signing",
+    "displayStatus": "进行中",
+    "priority": "P2",
+    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "lastVerified": "2026-11-28"
   }
 ]

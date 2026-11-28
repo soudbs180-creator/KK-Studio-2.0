@@ -1,0 +1,154 @@
+name: windows-signed-installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      desktop_version:
+        description: Expected desktop version on the default branch
+        required: true
+        default: "2.1.89"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    environment: windows-signing
+    env:
+      KK_INSTALLER_SOURCE: ${{ github.sha }}
+      REQUESTED_DESKTOP_VERSION: ${{ inputs.desktop_version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@e2a55d2ffb04f378e9626c28d38b36d230d1e12f # stable
+        with:
+          toolchain: stable
+      - name: Verify source and repository versions
+        shell: pwsh
+        run: |
+          $source = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $source -cne $env:KK_INSTALLER_SOURCE) {
+            throw 'Checkout does not match the event source'
+          }
+          $versions = Get-Content config/platform-versions.json -Raw | ConvertFrom-Json
+          if ($versions.desktop -cne $env:REQUESTED_DESKTOP_VERSION) {
+            throw "Default branch desktop version $($versions.desktop) does not match the requested version"
+          }
+          npm run version:check
+          if ($LASTEXITCODE -ne 0) { throw 'Platform version check failed' }
+          npm run version:consistency
+          if ($LASTEXITCODE -ne 0) { throw 'Version consistency check failed' }
+      - name: Install and package locked dependencies
+        shell: pwsh
+        run: |
+          npm ci
+          if ($LASTEXITCODE -ne 0) { throw 'Locked dependency installation failed' }
+          npm run agent:package
+          if ($LASTEXITCODE -ne 0) { throw 'Agent packaging failed' }
+      - name: Build the signed Windows installer
+        shell: pwsh
+        env:
+          KK_UPDATER_PUBLIC_KEY: ${{ vars.KK_UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if (!$env:KK_UPDATER_PUBLIC_KEY -or !$env:TAURI_SIGNING_PRIVATE_KEY) {
+            throw 'Configure KK_UPDATER_PUBLIC_KEY and TAURI_SIGNING_PRIVATE_KEY before signing'
+          }
+          $config = Get-Content src-tauri/tauri.installer.conf.json -Raw | ConvertFrom-Json -AsHashtable
+          $config.bundle.createUpdaterArtifacts = $true
+          if (!$config.plugins) { $config.plugins = @{} }
+          if (!$config.plugins.updater) { $config.plugins.updater = @{} }
+          $config.plugins.updater.pubkey = $env:KK_UPDATER_PUBLIC_KEY
+          $override = Join-Path $env:RUNNER_TEMP 'kk-signed-installer.json'
+          $config | ConvertTo-Json -Depth 20 | Set-Content -Encoding utf8NoBOM $override
+          node node_modules/@tauri-apps/cli/tauri.js build --config $override
+          if ($LASTEXITCODE -ne 0) { throw 'Signed Windows installer build failed' }
+      - name: Write and verify immutable installer receipt
+        shell: pwsh
+        run: |
+          $installers = @(Get-ChildItem src-tauri/target/release/bundle/nsis -Filter '*-setup.exe' -File)
+          if ($installers.Count -ne 1) { throw 'Expected one NSIS installer' }
+          $installer = $installers[0]
+          $signature = $installer.FullName + '.sig'
+          if (!(Test-Path -LiteralPath $signature -PathType Leaf)) { throw 'Installer signature is missing' }
+          $output = Join-Path $env:RUNNER_TEMP 'desktop-signing-input'
+          npm run client:installer:receipt -- $installer.FullName $output
+          if ($LASTEXITCODE -ne 0) { throw 'Installer receipt creation failed' }
+          npm run client:installer:verify -- (Join-Path $output 'installer-receipt.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Installer receipt verification failed' }
+          Copy-Item -LiteralPath $signature -Destination $output
+          $override = Join-Path $env:RUNNER_TEMP 'kk-signed-installer.json'
+          Copy-Item -LiteralPath $override -Destination $output
+          [pscustomobject]@{
+            source = $env:KK_INSTALLER_SOURCE
+            desktopVersion = $env:REQUESTED_DESKTOP_VERSION
+            signingConfigSha256 = (Get-FileHash -LiteralPath $override -Algorithm SHA256).Hash.ToLowerInvariant()
+            signatureSha256 = (Get-FileHash -LiteralPath $signature -Algorithm SHA256).Hash.ToLowerInvariant()
+          } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM (Join-Path $output 'signing-receipt.json')
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-signing-input-${{ github.sha }}
+          path: ${{ runner.temp }}/desktop-signing-input
+          if-no-files-found: error
+          retention-days: 7
+
+  verify-signed-installer:
+    needs: installer
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: windows-signing-input-${{ github.sha }}
+          path: installer
+      - name: Verify the installer against the updater public key
+        shell: bash
+        env:
+          KK_UPDATER_PUBLIC_KEY: ${{ vars.KK_UPDATER_PUBLIC_KEY }}
+          REQUESTED_DESKTOP_VERSION: ${{ inputs.desktop_version }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          installers=(installer/*-setup.exe)
+          if (( ${#installers[@]} != 1 )); then
+            echo 'Expected one NSIS installer' >&2
+            exit 1
+          fi
+          package=${installers[0]}
+          jq -e --arg source "$GITHUB_SHA" --arg version "$REQUESTED_DESKTOP_VERSION" --arg package "${package##*/}" \
+            '.commit == $source and .versions.desktop == $version and .installer.path == $package' \
+            installer/installer-receipt.json > /dev/null
+          jq -e --arg source "$GITHUB_SHA" --arg version "$REQUESTED_DESKTOP_VERSION" \
+            '.source == $source and .desktopVersion == $version' installer/signing-receipt.json > /dev/null
+          installer_hash=$(jq -er '.installer.sha256' installer/installer-receipt.json)
+          signature_hash=$(jq -er '.signatureSha256' installer/signing-receipt.json)
+          config_hash=$(jq -er '.signingConfigSha256' installer/signing-receipt.json)
+          printf '%s  %s\n' "$installer_hash" "$package" "$signature_hash" "$package.sig" \
+            "$config_hash" installer/kk-signed-installer.json | sha256sum --check
+          test -n "$KK_UPDATER_PUBLIC_KEY"
+          jq -e --arg publicKey "$KK_UPDATER_PUBLIC_KEY" \
+            '.bundle.createUpdaterArtifacts == true and .plugins.updater.pubkey == $publicKey' \
+            installer/kk-signed-installer.json > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends minisign
+          printf '%s' "$KK_UPDATER_PUBLIC_KEY" | base64 --decode > "$RUNNER_TEMP/updater.pub"
+          base64 --decode "$package.sig" > "$RUNNER_TEMP/installer.minisig"
+          minisign -Vm "$package" -p "$RUNNER_TEMP/updater.pub" -x "$RUNNER_TEMP/installer.minisig"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: signed-desktop-${{ github.sha }}
+          path: installer/
+          if-no-files-found: error
+          retention-days: 90
