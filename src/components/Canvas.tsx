@@ -34,6 +34,7 @@ export default function Canvas(props: CanvasProps) {
   const {
     projectId,
     comfyRuntime,
+    onFlush,
     onAtomicChange,
     agentViewRef,
     onAgentViewChange,
