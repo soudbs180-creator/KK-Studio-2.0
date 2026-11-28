@@ -1,0 +1,41 @@
+{
+  "integratedCode": "8481e5fc8d83e4180e69d17ac585deb36fa63d16",
+  "sourceCommit": "04edc7e6a644100ac9be7c61eff3eadb27195fb3",
+  "executableSha256": "2787426e297074a108e1ae167d77e2717b813c85d7dbecd61084c10dd4be3441",
+  "runtime": "Windows isolated production WebView2 and real Codex app-server",
+  "sourceProviderModel": "v1-5-pruned-emaonly.safetensors",
+  "sourceProviderArtifactSha256": "27ca7127d6fa844c7483da2fec8f28bc210c933f58e59fcf059f7bcd04feae92",
+  "sourceWasPreviouslyGenerated": true,
+  "ocrDefaultWithoutParameter": true,
+  "composition": {
+    "assetRef": "asset-09c88f104627d032269bd518",
+    "width": 760,
+    "height": 460,
+    "format": "png",
+    "rendererVersion": "kk-layered-2d/1",
+    "runId": "formal-copy-a73c1caf-",
+    "templateId": "live-copy-display",
+    "templateVersion": 1,
+    "sourceAssets": [
+      "asset-27ca7127d6fa844c7483da2f"
+    ],
+    "imageSources": [
+      {
+        "assetId": "asset-27ca7127d6fa844c7483da2f",
+        "sha256": "27ca7127d6fa844c7483da2fec8f28bc210c933f58e59fcf059f7bcd04feae92"
+      }
+    ],
+    "textSlots": {
+      "headline": "瓷映天蓝"
+    },
+    "textModel": "gpt-6-astra",
+    "ocr": {
+      "checkedSourceAssets": 1,
+      "recognized": "瓷映天蓝"
+    }
+  },
+  "coldReopenSha256": "09c88f104627d032269bd518ae00700fae244426ee24f20952d364b4c1eace63",
+  "coldReopenOcr": "瓷 映 天 蓝",
+  "storageFailure": "actual IndexedDB write interrupted. Tool rejected, result absent from live canvas and browser storage. Retry saved one result.",
+  "userData": "isolated test project and fresh WebView profile"
+}
