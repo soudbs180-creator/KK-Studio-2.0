@@ -10690,5 +10690,153 @@
     "priority": "P2",
     "nextAction": "按验收条件完成实现、验证和文档同步",
     "lastVerified": "2026-11-27"
+  },
+  {
+    "id": "TASK-WHOLE-V1-20261121",
+    "title": "Desktop整包V1跑通、UI过关与基线迭代规矩",
+    "goal": "冻结Desktop整包V1完成定义，盘点能力，搁置旁路，消除挡整盘项并完成用户终验钉基线，之后按保基线-收新能力-抬基线迭代",
+    "scope": "docs/changes/2026-11-21-whole-product-v1, docs/governance/PROJECT_STATE.md, docs/governance/AI_HANDOFF.md, docs/PROGRESS.md, docs/governance/task-ledger.json；产品挡项仅限plan P0队列",
+    "acceptance": [
+      "scope-map标明已计入/补缺口/迁旧缝/演示以后且REAL勿重做",
+      "V1算进不算进与UI过关标准冻结；旁路nextAction搁置",
+      "用户walkthrough主路径与UI必选项通过并钉版本身份",
+      "iteration-rules在钉基线后生效；未终验不得宣称整包完成"
+    ],
+    "dependencies": [
+      "T5",
+      "BACKEND-TEXT-NODE",
+      "BACKEND-CONVERSATION"
+    ],
+    "owner": "codex-kvis-delivery",
+    "ownerRole": "implementer",
+    "branch": "codex/TASK-WHOLE-V1-20261121-owner-signoff",
+    "worktree": "D:/KK Design/.worktrees/TASK-WHOLE-V1-20261121",
+    "affectedModules": [
+      "docs/changes/2026-11-21-whole-product-v1",
+      "docs/governance/task-ledger.json",
+      "docs/governance/PROJECT_STATE.md",
+      "docs/governance/AI_HANDOFF.md",
+      "docs/PROGRESS.md"
+    ],
+    "status": "IN_PROGRESS",
+    "displayStatus": "进行中",
+    "priority": "P0",
+    "priorityRationale": "模块迭代缺少整包终验；整盘跑通是后续所有增量的前置",
+    "evidence": [
+      "docs/changes/2026-11-21-whole-product-v1/scope-map.md",
+      "docs/changes/2026-11-21-whole-product-v1/intent.md",
+      "docs/changes/2026-11-21-whole-product-v1/spec.md",
+      "docs/changes/2026-11-21-whole-product-v1/plan.md",
+      "docs/changes/2026-11-21-whole-product-v1/walkthrough.md",
+      "docs/changes/2026-11-21-whole-product-v1/iteration-rules.md",
+      "docs/changes/2026-11-21-whole-product-v1/verification.md",
+      "docs/changes/2026-11-21-whole-product-v1/blockers-queue.md",
+      "docs/changes/2026-11-21-whole-product-v1/acceptance/round-3.json"
+    ],
+    "verification": "用户于 2026-11-28 签认日常安装版 KK Design 2.1.89 的 Desktop V1 必选流程与 UI。版本摘要及三轮证据见 verification.md，合入门禁待验。",
+    "verificationResult": "NOT_VERIFIED",
+    "updated": "2026-11-28",
+    "lastVerified": "2026-11-22",
+    "nextAction": "候选通过全量 verify、交付检查与独审后，经授权提 PR，CI 通过且获批合入后关闭任务。",
+    "requirementRefs": [
+      "user:整盘跑通UI过关可持续迭代",
+      "docs/governance/PROJECT_GOALS.md",
+      "docs/features/BACKEND-ROADMAP.md"
+    ],
+    "featureIds": [
+      "FEAT-001",
+      "FEAT-002",
+      "FEAT-008",
+      "FEAT-009",
+      "FEAT-014",
+      "FEAT-015",
+      "FEAT-022",
+      "FEAT-023",
+      "FEAT-031",
+      "FEAT-032"
+    ],
+    "specRefs": [
+      "docs/changes/2026-11-21-whole-product-v1/spec.md",
+      "docs/changes/2026-11-21-whole-product-v1/scope-map.md"
+    ],
+    "currentPackage": "docs/changes/2026-11-21-whole-product-v1",
+    "blocker": "",
+    "module": "governance",
+    "kind": "governance",
+    "steps": [],
+    "log": [
+      {
+        "at": "2026-11-22T15:59:26.875Z",
+        "agent": "Codex",
+        "action": "PROGRESS",
+        "note": "保留已有工作与证据。共用分支的旧条目等待各自独立验收。"
+      },
+      {
+        "at": "2026-11-28T14:08:51.701Z",
+        "agent": "codex-kvis-delivery",
+        "action": "CLAIM",
+        "note": "claimed governance"
+      },
+      {
+        "at": "2026-11-28T14:12:27.680Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "2026-11-28 用户明确签认 Desktop V1 终验通过，日常 2.1.89 构建及 EXE 指纹已钉，主路径与 UI 按走查整体通过。专项交付零违规。",
+        "evidence": "docs/changes/2026-11-21-whole-product-v1/verification.md",
+        "sha": "bc92c7b5000294ab2778aca77b5508ef5d719b0a"
+      },
+      {
+        "at": "2026-11-28T14:12:28.475Z",
+        "agent": "codex-kvis-delivery",
+        "action": "SUBMIT",
+        "note": "submitted docs/changes/2026-11-21-whole-product-v1/acceptance/round-3.json",
+        "evidence": "docs/changes/2026-11-21-whole-product-v1/acceptance/round-3.json",
+        "sha": "bc92c7b5000294ab2778aca77b5508ef5d719b0a"
+      },
+      {
+        "at": "2026-11-28T14:12:29.399Z",
+        "agent": "codex-kvis-delivery",
+        "action": "RELEASE",
+        "note": "用户终验签认已按交付 SHA 登记和提交复核，释放治理锁。"
+      },
+      {
+        "at": "2026-11-28T14:14:27.787Z",
+        "agent": "codex-kvis-desktop-v1-record-reviewer",
+        "action": "REVIEW_PASS",
+        "note": "独审 ea81554dd14529317eaf0fbcca8c6cc1f9d76eda..bc92c7b5000294ab2778aca77b5508ef5d719b0a PASS。仅登记日常安装版 2.1.89 用户整体签认；EXE 与构建收据匹配，历史两轮原样，第 3 轮明确标注参考截图。普通 4→3、严格 90→89，86 条跨分支绑定逐条一致。"
+      },
+      {
+        "at": "2026-11-28T14:20:52.591Z",
+        "agent": "codex-kvis-delivery",
+        "action": "CLAIM",
+        "note": "claimed governance"
+      },
+      {
+        "at": "2026-11-28T14:21:24.515Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "Desktop V1 终验已通过。将三轮证据与交付包单独移植到官方主线候选，合入及任务关闭待候选门禁与独立复核。"
+      },
+      {
+        "at": "2026-11-28T14:23:12.012Z",
+        "agent": "codex-kvis-delivery",
+        "action": "CLAIM",
+        "note": "claimed governance"
+      },
+      {
+        "at": "2026-11-28T14:26:04.120Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "用户于 2026-11-28 签认日常安装版 KK Design 2.1.89 的 Desktop V1 必选流程与 UI。版本摘要及三轮证据见 verification.md，合入门禁待验。\n候选通过全量 verify、交付检查与独审后，经授权提 PR，CI 通过且获批合入后关闭任务。"
+      }
+    ],
+    "lock": {
+      "agent": "codex-kvis-delivery",
+      "worktree": "D:/KK Design/.worktrees/TASK-WHOLE-V1-20261121",
+      "branch": "codex/TASK-WHOLE-V1-20261121-owner-signoff",
+      "since": "2026-11-28T14:23:12.012Z"
+    },
+    "handoffTo": null,
+    "reviewedBy": "codex-kvis-desktop-v1-record-reviewer"
   }
 ]

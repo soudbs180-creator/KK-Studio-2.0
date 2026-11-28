@@ -1,0 +1,55 @@
+{
+  "round": 2,
+  "cases": [
+    {
+      "id": "desktop-v1-real-text-and-reopen",
+      "platform": "desktop",
+      "entryPoint": "日常 KK Design 2.1.89 本地 Codex 对话及项目库",
+      "action": "复验 Codex 启动，发送一次真实文本请求，退出并打开同一项目。",
+      "expected": "同一条真实回复在原生项目快照及重开界面均完整显示。",
+      "observed": "Codex 已启动，同一线程只发送一次。回复重开后仍可读，快照中只有一条对应的助手结果。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log",
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "daily-2.1.89-codex-text-replay.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "codex-response-before-exit.jpg"
+        },
+        {
+          "type": "screenshot",
+          "file": "codex-response-reopened.jpg"
+        }
+      ]
+    },
+    {
+      "id": "desktop-v1-real-text-and-owner-signoff",
+      "platform": "desktop",
+      "entryPoint": "日常 KK Design 2.1.89 与原整包用户走查单",
+      "action": "复核真实文本证据及原用户走查签认。",
+      "expected": "真实文本及重开可回读，用户完成整包终验。",
+      "observed": "真实文本和重开通过，原规格要求的用户亲自终验尚无回执。",
+      "status": "uncertain",
+      "requiredEvidence": [
+        "runtime-log",
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "daily-2.1.89-codex-text-replay.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "codex-response-reopened.jpg"
+        }
+      ]
+    }
+  ]
+}

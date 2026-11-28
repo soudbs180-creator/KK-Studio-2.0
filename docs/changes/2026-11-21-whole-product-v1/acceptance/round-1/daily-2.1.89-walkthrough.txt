@@ -1,0 +1,14 @@
+2026-11-28 Asia/Taipei. Desktop V1 日常安装包有限走查。
+入口 %LOCALAPPDATA%/Programs/KK Design/kk-studio.exe。ProductName KK Design，FileVersion 2.1.89。
+SHA-256 77dff7d14d1e6012deebcbd37aee3579a16ce23308c881aea99fa967ddcb61cf
+私有 Windows 桌面、独立 WebView profile 和本次独立 --data-dir。启动后 Tauri 实际根回读与隔离配置一致，sharedMemory=false。生产入口 tauri.localhost/assets/index-B2WSMsak.js。
+在项目库新建项目并进入画布，从添加资源插入 ComfyUI 工作流，选择本机模型并运行真实 SD 1.5。ComfyUI 0.34.1，NVIDIA RTX 5080，输入输出使用隔离目录。生成结果通过应用原生资产接口持久化。
+输出 PNG 409469 bytes，512 × 512，SHA-256 f82613092f6266d06802f781b2cccb69f789412935332ec9b3735846e239fdad。独立核对 ComfyUI 输出文件与应用归档的字节摘要相等。
+保存并退出，进程退出码 0。早先重开节点定位超时，当时截图与持久快照已有节点。随后冷启同一安装包，从项目库打开同一项目，验证图像已完整解码，读回同一 assetId、输出节点、结果连线和 PNG 字节，再正常退出。复核过程中前端未捕获页面异常。
+模型接入使用未监听的本地地址，提示「无法连接本机 ComfyUI」。改用真实服务，提示「连接已保存，可选择本地图片编辑工作流。」独立配置回读仅有有效本机地址，失败地址未保存。返回画布后草稿和图像保持。
+个人资料显示「当前设备尚未连接云端账户。」套餐与用量显示本地模式仅统计本机用量。没有把视频界面入口作为生成通过凭据。
+隔离环境文本会话显示 Codex app-server exited: 1。只输入本地验收草稿，没有向真实文本通道发送，本次没有文本结果和用户终验。未升级当前整包基线。
+
+两份连接截图以相同画面和尺寸重新编码以满足附件大小限制。原始截图另存于本地证据目录。
+connection-failure.jpg 原件 SHA-256 7306eefe8f48397ccb5dcd7a7b1e9464212e190f8d8f937e01920356f2e848ac
+connection-restored.jpg 原件 SHA-256 e9c94735fe5f856636d06d449d84e50556fa5894a037c13cb37bf7276dd9ce76
