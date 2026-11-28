@@ -13,7 +13,7 @@ import {
   loadStoredAsset,
   storeGeneratedAsset,
 } from "../features/creation/index.ts";
-import { canonicalJson } from "../features/projects/index.ts";
+import { canonicalJson } from "../domain/canonicalJson.ts";
 
 import {
   defaultsToDesignOcr,
