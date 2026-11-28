@@ -77,9 +77,9 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 | 65 | [2026-11-09-companion-backup-import](../2026-11-09-companion-backup-import/spec.md)，契约与验收 | [已重新验证](../2026-11-09-companion-backup-import/acceptance/round-1.json) |
 | 66 | [2026-11-09-figma-ui-align](../2026-11-09-figma-ui-align/spec.md)，Spec：Figma 对齐范围 | [390/320 复验及相邻设置](../2026-11-09-figma-ui-align/acceptance/round-1.json) |
 | 67 | [2026-11-09-local-closure](../2026-11-09-local-closure/spec.md)，验收与存储保护规格 | [已补本地范围复验](../2026-11-09-local-closure/acceptance/round-1.json) |
-| 68 | [2026-11-10-agent-presence](../2026-11-10-agent-presence/spec.md)，Agent 多光标 Presence 规格 | [实现缺口](../2026-11-10-agent-presence/verification.md)。缺多 Agent 光标覆盖层、作用域传输和生命周期回收。 |
+| 68 | [2026-11-10-agent-presence](../2026-11-10-agent-presence/spec.md)，Agent 多光标 Presence 规格 | [领域阶段及待验项](../2026-11-10-agent-presence/verification.md)。已补作用域、坐标与心跳清理。覆盖层和真实 SSE 待验。 |
 | 69 | [2026-11-10-closeout-freeze](../2026-11-10-closeout-freeze/spec.md)，收口冻结与整合登记规范 | [回读原冻结登记](../2026-11-10-closeout-freeze/acceptance/round-1.json) |
-| 70 | [2026-11-10-design-composer](../2026-11-10-design-composer/spec.md)，代码驱动设计排版与自动合成规格 | [实现缺口](../2026-11-10-design-composer/verification.md)。缺三层身份链、文案槽位渲染与生产回写。 |
+| 70 | [2026-11-10-design-composer](../2026-11-10-design-composer/spec.md)，代码驱动设计排版与自动合成规格 | [领域阶段及待验项](../2026-11-10-design-composer/verification.md)。已补槽位与来源。实际渲染及回写待验。 |
 | 71 | [2026-11-10-onboarding-primary-agent](../2026-11-10-onboarding-primary-agent/spec.md)，首次引导选择主 Agent 规格（未来需求，未实现） | [原已实施契约与持久化复验](../2026-11-10-onboarding-primary-agent/acceptance/round-1.json) |
 | 72 | [2026-11-10-parallel-b-figma-ui](../2026-11-10-parallel-b-figma-ui/spec.md)，Evidence matrix scope | [原浏览器 23/23](../2026-11-10-parallel-b-figma-ui/acceptance/round-1.json) |
 | 73 | [2026-11-10-ui-contract-fix-r2](../2026-11-10-ui-contract-fix-r2/spec.md)，UI contract fix scope | [已重新验证](../2026-11-10-ui-contract-fix-r2/acceptance/round-1.json) |
@@ -91,7 +91,7 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 | 79 | [2026-11-11-plugin-kernel-a1](../2026-11-11-plugin-kernel-a1/spec.md)，Spec：插件底座契约与加载器 | [已重新验证](../2026-11-11-plugin-kernel-a1/acceptance/round-1.json) |
 | 80 | [2026-11-11-plugin-mcp-projection-a2](../2026-11-11-plugin-mcp-projection-a2/spec.md)，A2 投影契约 | [已重新验证](../2026-11-11-plugin-mcp-projection-a2/acceptance/round-1.json) |
 | 81 | [2026-11-11-r2-regression](../2026-11-11-r2-regression/spec.md)，范围与验收 | [原门禁文档及新生产复验](../2026-11-11-r2-regression/acceptance/round-1.json) |
-| 82 | [2026-11-11-unified-capability-contract](../2026-11-11-unified-capability-contract/spec.md)，统一能力与连接契约中枢规格（未来需求，未实现） | [实现缺口](../2026-11-11-unified-capability-contract/verification.md)。缺共用状态、能力声明、动作回执和接入对象权威配置。 |
+| 82 | [2026-11-11-unified-capability-contract](../2026-11-11-unified-capability-contract/spec.md)，统一能力与连接契约中枢规格（未来需求，未实现） | [领域阶段及待验项](../2026-11-11-unified-capability-contract/verification.md)。已补共享状态和三值能力。动作与跨入口契约待验。 |
 | 83 | [2026-11-11-wave-k-l-m](../2026-11-11-wave-k-l-m/spec.md)，Wave K/L/M spec | [K 与 L 限定复验，M 保持待证](../2026-11-11-wave-k-l-m/acceptance/round-1.json) |
 | 84 | [2026-11-11-wave-o-buttons](../2026-11-11-wave-o-buttons/spec.md)，Wave O 规格与边界 | [已重新验证](../2026-11-11-wave-o-buttons/acceptance/round-1.json) |
 | 85 | [2026-11-12-ai-gateway-s1](../2026-11-12-ai-gateway-s1/spec.md)，S1 契约 | [已重新验证](../2026-11-12-ai-gateway-s1/acceptance/round-1.json) |
@@ -157,3 +157,9 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 - Desktop V1 纠正走查脚本的 Codex 隔离目录准备。日常 2.1.89 订阅真实文本及重开读回已验，用户整包走查仍开放。
 - 普通 Chat 恢复并核对原 Native 下载、归档和本地提交终端回执。服务端逐图额度仍未证实。
 - 新轮次只追加两包已证实事项，未关闭用户终验和额度缺口。
+
+## 2026-11-28 三项领域实现
+
+- Agent Presence 提交 d3ee7f29，设计合成器 fd510f40，统一能力中枢 19017c3d。三条独立分支共有 46 项定向用例及各自类型检查通过。
+- 三条分支的治理诊断与共同基线 de315665 逐条一致。三项后续仍需各自生产接线和现场证据，编号验收计数保持 97/100。
+- Windows 签名等待安装器，86 条跨分支绑定排在历史运行验收之后。
