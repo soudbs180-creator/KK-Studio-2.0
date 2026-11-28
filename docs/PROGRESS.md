@@ -1,5 +1,9 @@
 # 当前进度
 
+## 2026-11-28 Desktop V1 用户终验通过
+
+用户签认日常安装版 KK Design 2.1.89 的必选主流程和 UI。已登记版本、构建输入与可执行文件摘要。普通 Chat 等逐图额度回执，Presence 等手机真机，Windows 签名等安装器，86 条跨分支绑定最后处理。[终验记录](changes/2026-11-21-whole-product-v1/verification.md)
+
 ## 2026-11-27 KVIS 历史交付复核
 
 同口径 183 条诊断降至 101 条。15 个包补齐 49 份出处文档和 12 条绑定，另有 6 个包补录现行生产浏览器验收。剩余 100 个历史验收轮次和 1 次 Windows 签名覆盖升级仍待证据。按当前分支合流口径，另有 86 条跨分支绑定诊断。[历史复核记录](changes/2026-11-27-kvis-format-delivery/historical-core-reconciliation.md)

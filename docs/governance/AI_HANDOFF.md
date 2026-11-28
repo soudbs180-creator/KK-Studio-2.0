@@ -2,7 +2,7 @@
 
 - docId: AI_HANDOFF
 - status: current
-- updatedAt: 2026-11-23
+- updatedAt: 2026-11-28
 - source: `docs/governance/PROJECT_STATE.md`
 - supersededBy: null
 
@@ -23,8 +23,8 @@
 
 | 用途 | 权威 | 当前钉死值 |
 | --- | --- | --- |
-| 日常 Desktop 产品 | 已安装包 | `%LocalAppData%\Programs\KK Design\kk-studio.exe` · ProductName **KK Design** · FileVersion **2.1.88** · mtime **2026-11-22 21:44:12+08** · SHA256 `49B68581F5ABB835EE7CDC60C82285AE5CD552DE83F691AB474E559138B40A30` |
-| 工程源码 | `D:/KK Design` `main` | 与 `origin/main` 对齐；源码声明 Desktop 约 2.1.43，**低于**日常 2.1.88 |
+| 日常 Desktop 产品 | 已安装包 | `%LocalAppData%\Programs\KK Design\kk-studio.exe` · **KK Design 2.1.89** · mtime **2026-11-26 17:46:30+08** · SHA-256 `77DFF7D14D1E6012DEEBCBD37AEE3579A16CE23308C881AEA99FA967DDCB61CF` |
+| 工程源码 | `D:/KK Design` `main` | 源码以实时 Git 为准；日用版身份以安装收据为准 |
 | 过渡仓 | 退役 | `D:/KK Design/.tmp/` 只读，禁止启动 |
 
 **硬规则**：走查、验收、帮用户点 UI，一律只用上述日常安装包。不得用 `.tmp` 候选、过渡仓、旧 2.1.81 备份、或其他 worktree `target/release` 冒充「最新」。
@@ -33,13 +33,13 @@
 
 ## Desktop 唯一日常入口（强制）
 
-- **只许**：桌面「KK Design」→ `C:\Users\Administrator\AppData\Local\Programs\KK Design\kk-studio.exe`（**2.1.88**；SHA256 `49B68581F5ABB835EE7CDC60C82285AE5CD552DE83F691AB474E559138B40A30`）
+- **只许**：桌面「KK Design」→ `C:\Users\Administrator\AppData\Local\Programs\KK Design\kk-studio.exe`（**2.1.89**，版本身份见上表）
 - **禁止启动**：`.tmp/whole-v1-desktop/`、`%LocalAppData%\KK Studio\kk-studio.exe`、sandbox/`target/release` 历史副本、任何 quarantine 内旧 EXE（含已备份的 2.1.81）、过渡仓产物
 - 旧误用包已隔离：`D:/KK Design/.tmp/quarantine-old-desktop-20261122-214658/`；Agent **不得**再打开旧 UI / 旧候选包
 
-## 当前恢复入口：Desktop 整包 V1（2026-11-21；入口已于 2026-11-22 纠正）
+## Desktop 整包 V1 用户终验通过（2026-11-28）
 
-先读 [intent](../changes/2026-11-21-whole-product-v1/intent.md)、[scope-map](../changes/2026-11-21-whole-product-v1/scope-map.md)、[spec](../changes/2026-11-21-whole-product-v1/spec.md)、[plan](../changes/2026-11-21-whole-product-v1/plan.md)、[walkthrough](../changes/2026-11-21-whole-product-v1/walkthrough.md)、[verification](../changes/2026-11-21-whole-product-v1/verification.md)、[blockers-queue](../changes/2026-11-21-whole-product-v1/blockers-queue.md)。账本任务 TASK-WHOLE-V1-20261121。收口期不新开 Mobile/发布/规则旁路。P0-1/P0-6 已落地；浏览器 P0-7 UI 抽查（去赘字/压密度/行距/矮屏）已过；fixture 文本/图片已 PASS。**下一步唯一完成门禁**：用户用**上述唯一日常安装包**按 walkthrough 做真实文本/图片 + 重开，通过后钉基线并启用 [iteration-rules](../changes/2026-11-21-whole-product-v1/iteration-rules.md)。未走查不得宣称整包完成。`.tmp` 候选包已作废，不得再作终验入口。
+TASK-WHOLE-V1-20261121 的用户走查与版本身份已登记。查 [终验记录](../changes/2026-11-21-whole-product-v1/verification.md)、[走查单](../changes/2026-11-21-whole-product-v1/walkthrough.md) 和 [迭代规矩](../changes/2026-11-21-whole-product-v1/iteration-rules.md)。其余事项继续按用户指定顺序推进，86 条跨分支绑定最后处理。
 
 ## 模型网关 / 本地商店（2026-11-22，PARTIAL）
 

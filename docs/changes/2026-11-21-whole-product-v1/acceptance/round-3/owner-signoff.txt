@@ -1,0 +1,12 @@
+2026-11-28 Asia/Taipei
+Task ID TASK-WHOLE-V1-20261121
+用户签认原话「Desktop V1 终验通过，帮我把结果登记一下。其他按原计划等，86 条跨分支绑定最后处理。」
+签认范围为发给用户的 Desktop V1 必选主路径和 UI。用户给出整体验收结论。
+终验入口为桌面「KK Design」，已核对运行进程和快捷方式实际指向同一个日常安装版。
+Executable C:\Users\Administrator\AppData\Local\Programs\KK Design\kk-studio.exe
+Desktop version 2.1.89
+Data root D:/KK Design/user-data
+Executable SHA-256 77dff7d14d1e6012deebcbd37aee3579a16ce23308c881aea99fa967ddcb61cf
+Installed build receipt input SHA-256 48b97d2f004291641c2bd85ec145aed2d6f1d66e26e87b5c54a2ceda8eeb96b5
+第 1、2 轮记录同一安装版的独立运行证据，本轮安装文件摘要实测与两轮一致。
+reference-round-2-codex-reopened.jpg 逐字节复制自第 2 轮已有截图，供版本和重开显示参考。用户本次以聊天文字签认。

@@ -2,7 +2,7 @@
 
 - docId: PROJECT_STATE
 - status: current
-- updatedAt: 2026-11-23
+- updatedAt: 2026-11-28
 - source: `docs/governance/task-ledger.json`
 - supersededBy: null
 
@@ -11,15 +11,15 @@
 | 项目 | 当前事实 |
 | --- | --- |
 | 正式工程 | D:/KK Design 的 Git 主库。承接分支和协调账本均登记在主仓的 .worktrees。 |
-| 版本 | 桌面候选 2.1.89，日用 2.1.88。正式发布与安装验收依赖真实工件回执。 |
+| 版本 | 日用 KK Design 2.1.89 已通过 Desktop V1 用户终验。签名安装器的覆盖升级验收仍待工件。 |
 | 当前任务 | 处理主线迁移、任务快照、首启和设置浮框。见[本次验证](../changes/2026-11-22-release-2189-consolidation/verification.md)。 |
 | 旧工作树 | 旧目录仍有未提交改动。具体状态以本次工作区清册与 Git 为准。 |
 
 **唯一工程仓库（2026-11-22 纠正）**：产品名 **KK Design**；canonical checkout 为 `D:/KK Design`（`main` / `origin/main`）。过渡路径 `D:/KK Design` 已退役并隔离至 `D:/KK Design/.tmp/`（若存在），禁止再作日常开发或启动源。下文历史快照中的 `canonicalRepository: D:/KK Design` 仅保留原时点，不覆盖本条。
 
-**日常最新（2026-11-22 已晋升）**：已安装包 **KK Design 2.1.88**（`%LocalAppData%\Programs\KK Design\kk-studio.exe`，SHA256 `49B68581…B40A30`，mtime 2026-11-22 21:44+08）。由用户「保证最新」授权从 FULL-PRODUCT 工作树晋升；旧 2.1.81 已备份 quarantine。工程 `main` 源码声明约 2.1.43，**不得**再冒充日常。详见 [AI_HANDOFF](AI_HANDOFF.md)。
+2026-11-22 的日常晋升记录保留在 [AI_HANDOFF](AI_HANDOFF.md)。2026-11-28 终验使用桌面「KK Design」快捷方式指向的 2.1.89，实际安装文件和构建收据已核对。
 
-当前整盘收口任务 TASK-WHOLE-V1-20261121（IN_PROGRESS / NOT_VERIFIED）：目标为 Desktop 整包跑通、主路径 UI 过关并钉基线，之后按保基线→收新能力→抬基线迭代。能力地图与算进/不算进见[整包地图](../changes/2026-11-21-whole-product-v1/scope-map.md)；范围与终验见[规格](../changes/2026-11-21-whole-product-v1/spec.md)；用户走查单见[walkthrough](../changes/2026-11-21-whole-product-v1/walkthrough.md)；迭代规矩见[iteration-rules](../changes/2026-11-21-whole-product-v1/iteration-rules.md)。FEAT-001/014 已计入且勿重做；PROTOTYPE（视频/账号/积分等）与 Mobile/Web 整包不进 V1 完成标准。61 条旁路开放任务已在账本 `nextAction` 标明 V1 搁置，解冻条件为用户终验钉基线或明确解冻。整包产品完成仍待用户 Desktop 走查；模块历史 PASS 与浏览器 preview 走查不代填 Desktop 终验。**唯一日常 Desktop 入口**：`C:\Users\Administrator\AppData\Local\Programs\KK Design\kk-studio.exe`（**2.1.88**，SHA256 `49B68581…B40A30`）；旧包已 quarantine。P0 进展见 [blockers-queue](../changes/2026-11-21-whole-product-v1/blockers-queue.md)。
+TASK-WHOLE-V1-20261121 的 Desktop V1 用户终验已通过。已登记日常安装版 2.1.89 作为 Desktop V1 基线，后续增量遵循现有 [迭代规矩](../changes/2026-11-21-whole-product-v1/iteration-rules.md)。终验范围和版本身份见 [整包地图](../changes/2026-11-21-whole-product-v1/scope-map.md) 与 [终验记录](../changes/2026-11-21-whole-product-v1/verification.md)。用户要求普通 Chat、Presence、Windows 签名按原计划等待，86 条跨分支绑定最后处理。
 
 桌面模型出站候选 2.1.43 在 TASK-KKD-DESKTOP-PROXY-20261121 独立工作树实现（V1 收口期搁置旁路）。范围与运行证据见[桌面模型代理验证](../changes/2026-11-21-desktop-provider-proxy/verification.md)。
 
