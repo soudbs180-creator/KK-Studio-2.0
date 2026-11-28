@@ -19,6 +19,7 @@ const evidence = path.join(
 );
 const isolated = path.join(evidence, "isolated");
 const dataRoot = path.join(isolated, "data");
+const codexHome = path.join(isolated, "codex-home");
 const cdp = "http://127.0.0.1:9348";
 const errors = [];
 let appPid,
@@ -28,7 +29,7 @@ let appPid,
   launchCount = 0;
 
 await mkdir(path.join(dataRoot, "projects"), { recursive: true });
-await mkdir(evidence, { recursive: true });
+await mkdir(codexHome, { recursive: true });
 const project = stageProject();
 project.stagePlans[0].stages[0].workItems[0].model = "gpt-stage-fixture";
 await mkdir(path.join(dataRoot, "providers"), { recursive: true });
@@ -129,7 +130,7 @@ async function launch() {
     ...process.env,
     KK_STAGE_LAUNCHER: path.join(root, "start-kk-studio.bat"),
     KK_STAGE_DATA: dataRoot,
-    CODEX_HOME: path.join(isolated, "codex-home"),
+    CODEX_HOME: codexHome,
     WEBVIEW2_USER_DATA_FOLDER: profile,
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
       "--remote-debugging-port=9348 --remote-debugging-address=127.0.0.1",

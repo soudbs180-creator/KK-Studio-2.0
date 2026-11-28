@@ -209,3 +209,7 @@ full lint通过（formal-final-lint.log），features38/governance152/Markdown13
 [编号轮次](acceptance/round-1.json)记录了两份实际原件。旧蓝球 SHA 与原下载记录一致。原正式任务 `2340fa4b` 也在现行数据根和旧 Native 数据根回读到可完整解码的原图、同一任务归档回执及单一画布节点。旧 Markdown 记录保留。恢复和校验均为只读。
 
 逐图服务端额度归属和完整的网页提交、原生下载阶段日志仍缺。本次凭原件完成历史归档核对，没有发送新任务。
+
+## 2026-11-28 恢复原下载和提交回执
+
+原 Codex 对话的终端输出记录 `2340fa4b` 先到 Downloaded，再经原 Native/App 到 Archived。回收的 PNG 1500598 字节、摘要、下载状态和归档回执一致。后续修复原提交全哈希 `3104867830913c57c25f21e7b25e86d9e0c8ce37`，提交及提交后核对终端原文已恢复。当前主仓没有该提交的 Git 对象。原回执 `quotaVerified=false`，仍缺逐图服务端额度。没有重发或重新下载。[新增轮次](acceptance/round-2.json)

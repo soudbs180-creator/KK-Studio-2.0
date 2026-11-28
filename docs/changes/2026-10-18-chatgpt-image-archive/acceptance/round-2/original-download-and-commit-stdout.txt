@@ -1,0 +1,32 @@
+2026-11-28 Asia/Taipei 恢复的原 Codex 任务终端输出。stdout 为 JSON 转义保存，按 UTF-8 解码后保留原换行和内容。仅四个相关命令的回执。无凭据字段。
+原任务 chat=01a14a8c-76ab-74f0-8dac-469b7ca81d7c
+[
+  {
+    "id": "exec-4bb8e4be-88b5-4ed2-a7d5-42b8c6c23924",
+    "turn": "01a14e76-9426-7563-9310-d3c9da2abc1a",
+    "exit": 0,
+    "stdout_sha256": "a73f1111aeef1ca12e235ea735a42ff3b92ff0d9e3ea12d49a08fd10bbfb61ec",
+    "stdout": "{\"jobs\":[1,1,1],\"status\":\"downloaded\",\"reason\":null,\"hasImageSha\":true}\r\n"
+  },
+  {
+    "id": "exec-52d2a729-ec79-4e92-b290-56515fa10ced",
+    "turn": "01a14e76-9426-7563-9310-d3c9da2abc1a",
+    "exit": 0,
+    "stdout_sha256": "2fe39b63edb836122919ad66cd2c7019d9f354ac4287d2beba4d5b066629ced7",
+    "stdout": "{\"stage\":\"static_selfcheck_passed\",\"liveConnectionOpened\":false,\"recoveryJobRequired\":true,\"freshSubmitAllowed\":false}\n{\n  \"schemaVersion\": 1,\n  \"mode\": \"readonly-lookup-continuation-with-original-unknown-and-no-download-burn\",\n  \"passed\": true,\n  \"recoveryJobId\": \"2340fa4b-eb36-4e11-b055-bbbad1a71a90\",\n  \"originalEpoch\": 1792315559623,\n  \"fullPromptSha256\": \"509864ae3014ed4e7981d7864d00f54e951efecc25af1fc44b92a9cb2529aa6c\",\n  \"formalGenerationTaskBound\": true,\n  \"quotaVerified\": false,\n  \"newModelRequests\": 0,\n  \"instrumentationScope\": \"Injected connection forwarded invocation attempts only; not Native acceptance, model admission, or billing; actual archive bridge unmodified\",\n  \"freshSubmitAllowed\": false,\n  \"automaticRetryAllowed\": false,\n  \"realRecoveryCalls\": 1,\n  \"recoveryCallCountVerified\": true,\n  \"replayRecoveryCalls\": 1,\n  \"priorReadinessFailureBound\": true,\n  \"historyNavigationVerified\": false,\n  \"priorReadinessProofSha256\": \"81b66eaff1da0dbf4a4a1c5546a4fdccc012d9e6d458762fbe43db8686bcf52f\",\n  \"priorInstrumentationFailureBound\": true,\n  \"priorProofSha256\": \"0add1f726f72fb84ad26d78cbc48a0b07c2ac4b920a7fd81fcbf7ef7b2473f06\",\n  \"before\": {\n    \"revision\": 3147,\n    \"projectCount\": 9,\n    \"taskCount\": 3,\n    \"blueCanonicalVerified\": true\n  },\n  \"actualModuleBinding\": {\n    \"pluginSpecifier\": \"/src/features/plugins/pluginLoader.ts\",\n    \"generationSpecifier\": \"/src/features/agent/subscriptionImageGeneration.ts\",\n    \"connectionSpecifier\": \"/src/features/agent/chatgptChatConnection.ts\",\n    \"generationSourceSha256\": \"c9570f074613f7c4a4387eb18aaf4d45e37f9db7652e1ff4269e2d74743c51e8\"\n  },\n  \"nativeCommands\": {\n    \"forwarded\": {\n      \"get_storage_root\": 1,\n      \"chatgpt_chat_get\": 1,\n      \"chatgpt_chat_recover\": 1,\n      \"chatgpt_chat_result\": 1,\n      \"chatgpt_chat_mark_archived\": 1\n    },\n    \"submitRejected\": 0,\n    \"otherRejected\": 0,\n    \"newModelRequests\": 0\n  },\n  \"outcome\": {\n    \"ok\": true,\n    \"safeStage\": \"pipeline_completed\",\n    \"safeReason\": null,\n    \"latestNativeStatus\": \"archived\"\n  },\n  \"receipt\": {\n    \"verified\": true,\n    \"source\": \"chatgpt-ordinary\",\n    \"jobId\": \"2340fa4b-eb36-4e11-b055-bbbad1a71a90\",\n    \"projectId\": \"project-mv926p63-2h6f1lbr\",\n    \"chatId\": \"legacy-codex\",\n    \"assetId\": \"asset-18ec1ed6ae59c91714adc50d\",\n    \"canvasNodeId\": \"chatgpt-a76216ef9cf46c0292402dab5a54daeb\",\n    \"sha256\": \"18ec1ed6ae59c91714adc50d172872a836e184fbbd5734e42a69055b7136a81d\",\n    \"bytes\": 1500598,\n    \"mime\": \"image/png\"\n  },\n  \"after\": {\n    \"revision\": 3148,\n    \"projectCount\": 9,\n    \"taskCount\": 3,\n    \"taskStatus\": \"archived\",\n    \"matchingCanvasNodes\": 1,\n    \"matchingCanonicalOriginals\": 1,\n    \"matchingSourceOrigins\": 1,\n    \"otherEightProjectsPreserved\": true,\n    \"priorNodesAndTasksPreserved\": true,\n    \"chatContentPreservedAllowingActiveUpdatedAtOnly\": true,\n    \"stagingRemoved\": true,\n    \"archivedRecoveryReplayUnchanged\": true,\n    \"oldModelBurnUnchanged\": true\n  },\n  \"capturedUtc\": \"2026-10-18T11:35:01.728Z\",\n  \"recoveryBurnCreated\": true,\n  \"priorFilesAndProofUnchanged\": true,\n  \"finalJournal\": {\n    \"jobs\": 3,\n    \"noAddedJobIds\": true,\n    \"sameOriginalTask\": true,\n    \"targetStatus\": \"archived\",\n    \"statusCounts\": {\n      \"archived\": 1,\n      \"blocked\": 2\n    }\n  },\n  \"oldModelBurnUnchanged\": true\n}\n"
+  },
+  {
+    "id": "exec-a53c4f47-80e1-4519-a88b-444d08d10c79",
+    "turn": "01a14f06-01d6-7f51-89d6-eb56fa6a38db",
+    "exit": 0,
+    "stdout_sha256": "b5b3733cb93eee9cd2250d5f286ec7303e71e2d3a89da7bc2e22c6caea52f5a6",
+    "stdout": "[feat/TASK-CHATGPT-IMAGE-POC-20261018-archive 31048678] fix(TASK-CHATGPT-IMAGE-POC-20261018): stabilize image recovery persistence\n 24 files changed, 1382 insertions(+), 117 deletions(-)\n create mode 100644 tests/unit/agentHostNoop.test.ts\n create mode 100644 tests/unit/nativeTaskHostNoop.test.ts\n create mode 100644 tests/unit/taskRecoveryNoop.test.ts\nSavedCommit=3104867830913c57c25f21e7b25e86d9e0c8ce37\r\n M src-tauri/gen/schemas/desktop-schema.json\n M src-tauri/gen/schemas/windows-schema.json\n"
+  },
+  {
+    "id": "exec-a2774509-f184-461c-a2e8-70b98ac7bd9b",
+    "turn": "01a14f06-01d6-7f51-89d6-eb56fa6a38db",
+    "exit": 0,
+    "stdout_sha256": "215cd7ac96dbeb7c8ab8873d75446c362df1544e18081f77edd49b64c03eb906",
+    "stdout": "Committed source matches all 12 reviewed and tested files; remaining generated schemas excluded\n"
+  }
+]
