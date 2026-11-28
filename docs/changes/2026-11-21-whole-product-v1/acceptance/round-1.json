@@ -1,0 +1,82 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "desktop-v1-installed-image-save-and-reopen",
+      "platform": "desktop",
+      "entryPoint": "日常 KK Design 2.1.89 安装包内的项目库和画布",
+      "action": "建项目，以本机 ComfyUI 模型生成一张图，保存并退出，再打开同一项目。",
+      "expected": "真正的 PNG 已归档且可在重开后显示，原始字节和结果连接一致。",
+      "observed": "用真实 SD 1.5 本机生成 512 × 512 PNG。重开后原生资产读取与生成时完全一致，画布连线保持。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log",
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "daily-2.1.89-walkthrough.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "local-image-reopened.jpg"
+        }
+      ]
+    },
+    {
+      "id": "desktop-v1-connection-and-local-account",
+      "platform": "desktop",
+      "entryPoint": "日常 KK Design 2.1.89 的模型接入、个人资料与项目画布",
+      "action": "检测未监听的本地 ComfyUI 地址，恢复可达地址并保存，核对账户提示，再返回画布。",
+      "expected": "错误可见，正确连接写入隔离配置，未连云端不会被描述成已连接，返回时工作不丢。",
+      "observed": "提示无法连接，恢复后保存并回读本机连接。账号显示未连云端，设置返回后草稿和已存图保持。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log",
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "daily-2.1.89-walkthrough.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "connection-failure.jpg"
+        },
+        {
+          "type": "screenshot",
+          "file": "connection-restored.jpg"
+        },
+        {
+          "type": "screenshot",
+          "file": "account-local-only.jpg"
+        }
+      ]
+    },
+    {
+      "id": "desktop-v1-real-text-and-owner-signoff",
+      "platform": "desktop",
+      "entryPoint": "日常 KK Design 2.1.89 的文本对话和原整包用户走查单",
+      "action": "走查隔离配置中的文本入口和原必选用户终验项。",
+      "expected": "取得真实文本过程及结果，并由用户完成整包主路径和 UI 验收。",
+      "observed": "隔离环境显示 Codex app-server exited: 1。本次仅在本地编辑草稿，尚无真实文本结果及用户终验。",
+      "status": "uncertain",
+      "requiredEvidence": [
+        "runtime-log",
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "daily-2.1.89-walkthrough.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "local-image-reopened.jpg"
+        }
+      ]
+    }
+  ]
+}

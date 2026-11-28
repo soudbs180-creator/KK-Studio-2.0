@@ -203,3 +203,9 @@ full lint通过（formal-final-lint.log），features38/governance152/Markdown13
 恢复树 npm ci --ignore-scripts 282依赖成功；Node定向47/47、实际main Native39/39通过，production Web重新构建 index-D5PsKgoC.js 与清理前一致；原有chunk提示与6项Rust警告保留。一次默认custom-protocol构建加载内嵌页面，手动dev导航被原生权限正确拒绝，未尝试恢复；正常原生命令关闭自有窗口后，改用 --no-default-features，实际main固定1421、9369仅main、默认root/原project+chat/真实archive bridge均通过。开发EXE SHA1655988065a95e75f12ae48cb154448847c6067eb9af89c2bf07410b4b91ccc7。曾在运行EXE时触发全target测试链接占用，保留失败log，改用精确 --bin 后39PASS，不放宽检查。
 
 首次恢复联调脚本在任何 get/recover 前即被不可写且不可配置的 __TAURI_INTERNALS__.invoke 属性赋值拒绝。旧 result 的预置 realRecoveryCalls=1 不能当作已转发RPC；native-existing-2340-instrumentation-precall-proof.json 记录实际调用0的代码/descriptor证据，账户windowOpen=false、journal原SHA530a30e6…不变、3任务和全部暂存缺席。旧脚本、guard、result全部保留并绑定SHA，不删除或重置。此时尚未下载或归档绿色图；仅修联调接线继续同一旧任务，不改原生安全限制，不发送新模型请求。
+
+## 2026-11-28 历史原件复核
+
+[编号轮次](acceptance/round-1.json)记录了两份实际原件。旧蓝球 SHA 与原下载记录一致。原正式任务 `2340fa4b` 也在现行数据根和旧 Native 数据根回读到可完整解码的原图、同一任务归档回执及单一画布节点。旧 Markdown 记录保留。恢复和校验均为只读。
+
+逐图服务端额度归属和完整的网页提交、原生下载阶段日志仍缺。本次凭原件完成历史归档核对，没有发送新任务。
