@@ -166,7 +166,8 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-KKD-FEATURE-ID-20261125 | 统一登记功能编号并收敛 FEAT-040 冲突 | REVIEW | 进行中 | P2 | none | CodexFeatureSync | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-IGNORE-USER-DATA-20261125 | 为本机运行数据和 KK Design 启动器补齐 Git 忽略 | REVIEW | 进行中 | P2 | none | CodexIgnore | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-FEATURE-RESERVE-20261127 | 预留 FEAT-041 至 FEAT-051 并衔接 KVIS 交付 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-reservation | 按验收条件完成实现、验证和文档同步 |
-| TASK-WHOLE-V1-20261121 | Desktop整包V1跑通、UI过关与基线迭代规矩 | IN_PROGRESS | 进行中 | P0 | T5, BACKEND-TEXT-NODE, BACKEND-CONVERSATION | codex-kvis-delivery | 候选通过全量 verify、交付检查与独审后，经授权提 PR，CI 通过且获批合入后关闭任务。 |
+| TASK-WHOLE-V1-20261121 | Desktop整包V1跑通、UI过关与基线迭代规矩 | DONE | 已完成 | P0 | T5, BACKEND-TEXT-NODE, BACKEND-CONVERSATION | codex-kvis-delivery | 按已验收的 Desktop V1 基线维护后续增量。 |
+| TASK-WHOLE-V1-SNAPSHOT-20261128 | 同步 Desktop V1 已关单的主线台账快照 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-desktop-v1-snapshot | 按验收条件完成实现、验证和文档同步 |
 
 ## TASK-MOD-GATE-BOOTSTRAP — 主线原生首建架构与目录基线
 
@@ -3215,7 +3216,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 
 - Goal: 冻结Desktop整包V1完成定义，盘点能力，搁置旁路，消除挡整盘项并完成用户终验钉基线，之后按保基线-收新能力-抬基线迭代
 - Scope: docs/changes/2026-11-21-whole-product-v1, docs/governance/PROJECT_STATE.md, docs/governance/AI_HANDOFF.md, docs/PROGRESS.md, docs/governance/task-ledger.json；产品挡项仅限plan P0队列
-- Display status: 进行中
+- Display status: 已完成
 - Priority: P0 — 模块迭代缺少整包终验；整盘跑通是后续所有增量的前置
 - Requirement refs: user:整盘跑通UI过关可持续迭代, docs/governance/PROJECT_GOALS.md, docs/features/BACKEND-ROADMAP.md
 - Feature IDs: FEAT-001, FEAT-002, FEAT-008, FEAT-009, FEAT-014, FEAT-015, FEAT-022, FEAT-023, FEAT-031, FEAT-032
@@ -3224,8 +3225,27 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Branch: `codex/TASK-WHOLE-V1-20261121-owner-signoff`
 - Worktree: `D:/KK Design/.worktrees/TASK-WHOLE-V1-20261121`
 - Modules: docs/changes/2026-11-21-whole-product-v1, docs/governance/task-ledger.json, docs/governance/PROJECT_STATE.md, docs/governance/AI_HANDOFF.md, docs/PROGRESS.md
-- Verification: NOT_VERIFIED — 用户于 2026-11-28 签认日常安装版 KK Design 2.1.89 的 Desktop V1 必选流程与 UI。版本摘要及三轮证据见 verification.md，合入门禁待验。
+- Verification: PASS — Desktop V1 用户终验 PASS。日常安装版 KK Design 2.1.89 的签认与三轮证据已由 PR #94 合入，合入提交 6696762ddd7a93134fab771efe6b6cd07432ed1b。已核对合入树与获批候选 02beb48427ede86323c768e9b8897534714deacb 一致。
 - Evidence: [docs/changes/2026-11-21-whole-product-v1/scope-map.md](../../docs/changes/2026-11-21-whole-product-v1/scope-map.md), [docs/changes/2026-11-21-whole-product-v1/intent.md](../../docs/changes/2026-11-21-whole-product-v1/intent.md), [docs/changes/2026-11-21-whole-product-v1/spec.md](../../docs/changes/2026-11-21-whole-product-v1/spec.md), [docs/changes/2026-11-21-whole-product-v1/plan.md](../../docs/changes/2026-11-21-whole-product-v1/plan.md), [docs/changes/2026-11-21-whole-product-v1/walkthrough.md](../../docs/changes/2026-11-21-whole-product-v1/walkthrough.md), [docs/changes/2026-11-21-whole-product-v1/iteration-rules.md](../../docs/changes/2026-11-21-whole-product-v1/iteration-rules.md), [docs/changes/2026-11-21-whole-product-v1/verification.md](../../docs/changes/2026-11-21-whole-product-v1/verification.md), [docs/changes/2026-11-21-whole-product-v1/blockers-queue.md](../../docs/changes/2026-11-21-whole-product-v1/blockers-queue.md), [docs/changes/2026-11-21-whole-product-v1/acceptance/round-3.json](../../docs/changes/2026-11-21-whole-product-v1/acceptance/round-3.json)
-- Next action: 候选通过全量 verify、交付检查与独审后，经授权提 PR，CI 通过且获批合入后关闭任务。
-- Last verified: 2026-11-22
+- Next action: 按已验收的 Desktop V1 基线维护后续增量。
+- Last verified: 2026-11-28
+- Updated: 2026-11-28
+
+## TASK-WHOLE-V1-SNAPSHOT-20261128 — 同步 Desktop V1 已关单的主线台账快照
+
+- Goal: 将 TASK-WHOLE-V1-20261121 的已合入终验和 DONE / PASS 同步到官方主线快照，仅包含文档与交付登记
+- Scope: 将 TASK-WHOLE-V1-20261121 的已合入终验和 DONE / PASS 同步到官方主线快照，仅包含文档与交付登记
+- Display status: 进行中
+- Priority: P2 — 未记录
+- Requirement refs: none
+- Feature IDs: none
+- Owner role: task-owner:codex-kvis-desktop-v1-snapshot
+- Acceptance: Desktop V1 快照身份、签认与合入收据可追溯; 其他任务、产品代码和原验收包保持原样
+- Branch: `codex/TASK-WHOLE-V1-SNAPSHOT-20261128`
+- Worktree: `D:/KK Design/.worktrees/TASK-WHOLE-V1-SNAPSHOT-20261128`
+- Modules: governance
+- Verification: NOT_VERIFIED — NOT_VERIFIED
+- Evidence: [docs/changes/2026-11-28-desktop-v1-ledger-closeout/verification.md](../../docs/changes/2026-11-28-desktop-v1-ledger-closeout/verification.md)
+- Next action: 按验收条件完成实现、验证和文档同步
+- Last verified: 2026-11-28
 - Updated: 2026-11-28

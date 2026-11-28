@@ -1,5 +1,9 @@
 # 当前进度
 
+## 2026-11-28 Desktop V1 关单快照
+
+PR #94 已登记 KK Design 2.1.89 的终验。任务已在共享协调台账关单，本次同步仓内快照为 `DONE / PASS`。[关单依据](changes/2026-11-28-desktop-v1-ledger-closeout/verification.md)
+
 ## 2026-11-28 Desktop V1 用户终验通过
 
 用户确认日常安装版 KK Design 2.1.89 的必选流程和 UI 通过。已登记可执行文件与构建输入的摘要，以及三轮验收证据。此前的源码与发布状态仍以各自的记录为准。[Desktop V1 终验](changes/2026-11-21-whole-product-v1/verification.md)
