@@ -81,6 +81,7 @@ import { CanvasMessageOrigin } from "./components/chat/CanvasMessageOrigin";
 import ImageLightbox from "./components/image-edit/ImageLightbox.tsx";
 import CreationStorageNotice from "./components/CreationStorageNotice";
 import { createProjectCanvas } from "./domain/projectCanvas";
+import { writeDesignCard } from "./domain/designCompositionWriteback.ts";
 import {
   createConfirmedVisualDraft,
   projectVisualReferences,
@@ -1499,33 +1500,36 @@ export default function App() {
                       onFlush={persistence.flush}
                       onPersistDesignCard={
                         activeProject
-                          ? async (item, position, assertCurrent) => {
+                          ? async (write, assertCurrent) => {
                               const projectId = activeProject.id;
+                              const writtenAt = Date.now();
                               await persistence.persistBeforePublish(
-                                (snapshot) => ({
-                                  ...snapshot,
-                                  projects: snapshot.projects.map((project) =>
-                                    project.id === projectId
-                                      ? {
-                                          ...project,
-                                          items: [
-                                            ...project.items.filter(
-                                              ({ id }) => id !== item.id,
-                                            ),
-                                            item,
-                                          ],
-                                          canvas: {
-                                            ...project.canvas,
-                                            positions: {
-                                              ...project.canvas.positions,
-                                              [item.id]: position,
-                                            },
-                                          },
-                                          updatedAt: Date.now(),
-                                        }
-                                      : project,
-                                  ),
-                                }),
+                                (snapshot, rebasing) => {
+                                  if (
+                                    !snapshot.projects.some(
+                                      ({ id }) => id === projectId,
+                                    )
+                                  ) {
+                                    if (rebasing) return snapshot;
+                                    throw new Error(
+                                      "项目已关闭，设计结果未写入。",
+                                    );
+                                  }
+                                  return {
+                                    ...snapshot,
+                                    projects: snapshot.projects.map(
+                                      (project) =>
+                                        project.id === projectId
+                                          ? writeDesignCard(
+                                              project,
+                                              write,
+                                              rebasing,
+                                              writtenAt,
+                                            )
+                                          : project,
+                                    ),
+                                  };
+                                },
                                 assertCurrent,
                               );
                               const live = creationRef.current;

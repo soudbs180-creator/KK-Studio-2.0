@@ -575,10 +575,10 @@
       "id": "settings-extensions",
       "name": "扩展与 MCP 设置页",
       "figma": { "page": "04-desktop", "nodeId": "47:822" },
-      "local": { "paths": ["src/components/settings/ExtensionsSettings.tsx", "src/components/settings/McpSettings.tsx", "src/components/settings/SkillsSettings.tsx", "src/components/settings/settings.css"] },
+      "local": { "paths": ["src/components/settings/ExtensionsSettings.tsx", "src/components/settings/McpSettings.tsx", "src/components/settings/InboundMcpSettings.tsx", "src/components/settings/InboundMcpTargets.tsx", "src/components/settings/SkillsSettings.tsx", "src/components/settings/settings.css"] },
       "tokens": ["--kk-settings", "--kk-tabs", "--kk-button"],
       "status": "FIGMA_READY",
-      "notes": "2026-11-10 Figma-first pass removed the duplicate usage card. Local parity is still pending."
+      "notes": "Desktop inbound MCP pairing uses Pen master C3d5GZ and its available and paired states vhWl6 and vaHTf. The runtime uses the shared settings rows and secondary actions."
     },
     {
       "id": "settings-storage",

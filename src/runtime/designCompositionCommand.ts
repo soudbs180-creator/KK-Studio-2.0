@@ -13,6 +13,7 @@ import {
   loadStoredAsset,
   storeGeneratedAsset,
 } from "../features/creation/index.ts";
+import { canonicalJson } from "../features/projects/index.ts";
 
 import {
   defaultsToDesignOcr,
@@ -105,7 +106,7 @@ export async function prepareDesignCard(
     throw new Error("设计结果节点编号已被占用。");
   if (stillPresent?.designComposition) {
     if (
-      JSON.stringify(stillPresent.designComposition) !== JSON.stringify(lineage)
+      canonicalJson(stillPresent.designComposition) !== canonicalJson(lineage)
     )
       throw new Error("设计结果已归档，请使用新节点编号运行不同的合成。");
     return { receipt: stillPresent.designComposition };
@@ -126,6 +127,7 @@ export async function prepareDesignCard(
   return {
     receipt: lineage,
     preview: readBack.preview,
+    mode: stillPresent ? ("enrich" as const) : ("insert" as const),
     card,
     position,
   };

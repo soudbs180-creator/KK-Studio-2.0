@@ -5,6 +5,7 @@ import type {
   SetStateAction,
 } from "react";
 import type { CanvasCollectionItem } from "../../domain/canvasItems";
+import type { DesignCardWrite } from "../../domain/designCompositionWriteback.ts";
 import type { ProjectCanvas } from "../../domain/projectCanvas";
 import type { CreationTask } from "../../features/creation/index.ts";
 import type { AgentCanvasBinding } from "./useAgentCanvasView";
@@ -15,8 +16,7 @@ export interface CanvasProps {
   comfyRuntime?: import("../../features/comfyui/index.ts").ComfyRuntimePort;
   onFlush?: () => Promise<void>;
   onPersistDesignCard?: (
-    item: CanvasCollectionItem,
-    position: { x: number; y: number },
+    write: DesignCardWrite,
     assertCurrent: () => void,
   ) => Promise<void>;
   operationDisabledReason?: string;

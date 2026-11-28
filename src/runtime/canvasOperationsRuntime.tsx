@@ -4,7 +4,7 @@ import {
   CanvasOpSchema,
   type CanvasOperationBridge,
 } from "../domain/canvasOperations.ts";
-import type { CanvasCollectionItem } from "../domain/canvasItems.ts";
+import type { DesignCardWrite } from "../domain/designCompositionWriteback.ts";
 import {
   exportCanvasImage,
   autoLayoutCanvas,
@@ -31,8 +31,7 @@ export function useCanvasOperationsRuntime(
     disabledReason?: string;
     flush?: () => Promise<void>;
     persistDesignCard?: (
-      item: CanvasCollectionItem,
-      position: { x: number; y: number },
+      write: DesignCardWrite,
       assertCurrent: () => void,
     ) => Promise<void>;
   },
@@ -119,13 +118,16 @@ export function useCanvasOperationsRuntime(
                 throw new Error("设计结果保存入口未连接。");
               await options.persistDesignCard(
                 {
-                  ...design.card,
-                  preview: design.preview,
-                  mediaWidth: design.receipt.width,
-                  mediaHeight: design.receipt.height,
-                  designComposition: design.receipt,
+                  mode: design.mode,
+                  position: design.position,
+                  item: {
+                    ...design.card,
+                    preview: design.preview,
+                    mediaWidth: design.receipt.width,
+                    mediaHeight: design.receipt.height,
+                    designComposition: design.receipt,
+                  },
                 },
-                design.position,
                 ensureCurrent,
               );
             }

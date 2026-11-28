@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createProject } from "../../src/domain/creationModel.ts";
+import { writeDesignCard } from "../../src/domain/designCompositionWriteback.ts";
 import {
   bindDesignComposition,
   describeRenderedAsset,
@@ -9,6 +11,65 @@ import {
 
 const frame = { x: 0, y: 0, width: 1, height: 1 };
 const appearance = { visible: true, locked: false, opacity: 1 };
+
+test("design writeback rebase keeps newer deletion, movement and ownership", () => {
+  const project = createProject({
+    kind: "text",
+    prompt: "",
+    model: "",
+    attachments: [],
+  });
+  const oldCard = {
+    id: "old",
+    kind: "image" as const,
+    assetId: "asset-layout",
+    title: "旧标题",
+    description: "",
+  };
+  const lineage = {
+    assetRef: oldCard.assetId,
+    width: 40,
+    height: 50,
+    format: "png" as const,
+    rendererVersion: "renderer",
+    runId: "run",
+    templateId: "template",
+    templateVersion: 1,
+    sourceAssets: [],
+    imageSources: [],
+    textSlots: {},
+  };
+  const write = {
+    mode: "enrich" as const,
+    item: { ...oldCard, designComposition: lineage },
+    position: { x: 10, y: 20 },
+  };
+  const deleted = { ...project, items: [] };
+  assert.equal(writeDesignCard(deleted, write, true, 1), deleted);
+  assert.throws(() => writeDesignCard(deleted, write, false, 1), /发生变化/);
+  const newPosition = { x: 30, y: 40 };
+  const renamed = { ...oldCard, title: "较新的标题" };
+  const moved = {
+    ...project,
+    items: [renamed],
+    canvas: { ...project.canvas, positions: { old: newPosition } },
+  };
+  const rebased = writeDesignCard(moved, write, true, 1);
+  assert.deepEqual(rebased.canvas.positions.old, newPosition);
+  assert.deepEqual(rebased.items[0], {
+    ...renamed,
+    designComposition: lineage,
+  });
+  const replaced = {
+    ...moved,
+    items: [{ ...renamed, assetId: "asset-replaced" }],
+  };
+  assert.equal(writeDesignCard(replaced, write, true, 1), replaced);
+  assert.equal(
+    writeDesignCard(replaced, { ...write, mode: "insert" }, true, 1),
+    replaced,
+  );
+});
 const template: DesignTemplate = {
   id: "poster",
   version: 2,

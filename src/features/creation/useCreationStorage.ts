@@ -300,13 +300,16 @@ export function useCreationStorage(
     }
   }
   function enqueuePersist(
-    update?: (snapshot: CreationSnapshot) => CreationSnapshot,
+    update?: (
+      snapshot: CreationSnapshot,
+      rebasing: boolean,
+    ) => CreationSnapshot,
     assertCurrent?: () => void,
   ): Promise<void> {
     const operation = queue.current.then(async () => {
       assertCurrent?.();
       const base = creationRef.current;
-      const candidate = update?.(base);
+      const candidate = update?.(base, false);
       const snapshot =
         candidate && candidate !== base
           ? { ...candidate, revision: base.revision + 1 }
@@ -330,10 +333,11 @@ export function useCreationStorage(
             live === base || !update
               ? snapshot
               : {
-                  ...update(live),
+                  ...update(live, true),
                   revision: Math.max(live.revision, snapshot.revision) + 1,
                 };
           creationRef.current = published;
+          if (published !== snapshot) persistCreationSnapshotSync(published);
           setCreation(published);
         }
         dirty.current = creationRef.current.revision > snapshot.revision;
@@ -486,7 +490,10 @@ export function useCreationStorage(
     retrySave: save,
     flush,
     persistBeforePublish(
-      update: (snapshot: CreationSnapshot) => CreationSnapshot,
+      update: (
+        snapshot: CreationSnapshot,
+        rebasing: boolean,
+      ) => CreationSnapshot,
       assertCurrent: () => void,
     ) {
       return enqueuePersist(update, assertCurrent);
