@@ -108,6 +108,8 @@ export function describeAgentOperation(
   }
   switch (op.type) {
     case "canvas_operation":
+      if (op.operation.op === "compose_design")
+        return `合成并归档 PNG，新增画布图片「${op.operation.payload.title}」`;
       return `画布原子操作 ${op.operation.op}：${JSON.stringify(op.operation.payload)}`;
     case "delete_node":
       return describeDeletion(op);

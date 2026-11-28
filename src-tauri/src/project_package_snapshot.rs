@@ -1100,6 +1100,7 @@ fn item(value: &Value) -> Result<(), String> {
             "imageEditContext",
             "imageEditPrompt",
             "imageEditReferenceIds",
+            "designComposition",
             "result",
         ],
         &["id", "title", "description", "kind"],
@@ -1108,6 +1109,94 @@ fn item(value: &Value) -> Result<(), String> {
 }
 
 fn item_fields(value: &Value) -> Result<(), String> {
+    if let Some(lineage) = value.get("designComposition") {
+        const REQUIRED: &[&str] = &[
+            "assetRef",
+            "width",
+            "height",
+            "format",
+            "rendererVersion",
+            "runId",
+            "templateId",
+            "templateVersion",
+            "sourceAssets",
+            "imageSources",
+            "textSlots",
+        ];
+        let allowed = [REQUIRED, &["textModel", "ocr"]].concat();
+        shape(lineage, "designComposition", &allowed, REQUIRED)?;
+        if value["kind"] != "image" || lineage["assetRef"] != value["assetId"] {
+            return Err(invalid("designComposition.assetRef"));
+        }
+        for name in [
+            "assetRef",
+            "rendererVersion",
+            "runId",
+            "templateId",
+            "textModel",
+        ] {
+            text(lineage, name, 1, 160)?;
+        }
+        number(lineage, "templateVersion", 1.0, MAX_SAFE_INTEGER, true)?;
+        number(lineage, "width", 1.0, 8192.0, true)?;
+        number(lineage, "height", 1.0, 8192.0, true)?;
+        enumeration(lineage, "format", &["png", "webp", "svg"])?;
+        let sources = lineage["sourceAssets"]
+            .as_array()
+            .ok_or_else(|| invalid("designComposition.sourceAssets"))?;
+        let receipts = lineage["imageSources"]
+            .as_array()
+            .ok_or_else(|| invalid("designComposition.imageSources"))?;
+        if sources.len() != receipts.len() || sources.len() > 1000 {
+            return Err(invalid("designComposition.imageSources"));
+        }
+        for (source, receipt) in sources.iter().zip(receipts) {
+            shape(
+                receipt,
+                "designComposition.imageSources",
+                &["assetId", "sha256", "provider", "model"],
+                &["assetId", "sha256"],
+            )?;
+            if source != &receipt["assetId"]
+                || !receipt["sha256"].as_str().is_some_and(|sha| {
+                    sha.len() == 64
+                        && sha
+                            .bytes()
+                            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+                })
+            {
+                return Err(invalid("designComposition.imageSources"));
+            }
+            text(receipt, "assetId", 1, 160)?;
+            text(receipt, "provider", 0, 80)?;
+            text(receipt, "model", 0, 120)?;
+        }
+        let slots = lineage["textSlots"]
+            .as_object()
+            .ok_or_else(|| invalid("designComposition.textSlots"))?;
+        if slots.len() > 500
+            || slots.iter().any(|(name, text)| {
+                name.is_empty()
+                    || name.encode_utf16().count() > 160
+                    || matches!(name.as_str(), "__proto__" | "prototype" | "constructor")
+                    || !text.as_str().is_some_and(|text| {
+                        !text.is_empty() && text.encode_utf16().count() <= 10000
+                    })
+            })
+        {
+            return Err(invalid("designComposition.textSlots"));
+        }
+        if let Some(ocr) = lineage.get("ocr") {
+            shape(
+                ocr,
+                "designComposition.ocr",
+                &["checkedSourceAssets", "recognized"],
+                &["checkedSourceAssets", "recognized"],
+            )?;
+            number(ocr, "checkedSourceAssets", 0.0, 1000.0, true)?;
+            text(ocr, "recognized", 1, 10000)?;
+        }
+    }
     if let Some(blueprint) = value.get("blueprint") {
         creative_fields::blueprint(blueprint)?;
     }

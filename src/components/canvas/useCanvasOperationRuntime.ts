@@ -21,6 +21,7 @@ export function useCanvasOperationRuntime(
     | "covered"
     | "operationDisabledReason"
     | "onAtomicChange"
+    | "onPersistDesignCard"
   >,
   controls: ReturnType<typeof useCanvasControls>,
   connections: Pick<
@@ -117,6 +118,7 @@ export function useCanvasOperationRuntime(
         props.operationDisabledReason ??
         (props.covered ? "请关闭当前面板后操作画布" : undefined),
       flush: props.onFlush,
+      persistDesignCard: props.onPersistDesignCard,
     },
   );
   return { operations, minimapVisible, setMinimapVisible };

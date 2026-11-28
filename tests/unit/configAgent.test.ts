@@ -348,3 +348,99 @@ test("inline credential text and unknown draft metadata are rejected before tran
   ])
     assert.throws(() => parseConfigToolInput("kk_config_propose", { draft }));
 });
+
+test("configuration receipts confirm read-back and replay one explicit action", async () => {
+  const f = fixture();
+  const current = await f.host.execute("kk_config_get", {});
+  const input = {
+    draft: f.draft,
+    expectedVersion: current.version,
+    requestId: "apply-verified",
+  };
+  const result = await f.host.execute("kk_config_apply", input);
+  assert.deepEqual(result.receipt, {
+    outcome: "committed",
+    action: "kk_config_apply",
+    requestId: input.requestId,
+    expectedVersion: current.version,
+    snapshotId: result.snapshotId,
+    version: result.version,
+  });
+  assert.deepEqual(await f.host.execute("kk_config_apply", input), result);
+  assert.deepEqual(f.trace, ["snapshot", "write", "notice"]);
+  await assert.rejects(
+    f.host.execute("kk_config_apply", {
+      ...input,
+      expectedVersion: "0000000000000000",
+    }),
+    /CONFIG_REQUEST_CONFLICT/,
+  );
+  assert.throws(
+    () =>
+      safeConfigToolResult("kk_config_apply", {
+        ...result,
+        receipt: {
+          ...(result.receipt as object),
+          requestId: "x",
+          version: "0000000000000000",
+        },
+      }),
+    /CONFIG_INVALID_RESULT/,
+  );
+});
+
+test("a write with unchanged read-back gives an uncertain receipt", async () => {
+  const f = fixture();
+  f.ports.write = async () => {
+    f.trace.push("no-effective-write");
+  };
+  const input = {
+    draft: f.draft,
+    expectedVersion: (await f.host.execute("kk_config_get", {})).version,
+    requestId: "apply-readback-missing",
+  };
+  const result = await f.host.execute("kk_config_apply", input);
+  assert.equal(result.status, "uncertain");
+  assert.equal(result.code, "CONFIG_READBACK_UNCONFIRMED");
+  assert.deepEqual(result.receipt, {
+    outcome: "uncertain",
+    action: "kk_config_apply",
+    requestId: input.requestId,
+    expectedVersion: input.expectedVersion,
+    snapshotId: result.snapshotId,
+    code: result.code,
+  });
+  assert.deepEqual(await f.host.execute("kk_config_apply", input), result);
+  assert.deepEqual(f.trace, ["snapshot", "no-effective-write"]);
+});
+
+test("an uncertain durable reservation prevents a repeat after host recreation", async () => {
+  const f = fixture();
+  let stored:
+    | import("../../src/features/providers/configAgent.ts").ConfigActionRecord
+    | undefined;
+  const save = f.ports.saveSnapshot;
+  f.ports.saveSnapshot = async (snapshot) => {
+    await save(snapshot);
+    stored = structuredClone(snapshot.actionRecord);
+  };
+  f.ports.loadAction = async (id) =>
+    stored?.requestId === id ? stored : undefined;
+  f.ports.updateAction = async () => {
+    throw new Error("disk write interrupted");
+  };
+  const input = {
+    draft: f.draft,
+    expectedVersion: (await f.host.execute("kk_config_get", {})).version,
+    requestId: "interrupted-config-receipt",
+  };
+  const first = await f.host.execute("kk_config_apply", input);
+  assert.equal(first.status, "uncertain");
+  assert.equal(first.code, "CONFIG_READBACK_UNCONFIRMED");
+  assert.equal(f.read()[0].model, "new-model");
+  assert.equal(stored?.inputHash.length, 64);
+  assert.doesNotMatch(JSON.stringify(stored), /new-model/);
+  const restarted = createConfigToolHost(f.ports);
+  assert.deepEqual(await restarted.execute("kk_config_apply", input), first);
+  assert.deepEqual(f.trace, ["snapshot", "write"]);
+});

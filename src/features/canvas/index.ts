@@ -67,6 +67,7 @@ export {
   updateImageLayer,
 } from "./layeredImageEditing.ts";
 export type { ImageLayerKind } from "./layeredImageEditing.ts";
+export { renderDesignComposition } from "./renderDesignComposition.ts";
 export { renderLayeredArtboard } from "./renderLayeredArtboard.ts";
 export { mergeImageDecomposition, mergeLayerSplit } from "./mergeLayerSplit.ts";
 export {

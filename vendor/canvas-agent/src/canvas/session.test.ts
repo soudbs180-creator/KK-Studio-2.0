@@ -775,12 +775,38 @@ test("scoped reads, writes, receipts and attachment IDs stay isolated during foc
     assert.equal(reconnected.events("tool_call").length, 0);
 });
 
+test("desktop pairing is read-only, scoped, replaceable, and revoked on expiry or disconnect", (t) => {
+    const session = new CanvasSession("");
+    const scope = { projectId: "one", chatId: "chat", epoch: "first" };
+    const binding = crypto.randomUUID();
+    const response = connect(session, "desktop", "", scope, binding);
+    t.after(() => response.close());
+    assert.throws(() => session.pairInboundMcp("desktop", scope, binding, true), /聊天|连接/);
+    session.updateState({ ...snapshot("one"), scope }, "desktop");
+    assert.throws(() => session.pairInboundMcp("desktop", scope, crypto.randomUUID(), true), /授权/);
+    const first = session.pairInboundMcp("desktop", scope, binding, true)!;
+    assert.equal(session.assertExternalTools("desktop", scope, first.token).profile, "inspect");
+    assert.throws(() => session.assertExternalTools("desktop", { ...scope, chatId: "other" }, first.token), /授权/);
+    const second = session.pairInboundMcp("desktop", scope, binding, true)!;
+    assert.throws(() => session.assertInboundMcp(first.token), /授权/);
+    assert.equal(session.pairInboundMcp("desktop", scope, binding, false), null);
+    assert.throws(() => session.assertInboundMcp(second.token), /授权/);
+    const expiring = session.pairInboundMcp("desktop", scope, binding, true)!;
+    const now = t.mock.method(Date, "now", () => expiring.expiresAt);
+    assert.throws(() => session.assertInboundMcp(expiring.token), /授权/);
+    now.mock.restore();
+    const final = session.pairInboundMcp("desktop", scope, binding, true)!;
+    assert.deepEqual(session.assertInboundMcp(final.token).scope, scope);
+    response.close();
+    assert.throws(() => session.assertInboundMcp(final.token), /授权/);
+});
+
 /** 创建用于测试的画布 SSE 连接。 */
-function connect(session: CanvasSession, clientId: string, activeThreadId = "", scope?: ChatScope) {
+function connect(session: CanvasSession, clientId: string, activeThreadId = "", scope?: ChatScope, binding?: string) {
     const response = new FakeSseResponse();
     const url = new URL(`http://127.0.0.1/events?clientId=${clientId}`);
     if (scope) url.searchParams.set("scope", JSON.stringify(scope));
-    session.openEvents(url, response as unknown as ServerResponse, activeThreadId);
+    session.openEvents(url, response as unknown as ServerResponse, activeThreadId, binding);
     return response;
 }
 

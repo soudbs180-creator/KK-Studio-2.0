@@ -5,6 +5,12 @@ import type {
   LayeredSceneLayer,
 } from "./layeredSceneGraph.ts";
 
+import {
+  fitCompositionText,
+  setLayerFont,
+  type TextLayoutRule,
+} from "./compositionTextLayout.ts";
+
 type Vector = Extract<LayeredSceneLayer, { kind: "Vector" }>;
 type Text = Extract<LayeredSceneLayer, { kind: "EditableText" }>;
 
@@ -48,37 +54,38 @@ function paintText(
   layer: Text,
   width: number,
   height: number,
+  rule?: TextLayoutRule,
 ) {
   const type = layer.typography;
-  ctx.font =
-    type.fontWeight +
-    " " +
-    type.fontSize +
-    "px " +
-    JSON.stringify(type.fontFamily);
-  if (type.fontFamily === "sans-serif")
-    ctx.font = type.fontWeight + " " + type.fontSize + "px sans-serif";
+  const layout = rule
+    ? fitCompositionText(ctx, layer, width, height, rule)
+    : { lines: layer.text.split("\n"), size: type.fontSize };
+  setLayerFont(ctx, type, layout.size);
   ctx.fillStyle = type.color;
   ctx.textBaseline = "top";
   ctx.textAlign = type.align === "justify" ? "left" : type.align;
-  ctx.letterSpacing = type.letterSpacing * type.fontSize + "px";
   const x =
     ctx.textAlign === "center"
       ? width / 2
       : ctx.textAlign === "right"
         ? width
         : 0;
-  const lineHeight = type.fontSize * type.lineHeight;
-  for (const [index, line] of layer.text.split("\n").entries()) {
+  const lineHeight = layout.size * type.lineHeight;
+  for (const [index, line] of layout.lines.entries()) {
     if (index * lineHeight >= height) break;
-    ctx.fillText(line, x, index * lineHeight, width);
+    if (rule) ctx.fillText(line, x, index * lineHeight);
+    else ctx.fillText(line, x, index * lineHeight, width);
   }
 }
 
 /** Preview and PNG export share precisely the same scene composition. */
 export async function renderLayeredArtboard(
   artboard: LayeredArtboard,
-  options?: { maxSide?: number; signal?: AbortSignal },
+  options?: {
+    maxSide?: number;
+    signal?: AbortSignal;
+    textLayout?: readonly TextLayoutRule[];
+  },
 ) {
   const { width, height } = artboard;
   const scale = Math.min(
@@ -103,6 +110,9 @@ export async function renderLayeredArtboard(
     images.set(id, next);
     return next;
   }
+  const textLayout = new Map(
+    options?.textLayout?.map((rule) => [rule.layerId, rule]),
+  );
   for (const layer of artboard.layers) {
     options?.signal?.throwIfAborted();
     if (!layer.visible || layer.opacity === 0) continue;
@@ -139,7 +149,8 @@ export async function renderLayeredArtboard(
       ctx.beginPath();
       ctx.rect(0, 0, w, h);
       ctx.clip();
-      if (layer.kind === "EditableText") paintText(ctx, layer, w, h);
+      if (layer.kind === "EditableText")
+        paintText(ctx, layer, w, h, textLayout.get(layer.id));
       else layer.shapes.forEach((shape) => paintShape(ctx, shape, w, h));
     }
     ctx.restore();

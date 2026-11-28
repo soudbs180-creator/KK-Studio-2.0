@@ -19,6 +19,7 @@ mod library_files;
 mod local_hardware;
 mod local_models;
 mod local_media;
+mod design_ocr;
 
 fn task_host_media_voice_id(id: &str) -> bool {
     id.len() <= 120
@@ -2403,6 +2404,7 @@ fn main() {
             library_files::list_library_files,
             library_files::read_library_file,
             asset_read,
+            design_ocr::recognize_design_png,
             local_media::edit_local_media,
             code_project::manage_code_project,
             local_media::project::edit_clip_project,

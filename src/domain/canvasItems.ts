@@ -108,6 +108,7 @@ export interface CanvasCollectionItem {
   node_rev?: number;
   imageEditDraft?: MaskDocument;
   layeredImage?: LayeredCanvasImage;
+  designComposition?: import("./designComposition.ts").DesignCompositionLineage;
   imageEditContext?: ImageEditContext;
   imageEditPrompt?: string;
   imageEditReferenceIds?: string[];

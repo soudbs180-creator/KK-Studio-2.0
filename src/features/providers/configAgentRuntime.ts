@@ -1,5 +1,10 @@
 import { isTauri } from "@tauri-apps/api/core";
-import { assertConfigPayloadSafe } from "../../domain/configTools.ts";
+import {
+  assertConfigPayloadSafe,
+  configActionReceiptSchema,
+  safeConfigToolResult,
+  type ConfigActionReceipt,
+} from "../../domain/configTools.ts";
 import {
   isConnectionReady,
   type ProviderConnection,
@@ -24,12 +29,32 @@ import { nativeComfyRuntime } from "../comfyui/index.ts";
 import {
   createConfigToolHost,
   mergeConfigRuntime,
+  type ConfigActionRecord,
   type ConfigSnapshot,
   type ConfigPluginSettingsPort,
 } from "./configAgent.ts";
 
 export const CONFIG_CREDENTIAL_EVENT = "kk:credential-request";
 export const CONFIG_CHANGED_EVENT = "kk:config-changed";
+let lastConfigActionReceipt: ConfigActionReceipt | undefined;
+
+export function getLastConfigActionReceipt() {
+  return lastConfigActionReceipt;
+}
+
+function publishConfigReceipt(
+  message: string,
+  snapshotId: string,
+  receipt?: ConfigActionReceipt,
+) {
+  if (receipt) lastConfigActionReceipt = receipt;
+  window.dispatchEvent(
+    new CustomEvent(CONFIG_CHANGED_EVENT, {
+      detail: { message, snapshotId, receipt },
+    }),
+  );
+}
+
 export const CONFIG_SNAPSHOTS_KEY = `${PROVIDER_CONNECTIONS_STORAGE_KEY}:ai-snapshots:v1`;
 /**
  * One shared pending request serves both app submissions and MCP callers, so
@@ -216,6 +241,40 @@ export function createBrowserConfigToolHost(
       );
     },
     loadSnapshot: async (id) => snapshots().find((item) => item.id === id),
+    loadAction: async (requestId) => {
+      const snapshot = snapshots().find(
+        (record) => record.actionRecord?.requestId === requestId,
+      );
+      const action = snapshot?.actionRecord;
+      if (!action) return undefined;
+      const receipt = configActionReceiptSchema.safeParse(
+        action.result?.receipt,
+      );
+      if (
+        !/^[a-f0-9]{64}$/.test(action.inputHash) ||
+        !receipt.success ||
+        receipt.data.requestId !== requestId ||
+        receipt.data.snapshotId !== snapshot.id
+      )
+        throw new Error("CONFIG_SNAPSHOT_INVALID");
+      safeConfigToolResult(receipt.data.action, action.result);
+      return action;
+    },
+    updateAction: async (snapshotId, action: ConfigActionRecord) => {
+      const records = snapshots();
+      const snapshot = records.find((record) => record.id === snapshotId);
+      if (
+        snapshot?.actionRecord?.inputHash !== action.inputHash ||
+        snapshot?.actionRecord?.requestId !== action.requestId
+      )
+        throw new Error("CONFIG_SNAPSHOT_INVALID");
+      assertConfigPayloadSafe(action);
+      snapshot.actionRecord = action;
+      window.localStorage.setItem(
+        CONFIG_SNAPSHOTS_KEY,
+        JSON.stringify(records),
+      );
+    },
     capabilities: configuredCapabilityStatus,
     requestCredential: (connection, signal) =>
       requestConfigCredential(connection, signal),
@@ -265,13 +324,9 @@ export function createBrowserConfigToolHost(
       );
       return { ok: true, modelCount: models.length };
     },
-    notify: (message, snapshotId) => {
-      window.dispatchEvent(
-        new CustomEvent(CONFIG_CHANGED_EVENT, {
-          detail: { message, snapshotId },
-        }),
-      );
-    },
+    notifyUncertain: (receipt) =>
+      publishConfigReceipt("写入未能确认", receipt.snapshotId, receipt),
+    notify: publishConfigReceipt,
     withLock: (run) =>
       withProviderStoreLock(
         isDesktopProviderDurable() || Boolean(window.navigator?.locks),

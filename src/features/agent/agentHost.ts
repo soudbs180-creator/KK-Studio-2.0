@@ -67,6 +67,9 @@ export interface AgentHostOptions {
   ): Promise<boolean>;
   commit(project: CreationProject): void;
   flush?(): Promise<void>;
+  flushForMutation?(
+    acquire: (savedRevision: number) => Promise<void>,
+  ): Promise<void>;
   generate(
     node: CanvasCollectionItem,
     prompt: string,
@@ -126,21 +129,55 @@ export function createAgentHost(options: AgentHostOptions) {
     const reason = getExecutionBlockReason();
     if (reason) throw new Error(reason);
   };
+  let canvasClock: { revision: number; inputs: readonly unknown[] } | undefined;
+  function getCanvasRevision() {
+    const revision = options.getRevision?.();
+    const project = options.getProject();
+    if (revision === undefined || !project) return revision;
+    const chat = activeChat(project);
+    // The storage counter advances on every transcript delta. Tool preconditions
+    // follow the canvas and its authoring context, not the transcript.
+    const inputs = [
+      project.id,
+      project.name,
+      project.activeChatId,
+      chat?.mainAgent,
+      chat?.agentThreadId ?? project.agentThreadId,
+      chat?.modelAllowlist,
+      project.items,
+      project.canvas,
+      project.tasks,
+      project.model,
+      project.providerCredentialRef,
+    ];
+    const previous = canvasClock;
+    if (
+      previous &&
+      inputs.every((input, index) => input === previous.inputs[index])
+    )
+      return previous.revision;
+    canvasClock = {
+      revision: Math.max(revision, (previous?.revision ?? -1) + 1),
+      inputs,
+    };
+    return canvasClock.revision;
+  }
   async function runMutation<T>(
     revision: number,
     signal: AbortSignal | undefined,
-    execute: () => Promise<T>,
+    execute: (assertCurrent: () => void) => Promise<T>,
+    getRevision: (() => number | undefined) | undefined = options.getRevision,
   ): Promise<T> {
     const scope = scopeKey();
     const check = () => {
       signal?.throwIfAborted();
       assertExecutable();
-      if (scopeKey() !== scope || options.getRevision?.() !== revision)
+      if (scopeKey() !== scope || getRevision?.() !== revision)
         throw new Error("ERR_REV_CONFLICT");
     };
     const run = async () => {
       check();
-      const result = await execute();
+      const result = await execute(check);
       await options.flush?.();
       return result;
     };
@@ -149,19 +186,25 @@ export function createAgentHost(options: AgentHostOptions) {
       return navigator.locks.request("kk:agent:creation", { signal }, run);
     }
     check();
-    await options.flush?.();
     const owner = crypto.randomUUID();
     try {
-      try {
-        await invoke("agent_mutation_begin", {
-          expectedRevision: revision,
-          owner,
-        });
-      } catch (error) {
-        throw new Error(
-          typeof error === "string" ? error : "ERR_AGENT_MUTATION_LOCK",
-          { cause: error },
-        );
+      const acquire = async (expectedRevision: number) => {
+        check();
+        try {
+          await invoke("agent_mutation_begin", { expectedRevision, owner });
+        } catch (error) {
+          throw new Error(
+            typeof error === "string" ? error : "ERR_AGENT_MUTATION_LOCK",
+            { cause: error },
+          );
+        }
+      };
+      if (options.flushForMutation) await options.flushForMutation(acquire);
+      else {
+        const storageRevision = options.getRevision?.();
+        if (storageRevision === undefined) throw new Error("ERR_REV_CONFLICT");
+        await options.flush?.();
+        await acquire(storageRevision);
       }
       return await run();
     } finally {
@@ -623,7 +666,7 @@ export function createAgentHost(options: AgentHostOptions) {
         canvas: project.canvas,
         selectedNodeIds: options.getView?.()?.getState().selectedNodeIds,
       });
-      const revision = options.getRevision?.();
+      const revision = getCanvasRevision();
       if (revision !== undefined) snapshot.revision = revision;
       snapshot.threadId = project.chats
         ? activeChat(project)?.agentThreadId
@@ -650,8 +693,12 @@ export function createAgentHost(options: AgentHostOptions) {
     ): Promise<AgentOpResult> {
       if (context?.mutation) {
         const { mutation, ...execution } = context;
-        return runMutation(mutation.expectedRevision, context.signal, () =>
-          applyRevisionedBatch(ops, execution),
+        return runMutation(
+          mutation.expectedRevision,
+          context.signal,
+          (assertMutationCurrent) =>
+            applyRevisionedBatch(ops, { ...execution, assertMutationCurrent }),
+          getCanvasRevision,
         );
       }
       const result: AgentOpResult = { applied: [], rejected: [], tasks: [] };
@@ -829,7 +876,28 @@ export function createAgentHost(options: AgentHostOptions) {
         if (!execute)
           result.rejected.push({ op, reason: "画布操作宿主未连接" });
         else {
-          const receipt = await execute(op.operation);
+          const operation = op.operation;
+          const run =
+            operation.op === "compose_design" ? operation.payload.run : null;
+          const receipt = await execute(
+            operation.op === "compose_design" &&
+              context?.textModel &&
+              run &&
+              typeof run === "object" &&
+              !Array.isArray(run)
+              ? {
+                  ...operation,
+                  payload: {
+                    ...operation.payload,
+                    run: {
+                      ...run,
+                      textModel: context.textModel,
+                    },
+                  },
+                }
+              : operation,
+            context?.assertMutationCurrent,
+          );
           if (receipt.success) {
             result.applied.push(op);
             if (receipt.data !== undefined)
@@ -930,11 +998,13 @@ export function createAgentHost(options: AgentHostOptions) {
   ): Promise<AgentOpResult> {
     if (ops.length === 1) return host.applyOps(ops, context);
     if (ops.every((op) => op.type === "canvas_operation")) {
-      const operations = ops.flatMap(({ operation }) =>
-        operation.op === "batch_apply"
+      const operations = ops.flatMap(({ operation }) => {
+        if (operation.op === "compose_design")
+          throw new Error("设计合成须单独提交并重新读取 revision");
+        return operation.op === "batch_apply"
           ? operation.payload.operations
-          : [operation],
-      );
+          : [operation];
+      });
       const result = await host.applyOps(
         [
           {

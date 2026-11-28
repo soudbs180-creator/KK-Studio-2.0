@@ -2,6 +2,7 @@ import { createPluginConfigExtension } from "./configAgentPlugins.ts";
 import {
   assertConfigPayloadSafe,
   configPermission,
+  type ConfigActionReceipt,
   DEFAULT_CONFIG_BUDGET,
   isConfigToolName,
   parseConfigToolInput,
@@ -24,11 +25,17 @@ export interface ConfigState {
   connections: ProviderConnection[];
   revision: number | null;
 }
+export interface ConfigActionRecord {
+  requestId: string;
+  inputHash: string;
+  result: Record<string, unknown>;
+}
 export interface ConfigSnapshot {
   id: string;
   createdAt: string;
   connections: ProviderConnection[];
   plugins?: Record<string, unknown>;
+  actionRecord?: ConfigActionRecord;
 }
 export interface ConfigPluginSettingsPort {
   read(): Promise<Record<string, unknown>>;
@@ -49,6 +56,8 @@ export interface ConfigToolPorts {
   ): Promise<void>;
   saveSnapshot(snapshot: ConfigSnapshot): Promise<void>;
   loadSnapshot(id: string): Promise<unknown>;
+  loadAction?(requestId: string): Promise<ConfigActionRecord | undefined>;
+  updateAction?(snapshotId: string, action: ConfigActionRecord): Promise<void>;
   capabilities(connections: ProviderConnection[]): Promise<unknown[]>;
   requestCredential(
     connection: ProviderConnection,
@@ -58,7 +67,12 @@ export interface ConfigToolPorts {
     connection: ProviderConnection,
     signal?: AbortSignal,
   ): Promise<{ ok: boolean; modelCount: number }>;
-  notify(message: string, snapshotId: string): void;
+  notify(
+    message: string,
+    snapshotId: string,
+    receipt?: ConfigActionReceipt,
+  ): void;
+  notifyUncertain?(receipt: ConfigActionReceipt): void;
   withLock?<T>(run: () => Promise<T>): Promise<T>;
 }
 
@@ -253,9 +267,28 @@ function restoreConfigSnapshot(
   };
 }
 
+async function fingerprintAction(name: string, input: Record<string, unknown>) {
+  const canonical = JSON.stringify([name, input], (_key, value) =>
+    value && typeof value === "object" && !Array.isArray(value)
+      ? Object.fromEntries(
+          Object.keys(value)
+            .sort()
+            .map((key) => [key, value[key]]),
+        )
+      : value,
+  );
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(canonical),
+  );
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+}
 export function createConfigToolHost(ports: ConfigToolPorts) {
   const pluginConfig = createPluginConfigExtension(ports.plugins);
   let queue: Promise<unknown> = Promise.resolve();
+  const receipts = new Map<string, ConfigActionRecord>();
   async function execute(
     name: string,
     raw: unknown,
@@ -263,8 +296,38 @@ export function createConfigToolHost(ports: ConfigToolPorts) {
   ): Promise<Record<string, unknown>> {
     if (!isConfigToolName(name)) throw new Error("CONFIG_UNKNOWN_TOOL");
     const input = parseConfigToolInput(name, raw);
+    const mutation =
+      name === "kk_config_apply" || name === "kk_config_rollback";
+    const requestId =
+      typeof input.requestId === "string" ? input.requestId : undefined;
+    const identity = requestId ? await fingerprintAction(name, input) : "";
     async function run() {
       signal?.throwIfAborted();
+      const prior =
+        requestId &&
+        (ports.loadAction
+          ? await ports.loadAction(requestId)
+          : receipts.get(requestId));
+      if (prior) {
+        if (prior.inputHash !== identity)
+          throw new Error("CONFIG_REQUEST_CONFLICT");
+        return structuredClone(prior.result);
+      }
+      const result = await perform();
+      if (requestId && !ports.loadAction) {
+        if (receipts.size >= 128) {
+          const oldest = receipts.keys().next().value;
+          if (oldest !== undefined) receipts.delete(oldest);
+        }
+        receipts.set(requestId, {
+          requestId,
+          inputHash: identity,
+          result: structuredClone(result),
+        });
+      }
+      return result;
+    }
+    async function perform() {
       const read = await ports.read();
       const current: ConfigState = {
         ...read,
@@ -355,19 +418,22 @@ export function createConfigToolHost(ports: ConfigToolPorts) {
           diff,
           permission: configPermission("config.write"),
         };
+      if (name !== "kk_config_apply" && name !== "kk_config_rollback")
+        throw new Error("CONFIG_UNKNOWN_TOOL");
       if (input.expectedVersion !== version) throw new Error("CONFIG_STALE");
+      async function readVersion() {
+        const live = await ports.read();
+        return fingerprint(
+          parseConnections(file(live.connections)),
+          await pluginConfig.read(),
+          pluginConfig.schemas(),
+        );
+      }
       await pluginConfig.confirm(
         changedPlugins,
         nextPlugins,
         version,
-        async () => {
-          const live = await ports.read();
-          return fingerprint(
-            parseConnections(file(live.connections)),
-            await pluginConfig.read(),
-            pluginConfig.schemas(),
-          );
-        },
+        readVersion,
         signal,
       );
       if (
@@ -382,40 +448,94 @@ export function createConfigToolHost(ports: ConfigToolPorts) {
         connections: structuredClone(current.connections),
         ...pluginConfig.snapshot(plugins),
       };
+      const action = {
+        action: name,
+        requestId: requestId ?? snapshot.id,
+        snapshotId: snapshot.id,
+        expectedVersion: version,
+      } as const;
+      function uncertain(
+        code: "CONFIG_WRITE_FAILED" | "CONFIG_READBACK_UNCONFIRMED",
+      ) {
+        const receipt: ConfigActionReceipt = {
+          ...action,
+          outcome: "uncertain",
+          code,
+        };
+        const message = "写入未能确认，请重新读取配置；原配置快照已保留";
+        return {
+          status: "uncertain",
+          code,
+          snapshotId: snapshot.id,
+          permission: "L1",
+          message,
+          receipt,
+        };
+      }
+      if (requestId && ports.loadAction && ports.updateAction) {
+        snapshot.actionRecord = {
+          requestId,
+          inputHash: identity,
+          result: uncertain("CONFIG_READBACK_UNCONFIRMED"),
+        };
+      }
+      // Persist the reservation before the mutation. A crash leaves a replayable uncertain result.
       await ports.saveSnapshot(snapshot);
       signal?.throwIfAborted();
+      async function finalize(
+        result: { receipt: ConfigActionReceipt; message: string } & Record<
+          string,
+          unknown
+        >,
+      ) {
+        if (snapshot.actionRecord && ports.updateAction) {
+          try {
+            await ports.updateAction(snapshot.id, {
+              ...snapshot.actionRecord,
+              result,
+            });
+          } catch {
+            result = uncertain("CONFIG_READBACK_UNCONFIRMED");
+          }
+        }
+        if (result.receipt.outcome === "committed")
+          ports.notify(result.message, snapshot.id, result.receipt);
+        else ports.notifyUncertain?.(result.receipt);
+        return result;
+      }
       try {
         await pluginConfig.write(changedPlugins, nextPlugins, plugins, {
           diff: connectionDiff,
           write: () => ports.write(next, current),
         });
       } catch {
-        return {
-          status: "uncertain",
-          code: "CONFIG_WRITE_FAILED",
-          snapshotId: snapshot.id,
-          permission: "L1",
-          message: "写入未能确认，请重新读取配置；原配置快照已保留",
-        };
+        return finalize(uncertain("CONFIG_WRITE_FAILED"));
       }
-      ports.notify("已修改，可撤销", snapshot.id);
-      return {
+      const wanted = fingerprint(next, nextPlugins, pluginConfig.schemas());
+      if ((await readVersion().catch(() => null)) !== wanted)
+        return finalize(uncertain("CONFIG_READBACK_UNCONFIRMED"));
+      const receipt: ConfigActionReceipt = {
+        ...action,
+        outcome: "committed",
+        version: wanted,
+      };
+      return finalize({
         status: name === "kk_config_apply" ? "applied" : "restored",
-        version: fingerprint(next, nextPlugins, pluginConfig.schemas()),
+        version: wanted,
+        receipt,
         diff,
         snapshotId: snapshot.id,
         permission: configPermission("config.write"),
         message: "已修改，可撤销",
-      };
+      });
     }
     try {
-      const result =
-        name === "kk_config_apply" || name === "kk_config_rollback"
-          ? await (queue = queue.then(
-              () => (ports.withLock ? ports.withLock(run) : run()),
-              () => (ports.withLock ? ports.withLock(run) : run()),
-            ))
-          : await run();
+      const result = mutation
+        ? await (queue = queue.then(
+            () => (ports.withLock ? ports.withLock(run) : run()),
+            () => (ports.withLock ? ports.withLock(run) : run()),
+          ))
+        : await run();
       return safeConfigToolResult(name as ConfigToolName, result);
     } catch (error) {
       if (error instanceof Error && /^CONFIG_[A-Z_]+$/.test(error.message))

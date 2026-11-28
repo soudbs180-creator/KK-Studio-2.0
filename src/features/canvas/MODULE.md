@@ -23,7 +23,7 @@
 
 ## 当前状态（≤5 行，结合 feat 卡片与近期变更）
 
-- FEAT-043 PARTIAL。净底图可编辑文案与图形，支持场景 JSON、合成 PNG 和项目恢复。现有 BiRefNet 写回前景与背景。
+- FEAT-043 PARTIAL。场景 JSON、分层与 PNG。合成节点先持久化再发布，来源随项目恢复（ADR-052）。
 - `canvasPlugin` 注册 `canvas.decompose-image`，调用注入的拆层 Port。`mergeImageDecomposition` 合并已归档的图层。生产宿主装配待接。
 - 工具栏共享图标字阶。窄屏归档测试通过。
 

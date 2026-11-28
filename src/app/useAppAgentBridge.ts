@@ -271,6 +271,7 @@ export function useAppAgentBridge({
           persistence.getWriteBlockReason() ??
           snapshotWriteBlockReason(creationRef.current),
         flush: () => persistence.flush(),
+        flushForMutation: (acquire) => persistence.flush(acquire),
         commit: (project) => {
           updateProject(project.id, () => project);
           if (activeProjectIdRef.current === project.id)

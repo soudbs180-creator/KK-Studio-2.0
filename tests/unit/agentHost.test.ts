@@ -497,3 +497,48 @@ test("revisioned canvas batches reject stale revisions and publish once after va
     false,
   );
 });
+
+test("streamed chat messages leave the read canvas revision valid for a write", async () => {
+  let project = createProject({
+    kind: "text",
+    prompt: "",
+    model: "",
+    attachments: [],
+  });
+  let storageRevision = 4;
+  const host = createAgentHost({
+    getProject: () => project,
+    getRevision: () => storageRevision,
+    commit(next) {
+      project = next;
+      storageRevision++;
+    },
+    generate: async () => assert.fail("unexpected generation"),
+  });
+  const scope = host.getChatScope()!;
+  const expectedRevision = host.getSnapshot()!.revision!;
+  for (const text of ["正在", "正在准备写回"]) {
+    await host.saveAgentMessages(
+      [{ id: "stream", role: "assistant", text }],
+      scope,
+    );
+  }
+  assert.equal(storageRevision, 6);
+  const result = await host.applyOps(
+    [{ type: "add_node", nodeType: "text", id: "result" }],
+    {
+      mutation: { expectedRevision, idempotencyKey: "streaming-write" },
+      signal: new AbortController().signal,
+    },
+  );
+  assert.equal(result.applied.length, 1);
+  assert.equal(
+    project.items.some(({ id }) => id === "result"),
+    true,
+  );
+  assert.equal(
+    project.chats![scope.chatId!].messages[0].content,
+    "正在准备写回",
+  );
+  assert.notEqual(host.getSnapshot()!.revision, expectedRevision);
+});

@@ -130,6 +130,11 @@ export function createAgentApi(options: AgentApiClientOptions) {
   }
   const clientQuery = `?clientId=${encodeURIComponent(options.clientId)}`;
   return {
+    pairInboundMcp: (enabled: boolean) =>
+      request<{
+        pairing: { token: string; expiresAt: number } | null;
+        url: string;
+      }>("/canvas/mcp-pairing" + clientQuery, { enabled }),
     postMcpTools: (catalog: ProjectedMcpCatalog) =>
       request("/api/plugin-tools" + clientQuery, catalog),
     health: () =>

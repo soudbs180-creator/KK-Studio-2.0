@@ -2,6 +2,7 @@ import { projectRecordsSchema } from "./projectRecords.ts";
 import { projectVisualInputsSchema } from "./projectVisualInputs.ts";
 import { projectAssetRefSchema } from "./assets.ts";
 import { layeredCanvasImageSchema } from "./layeredSceneModel.ts";
+import { designCompositionLineageSchema } from "./designComposition.ts";
 import {
   creationMediaSchema,
   mediaSubmissionReceiptSchema,
@@ -899,6 +900,15 @@ function normalizeCanvasItem(
       ? { layeredImage: layeredCanvasImageSchema.parse(value.layeredImage) }
       : {}),
     imageEditContext: readImageEditContext(value.imageEditContext),
+    ...(value.kind === "image" &&
+    value.assetId &&
+    value.designComposition?.assetRef === value.assetId
+      ? {
+          designComposition: designCompositionLineageSchema.parse(
+            value.designComposition,
+          ),
+        }
+      : {}),
     imageEditPrompt: normalizeOptionalSlice(value.imageEditPrompt, 2000),
     imageEditReferenceIds: normalizeImageEditReferences(
       value.imageEditReferenceIds,

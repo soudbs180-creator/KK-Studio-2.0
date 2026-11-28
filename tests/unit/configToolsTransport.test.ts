@@ -18,7 +18,10 @@ import { invoke } from "@tauri-apps/api/core";
 import { configToolNames } from "../../src/domain/configTools.ts";
 import { providerConnectionSchema } from "../../src/domain/providerConnections.ts";
 import { configConnectionFields } from "../../src/domain/configTools.ts";
-import { CONFIG_CREDENTIAL_EVENT } from "../../src/features/providers/configAgentRuntime.ts";
+import {
+  CONFIG_CHANGED_EVENT,
+  CONFIG_CREDENTIAL_EVENT,
+} from "../../src/features/providers/configAgentRuntime.ts";
 import { createAgentHost } from "../../src/features/agent/agentHost.ts";
 import { DEFAULT_LOCAL_CONNECTION } from "../../src/domain/providerConnections.ts";
 import { createAgentApi } from "../../src/features/agent/agentApi.ts";
@@ -138,6 +141,14 @@ test(
         providerId: detail.credentialRef,
         secret: fake,
       }).then(() => detail.respond("provided"));
+    });
+    target.addEventListener(CONFIG_CHANGED_EVENT, (event) => {
+      events.push(
+        JSON.stringify({
+          event: CONFIG_CHANGED_EVENT,
+          detail: (event as CustomEvent).detail,
+        }),
+      );
     });
     let stdout = "",
       stderr = "",
@@ -346,11 +357,31 @@ test(
     });
     assert.equal(failed.ok, false);
     assert.equal(failed.code, "connection_failed");
-    const applied = await call("kk_config_apply", {
+    const input = {
       draft,
       expectedVersion: proposed.version,
-    });
+      requestId: "mcp-config-apply",
+    };
+    const applied = await call("kk_config_apply", input);
     assert.equal(applied.status, "applied");
+    assert.deepEqual(applied.receipt, {
+      action: "kk_config_apply",
+      outcome: "committed",
+      requestId: input.requestId,
+      expectedVersion: input.expectedVersion,
+      snapshotId: applied.snapshotId,
+      version: applied.version,
+    });
+    assert.deepEqual(await call("kk_config_apply", input), applied);
+    assert.equal(
+      nativeCommands.filter((command) => command === "write_provider_config")
+        .length,
+      1,
+    );
+    const notice = events
+      .map((entry) => JSON.parse(entry))
+      .find((entry) => entry.event === CONFIG_CHANGED_EVENT);
+    assert.deepEqual(notice?.detail?.receipt, applied.receipt);
     assert.equal(connections[0].model, "after");
     const restored = await call("kk_config_rollback", {
       snapshotId: applied.snapshotId,

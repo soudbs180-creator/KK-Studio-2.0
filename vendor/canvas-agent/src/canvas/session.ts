@@ -73,6 +73,7 @@ export class CanvasSession {
     private canvasStates = new Map<string, CanvasSnapshot>();
     private turnAttachments = new Map<string, Map<string, TurnAttachment>>();
     private toolGrants = new Map<string, { token: string; profile: ToolProfile }>();
+    private inboundPairings = new Map<string, {token: string; scope: ChatScope; expiresAt: number}>();
     private codexReplayEvents = new Map<string, ReplayEvent>();
     private codexReplayActiveItems = new Set<string>();
     private codexMutationBusy = false;
@@ -372,6 +373,7 @@ export class CanvasSession {
         logger.info("SSE client connected", { clientId, statusOnly });
         res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
         if (!statusOnly) {
+            this.inboundPairings.delete(clientId);
             if (scope) this.clientScopes.set(clientId, scope);
             if (toolToken) this.toolGrants.set(clientId, { token: toolToken, profile });
             this.canvasStates.delete(clientId);
@@ -394,6 +396,7 @@ export class CanvasSession {
             this.projectedTools.remove(clientId);
             this.clientScopes.delete(clientId);
             this.toolGrants.delete(clientId);
+            this.inboundPairings.delete(clientId);
             if (this.boundClientId !== clientId) this.clearTurnAttachments(clientId);
             this.clientFocusOrder.delete(clientId);
             this.canvasStates.delete(clientId);
@@ -623,7 +626,37 @@ export class CanvasSession {
         });
     }
 
+    pairInboundMcp(clientId: string, rawScope: unknown, binding: unknown, enabled: boolean) {
+        if (!this.clientBindings.has(clientId) || !this.clientScopes.has(clientId)) throw new Error("需要桌面工作区的绑定连接。");
+        this.assertClientBinding(clientId, binding);
+        const scope = this.assertClientScope(clientId, rawScope);
+        if (enabled && !Array.isArray(this.canvasStates.get(clientId)?.nodes)) throw new Error("请先打开项目画布。");
+        this.inboundPairings.delete(clientId);
+        if (!enabled) return null;
+        const pairing = { token: crypto.randomUUID(), scope, expiresAt: Date.now() + 10 * 60_000 };
+        this.inboundPairings.set(clientId, pairing);
+        return { token: pairing.token, expiresAt: pairing.expiresAt };
+    }
+
+    assertInboundMcp(token: string) {
+        for (const [clientId, pairing] of this.inboundPairings) {
+            if (pairing.expiresAt <= Date.now()) this.inboundPairings.delete(clientId);
+            else if (pairing.token === token) return { clientId, scope: this.assertClientScope(clientId, pairing.scope), token };
+        }
+        for (const [clientId, grant] of this.toolGrants) {
+            if (grant.profile === "inspect" && grant.token === token) {
+                const { scope } = this.assertExternalTools(clientId, this.clientScopes.get(clientId), token);
+                return { clientId, scope, token };
+            }
+        }
+        throw new Error("入站 MCP 的只读授权无效。");
+    }
+
     assertExternalTools(clientId: string, scope: unknown, token: unknown) {
+        const pairing = this.inboundPairings.get(clientId);
+        if (pairing && pairing.token === token && pairing.expiresAt > Date.now() && sameScope(pairing.scope, parseChatScope(scope))) {
+            return { scope: this.assertClientScope(clientId, scope), profile: "inspect" as const };
+        }
         const grant = this.toolGrants.get(clientId);
         if (!grant || grant.token !== token) throw new Error("工具连接授权缺失或已失效。");
         return { scope: this.assertClientScope(clientId, scope), profile: grant.profile };

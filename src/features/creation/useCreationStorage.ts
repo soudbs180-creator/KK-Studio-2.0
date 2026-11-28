@@ -299,8 +299,18 @@ export function useCreationStorage(
       setState(failure.code === "conflict" ? "conflict" : "read_error");
     }
   }
-  function enqueuePersist(snapshot: CreationSnapshot): Promise<void> {
+  function enqueuePersist(
+    update?: (snapshot: CreationSnapshot) => CreationSnapshot,
+    assertCurrent?: () => void,
+  ): Promise<void> {
     const operation = queue.current.then(async () => {
+      assertCurrent?.();
+      const base = creationRef.current;
+      const candidate = update?.(base);
+      const snapshot =
+        candidate && candidate !== base
+          ? { ...candidate, revision: base.revision + 1 }
+          : base;
       if (snapshot.revision <= acknowledged.current) {
         if (mounted.current && ready.current)
           setState(dirty.current ? "saving" : "saved");
@@ -313,6 +323,19 @@ export function useCreationStorage(
       try {
         await persistCreationSnapshotAsync(snapshot);
         acknowledged.current = snapshot.revision;
+        if (snapshot !== base) {
+          const live = creationRef.current;
+          // Ordinary edits may arrive while the durable write is in flight.
+          const published =
+            live === base || !update
+              ? snapshot
+              : {
+                  ...update(live),
+                  revision: Math.max(live.revision, snapshot.revision) + 1,
+                };
+          creationRef.current = published;
+          setCreation(published);
+        }
         dirty.current = creationRef.current.revision > snapshot.revision;
         if (mounted.current && ready.current) {
           setMessage("");
@@ -340,14 +363,20 @@ export function useCreationStorage(
   function save(): void {
     if (!ready.current) return;
     setState("saving");
-    const snapshot = creationRef.current;
-    void enqueuePersist(snapshot).catch(() => undefined);
+    void enqueuePersist().catch(() => undefined);
   }
-  async function flush(): Promise<void> {
+  async function flush(
+    acquire?: (savedRevision: number) => Promise<void>,
+  ): Promise<void> {
     if (!ready.current)
       throw new Error("项目尚未读取成功，无法持久化任务意图。");
     setState("saving");
-    await enqueuePersist(creationRef.current);
+    const saved = enqueuePersist();
+    if (!acquire) return saved;
+    // Keep other local saves queued until the native CAS has read this revision.
+    const acquired = saved.then(() => acquire(acknowledged.current));
+    queue.current = acquired.catch(() => undefined);
+    await acquired;
   }
   function startRead(retry = false): void {
     pendingRead.current = read(retry);
@@ -456,6 +485,12 @@ export function useCreationStorage(
     retryRead: () => startRead(true),
     retrySave: save,
     flush,
+    persistBeforePublish(
+      update: (snapshot: CreationSnapshot) => CreationSnapshot,
+      assertCurrent: () => void,
+    ) {
+      return enqueuePersist(update, assertCurrent);
+    },
     flushBeforeClose,
     getWriteBlockReason: () =>
       readOnlyReason.current ??

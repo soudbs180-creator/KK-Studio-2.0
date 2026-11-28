@@ -85,6 +85,28 @@ test("host applies each of six targets, reflects shared files, disables and undo
   assert.equal(run({ action: "undo" }).ok, true);
 });
 
+test("upgrades a managed Codex entry using only an environment variable name and undoes the upgrade", (t) => {
+  const { options, run } = fixture(t);
+  const standard = set("codex-cli-project", true);
+  const paired = { ...standard, paired: true };
+  const config = path.join(options.projectDir, ".codex", "config.toml");
+  assert.equal(run(standard).ok, true);
+  const before = readFileSync(config, "utf8");
+  assert.equal(run(paired).ok, true);
+  assert.match(
+    readFileSync(config, "utf8"),
+    /bearer_token_env_var = "KK_DESIGN_MCP_TOKEN"/,
+  );
+  assert.equal(run(paired).ok, true);
+  assert.equal(run({ action: "undo" }).ok, true);
+  assert.equal(readFileSync(config, "utf8"), before);
+  assert.equal(
+    run({ ...paired, url: "http://127.0.0.1:8190/other" }).ok,
+    false,
+  );
+  assert.equal(run({ ...paired, targetId: "claude-code-user" }).ok, false);
+});
+
 test("undo restores exact prior contents, and refuses when another program edits them", (t) => {
   const { options, run } = fixture(t);
   const file = path.join(options.homeDir, ".claude.json");

@@ -190,6 +190,14 @@ const atomicSchema = z.discriminatedUnion("op", [
 export const CanvasOpSchema = z.discriminatedUnion("op", [
   ...legacyOptions,
   ...extendedOptions,
+  operation("compose_design", {
+    requireOcr: z.boolean().optional(),
+    template: z.json(),
+    run: z.json(),
+    cardId: id,
+    position: point,
+    title: z.string().trim().min(1).max(160),
+  }),
   operation("batch_apply", {
     operations: z.array(atomicSchema).min(1).max(500),
   }),

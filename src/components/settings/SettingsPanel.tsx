@@ -25,6 +25,7 @@ import {
   useSettingsNavigationLock,
   updateSettingsBusyOwners,
 } from "./SettingsNavigationContext";
+import { useConfigActionFeedback } from "./useConfigActionFeedback.ts";
 import type { ExtensionsTab } from "./ExtensionsSettings";
 import type { SaveState } from "../../features/creation/index.ts";
 import type { CreationProject } from "../../features/creation/index.ts";
@@ -109,6 +110,12 @@ export default function SettingsPanel({
     error: initial.error,
   });
 
+  const [configFeedback, setConfigFeedback] = useState({
+    message: "",
+    error: false,
+  });
+  useConfigActionFeedback(setConfigFeedback);
+  const visibleFeedback = feedback.message ? feedback : configFeedback;
   useLayoutEffect(() => {
     if (!window.matchMedia("(max-width: 767px)").matches) return;
     const target =
@@ -267,16 +274,19 @@ export default function SettingsPanel({
           <UiIcon name="arrow-left" size={16} />
         </button>
 
-        {feedback.message && (
+        {visibleFeedback.message && (
           <div
-            className={`settings-feedback${feedback.error ? " is-error" : ""}`}
-            role={feedback.error ? "alert" : "status"}
+            className={`settings-feedback${visibleFeedback.error ? " is-error" : ""}`}
+            role={visibleFeedback.error ? "alert" : "status"}
           >
-            <span>{feedback.message}</span>
+            <span>{visibleFeedback.message}</span>
             <button
               type="button"
               aria-label="收起设置提示"
-              onClick={() => setFeedback({ message: "", error: false })}
+              onClick={() => {
+                setFeedback({ message: "", error: false });
+                setConfigFeedback({ message: "", error: false });
+              }}
             >
               <UiIcon name="close" size={16} />
             </button>

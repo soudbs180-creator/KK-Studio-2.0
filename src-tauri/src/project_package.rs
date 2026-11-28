@@ -457,6 +457,15 @@ fn collect_references(snapshot: &Value, ids: &mut BTreeSet<String>) -> Result<()
             .ok_or_else(|| failure("corrupt", "节点集合无效"))?
         {
             let id = optional_id(item, "assetId", ids)?;
+            if let Some(sources) = item["designComposition"]["sourceAssets"].as_array() {
+                for source in sources {
+                    let asset = source
+                        .as_str()
+                        .ok_or_else(|| failure("corrupt", "设计来源素材无效"))?;
+                    asset_id(asset)?;
+                    ids.insert(asset.to_owned());
+                }
+            }
             edit_references(item, ids)?;
             if let Some(scene) = item.get("layeredImage") {
                 let source = optional_id(scene, "sourceAssetId", ids)?;

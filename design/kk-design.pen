@@ -91789,6 +91789,177 @@
                                   ]
                                 }
                               ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "C3d5GZ",
+                              "name": "MCP 服务详情 / 入站 MCP 临时授权",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "vhWl6",
+                                  "name": "状态 / 可创建临时授权",
+                                  "width": "fill_container",
+                                  "stroke": "$kk-divider",
+                                  "gap": 24,
+                                  "padding": [
+                                    12,
+                                    0
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "X4VS8",
+                                      "name": "标签与帮助 / MCP 服务",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "l3wV0m",
+                                          "name": "MCP 服务",
+                                          "fill": "$kk-text",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "临时只读授权",
+                                          "lineHeight": 1.4285714285714286,
+                                          "fontFamily": "$kk-font",
+                                          "fontSize": "$kk-control-standard-size",
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "yjMPn",
+                                          "name": "填写服务配置后手动测试连接。",
+                                          "fill": "$kk-muted",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "连接本机 Agent 后，授权外部客户端读取当前工作区，10 分钟后失效。",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$kk-font",
+                                          "fontSize": "$kk-help-size",
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "x5C3O",
+                                      "name": "MCP 服务 / 管理服务",
+                                      "height": 44,
+                                      "fill": "$kk-input",
+                                      "cornerRadius": "$kk-control-radius",
+                                      "stroke": "$kk-settings-panel-line",
+                                      "strokeWidth": 1,
+                                      "gap": "$kk-space",
+                                      "padding": [
+                                        0,
+                                        12
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "lf0wQ",
+                                          "name": "管理服务",
+                                          "fill": "$kk-text",
+                                          "content": "创建临时授权",
+                                          "lineHeight": 1.4285714285714286,
+                                          "fontFamily": "$kk-font",
+                                          "fontSize": "$kk-control-standard-size",
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "vaHTf",
+                                  "name": "状态 / 临时授权有效",
+                                  "width": "fill_container",
+                                  "stroke": "$kk-divider",
+                                  "gap": 24,
+                                  "padding": [
+                                    12,
+                                    0
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "UJgte",
+                                      "name": "标签与帮助 / MCP 服务",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "LQigl",
+                                          "name": "MCP 服务",
+                                          "fill": "$kk-text",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "临时只读授权",
+                                          "lineHeight": 1.4285714285714286,
+                                          "fontFamily": "$kk-font",
+                                          "fontSize": "$kk-control-standard-size",
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "YL4Gv",
+                                          "name": "填写服务配置后手动测试连接。",
+                                          "fill": "$kk-muted",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "在外部客户端进程中设置 KK_DESIGN_MCP_TOKEN。",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$kk-font",
+                                          "fontSize": "$kk-help-size",
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "NDN5P",
+                                      "name": "MCP 服务 / 管理服务",
+                                      "height": 44,
+                                      "fill": "$kk-input",
+                                      "cornerRadius": "$kk-control-radius",
+                                      "stroke": "$kk-settings-panel-line",
+                                      "strokeWidth": 1,
+                                      "gap": "$kk-space",
+                                      "padding": [
+                                        0,
+                                        12
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "JNQTM",
+                                          "name": "管理服务",
+                                          "fill": "$kk-text",
+                                          "content": "撤销临时授权",
+                                          "lineHeight": 1.4285714285714286,
+                                          "fontFamily": "$kk-font",
+                                          "fontSize": "$kk-control-standard-size",
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }

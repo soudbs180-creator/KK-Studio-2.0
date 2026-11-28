@@ -38,7 +38,9 @@ import {
 } from "./delegation/index.ts";
 
 export interface AgentOpExecutionContext {
+  textModel?: string;
   mutation?: { expectedRevision: number; idempotencyKey: string };
+  assertMutationCurrent?: () => void;
   signal: AbortSignal;
   modelAllowlist?: readonly string[];
   confirmPlan?: (

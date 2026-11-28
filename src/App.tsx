@@ -1497,6 +1497,47 @@ export default function App() {
                       initialCanvas={activeProject?.canvas}
                       importedGroupLayouts={activeProject?.importedGroupLayouts}
                       onFlush={persistence.flush}
+                      onPersistDesignCard={
+                        activeProject
+                          ? async (item, position, assertCurrent) => {
+                              const projectId = activeProject.id;
+                              await persistence.persistBeforePublish(
+                                (snapshot) => ({
+                                  ...snapshot,
+                                  projects: snapshot.projects.map((project) =>
+                                    project.id === projectId
+                                      ? {
+                                          ...project,
+                                          items: [
+                                            ...project.items.filter(
+                                              ({ id }) => id !== item.id,
+                                            ),
+                                            item,
+                                          ],
+                                          canvas: {
+                                            ...project.canvas,
+                                            positions: {
+                                              ...project.canvas.positions,
+                                              [item.id]: position,
+                                            },
+                                          },
+                                          updatedAt: Date.now(),
+                                        }
+                                      : project,
+                                  ),
+                                }),
+                                assertCurrent,
+                              );
+                              const live = creationRef.current;
+                              if (live.activeProjectId === projectId) {
+                                const saved = live.projects.find(
+                                  ({ id }) => id === projectId,
+                                );
+                                if (saved) replaceCanvasItems(saved.items);
+                              }
+                            }
+                          : undefined
+                      }
                       operationDisabledReason={conversationDisabledReason}
                       onAtomicChange={
                         activeProject

@@ -35,6 +35,7 @@ import {
 import { parseSecureOutboundEndpoint } from "./mcpOutboundEndpoint.ts";
 
 export const KK_STUDIO_SERVER_KEY = "kk-studio";
+export const INBOUND_MCP_TOKEN_ENV = "KK_DESIGN_MCP_TOKEN";
 
 /** 与 mcpConfig.ts / configTools.ts 同源的凭据形态检测；配置里绝不落密钥明文。 */
 const CREDENTIAL_PATTERNS = [
@@ -65,6 +66,7 @@ export const inboundMcpEntrySchema = z
       .default(KK_STUDIO_SERVER_KEY),
     transport: z.enum(["http", "sse", "stdio"]),
     url: z.string().trim().min(1).max(2048).optional(),
+    bearerTokenEnvVar: z.literal(INBOUND_MCP_TOKEN_ENV).optional(),
     command: z.string().trim().min(1).max(260).optional(),
     args: z.array(z.string().min(1).max(200)).max(32).optional(),
     env: z.record(envKeySchema, z.string().max(200)).optional(),
@@ -95,6 +97,12 @@ export const inboundMcpEntrySchema = z
         }
       if (entry.command) fail("command", "远程条目不得带 command");
     }
+    if (
+      entry.bearerTokenEnvVar &&
+      (entry.transport !== "http" ||
+        !/^http:\/\/127\.0\.0\.1:\d{1,5}\/mcp$/.test(entry.url ?? ""))
+    )
+      fail("bearerTokenEnvVar", "临时授权只允许用于本机内置 /mcp 地址");
     for (const [key, value] of Object.entries(entry.env ?? {})) {
       if (CREDENTIAL_KEY.test(key) || hasSecretText(value))
         fail("env", `env.${key} 疑似包含密钥或凭据，禁止写入`);
@@ -208,6 +216,8 @@ export function renderInboundEntry(
   target: InboundMcpTarget,
   entry: InboundMcpEntry,
 ): string {
+  if (entry.bearerTokenEnvVar && target.client !== "codex-cli")
+    throw new Error("临时授权环境变量配置仅支持 Codex CLI");
   if (target.format === "toml") {
     if (entry.transport === "sse")
       throw new Error("Codex CLI 官方 MCP 页未列 SSE 传输，拒绝写入 sse 条目");
@@ -258,6 +268,10 @@ function renderTomlEntry(entry: InboundMcpEntry): string {
       );
   } else {
     lines.push(`url = ${tomlQuote(entry.url ?? "")}`);
+    if (entry.bearerTokenEnvVar)
+      lines.push(
+        `bearer_token_env_var = ${tomlQuote(entry.bearerTokenEnvVar)}`,
+      );
     if (entry.headers && Object.keys(entry.headers).length)
       lines.push(
         `http_headers = { ${Object.entries(entry.headers)

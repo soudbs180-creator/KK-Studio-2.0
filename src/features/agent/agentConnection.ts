@@ -308,6 +308,7 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
     | {
         clientMessageId: string;
         threadId: string;
+        model?: string;
         externalSignal?: AbortSignal;
         memory?: { text: string; projectId?: string; mutationVersion: number };
       }
@@ -964,6 +965,9 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
             }
           : {}),
         modelAllowlist: turnModelAllowlist,
+        ...(pendingTurn?.threadId === turn.threadId
+          ? { textModel: pendingTurn?.model }
+          : {}),
         confirmPlan: (checkpoint, signal) =>
           requestPlanApproval(checkpoint, signal, turn),
       });
@@ -1744,9 +1748,11 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
         ],
       );
       if (referenceError) throw new Error(referenceError);
+      const model = resolveCodexModel(state.models, requestedModel);
       pendingTurn = {
         clientMessageId: messageId,
         threadId: conversation.threadId,
+        model,
         externalSignal: input?.signal,
         memory,
       };
@@ -1766,7 +1772,7 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
         conversationId: conversation.conversationId,
         expectedRevision: conversation.revision,
         permissionMode: readPermissionMode(),
-        model: resolveCodexModel(state.models, requestedModel),
+        model,
         effort: input?.effort ?? readAgentEffort(),
         attachments,
         messageMetadata: buildTurnMessageMetadata(
@@ -1895,6 +1901,23 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
       signalPipeline.subscribe(view, "agent.state", listener),
     connect: connectShared,
     getProjectId: currentProject,
+    async pairInboundMcp(enabled: boolean) {
+      const version = epoch;
+      const workspace = bridge?.getSnapshot();
+      if (
+        !api ||
+        state.status !== "connected" ||
+        !workspace ||
+        !isCurrent(version)
+      )
+        throw new Error("请先打开项目并连接本机 Codex Agent。");
+      const activeApi = api;
+      if (enabled) await activeApi.postState(workspace);
+      if (!isCurrent(version)) throw new Error("工作区已切换，请重新授权。");
+      const reply = await activeApi.pairInboundMcp(enabled);
+      if (!isCurrent(version)) throw new Error("工作区已切换，请重新授权。");
+      return reply;
+    },
     refreshUsage,
     disconnect,
     sendMessage,

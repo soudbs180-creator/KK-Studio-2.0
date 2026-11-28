@@ -56,6 +56,7 @@ export type {
 } from "./mcpOutboundEndpoint.ts";
 export {
   KK_STUDIO_SERVER_KEY,
+  INBOUND_MCP_TOKEN_ENV,
   INBOUND_MCP_TARGETS,
   INBOUND_MCP_UNVERIFIED,
   inboundMcpEntrySchema,

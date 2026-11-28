@@ -397,6 +397,7 @@ function collectProject(ids: Set<string>, project: CreationProject): void {
     for (const id of [
       item.assetId,
       item.parentAssetId,
+      ...(item.designComposition?.sourceAssets ?? []),
       ...(item.layeredImage ? layeredImageAssetIds(item.layeredImage) : []),
     ]) {
       if (id) {

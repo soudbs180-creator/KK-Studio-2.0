@@ -11,6 +11,7 @@ export {
   requestConfigCredential,
   CONFIG_CREDENTIAL_EVENT,
   CONFIG_CHANGED_EVENT,
+  getLastConfigActionReceipt,
   CONFIG_SNAPSHOTS_KEY,
 } from "./configAgentRuntime.ts";
 export type { ConfigCredentialRequest } from "./configAgentRuntime.ts";

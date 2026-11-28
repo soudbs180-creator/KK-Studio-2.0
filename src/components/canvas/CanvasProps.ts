@@ -14,6 +14,11 @@ export interface CanvasProps {
   projectId?: string;
   comfyRuntime?: import("../../features/comfyui/index.ts").ComfyRuntimePort;
   onFlush?: () => Promise<void>;
+  onPersistDesignCard?: (
+    item: CanvasCollectionItem,
+    position: { x: number; y: number },
+    assertCurrent: () => void,
+  ) => Promise<void>;
   operationDisabledReason?: string;
   onAtomicChange?: (
     items: CanvasCollectionItem[],

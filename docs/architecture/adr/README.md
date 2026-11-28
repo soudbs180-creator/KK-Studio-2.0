@@ -94,3 +94,7 @@
 | [ADR-045](ADR-045-agent-team-mode.md) | Agent 团队编排与画布裁决 | PROPOSED；7C 实现候选 |
 | [ADR-026](ADR-026-desktop-provider-network.md) | 桌面模型 API 出站线路 | ACCEPTED；V1 收口期旁路 |
 | [ADR-048](ADR-048-model-gateway-and-local-store.md) | 统一模型网关执行核与本地商店 | ACCEPTED；实现 PARTIAL，大文件/实机视频未终验 |
+| [ADR-049](ADR-049-shared-connection-readiness.md) | 共享连接状态与能力声明 | PROPOSED，连接与能力领域阶段 |
+| [ADR-050](ADR-050-config-action-replay.md) | 配置动作跨重启回执 | ACCEPTED |
+| [ADR-051](ADR-051-packaged-inbound-mcp-http.md) | 随包入站 MCP HTTP | ACCEPTED |
+| [ADR-052](ADR-052-durable-design-composition.md) | 设计合成的持久化回写 | ACCEPTED |

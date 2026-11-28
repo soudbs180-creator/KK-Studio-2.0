@@ -4,17 +4,20 @@ import {
   CanvasOpSchema,
   type CanvasOperationBridge,
 } from "../domain/canvasOperations.ts";
+import type { CanvasCollectionItem } from "../domain/canvasItems.ts";
 import {
   exportCanvasImage,
   autoLayoutCanvas,
 } from "../features/canvas/index.ts";
 import { storeGeneratedAsset } from "../features/creation/index.ts";
+import { prepareDesignCard } from "./designCompositionCommand.ts";
 
 export interface CanvasOperationsRuntime {
   flush(): Promise<void>;
   getState: CanvasOperationBridge["getState"];
   executeOperation(
     raw: unknown,
+    assertMutationCurrent?: () => void,
   ): Promise<ReturnType<CanvasMcpServer["executeOp"]>>;
 }
 export const CanvasOperationsContext =
@@ -27,6 +30,11 @@ export function useCanvasOperationsRuntime(
     scope: string;
     disabledReason?: string;
     flush?: () => Promise<void>;
+    persistDesignCard?: (
+      item: CanvasCollectionItem,
+      position: { x: number; y: number },
+      assertCurrent: () => void,
+    ) => Promise<void>;
   },
 ) {
   const current = useRef({ bridge, options });
@@ -49,7 +57,7 @@ export function useCanvasOperationsRuntime(
         await current.current.options.flush?.();
       },
       getState: () => current.current.bridge.getState(),
-      async executeOperation(raw) {
+      async executeOperation(raw, assertMutationCurrent) {
         const { bridge, options } = current.current;
         if (
           !mounted.current ||
@@ -64,7 +72,30 @@ export function useCanvasOperationsRuntime(
           };
         pending = true;
         try {
+          const assertScope = () => {
+            const live = current.current.options;
+            if (
+              !mounted.current ||
+              live.scope !== options.scope ||
+              live.disabledReason
+            )
+              throw new Error(
+                live.disabledReason ?? "项目已切换，画布操作已停止",
+              );
+          };
+          const ensureCurrent = () => {
+            assertScope();
+            assertMutationCurrent?.();
+          };
           const parsed = CanvasOpSchema.safeParse(raw);
+          const design =
+            parsed.success && parsed.data.op === "compose_design"
+              ? await prepareDesignCard(
+                  parsed.data,
+                  () => current.current.bridge.getState(),
+                  ensureCurrent,
+                )
+              : undefined;
           const png =
             parsed.success &&
             ["export_canvas_image", "export_canvas_png"].includes(
@@ -80,16 +111,35 @@ export function useCanvasOperationsRuntime(
                 tags: ["画布导出"],
               })
             : undefined;
-          if (
-            !mounted.current ||
-            options.scope !== current.current.options.scope
-          )
-            throw new Error("项目已切换，画布操作已停止");
+          ensureCurrent();
+          const liveBridge = current.current.bridge;
+          if (design) {
+            if (design.card) {
+              if (!options.persistDesignCard)
+                throw new Error("设计结果保存入口未连接。");
+              await options.persistDesignCard(
+                {
+                  ...design.card,
+                  preview: design.preview,
+                  mediaWidth: design.receipt.width,
+                  mediaHeight: design.receipt.height,
+                  designComposition: design.receipt,
+                },
+                design.position,
+                ensureCurrent,
+              );
+            }
+            return {
+              success: true,
+              op: "compose_design",
+              data: design.receipt,
+            };
+          }
           const server = new CanvasMcpServer({
-            ...bridge,
+            ...liveBridge,
             autoLayout: (ids, direction) =>
-              bridge.commit(
-                autoLayoutCanvas(bridge.getState(), ids, direction),
+              liveBridge.commit(
+                autoLayoutCanvas(liveBridge.getState(), ids, direction),
               ),
             exportImage: () => {
               if (!png) throw new Error("画布图片尚未准备完成");

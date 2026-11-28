@@ -21,6 +21,7 @@ import {
 } from "../../src/features/mcp/mcpInboundConfigWriter.ts";
 import {
   INBOUND_MCP_TARGETS,
+  INBOUND_MCP_TOKEN_ENV,
   KK_STUDIO_SERVER_KEY,
   readJsonMember,
   readTomlMember,
@@ -243,7 +244,8 @@ function inspect(paths, state, projectDir) {
   };
 }
 
-function stage(paths, targetId, enabled, url, state, roots) {
+function stage(paths, request, state, roots) {
+  const { targetId, enabled, url, paired } = request;
   const selected = paths.find(({ target }) => target.id === targetId);
   if (!selected) throw Error("CONFIG_TARGET_UNKNOWN");
   const { target, directory, file } = selected;
@@ -254,7 +256,8 @@ function stage(paths, targetId, enabled, url, state, roots) {
   if (previousOwner && actual !== previousOwner.installedValue)
     throw Error("CONFIG_EXTERNAL_CHANGE");
   if (!previousOwner && actual !== null) throw Error("CONFIG_FOREIGN_SERVER");
-  if (enabled === Boolean(previousOwner)) return null;
+  if (enabled === Boolean(previousOwner) && !(enabled && paired === true))
+    return null;
 
   let after = before;
   const port = {
@@ -278,9 +281,16 @@ function stage(paths, targetId, enabled, url, state, roots) {
       targetIds: paths
         .filter((item) => item.file === file)
         .map((item) => item.target.id),
-      entry: { transport: "http", url: endpoint(url) },
+      entry: {
+        transport: "http",
+        url: endpoint(url),
+        ...(paired === true
+          ? { bearerTokenEnvVar: INBOUND_MCP_TOKEN_ENV }
+          : {}),
+      },
     });
   else engine.uninstall();
+  if (after === before) return null;
   if (after !== null && Buffer.byteLength(after) > maxConfigSize)
     throw Error("CONFIG_FILE_UNSAFE");
   const owner = engine.inspect()?.entries[0] ?? null;
@@ -331,14 +341,7 @@ export function runInboundConfig(options, request) {
     const store = journal(options.stateDir, options.key);
     let state = resolveJournal(store, store.read());
     if (request.action === "set" && typeof request.enabled === "boolean") {
-      const change = stage(
-        paths,
-        request.targetId,
-        request.enabled,
-        request.url,
-        state,
-        { homeDir, projectDir },
-      );
+      const change = stage(paths, request, state, { homeDir, projectDir });
       if (change) state = commit(store, state, change.next, change.edit);
     } else if (request.action === "undo") state = undo(store, state);
     else if (request.action !== "inspect") throw Error("CONFIG_REQUEST");

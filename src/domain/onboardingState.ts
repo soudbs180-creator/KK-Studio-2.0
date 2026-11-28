@@ -1,9 +1,6 @@
 import { z } from "zod";
 import { assertConfigPayloadSafe } from "./configTools.ts";
-import {
-  isConnectionReady,
-  type ProviderConnection,
-} from "./providerConnections.ts";
+import type { ConnectionReadiness as OnboardingConnectionView } from "./connectionReadiness.ts";
 
 /**
  * First-run onboarding contract for choosing the primary Agent.
@@ -110,76 +107,14 @@ export function evaluateOnboardingGate(
   return { show: state !== "done", trigger, resume: state === "in_progress" };
 }
 
-/**
- * Display-only projection. It is derived from the authoritative
- * providerConnections state, never a second source of truth.
- */
-export const onboardingConnectionViewSchema = z.enum([
-  "available",
-  "unavailable",
-  "connected",
-  "unhealthy",
-  "exhausted",
-  "cooldown",
-  "cancelled",
-  "unknown",
-]);
-export type OnboardingConnectionView = z.infer<
-  typeof onboardingConnectionViewSchema
->;
-
-export interface OnboardingConnectionProbe {
-  detected: boolean;
-  connection?: Pick<
-    ProviderConnection,
-    "state" | "cooldownUntil" | "verificationStatus"
-  >;
-  /** Result of kk_connection_test; undefined means not tested yet. */
-  testOk?: boolean;
-  quotaExhausted?: boolean;
-  credentialCancelled?: boolean;
-  now?: number;
-}
-
-export function deriveOnboardingConnectionView(
-  probe: OnboardingConnectionProbe,
-): OnboardingConnectionView {
-  if (probe.credentialCancelled) return "cancelled";
-  if (probe.quotaExhausted) return "exhausted";
-  const connection = probe.connection;
-  if (!connection) return probe.detected ? "available" : "unavailable";
-  if (probe.testOk === false) return "unhealthy";
-  const cooldownExpired =
-    connection.state === "cooldown" &&
-    isConnectionReady(connection, probe.now ?? Date.now());
-  if (connection.state === "cooldown" && !cooldownExpired) return "cooldown";
-  if (
-    connection.state === "quarantined" ||
-    connection.state === "disabled" ||
-    connection.state === "degraded"
-  )
-    return "unhealthy";
-  if (connection.state !== "active" && !cooldownExpired) return "unknown";
-  // A cooldown expiry only permits another attempt (isConnectionReady), it is
-  // not a fresh health probe. Require a successful test before showing success.
-  if (probe.testOk !== true) return "unknown";
-  // Unverified connections must never be displayed as a successful setup.
-  if (connection.verificationStatus !== "verified") return "unknown";
-  return "connected";
-}
-
-export function canDisplayConnectionSuccess(
-  view: OnboardingConnectionView,
-): boolean {
-  return view === "connected";
-}
-
-/** Only a verified connection can be handed to the primary Agent. */
-export function isConnectionViewUsable(
-  view: OnboardingConnectionView,
-): boolean {
-  return view === "connected";
-}
+export {
+  connectionReadinessSchema as onboardingConnectionViewSchema,
+  deriveConnectionReadiness as deriveOnboardingConnectionView,
+  isVerifiedConnection as canDisplayConnectionSuccess,
+  isVerifiedConnection as isConnectionViewUsable,
+} from "./connectionReadiness.ts";
+export type { OnboardingConnectionView };
+export type { ConnectionReadinessProbe as OnboardingConnectionProbe } from "./connectionReadiness.ts";
 
 export const onboardingMcpClientIdSchema = z.enum([
   "claude-code-cli",

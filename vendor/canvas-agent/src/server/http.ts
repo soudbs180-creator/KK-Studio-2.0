@@ -1,3 +1,4 @@
+import { mountInboundMcp } from "./inbound-mcp-http.js";
 import { createRuntimeDrain } from "./kk-runtime-drain.js";
 import { prepareIdleConversation } from "./kk-idle-conversation.js";
 import { randomUUID } from "node:crypto";
@@ -120,6 +121,7 @@ export function startHttpServer() {
     };
     const app = express();
     app.disable("x-powered-by");
+    mountInboundMcp(app, config, session);
     app.use((req, res, next) => {
         if (!logger.enabled) return next();
         const startedAt = Date.now();
@@ -200,6 +202,17 @@ export function startHttpServer() {
     app.post("/canvas/activate", (req, res) => {
         session.activateClient(requestClient(req));
         res.json({ ok: true });
+    });
+    app.post("/canvas/mcp-pairing", (req, res) => {
+        if (process.env.KK_AGENT_DESKTOP !== "1") return void res.status(404).json({ ok: false });
+        res.setHeader("Cache-Control", "no-store");
+        try {
+            if (typeof req.body?.enabled !== "boolean") throw new Error("invalid pairing action");
+            const pairing = session.pairInboundMcp(requestClient(req), requestScope(req), req.get("x-kk-client-binding"), req.body.enabled);
+            res.json({ ok: true, pairing, url: new URL("/mcp", config.url).href });
+        } catch {
+            res.status(409).json({ ok: false, error: "当前工作区无法创建或撤销临时授权。" });
+        }
     });
     app.post("/canvas/result", (req, res) => {
         const ok = session.resolveResult(requestClient(req), req.body);
