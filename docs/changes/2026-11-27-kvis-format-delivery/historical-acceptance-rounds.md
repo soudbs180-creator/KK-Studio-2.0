@@ -2,7 +2,7 @@ parent: TASK-KVIS-FORMAT-DELIVERY-20261127
 
 # 2026-11-27 历史验收轮次追踪
 
-以 GitHub main `6322adbb3d2c0fc46dd5e0ebab4fc5da585a4b0b` 为对照。本表覆盖这一轮起始的 100 个缺轮次变更包。已补 83 个轮次，待补 17 个。本次新增 18 个。新轮次按各自附件实测范围成立。历史失败、独立复核与原包未验平台保留在各自记录中。
+以 GitHub main `6322adbb3d2c0fc46dd5e0ebab4fc5da585a4b0b` 为对照。本表覆盖这一轮起始的 100 个缺轮次变更包。已补 95 个轮次，待补 5 个。本次新增 12 个。新轮次按各自附件实测范围成立。历史失败、独立复核与原包未验平台保留在各自记录中。
 
 轮次记录原件回读、原提交重验或当前生产入口的限定范围。界面和 CLI 分别保存实际截图或运行回执。早期全量验证和本次各复跑的具体范围见包内。旧外置报告根当前不可读。
 
@@ -11,7 +11,7 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 | # | 原包和规格 | 轮次 |
 | --- | --- | --- |
 | 1 | [2026-10-17-chat-migration](../2026-10-17-chat-migration/spec.md)，Spec：旧聊天无损迁移与普通聊天恢复 | [已重新验证](../2026-10-17-chat-migration/acceptance/round-1.json) |
-| 2 | [2026-10-18-chatgpt-image-archive](../2026-10-18-chatgpt-image-archive/spec.md)，Spec：普通 Chat 图片归档 | 已按旧文件名、资产摘要及 1,248,489 字节查找旧库和备份，未找到原 PNG。仍缺原归档回执或获准的真实出图连接。 |
+| 2 | [2026-10-18-chatgpt-image-archive](../2026-10-18-chatgpt-image-archive/spec.md)，Spec：普通 Chat 图片归档 | 原 Chat 图片、下载和归档回执尚未找回。按原规格重测需要真实普通 Chat 出图连接及账户授权。 |
 | 3 | [2026-10-18-coldstart-local](../2026-10-18-coldstart-local/spec.md)，Spec：启动恢复与同值持久化幂等 | [隔离 Tauri 冷启及原源码回归](../2026-10-18-coldstart-local/acceptance/round-1.json) |
 | 4 | [2026-10-18-gateway-stream](../2026-10-18-gateway-stream/spec.md)，Spec：增量流、取消与一次响应边界 | [已重新验证](../2026-10-18-gateway-stream/acceptance/round-1.json) |
 | 5 | [2026-10-18-issue-68-main-closeout](../2026-10-18-issue-68-main-closeout/spec.md)，Spec：Issue 68 main 合后结项 | [原 CI 包和 Native 截图](../2026-10-18-issue-68-main-closeout/acceptance/round-1.json) |
@@ -49,19 +49,19 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 | 37 | [2026-10-29-p4-remaining](../2026-10-29-p4-remaining/spec.md)，TASK-MOD-P4-REMAINING 边界与验收 | [已重新验证](../2026-10-29-p4-remaining/acceptance/round-1.json) |
 | 38 | [2026-10-29-p4-skills](../2026-10-29-p4-skills/spec.md)，TASK-MOD-P4-SKILLS 边界与验收 | [已重新验证](../2026-10-29-p4-skills/acceptance/round-1.json) |
 | 39 | [2026-10-29-p5-plugin-permissions](../2026-10-29-p5-plugin-permissions/spec.md)，TASK-MOD-P5 边界与验收 | [已重新验证](../2026-10-29-p5-plugin-permissions/acceptance/round-1.json) |
-| 40 | [2026-10-29-p6-1-comfy-canvas](../2026-10-29-p6-1-comfy-canvas/spec.md)，P6.1 规格 | 隔离 Tauri 已进入引擎启动入口，因缺 ComfyUI 前端包明确拒绝。仍需可用运行环境和工作流，采集真实归档与重开。 |
-| 41 | [2026-10-29-p6-image-host](../2026-10-29-p6-image-host/spec.md)，图片能力任务接线 Spec | GPU 可见，未发现旧引擎与模型。需要运行环境后实测 CapabilityRegistry 到 TaskHost、归档和画布落盘。 |
-| 42 | [2026-10-29-p6-layer-split](../2026-10-29-p6-layer-split/spec.md)，图层拆分 Spec | 需原拆层模型或原 GPU 结果，回核前背景 PNG、互补透明度、归档和重开。 |
-| 43 | [2026-10-29-p6-outpaint](../2026-10-29-p6-outpaint/spec.md)，扩图 Spec | 需原扩图模型或原 GPU 结果，回核扩展尺寸及源区像素、归档和重开。 |
-| 44 | [2026-10-29-p6-upscale](../2026-10-29-p6-upscale/spec.md)，高清修复 Spec | 需原超分模型或原 GPU 结果，回核输出尺寸、归档和重开。 |
+| 40 | [2026-10-29-p6-1-comfy-canvas](../2026-10-29-p6-1-comfy-canvas/spec.md)，P6.1 规格 | [原 GPU 和 Windows 桌面归档实测](../2026-10-29-p6-1-comfy-canvas/acceptance/round-1.json) |
+| 41 | [2026-10-29-p6-image-host](../2026-10-29-p6-image-host/spec.md)，图片能力任务接线 Spec | [原 GPU 应用任务回执](../2026-10-29-p6-image-host/acceptance/round-1.json) |
+| 42 | [2026-10-29-p6-layer-split](../2026-10-29-p6-layer-split/spec.md)，图层拆分 Spec | [原双层 PNG 和互补透明度](../2026-10-29-p6-layer-split/acceptance/round-1.json) |
+| 43 | [2026-10-29-p6-outpaint](../2026-10-29-p6-outpaint/spec.md)，扩图 Spec | [原扩图像素与归档回执](../2026-10-29-p6-outpaint/acceptance/round-1.json) |
+| 44 | [2026-10-29-p6-upscale](../2026-10-29-p6-upscale/spec.md)，高清修复 Spec | [原 1024×1024 超分回执](../2026-10-29-p6-upscale/acceptance/round-1.json) |
 | 45 | [2026-10-29-p7-asset-lineage](../2026-10-29-p7-asset-lineage/spec.md)，资产溯源对齐 Spec | [已重新验证](../2026-10-29-p7-asset-lineage/acceptance/round-1.json) |
 | 46 | [2026-10-29-p8-composition](../2026-10-29-p8-composition/spec.md)，P8 规格 | [已重新验证](../2026-10-29-p8-composition/acceptance/round-1.json) |
 | 47 | [2026-10-30-main-physical-org6](../2026-10-30-main-physical-org6/spec.md)，验收与安全边界 | [从 Git 恢复 ORG6 1,200 份原件](../2026-10-30-main-physical-org6/acceptance/round-1.json) |
 | 48 | [2026-11-01-handoff-takeover](../2026-11-01-handoff-takeover/spec.md)，Spec：主线接管与 P6 live 测试基线收口 | [原默认与前置门禁复验](../2026-11-01-handoff-takeover/acceptance/round-1.json) |
-| 49 | [2026-11-01-p6-p7-delivery](../2026-11-01-p6-p7-delivery/spec.md)，P6/P7 体验补齐规格 | 已复跑接管阶段准入。此包仍缺对应 GPU 原附件或指定本机工作流的三能力结果与来源归档。 |
+| 49 | [2026-11-01-p6-p7-delivery](../2026-11-01-p6-p7-delivery/spec.md)，P6/P7 体验补齐规格 | [原 GPU 三能力和归档回执](../2026-11-01-p6-p7-delivery/acceptance/round-1.json) |
 | 50 | [2026-11-01-w1-gate-zero](../2026-11-01-w1-gate-zero/spec.md)，W1 Gate Zero 规格 | [已重新验证](../2026-11-01-w1-gate-zero/acceptance/round-1.json) |
-| 51 | [2026-11-02-w1-browser-closeout](../2026-11-02-w1-browser-closeout/spec.md)，验收与边界 | 旧脚本和分类 JSON 路径已定位，工程外原件、228 条稳定编号和 119 项逐条 PASS 映射仍缺。 |
-| 52 | [2026-11-03-comfy-production](../2026-11-03-comfy-production/spec.md)，交付范围 | 已查原回执路径，产物缺失。需真实 ComfyUI/模型与 Desktop 源图、生成回执、归档和重载结果。 |
+| 51 | [2026-11-02-w1-browser-closeout](../2026-11-02-w1-browser-closeout/spec.md)，验收与边界 | [恢复原 119 编号并按精确版本复验](../2026-11-02-w1-browser-closeout/acceptance/round-1.json) |
+| 52 | [2026-11-03-comfy-production](../2026-11-03-comfy-production/spec.md)，交付范围 | [原 Native GPU、结果边和重开回执](../2026-11-03-comfy-production/acceptance/round-1.json) |
 | 53 | [2026-11-03-mainline-reset](../2026-11-03-mainline-reset/spec.md)，验收与设计依据 | [原归档和同源码 Web 复验](../2026-11-03-mainline-reset/acceptance/round-1.json) |
 | 54 | [2026-11-04-e2e-wiring](../2026-11-04-e2e-wiring/spec.md)，Spec：生产接线与兼容边界 | [已补本地范围复验](../2026-11-04-e2e-wiring/acceptance/round-1.json) |
 | 55 | [2026-11-04-multimodal](../2026-11-04-multimodal/spec.md)，多模态提交与归档契约 | [已补本地范围复验](../2026-11-04-multimodal/acceptance/round-1.json) |
@@ -75,12 +75,12 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 | 63 | [2026-11-08-agent-security-provenance](../2026-11-08-agent-security-provenance/spec.md)，Agent 依赖暴露面与插件隔离复核规范 | [原依赖与来源记录](../2026-11-08-agent-security-provenance/acceptance/round-1.json) |
 | 64 | [2026-11-09-agent-body-parser](../2026-11-09-agent-body-parser/spec.md)，Agent body-parser 最小安全修复规范 | [已重新验证](../2026-11-09-agent-body-parser/acceptance/round-1.json) |
 | 65 | [2026-11-09-companion-backup-import](../2026-11-09-companion-backup-import/spec.md)，契约与验收 | [已重新验证](../2026-11-09-companion-backup-import/acceptance/round-1.json) |
-| 66 | [2026-11-09-figma-ui-align](../2026-11-09-figma-ui-align/spec.md)，Spec：Figma 对齐范围 | 原源码 fc073fae 重建后 15 项通过，390px 和 320px 画布两项失败。保留回合 a189459e，等待定向修复或对应原证据。 |
+| 66 | [2026-11-09-figma-ui-align](../2026-11-09-figma-ui-align/spec.md)，Spec：Figma 对齐范围 | [390/320 复验及相邻设置](../2026-11-09-figma-ui-align/acceptance/round-1.json) |
 | 67 | [2026-11-09-local-closure](../2026-11-09-local-closure/spec.md)，验收与存储保护规格 | [已补本地范围复验](../2026-11-09-local-closure/acceptance/round-1.json) |
-| 68 | [2026-11-10-agent-presence](../2026-11-10-agent-presence/spec.md)，Agent 多光标 Presence 规格 | 原路线文档保留。尚缺同一项目多光标、离开及断开回收的已实施入口和运行证据。 |
+| 68 | [2026-11-10-agent-presence](../2026-11-10-agent-presence/spec.md)，Agent 多光标 Presence 规格 | 计划中的 Presence 实施文件、真实画布多光标和跨项目断开回收入口仍未找到。 |
 | 69 | [2026-11-10-closeout-freeze](../2026-11-10-closeout-freeze/spec.md)，收口冻结与整合登记规范 | [回读原冻结登记](../2026-11-10-closeout-freeze/acceptance/round-1.json) |
-| 70 | [2026-11-10-design-composer](../2026-11-10-design-composer/spec.md)，代码驱动设计排版与自动合成规格 | 原路线文档保留。尚缺模板、执行记录与渲染资产三层能共同运行和保存恢复的实施证据。 |
-| 71 | [2026-11-10-onboarding-primary-agent](../2026-11-10-onboarding-primary-agent/spec.md)，首次引导选择主 Agent 规格（未来需求，未实现） | 原规格为 PLANNED。首启选择全局默认 Agent、跳过、失败重试及重开保持仍需原实现和验收。 |
+| 70 | [2026-11-10-design-composer](../2026-11-10-design-composer/spec.md)，代码驱动设计排版与自动合成规格 | 原三层设计路线仍缺可执行的模板、执行记录和渲染资产链。现有其他合成入口按各自规格验收。 |
+| 71 | [2026-11-10-onboarding-primary-agent](../2026-11-10-onboarding-primary-agent/spec.md)，首次引导选择主 Agent 规格（未来需求，未实现） | [原已实施契约与持久化复验](../2026-11-10-onboarding-primary-agent/acceptance/round-1.json) |
 | 72 | [2026-11-10-parallel-b-figma-ui](../2026-11-10-parallel-b-figma-ui/spec.md)，Evidence matrix scope | [原浏览器 23/23](../2026-11-10-parallel-b-figma-ui/acceptance/round-1.json) |
 | 73 | [2026-11-10-ui-contract-fix-r2](../2026-11-10-ui-contract-fix-r2/spec.md)，UI contract fix scope | [已重新验证](../2026-11-10-ui-contract-fix-r2/acceptance/round-1.json) |
 | 74 | [2026-11-10-ui-contract-r2](../2026-11-10-ui-contract-r2/spec.md)，Contract scope | [已重新验证](../2026-11-10-ui-contract-r2/acceptance/round-1.json) |
@@ -91,15 +91,15 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 | 79 | [2026-11-11-plugin-kernel-a1](../2026-11-11-plugin-kernel-a1/spec.md)，Spec：插件底座契约与加载器 | [已重新验证](../2026-11-11-plugin-kernel-a1/acceptance/round-1.json) |
 | 80 | [2026-11-11-plugin-mcp-projection-a2](../2026-11-11-plugin-mcp-projection-a2/spec.md)，A2 投影契约 | [已重新验证](../2026-11-11-plugin-mcp-projection-a2/acceptance/round-1.json) |
 | 81 | [2026-11-11-r2-regression](../2026-11-11-r2-regression/spec.md)，范围与验收 | [原门禁文档及新生产复验](../2026-11-11-r2-regression/acceptance/round-1.json) |
-| 82 | [2026-11-11-unified-capability-contract](../2026-11-11-unified-capability-contract/spec.md)，统一能力与连接契约中枢规格（未来需求，未实现） | 原规格为 PLANNED。仍需跨入口共用的统一事实源以及状态、幂等回执及配置契约的实际入口。 |
-| 83 | [2026-11-11-wave-k-l-m](../2026-11-11-wave-k-l-m/spec.md)，Wave K/L/M spec | 原 K 窄屏失败、L Planner/Export 待验保留，M 对应安装回执和隔离审计原件未找到。 |
+| 82 | [2026-11-11-unified-capability-contract](../2026-11-11-unified-capability-contract/spec.md)，统一能力与连接契约中枢规格（未来需求，未实现） | 原规格仍为 PLANNED。未找到能按原统一状态、配置和动作收据契约验收的跨入口实现。 |
+| 83 | [2026-11-11-wave-k-l-m](../2026-11-11-wave-k-l-m/spec.md)，Wave K/L/M spec | [K 与 L 限定复验，M 保持待证](../2026-11-11-wave-k-l-m/acceptance/round-1.json) |
 | 84 | [2026-11-11-wave-o-buttons](../2026-11-11-wave-o-buttons/spec.md)，Wave O 规格与边界 | [已重新验证](../2026-11-11-wave-o-buttons/acceptance/round-1.json) |
 | 85 | [2026-11-12-ai-gateway-s1](../2026-11-12-ai-gateway-s1/spec.md)，S1 契约 | [已重新验证](../2026-11-12-ai-gateway-s1/acceptance/round-1.json) |
 | 86 | [2026-11-15-reference-replacement](../2026-11-15-reference-replacement/spec.md)，U2C 参考图替换 | [已重新验证](../2026-11-15-reference-replacement/acceptance/round-1.json) |
 | 87 | [2026-11-16-agent-native-control-m1](../2026-11-16-agent-native-control-m1/spec.md)，M1 应用控制面 | [原生产宿主与工具门](../2026-11-16-agent-native-control-m1/acceptance/round-1.json) |
 | 88 | [2026-11-16-agent-native-safety-m2](../2026-11-16-agent-native-safety-m2/spec.md)，历史规格索引 | [原宿主与本机会话复验](../2026-11-16-agent-native-safety-m2/acceptance/round-1.json) |
 | 89 | [2026-11-16-canvas-layered-s2](../2026-11-16-canvas-layered-s2/spec.md)，S2 分层画布契约 | [已重新验证](../2026-11-16-canvas-layered-s2/acceptance/round-1.json) |
-| 90 | [2026-11-16-comfy-local-starter](../2026-11-16-comfy-local-starter/spec.md)，从本机模型组装 ComfyUI 文生图工作流 | 本机可见 RTX 5080，未探测到可用旧 ComfyUI 或 SD 1.5 checkpoint。仍需对应工作流的真实出图、归档和重开。 |
+| 90 | [2026-11-16-comfy-local-starter](../2026-11-16-comfy-local-starter/spec.md)，从本机模型组装 ComfyUI 文生图工作流 | [RTX 5080 实际生成、归档和重开](../2026-11-16-comfy-local-starter/acceptance/round-1.json) |
 | 91 | [2026-11-16-model-picker-parity](../2026-11-16-model-picker-parity/spec.md)，模型选择器五态同步 | [已重新验证](../2026-11-16-model-picker-parity/acceptance/round-1.json) |
 | 92 | [2026-11-16-ui-optical-metrics](../2026-11-16-ui-optical-metrics/spec.md)，光学度量规格 | [已重新验证](../2026-11-16-ui-optical-metrics/acceptance/round-1.json) |
 | 93 | [2026-11-17-agent-loop](../2026-11-17-agent-loop/spec.md)，宿主无关 Agent Loop | [已重新验证](../2026-11-17-agent-loop/acceptance/round-1.json) |
@@ -108,7 +108,7 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 | 96 | [2026-11-17-headless-route-kernel](../2026-11-17-headless-route-kernel/spec.md)，路由与无头宿主契约 | [已重新验证](../2026-11-17-headless-route-kernel/acceptance/round-1.json) |
 | 97 | [2026-11-17-memory-review-surface](../2026-11-17-memory-review-surface/spec.md)，ADR · 来源、终态回执与可恢复删除 | [已重新验证](../2026-11-17-memory-review-surface/acceptance/round-1.json) |
 | 98 | [2026-11-17-unified-gateway-core](../2026-11-17-unified-gateway-core/spec.md)，统一网关核心与全场景融合实施规格 | [已重新验证](../2026-11-17-unified-gateway-core/acceptance/round-1.json) |
-| 99 | [2026-11-21-whole-product-v1](../2026-11-21-whole-product-v1/spec.md)，Spec：Desktop 整包 V1 | 找到原草案、历史构建记录和用户走查要求。精确 Desktop 产物与原 AC-2/AC-3 全产品终验仍待实测或原回执。 |
+| 99 | [2026-11-21-whole-product-v1](../2026-11-21-whole-product-v1/spec.md)，Spec：Desktop 整包 V1 | 现有日常可执行文件为 2.1.89。原整包规定的真实文本/图片通道、重开存档及用户终验回执仍缺。 |
 | 100 | [2026-11-22-model-gateway-store](../2026-11-22-model-gateway-store/spec.md)，Spec：统一模型网关与本地模型商店 | [应用和 Windows 原生文件复验](../2026-11-22-model-gateway-store/acceptance/round-1.json) |
 
 ## 上次补录的代表性证据
@@ -136,3 +136,11 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 - 原 04/05 生产 Web 30/30、并行 B 原浏览器 23/23、原同步 20/20、设计预览 9/9。Figma 04 映射回读 162 个原实例，原 03 校正清单按 Git 对象核对归档。
 - 原 Agent M1 控制面两个浏览器用例通过。M2 原宿主 20/20、随包会话和 Skill 47/47。模型商店应用 42/42，Windows 受控传输与实际文件路径四项通过。
 - 尚缺 17 轮，具体依赖见每行。旧窄屏画布失败按原运行保留。适用签名安装器及 86 条跨分支绑定留到各自阶段。
+
+## 2026-11-28 剩余 17 轮的后续核对
+
+- 390px 和 320px 现场原失败源于测试定位固定参数摘要。按钮实际为 1:1。历史源码在只同步现行定位后，两条画布与相邻设置合计 17/17。现行候选原用例 6/6。尺寸、命中、操作和切换草稿断言全部保留。
+- 从原聊天恢复真实扩图、超分、前后景拆层、写盘及重开 stdout。另用 RTX 5080 和原 SD 1.5 做当前浏览器与 Windows 生产复验，重开仍能读回同一 PNG 和结果边。
+- W1 找回原 119 个稳定编号。在 71064b0e 首轮 118/119，缺四个随包插件导致一项失败，按原顺序重建后 119/119 零重试。入口 JS 与原摘要相同。旧 228 条完整分类与原错误未从当前可读目录找回，旧记录保持原样。
+- 引导原有逻辑及存储 37/37。Wave K/L 有范围独立的窄屏和开关复验，M 原安装回执待找回。
+- 剩余 5 个包逐项列于表内。Windows 签名覆盖安装与 86 条跨分支绑定继续按用户顺序。

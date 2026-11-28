@@ -1,0 +1,606 @@
+{
+  "originalSource": {
+    "chatId": "01a196e5-7e1a-7d41-aec7-cd9d306d061c",
+    "commandItemId": "exec-30af5428-055d-413f-b6c9-02ef0feb4a9f",
+    "exits": 0,
+    "truncated": false,
+    "selection": "original open_not_rerun target rows printed in full"
+  },
+  "recoveredRows": [
+    {
+      "index": 1,
+      "file": "canvas-layout.spec.ts",
+      "title": "桌面底栏保持最新Frame锚点，窄屏适配且控件不互相覆盖"
+    },
+    {
+      "index": 8,
+      "file": "canvas-wide-geometry.spec.ts",
+      "title": "宽图 21% 折叠实际连线贴合主体"
+    },
+    {
+      "index": 9,
+      "file": "canvas-wide-geometry.spec.ts",
+      "title": "宽图 23.333333333333332% 折叠实际连线贴合主体"
+    },
+    {
+      "index": 10,
+      "file": "canvas-wide-geometry.spec.ts",
+      "title": "宽图 25% 折叠实际连线贴合主体"
+    },
+    {
+      "index": 11,
+      "file": "canvas-wide-geometry.spec.ts",
+      "title": "16:9 21% 折叠实际连线贴合主体"
+    },
+    {
+      "index": 12,
+      "file": "canvas-wide-geometry.spec.ts",
+      "title": "16:9 23.333333333333332% 折叠实际连线贴合主体"
+    },
+    {
+      "index": 13,
+      "file": "canvas-wide-geometry.spec.ts",
+      "title": "16:9 25% 折叠实际连线贴合主体"
+    },
+    {
+      "index": 14,
+      "file": "canvas-wide-geometry.spec.ts",
+      "title": "竖图 21% 折叠实际连线贴合主体"
+    },
+    {
+      "index": 15,
+      "file": "canvas-wide-geometry.spec.ts",
+      "title": "竖图 23.333333333333332% 折叠实际连线贴合主体"
+    },
+    {
+      "index": 16,
+      "file": "canvas-wide-geometry.spec.ts",
+      "title": "竖图 25% 折叠实际连线贴合主体"
+    },
+    {
+      "index": 17,
+      "file": "canvas-wide-geometry.spec.ts",
+      "title": "方图 21% 折叠实际连线贴合主体"
+    },
+    {
+      "index": 18,
+      "file": "canvas-wide-geometry.spec.ts",
+      "title": "方图 23.333333333333332% 折叠实际连线贴合主体"
+    },
+    {
+      "index": 19,
+      "file": "canvas-wide-geometry.spec.ts",
+      "title": "方图 25% 折叠实际连线贴合主体"
+    },
+    {
+      "index": 20,
+      "file": "capability-extensions.spec.ts",
+      "title": "协作伙伴不会显示 Codex 连接，复制失败给出真实反馈"
+    },
+    {
+      "index": 36,
+      "file": "catalog-pages.spec.ts",
+      "title": "开始创作首页、目录页和项目行操作保持真实状态"
+    },
+    {
+      "index": 37,
+      "file": "catalog-pages.spec.ts",
+      "title": "窄屏首页模型入口保留可读的紧凑标签"
+    },
+    {
+      "index": 38,
+      "file": "catalog-pages.spec.ts",
+      "title": "开始创作页的扩展入口打开插件设置分类而不是 Skill 页面"
+    },
+    {
+      "index": 39,
+      "file": "catalog-pages.spec.ts",
+      "title": "开始创作与工作台的模型入口都定位到模型接入设置"
+    },
+    {
+      "index": 40,
+      "file": "catalog-pages.spec.ts",
+      "title": "Skill 与工作流卡片保持当前页面并反馈本地预览状态"
+    },
+    {
+      "index": 46,
+      "file": "composer-fidelity.spec.ts",
+      "title": "平板会话分栏时画布控件左移且标题和输入控件尺寸稳定"
+    },
+    {
+      "index": 47,
+      "file": "composer-fidelity.spec.ts",
+      "title": "桌面会话入口使用关闭态图标并从右侧滑入，不挤动地图导航"
+    },
+    {
+      "index": 48,
+      "file": "composer-round-send.spec.ts",
+      "title": "首页 1920px 发送按钮直接为同排高度的圆形，亮暗主题状态保持"
+    },
+    {
+      "index": 49,
+      "file": "composer-round-send.spec.ts",
+      "title": "会话 1920px 发送按钮直接为同排高度的圆形，亮暗主题状态保持"
+    },
+    {
+      "index": 50,
+      "file": "composer-voice.spec.ts",
+      "title": "首页语音可以开启、识别并关闭，结果写入提示词"
+    },
+    {
+      "index": 52,
+      "file": "composer-voice.spec.ts",
+      "title": "语音启动失败会回到关闭状态，并允许再次尝试"
+    },
+    {
+      "index": 53,
+      "file": "composer-voice.spec.ts",
+      "title": "网络错误会关闭语音会话并保留可重试入口"
+    },
+    {
+      "index": 54,
+      "file": "connection-drag.spec.ts",
+      "title": "加号区域磁吸，拖动只预览，释放后选类型才创建并连线"
+    },
+    {
+      "index": 55,
+      "file": "creation-flow.spec.ts",
+      "title": "未配置 API 时首页仍默认 Codex，打开 API 接入保留草稿"
+    },
+    {
+      "index": 56,
+      "file": "creation-flow.spec.ts",
+      "title": "首页加号添加图片并支持删除，模型入口是本次创作选择器"
+    },
+    {
+      "index": 57,
+      "file": "creation-flow.spec.ts",
+      "title": "运行中的图片任务可取消并停留在当前项目"
+    },
+    {
+      "index": 58,
+      "file": "design-system.spec.ts",
+      "title": "dark: all 8 presets reach actual buttons, fields, switches and focus"
+    },
+    {
+      "index": 59,
+      "file": "design-system.spec.ts",
+      "title": "light: all 8 presets reach actual buttons, fields, switches and focus"
+    },
+    {
+      "index": 66,
+      "file": "desktop-data-stability.spec.ts",
+      "title": "画布参数不会在重开项目后回到默认值"
+    },
+    {
+      "index": 67,
+      "file": "figma-483-ui.spec.ts",
+      "title": "首页没有 API 图片连接时仍可选择账号内置生图，API 目录保持空态和配置入口"
+    },
+    {
+      "index": 68,
+      "file": "figma-483-ui.spec.ts",
+      "title": "Figma 483 首页输入保持紧凑尺寸，额外能力仍可访问"
+    },
+    {
+      "index": 69,
+      "file": "figma-483-ui.spec.ts",
+      "title": "首页模型弹层选择真实 API 图片模型并保存连接身份"
+    },
+    {
+      "index": 70,
+      "file": "figma-483-ui.spec.ts",
+      "title": "Figma 483 画布输入与模型菜单采用独立尺寸"
+    },
+    {
+      "index": 71,
+      "file": "figma-483-ui.spec.ts",
+      "title": "对话保持展开且 834px 开关前后坐标一致"
+    },
+    {
+      "index": 72,
+      "file": "figma-483-ui.spec.ts",
+      "title": "对话保持展开且 1920px 开关前后坐标一致"
+    },
+    {
+      "index": 73,
+      "file": "figma-governance-layout.spec.ts",
+      "title": "approved composer and shell geometry stays stable at phone and desktop sizes"
+    },
+    {
+      "index": 74,
+      "file": "frame-accuracy.spec.ts",
+      "title": "latest two Figma frames retain exact shell anchors through independent collapse"
+    },
+    {
+      "index": 75,
+      "file": "frame-accuracy.spec.ts",
+      "title": "sidebar motion keeps the task attached to the frame and toolbar stationary"
+    },
+    {
+      "index": 76,
+      "file": "frame-accuracy.spec.ts",
+      "title": "项目文件夹行保留打开、设置与键盘菜单管理"
+    },
+    {
+      "index": 77,
+      "file": "frontend.spec.ts",
+      "title": "资产搜索、空态恢复、列表、紧凑视图及创建主体"
+    },
+    {
+      "index": 78,
+      "file": "frontend.spec.ts",
+      "title": "未接入的通用设置明确禁用原因"
+    },
+    {
+      "index": 79,
+      "file": "frontend.spec.ts",
+      "title": "模型接入使用 API 地址，连接状态真实且密钥不落盘"
+    },
+    {
+      "index": 80,
+      "file": "frontend.spec.ts",
+      "title": "豆包预置一次性填入名称和方舟地址"
+    },
+    {
+      "index": 81,
+      "file": "frontend.spec.ts",
+      "title": "无限画布隐藏滚动条，卡片拖动时连接线跟随"
+    },
+    {
+      "index": 84,
+      "file": "image-edit.spec.ts",
+      "title": "narrow image editor keeps its draggable toolbar within the canvas and persists edits after closing"
+    },
+    {
+      "index": 85,
+      "file": "image-selection-actions.spec.ts",
+      "title": "单击参考图片只选中，上方工具栏复用预览重绘对比并可关闭"
+    },
+    {
+      "index": 86,
+      "file": "image-selection-actions.spec.ts",
+      "title": "工具栏随图片拖动和平移移动，缩放不缩小操作命中区"
+    },
+    {
+      "index": 87,
+      "file": "image-selection-actions.spec.ts",
+      "title": "图片移到顶部或取消后重新选择时，上方工具栏仍可恢复操作 390"
+    },
+    {
+      "index": 88,
+      "file": "image-selection-actions.spec.ts",
+      "title": "图片移到顶部或取消后重新选择时，上方工具栏仍可恢复操作 1099"
+    },
+    {
+      "index": 89,
+      "file": "image-selection-actions.spec.ts",
+      "title": "图片移到顶部或取消后重新选择时，上方工具栏仍可恢复操作 1920"
+    },
+    {
+      "index": 90,
+      "file": "image-selection-actions.spec.ts",
+      "title": "图片选择工具栏在 390 保持卡片居中且无横向滚动"
+    },
+    {
+      "index": 91,
+      "file": "image-selection-actions.spec.ts",
+      "title": "图片选择工具栏在 1099 保持卡片居中且无横向滚动"
+    },
+    {
+      "index": 92,
+      "file": "image-selection-actions.spec.ts",
+      "title": "图片选择工具栏在 1920 保持卡片居中且无横向滚动"
+    },
+    {
+      "index": 93,
+      "file": "image-selection-actions.spec.ts",
+      "title": "工具栏随图片进入HUD和会话遮挡区，不避让或横向滚动"
+    },
+    {
+      "index": 94,
+      "file": "input-contract.spec.ts",
+      "title": "short-screen model menu keeps its scroll position and opens the last action"
+    },
+    {
+      "index": 95,
+      "file": "interaction-regressions.spec.ts",
+      "title": "新增卡片的完整编辑区在可操作区域内 390"
+    },
+    {
+      "index": 96,
+      "file": "interaction-regressions.spec.ts",
+      "title": "选中编辑器随窗口缩窄重新适配，卡片坐标和草稿保留"
+    },
+    {
+      "index": 97,
+      "file": "interaction-regressions.spec.ts",
+      "title": "模型测试拒绝 HTML 假成功并可从 HTTP 错误恢复"
+    },
+    {
+      "index": 98,
+      "file": "interaction-state.spec.ts",
+      "title": "画布背景在点和网格之间切换，且不污染对话面板"
+    },
+    {
+      "index": 99,
+      "file": "interaction-state.spec.ts",
+      "title": "对话空态在消息区垂直居中，语音输入默认关闭且可用"
+    },
+    {
+      "index": 100,
+      "file": "interaction-state.spec.ts",
+      "title": "画布工具栏分隔线保持竖向居中"
+    },
+    {
+      "index": 118,
+      "file": "page-alignment.spec.ts",
+      "title": "current Figma modal shells keep dimensions and settings content origin"
+    },
+    {
+      "index": 119,
+      "file": "panel-resize.spec.ts",
+      "title": "侧栏只使用固定展开与收起宽度，键盘切换保持焦点"
+    },
+    {
+      "index": 120,
+      "file": "platform-version.spec.ts",
+      "title": "Web account and update UI display the Web platform version"
+    },
+    {
+      "index": 129,
+      "file": "provider-scheduling.spec.ts",
+      "title": "未绑定空项目向自动选择的合格连接发送前必须审批"
+    },
+    {
+      "index": 130,
+      "file": "provider-scheduling.spec.ts",
+      "title": "新建未绑定空项目无合格连接时保留草稿，恢复并明确选择后首次提交"
+    },
+    {
+      "index": 131,
+      "file": "provider-scheduling.spec.ts",
+      "title": "新建未绑定空项目明确选择可用连接后可以首次提交"
+    },
+    {
+      "index": 132,
+      "file": "redbox-ui.spec.ts",
+      "title": "底部工具栏各图标使用统一的 40px 视觉槽位"
+    },
+    {
+      "index": 133,
+      "file": "responsive-layout.spec.ts",
+      "title": "screen controls and new pages keep their hierarchy at 360"
+    },
+    {
+      "index": 134,
+      "file": "responsive-layout.spec.ts",
+      "title": "screen controls and new pages keep their hierarchy at 390"
+    },
+    {
+      "index": 135,
+      "file": "runtime-ui.spec.ts",
+      "title": "latest Figma shell is loaded by the real production page"
+    },
+    {
+      "index": 146,
+      "file": "settings-scroll.spec.ts",
+      "title": "Skill 与 MCP 入口归一到扩展，Agent 连接属于模型接入"
+    },
+    {
+      "index": 147,
+      "file": "settings-scroll.spec.ts",
+      "title": "资产列表隐藏滚动条后仍可滚动，浮岛设置作用于整个工作区"
+    },
+    {
+      "index": 148,
+      "file": "settings-switch-audit.spec.ts",
+      "title": "桌面专属开关明确禁用，官方安装包可下载"
+    },
+    {
+      "index": 156,
+      "file": "sidebar-real-projects.spec.ts",
+      "title": "侧栏按真实项目 ID 打开，改名和删除与项目库及刷新一致"
+    },
+    {
+      "index": 157,
+      "file": "sidebar.spec.ts",
+      "title": "最新70px收起侧栏、38×48导航与保留的搜索入口，搜索关闭回焦"
+    },
+    {
+      "index": 160,
+      "file": "task-workbench.spec.ts",
+      "title": "提交后暂停进入受理状态不明并保留已归档结果"
+    },
+    {
+      "index": 161,
+      "file": "ui-architecture.spec.ts",
+      "title": "A1 资产画廊在桌面和手机使用可读的卡片与控件档位"
+    },
+    {
+      "index": 162,
+      "file": "ui-architecture.spec.ts",
+      "title": "A2 提示词卡与 A4 预览使用目录卡档位"
+    },
+    {
+      "index": 167,
+      "file": "ui-feature-parity.spec.ts",
+      "title": "Agent controls match the vendor protocol fixture, with error feedback and no fallback"
+    },
+    {
+      "index": 168,
+      "file": "ui-feature-parity.spec.ts",
+      "title": "Agent idle hello has an accurate usable entry"
+    },
+    {
+      "index": 169,
+      "file": "ui-feature-parity.spec.ts",
+      "title": "Agent warning hello has an accurate usable entry"
+    },
+    {
+      "index": 170,
+      "file": "ui-feature-parity.spec.ts",
+      "title": "migrated chat keeps its thread and disables advanced session replacement"
+    },
+    {
+      "index": 171,
+      "file": "ui-feature-parity.spec.ts",
+      "title": "a pending old interrupt cannot lock the reconnected Agent UI"
+    },
+    {
+      "index": 172,
+      "file": "ui-feature-parity.spec.ts",
+      "title": "a pending old turn cannot lock the reconnected Agent UI"
+    },
+    {
+      "index": 173,
+      "file": "ui-full-cards.spec.ts",
+      "title": "卡片输入使用新控件且模型不侵入正文 image 390"
+    },
+    {
+      "index": 174,
+      "file": "ui-full-cards.spec.ts",
+      "title": "卡片输入使用新控件且模型不侵入正文 video 390"
+    },
+    {
+      "index": 175,
+      "file": "ui-full-cards.spec.ts",
+      "title": "卡片输入使用新控件且模型不侵入正文 text 390"
+    },
+    {
+      "index": 176,
+      "file": "ui-full-cards.spec.ts",
+      "title": "卡片输入使用新控件且模型不侵入正文 audio 390"
+    },
+    {
+      "index": 177,
+      "file": "ui-full-cards.spec.ts",
+      "title": "卡片输入使用新控件且模型不侵入正文 image 1099"
+    },
+    {
+      "index": 178,
+      "file": "ui-full-cards.spec.ts",
+      "title": "卡片输入使用新控件且模型不侵入正文 video 1099"
+    },
+    {
+      "index": 179,
+      "file": "ui-full-cards.spec.ts",
+      "title": "卡片输入使用新控件且模型不侵入正文 text 1099"
+    },
+    {
+      "index": 180,
+      "file": "ui-full-cards.spec.ts",
+      "title": "卡片输入使用新控件且模型不侵入正文 audio 1099"
+    },
+    {
+      "index": 181,
+      "file": "ui-full-cards.spec.ts",
+      "title": "卡片输入使用新控件且模型不侵入正文 image 1920"
+    },
+    {
+      "index": 182,
+      "file": "ui-full-cards.spec.ts",
+      "title": "卡片输入使用新控件且模型不侵入正文 video 1920"
+    },
+    {
+      "index": 183,
+      "file": "ui-full-cards.spec.ts",
+      "title": "卡片输入使用新控件且模型不侵入正文 text 1920"
+    },
+    {
+      "index": 184,
+      "file": "ui-full-cards.spec.ts",
+      "title": "卡片输入使用新控件且模型不侵入正文 audio 1920"
+    },
+    {
+      "index": 185,
+      "file": "ui-full-cards.spec.ts",
+      "title": "旧项目重开保留长视频草稿和新输入框"
+    },
+    {
+      "index": 186,
+      "file": "ui-full-cards.spec.ts",
+      "title": "旧项目重开保留长音频草稿和新输入框"
+    },
+    {
+      "index": 187,
+      "file": "ui-full-legacy-cards.spec.ts",
+      "title": "旧text ready按实际内容展示动作且可撤销删除 390"
+    },
+    {
+      "index": 188,
+      "file": "ui-full-legacy-cards.spec.ts",
+      "title": "旧audio ready按实际内容展示动作且可撤销删除 390"
+    },
+    {
+      "index": 208,
+      "file": "ui-governance-visual.spec.ts",
+      "title": "Figma governance primitives keep one rendered geometry contract"
+    },
+    {
+      "index": 209,
+      "file": "ui-interaction-matrix.spec.ts",
+      "title": "HUD stays separate through sidebar and chat folding at 390"
+    },
+    {
+      "index": 210,
+      "file": "ui-interaction-matrix.spec.ts",
+      "title": "HUD stays separate through sidebar and chat folding at 1280"
+    },
+    {
+      "index": 211,
+      "file": "ui-model-state.spec.ts",
+      "title": "Codex执行中模型菜单不能绕过执行方式锁"
+    },
+    {
+      "index": 212,
+      "file": "ui-model-state.spec.ts",
+      "title": "API后台任务保留提交型号，新草稿与选型可编辑"
+    },
+    {
+      "index": 213,
+      "file": "ui-motion.spec.ts",
+      "title": "任务面板按 Runtime / Tasks 展示卡片，滚轮和 Escape 不影响画布"
+    },
+    {
+      "index": 214,
+      "file": "ui-page-rules.spec.ts",
+      "title": "模型设置与资源页遵循现行 UI 规则 390"
+    },
+    {
+      "index": 215,
+      "file": "ui-page-rules.spec.ts",
+      "title": "模型设置与资源页遵循现行 UI 规则 1920"
+    },
+    {
+      "index": 216,
+      "file": "ui-unification.spec.ts",
+      "title": "默认绿色、方形圆角上传与输入聚焦保持轻量"
+    },
+    {
+      "index": 217,
+      "file": "ui-unification.spec.ts",
+      "title": "模型胶囊按内容居中、上传保留方角 390"
+    },
+    {
+      "index": 218,
+      "file": "ui-unification.spec.ts",
+      "title": "模型胶囊按内容居中、上传保留方角 1099"
+    },
+    {
+      "index": 219,
+      "file": "ui-unification.spec.ts",
+      "title": "模型胶囊按内容居中、上传保留方角 1920"
+    },
+    {
+      "index": 220,
+      "file": "uiRemainingLayout.spec.ts",
+      "title": "视频编辑区 1920 在选中和展开后可真实点击"
+    },
+    {
+      "index": 221,
+      "file": "uiRemainingLayout.spec.ts",
+      "title": "视频编辑区 960 在选中和展开后可真实点击"
+    }
+  ]
+}

@@ -30,3 +30,9 @@ Micro-batch 6 终验：
   - `npm run ui:check`：0 violations, 0 errors, 25 warnings
   - `npm test`：2471 pass / 0 fail / 20 skip
 - 无降低标准，无新增 skip，无测试用例删除。
+
+## 2026-11-28 原编号恢复与精确版本复跑
+
+从原聊天终端恢复 [119 个稳定编号](recovered-w1-target-cases.json)，按 71064b0e 复跑。首轮 118+1，失败系复跑构建缺四个插件产物，重新构建后原断言 119/119，零重试。历史 228 条完整分类与原错误文件仍待原件，未以新结果重写其内容。
+
+[本轮场景与附件](acceptance/round-1.json)。

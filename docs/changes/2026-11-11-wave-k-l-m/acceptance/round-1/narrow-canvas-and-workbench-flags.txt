@@ -1,0 +1,30 @@
+{
+  "waveK": {
+    "historicalRelevantCases": 2,
+    "exactSourceReplay": {
+      "source": "fc073fae4b7a00f248d448202af05eee569b1266",
+      "run": "03841c67-6c5f-421f-a372-93ae3212a7ae",
+      "jsonSha256": "1d860c5dbbc7b8f29c7360ae6ac191b48a00ae2f3a516ddf8b1894c8801cb903",
+      "passed": 17
+    },
+    "maintainedCandidate": {
+      "source": "fe02eaed9914613753d9957d817c9b8b5c4051cf",
+      "run": "99e082ea-d6d9-4d31-814f-a947819310f9",
+      "jsonSha256": "78e54e9a3f878e361c12ecab9550a79fa372f40348ad547c23a27597c2ef36c6",
+      "passed": 6
+    },
+    "locatorChangeOnly": true
+  },
+  "waveL": {
+    "defaultHidden": [
+      "Planner",
+      "Export"
+    ],
+    "enabledOverridesTested": true,
+    "testsPassed": 10,
+    "logSha256": "2c18e66124a7cf143b8ec4f95f284453ad899c0c0783c0307c4d9756b19d1c77"
+  },
+  "waveM": {
+    "originalManifestAndIsolatedReceipt": "awaiting original files"
+  }
+}
