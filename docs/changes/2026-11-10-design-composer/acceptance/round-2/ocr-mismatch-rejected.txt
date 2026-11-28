@@ -1,0 +1,12 @@
+{
+  "copy": "蓝瓷静影",
+  "actualOcr": "瓷 影",
+  "toolResult": {
+    "ok": false,
+    "applied": 0,
+    "rejected": [
+      "成品 OCR 与文案不一致，未写入画布。"
+    ]
+  },
+  "cardAbsent": true
+}

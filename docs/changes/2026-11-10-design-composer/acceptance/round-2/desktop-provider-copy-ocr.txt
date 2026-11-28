@@ -1,0 +1,51 @@
+{
+  "provider": {
+    "promptId": "23f8fa62-a2d4-4446-bc9c-cb94733f5ef3",
+    "engine": "0.34.1",
+    "model": "v1-5-pruned-emaonly.safetensors",
+    "device": "cuda:0 NVIDIA GeForce RTX 5080 : cudaMallocAsync",
+    "status": "succeeded",
+    "bytes": 440050,
+    "sha256": "27ca7127d6fa844c7483da2fec8f28bc210c933f58e59fcf059f7bcd04feae92",
+    "dimensions": [
+      512,
+      320
+    ]
+  },
+  "copy": "蓝瓷静影",
+  "copyTransport": "Codex CLI, ChatGPT subscription",
+  "submitTransport": "existing loopback test driver, with production desktop UI approval and a revision-checked batch",
+  "stages": [
+    "gpu-provider",
+    "codex-copy",
+    "windows-native-ocr",
+    "canvas-write",
+    "native-relaunch-and-project-reopen"
+  ],
+  "output": {
+    "assetRef": "asset-5d624a8f38fd39dadfee8e1d",
+    "width": 760,
+    "height": 460,
+    "format": "png",
+    "rendererVersion": "kk-layered-2d/1",
+    "runId": "formal-copy-be85351b-",
+    "templateId": "live-copy-display",
+    "templateVersion": 1,
+    "sourceAssets": [
+      "asset-27ca7127d6fa844c7483da2f"
+    ],
+    "ocr": {
+      "checkedSourceAssets": 1,
+      "recognized": "蓝瓷静影"
+    }
+  },
+  "applicationSha256": "8fbbca5994e66227ef0e69c6df2ff49d8c497a41b7a9bd35d585d93897bdd858",
+  "reopen": {
+    "projectId": "project-mx09ocb6-sjbh9f90",
+    "cardId": "formal-autopipeline-5bca2aa2-c",
+    "recognized": "蓝 瓷 静 影",
+    "selectedVia": "项目库",
+    "freshWebviewProfile": true
+  },
+  "reopenSha256": "5d624a8f38fd39dadfee8e1d0e4efe9aa7cac8d5be12868212a1087b8d3aaa4c"
+}

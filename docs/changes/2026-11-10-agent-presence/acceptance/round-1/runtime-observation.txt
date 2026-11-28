@@ -1,0 +1,54 @@
+{
+  "sourceHead": "52e38cb802ab213d2caa641a2c67aa1283d3483b",
+  "realCodex": {
+    "label": "Codex",
+    "status": "working",
+    "x": 395,
+    "y": 159,
+    "imageX": 396,
+    "imageY": 160,
+    "icon": [
+      16,
+      16
+    ],
+    "font": "12px",
+    "radius": "4px",
+    "padding": "4px 8px"
+  },
+  "realReply": "青石画布验收通过 未执行快照导出以外的核验。",
+  "aiOverlayGoneInFinalAriaSnapshot": true,
+  "mcpTool": "canvas_export_snapshot",
+  "undoRedo": {
+    "nodeRestored": true,
+    "cursorIndependent": true
+  },
+  "window": [
+    1920,
+    1080
+  ],
+  "nativeExecutableSha256": "00d78262fd229e17de2b324b437c9b399819be0ec3a68e141c44c66bf1d3661d",
+  "nativeCursor": {
+    "node": "c5W18K",
+    "label": "参与者 1",
+    "pointer": "none",
+    "icon": [
+      16,
+      16
+    ],
+    "dot": [
+      8,
+      8
+    ],
+    "radius": "4px",
+    "gap": "4px",
+    "padding": "4px 8px",
+    "font": "12px",
+    "lineHeight": "16px"
+  },
+  "export": {
+    "manifestChecksum": "1e3a4719bdcd670379913cb3915e9288438a6bc1042fabf27b0a2cbf503040d3",
+    "packageSha256": "ff58187f592374af09b270a09381db3c26e128c02eaa468bdcdc7a498f932244",
+    "projectCount": 1,
+    "absenceOfPresence": true
+  }
+}

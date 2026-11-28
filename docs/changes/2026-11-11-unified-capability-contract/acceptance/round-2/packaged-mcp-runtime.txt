@@ -1,0 +1,19 @@
+{
+  "authorization": {
+    "anonymous": 401,
+    "agentToken": 401,
+    "browserOrigin": 403,
+    "hostnameMismatch": 403
+  },
+  "externalCodex": {
+    "handshake": true,
+    "toolCount": 3,
+    "readOnlyCanvas": true
+  },
+  "externalCall": {
+    "tool": "canvas_get_state",
+    "projectScopeMatched": true
+  },
+  "revokedStatus": 401,
+  "packagedHttpSha256": "7eabc7f9cb79c8e9463dd1fa96c3dc76590dd8cf2728b3cb6a07f43f3ab69157"
+}

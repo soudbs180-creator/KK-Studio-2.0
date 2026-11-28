@@ -1,0 +1,51 @@
+{
+  "round": 2,
+  "cases": [
+    {
+      "id": "composition-native-provider-copy-ocr-writeback",
+      "platform": "desktop",
+      "entryPoint": "Windows 桌面合成命令、本地 GPU Provider 与 Codex 文案",
+      "action": "将 ComfyUI 实际生成的底图和 Codex 生成的文案送入桌面合成命令。审批后重启桌面应用，从项目库打开同一项目并读取归档 PNG。",
+      "expected": "底图 OCR 无字，成品 OCR 与文案一致，画布新增一个节点，重启后原件哈希一致。",
+      "observed": "RTX 5080 生成 512×320 PNG。Windows OCR 完整读出「蓝瓷静影」，桌面审批后写回一张 760×460 PNG。应用重启后从项目库打开同一项目，原件 SHA-256 一致。验证器以仓库的本机回合夹具提交命令。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log",
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "desktop-provider-copy-ocr.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "reopened-composition.jpg"
+        }
+      ]
+    },
+    {
+      "id": "composition-native-ocr-mismatch-rejected",
+      "platform": "desktop",
+      "entryPoint": "Windows 桌面合成命令 OCR 守卫",
+      "action": "用同一底图和文案渲染 OCR 容易漏字的深底浅字模板，并走正常审批。",
+      "expected": "OCR 结果与文案不匹配时拒绝写回。",
+      "observed": "Windows OCR 只读出「瓷 影」。桌面命令报告拒绝，applied 为 0，项目快照中没有结果卡片。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log",
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "ocr-mismatch-rejected.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "ocr-mismatch.jpg"
+        }
+      ]
+    }
+  ]
+}

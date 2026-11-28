@@ -4,29 +4,35 @@
 - 用途：你亲手验收；全部必选项勾选且 UI 过关，才可在 verification 记「终验通过」
 - 环境：**唯一日常 Desktop 入口**（禁止 `.tmp` 候选、旧 `Local\KK Studio`、旧 `target/release`）
 
-## 唯一合法入口（2026-11-22 起）
+## 本轮日常入口（2026-11-28 核验）
 
 | 项 | 值 |
 | --- | --- |
 | 启动方式 | 桌面快捷方式「KK Design」，或 `%LocalAppData%\Programs\KK Design\kk-studio.exe` |
 | 绝对路径 | `C:\Users\Administrator\AppData\Local\Programs\KK Design\kk-studio.exe` |
-| 产品 / 文件版本 | ProductName **KK Design** · FileVersion **2.1.88**（日常最新；不是源码声明的 2.1.43） |
-| EXE mtime | 2026-11-22T21:44:12+08:00 |
-| EXE SHA256 | `49B68581F5ABB835EE7CDC60C82285AE5CD552DE83F691AB474E559138B40A30` |
+| 产品 / 文件版本 | ProductName **KK Design** · FileVersion **2.1.89** |
+| EXE mtime | 2026-11-26T17:46:30+08:00 |
+| EXE SHA256 | `77DFF7D14D1E6012DEEBCBD37AEE3579A16CE23308C881AEA99FA967DDCB61CF` |
 | 禁止启动 | `.tmp/whole-v1-desktop/`、`%LocalAppData%\KK Studio\kk-studio.exe`、`target/release`、过渡仓 `KK-Studio-2.0`、任意历史 quarantine / sandbox 候选包 |
 
-旧误用候选已移入 `D:/KK Design/.tmp/quarantine-old-desktop-20261122-214658/`，不得再拷回启动。
+现有桌面快捷方式带 `--data-dir "D:\KK Design\user-data"`。建议从「项目库 → 新建项目」开始，方便核对本次生成结果与重开状态。
 
 ## 环境记录（开始前填）
 
 | 项 | 填写 |
 | --- | --- |
 | 启动方式（快捷方式/EXE 路径） | 日常：`C:\Users\Administrator\AppData\Local\Programs\KK Design\kk-studio.exe`（桌面「KK Design」） |
-| 显示版本 / 构建日期 | 应用应显示 KK Design；安装包 FileVersion **2.1.88**；mtime 2026-11-22 21:44 |
-| 源码或安装包身份（知则填 SHA/hash） | EXE SHA256 `49B68581F5ABB835EE7CDC60C82285AE5CD552DE83F691AB474E559138B40A30` |
+| 显示版本 / 构建日期 | KK Design **2.1.89**；mtime 2026-11-26 17:46 |
+| EXE 身份 | SHA-256 见上表 |
 | 文本通道（如 Codex / 某 API） | |
 | 图片通道 | |
-| 数据目录是否日常资料（是/隔离） | 默认日常 `%APPDATA%\kk-studio`；若需隔离另建绝对路径 `--data-dir`，勿用已废弃 `.tmp/whole-v1-desktop` 入口 |
+| 数据目录是否日常资料（是/隔离） | 桌面快捷方式使用 `D:\KK Design\user-data` |
+
+## 已有复验记录
+
+- [第 1 轮](acceptance/round-1.json) 已验证本机 ComfyUI 生图、连接失败和恢复、画布保存以及冷启动后的图像与连线。
+- [第 2 轮](acceptance/round-2.json) 已验证真实 Codex 文本。保存退出并重开同一项目后，回复完整且只有一条。
+- 终验时可选现有 Codex 登录和本机 ComfyUI。文本和图片各发一次。故障项可在模型接入页测试无法连接的地址，恢复之前的地址后再退出并重开。
 
 ## 必选：主路径
 

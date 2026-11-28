@@ -213,3 +213,11 @@ full lint通过（formal-final-lint.log），features38/governance152/Markdown13
 ## 2026-11-28 恢复原下载和提交回执
 
 原 Codex 对话的终端输出记录 `2340fa4b` 先到 Downloaded，再经原 Native/App 到 Archived。回收的 PNG 1500598 字节、摘要、下载状态和归档回执一致。后续修复原提交全哈希 `3104867830913c57c25f21e7b25e86d9e0c8ce37`，提交及提交后核对终端原文已恢复。当前主仓没有该提交的 Git 对象。原回执 `quotaVerified=false`，仍缺逐图服务端额度。没有重发或重新下载。[新增轮次](acceptance/round-2.json)
+
+## 2026-11-28 普通 Chat 新图下载和额度复验
+
+复核原终端四段 stdout 的 SHA-256 全部一致。前序冷却修复 `3e080b0a` 可读，原修复对象 `31048678` 仍缺失。旧下载与归档回执保留，额度原记录仍为 `quotaVerified=false`。[前序修复](https://github.com/soudbs180-creator/KK-Studio-2.0/commit/3e080b0a555d2ea37a6131ede884212de7e0737a)
+
+在官方个人账号的「聊天」模式新发一次绿色透明玻璃立方体。唯一生成结果和预览指向同一图像，使用官方预览下载一次，所得 1254×1254 PNG 完整解码。当前 Windows 桌面候选通过常规图片导入写入隔离项目，保存退出后从项目库重开，原件 SHA-256 一致。历史内嵌网页自动生成入口已退役。[下载与读回日志](acceptance/round-3/ordinary-chat-official-download.txt)
+
+官方用量页显示聊天模式对话不计入 Work/Codex 共享限额。发送前后共享剩余用量均为 20%，购买额度均为 0，自动充值关闭，并且均无额度使用记录。该页面没有可关联本图的逐图扣额明细。单图图片额度归属仍按未验证记录。[用量证据](acceptance/round-3/ordinary-chat-official-usage.txt) · [第 3 轮](acceptance/round-3.json)

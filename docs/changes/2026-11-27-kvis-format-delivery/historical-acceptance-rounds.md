@@ -2,7 +2,7 @@ parent: TASK-KVIS-FORMAT-DELIVERY-20261127
 
 # 2026-11-27 历史验收轮次追踪
 
-以 GitHub main `6322adbb3d2c0fc46dd5e0ebab4fc5da585a4b0b` 为对照。本表覆盖这一轮起始的 100 个缺轮次变更包。97 个变更包已有编号轮次，其中 95 个通过，2 个部分验收。3 个变更包缺实施入口，现场轮次待补。新轮次按各自附件实测范围成立。历史失败、独立复核与原包未验平台保留在各自记录中。
+以 GitHub main `6322adbb3d2c0fc46dd5e0ebab4fc5da585a4b0b` 为对照。原先缺轮次的 100 个变更包现均有编号轮次，97 个通过，3 个部分验收。新轮次按各自附件实测范围成立。历史失败、独立复核与原包未验平台保留在各自记录中。
 
 轮次记录原件回读、原提交重验或当前生产入口的限定范围。界面和 CLI 分别保存实际截图或运行回执。早期全量验证和本次各复跑的具体范围见包内。旧外置报告根当前不可读。
 
@@ -11,7 +11,7 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 | # | 原包和规格 | 轮次 |
 | --- | --- | --- |
 | 1 | [2026-10-17-chat-migration](../2026-10-17-chat-migration/spec.md)，Spec：旧聊天无损迁移与普通聊天恢复 | [已重新验证](../2026-10-17-chat-migration/acceptance/round-1.json) |
-| 2 | [2026-10-18-chatgpt-image-archive](../2026-10-18-chatgpt-image-archive/spec.md)，Spec：普通 Chat 图片归档 | [原图与归档](../2026-10-18-chatgpt-image-archive/acceptance/round-1.json)、[原下载及提交回执](../2026-10-18-chatgpt-image-archive/acceptance/round-2.json)已核。逐图服务端额度待证。 |
+| 2 | [2026-10-18-chatgpt-image-archive](../2026-10-18-chatgpt-image-archive/spec.md)，Spec：普通 Chat 图片归档 | [官网下载、用量和桌面读回](../2026-10-18-chatgpt-image-archive/acceptance/round-3.json)已补。逐图服务端额度待证。 |
 | 3 | [2026-10-18-coldstart-local](../2026-10-18-coldstart-local/spec.md)，Spec：启动恢复与同值持久化幂等 | [隔离 Tauri 冷启及原源码回归](../2026-10-18-coldstart-local/acceptance/round-1.json) |
 | 4 | [2026-10-18-gateway-stream](../2026-10-18-gateway-stream/spec.md)，Spec：增量流、取消与一次响应边界 | [已重新验证](../2026-10-18-gateway-stream/acceptance/round-1.json) |
 | 5 | [2026-10-18-issue-68-main-closeout](../2026-10-18-issue-68-main-closeout/spec.md)，Spec：Issue 68 main 合后结项 | [原 CI 包和 Native 截图](../2026-10-18-issue-68-main-closeout/acceptance/round-1.json) |
@@ -77,9 +77,9 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 | 65 | [2026-11-09-companion-backup-import](../2026-11-09-companion-backup-import/spec.md)，契约与验收 | [已重新验证](../2026-11-09-companion-backup-import/acceptance/round-1.json) |
 | 66 | [2026-11-09-figma-ui-align](../2026-11-09-figma-ui-align/spec.md)，Spec：Figma 对齐范围 | [390/320 复验及相邻设置](../2026-11-09-figma-ui-align/acceptance/round-1.json) |
 | 67 | [2026-11-09-local-closure](../2026-11-09-local-closure/spec.md)，验收与存储保护规格 | [已补本地范围复验](../2026-11-09-local-closure/acceptance/round-1.json) |
-| 68 | [2026-11-10-agent-presence](../2026-11-10-agent-presence/spec.md)，Agent 多光标 Presence 规格 | [领域阶段及待验项](../2026-11-10-agent-presence/verification.md)。已补作用域、坐标与心跳清理。覆盖层和真实 SSE 待验。 |
+| 68 | [2026-11-10-agent-presence](../2026-11-10-agent-presence/spec.md)，Agent 多光标 Presence 规格 | [真实 Codex 光标、撤销、导出与桌面 Pen 对照](../2026-11-10-agent-presence/acceptance/round-1.json)已验。手机真机待验。 |
 | 69 | [2026-11-10-closeout-freeze](../2026-11-10-closeout-freeze/spec.md)，收口冻结与整合登记规范 | [回读原冻结登记](../2026-11-10-closeout-freeze/acceptance/round-1.json) |
-| 70 | [2026-11-10-design-composer](../2026-11-10-design-composer/spec.md)，代码驱动设计排版与自动合成规格 | [领域阶段及待验项](../2026-11-10-design-composer/verification.md)。已补槽位与来源。实际渲染及回写待验。 |
+| 70 | [2026-11-10-design-composer](../2026-11-10-design-composer/spec.md)，代码驱动设计排版与自动合成规格 | [真实 Codex、OCR、审批写回和冷启动读回](../2026-11-10-design-composer/acceptance/round-3.json)通过。 |
 | 71 | [2026-11-10-onboarding-primary-agent](../2026-11-10-onboarding-primary-agent/spec.md)，首次引导选择主 Agent 规格（未来需求，未实现） | [原已实施契约与持久化复验](../2026-11-10-onboarding-primary-agent/acceptance/round-1.json) |
 | 72 | [2026-11-10-parallel-b-figma-ui](../2026-11-10-parallel-b-figma-ui/spec.md)，Evidence matrix scope | [原浏览器 23/23](../2026-11-10-parallel-b-figma-ui/acceptance/round-1.json) |
 | 73 | [2026-11-10-ui-contract-fix-r2](../2026-11-10-ui-contract-fix-r2/spec.md)，UI contract fix scope | [已重新验证](../2026-11-10-ui-contract-fix-r2/acceptance/round-1.json) |
@@ -91,7 +91,7 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 | 79 | [2026-11-11-plugin-kernel-a1](../2026-11-11-plugin-kernel-a1/spec.md)，Spec：插件底座契约与加载器 | [已重新验证](../2026-11-11-plugin-kernel-a1/acceptance/round-1.json) |
 | 80 | [2026-11-11-plugin-mcp-projection-a2](../2026-11-11-plugin-mcp-projection-a2/spec.md)，A2 投影契约 | [已重新验证](../2026-11-11-plugin-mcp-projection-a2/acceptance/round-1.json) |
 | 81 | [2026-11-11-r2-regression](../2026-11-11-r2-regression/spec.md)，范围与验收 | [原门禁文档及新生产复验](../2026-11-11-r2-regression/acceptance/round-1.json) |
-| 82 | [2026-11-11-unified-capability-contract](../2026-11-11-unified-capability-contract/spec.md)，统一能力与连接契约中枢规格（未来需求，未实现） | [领域阶段及待验项](../2026-11-11-unified-capability-contract/verification.md)。已补共享状态和三值能力。动作与跨入口契约待验。 |
+| 82 | [2026-11-11-unified-capability-contract](../2026-11-11-unified-capability-contract/spec.md)，统一能力与连接契约中枢规格 | [跨重启回执与配置](../2026-11-11-unified-capability-contract/acceptance/round-1.json)、[随包入站 MCP](../2026-11-11-unified-capability-contract/acceptance/round-2.json)通过。 |
 | 83 | [2026-11-11-wave-k-l-m](../2026-11-11-wave-k-l-m/spec.md)，Wave K/L/M spec | [K 与 L 限定复验，M 保持待证](../2026-11-11-wave-k-l-m/acceptance/round-1.json) |
 | 84 | [2026-11-11-wave-o-buttons](../2026-11-11-wave-o-buttons/spec.md)，Wave O 规格与边界 | [已重新验证](../2026-11-11-wave-o-buttons/acceptance/round-1.json) |
 | 85 | [2026-11-12-ai-gateway-s1](../2026-11-12-ai-gateway-s1/spec.md)，S1 契约 | [已重新验证](../2026-11-12-ai-gateway-s1/acceptance/round-1.json) |
@@ -163,3 +163,13 @@ Windows 签名升级等待适用的签名安装器。含分支名的只读交付
 - Agent Presence 提交 d3ee7f29，设计合成器 fd510f40，统一能力中枢 19017c3d。三条独立分支共有 46 项定向用例及各自类型检查通过。
 - 三条分支的治理诊断与共同基线 de315665 逐条一致。三项后续仍需各自生产接线和现场证据，编号验收计数保持 97/100。
 - Windows 签名等待安装器，86 条跨分支绑定排在历史运行验收之后。
+
+## 2026-11-28 验收轮次汇入交付分支
+
+| 变更包 | 原始验收提交 | 汇入轮次 |
+| --- | --- | --- |
+| 设计合成器 | `81121cdc6626d71db3e79e0acb98767373d77269` | 第 1–3 轮 |
+| 统一能力中枢 | `0c3c46889e1efca43a60583c06e4de4b84f66138` | 第 1–2 轮 |
+| Agent Presence | `6042c2ec8d98b8f2bc84a2e1b9579ff4e6e902c7` | 第 1 轮 |
+
+验收结论、编号和运行观察按表中 Git 对象汇入。六张超过仓库体积上限的原截图转为同尺寸 JPEG，Presence 日志以 TXT 保存原字节。普通 Chat 的重开截图也按同一规范收录。[原件清单](consolidated-evidence-manifest.json)保留原 Git 对象、完整摘要和归档路径。实现及独立复核保留在各自工作树。交付分支的全量检查对应交付分支自身的源码及汇入的验收记录。

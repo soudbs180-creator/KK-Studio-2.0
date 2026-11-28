@@ -1,0 +1,32 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "composition-local-provider-ocr-reopen",
+      "platform": "browser",
+      "entryPoint": "ComfyUI 本机 GPU、生产 Web 画布和 Windows 中文 OCR",
+      "action": "生成青石蓝杯的无字底图，导入隔离画布，经现有工具审批合成、写回并重开以回读成品。使用系统 OCR 测底图和成品。",
+      "expected": "Provider 返回 PNG 底图，来源可追溯，底图无字，成品中文字读回并且重开哈希一致。",
+      "observed": "RTX 5080 完成真实 512×320 底图。首版 OCR 漏蓝字，改用 640×400 模板和更宽字距后，底图无字，成品 OCR 完整读出青石蓝杯。重开哈希一致。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log",
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "provider-ocr-readback.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "provider-source.jpg"
+        },
+        {
+          "type": "screenshot",
+          "file": "composer-from-provider.jpg"
+        }
+      ]
+    }
+  ]
+}

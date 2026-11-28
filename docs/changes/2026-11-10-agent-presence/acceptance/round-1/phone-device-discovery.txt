@@ -1,0 +1,6 @@
+{
+  "probe": "Windows hardware and Android platform-tools discovery",
+  "detectedPhoneDevices": 0,
+  "adbOnPath": false,
+  "capturedOn": "2026-11-28T18:00:11.5668426+08:00"
+}
