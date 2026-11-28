@@ -1,0 +1,28 @@
+{
+  "round": 5,
+  "cases": [
+    {
+      "id": "composition-provider-lineage-and-durable-agent-receipt",
+      "platform": "desktop",
+      "entryPoint": "Windows 桌面、真实 Codex、项目库及原生项目包",
+      "action": "将真实 ComfyUI 原件和原有 Provider 回执导入隔离素材库，用真实 Codex 合成并冷重开项目，导出和重新导入原生项目包。用真实 IndexedDB 事务中断验证保存失败、并发编辑及恢复草稿，再重放相同文案槽值。",
+      "expected": "持久化成功确定合成回执。重开和项目包往返保留来源 Provider 与模型、文案模型、模板、文案、渲染器和 OCR。并发编辑和等价重放保持原操作语义。",
+      "observed": "Windows 冷重开与原生项目包往返均读回完整来源。OCR 及成图 SHA-256 一致。独立浏览器实测确认首次写盘失败未发布节点，后续普通保存失败不改写持久回执，旧卡删除不会复活，恢复草稿保留两份编辑，文案槽键顺序变化只返回原结果。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log",
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "desktop.jpg"
+        }
+      ]
+    }
+  ]
+}
