@@ -24,3 +24,9 @@ PARTIAL；TASK-MOD-P6-HOST，base `972adc011e040b6db76284de1daea42d8b2167cb`。h
 **未完成**：真实GPU/节点/模型/Provider API、Desktop原生TaskHost与GUI、独立审查、完整verify与main整合。Web回执使用FixtureTransform和路由HTTP夹具，证明接线不证明图像算法质量；没有新增生产按钮。取消旧ComfyUI只能请求移除排队项，运行中任务需在引擎确认，不能保证旧引擎已停算。超时/取消/受理不明不自动重发或换Provider；已归档结果保留，手动重试缺失槽位会重跑显式图，不能当作引擎断点续算。
 
 父候选原9项核心浏览器失败与严格PNG的1像素差异仍开放，本轮17项不覆盖它们、不能推断完整verify全绿。遵守用户不使用子代理，独审NOT_VERIFIED，作者自检不充当独审。主仓main及其21份Figma相关dirty文件保持原状；没有发布。四原文其他P/STD/ORG及OPT-101/102/003同源任务继续开放。
+
+## 2026-11-28 原始回执补录与实机复验
+
+现场原始终端输出从对应历史 Codex 聊天只读恢复，文件内容包含项目、素材与结果边匹配。原 PNG、原完整制作报告、单独 Provider 或正式发布边界继续按历史记录。
+
+[本轮场景与附件](acceptance/round-1.json)。

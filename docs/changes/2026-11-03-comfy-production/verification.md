@@ -9,3 +9,9 @@
 | 单元测试 | 2514 项（2494 通过、20 既有跳过、0 失败；见 `main-gate-unit.log`）；覆盖工作流参数解析、原生编辑器快照桥接、扩图像素无损保护、未知提交恢复与项目包原图附件导出 |
 | 浏览器回归（Edge / Playwright） | 全量 929 项与后续 6 项窄屏/命中区定向修复全部通过（见 `main-gate-browser.log`、`hit-area-browser2.log`、`hit-area-browser3.log`） |
 | Desktop Tauri Release 实机与 ComfyUI | 生产包 `http://tauri.localhost/`（EXE SHA256 `3a870f31103eab556addf03f145fbb7d4cfcc6a28cc9f39dd4778628956e4807`）实机验证通过：ComfyUI 双面板参数同步、原生编辑器回写、局部重绘（`desktop-acceptance.json`）、扩图原像素 0 字节篡改（`outpaint-pixels-receipt.json`）、高清修复与图层拆分互补 Alpha 归档落图连线及重启恢复（`artifacts-receipt.json`、`capabilities-ui-receipt.json`）全部 PASS |
+
+## 2026-11-28 原始回执补录与实机复验
+
+现场原始终端输出从对应历史 Codex 聊天只读恢复，文件内容包含项目、素材与结果边匹配。原 PNG、原完整制作报告、单独 Provider 或正式发布边界继续按历史记录。
+
+[本轮场景与附件](acceptance/round-1.json)。

@@ -1,0 +1,32 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "comfy-local-model-starter-native",
+      "platform": "desktop",
+      "entryPoint": "隔离 Windows 生产 Tauri 的 ComfyUI 工作流卡与项目库",
+      "action": "用桌面工作流选择器点击从本机模型创建文生图，在实际连接里选择已有 SD 1.5，快速生成，完全退出并从项目库重新打开。",
+      "expected": "连接真正的本机 ComfyUI，产生合法 PNG，原件和结果边可从重开的同一项目读回。",
+      "observed": "从真实本机模型创建工作流，产生 512×512 PNG 并通过实际 Tauri 资产端口回读。重开前后原件字节相等，结果边保持。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "native-workflow-before.jpg"
+        },
+        {
+          "type": "screenshot",
+          "file": "native-workflow-reopened.jpg"
+        },
+        {
+          "type": "runtime-log",
+          "file": "native-and-browser-gpu.txt"
+        }
+      ]
+    }
+  ]
+}

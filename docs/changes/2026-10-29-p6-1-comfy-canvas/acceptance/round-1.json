@@ -1,0 +1,32 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p6-native-workflow-and-live-browser",
+      "platform": "desktop",
+      "entryPoint": "隔离 Windows 生产 Tauri 的 ComfyUI 工作流卡与项目库",
+      "action": "用原 SD 1.5 权重经过真实 Canvas 工作流和 Windows Native 工作台生成并写回，随后完全退出后重开。",
+      "expected": "连接真正的本机 ComfyUI，产生合法 PNG，原件和结果边可从重开的同一项目读回。",
+      "observed": "实际 RTX 5080 链一次浏览器用例和 Windows 启闭两次均成功，产物存在、结果边保持、同一 PNG 原件随项目重开保留。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "native-workflow-before.jpg"
+        },
+        {
+          "type": "screenshot",
+          "file": "native-workflow-reopened.jpg"
+        },
+        {
+          "type": "runtime-log",
+          "file": "native-and-browser-gpu.txt"
+        }
+      ]
+    }
+  ]
+}

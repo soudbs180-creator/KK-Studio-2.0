@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "image-layer-split-historical-desktop-archive",
+      "platform": "cli",
+      "entryPoint": "原 Windows Tauri 生产画布与已归档实际 GPU 输出",
+      "action": "回读原 Native 图层拆分成功命令的 stdout，按操作查找素材、节点、尺寸和重开结果。",
+      "expected": "两个结果均保存，前后景 Alpha 互补，结果边连回同一实际原图。",
+      "observed": "两张 512×512 PNG 分别归档，含透明和不透明像素，Alpha 互补为 true。两条结果边对到同一源图。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-operation-receipt.txt"
+        }
+      ]
+    }
+  ]
+}

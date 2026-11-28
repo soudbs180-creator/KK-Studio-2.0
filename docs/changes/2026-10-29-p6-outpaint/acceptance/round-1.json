@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "image-outpaint-historical-desktop-archive",
+      "platform": "cli",
+      "entryPoint": "原 Windows Tauri 生产画布与已归档实际 GPU 输出",
+      "action": "回读原 Native 扩图成功命令的 stdout，按操作查找素材、节点、尺寸和重开结果。",
+      "expected": "原图范围 RGBA 字节需全部一致，输出尺寸符合指定边界，持久结果边回连原图。",
+      "observed": "原 512×512 扩为 640×640，保留区变化为 0 字节，原回执含产物 ID、节点 ID 与结果连线。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-operation-receipt.txt"
+        }
+      ]
+    }
+  ]
+}
