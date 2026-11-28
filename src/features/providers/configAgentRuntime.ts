@@ -326,33 +326,40 @@ export function createBrowserConfigToolHost(
     },
     notifyUncertain: (receipt) =>
       publishConfigReceipt("写入未能确认", receipt.snapshotId, receipt),
+    notifyCancelled: (receipt) =>
+      publishConfigReceipt(
+        "配置操作已取消，配置未修改。",
+        receipt.snapshotId,
+        receipt,
+      ),
     notify: publishConfigReceipt,
     withLock: (run) =>
       withProviderStoreLock(
         isDesktopProviderDurable() || Boolean(window.navigator?.locks),
-        async () => {
-          const locks = window.navigator?.locks;
-          if (!locks?.request || !locks.query)
-            throw new Error("CONFIG_COORDINATION_UNAVAILABLE");
-          // Share providerSubmission's lease critical section without pruning its records.
-          return locks.request(
-            "kk-studio:provider-registry-leases",
-            { mode: "exclusive", signal: AbortSignal.timeout(10_000) },
-            async () => {
-              const occupied = (await locks.query()).held?.some((item) =>
-                item.name?.startsWith("kk-studio:provider-slot:"),
-              );
-              if (
-                occupied ||
-                readProviderConnections().some(
-                  (item) => item.activeJobs || item.activeLeaseIds?.length,
-                )
-              )
-                throw new Error("CONFIG_BUSY");
-              return run();
-            },
-          );
-        },
+        run,
       ),
+    withMutationLease: async (run) => {
+      const locks = window.navigator?.locks;
+      if (!locks?.request || !locks.query)
+        throw new Error("CONFIG_COORDINATION_UNAVAILABLE");
+      // Only new writes enter the provider lease critical section.
+      return locks.request(
+        "kk-studio:provider-registry-leases",
+        { mode: "exclusive", signal: AbortSignal.timeout(10_000) },
+        async () => {
+          const occupied = (await locks.query()).held?.some((item) =>
+            item.name?.startsWith("kk-studio:provider-slot:"),
+          );
+          if (
+            occupied ||
+            readProviderConnections().some(
+              (item) => item.activeJobs || item.activeLeaseIds?.length,
+            )
+          )
+            throw new Error("CONFIG_BUSY");
+          return run();
+        },
+      );
+    },
   });
 }

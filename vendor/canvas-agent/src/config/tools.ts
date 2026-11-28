@@ -35,6 +35,11 @@ export const configActionReceiptSchema = z.discriminatedUnion("outcome", [
     outcome: z.literal("uncertain"),
     code: z.enum(["CONFIG_WRITE_FAILED", "CONFIG_READBACK_UNCONFIRMED"]),
   }),
+  z.strictObject({
+    ...receiptFields,
+    outcome: z.literal("cancelled"),
+    code: z.literal("CONFIG_CANCELLED"),
+  }),
 ]);
 export type ConfigActionReceipt = z.infer<typeof configActionReceiptSchema>;
 const connectionId = z.string().min(1).max(120);
@@ -252,7 +257,7 @@ export function safeConfigToolResult(
       data.snapshotId !== result.snapshotId ||
       (data.outcome === "committed"
         ? result.status !== successStatus || data.version !== result.version
-        : result.status !== "uncertain" || data.code !== result.code)
+        : result.status !== data.outcome || data.code !== result.code)
     )
       throw new Error("CONFIG_INVALID_RESULT");
   }

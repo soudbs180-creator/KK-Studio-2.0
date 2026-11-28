@@ -5,6 +5,7 @@ import {
   requestConfigCredential,
   configuredCapabilityStatus,
   createBrowserConfigToolHost,
+  CONFIG_CHANGED_EVENT,
   CONFIG_SNAPSHOTS_KEY,
 } from "../../src/features/providers/configAgentRuntime.ts";
 import { PROVIDER_CONNECTIONS_STORAGE_KEY } from "../../src/integrations/providers/providerStore.ts";
@@ -170,6 +171,7 @@ function metadataRuntime(t: { after(fn: () => void): void }) {
   });
   return {
     host: createBrowserConfigToolHost(),
+    target,
     store,
     locks,
     held,
@@ -255,6 +257,87 @@ test("live cache leases and actual slot locks block all configuration writes bef
     f.locks.includes("kk-studio:provider-save:v1") &&
       f.locks.includes("kk-studio:provider-registry-leases"),
   );
+});
+
+test("a committed configuration action replays during a provider lease with no new writes", async (t) => {
+  const f = metadataRuntime(t);
+  const draft = {
+    version: 1,
+    exportedAt: "2026-11-09T00:00:00.000Z",
+    connections: [{ ...f.native[1], model: "new" }],
+  };
+  const input = {
+    draft,
+    expectedVersion: (await f.host.execute("kk_config_get", {})).version,
+    requestId: "committed-before-provider-lease",
+  };
+  const original = await f.host.execute("kk_config_apply", input);
+  const snapshots = f.store.get(CONFIG_SNAPSHOTS_KEY);
+  const restarted = createBrowserConfigToolHost();
+  f.held.push({ name: "kk-studio:provider-slot:local-comfyui:live" });
+  assert.deepEqual(await restarted.execute("kk_config_apply", input), original);
+  await assert.rejects(
+    restarted.execute("kk_config_apply", {
+      ...input,
+      expectedVersion: "0000000000000000",
+    }),
+    /CONFIG_REQUEST_CONFLICT/,
+  );
+  await assert.rejects(
+    restarted.execute("kk_config_apply", {
+      ...input,
+      expectedVersion: original.version,
+      requestId: "new-during-provider-lease",
+    }),
+    /CONFIG_BUSY/,
+  );
+  assert.equal(f.writes, 1);
+  assert.equal(f.store.get(CONFIG_SNAPSHOTS_KEY), snapshots);
+});
+
+test("cancellation after the reservation persists a terminal receipt before any configuration write", async (t) => {
+  const f = metadataRuntime(t);
+  const controller = new AbortController();
+  const events: unknown[] = [];
+  f.target.addEventListener(CONFIG_CHANGED_EVENT, (event) => {
+    events.push((event as CustomEvent).detail.receipt);
+  });
+  const setItem = f.target.localStorage.setItem;
+  f.target.localStorage.setItem = (key, value) => {
+    setItem(key, value);
+    if (key === CONFIG_SNAPSHOTS_KEY) controller.abort();
+  };
+  const input = {
+    draft: {
+      version: 1,
+      exportedAt: "2026-11-09T00:00:00.000Z",
+      connections: [{ ...f.native[1], model: "new" }],
+    },
+    expectedVersion: (await f.host.execute("kk_config_get", {})).version,
+    requestId: "cancelled-after-reservation",
+  };
+  const result = await f.host.execute(
+    "kk_config_apply",
+    input,
+    controller.signal,
+  );
+  assert.equal(result.status, "cancelled");
+  assert.equal(result.code, "CONFIG_CANCELLED");
+  assert.deepEqual(result.receipt, {
+    outcome: "cancelled",
+    code: "CONFIG_CANCELLED",
+    action: "kk_config_apply",
+    expectedVersion: input.expectedVersion,
+    requestId: input.requestId,
+    snapshotId: result.snapshotId,
+  });
+  assert.equal(f.writes, 0);
+  assert.equal(f.native[1].model, "old");
+  assert.deepEqual(
+    await createBrowserConfigToolHost().execute("kk_config_apply", input),
+    result,
+  );
+  assert.deepEqual(events, [result.receipt]);
 });
 
 test("rollback never resurrects historical leases or overwrites newer health for unchanged connections", async (t) => {

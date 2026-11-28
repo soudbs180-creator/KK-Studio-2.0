@@ -22,7 +22,7 @@
 ## 当前状态
 
 - 2026-10-17：FEAT-032 处于 `PARTIAL`；多协议渲染、CC-Switch deeplink 解析、连接防替代与凭据锁（`withProviderStoreLock`）已落库。
-- 2026-11-11：模块卡初始化；即将为后续「首次引导 + MCP 设置管线（`kk_config_propose/apply/rollback`）」提供统一配置读写底座。
+- 配置动作回执在写锁内重放，Provider 租约只拦新写入。写前明确取消落原回执，详见 ADR-050。
 
 ## 决策与坑
 

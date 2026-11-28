@@ -73,7 +73,9 @@ export interface ConfigToolPorts {
     receipt?: ConfigActionReceipt,
   ): void;
   notifyUncertain?(receipt: ConfigActionReceipt): void;
+  notifyCancelled?(receipt: ConfigActionReceipt): void;
   withLock?<T>(run: () => Promise<T>): Promise<T>;
+  withMutationLease?<T>(run: () => Promise<T>): Promise<T>;
 }
 
 function parseConnections(value: unknown): ProviderConnection[] {
@@ -313,7 +315,10 @@ export function createConfigToolHost(ports: ConfigToolPorts) {
           throw new Error("CONFIG_REQUEST_CONFLICT");
         return structuredClone(prior.result);
       }
-      const result = await perform();
+      const result =
+        mutation && ports.withMutationLease
+          ? await ports.withMutationLease(perform)
+          : await perform();
       if (requestId && !ports.loadAction) {
         if (receipts.size >= 128) {
           const oldest = receipts.keys().next().value;
@@ -436,6 +441,7 @@ export function createConfigToolHost(ports: ConfigToolPorts) {
         readVersion,
         signal,
       );
+      signal?.throwIfAborted();
       if (
         current.connections.some(
           (item) => item.activeJobs || item.activeLeaseIds?.length,
@@ -481,7 +487,6 @@ export function createConfigToolHost(ports: ConfigToolPorts) {
       }
       // Persist the reservation before the mutation. A crash leaves a replayable uncertain result.
       await ports.saveSnapshot(snapshot);
-      signal?.throwIfAborted();
       async function finalize(
         result: { receipt: ConfigActionReceipt; message: string } & Record<
           string,
@@ -500,8 +505,25 @@ export function createConfigToolHost(ports: ConfigToolPorts) {
         }
         if (result.receipt.outcome === "committed")
           ports.notify(result.message, snapshot.id, result.receipt);
+        else if (result.receipt.outcome === "cancelled")
+          ports.notifyCancelled?.(result.receipt);
         else ports.notifyUncertain?.(result.receipt);
         return result;
+      }
+      if (signal?.aborted) {
+        const receipt = {
+          ...action,
+          outcome: "cancelled",
+          code: "CONFIG_CANCELLED",
+        } as const;
+        return finalize({
+          status: receipt.outcome,
+          code: receipt.code,
+          snapshotId: snapshot.id,
+          permission: "L1",
+          message: "配置操作已取消，配置未修改。",
+          receipt,
+        });
       }
       try {
         await pluginConfig.write(changedPlugins, nextPlugins, plugins, {

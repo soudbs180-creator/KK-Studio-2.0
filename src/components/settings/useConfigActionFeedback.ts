@@ -17,9 +17,11 @@ export function useConfigActionFeedback(
         message:
           outcome === "uncertain"
             ? "配置写入未确认，请重新读取当前配置。"
-            : action === "kk_config_apply"
-              ? "配置已保存，可撤销。"
-              : "配置回滚已保存。",
+            : outcome === "cancelled"
+              ? "配置操作已取消，配置未修改。"
+              : action === "kk_config_apply"
+                ? "配置已保存，可撤销。"
+                : "配置回滚已保存。",
         error: outcome === "uncertain",
       });
     }
