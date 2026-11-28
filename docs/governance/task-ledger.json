@@ -10718,8 +10718,8 @@
       "docs/governance/AI_HANDOFF.md",
       "docs/PROGRESS.md"
     ],
-    "status": "IN_PROGRESS",
-    "displayStatus": "进行中",
+    "status": "DONE",
+    "displayStatus": "已完成",
     "priority": "P0",
     "priorityRationale": "模块迭代缺少整包终验；整盘跑通是后续所有增量的前置",
     "evidence": [
@@ -10733,11 +10733,11 @@
       "docs/changes/2026-11-21-whole-product-v1/blockers-queue.md",
       "docs/changes/2026-11-21-whole-product-v1/acceptance/round-3.json"
     ],
-    "verification": "用户于 2026-11-28 签认日常安装版 KK Design 2.1.89 的 Desktop V1 必选流程与 UI。版本摘要及三轮证据见 verification.md，合入门禁待验。",
-    "verificationResult": "NOT_VERIFIED",
+    "verification": "Desktop V1 用户终验 PASS。日常安装版 KK Design 2.1.89 的签认与三轮证据已由 PR #94 合入，合入提交 6696762ddd7a93134fab771efe6b6cd07432ed1b。已核对合入树与获批候选 02beb48427ede86323c768e9b8897534714deacb 一致。",
+    "verificationResult": "PASS",
     "updated": "2026-11-28",
-    "lastVerified": "2026-11-22",
-    "nextAction": "候选通过全量 verify、交付检查与独审后，经授权提 PR，CI 通过且获批合入后关闭任务。",
+    "lastVerified": "2026-11-28",
+    "nextAction": "按已验收的 Desktop V1 基线维护后续增量。",
     "requirementRefs": [
       "user:整盘跑通UI过关可持续迭代",
       "docs/governance/PROJECT_GOALS.md",
@@ -10828,15 +10828,136 @@
         "agent": "codex-kvis-delivery",
         "action": "PROGRESS",
         "note": "用户于 2026-11-28 签认日常安装版 KK Design 2.1.89 的 Desktop V1 必选流程与 UI。版本摘要及三轮证据见 verification.md，合入门禁待验。\n候选通过全量 verify、交付检查与独审后，经授权提 PR，CI 通过且获批合入后关闭任务。"
+      },
+      {
+        "at": "2026-11-28T14:31:28.537Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "仅终验记录候选：精确 SHA 全量 verify PASS，浏览器 839/839，交付与完整性均零违规，三轮证据与原登记逐字一致。待候选正式独审、授权提 PR、CI 及获批合入。",
+        "evidence": "docs/changes/2026-11-21-whole-product-v1/verification.md",
+        "sha": "02beb48427ede86323c768e9b8897534714deacb"
+      },
+      {
+        "at": "2026-11-28T14:31:29.404Z",
+        "agent": "codex-kvis-delivery",
+        "action": "SUBMIT",
+        "note": "submitted docs/changes/2026-11-21-whole-product-v1/acceptance/round-3.json",
+        "evidence": "docs/changes/2026-11-21-whole-product-v1/acceptance/round-3.json",
+        "sha": "02beb48427ede86323c768e9b8897534714deacb"
+      },
+      {
+        "at": "2026-11-28T14:32:03.393Z",
+        "agent": "codex-kvis-desktop-v1-record-reviewer",
+        "action": "REVIEW_PASS",
+        "note": "独审 6322adbb3d2c0fc46dd5e0ebab4fc5da585a4b0b..02beb48427ede86323c768e9b8897534714deacb PASS。25 文件仅限本任务文档、三轮原证据及唯一任务快照；旧字段从协调日志投影，区分日常 2.1.89 签认与候选合入。全量 verify 退出 0，交付、完整性和专项验收各零违规。"
+      },
+      {
+        "at": "2026-11-28T14:32:16.758Z",
+        "agent": "codex-kvis-delivery",
+        "action": "RELEASE",
+        "note": "Desktop V1 独立候选已通过精确 SHA 本地验证与独审，等待授权 PR、Hosted CI 与合入；释放治理锁。"
+      },
+      {
+        "at": "2026-11-28T14:36:13.708Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "精确候选已推送并创建 GitHub 草稿 PR #94，当前主线必需检查为 verify 与 delivery。等待远端检查与用户合入批准。",
+        "sha": "02beb48427ede86323c768e9b8897534714deacb"
+      },
+      {
+        "at": "2026-11-28T15:17:04.160Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "草稿 PR #94 的精确候选通过 GitHub 现行必需检查 verify、delivery；quality 46155491053 与 git-guards 46155491071 均成功。等待用户确认合入 main。",
+        "sha": "02beb48427ede86323c768e9b8897534714deacb"
+      },
+      {
+        "at": "2026-11-28T15:38:17.471Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "用户批准的 PR #94 已 squash 合入 GitHub main。回读远端确认合入提交进入 origin/main，合入树与已验候选 02beb484 逐文件一致。Desktop V1 用户终验与候选门禁均通过。",
+        "sha": "6696762ddd7a93134fab771efe6b6cd07432ed1b"
+      },
+      {
+        "at": "2026-11-28T15:38:18.235Z",
+        "agent": "codex-kvis-delivery",
+        "action": "CLOSE",
+        "note": "closed task",
+        "sha": "6696762ddd7a93134fab771efe6b6cd07432ed1b"
+      },
+      {
+        "at": "2026-11-28T15:42:24.442Z",
+        "agent": "codex-kvis-delivery",
+        "action": "PROGRESS",
+        "note": "PR #94 合入后已回收本任务候选工作树。精确候选 bundle 已验证，验证日志和测试证据已保存，Git 分支保留供追溯。",
+        "sha": "6696762ddd7a93134fab771efe6b6cd07432ed1b"
+      }
+    ],
+    "lock": null,
+    "handoffTo": null,
+    "reviewedBy": "codex-kvis-desktop-v1-record-reviewer"
+  },
+  {
+    "id": "TASK-WHOLE-V1-SNAPSHOT-20261128",
+    "module": "governance",
+    "kind": "governance",
+    "title": "同步 Desktop V1 已关单的主线台账快照",
+    "goal": "将 TASK-WHOLE-V1-20261121 的已合入终验和 DONE / PASS 同步到官方主线快照，仅包含文档与交付登记",
+    "scope": "将 TASK-WHOLE-V1-20261121 的已合入终验和 DONE / PASS 同步到官方主线快照，仅包含文档与交付登记",
+    "owner": "codex-kvis-desktop-v1-snapshot",
+    "acceptance": [
+      "Desktop V1 快照身份、签认与合入收据可追溯",
+      "其他任务、产品代码和原验收包保持原样"
+    ],
+    "affectedModules": [
+      "governance"
+    ],
+    "status": "IN_PROGRESS",
+    "branch": "codex/TASK-WHOLE-V1-SNAPSHOT-20261128",
+    "worktree": "D:/KK Design/.worktrees/TASK-WHOLE-V1-SNAPSHOT-20261128",
+    "updated": "2026-11-28",
+    "verification": "NOT_VERIFIED",
+    "verificationResult": "NOT_VERIFIED",
+    "evidence": [
+      "docs/changes/2026-11-28-desktop-v1-ledger-closeout/verification.md"
+    ],
+    "dependencies": [],
+    "requirementRefs": [],
+    "featureIds": [],
+    "steps": [],
+    "log": [
+      {
+        "at": "2026-11-28T15:51:16.316Z",
+        "agent": "codex-kvis-desktop-v1-snapshot",
+        "action": "CREATE",
+        "note": "created TASK-WHOLE-V1-SNAPSHOT-20261128"
+      },
+      {
+        "at": "2026-11-28T15:51:17.162Z",
+        "agent": "codex-kvis-desktop-v1-snapshot",
+        "action": "CLAIM",
+        "note": "claimed governance"
+      },
+      {
+        "at": "2026-11-28T15:52:33.597Z",
+        "agent": "codex-kvis-desktop-v1-snapshot",
+        "action": "PROGRESS",
+        "note": "交付包记录了 PR #94 的原候选、合入提交和原任务的共享关单依据。",
+        "evidence": "docs/changes/2026-11-28-desktop-v1-ledger-closeout/verification.md",
+        "sha": "3c485e3db38f5c2509772894a32baf3a24ee5c55"
       }
     ],
     "lock": {
-      "agent": "codex-kvis-delivery",
-      "worktree": "D:/KK Design/.worktrees/TASK-WHOLE-V1-20261121",
-      "branch": "codex/TASK-WHOLE-V1-20261121-owner-signoff",
-      "since": "2026-11-28T14:23:12.012Z"
+      "agent": "codex-kvis-desktop-v1-snapshot",
+      "worktree": "D:/KK Design/.worktrees/TASK-WHOLE-V1-SNAPSHOT-20261128",
+      "branch": "codex/TASK-WHOLE-V1-SNAPSHOT-20261128",
+      "since": "2026-11-28T15:51:17.162Z"
     },
     "handoffTo": null,
-    "reviewedBy": "codex-kvis-desktop-v1-record-reviewer"
+    "ownerRole": "task-owner:codex-kvis-desktop-v1-snapshot",
+    "displayStatus": "进行中",
+    "priority": "P2",
+    "nextAction": "按验收条件完成实现、验证和文档同步",
+    "lastVerified": "2026-11-28"
   }
 ]
