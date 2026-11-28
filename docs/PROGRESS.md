@@ -1,5 +1,9 @@
 # 当前进度
 
+## 2026-11-29 Windows 签名出包候选
+
+准备 Windows 手动签名构建及独立验签。出包等待已验 2.1.89 产品源码进入主线和 GitHub 签名配置到位。[候选验证依据](changes/2026-11-29-windows-signed-installer/verification.md)
+
 ## 2026-11-28 Desktop V1 关单快照
 
 PR #94 已登记 KK Design 2.1.89 的终验。任务已在共享协调台账关单，本次同步仓内快照为 `DONE / PASS`。[关单依据](changes/2026-11-28-desktop-v1-ledger-closeout/verification.md)

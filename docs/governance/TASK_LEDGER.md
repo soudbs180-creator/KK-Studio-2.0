@@ -168,6 +168,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-KVIS-FEATURE-RESERVE-20261127 | 预留 FEAT-041 至 FEAT-051 并衔接 KVIS 交付 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-reservation | 按验收条件完成实现、验证和文档同步 |
 | TASK-WHOLE-V1-20261121 | Desktop整包V1跑通、UI过关与基线迭代规矩 | DONE | 已完成 | P0 | T5, BACKEND-TEXT-NODE, BACKEND-CONVERSATION | codex-kvis-delivery | 按已验收的 Desktop V1 基线维护后续增量。 |
 | TASK-WHOLE-V1-SNAPSHOT-20261128 | 同步 Desktop V1 已关单的主线台账快照 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-desktop-v1-snapshot | 按验收条件完成实现、验证和文档同步 |
+| TASK-WINDOWS-SIGNED-INSTALLER-20261129 | 准备 Windows 2.1.89 正式签名出包流水线 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-windows-signing | 按验收条件完成实现、验证和文档同步 |
 
 ## TASK-MOD-GATE-BOOTSTRAP — 主线原生首建架构与目录基线
 
@@ -3246,6 +3247,25 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Modules: governance
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-28-desktop-v1-ledger-closeout/verification.md](../../docs/changes/2026-11-28-desktop-v1-ledger-closeout/verification.md)
+- Next action: 按验收条件完成实现、验证和文档同步
+- Last verified: 2026-11-28
+- Updated: 2026-11-28
+
+## TASK-WINDOWS-SIGNED-INSTALLER-20261129 — 准备 Windows 2.1.89 正式签名出包流水线
+
+- Goal: 从 GitHub 主线安全手动构建、校验并留存 Windows 签名安装器，梳理 2.1.89 源码与签名配置前置条件
+- Scope: 从 GitHub 主线安全手动构建、校验并留存 Windows 签名安装器，梳理 2.1.89 源码与签名配置前置条件
+- Display status: 进行中
+- Priority: P2 — 未记录
+- Requirement refs: none
+- Feature IDs: none
+- Owner role: task-owner:codex-kvis-windows-signing
+- Acceptance: 保留普通 PR 出包流程，并对手动签名校验主线和版本; 独立验签成功后才提供签名工件
+- Branch: `codex/TASK-WINDOWS-SIGNED-INSTALLER-20261129`
+- Worktree: `D:/KK Design/.worktrees/TASK-WINDOWS-SIGNED-INSTALLER-20261129`
+- Modules: governance
+- Verification: NOT_VERIFIED — NOT_VERIFIED
+- Evidence: [docs/changes/2026-11-29-windows-signed-installer/verification.md](../../docs/changes/2026-11-29-windows-signed-installer/verification.md)
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-28
 - Updated: 2026-11-28
