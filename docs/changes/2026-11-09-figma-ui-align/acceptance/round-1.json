@@ -1,0 +1,32 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "narrow-canvas-390-and-320-stable-parameter-discovery",
+      "platform": "browser",
+      "entryPoint": "实际 Edge 生产画布与图片参数",
+      "action": "真实点按 390 和 320 宽画布的图片节点，检查按钮 32 屏幕像素与中心命中，打开模型和参数，改变缩放并检查同一草稿，再在宽窄间切换。",
+      "expected": "同一参数功能不依赖可变摘要定位。模型、参数、编辑、生成入口可触摸，范围与草稿断言持续成立。",
+      "observed": "保留旧参数按钮的真实 1:1 摘要证据。历史构建在只替换定位后两个画布用例和相邻 15 个设置用例通过，现行候选两个用例各连续三次通过。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "historical-390.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "historical-320.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "narrow-canvas-round.txt"
+        }
+      ]
+    }
+  ]
+}
