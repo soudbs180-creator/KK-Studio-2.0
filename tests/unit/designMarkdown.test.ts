@@ -67,7 +67,7 @@ test("integration preserves approved runtime tokens and registered dimensions", 
   // Includes the 5-step Pen 00/01 surface luminance hierarchy & desktop redraw dimensions.
   assert.match(source, /--kk-stage-matte: var\(--kk-dark-1\);/);
   const approvedHash =
-    "16519bc06b61c34a2881398862c317079016376029fc91da955566ebef3655b0";
+    "fe064b31b26ed35d227bfa6ff5287ae6c3f61a79cc9e18229fc752e5fd9c8f10";
   assert.equal(
     createHash("sha256").update(source.replace(/\r\n/g, "\n")).digest("hex"),
     approvedHash,
@@ -92,6 +92,12 @@ test("integration preserves approved runtime tokens and registered dimensions", 
       assert.equal(token("--kk-asset-manager-height"), "696px");
       assert.equal(token("--kk-canvas-add-menu-width"), "360px");
       assert.equal(token("--kk-canvas-add-menu-row-height"), "72px");
+      assert.equal(token("--kk-canvas-compare-radius"), "16px");
+      assert.equal(token("--kk-generation-skeleton-radius"), "16px");
+      assert.equal(
+        token("--kk-generation-progress-radius"),
+        token("--kk-button-radius"),
+      );
       assert.equal(token("--kk-composer-home-width"), "736px");
       assert.equal(token("--kk-composer-frame-h"), "152px");
       assert.equal(token("--kk-composer-home-text-height"), "48px");

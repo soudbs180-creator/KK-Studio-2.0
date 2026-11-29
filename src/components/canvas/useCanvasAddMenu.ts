@@ -1,6 +1,12 @@
 import { useState, type RefObject, type MouseEvent } from "react";
-import type { CanvasItemKind } from "../../domain/canvasItems";
-import { cardVisualBounds } from "../../domain/canvasGraph";
+import {
+  IMAGE_COMPARE_NODE,
+  type CanvasItemKind,
+} from "../../domain/canvasItems";
+import {
+  cardVisualBounds,
+  type CanvasConnection,
+} from "../../domain/canvasGraph";
 import type { Point, ViewTransform } from "../../domain/canvasViewport";
 import type { AddNodeOptions } from "./useCanvasNodeActions";
 import { toSurfacePoint } from "./canvasSurface";
@@ -19,7 +25,12 @@ export function useCanvasAddMenu(
   container: RefObject<HTMLDivElement>,
   transform: ViewTransform,
   add: (kind: CanvasItemKind, options?: AddNodeOptions) => string,
-  connect: (parentId: string, targetId: string) => void,
+  connect: (
+    parentId: string,
+    targetId: string,
+    kind?: CanvasConnection["kind"],
+    input?: CanvasConnection["compareInput"],
+  ) => void,
 ) {
   const [menu, setMenu] = useState<AddMenuState | null>(null);
   function dismiss(restoreFocus = true): void {
@@ -68,6 +79,7 @@ export function useCanvasAddMenu(
   /** 从已激活插件中选择一个节点类型创建。 */
   function choosePlugin(type: string): void {
     if (!menu) return;
+    if (type === IMAGE_COMPARE_NODE) return chooseComparison();
     const definition = getPluginNodeDefinition(type);
     const size = definition?.defaultSize ?? { width: 380, height: 300 };
     const position = menu.world
@@ -100,6 +112,22 @@ export function useCanvasAddMenu(
       description: "本地 ComfyUI 工作流",
     });
     if (menu.parentId) connect(menu.parentId, id);
+    setMenu(null);
+  }
+  function chooseComparison(): void {
+    if (!menu) return;
+    const width = 266,
+      height = 254;
+    const id = add("text", {
+      title: "图片对比",
+      description: "A 原图 · B 结果",
+      plugin: { type: IMAGE_COMPARE_NODE, width, height },
+      parentId: menu.parentId,
+      position: menu.world
+        ? { x: menu.world.x, y: menu.world.y - height / 2 }
+        : undefined,
+    });
+    if (menu.parentId) connect(menu.parentId, id, "reference", "A");
     setMenu(null);
   }
   function openAtPoint(

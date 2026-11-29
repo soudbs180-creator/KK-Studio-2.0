@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from "react";
+import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type {
   CanvasCollectionItem,
   CanvasReference,
@@ -15,6 +15,7 @@ export type GenerationPhase = Parameters<
 
 export interface CanvasNodeItemProps {
   item: CanvasCollectionItem;
+  comparison?: ReactNode;
   controls: ReturnType<typeof useCanvasControls>;
   addMenu: ReturnType<typeof useCanvasAddMenu>;
   liked: boolean;
@@ -23,6 +24,7 @@ export interface CanvasNodeItemProps {
     source: string,
     target: string,
     kind?: CanvasConnection["kind"],
+    input?: CanvasConnection["compareInput"],
   ) => void;
   onConnectionTargetChange: (sourceId: string, targetId: string | null) => void;
   onDelete: (id: string) => void;
@@ -172,6 +174,7 @@ export function arePropsEqual(
   prev: CanvasNodeItemProps,
   next: CanvasNodeItemProps,
 ): boolean {
+  if (prev.comparison !== next.comparison) return false;
   if (!areNodeDataEqual(prev, next)) return false;
   if (!areGenerationStatesEqual(prev, next)) return false;
   if (!areSelectionAndMenuEqual(prev, next)) return false;

@@ -49,7 +49,7 @@ for (const module of moduleCatalog.modules) {
     "utf8",
   );
   moduleCards[module.card] =
-    `## 对外接口\n${coreModuleInterfaces(card) ?? ""}\n`;
+    `## 对外接口\n${coreModuleInterfaces(normalize(card)) ?? ""}\n`;
 }
 await writeIfChanged(
   new URL(

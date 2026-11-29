@@ -1,10 +1,16 @@
-import { type CanvasCollectionItem } from "../../domain/canvasItems.ts";
+import {
+  IMAGE_COMPARE_NODE,
+  type CanvasCollectionItem,
+} from "../../domain/canvasItems.ts";
 import type { CanvasConnection } from "../../domain/canvasGraph";
 import { canvasImageTotalReferenceLimit } from "../../features/models/index.ts";
 import { imageReferenceCount } from "../../domain/imageReferences.ts";
 import { readProviderConnections } from "../../features/creation/index.ts";
 import type { ModelSelection } from "../../domain/modelSelection.ts";
-import { allowsReferenceSource } from "../../domain/canvasConnections.ts";
+import {
+  allowsReferenceSource,
+  nextComparisonInput,
+} from "../../domain/canvasConnections.ts";
 
 /** Whether a hovered card can accept the edge that a pointer drag would make. */
 export function canConnectTarget(
@@ -25,6 +31,8 @@ export function canConnectTarget(
   const source = items.find((item) => item.id === sourceId);
   const limited = target.kind === "image" || target.kind === "video";
   if (!allowsReferenceSource(target, source)) return false;
+  if (target.plugin?.type === IMAGE_COMPARE_NODE)
+    return Boolean(source && nextComparisonInput(edges, targetId, sourceId));
   if (!limited) return true;
   const incoming = edges
     .filter((edge) => edge.target === targetId && edge.kind !== "result")

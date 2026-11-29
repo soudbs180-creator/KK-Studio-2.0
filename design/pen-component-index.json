@@ -1,4 +1,4 @@
-﻿{
+{
     "schema":  "kk-studio.pen-component-index/1",
     "source":  "design/kk-design.pen",
     "updatedAt":  "2026-11-25",
@@ -658,7 +658,9 @@
                            "id":  "FpWkg",
                            "layer":  "Block",
                            "domain":  "Canvas",
-                           "name":  "BottomToolbar · 画布底部工具栏"
+                           "name":  "BottomToolbar · 画布底部工具栏",
+                           "localPaths":  ["src/components/canvas/CanvasToolbar.tsx", "src/styles/canvas-tools.css"],
+                           "motionSpec":  "LPrPH"
                        },
                        {
                            "id":  "vrZfK",
@@ -670,19 +672,25 @@
                            "id":  "u1v3jd",
                            "layer":  "Block",
                            "domain":  "Canvas",
-                           "name":  "PointerHandMenu · 选择与抓手切换"
+                           "name":  "PointerHandMenu · 选择与抓手切换",
+                           "localPaths":  ["src/components/canvas/CanvasToolbar.tsx", "src/styles/canvas-tools.css"],
+                           "motionSpec":  "LPrPH"
                        },
                        {
                            "id":  "YQdD7",
                            "layer":  "Block",
                            "domain":  "Canvas",
-                           "name":  "HelpMenu · 画布帮助菜单"
+                           "name":  "HelpMenu · 画布帮助菜单",
+                           "localPaths":  ["src/components/canvas/CanvasToolbar.tsx", "src/styles/canvas-tools.css"],
+                           "motionSpec":  "LPrPH"
                        },
                        {
                            "id":  "AJPbt",
                            "layer":  "Block",
                            "domain":  "Canvas",
-                           "name":  "AddNodeMenu · 添加节点菜单"
+                           "name":  "AddNodeMenu · 添加节点菜单",
+                           "localPaths":  ["src/components/canvas/AddNodeMenu.tsx", "src/styles/canvas-tools.css"],
+                           "motionSpec":  "LPrPH"
                        },
                        {
                            "id":  "foRa2",
@@ -886,7 +894,11 @@
                            "id":  "U0NVUO",
                            "layer":  "Block",
                            "domain":  "ImageEdit",
-                           "name":  "ResultStrip · 已生成结果条"
+                           "name":  "ResultStrip · 已生成结果条",
+                           "localPaths":  [
+                                              "src/components/image-edit/ImageEditorResults.tsx",
+                                              "src/styles/image-editor-results.css"
+                                          ]
                        },
                        {
                            "id":  "PTZpR",
@@ -934,7 +946,9 @@
                            "id":  "c77VI",
                            "layer":  "Block",
                            "domain":  "ImageEdit",
-                           "name":  "StateCompare · 原位双图对比"
+                           "name":  "StateCompare · 原位双图对比",
+                           "localPaths":  ["src/components/compare/ImageCompareDialog.tsx", "src/styles/canvas-compare.css"],
+                           "motionSpec":  "LPrPH"
                        },
                        {
                            "id":  "QdLdX",
@@ -1366,7 +1380,9 @@
                            "id":  "yMv6D",
                            "layer":  "Block",
                            "domain":  "Common",
-                           "name":  "LoadingSkeletonCard · 统一生成加载骨架卡"
+                           "name":  "LoadingSkeletonCard · 统一生成加载骨架卡",
+                           "localPaths":  ["src/components/nodes/GenerationAction.tsx", "src/styles/pen-workspace.css"],
+                           "motionSpec":  "H8vx7M"
                        },
                        {
                            "id":  "hgib1",
@@ -1397,6 +1413,34 @@
                            "layer":  "Shell",
                            "domain":  "Project",
                            "name":  "ProjectLibraryShell · 项目库容器 (1368w)"
+                       },
+                       {
+                           "id":  "V8aJO",
+                           "layer":  "Page",
+                           "domain":  "Project",
+                           "name":  "M05 · 共享项目选中",
+                           "localPaths":  [
+                                              "src/components/ProjectWebdavActions.tsx"
+                                          ]
+                       },
+                       {
+                           "id":  "qEn4d",
+                           "layer":  "Page",
+                           "domain":  "Project",
+                           "name":  "M05 · 回收站选中",
+                           "localPaths":  [
+                                              "src/components/ProjectTrashList.tsx"
+                                          ]
+                       },
+                       {
+                           "id":  "YzIiy",
+                           "layer":  "Page",
+                           "domain":  "Settings",
+                           "name":  "M08 · 模型接入导航选中",
+                           "localPaths":  [
+                                              "src/components/settings/SettingsSidebar.tsx",
+                                              "src/components/settings/settings.css"
+                                          ]
                        },
                        {
                            "id":  "q39LiX",

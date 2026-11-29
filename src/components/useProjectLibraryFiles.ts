@@ -5,13 +5,12 @@ import {
   downloadLibraryFile,
   type LibraryFile,
 } from "../features/projects/index.ts";
-export default function useProjectLibraryFiles(trash: boolean) {
+export default function useProjectLibraryFiles() {
   const picker = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<LibraryFile[]>([]);
   const [fileError, setFileError] = useState("");
   const [uploading, setUploading] = useState(false);
   useEffect(() => {
-    if (trash) return;
     let current = true;
     void listLibraryFiles()
       .then((items) => {
@@ -32,7 +31,7 @@ export default function useProjectLibraryFiles(trash: boolean) {
     return () => {
       current = false;
     };
-  }, [trash]);
+  }, []);
   async function upload(batch: File[]) {
     if (!batch.length) return;
     setFileError("");

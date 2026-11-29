@@ -25,7 +25,13 @@
 - 合并后回归与当前运行证据：`docs/changes/2026-09-28-compare-ci-fix/verification.md`
 - 当前集成版本 Web 与 fresh Tauri 复验：[落地验证](../changes/2026-09-29-project-landing/verification.md)。
 
-## 当前能力
+## 2026-11-29 Windows 候选
+
+- 画布添加资源菜单提供“图片对比”节点。A/B 分别持久化到现有项目连线，支持拖线与下拉选择。
+- 图片原位编辑结果条提供任务归档图的原位预览与同视口对比。
+- 本地验证见 [Pen 原位编辑对齐](../changes/2026-11-29-pen-edit-parity/verification.md)。
+
+## 历史选择条能力
 
 - Web production preview 已通过 1440px、1220px、390px 的浏览器操作：加入/移除图片、并排缩放滚动、滑块键盘与仿真触摸拖动、错误重试和删除后剔除。390px 还量测了主要对比按钮至少 44px 的屏幕命中高度。截图与 DOM 证据见本轮验证记录。
 - Tauri release 在独立数据根目录与 WebView profile 中完成了两张本地图片、并排对比、滑块键盘及 Escape 的原生 GUI 操作；JS/CSS 与本轮 Web 产物哈希一致。

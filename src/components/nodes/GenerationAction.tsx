@@ -69,10 +69,17 @@ export function GenerationStatus({ generation }: { generation: Generation }) {
       </div>
       {isLoading && (
         <>
-          <small className="local-generation-skeleton-note">
-            关闭窗口或切换页面不会中断后台任务
-          </small>
-          <div className="local-generation-progress-track" aria-hidden="true">
+          <div className="local-generation-preview" data-pencil-node="Wa3oP">
+            <UiIcon name="loading" size={16} />
+            <small className="local-generation-skeleton-note">
+              等待模型返回结果
+            </small>
+          </div>
+          <div
+            className="local-generation-progress-track"
+            role="progressbar"
+            aria-label="生成进度"
+          >
             <span className="local-generation-progress-bar" />
           </div>
         </>

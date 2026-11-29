@@ -1,7 +1,6 @@
 import {
   useLayoutEffect,
   useRef,
-  useState,
   type CSSProperties,
   type KeyboardEventHandler,
   type ReactNode,
@@ -30,65 +29,69 @@ export default function InlineImageOperation({
     `[data-canvas-node][data-node-id="${CSS.escape(sourceId)}"]`,
   );
   const host = source?.closest<HTMLElement>(".canvas");
-  const [position, setPosition] = useState({ left: 0, top: 0 });
   useLayoutEffect(() => {
     const canvas = host;
-    if (!source || !canvas) return;
+    const surface = root.current;
+    if (!source || !canvas || !surface) return;
     const origin = document.activeElement;
-    const surfaceAtOpen = root.current;
-    let frame: number;
     const measure = () => {
-      const surface = root.current;
-      if (surface) {
-        const bounds = canvas.getBoundingClientRect();
-        const anchor = source.getBoundingClientRect();
-        const inset = parseFloat(getComputedStyle(surface).paddingLeft) || 0;
-        const chat = canvas
-          .closest(".workspace-content")
-          ?.querySelector<HTMLElement>(".chat-container:not(.chat-hidden)");
-        const chatBounds = chat
-          ?.querySelector(".conversation-panel")
-          ?.getBoundingClientRect();
-        const right = Math.min(
-          window.innerWidth,
-          chatBounds && chatBounds.width && chatBounds.left > bounds.left
-            ? Math.min(bounds.right, chatBounds.left)
-            : bounds.right,
-        );
-        surface.style.maxWidth = `${Math.max(0, right - bounds.left - inset * 2)}px`;
-        surface.style.maxHeight = `${Math.max(0, bounds.height - inset * 2)}px`;
-        const next = {
-          left: Math.max(
-            inset,
-            Math.min(
-              anchor.left - bounds.left,
-              right - bounds.left - surface.offsetWidth - inset,
-            ),
+      const bounds = canvas.getBoundingClientRect();
+      const anchor = source.getBoundingClientRect();
+      const inset = parseFloat(getComputedStyle(surface).paddingLeft) || 0;
+      const chat = canvas
+        .closest(".workspace-content")
+        ?.querySelector<HTMLElement>(".chat-container:not(.chat-hidden)");
+      const chatBounds = chat
+        ?.querySelector(".conversation-panel")
+        ?.getBoundingClientRect();
+      const right = Math.min(
+        window.innerWidth,
+        chatBounds && chatBounds.width && chatBounds.left > bounds.left
+          ? Math.min(bounds.right, chatBounds.left)
+          : bounds.right,
+      );
+      surface.style.maxWidth = `${Math.max(0, right - bounds.left - inset * 2)}px`;
+      surface.style.maxHeight = `${Math.max(0, bounds.height - inset * 2)}px`;
+      const next = {
+        left: Math.max(
+          inset,
+          Math.min(
+            anchor.left - bounds.left,
+            right - bounds.left - surface.offsetWidth - inset,
           ),
-          top: Math.max(
-            inset,
-            Math.min(
-              anchor.top - bounds.top,
-              bounds.height - surface.offsetHeight - inset,
-            ),
+        ),
+        top: Math.max(
+          inset,
+          Math.min(
+            anchor.top - bounds.top,
+            bounds.height - surface.offsetHeight - inset,
           ),
-        };
-        setPosition((previous) =>
-          previous.left === next.left && previous.top === next.top
-            ? previous
-            : next,
-        );
-      }
-      frame = requestAnimationFrame(measure);
+        ),
+      };
+      surface.style.left = `${next.left}px`;
+      surface.style.top = `${next.top}px`;
     };
-    measure();
+    // Reposition after a mode's DOM changes, before the next canvas frame.
+    const observer = new MutationObserver(measure);
+    observer.observe(surface, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ["hidden"],
+    });
+    let frame: number;
+    const trackAnchor = () => {
+      measure();
+      frame = requestAnimationFrame(trackAnchor);
+    };
+    trackAnchor();
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(frame);
       if (
         origin instanceof HTMLElement &&
         origin.isConnected &&
         (document.activeElement === document.body ||
-          surfaceAtOpen?.contains(document.activeElement))
+          surface.contains(document.activeElement))
       )
         requestAnimationFrame(() => {
           if (document.activeElement === document.body)
@@ -109,7 +112,7 @@ export default function InlineImageOperation({
       aria-label={title}
       data-source-item-id={sourceId}
       data-pencil-node="kRUeR"
-      style={{ ...style, ...(host ? position : {}) }}
+      style={style}
       onPointerDown={(event) => event.stopPropagation()}
       onWheel={(event) => event.stopPropagation()}
       onDoubleClick={(event) => event.stopPropagation()}

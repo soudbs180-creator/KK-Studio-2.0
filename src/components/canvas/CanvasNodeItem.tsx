@@ -42,6 +42,7 @@ export {
 
 function CanvasNodeItem({
   item,
+  comparison,
   controls,
   addMenu,
   liked,
@@ -220,13 +221,15 @@ function CanvasNodeItem({
             </button>
           </div>
         )}
-        <CanvasNodeContent
-          item={item}
-          onDelete={handleDelete}
-          editing={editing}
-          uploadInput={uploadInput}
-          scale={controls.transform.scale}
-        />
+        {comparison ?? (
+          <CanvasNodeContent
+            item={item}
+            onDelete={handleDelete}
+            editing={editing}
+            uploadInput={uploadInput}
+            scale={controls.transform.scale}
+          />
+        )}
       </CanvasNodeFrame>
     </CanvasImageNodeContext.Provider>
   );

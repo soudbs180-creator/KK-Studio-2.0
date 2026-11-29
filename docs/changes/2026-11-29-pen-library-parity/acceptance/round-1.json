@@ -1,0 +1,86 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "shared-projects",
+      "platform": "desktop",
+      "entryPoint": "Windows Tauri release · 项目库 / 共享项目",
+      "action": "切换页签，用回环服务读取目录，选择一个项目包，再输入匹配与无匹配查询，检查空目录和读取失败。",
+      "expected": "共享搜索与本地、回收站隔离；目录列表、筛选、空态和错误分别显示。",
+      "observed": "Windows 上依次读到样例项目包、空目录与 404。查询只过滤当前结果，选择可更新远端包地址。内容左缘与页签齐平。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "project-shared-list.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "pen-shared.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "windows-runtime.txt"
+        }
+      ]
+    },
+    {
+      "id": "project-trash",
+      "platform": "desktop",
+      "entryPoint": "Windows Tauri release · 项目库 / 回收站",
+      "action": "进入空回收站，打开含一个已删除项目与一个已删除文件夹的隔离快照，搜索、分别恢复并重载。",
+      "expected": "只显示回收内容和恢复操作，项目和文件夹恢复后仍保留。",
+      "observed": "界面直接恢复两条记录。重载复读原项目 ID、画布和聊天记录；恢复的项目文件夹回到本地筛选。内容左缘与页签齐平。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "project-trash-populated.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "pen-trash.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "windows-runtime.txt"
+        }
+      ]
+    },
+    {
+      "id": "provider-navigation",
+      "platform": "desktop",
+      "entryPoint": "Windows Tauri release · 设置 / 模型接入",
+      "action": "从通用设置切入模型接入，打开 API、CLI、本地模型、账号授权，再切回通用设置。",
+      "expected": "四个渠道详情使模型接入保持唯一当前项，通用设置只在返回后选中。",
+      "observed": "候选中模型接入为唯一 aria-current。留在其他导航行的指针只产生浅悬停背景。切换无选中底色的交叉渐变。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "settings-providers.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "pen-settings.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "windows-runtime.txt"
+        }
+      ]
+    }
+  ]
+}

@@ -1,8 +1,15 @@
 import { useRef, useState, type ReactNode } from "react";
 import CanvasCollectionToolbar from "./CanvasCollectionToolbar";
 import CanvasCardMenu from "./CanvasCardMenu";
-import type { CanvasCollectionItem } from "../../domain/canvasItems";
-import { cardLayout, cardVisualBounds } from "../../domain/canvasGraph";
+import {
+  IMAGE_COMPARE_NODE,
+  type CanvasCollectionItem,
+} from "../../domain/canvasItems";
+import {
+  cardLayout,
+  cardVisualBounds,
+  type CanvasConnection,
+} from "../../domain/canvasGraph";
 import type { useCanvasControls } from "./useCanvasControls";
 import type { AddMenuRequest } from "./useCanvasAddMenu";
 import NodeActions from "./NodeActions";
@@ -27,7 +34,12 @@ export default function CanvasNodeFrame({
   children: ReactNode;
   onOpenMenu: (request: AddMenuRequest) => void;
   menuOpen: boolean;
-  onConnect?: (sourceId: string, targetId: string) => void;
+  onConnect?: (
+    sourceId: string,
+    targetId: string,
+    kind?: CanvasConnection["kind"],
+    input?: CanvasConnection["compareInput"],
+  ) => void;
   onConnectionTargetChange?: (
     sourceId: string,
     targetId: string | null,
@@ -166,6 +178,7 @@ export default function CanvasNodeFrame({
       {!locked && (
         <NodeActions
           item={item}
+          menuOnly={item.plugin?.type === IMAGE_COMPARE_NODE}
           onOpenMenu={onOpenMenu}
           menuOpen={menuOpen}
           onConnect={onConnect}

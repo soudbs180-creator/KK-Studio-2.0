@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useState, type RefObject } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useState,
+  type KeyboardEvent,
+  type RefObject,
+} from "react";
 import type { AddMenuState } from "./useCanvasAddMenu";
 
 export function useAddNodeMenuPosition(
@@ -56,4 +62,30 @@ export function useAddNodeMenuPosition(
     };
   }, [ref, menu.trigger, menu.atPoint, onDismiss]);
   return position;
+}
+
+export function handleAddNodeMenuKey(
+  event: KeyboardEvent<HTMLDivElement>,
+  onDismiss: () => void,
+) {
+  if (event.nativeEvent.isComposing) return;
+  event.stopPropagation();
+  if (event.key === "Tab") onDismiss();
+  if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+  event.preventDefault();
+  const buttons = [
+    ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
+      "button:not(:disabled)",
+    ),
+  ];
+  const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+  const next =
+    event.key === "Home"
+      ? 0
+      : event.key === "End"
+        ? buttons.length - 1
+        : (index + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) %
+          buttons.length;
+  buttons[next]?.focus({ preventScroll: true });
+  buttons[next]?.scrollIntoView({ block: "nearest" });
 }

@@ -1,6 +1,28 @@
 import { expect, test } from "@playwright/test";
 import { openSettingsSection } from "./helpers";
 
+test("桌面模型接入及渠道详情只有当前导航项显示选中底色", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  const nav = page.getByRole("navigation", { name: "设置分类" });
+  const general = nav.getByRole("button", { name: "通用设置", exact: true });
+  const providers = nav.getByRole("button", { name: "模型接入", exact: true });
+  await expect(general).toHaveAttribute("aria-current", "page");
+  await providers.click();
+  await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+  await expect(providers).toHaveAttribute("aria-current", "page");
+  await expect(general).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  expect(
+    await general.evaluate((row) => getComputedStyle(row).transitionProperty),
+  ).toBe("color");
+  await page.getByRole("button", { name: "API 服务", exact: true }).click();
+  await expect(providers).toHaveAttribute("aria-current", "page");
+  await general.click();
+  await expect(general).toHaveAttribute("aria-current", "page");
+  await expect(providers).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+});
+
 for (const width of [320, 390, 1920]) {
   test(`扩展分类文字与命中区完整 ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 1920 ? 1080 : 480 });

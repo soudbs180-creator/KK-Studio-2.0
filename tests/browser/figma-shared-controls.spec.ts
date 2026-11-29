@@ -219,6 +219,7 @@ test("独立箭头展开工具菜单并与按钮左边及上方8px对齐", async
   const menu = page.getByRole("menu", { name: "画布工具选择" });
   await expect(menu).toBeVisible();
   const anchor = (await trigger.boundingBox())!;
+  await expect(menu).toHaveCSS("translate", "none");
   const box = (await menu.boundingBox())!;
   expect(Math.abs(box.x - anchor.x)).toBeLessThan(1);
   expect(Math.abs(anchor.y - box.y - box.height - 8)).toBeLessThan(1);

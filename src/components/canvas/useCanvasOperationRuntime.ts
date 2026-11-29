@@ -7,6 +7,7 @@ import type { useCanvasConnections } from "./useCanvasConnections.ts";
 import type { useCanvasGroups } from "./useCanvasGroups.ts";
 import type { useCanvasHistory } from "./useCanvasHistory.ts";
 import { projectCanvasFingerprint } from "../../domain/projectCanvas.ts";
+import { IMAGE_COMPARE_NODE } from "../../domain/canvasItems.ts";
 import { CanvasImageCommandContext } from "../../runtime/canvasCommandRuntime.tsx";
 import { canConnectTarget } from "./connectionRules.ts";
 
@@ -55,6 +56,15 @@ export function useCanvasOperationRuntime(
       }),
       commit: (state) => {
         for (const edge of state.canvas.edges) {
+          if (
+            !edge.compareInput &&
+            state.items.some(
+              (item) =>
+                item.id === edge.target &&
+                item.plugin?.type === IMAGE_COMPARE_NODE,
+            )
+          )
+            throw new Error("请在画布对比节点选择 A/B 输入。");
           if (
             edge.kind === "result" ||
             connections.edges.some(

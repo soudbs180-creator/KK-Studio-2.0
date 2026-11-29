@@ -1,5 +1,8 @@
 import { z } from "zod";
-import type { CanvasCollectionItem } from "./canvasItems.ts";
+import {
+  IMAGE_COMPARE_NODE,
+  type CanvasCollectionItem,
+} from "./canvasItems.ts";
 import {
   cardLayout,
   INITIAL_CONNECTIONS,
@@ -69,7 +72,10 @@ function sameEdge(
   b: CanvasConnection | undefined,
 ): boolean {
   return (
-    a?.source === b?.source && a?.target === b?.target && a?.kind === b?.kind
+    a?.source === b?.source &&
+    a?.target === b?.target &&
+    a?.kind === b?.kind &&
+    a?.compareInput === b?.compareInput
   );
 }
 
@@ -120,7 +126,11 @@ export function projectCanvasFingerprint(canvas?: ProjectCanvas): string {
     Object.keys(canvas.positions)
       .sort()
       .map((id) => [id, canvas.positions[id].x, canvas.positions[id].y]),
-    canvas.edges.map((edge) => [edge.id, edge.source, edge.target, edge.kind]),
+    canvas.edges.map((edge) =>
+      edge.compareInput
+        ? [edge.id, edge.source, edge.target, edge.kind, edge.compareInput]
+        : [edge.id, edge.source, edge.target, edge.kind],
+    ),
     (canvas.groups ?? []).map((group) => [
       group.id,
       group.name,
@@ -152,6 +162,7 @@ const graphSchema = z.object({
       source: z.string(),
       target: z.string(),
       kind: z.enum(["reference", "result"]).optional(),
+      compareInput: z.enum(["A", "B"]).optional(),
     }),
   ),
   viewport: point.extend({ scale: z.number().min(0.2).max(4) }),
@@ -243,6 +254,12 @@ export function readProjectCanvas(
   const ids = new Set(items.map((item) => item.id));
   const edges = new Set<string>();
   const pairs = new Set<string>();
+  const comparisonTargets = new Set(
+    items
+      .filter((item) => item.plugin?.type === IMAGE_COMPARE_NODE)
+      .map((item) => item.id),
+  );
+  const inputs = new Set<string>();
   if (
     Object.keys(canvas.positions).length !== ids.size ||
     Object.keys(canvas.positions).some((id) => !ids.has(id))
@@ -250,16 +267,20 @@ export function readProjectCanvas(
     throw new Error("corrupt: 画布位置与节点不匹配。");
   for (const edge of canvas.edges) {
     const pair = JSON.stringify([edge.source, edge.target]);
+    const slot = JSON.stringify([edge.target, edge.compareInput]);
     if (
       !ids.has(edge.source) ||
       !ids.has(edge.target) ||
       edge.source === edge.target ||
       edges.has(edge.id) ||
-      pairs.has(pair)
+      pairs.has(pair) ||
+      Boolean(edge.compareInput) !== comparisonTargets.has(edge.target) ||
+      (edge.compareInput && (edge.kind === "result" || inputs.has(slot)))
     )
       throw new Error("corrupt: 画布连线重复或引用无效，原件已保留。");
     edges.add(edge.id);
     pairs.add(pair);
+    if (edge.compareInput) inputs.add(slot);
   }
   if (canvas.groups === undefined) return canvas;
   const groups = canvas.groups

@@ -1,9 +1,3 @@
-import { useContext, useState } from "react";
-import type { CanvasCollectionItem } from "../../domain/canvasItems.ts";
-import { compareImage } from "../../features/compare/index.ts";
-import { CanvasImageCommandContext } from "../../runtime/canvasCommandRuntime.tsx";
-import ImageCompareDialog from "../compare/ImageCompareDialog.tsx";
-
 export type EditorMode = "upscale" | "redraw" | "crop";
 
 const modes = [
@@ -65,35 +59,14 @@ export function ImageEditorViewControls({
   onActualSize,
   onPan,
   panning,
-  source,
+  onCompare,
 }: {
   onFit: () => void;
   onActualSize: () => void;
   onPan: () => void;
   panning: boolean;
-  source: CanvasCollectionItem;
+  onCompare?: () => void;
 }) {
-  const command = useContext(CanvasImageCommandContext);
-  const [comparisonOpen, setComparisonOpen] = useState(false);
-  const resultTask = command?.tasks
-    .filter(
-      (task) =>
-        task.sourceItemId === source.id &&
-        task.status === "succeeded" &&
-        task.imageEdit?.sourceAssetId === source.assetId,
-    )
-    .at(-1);
-  const result = command?.items?.find(
-    (item) =>
-      item.id !== source.id &&
-      item.assetId &&
-      resultTask?.outputs?.some(
-        ({ assetId, status }) =>
-          status === "succeeded" && assetId === item.assetId,
-      ),
-  );
-  const originalImage = compareImage(source);
-  const resultImage = result && compareImage(result);
   return (
     <div
       className="image-edit-view"
@@ -121,22 +94,10 @@ export function ImageEditorViewControls({
       >
         平移
       </button>
-      {originalImage && resultImage && (
-        <>
-          <button
-            type="button"
-            className="ui-button"
-            onClick={() => setComparisonOpen(true)}
-          >
-            查看前后对比
-          </button>
-          {comparisonOpen && (
-            <ImageCompareDialog
-              images={[originalImage, resultImage]}
-              onClose={() => setComparisonOpen(false)}
-            />
-          )}
-        </>
+      {onCompare && (
+        <button type="button" className="ui-button" onClick={onCompare}>
+          查看前后对比
+        </button>
       )}
     </div>
   );

@@ -9,6 +9,22 @@ import type { CanvasPresentation } from "./canvasPresentation.ts";
 export type { CanvasReference } from "../../packages/creation-contracts/index.ts";
 export type CanvasItemKind = "image" | "video" | "audio" | "text";
 
+export const IMAGE_COMPARE_NODE = "kk-canvas:image-compare";
+
+export function canvasComparisonImage(
+  item?: CanvasCollectionItem,
+): string | undefined {
+  if (
+    !item ||
+    item.kind !== "image" ||
+    item.plugin ||
+    item.generationStatus === "pending" ||
+    item.generationStatus === "error"
+  )
+    return undefined;
+  return item.result?.src || item.preview;
+}
+
 export function comfyOutputSourceId(
   item: CanvasCollectionItem,
 ): string | undefined {

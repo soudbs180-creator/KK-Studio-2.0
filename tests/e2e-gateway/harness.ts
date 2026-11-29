@@ -146,7 +146,12 @@ runInNewContext(compiledUsageStatusBar.outputText, {
   exports: usageStatusBarExports,
   module: { exports: usageStatusBarExports },
   require: (name: string) => {
-    if (name.includes("modelCatalogWindow")) return modelCatalogWindowModule;
+    if (
+      name.includes("modelCatalogWindow") ||
+      name.endsWith("/models/index.ts")
+    ) {
+      return modelCatalogWindowModule;
+    }
     if (name.includes("model")) return creationModelModule;
     if (name === "react") return {};
     return {};

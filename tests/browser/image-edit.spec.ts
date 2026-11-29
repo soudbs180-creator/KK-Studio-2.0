@@ -25,11 +25,25 @@ async function canvasImageAction(page: Page, name: string) {
   if (name === "放大查看参考图片") {
     await expect
       .poll(async () => {
-        const [bar, card] = await Promise.all([
+        const [bar, card, caption, hud, frame] = await Promise.all([
           toolbar.boundingBox(),
           node.locator(".image-preview").boundingBox(),
+          node.locator(".image-caption").boundingBox(),
+          page.locator(".canvas-hud").boundingBox(),
+          node.boundingBox(),
         ]);
-        return Boolean(bar && card && bar.y + bar.height <= card.y + 1);
+        if (!bar || !card || !hud || !frame) return false;
+        const gap = await toolbar.evaluate((element) =>
+          Number.parseFloat(
+            getComputedStyle(element).getPropertyValue("--kk-space-2"),
+          ),
+        );
+        const safeTop = hud.y + hud.height + gap;
+        const aboveFits =
+          Math.min(card.y, caption?.y ?? card.y) - bar.height - gap >= safeTop;
+        return aboveFits
+          ? bar.y >= safeTop - 1 && bar.y + bar.height <= card.y + 1
+          : bar.y >= frame.y + frame.height - 1;
       })
       .toBe(true);
   }
@@ -716,6 +730,23 @@ test("saved mixed masks can be cleared, undone and redone before whole-image edi
   expect(task.imageEdit).toBeUndefined();
   expect(task.imageEditContext.originalAssetId).toBe(original.assetId);
   expect(requests).toBe(1);
+  const results = dialog.getByRole("group", { name: "已完成结果" });
+  await expect(results).toHaveAttribute("data-pencil-node", "U0NVUO");
+  await results.getByRole("button", { name: /查看结果/ }).click();
+  const preview = dialog.getByRole("region", { name: "编辑结果预览" });
+  await expect(preview.getByRole("img")).toBeVisible();
+  await preview.getByRole("button", { name: "查看前后对比" }).click();
+  await expect(preview.getByRole("slider", { name: "对比位置" })).toHaveValue(
+    "50",
+  );
+  await expect(dialog.getByRole("dialog", { name: "图片对比" })).toHaveCount(0);
+  await dialog.screenshot({
+    path: info.outputPath("inline-editor-result.png"),
+  });
+  await preview.getByRole("button", { name: "返回编辑" }).click();
+  await expect(dialog.getByTestId("edit-region-count")).toHaveText(
+    "0 个编辑区域",
+  );
   await dialog.getByRole("button", { name: "取消", exact: true }).click();
   await expect(page.locator(".project-save-state")).toContainText("已保存");
   await page.reload();

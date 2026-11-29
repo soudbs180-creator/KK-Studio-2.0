@@ -1,0 +1,51 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "canvas-ab-inputs",
+      "platform": "desktop",
+      "entryPoint": "KK Design Windows Tauri release · Pen 对齐试用 / A/B 图片对比",
+      "action": "分别绑定 A/B，拖动分隔线，移除 A 并重启项目，再接回 A 并导出项目。",
+      "expected": "B 保持原端口，比较按滑块变化，导出保留两条独立连线。",
+      "observed": "B 恢复在原端口。A、B 重新连接后显示分隔线，原生项目保留两个端口字段并成功导出。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "native-ab-compare.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "desktop-runtime.txt"
+        }
+      ]
+    },
+    {
+      "id": "inline-edit-results",
+      "platform": "desktop",
+      "entryPoint": "KK Design Windows Tauri release · Pen 对齐试用 / 局部重绘",
+      "action": "提交回环重绘，选择已归档结果，对比后返回编辑，再使用结果。",
+      "expected": "同一编辑器呈现归档图与比较，返回编辑保留遮罩，使用结果打开独立归档图的预览。",
+      "observed": "实测完成，改变遮罩内 1071 个像素，遮罩外 0 个像素变化。对比显示同视口，遮罩和结果归档均保留。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "native-inline-result.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "desktop-runtime.txt"
+        }
+      ]
+    }
+  ]
+}

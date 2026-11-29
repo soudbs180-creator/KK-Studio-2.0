@@ -387,6 +387,9 @@
   ); /* Pen cmpf_5d/G5FgE */
   --kk-composer-pad: var(--kk-dimension-13);
   --kk-canvas-bottom-toolbar-w: var(--kk-dimension-288);
+  --kk-canvas-compare-radius: var(--kk-radius-lg);
+  --kk-generation-skeleton-radius: var(--kk-radius-lg);
+  --kk-generation-progress-radius: var(--kk-radius-full);
   --kk-storage-notice-w: var(--kk-dimension-488);
   --kk-storage-notice-min-h: var(--kk-dimension-152);
   --kk-settings-general-height: var(--kk-settings-general-shell-height);

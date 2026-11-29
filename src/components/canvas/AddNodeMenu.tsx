@@ -1,14 +1,19 @@
-import { useAddNodeMenuPosition } from "./useAddNodeMenuPosition";
+import {
+  handleAddNodeMenuKey,
+  useAddNodeMenuPosition,
+} from "./useAddNodeMenuPosition";
 import { supportsComfyDevice } from "../../features/comfyui/index.ts";
 import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useDismissible } from "../useDismissible";
-import type { CanvasItemKind } from "../../domain/canvasItems";
+import {
+  IMAGE_COMPARE_NODE,
+  type CanvasItemKind,
+} from "../../domain/canvasItems";
 import type { AddMenuState } from "./useCanvasAddMenu";
 import { useAddNodeMenuPlugins } from "./useAddNodeMenuPlugins.ts";
 import UiIcon, { type UiIconName } from "../UiIcon";
 import "../../styles/node-menu.css";
-
 type Choice = {
   label: string;
   icon: UiIconName;
@@ -126,6 +131,12 @@ export default function AddNodeMenu(props: {
               open: true,
             },
             {
+              label: "图片对比",
+              icon: "image-compare",
+              description: "连接 A 原图与 B 结果",
+              activate: () => onChoosePlugin?.(IMAGE_COMPARE_NODE),
+            },
+            {
               label: "视频剪辑",
               icon: "video-edit",
               description: "剪辑视频素材；当前未接入",
@@ -160,38 +171,13 @@ export default function AddNodeMenu(props: {
       ref={ref}
       className="add-node-menu"
       data-pencil-node="AJPbt"
+      data-toolbar-anchored={!menu.atPoint && !menu.parentId ? "" : undefined}
       role="menu"
       aria-label={menu.parentId ? "新增下游卡片" : "添加节点"}
       style={{ left: position.x, top: position.y }}
       onPointerDown={(event) => event.stopPropagation()}
       onWheel={(event) => event.stopPropagation()}
-      onKeyDown={(event) => {
-        if (event.nativeEvent.isComposing) return;
-        event.stopPropagation();
-        if (event.key === "Tab") onDismiss();
-        if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
-          return;
-        event.preventDefault();
-        const buttons = [
-          ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
-            "button:not(:disabled)",
-          ),
-        ];
-        const index = buttons.indexOf(
-          document.activeElement as HTMLButtonElement,
-        );
-        const next =
-          event.key === "Home"
-            ? 0
-            : event.key === "End"
-              ? buttons.length - 1
-              : (index +
-                  (event.key === "ArrowDown" ? 1 : -1) +
-                  buttons.length) %
-                buttons.length;
-        buttons[next]?.focus({ preventScroll: true });
-        buttons[next]?.scrollIntoView({ block: "nearest" });
-      }}
+      onKeyDown={(event) => handleAddNodeMenuKey(event, onDismiss)}
     >
       <header className="add-node-header">
         <span>

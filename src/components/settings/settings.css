@@ -106,11 +106,11 @@
   line-height: var(--kk-line-body);
   text-align: left;
   white-space: nowrap;
-  transition: var(--ui-state-transition);
+  transition: color var(--kk-motion-press) var(--motion-spring-smooth);
 }
 .settings-nav-item.is-active,
 .settings-nav-item[aria-current="page"] {
-  background: var(--kk-bg-soft);
+  background: var(--kk-control-selected-bg);
   color: var(--ui-state-selected-fg);
   box-shadow: none;
 }

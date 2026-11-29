@@ -1,5 +1,6 @@
 import ProjectWebdavActions from "./ProjectWebdavActions";
 import ProjectLibraryContent from "./ProjectLibraryContent";
+import ProjectTrashList from "./ProjectTrashList";
 import type { ProjectLibraryActions } from "../features/projects/index.ts";
 import type { CreationProject } from "../features/creation/index.ts";
 import WorkflowCard from "./WorkflowCard";
@@ -12,6 +13,8 @@ type Workflow = readonly [string, string, string, string];
 export default function CatalogPageBody({
   view,
   template,
+  projectTabPanel,
+  localProjectSearch = "",
   search,
   skills,
   workflows,
@@ -33,6 +36,8 @@ export default function CatalogPageBody({
 }: {
   view: "projects" | "skills" | "comfyui";
   template: PageTemplateKey;
+  projectTabPanel?: { id: string; labelledBy: string };
+  localProjectSearch?: string;
   search: string;
   skills: readonly Skill[];
   workflows: readonly Workflow[];
@@ -61,26 +66,34 @@ export default function CatalogPageBody({
   onRunWorkflow?: (workflow: WorkflowRecord) => void;
 }) {
   if (view === "projects") {
-    if (tab === "共享项目") {
-      return (
-        <div data-template-body={template}>
-          <ProjectWebdavActions search={search} />
-        </div>
-      );
-    }
     return (
-      <div data-template-body={template}>
-        <ProjectLibraryContent
-          projects={projects}
-          actions={projectActions}
-          search={search}
-          trash={tab === "回收站"}
-          onOpen={onSelect}
-          localWorkspaces={localWorkspaces}
-          onOpenLocalWorkspace={onOpenLocalWorkspace}
-          localWorkspacesBusy={localWorkspacesBusy}
-          localWorkspacesError={localWorkspacesError}
-        />
+      <div
+        data-template-body={template}
+        role="tabpanel"
+        id={projectTabPanel?.id}
+        aria-labelledby={projectTabPanel?.labelledBy}
+      >
+        <div hidden={tab !== "本地项目"}>
+          <ProjectLibraryContent
+            projects={projects}
+            actions={projectActions}
+            search={localProjectSearch}
+            onOpen={onSelect}
+            localWorkspaces={localWorkspaces}
+            onOpenLocalWorkspace={onOpenLocalWorkspace}
+            localWorkspacesBusy={localWorkspacesBusy}
+            localWorkspacesError={localWorkspacesError}
+          />
+        </div>
+        {tab === "共享项目" ? (
+          <ProjectWebdavActions search={search} />
+        ) : tab === "回收站" ? (
+          <ProjectTrashList
+            projects={projects}
+            actions={projectActions}
+            search={search}
+          />
+        ) : null}
       </div>
     );
   }

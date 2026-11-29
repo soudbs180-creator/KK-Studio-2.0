@@ -180,7 +180,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: 16519bc06b61c34a2881398862c317079016376029fc91da955566ebef3655b0
+  sha256: fe064b31b26ed35d227bfa6ff5287ae6c3f61a79cc9e18229fc752e5fd9c8f10
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -1137,6 +1137,15 @@ x-kk-studio:
           important: false
         - property: --kk-canvas-bottom-toolbar-w
           value: var(--kk-dimension-288)
+          important: false
+        - property: --kk-canvas-compare-radius
+          value: var(--kk-radius-lg)
+          important: false
+        - property: --kk-generation-skeleton-radius
+          value: var(--kk-radius-lg)
+          important: false
+        - property: --kk-generation-progress-radius
+          value: var(--kk-radius-full)
           important: false
         - property: --kk-storage-notice-w
           value: var(--kk-dimension-488)

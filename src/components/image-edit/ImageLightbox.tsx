@@ -148,6 +148,10 @@ export default function ImageLightbox({
               key={current.assetId}
               source={current}
               onClose={() => setEditing(false)}
+              onUseResult={(next) => {
+                select(next);
+                setEditing(false);
+              }}
             />
           ) : (
             <>

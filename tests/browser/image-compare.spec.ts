@@ -141,6 +141,15 @@ test("two canvas images open a comparison and the slider supports keyboard steps
   await dialog.getByRole("button", { name: "滑块" }).click();
   const slider = dialog.getByRole("slider", { name: "对比位置" });
   await expect(slider).toHaveValue("50");
+  await dialog.screenshot({
+    path: test.info().outputPath("comparison-slider.png"),
+  });
+  const stage = dialog.locator(".compare-slider-stage");
+  const actions = dialog.getByRole("toolbar", { name: "对比视图" });
+  await expect(stage).toHaveAttribute("data-pencil-node", "o1nBa");
+  expect((await actions.boundingBox())!.y).toBeGreaterThanOrEqual(
+    (await stage.boundingBox())!.y + (await stage.boundingBox())!.height,
+  );
   await slider.press("ArrowRight");
   await expect(slider).toHaveValue("51");
   await slider.press("Shift+ArrowRight");
@@ -236,7 +245,13 @@ test("narrow canvas keeps the comparison controls reachable and slider draggable
     await openComparison.click();
     const dialog = page.getByRole("dialog", { name: "图片对比" });
     await expect(dialog).toBeVisible();
-    for (const label of ["关闭图片对比", "并排", "滑块", "缩小", "放大"]) {
+    for (const label of [
+      "完成并关闭图片对比",
+      "并排",
+      "滑块",
+      "缩小",
+      "放大",
+    ]) {
       expect(
         (await dialog.getByRole("button", { name: label }).boundingBox())!
           .height,

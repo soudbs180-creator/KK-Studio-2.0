@@ -11,11 +11,8 @@ import type {
 import { useImageModelCapabilities } from "../../features/models/index.ts";
 import {
   EDIT_COLORS,
-  EditToolbar,
   GridSplitDialog,
-  ImageCanvasLayers,
   ImageCapabilityDialog,
-  RegionPromptOverlay,
   RegionRetryList,
   handleEditorKeyDown,
   hasEditInstruction,
@@ -28,10 +25,14 @@ import {
   visualRepairForImage,
   type ImageTool,
   type MaskRegion,
-  type Point,
 } from "../../features/image-edit/index.ts";
 import type { ImageCapabilityId } from "../../../packages/creation-contracts/index.ts";
 import EditComposer from "./EditComposer.tsx";
+import ImageEditorCanvas from "./ImageEditorCanvas.tsx";
+import ImageEditorResults, {
+  imageEditorOutputs,
+  ImageEditorResultPreview,
+} from "./ImageEditorResults.tsx";
 import ImageEditorHeader, {
   ImageEditorPreviewInfo,
   ImageEditorViewControls,
@@ -42,11 +43,13 @@ export default function ImageEditor({
   references: incoming = [],
   initialMode = "redraw",
   onClose,
+  onUseResult,
 }: {
   source: CanvasCollectionItem;
   references?: CanvasReference[];
   initialMode?: EditorMode;
   onClose: () => void;
+  onUseResult?: (id: string) => void;
 }) {
   const command = useContext(CanvasImageCommandContext),
     repair = visualRepairForImage(source, command?.reviewComments, initialMode),
@@ -61,7 +64,15 @@ export default function ImageEditor({
     [selectionOnly, setSelectionOnly] = useState(true),
     [prompt, setPrompt] = useState(initialPrompt),
     [active, setActive] = useState<string>(),
-    [hover, setHover] = useState<Point>();
+    [resultId, setResultId] = useState<string>(),
+    [comparing, setComparing] = useState(false);
+  const outputs = imageEditorOutputs(
+    source,
+    mode,
+    command?.tasks ?? [],
+    command?.items ?? [],
+  );
+  const selectedResult = outputs.images.find((image) => image.id === resultId);
   const [refs, setReferences] = useInitialEditReferences(source, mask.setError);
   const capabilities = useImageModelCapabilities({
     source: source.generationSource === "codex" ? "codex" : "api",
@@ -120,6 +131,18 @@ export default function ImageEditor({
       hasEditInstruction(document, prompt),
     region = document.regions.find((r) => r.id === active);
   const closeMode = mode === initialMode ? onClose : () => setMode(initialMode);
+  function selectResult(id?: string, compare = false) {
+    drawing.cancel();
+    setResultId(id);
+    setComparing(compare);
+  }
+  function useResult(id: string) {
+    if (onUseResult) onUseResult(id);
+    else if (command?.openPreview) {
+      onClose();
+      command.openPreview(id);
+    }
+  }
   function send() {
     if (canSend)
       void generation.run(prompt, 1, generation.model, {
@@ -139,104 +162,56 @@ export default function ImageEditor({
     >
       <ImageEditorHeader
         mode={mode}
-        onMode={setMode}
+        onMode={(next) => {
+          selectResult();
+          setMode(next);
+        }}
         locked={loading}
         onClose={onClose}
       />
       {mode === "upscale" && (
-        <ImageCapabilityDialog
-          source={source}
-          capabilityId="image.upscale"
-          embedded
-          onClose={closeMode}
-        />
+        <div hidden={Boolean(selectedResult)}>
+          <ImageCapabilityDialog
+            source={source}
+            capabilityId="image.upscale"
+            embedded
+            onClose={closeMode}
+          />
+        </div>
       )}
       {mode === "crop" && (
         <GridSplitDialog source={source} cropOnly onClose={closeMode} />
       )}
-      <div className="image-editor-redraw" hidden={mode !== "redraw"}>
+      <div
+        className="image-editor-redraw"
+        hidden={mode !== "redraw" || Boolean(selectedResult)}
+      >
         <ImageEditorPreviewInfo count={document.regions.length} />
-        <div
-          ref={viewport.ref}
-          className="image-edit-viewport"
-          role="region"
-          aria-label="图片编辑画布"
-          tabIndex={0}
-          {...viewport.handlers}
-          onPointerMove={(e) => {
-            viewport.handlers.onPointerMove(e);
-            const rect = e.currentTarget.getBoundingClientRect();
-            setHover({
-              x: (e.clientX - rect.x - viewport.view.x) / viewport.view.scale,
-              y: (e.clientY - rect.y - viewport.view.y) / viewport.view.scale,
-            });
-          }}
-        >
-          <ImageCanvasLayers
-            document={document}
-            original={mask.original}
-            scratch={drawing.scratch}
-            ready={mask.ready}
-            title={source.title}
-            view={viewport.view}
-          />
-          {!mask.ready && <p role="status">正在读取原图…</p>}
-          {tool === "brush" && hover && (
-            <span
-              className="image-brush-preview"
-              style={{
-                left: viewport.view.x + hover.x * viewport.view.scale,
-                top: viewport.view.y + hover.y * viewport.view.scale,
-                width: brushWidth * viewport.view.scale,
-                height: brushWidth * viewport.view.scale,
-              }}
-            />
-          )}
-          <EditToolbar
-            tool={tool}
-            onTool={(value) => {
-              drawing.cancel();
-              setTool(value);
-            }}
-            brushWidth={brushWidth}
-            onBrushWidth={setBrushWidth}
-            color={color}
-            onColor={setColor}
-            undo={() => {
-              mask.history("undo");
-              setActive(undefined);
-            }}
-            redo={() => {
-              mask.history("redo");
-              setActive(undefined);
-            }}
-            canUndo={mask.canUndo}
-            canRedo={mask.canRedo}
-            hasRegions={document.regions.length > 0}
-            onClear={() => {
-              drawing.cancel();
-              mask.commit({ ...document, regions: [] });
-              setActive(undefined);
-            }}
-            disabled={loading || !mask.ready}
-            onCapability={setCapability}
-            gridSource={source}
-          />
-          <RegionPromptOverlay
-            region={region}
-            document={document}
-            viewport={viewport.ref}
-            view={viewport.view}
-            disabled={loading}
-            commit={mask.commit}
-            onClose={() => setActive(undefined)}
-          />
-        </div>
+        <ImageEditorCanvas
+          source={source}
+          mask={mask}
+          drawing={drawing}
+          viewport={viewport}
+          loading={loading}
+          tool={tool}
+          onTool={setTool}
+          brushWidth={brushWidth}
+          onBrushWidth={setBrushWidth}
+          color={color}
+          onColor={setColor}
+          region={region}
+          onClearRegion={() => setActive(undefined)}
+          onCapability={setCapability}
+        />
         <ImageEditorViewControls
           onFit={viewport.reset}
           onActualSize={viewport.actualSize}
           panning={tool === "browse"}
-          source={source}
+          onCompare={
+            outputs.images.length
+              ? () => selectResult(outputs.images.at(-1)?.id, true)
+              : undefined
+          }
           onPan={() => {
             drawing.cancel();
             setTool("browse");
@@ -289,6 +264,30 @@ export default function ImageEditor({
           />
         </section>
       </div>
+      {selectedResult && (
+        <ImageEditorResultPreview
+          source={source}
+          result={selectedResult}
+          comparing={comparing}
+          onCompare={() => setComparing(!comparing)}
+          onBack={() => {
+            selectResult();
+            requestAnimationFrame(() =>
+              viewport.ref.current?.focus({ preventScroll: true }),
+            );
+          }}
+        />
+      )}
+      <ImageEditorResults
+        {...outputs}
+        selected={selectedResult}
+        onSelect={(image) => selectResult(image.id)}
+        onUse={
+          selectedResult && (onUseResult || command?.openPreview)
+            ? () => useResult(selectedResult.id)
+            : undefined
+        }
+      />
       <ImageCapabilityDialog
         source={source}
         capabilityId={capability}

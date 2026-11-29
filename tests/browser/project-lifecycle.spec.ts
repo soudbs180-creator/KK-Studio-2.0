@@ -77,6 +77,60 @@ async function snapshot(page: Page): Promise<CreationSnapshot> {
   );
 }
 
+test("项目库各页签独立保留搜索并区分共享空态和回收站", async ({ page }) => {
+  await page.route("http://127.0.0.1:19781/shared/", (route) =>
+    route.fulfill({
+      json: ["海报.kkproject", "分镜.kkproject"],
+      headers: { "access-control-allow-origin": "*" },
+    }),
+  );
+  await seed(page);
+  const library = page.getByRole("region", { name: "项目库" });
+  const search = library.getByRole("textbox", { name: "搜索项目库" });
+  await search.fill("原项目");
+  await library
+    .getByRole("combobox", { name: "筛选项目分组" })
+    .selectOption("ungrouped");
+  await library.getByRole("tab", { name: "本地项目" }).press("ArrowRight");
+  const shared = library.getByRole("tabpanel", { name: "共享项目" });
+  await expect(shared).toBeVisible();
+  await expect(search).toHaveValue("");
+  await expect(shared.getByRole("status")).toContainText("读取 WebDAV 目录后");
+  await shared
+    .getByLabel("远端项目包地址")
+    .fill("http://127.0.0.1:19781/shared/demo.kkproject");
+  await shared.getByRole("button", { name: "读取当前账号的项目包" }).click();
+  await expect(
+    shared.getByRole("button", { name: "分镜.kkproject" }),
+  ).toBeVisible();
+  await search.fill("海报");
+  await expect(
+    shared.getByRole("button", { name: "海报.kkproject" }),
+  ).toBeVisible();
+  await expect(
+    shared.getByRole("button", { name: "分镜.kkproject" }),
+  ).toHaveCount(0);
+  await search.fill("不存在");
+  await expect(shared.getByRole("status")).toContainText(
+    "没有找到匹配的项目包",
+  );
+  await library.getByRole("tab", { name: "回收站" }).click();
+  await expect(search).toHaveValue("");
+  await expect(
+    library.getByRole("combobox", { name: "筛选项目分组" }),
+  ).toHaveCount(0);
+  await search.fill("待恢复");
+  await library.getByRole("tab", { name: "本地项目" }).click();
+  await expect(search).toHaveValue("原项目");
+  await expect(
+    library.getByRole("combobox", { name: "筛选项目分组" }),
+  ).toHaveValue("ungrouped");
+  await library.getByRole("tab", { name: "共享项目" }).click();
+  await expect(search).toHaveValue("不存在");
+  await library.getByRole("tab", { name: "回收站" }).click();
+  await expect(search).toHaveValue("待恢复");
+});
+
 test("项目库与侧栏共用名称分组和完整垃圾箱，取消删除不改项目，刷新后可从两处恢复", async ({
   page,
 }) => {
@@ -184,9 +238,8 @@ test("项目库与侧栏共用名称分组和完整垃圾箱，取消删除不�
   await row.getByRole("menuitem", { name: "删除项目", exact: true }).click();
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await library.getByRole("tab", { name: "回收站", exact: true }).click();
-  await library.getByRole("button", { name: "更多项目设置" }).click();
   await library
-    .getByRole("menuitem", { name: "恢复项目", exact: true })
+    .getByRole("button", { name: "恢复项目 手动名称", exact: true })
     .click();
   await expect
     .poll(async () => (await snapshot(page)).projects[0].trashedAt)
@@ -588,7 +641,7 @@ test("390 宽回收站末页恢复后回到有效页，刷新仍保留项目和�
   await page.setViewportSize({ width: 390, height: 844 });
   const library = page.getByRole("region", { name: "项目库" });
   await library.getByRole("tab", { name: "回收站", exact: true }).click();
-  const cards = library.locator(".project-library-card");
+  const cards = library.locator(".project-trash-row[data-project-id]");
   const pagination = library.getByRole("navigation", { name: "回收站分页" });
   await expect(cards).toHaveCount(12);
   await expect(
@@ -599,8 +652,7 @@ test("390 宽回收站末页恢复后回到有效页，刷新仍保留项目和�
   await expect(pagination).toContainText("第 2 / 2 页");
   const id = await cards.getAttribute("data-project-id");
   const original = projects.find((project) => project.id === id)!;
-  await cards.getByRole("button", { name: "更多项目设置" }).click();
-  await cards.getByRole("menuitem", { name: "恢复项目" }).click();
+  await cards.getByRole("button", { name: /^恢复项目 / }).click();
   await expect(cards).toHaveCount(12);
   await expect(pagination).toHaveCount(0);
   await expect

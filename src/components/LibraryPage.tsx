@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { SlidingPillIndicator } from "./ui/SlidingPillIndicator";
 import UiIcon from "./UiIcon";
 import CatalogPageBody from "./CatalogPageBody";
@@ -85,6 +85,10 @@ export default function LibraryPage({
   onRunWorkflow?: (workflow: WorkflowRecord) => void;
 }) {
   const [query, setQuery] = useState("");
+  const [projectQueries, setProjectQueries] = useState<Record<string, string>>(
+    {},
+  );
+  const tabGroupId = useId();
   const titleTabs = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState(
     view === "projects"
@@ -98,7 +102,9 @@ export default function LibraryPage({
   const [status, setStatus] = useState("");
   const meta = pageMeta(view);
   const template = selectPageTemplate({ workDisplay: true });
-  const search = query.trim().toLowerCase();
+  const projectsView = view === "projects";
+  const visibleQuery = projectsView ? (projectQueries[tab] ?? "") : query;
+  const search = visibleQuery.trim().toLowerCase();
   const skills = useMemo(
     () =>
       SKILLS.filter(([title, description]) =>
@@ -160,14 +166,42 @@ export default function LibraryPage({
           role="tablist"
           aria-label={`${meta.title}分类`}
         >
-          {tabs.map((item) => (
+          {tabs.map((item, index) => (
             <button
               key={item}
               type="button"
               role="tab"
+              id={projectsView ? tabGroupId + "-tab-" + index : undefined}
+              aria-controls={
+                projectsView && tab === item ? tabGroupId : undefined
+              }
+              tabIndex={projectsView && tab !== item ? -1 : undefined}
               data-pencil-node={catalogTabPencilNode(tab === item)}
               aria-selected={tab === item}
               onClick={() => setTab(item)}
+              onKeyDown={(event) => {
+                if (
+                  !projectsView ||
+                  !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
+                    event.key,
+                  )
+                )
+                  return;
+                event.preventDefault();
+                const next =
+                  event.key === "Home"
+                    ? 0
+                    : event.key === "End"
+                      ? tabs.length - 1
+                      : (index +
+                          (event.key === "ArrowLeft" ? -1 : 1) +
+                          tabs.length) %
+                        tabs.length;
+                setTab(tabs[next]);
+                const tabButtons =
+                  titleTabs.current?.querySelectorAll("button");
+                tabButtons?.[next]?.focus();
+              }}
             >
               {item}
             </button>
@@ -175,21 +209,35 @@ export default function LibraryPage({
           <SlidingPillIndicator
             containerRef={titleTabs}
             activeKey={tab}
-            variant={view === "projects" ? "pill" : "line"}
+            variant={projectsView ? "pill" : "line"}
           />
         </div>
         <label className="catalog-page-search" data-pencil-node="F4kNp">
           <UiIcon name="search" size={16} />
           <input
             aria-label={`搜索${meta.title}`}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            value={visibleQuery}
+            onChange={(event) => {
+              const next = event.currentTarget.value;
+              if (projectsView)
+                setProjectQueries((current) => ({ ...current, [tab]: next }));
+              else setQuery(next);
+            }}
             placeholder={`搜索${meta.title}`}
           />
         </label>
       </div>
       <CatalogPageBody
         view={view}
+        localProjectSearch={projectQueries["本地项目"]?.trim().toLowerCase()}
+        projectTabPanel={
+          projectsView
+            ? {
+                id: tabGroupId,
+                labelledBy: tabGroupId + "-tab-" + tabs.indexOf(tab),
+              }
+            : undefined
+        }
         template={template}
         search={search}
         skills={skills}

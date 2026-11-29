@@ -1,0 +1,87 @@
+.canvas-comparison-node {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--kk-workspace-gap);
+  padding: var(--kk-workspace-row-gap);
+  border: var(--kk-border-width) solid var(--kk-border-default);
+  border-radius: var(--kk-canvas-compare-radius);
+  background: var(--kk-bg-surface);
+  color: var(--kk-text-primary);
+  font-size: var(--kk-workspace-caption-font);
+}
+.canvas-node.is-selected .canvas-comparison-node {
+  border-color: var(--kk-accent);
+}
+.canvas-comparison-node header,
+.canvas-comparison-node footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--kk-workspace-gap);
+}
+.canvas-comparison-node header span {
+  color: var(--kk-text-accent);
+}
+.canvas-comparison-node footer {
+  min-height: var(--kk-control-h-md);
+  color: var(--kk-text-secondary);
+}
+.canvas-comparison-node footer button {
+  border-radius: var(--kk-button-radius);
+  background: var(--kk-button-primary-bg);
+  color: var(--kk-button-primary-text);
+}
+.canvas-comparison-preview {
+  position: relative;
+  min-height: 0;
+}
+.canvas-comparison-preview .compare-slider-stage,
+.canvas-comparison-empty {
+  height: 100%;
+}
+.canvas-comparison-empty {
+  display: grid;
+  place-items: center;
+  border-radius: var(--kk-canvas-compare-radius);
+  background: var(--kk-bg-input);
+  color: var(--kk-text-secondary);
+}
+.canvas-comparison-inputs {
+  position: absolute;
+  z-index: 3;
+  top: var(--kk-workspace-small-gap);
+  inset-inline: var(--kk-workspace-small-gap);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--kk-workspace-small-gap);
+}
+.canvas-comparison-inputs select,
+.canvas-comparison-port {
+  border: var(--kk-border-width) solid var(--kk-border-default);
+  border-radius: var(--kk-workspace-control-radius);
+  background: var(--kk-bg-card);
+  color: var(--kk-text-primary);
+}
+.canvas-comparison-inputs select {
+  max-width: 48%;
+  min-height: var(--kk-control-h-md);
+  font: inherit;
+}
+.canvas-comparison-port {
+  position: absolute;
+  left: 0;
+  z-index: 3;
+  min-width: var(--kk-control-h-sm);
+  text-align: center;
+  translate: 0 -50%;
+  color: var(--kk-text-accent);
+}
+@media (pointer: coarse) {
+  .canvas-comparison-inputs select,
+  .canvas-comparison-node footer button {
+    min-height: var(--kk-hit-touch);
+  }
+}

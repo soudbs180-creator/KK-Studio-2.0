@@ -1608,12 +1608,17 @@ fn canvas(value: &Value) -> Result<(), String> {
         shape(
             edge,
             "canvas.edges",
-            &["id", "source", "target", "kind"],
+            &["id", "source", "target", "kind", "compareInput"],
             &["id", "source", "target"],
         )?;
         text(edge, "id", 1, 160)?;
         text(edge, "source", 1, 160)?;
         text(edge, "target", 1, 160)?;
+        if edge.get("compareInput").is_some()
+            && !matches!(edge["compareInput"].as_str(), Some("A" | "B"))
+        {
+            return Err(invalid("canvas.edges.compareInput"));
+        }
     }
     let groups = array(value, "groups")?;
     if groups.len() > 100 {

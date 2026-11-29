@@ -10,7 +10,7 @@
   background: var(--bg-card);
   border: 1px solid var(--border-default);
   border-radius: var(--ui-radius-menu);
-  box-shadow: 0 10px 28px var(--kk-shadow-color-strong);
+  box-shadow: var(--kk-elevation-2);
   z-index: 5;
 }
 .canvas-tool-menu {
@@ -237,7 +237,8 @@
   padding: 3px;
   gap: 4px;
   border-radius: var(--kk-radius-full);
-  background: var(--kk-bg-surface);
+  background: var(--kk-bg-elevated);
+  box-shadow: var(--kk-elevation-2);
 }
 .canvas .canvas-toolbar > button {
   position: relative;
@@ -259,9 +260,16 @@
   inset: 4px;
   z-index: -1;
   border-radius: inherit;
+  background-color: var(--kk-control-idle-bg);
+  transition: background-color var(--kk-motion-hover) ease-out;
 }
 .canvas .canvas-toolbar > .toolbar-add::before {
-  background: var(--kk-button-primary-bg);
+  background-color: var(--kk-button-primary-bg);
+}
+.canvas
+  .canvas-toolbar
+  > .toolbar-add:is(:hover, [aria-expanded="true"])::before {
+  background-color: var(--kk-button-primary-hover);
 }
 .canvas .canvas-toolbar > .toolbar-toggle {
   flex-basis: 24px;
@@ -281,10 +289,14 @@
 .canvas
   .canvas-toolbar
   > button:not(.toolbar-add)[aria-expanded="true"]::before {
-  background: var(--kk-control-hover-bg);
+  background-color: var(--kk-control-hover-bg);
 }
 .canvas .canvas-toolbar > button.toolbar-toggle[aria-expanded="true"]::before {
-  background: var(--kk-control-surface-idle);
+  background-color: var(--kk-control-surface-idle);
+}
+.canvas .canvas-toolbar > .toolbar-current-tool[aria-pressed="true"]::before {
+  inset: 0;
+  background-color: var(--kk-control-selected-bg);
 }
 .canvas .canvas-toolbar > button:focus-visible {
   outline: 2px solid var(--kk-focus-ring);
@@ -322,6 +334,7 @@
 .canvas .canvas-toolbar .toolbar-icon-collapse {
   width: 8px;
   height: 8px;
+  transition: transform var(--kk-motion-release) var(--motion-spring-smooth);
 }
 .canvas
   .canvas-toolbar
@@ -335,4 +348,48 @@
   right: auto;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+.canvas .canvas-toolbar > button:active {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .canvas .canvas-toolbar > button::before,
+  .canvas .canvas-toolbar > button > :is(.toolbar-icon, .ui-icon) {
+    transition:
+      background-color var(--kk-motion-hover) ease-out,
+      scale var(--kk-motion-release) var(--motion-spring);
+  }
+  .canvas .canvas-toolbar > button > .toolbar-icon-collapse {
+    transition:
+      transform var(--kk-motion-release) var(--motion-spring-smooth),
+      scale var(--kk-motion-release) var(--motion-spring);
+  }
+  .canvas .canvas-toolbar > button:active:not(:disabled)::before,
+  .canvas
+    .canvas-toolbar
+    > button:active:not(:disabled)
+    > :is(.toolbar-icon, .ui-icon) {
+    scale: var(--kk-motion-press-scale);
+    transition-duration: var(--kk-motion-press);
+    transition-timing-function: ease-out;
+  }
+  .canvas-toolbar
+    > :is(.canvas-tool-menu, .canvas-help-menu, .canvas-save-menu),
+  .add-node-menu[data-pencil-node="AJPbt"][data-toolbar-anchored] {
+    animation: canvas-toolbar-menu-enter var(--kk-motion-menu-enter)
+      var(--motion-spring-smooth) backwards;
+  }
+}
+
+@keyframes canvas-toolbar-menu-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--kk-motion-menu-offset);
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
 }

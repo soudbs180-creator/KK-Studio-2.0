@@ -4,7 +4,6 @@ import { InlineSelect } from "./ui";
 import type { CreationProject } from "../features/creation/index.ts";
 import {
   type ProjectLibraryActions,
-  paginateProjectTrash,
   sidebarProjectItem,
 } from "../features/projects/index.ts";
 import SidebarProjectEntry from "./SidebarProjectEntry";
@@ -17,7 +16,6 @@ export default function ProjectLibraryContent({
   projects,
   actions,
   search,
-  trash,
   onOpen,
   localWorkspaces = [],
   onOpenLocalWorkspace,
@@ -27,7 +25,6 @@ export default function ProjectLibraryContent({
   projects: CreationProject[];
   actions?: ProjectLibraryActions;
   search: string;
-  trash: boolean;
   onOpen: (id: string) => void;
   localWorkspaces?: LocalWorkspace[];
   onOpenLocalWorkspace?: (
@@ -37,18 +34,15 @@ export default function ProjectLibraryContent({
   localWorkspacesBusy?: boolean;
   localWorkspacesError?: string;
 }) {
-  const [requestedPage, setRequestedPage] = useState(1);
   const { picker, files, fileError, uploading, upload, download } =
-    useProjectLibraryFiles(trash);
-  useEffect(() => setRequestedPage(1), [search, trash]);
+    useProjectLibraryFiles();
   const [groupId, setGroupId] = useState("all");
   const groups =
     actions?.groups.filter((group) => group.deletedAt === undefined) ?? [];
   const selectedGroup = groups.find((group) => group.id === groupId);
-  const visibleFiles =
-    trash || selectedGroup
-      ? []
-      : files.filter((file) => file.name.toLowerCase().includes(search));
+  const visibleFiles = selectedGroup
+    ? []
+    : files.filter((file) => file.name.toLowerCase().includes(search));
   const [groupDraft, setGroupDraft] = useState<{
     id: string;
     name: string;
@@ -63,66 +57,42 @@ export default function ProjectLibraryContent({
   }, [groupId, selectedGroup]);
   const visible = projects.filter(
     (project) =>
-      (project.trashedAt !== undefined) === trash &&
+      project.trashedAt === undefined &&
       `${project.name}${project.prompt}`.toLowerCase().includes(search) &&
-      (trash ||
-        groupId === "all" ||
+      (groupId === "all" ||
         (groupId === "ungrouped"
           ? !project.groupId
           : project.groupId === groupId)),
   );
-  const projectPage = paginateProjectTrash(visible, { page: requestedPage });
-  useEffect(() => {
-    if (trash && requestedPage > projectPage.page)
-      setRequestedPage(projectPage.page);
-  }, [trash, requestedPage, projectPage.page]);
-  const visibleWorkspaces = trash
-    ? []
-    : localWorkspaces.filter((workspace) =>
-        `${workspace.name}${workspace.path}`.toLowerCase().includes(search),
-      );
+  const visibleWorkspaces = localWorkspaces.filter((workspace) =>
+    `${workspace.name}${workspace.path}`.toLowerCase().includes(search),
+  );
   return (
     <div className="project-library-content">
-      {!trash && (
-        <>
-          <ProjectLibraryLocalActions
-            onUpload={() => picker.current?.click()}
-            uploading={uploading}
-            actions={actions}
-            busy={localWorkspacesBusy}
-            onOpenLocalWorkspace={onOpenLocalWorkspace}
-          />
-          <input
-            hidden
-            ref={picker}
-            type="file"
-            multiple
-            aria-label="选择上传文件"
-            onChange={(event) => {
-              const batch = Array.from(event.currentTarget.files ?? []);
-              event.currentTarget.value = "";
-              if (batch.length) {
-                setGroupId("all");
-                void upload(batch);
-              }
-            }}
-          />
-          {fileError && <p role="alert">{fileError}</p>}
-          {uploading && <p role="status">正在保存文件…</p>}
-          {actions?.groups
-            .filter((group) => group.deletedAt !== undefined)
-            .map((group) => (
-              <button
-                key={group.id}
-                className="ui-capsule"
-                disabled={!actions.canEdit}
-                onClick={() => actions.onRestoreGroup(group.id)}
-              >
-                恢复项目文件夹：{group.name}
-              </button>
-            ))}
-        </>
-      )}
+      <ProjectLibraryLocalActions
+        onUpload={() => picker.current?.click()}
+        uploading={uploading}
+        actions={actions}
+        busy={localWorkspacesBusy}
+        onOpenLocalWorkspace={onOpenLocalWorkspace}
+      />
+      <input
+        hidden
+        ref={picker}
+        type="file"
+        multiple
+        aria-label="选择上传文件"
+        onChange={(event) => {
+          const batch = Array.from(event.currentTarget.files ?? []);
+          event.currentTarget.value = "";
+          if (batch.length) {
+            setGroupId("all");
+            void upload(batch);
+          }
+        }}
+      />
+      {fileError && <p role="alert">{fileError}</p>}
+      {uploading && <p role="status">正在保存文件…</p>}
       <div className="project-library-group-controls">
         <label>
           项目分组{" "}
@@ -143,7 +113,7 @@ export default function ProjectLibraryContent({
             }}
           />
         </label>
-        {selectedGroup && !trash && (
+        {selectedGroup && (
           <>
             <input
               aria-label="项目组名称"
@@ -207,7 +177,7 @@ export default function ProjectLibraryContent({
             onOpen={(path) => onOpenLocalWorkspace?.("known", path)}
           />
         ))}
-        {(trash ? projectPage.items : visible).map((project) => (
+        {visible.map((project) => (
           <div
             className="project-library-card"
             key={project.id}
@@ -217,7 +187,6 @@ export default function ProjectLibraryContent({
               type="button"
               className="project-library-preview"
               aria-label={`打开编辑 ${project.name}`}
-              disabled={trash}
               onClick={() => onOpen(project.id)}
             >
               <span className="catalog-folder-mark">▱</span>
@@ -228,7 +197,6 @@ export default function ProjectLibraryContent({
               defaultTitle={project.name}
               visual={sidebarProjectItem(project).visual}
               canEditProject={actions?.canEdit ?? false}
-              trashed={trash}
               moveTargets={groups.map((group) => ({
                 id: group.id,
                 title: group.name,
@@ -237,7 +205,6 @@ export default function ProjectLibraryContent({
               onRename={(name) => actions?.onRename(project.id, name)}
               onDelete={() => actions?.onTrash(project.id)}
               deleteDisabledReason={actions?.trashDisabledReason(project.id)}
-              onRestore={() => actions?.onRestore(project.id)}
               onMoveToFolder={(id) =>
                 actions?.onMove(project.id, id || undefined)
               }
@@ -247,35 +214,11 @@ export default function ProjectLibraryContent({
             />
             <span>
               {new Date(project.updatedAt).toLocaleDateString("zh-CN")} ·{" "}
-              {trash ? "回收站" : "本地项目"} · {project.items.length}{" "}
-              个画布节点
+              本地项目 · {project.items.length} 个画布节点
             </span>
           </div>
         ))}
       </div>
-      {trash && projectPage.pageCount > 1 && (
-        <nav className="project-library-actions" aria-label="回收站分页">
-          <button
-            type="button"
-            className="ui-capsule"
-            disabled={projectPage.page === 1}
-            onClick={() => setRequestedPage(projectPage.page - 1)}
-          >
-            上一页
-          </button>
-          <span aria-live="polite">
-            第 {projectPage.page} / {projectPage.pageCount} 页
-          </span>
-          <button
-            type="button"
-            className="ui-capsule"
-            disabled={projectPage.page === projectPage.pageCount}
-            onClick={() => setRequestedPage(projectPage.page + 1)}
-          >
-            下一页
-          </button>
-        </nav>
-      )}
       {(localWorkspacesBusy || localWorkspacesError) && (
         <p role={localWorkspacesError ? "alert" : "status"}>
           {localWorkspacesError || "正在读取本地项目…"}
@@ -289,9 +232,7 @@ export default function ProjectLibraryContent({
           <p>
             {search
               ? "没有找到匹配的项目"
-              : trash
-                ? "回收站为空，移入的项目会在这里显示。"
-                : "还没有本地项目，点击“新建项目”开始创作。"}
+              : "还没有本地项目，点击“新建项目”开始创作。"}
           </p>
         </div>
       )}

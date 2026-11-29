@@ -358,6 +358,18 @@ test("图片Provider本地fixture运行中锁输入和参数，保留取消", as
     await editor.getByRole("button", { name: "生成图片", exact: true }).click();
     await page.getByRole("button", { name: "批准并提交", exact: true }).click();
     await expect.poll(() => posts).toBe(1);
+    const loading = editor.locator('[data-pencil-node="yMv6D"]');
+    await expect(loading).toBeVisible();
+    await loading.screenshot({
+      path: test.info().outputPath("generation-running.png"),
+    });
+    await expect(loading.locator(".local-generation-preview")).toBeVisible();
+    const progress = loading.getByRole("progressbar", { name: "生成进度" });
+    await expect(progress).toBeVisible();
+    await expect(progress).not.toHaveAttribute("aria-valuenow", /./);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(progress.locator("span")).toHaveCSS("animation-name", "none");
+    await expect(loading.locator(".local-generation-preview")).toBeVisible();
     await expect(editor.getByLabel("图片提示词")).toBeDisabled();
     await expect(
       editor.getByRole("button", { name: "画布模型", exact: true }),

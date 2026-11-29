@@ -10,9 +10,13 @@ import {
   INITIAL_CONNECTIONS,
   type CanvasConnection,
 } from "../../domain/canvasGraph";
-import { type CanvasCollectionItem } from "../../domain/canvasItems";
+import {
+  IMAGE_COMPARE_NODE,
+  type CanvasCollectionItem,
+} from "../../domain/canvasItems";
 import {
   allowsReferenceSource,
+  nextComparisonInput,
   reconcileCanvasConnections,
 } from "../../domain/canvasConnections";
 import { mergeCanvasEdges } from "../../domain/projectCanvas";
@@ -65,6 +69,7 @@ export function useCanvasConnections(
     source: string,
     target: string,
     kind: "reference" | "result" = "reference",
+    preferredInput?: CanvasConnection["compareInput"],
   ): void {
     if (source === target) return;
     const targetItem = items.find((item) => item.id === target);
@@ -81,6 +86,7 @@ export function useCanvasConnections(
         source,
         target,
         kind,
+        ...(preferredInput ? { compareInput: preferredInput } : {}),
       };
       if (
         !edgesRef.current.some(
@@ -105,6 +111,10 @@ export function useCanvasConnections(
     }
     const sourceItem = items.find((item) => item.id === source);
     const currentEdges = edgesRef.current;
+    const comparison = targetItem.plugin?.type === IMAGE_COMPARE_NODE;
+    const compareInput = comparison
+      ? nextComparisonInput(currentEdges, target, source, preferredInput)
+      : undefined;
     const existing = currentEdges.some(
       (edge) => edge.source === source && edge.target === target,
     );
@@ -144,6 +154,16 @@ export function useCanvasConnections(
             }
           : undefined,
       );
+    if (
+      comparison &&
+      (kind === "result" ||
+        !sourceItem ||
+        !compareInput ||
+        targetItem.canvasPresentation?.locked)
+    ) {
+      setConnectionNotice("请选择空闲的 A/B 输入并连接另一张图片。");
+      return;
+    }
     if (existing || uploadOnlyTarget || invalidReference || !acceptsReference) {
       const message = existing
         ? "这条连接已经存在。"
@@ -167,6 +187,7 @@ export function useCanvasConnections(
       source,
       target,
       kind,
+      ...(compareInput ? { compareInput } : {}),
     } as const;
     edgesRef.current = currentEdges.some(
       (edge) => edge.source === source && edge.target === target,
@@ -188,7 +209,7 @@ export function useCanvasConnections(
       newRev: 0,
       payload: { edge: nextEdge, connection: nextEdge },
     });
-    if (sourceItem?.result && sourceItem.kind === "image") {
+    if (!comparison && sourceItem?.result && sourceItem.kind === "image") {
       onItemsChange((current) =>
         current.map((item) =>
           item.id === source ? { ...item, referenceMode: true } : item,

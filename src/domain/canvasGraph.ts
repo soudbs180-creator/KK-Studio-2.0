@@ -8,6 +8,13 @@ export interface CanvasConnection {
   target: string;
   /** Result edges describe provenance; reference edges consume model slots. */
   kind?: "reference" | "result";
+  compareInput?: "A" | "B";
+}
+
+export function comparisonPortOffset(
+  input?: CanvasConnection["compareInput"],
+): number {
+  return input === "A" ? 1 / 3 : input === "B" ? 2 / 3 : 1 / 2;
 }
 export const INITIAL_CONNECTIONS: CanvasConnection[] = [
   { id: "connector-video1", source: "image", target: "video1" },
@@ -258,7 +265,8 @@ function connectionCurve(
   const start = { x: from.x + anchor.x, y: from.y + anchor.y };
   const end = {
     x: to.x + target.x,
-    y: to.y + target.y + target.height / 2,
+    y:
+      to.y + target.y + target.height * comparisonPortOffset(edge.compareInput),
   };
   const bend = connectionBend(start, end);
   return { start, end, bend };

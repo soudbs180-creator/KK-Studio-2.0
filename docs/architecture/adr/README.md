@@ -98,3 +98,4 @@
 | [ADR-050](ADR-050-config-action-replay.md) | 配置动作跨重启回执 | ACCEPTED |
 | [ADR-051](ADR-051-packaged-inbound-mcp-http.md) | 随包入站 MCP HTTP | ACCEPTED |
 | [ADR-052](ADR-052-durable-design-composition.md) | 设计合成的持久化回写 | ACCEPTED |
+| [ADR-053](ADR-053-canvas-comparison-inputs.md) | 画布图片对比节点的独立输入 | 本地候选 |

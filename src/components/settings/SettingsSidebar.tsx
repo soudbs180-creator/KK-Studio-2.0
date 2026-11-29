@@ -56,6 +56,13 @@ export default function SettingsSidebar({
               <button
                 key={item.id}
                 data-section-id={item.id}
+                data-pencil-node={
+                  item.id === "providers"
+                    ? "jBDjR"
+                    : item.id === "general"
+                      ? "AmALS"
+                      : undefined
+                }
                 type="button"
                 className={`settings-nav-item${section === item.id ? " is-active" : ""}`}
                 aria-current={section === item.id ? "page" : undefined}

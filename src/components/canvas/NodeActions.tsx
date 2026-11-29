@@ -12,21 +12,12 @@ import {
   cardLayout,
   cardVisualBounds,
   connectionPath,
+  comparisonPortOffset,
+  type CanvasConnection,
 } from "../../domain/canvasGraph";
 import type { Point } from "../../domain/canvasViewport";
 import type { AddMenuRequest } from "./useCanvasAddMenu";
-
-// Node presentation can scale X and Y independently. The ratios already
-// include that presentation; screen width supplies the shared viewport zoom.
-function screenBody(node: HTMLElement): DOMRect {
-  const box = node.getBoundingClientRect();
-  return new DOMRect(
-    box.x + Number(node.dataset.bodyLeft) * box.width,
-    box.y + Number(node.dataset.bodyTop) * box.width,
-    Number(node.dataset.bodyWidth) * box.width,
-    Number(node.dataset.bodyHeight) * box.width,
-  );
-}
+import { canvasNodeAtPoint, screenBody } from "./canvasSurface";
 
 type Drag = {
   pointerId: number;
@@ -37,15 +28,22 @@ type Drag = {
 };
 export default function NodeActions({
   item,
+  menuOnly = false,
   onOpenMenu,
   menuOpen,
   onConnect,
   onConnectionTargetChange,
 }: {
   item: CanvasCollectionItem;
+  menuOnly?: boolean;
   onOpenMenu: (request: AddMenuRequest) => void;
   menuOpen: boolean;
-  onConnect?: (sourceId: string, targetId: string) => void;
+  onConnect?: (
+    sourceId: string,
+    targetId: string,
+    kind?: CanvasConnection["kind"],
+    input?: CanvasConnection["compareInput"],
+  ) => void;
   onConnectionTargetChange?: (
     sourceId: string,
     targetId: string | null,
@@ -110,9 +108,16 @@ export default function NodeActions({
       const target = nodeAtPoint(to.x, to.y);
       const targetId = target?.dataset.nodeId;
       const body = target && targetId !== item.id ? screenBody(target) : null;
+      const input = target && inputAtPoint(to.x, to.y, target);
       drag.current = {
         ...current,
-        to: body ? { x: body.left, y: body.y + body.height / 2 } : to,
+        to: body
+          ? {
+              x: body.left,
+              y:
+                body.y + body.height * comparisonPortOffset(input || undefined),
+            }
+          : to,
         moved,
       };
       setPreview(moved ? drag.current : null);
@@ -161,7 +166,12 @@ export default function NodeActions({
     const targetId = targetNode?.dataset.nodeId;
     if (targetId === item.id) return;
     if (targetId && targetId !== item.id) {
-      onConnect?.(item.id, targetId);
+      onConnect?.(
+        item.id,
+        targetId,
+        "reference",
+        inputAtPoint(event.clientX, event.clientY, targetNode),
+      );
       return;
     }
     if (
@@ -177,24 +187,14 @@ export default function NodeActions({
     });
   }
   function nodeAtPoint(x: number, y: number): HTMLElement | null {
-    const hits = document.elementsFromPoint(x, y);
-    const canvas = trigger.current?.closest(".canvas");
-    if (
-      !canvas ||
-      hits[0]?.closest(".canvas") !== canvas ||
-      hits[0].closest(".canvas-hud,.canvas-toolbar,.conversation-panel")
-    )
-      return null;
-    const nodes = new Set(
-      hits.map((hit) => hit.closest<HTMLElement>("[data-canvas-node]")),
-    );
-    for (const node of nodes) {
-      if (!node || !canvas.contains(node)) continue;
-      const box = screenBody(node);
-      if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom)
-        return node;
-    }
-    return null;
+    return canvasNodeAtPoint(trigger.current?.closest(".canvas"), x, y);
+  }
+  function inputAtPoint(x: number, y: number, node: HTMLElement | null) {
+    const port = document
+      .elementsFromPoint(x, y)
+      .map((hit) => hit.closest<HTMLElement>("[data-compare-input]"))
+      .find((hit) => hit && node?.contains(hit))?.dataset.compareInput;
+    return port === "A" || port === "B" ? port : undefined;
   }
   const visual = cardVisualBounds(item);
   const anchor = cardLayout(item).anchor;
@@ -217,10 +217,13 @@ export default function NodeActions({
           aria-label={`从${item.title}添加下游`}
           aria-expanded={menuOpen}
           aria-haspopup="menu"
-          title="拖出并释放以添加节点；也可点击或按回车"
+          title={
+            menuOnly ? "添加下游节点" : "拖出并释放以添加节点；也可点击或按回车"
+          }
           onPointerDown={(event) => {
             if (event.button !== 0) return;
             event.stopPropagation();
+            if (menuOnly) return;
             suppressClick.current = false;
             setActive(true);
             const host =
@@ -261,7 +264,7 @@ export default function NodeActions({
             onOpenMenu({
               client: { x: box.right + magnet.x + 6, y: box.top + magnet.y },
               trigger: event.currentTarget,
-              parentId: item.id,
+              ...(menuOnly ? { atPoint: true } : { parentId: item.id }),
             });
           }}
         >

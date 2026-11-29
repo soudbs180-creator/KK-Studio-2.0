@@ -7,7 +7,10 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { type CanvasCollectionItem } from "../../domain/canvasItems";
+import {
+  IMAGE_COMPARE_NODE,
+  type CanvasCollectionItem,
+} from "../../domain/canvasItems";
 import { cardLayout, type CanvasConnection } from "../../domain/canvasGraph";
 import type { CanvasGroup } from "../../domain/projectCanvas";
 import type { useCanvasControls } from "./useCanvasControls";
@@ -19,6 +22,7 @@ import { computeCanvasRenderVisibility } from "../../features/canvas/index.ts";
 import type { ModelSelection } from "../../domain/modelSelection";
 import { useCanvasNodeLayerHandlers } from "./useCanvasNodeLayerHandlers";
 import CanvasGroupLayer from "./CanvasGroupLayer";
+import CanvasComparisonNode from "./CanvasComparisonNode";
 
 interface CanvasNodeLayerProps {
   controls: ReturnType<typeof useCanvasControls>;
@@ -35,6 +39,7 @@ interface CanvasNodeLayerProps {
     source: string,
     target: string,
     kind?: "reference" | "result",
+    input?: CanvasConnection["compareInput"],
   ) => void;
   onConnectionNotice: (message: string) => void;
   onDeleteConnection: (id: string) => void;
@@ -206,6 +211,17 @@ export default function CanvasNodeLayer({
             <CanvasNodeItem
               key={item.id}
               item={item}
+              comparison={
+                item.plugin?.type === IMAGE_COMPARE_NODE ? (
+                  <CanvasComparisonNode
+                    item={item}
+                    items={items}
+                    edges={edges}
+                    onConnect={onConnect}
+                    onDisconnect={onDeleteConnection}
+                  />
+                ) : undefined
+              }
               controls={controls}
               addMenu={addMenu}
               liked={likedIds.has(item.id)}

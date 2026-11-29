@@ -558,6 +558,7 @@ fn validate_canvas(canvas: &Value, node_ids: &HashSet<&str>) -> Result<(), Strin
     let edges = array(&canvas["edges"], "canvas.edges")?;
     unique_ids(edges, "canvas.edges")?;
     let mut pairs = HashSet::new();
+    let mut comparison_inputs = HashSet::new();
     for edge in edges {
         for endpoint in ["source", "target"] {
             if !node_ids.contains(id(&edge[endpoint], endpoint)?) {
@@ -574,6 +575,14 @@ fn validate_canvas(canvas: &Value, node_ids: &HashSet<&str>) -> Result<(), Strin
             .is_some_and(|kind| !matches!(kind.as_str(), Some("reference" | "result")))
         {
             return Err(corrupt("canvas.edges.kind"));
+        }
+        if let Some(input) = edge.get("compareInput") {
+            let Some(input @ ("A" | "B")) = input.as_str() else {
+                return Err(corrupt("canvas.edges.compareInput"));
+            };
+            if edge["kind"] == "result" || !comparison_inputs.insert((target, input)) {
+                return Err(corrupt("canvas.edges.compareInput"));
+            }
         }
     }
     let viewport = &canvas["viewport"];

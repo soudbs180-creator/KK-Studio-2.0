@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Modal from "../Modal";
+import { ImageComparisonStage } from "./ImageComparisonStage";
 import type { CompareImage } from "../../features/compare/index.ts";
 
 const SOURCE_LABEL: Record<CompareImage["source"], string> = {
@@ -86,64 +87,8 @@ export default function ImageCompareDialog({
   return (
     <Modal title="图片对比" onClose={onClose} className="image-compare-dialog">
       <header className="image-compare-header">
-        <div>
-          <h2>图片对比</h2>
-          <p>检查同一创意的版本差异；图片保持原始比例。</p>
-        </div>
-        <button
-          type="button"
-          className="ui-button"
-          aria-label="关闭图片对比"
-          onClick={onClose}
-        >
-          关闭
-        </button>
+        <h2>图片对比</h2>
       </header>
-      <div className="image-compare-tools" role="toolbar" aria-label="对比视图">
-        <div className="image-compare-modes">
-          <button
-            type="button"
-            className="ui-button"
-            aria-pressed={mode === "side"}
-            onClick={() => setMode("side")}
-          >
-            并排
-          </button>
-          {images.length === 2 ? (
-            <button
-              type="button"
-              className="ui-button"
-              aria-pressed={mode === "slider"}
-              onClick={() => setMode("slider")}
-            >
-              滑块
-            </button>
-          ) : null}
-        </div>
-        {mode === "side" ? (
-          <div className="image-compare-zoom">
-            <button
-              type="button"
-              className="ui-button"
-              aria-label="缩小"
-              disabled={zoom <= 100}
-              onClick={() => setZoom((current) => Math.max(100, current - 25))}
-            >
-              −
-            </button>
-            <span aria-live="polite">{zoom}%</span>
-            <button
-              type="button"
-              className="ui-button"
-              aria-label="放大"
-              disabled={zoom >= 300}
-              onClick={() => setZoom((current) => Math.min(300, current + 25))}
-            >
-              +
-            </button>
-          </div>
-        ) : null}
-      </div>
       {mode === "side" ? (
         <div
           className="image-compare-grid"
@@ -183,64 +128,87 @@ export default function ImageCompareDialog({
           ))}
         </div>
       ) : (
-        <div className="image-compare-slider-view">
-          <div className="compare-slider-labels">
-            <span>版本 1 · {images[0].title}</span>
-            <span>版本 2 · {images[1].title}</span>
-          </div>
-          <div
-            className="compare-slider-stage"
-            style={{ "--compare-position": `${position}%` } as CSSProperties}
-          >
-            {sliderFailures.length ? (
+        <ImageComparisonStage
+          first={media(images[0])}
+          second={media(images[1])}
+          labels={[
+            `版本 1 · ${images[0].title}`,
+            `版本 2 · ${images[1].title}`,
+          ]}
+          unavailable={
+            sliderFailures.length ? (
               <div className="compare-slider-failures">
                 {sliderFailures.map((image) => (
                   <div key={image.id}>{media(image)}</div>
                 ))}
               </div>
-            ) : (
-              <>
-                <div className="compare-slider-image">{media(images[1])}</div>
-                <div className="compare-slider-image is-overlay">
-                  {media(images[0])}
-                </div>
-                <span className="compare-divider" aria-hidden="true">
-                  <span className="compare-handle">↔</span>
-                </span>
-                <input
-                  className="compare-range"
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={position}
-                  aria-label="对比位置"
-                  aria-valuetext={`${position}%`}
-                  onChange={(event) => setPosition(Number(event.target.value))}
-                  onKeyDown={(event) => {
-                    if (
-                      !event.shiftKey ||
-                      !["ArrowLeft", "ArrowRight"].includes(event.key)
-                    )
-                      return;
-                    event.preventDefault();
-                    setPosition((current) =>
-                      Math.max(
-                        0,
-                        Math.min(
-                          100,
-                          current + (event.key === "ArrowRight" ? 10 : -10),
-                        ),
-                      ),
-                    );
-                  }}
-                />
-              </>
-            )}
-          </div>
-          <p className="compare-position-label">分界位置：{position}%</p>
-        </div>
+            ) : undefined
+          }
+          position={position}
+          onPosition={setPosition}
+          pencilNode="o1nBa"
+        />
       )}
+      <div
+        className="image-compare-tools"
+        data-pencil-node="g0rQ8"
+        role="toolbar"
+        aria-label="对比视图"
+      >
+        <div className="image-compare-modes">
+          <button
+            type="button"
+            className="ui-button"
+            aria-pressed={mode === "side"}
+            onClick={() => setMode("side")}
+          >
+            并排
+          </button>
+          {images.length === 2 && (
+            <button
+              type="button"
+              className="ui-button"
+              aria-pressed={mode === "slider"}
+              onClick={() => setMode("slider")}
+            >
+              滑块
+            </button>
+          )}
+        </div>
+        {mode === "side" ? (
+          <div className="image-compare-zoom">
+            <button
+              type="button"
+              className="ui-button"
+              aria-label="缩小"
+              disabled={zoom <= 100}
+              onClick={() => setZoom((current) => Math.max(100, current - 25))}
+            >
+              −
+            </button>
+            <span aria-live="polite">{zoom}%</span>
+            <button
+              type="button"
+              className="ui-button"
+              aria-label="放大"
+              disabled={zoom >= 300}
+              onClick={() => setZoom((current) => Math.min(300, current + 25))}
+            >
+              +
+            </button>
+          </div>
+        ) : (
+          <span className="compare-position-label">分界位置 {position}%</span>
+        )}
+        <button
+          type="button"
+          className="ui-button image-compare-done"
+          aria-label="完成并关闭图片对比"
+          onClick={onClose}
+        >
+          完成
+        </button>
+      </div>
     </Modal>
   );
 }
