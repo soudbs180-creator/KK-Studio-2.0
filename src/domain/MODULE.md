@@ -12,7 +12,7 @@
 
 - 画布：`canvasGraph.ts`、`canvasItems.ts`、`canvasOperations.ts`、`canvasOperationReducer.ts`、`canvasHistory.ts`、`canvasViewport.ts`。
 - 创作/快照：`creationTypes.ts`、`creationSnapshotCodec.ts`、`creationRecovery.ts`、`stagePlan.ts`、`superagent/engine.ts`。
-- KVIS：`visualPlanCompiler.ts`、`visualReviewEngine.ts`、`visualEvolution.ts`、`visualContextAssembler.ts`。
+- KVIS：`visualPlanCompiler.ts`、`visualReviewEngine.ts`、`visualEvolution.ts`、`visualContextAssembler.ts`、`visualSkillCatalog.ts`、`visualSkillOperators.ts`、`visualDirectionPlanning.ts`。
 - 连接与配置：`providerConnections.ts`（`connectionState` / `verificationStatus` / `isConnectionReady`）、`configTools.ts`（`configToolNames`、`ConfigToolName`、`configConnectionFields`、`assertConfigPayloadSafe`、`parseConfigToolInput`、`safeConfigToolResult`）。
 - 网关/路由/隐私：`gatewayTranslate.ts`（`toWireBody` / `fromWireEvent` / `CanonicalRequest`）、`routingGroups.ts`（`rankAccounts` / `routeIntent`）、`privacyMask.ts`（`PrivacyMask`）、`gatewayCooldown.ts`。
 - 浏览器契约：`browserContracts.ts`、`browserSession.ts`、`browserProviderCatalog.ts`。
@@ -21,11 +21,10 @@
 
 仅 `src/domain/` 内部与 zod。R6/domain 禁止 → `src/(非 domain)`；R6/frameworks 禁止 React/Tauri；R6/node 禁止 Node 核心模块。不消费 features / integrations / components。
 
-## 当前状态（≤5 行，结合 feat 卡片与近期变更）
+## 当前状态
 
-- 2026-11-07 `04278bfb`：R1–R8 架构违规归零、接线孤儿模块。
-- 2026-11-06 `96797c6c`：Figma 现行来源同步 + 组件三层 Token 化门禁全绿。
-- FEAT-001 为 REAL。KVIS 用规则与参考用途编译试稿布局，验收可产生候选。
+- R1–R8 架构零违规；FEAT-001 为 REAL。
+- KVIS 契约、动态视觉技能目录与确定性算子已收口，验收可生成晋升候选。
 
 ## 决策与坑（≤10 条，提炼长期有效的设计约束）
 

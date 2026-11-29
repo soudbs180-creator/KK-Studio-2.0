@@ -1,4 +1,3 @@
-import { isTauri } from "@tauri-apps/api/core";
 import { useState } from "react";
 import type { CreationProject } from "../../domain/creationTypes.ts";
 import { Button } from "../ui";
@@ -11,7 +10,6 @@ export default function VisualDnaSettingsEntry({
   project?: CreationProject;
 }) {
   const [open, setOpen] = useState(false);
-  if (!isTauri()) return null;
   return (
     <section className="pen-settings-group">
       <h3>视觉基因</h3>

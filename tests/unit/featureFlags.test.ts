@@ -17,7 +17,7 @@ test("feature flags default: local account/credits on, unfinished/cloud off", ()
   assert.equal(defaults.cloudSyncCopy, false);
   assert.equal(defaults.skillsOnlineCatalog, false);
   assert.equal(defaults.connectorRemote, false);
-  assert.equal(defaults.taskWorkbenchPlanner, false);
+  assert.equal(defaults.taskWorkbenchPlanner, true);
   assert.equal(defaults.taskWorkbenchExport, false);
   assert.equal(defaults.taskWorkbenchShare, false);
   assert.equal(defaults.platformQuotaMode, false);

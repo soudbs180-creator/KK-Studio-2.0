@@ -21,20 +21,45 @@ export interface VisualDnaDriver {
   ): Promise<void>;
 }
 
-const desktopDriver: VisualDnaDriver = {
+export const VISUAL_DNA_STORAGE_KEY = "kk-studio-next:visual-dna:v1";
+
+function readBrowserStorage(): Storage | null {
+  try {
+    return typeof globalThis.localStorage === "undefined"
+      ? null
+      : globalThis.localStorage;
+  } catch (error) {
+    void error;
+    return null;
+  }
+}
+
+const defaultDriver: VisualDnaDriver = {
   async read() {
-    if (!isTauri()) throw new Error("视觉基因本地档案仅在桌面可用。");
-    return invoke("visual_dna_read");
+    if (isTauri()) return invoke("visual_dna_read");
+    const storage = readBrowserStorage();
+    if (!storage) throw new Error("当前浏览器环境不支持本地存储。");
+    return storage.getItem(VISUAL_DNA_STORAGE_KEY);
   },
   async write(serializedData, expectedSerialized) {
-    if (!isTauri()) throw new Error("视觉基因本地档案仅在桌面可用。");
-    try {
-      await invoke("visual_dna_write", { serializedData, expectedSerialized });
-    } catch (error) {
-      if (String(error).includes("MEMORY_CONFLICT"))
-        throw new MemoryConflictError();
-      throw error;
+    if (isTauri()) {
+      try {
+        await invoke("visual_dna_write", {
+          serializedData,
+          expectedSerialized,
+        });
+      } catch (error) {
+        if (String(error).includes("MEMORY_CONFLICT"))
+          throw new MemoryConflictError();
+        throw error;
+      }
+      return;
     }
+    const storage = readBrowserStorage();
+    if (!storage) throw new Error("当前浏览器环境不支持本地存储。");
+    const current = storage.getItem(VISUAL_DNA_STORAGE_KEY);
+    if (current !== expectedSerialized) throw new MemoryConflictError();
+    storage.setItem(VISUAL_DNA_STORAGE_KEY, serializedData);
   },
 };
 
@@ -63,7 +88,7 @@ function systemRules(rules: readonly VisualDnaRule[]) {
     .sort((left, right) => left.id.localeCompare(right.id));
 }
 
-export function createVisualDnaStore(driver: VisualDnaDriver = desktopDriver) {
+export function createVisualDnaStore(driver: VisualDnaDriver = defaultDriver) {
   async function read() {
     const raw = await driver.read();
     return raw === null ? null : decode(raw);

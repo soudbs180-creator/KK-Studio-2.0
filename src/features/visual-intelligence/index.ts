@@ -1,9 +1,18 @@
 export {
   VISUAL_CAPTION_PORT,
+  visualBrandAdaptationCapability,
   visualCaptionCapability,
   visualCaptionInput,
+  visualEcommerceLayoutCapability,
   visualGuideCapability,
   visualIntelligenceCapabilitySchemas,
   visualIntelligencePlugin,
+  visualLightingMaterialCapability,
+  visualMultiModelPromptCapability,
+  visualMultiSizeCapability,
+  visualPosterTypographyCapability,
+  visualProductStructureCapability,
+  visualPromptOptimizeCapability,
+  visualReversePromptFormatCapability,
   type VisualIntelligencePorts,
 } from "./plugin.manifest.ts";

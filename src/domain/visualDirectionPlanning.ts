@@ -5,6 +5,14 @@ import type {
 } from "../../packages/creation-contracts/index.ts";
 import type { CreationProject } from "./creationTypes.ts";
 import { CameraOpticsSchema } from "./cameraOptics.ts";
+import {
+  VISUAL_SKILL_LABELS,
+  selectDynamicVisualSkills,
+} from "./visualSkillCatalog.ts";
+import {
+  planLightingAndMaterial,
+  planPosterTypographyZones,
+} from "./visualSkillOperators.ts";
 
 export const visualRoleForStep = {
   analyze: "visual_director",
@@ -22,12 +30,7 @@ export const visualRoleLabels: Record<VisualPlanDagStep["role"], string> = {
   visual_reviewer: "独立视觉审核师",
 };
 
-export const visualDraftSkillLabels = {
-  "visual.composition-plan": "构图规划",
-  "visual.svg-composition-control": "构图示意",
-  "visual.commercial-photography": "商业摄影设计",
-  "visual.image-quality-assess": "独立图像质检",
-};
+export const visualDraftSkillLabels = VISUAL_SKILL_LABELS;
 
 function layout(feature: string | undefined, minimum: number) {
   const split = Math.max(0.2, minimum);
@@ -97,7 +100,20 @@ export function prepareDirectedVisualDraft(
       })
     : plan.optics;
   const area = frame.width * frame.height;
-  return {
+  const selectedSkillIds = selectDynamicVisualSkills({
+    userGoal: plan.userGoal,
+    domain: plan.domain,
+    complexity: plan.complexity,
+    hasProductIdentity: Boolean(product),
+    targetModelId: plan.toolAndModelRouting.preferredModelId,
+  });
+  const materialHints = product?.materialsAndColors ?? [];
+  const lightingMaterialColor = selectedSkillIds.includes(
+    "visual.lighting-material-plan",
+  )
+    ? planLightingAndMaterial(plan, materialHints)
+    : plan.lightingMaterialColor;
+  const basePlan: VisualPlan = {
     ...plan,
     taskDependencies: plan.taskDependencies.map((step) =>
       step.kind === "review"
@@ -105,6 +121,7 @@ export function prepareDirectedVisualDraft(
         : step,
     ),
     optics,
+    lightingMaterialColor,
     subjectPlacement: {
       frame,
       areaRatioRange: [area, area],
@@ -118,12 +135,10 @@ export function prepareDirectedVisualDraft(
     },
     toolAndModelRouting: {
       ...plan.toolAndModelRouting,
-      selectedSkillIds: [
-        "visual.composition-plan",
-        "visual.svg-composition-control",
-        ...(photograph ? ["visual.commercial-photography"] : []),
-        "visual.image-quality-assess",
-      ],
+      selectedSkillIds,
     },
   };
+  return selectedSkillIds.includes("visual.poster-typography")
+    ? planPosterTypographyZones(basePlan).plan
+    : basePlan;
 }

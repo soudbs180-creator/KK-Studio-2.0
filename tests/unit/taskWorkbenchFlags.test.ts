@@ -7,19 +7,20 @@ import {
   visibleWorkbenchTabs,
 } from "../../src/components/TaskWorkbenchVisibility.ts";
 
-test("workbench tabs hide Planner/Export by default", () => {
+test("workbench tabs show Planner by default and hide Export until enabled", () => {
   assert.deepEqual(visibleWorkbenchTabs({}), [
     "queue",
     "prompt",
     "generate",
     "review",
+    "plan",
   ]);
-  assert.equal(resolveWorkbenchTab("plan", {}), "queue");
+  assert.equal(resolveWorkbenchTab("plan", {}), "plan");
   assert.equal(resolveWorkbenchTab("export", {}), "queue");
   assert.equal(resolveWorkbenchTab("review", {}), "review");
 });
 
-test("KK_FF can restore Planner and Export tabs", () => {
+test("KK_FF can disable Planner or enable Export tabs", () => {
   const env = {
     [featureFlagEnvKey("taskWorkbenchExport")]: "1",
     [featureFlagEnvKey("taskWorkbenchPlanner")]: "1",
@@ -34,11 +35,17 @@ test("KK_FF can restore Planner and Export tabs", () => {
   ]);
   assert.equal(resolveWorkbenchTab("plan", env), "plan");
   assert.equal(resolveWorkbenchTab("export", env), "export");
+  assert.equal(
+    resolveWorkbenchTab("plan", {
+      [featureFlagEnvKey("taskWorkbenchPlanner")]: "0",
+    }),
+    "queue",
+  );
 });
 
-test("review agents hide Planner/Compositor by default", () => {
+test("review agents show Planner by default and hide Compositor until Export enabled", () => {
   const labels = visibleReviewAgents({}).map(([label]) => label);
-  assert.ok(!labels.includes("Planner"));
+  assert.equal(labels[0], "Planner");
   assert.ok(!labels.includes("Compositor / Exporter"));
   assert.ok(labels.includes("Generation Worker"));
   assert.ok(labels.includes("Reviewer"));

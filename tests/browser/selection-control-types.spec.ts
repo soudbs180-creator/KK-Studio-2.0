@@ -112,7 +112,7 @@ for (const workbenchFlags of [false, true]) {
         "background-color",
         await tokenRgb(page, "--kk-bg-input"),
       );
-      await expect(group.getByRole("tab")).toHaveCount(workbenchFlags ? 6 : 4);
+      await expect(group.getByRole("tab")).toHaveCount(workbenchFlags ? 6 : 5);
       for (const button of await group.getByRole("tab").all()) {
         await expect(button).toHaveCSS("height", "32px");
         await expect(button).toHaveCSS("font-size", "12px");
@@ -120,13 +120,13 @@ for (const workbenchFlags of [false, true]) {
       if (!workbenchFlags) {
         await expect(
           group.getByRole("tab", { name: "Plan", exact: true }),
-        ).toHaveCount(0);
+        ).toHaveCount(1);
         await expect(
           group.getByRole("tab", { name: "Export", exact: true }),
         ).toHaveCount(0);
       }
       const target = group.getByRole("tab", {
-        name: workbenchFlags ? "Plan" : "Review",
+        name: "Plan",
         exact: true,
       });
       await target.click();

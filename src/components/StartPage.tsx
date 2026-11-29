@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { StartDiscoveryTabs } from "./StartDiscoveryTabs.tsx";
+import { StartFeaturedSkills } from "./StartFeaturedSkills.tsx";
 import BrandLogo from "./BrandLogo";
 import FirstRunModelAccess from "./settings/FirstRunModelAccess.tsx";
 import StartComposer from "./StartComposer";
@@ -140,35 +141,17 @@ export default function StartPage({
         onOpenProject={onOpenProject}
         onOpenAllProjects={onOpenProjects}
       />
-      <div className="start-discovery">
-        <StartDiscoveryTabs activeTab={activeTab} setActiveTab={setActiveTab} />
-        {activeTab === "skill" ? (
-          <div
-            id="start-panel-skill"
-            className="start-discovery-panel start-skill-callout"
-            role="tabpanel"
-            aria-labelledby="start-tab-skill"
-            tabIndex={0}
-          >
-            <div>
-              <strong>从精选技能开始</strong>
-              <p>把成熟的分镜、广告和提示词流程加入你的项目。</p>
-            </div>
-            <button type="button" className="ui-button" onClick={onOpenSkills}>
-              浏览技能
-            </button>
-          </div>
-        ) : (
-          <div
-            id="start-panel-inspiration"
-            className="start-discovery-panel"
-            role="tabpanel"
-            aria-labelledby="start-tab-inspiration"
-            tabIndex={0}
-          >
+      <div className="start-discovery" data-pencil-node="m057pM">
+        <div className="start-discovery-header" data-pencil-node="P48e8K">
+          <StartDiscoveryTabs
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+          />
+          {activeTab === "inspiration" && (
             <div
               ref={chipRowRef}
               className="start-chip-row"
+              data-pencil-node="Avmtw"
               aria-label={chipScrollAriaLabel(
                 chipScroll.left,
                 chipScroll.right,
@@ -189,8 +172,26 @@ export default function StartPage({
                 </button>
               ))}
             </div>
+          )}
+        </div>
+        {activeTab === "skill" ? (
+          <StartFeaturedSkills
+            skills={skills}
+            onOpenSkills={onOpenSkills}
+            onApplySkill={onApplySkill}
+            onFeedback={setStatus}
+          />
+        ) : (
+          <div
+            id="start-panel-inspiration"
+            className="start-discovery-panel"
+            role="tabpanel"
+            aria-labelledby="start-tab-inspiration"
+            tabIndex={0}
+          >
             <div
               className="start-inspiration-grid"
+              data-pencil-node="H7vVEz"
               role="region"
               aria-label={`${selectedCategory}灵感`}
             >

@@ -192,7 +192,7 @@ export const FEATURE_ENTRIES = {
   cloudSyncCopy: { enabled: false, entry: null },
   skillsOnlineCatalog: { enabled: false, entry: null },
   connectorRemote: { enabled: false, entry: null },
-  taskWorkbenchPlanner: { enabled: false, entry: "tasks/plan" },
+  taskWorkbenchPlanner: { enabled: true, entry: "tasks/plan" },
   taskWorkbenchExport: { enabled: false, entry: "tasks/export" },
   taskWorkbenchShare: { enabled: false, entry: "tasks/export/share" },
   platformQuotaMode: { enabled: false, entry: null },

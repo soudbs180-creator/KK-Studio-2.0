@@ -3770,3 +3770,91 @@ button.settings-scope-pill:hover:not(.is-active) {
     visibility: hidden;
   }
 }
+
+/* Pen P48e8K + BWhZT: Discovery single-row header & FeaturedSkillCard on StartPage */
+.start-discovery-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kk-workspace-row-gap);
+  width: 100%;
+}
+
+@media (max-width: 47.9375rem) {
+  .start-discovery-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.start-scenario-glyph {
+  display: inline-grid;
+  place-items: center;
+}
+
+.start-featured-skills {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kk-workspace-inset);
+}
+
+.start-featured-skill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--kk-workspace-row-gap);
+}
+
+.start-featured-skill-card {
+  display: flex;
+  align-items: center;
+  gap: var(--kk-workspace-row-gap);
+  padding: var(--kk-workspace-row-gap);
+  border: var(--kk-border-width) solid var(--kk-border-default);
+  border-radius: var(--kk-menu-radius);
+  background: var(--kk-bg-surface);
+  text-align: start;
+  transition:
+    background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease);
+}
+
+.start-featured-skill-card:hover:not(:disabled) {
+  border-color: var(--kk-border-control);
+  background: var(--kk-bg-elevated);
+}
+
+.start-featured-skill-card:focus-visible {
+  outline: var(--kk-border-width-focus) solid var(--kk-focus-ring);
+}
+
+.start-featured-skill-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--kk-control-h-lg) + var(--kk-workspace-inset));
+  block-size: calc(var(--kk-control-h-lg) + var(--kk-workspace-inset));
+  border-radius: var(--kk-workspace-control-radius);
+  background: var(--kk-bg-elevated);
+  color: var(--kk-text-accent);
+}
+
+.start-featured-skill-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--kk-workspace-small-gap);
+  min-width: 0;
+}
+
+.start-featured-skill-body strong {
+  color: var(--kk-text-primary);
+  font-size: var(--kk-workspace-label-font);
+  font-weight: var(--kk-role-heading-weight);
+}
+
+.start-featured-skill-body p {
+  margin: 0;
+  color: var(--kk-text-secondary);
+  font-size: var(--kk-workspace-caption-font);
+}

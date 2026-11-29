@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createInitialVisualDnaProfile } from "../../packages/creation-contracts/index.ts";
-import { createVisualDnaStore } from "../../src/features/memory/visualDnaStore.ts";
+import {
+  VISUAL_DNA_STORAGE_KEY,
+  createVisualDnaStore,
+} from "../../src/features/memory/visualDnaStore.ts";
 import { MemoryConflictError } from "../../src/features/memory/storage.ts";
 
 function fixture(initial: string | null = null) {
@@ -70,4 +73,28 @@ test("visual DNA preserves corrupt bytes and rejects transient or changed built-
     /临时规则/,
   );
   assert.equal(stored(), original);
+});
+
+test("visual DNA default driver falls back to browser localStorage CAS outside Tauri", async () => {
+  const map = new Map<string, string>();
+  const prev = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (k: string) => map.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        map.set(k, v);
+      },
+    },
+  });
+  try {
+    const store = createVisualDnaStore();
+    const created = await store.initialize();
+    assert.ok(map.has(VISUAL_DNA_STORAGE_KEY));
+    const reloaded = await store.read();
+    assert.equal(reloaded?.revision, created.revision);
+  } finally {
+    if (prev) Object.defineProperty(globalThis, "localStorage", prev);
+    else Reflect.deleteProperty(globalThis, "localStorage");
+  }
 });
