@@ -1,5 +1,4 @@
-import { useRef, type KeyboardEvent } from "react";
-import { SlidingPillIndicator } from "./ui/SlidingPillIndicator";
+import type { KeyboardEvent } from "react";
 
 export function StartDiscoveryTabs({
   activeTab,
@@ -8,7 +7,6 @@ export function StartDiscoveryTabs({
   activeTab: "inspiration" | "skill";
   setActiveTab: (tab: "inspiration" | "skill") => void;
 }) {
-  const titleTabs = useRef<HTMLDivElement>(null);
   function handleDiscoveryTabKeyDown(
     event: KeyboardEvent<HTMLButtonElement>,
   ): void {
@@ -24,12 +22,7 @@ export function StartDiscoveryTabs({
     document.getElementById(`start-tab-${nextTab}`)?.focus();
   }
   return (
-    <div
-      ref={titleTabs}
-      className="start-tabs"
-      role="tablist"
-      aria-label="开始创作内容"
-    >
+    <div className="start-tabs" role="tablist" aria-label="开始创作内容">
       <button
         type="button"
         role="tab"
@@ -54,13 +47,8 @@ export function StartDiscoveryTabs({
         onKeyDown={handleDiscoveryTabKeyDown}
         onClick={() => setActiveTab("skill")}
       >
-        技能
+        精选技能
       </button>
-      <SlidingPillIndicator
-        containerRef={titleTabs}
-        activeKey={activeTab}
-        variant="line"
-      />
     </div>
   );
 }

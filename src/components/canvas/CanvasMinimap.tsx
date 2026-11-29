@@ -1,61 +1,92 @@
-import { enclosingRect, type Point } from "../../domain/canvasViewport";
+import {
+  enclosingRect,
+  type Point,
+  type ViewportRect,
+  type ViewTransform,
+} from "../../domain/canvasViewport";
 import type { CanvasCollectionItem } from "../../domain/canvasItems";
-import { cardLayout } from "../../domain/canvasGraph";
+import { cardVisualBounds } from "../../domain/canvasGraph";
+
+const MAP_ASPECT_RATIO = 4 / 3;
+const MAP_CONTENT_FRACTION = 0.84;
 
 interface MinimapProps {
   nodes: Record<string, Point>;
   items: CanvasCollectionItem[];
+  transform: ViewTransform;
+  viewport: Pick<ViewportRect, "width" | "height">;
   onLocate: (id: string) => void;
 }
 export default function CanvasMinimap({
   nodes,
   items,
+  transform,
+  viewport,
   onLocate,
 }: MinimapProps) {
   const rects = items.flatMap((item) => {
     const point = nodes[item.id];
     if (!point) return [];
-    const result = item.result || ["audio", "text"].includes(item.kind);
+    const body = cardVisualBounds(item);
     return [
       {
         id: item.id,
         title: item.title,
-        x: point.x + (!result && item.kind === "image" ? 96 : 0),
-        y: point.y + (result ? 0 : item.kind === "image" ? 58 : 16),
-        width: result
-          ? cardLayout(item).width
-          : item.kind === "image"
-            ? 400
-            : 370,
-        height: result
-          ? cardLayout(item).height
-          : item.kind === "image"
-            ? 400
-            : 208,
+        x: point.x + body.x,
+        y: point.y + body.y,
+        width: body.width,
+        height: body.height,
       },
     ];
   });
-  const bounds = enclosingRect(rects);
+  const { x, y, scale } = transform;
+  const visibleArea = {
+    x: -x / scale,
+    y: -y / scale,
+    width: viewport.width / scale,
+    height: viewport.height / scale,
+  };
+  const bounds = enclosingRect([visibleArea, ...rects]) ?? visibleArea;
+  const width =
+    Math.max(bounds.width, bounds.height * MAP_ASPECT_RATIO) /
+    MAP_CONTENT_FRACTION;
+  const height = width / MAP_ASPECT_RATIO;
+  const left = bounds.x + (bounds.width - width) / 2;
+  const top = bounds.y + (bounds.height - height) / 2;
+  const project = (rect: ViewportRect) => ({
+    left: `${((rect.x - left) / width) * 100}%`,
+    top: `${((rect.y - top) / height) * 100}%`,
+    width: `${(rect.width / width) * 100}%`,
+    height: `${(rect.height / height) * 100}%`,
+  });
   return (
-    <section className="canvas-minimap" aria-label="画布小地图">
+    <section
+      className="canvas-minimap"
+      aria-label="画布小地图"
+      data-pencil-node="P6nNl"
+    >
       <p className="visually-hidden">点击卡片定位并编辑</p>
-      <div className="minimap-surface">
-        {bounds ? (
-          rects.map((rect) => (
-            <button
-              key={rect.id}
-              className="minimap-node"
-              aria-label={`定位 ${rect.title}`}
-              title={rect.title}
-              onClick={() => onLocate(rect.id)}
-              style={{
-                left: `${8 + ((rect.x - bounds.x) / Math.max(1, bounds.width)) * 84}%`,
-                top: `${8 + ((rect.y - bounds.y) / Math.max(1, bounds.height)) * 84}%`,
-                width: `${(rect.width / Math.max(1, bounds.width)) * 84}%`,
-                height: `${(rect.height / Math.max(1, bounds.height)) * 84}%`,
-              }}
+      <div className="minimap-surface" data-pencil-node="g0bI6">
+        {rects.length ? (
+          <>
+            {rects.map((rect) => (
+              <button
+                key={rect.id}
+                type="button"
+                className="minimap-node"
+                aria-label={`定位 ${rect.title}`}
+                title={rect.title}
+                onClick={() => onLocate(rect.id)}
+                style={project(rect)}
+              />
+            ))}
+            <div
+              aria-hidden="true"
+              className="minimap-viewport"
+              data-pencil-node="qxzN4"
+              style={project(visibleArea)}
             />
-          ))
+          </>
         ) : (
           <span className="minimap-empty">暂无卡片</span>
         )}

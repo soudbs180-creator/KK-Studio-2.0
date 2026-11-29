@@ -24,6 +24,8 @@ export default function CanvasWorkbenchNavigation({
         minimapVisible={minimapVisible}
         onMinimapVisible={setMinimapVisible}
         transform={controls.transform}
+        viewport={controls.viewport}
+        canvasRef={controls.containerRef}
         nodes={controls.nodes}
         items={items}
         onZoom={controls.setZoom}

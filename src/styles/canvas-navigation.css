@@ -162,36 +162,47 @@
 }
 .canvas-minimap {
   position: absolute;
-  /* Figma 312:2711 / 100:16358 map popup. */
-  top: 35px;
   right: 0;
-  width: 196.227px;
-  height: 166.314px;
-  padding: 20.04px 31.11px 35px 44.27px;
-  border: 1.197px solid var(--border-default);
-  border-radius: 11.965px;
-  background: var(--bg-card);
+  display: flex;
+  width: min(
+    var(--kk-canvas-minimap-width),
+    calc(100vw - var(--kk-canvas-minimap-gutter))
+  );
+  aspect-ratio: 4 / 3;
+  border: var(--kk-border-width) solid var(--kk-border-default);
+  border-radius: var(--kk-canvas-minimap-radius);
+  background: var(--kk-bg-surface);
   box-shadow: var(--ui-shadow);
+  overflow: hidden;
 }
 .minimap-surface {
   position: relative;
-  width: 120.847px;
-  height: 111.275px;
+  flex: 1;
   background: var(--kk-bg-app);
-  border-radius: 2px;
 }
 .minimap-node {
   position: absolute;
-  background: var(--kk-border-default);
-  border-radius: 2px;
+  background: var(--kk-bg-soft);
+  border: var(--kk-border-width) solid var(--kk-border-default);
+  border-radius: var(--kk-canvas-minimap-viewport-radius);
 }
 .minimap-node:hover,
 .minimap-node:focus-visible {
   background: var(--kk-border-control);
 }
 .minimap-empty {
-  color: var(--kk-border-control);
-  font-size: 10px;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--kk-text-secondary);
+  font-size: var(--kk-workspace-caption-font);
+}
+.minimap-viewport {
+  position: absolute;
+  pointer-events: none;
+  border: var(--kk-border-width) solid var(--kk-canvas-minimap-viewport-stroke);
+  border-radius: var(--kk-canvas-minimap-viewport-radius);
 }
 @media (max-width: 800px) {
   .canvas-zoom-menu,
@@ -222,16 +233,4 @@
 .canvas .canvas-top-right {
   max-width: 100%;
   min-width: 0;
-}
-.canvas .canvas-minimap {
-  width: min(240px, calc(100vw - 16px));
-  height: 182px;
-  padding: 16px;
-  border: 1px solid var(--kk-border-default);
-  border-radius: var(--kk-radius-panel);
-  overflow: auto;
-}
-.canvas .minimap-surface {
-  width: 100%;
-  height: 100%;
 }

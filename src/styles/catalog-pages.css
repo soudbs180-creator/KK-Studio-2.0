@@ -377,7 +377,7 @@
   min-width: 0;
   gap: var(--kk-space-2);
 }
-.start-inspiration-meta > * {
+.start-inspiration-meta > p {
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
@@ -385,7 +385,10 @@
   white-space: nowrap;
 }
 .start-inspiration-meta > span {
+  flex: none;
+  color: var(--kk-start-inspiration-action-text);
   text-align: right;
+  white-space: nowrap;
 }
 .start-skill-callout {
   display: flex;

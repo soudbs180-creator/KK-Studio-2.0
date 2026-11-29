@@ -180,7 +180,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: 290c13d9ee4188c8bb2a504e6e0c6fa4da046119d905d406672c83a98b71a3c7
+  sha256: 5a3452b7d580ef547bca92febd3a528c728f19f848cafadd7e8559497b50e97d
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -301,6 +301,9 @@ x-kk-studio:
           important: false
         - property: --kk-dimension-72
           value: 72px
+          important: false
+        - property: --kk-dimension-240
+          value: 15rem
           important: false
         - property: --kk-dimension-360
           value: 360px
@@ -1003,6 +1006,9 @@ x-kk-studio:
         - property: --kk-workspace-caption-font
           value: var(--kk-font-caption)
           important: false
+        - property: --kk-start-inspiration-action-text
+          value: var(--kk-success)
+          important: false
         - property: --kk-pen-settings-content-top
           value: |-
             calc(
@@ -1272,6 +1278,21 @@ x-kk-studio:
           important: false
         - property: --kk-canvas-nav-radius
           value: var(--kk-radius-control)
+          important: false
+        - property: --kk-canvas-minimap-width
+          value: var(--kk-dimension-240)
+          important: false
+        - property: --kk-canvas-minimap-gutter
+          value: var(--kk-space-4)
+          important: false
+        - property: --kk-canvas-minimap-radius
+          value: var(--kk-radius-menu)
+          important: false
+        - property: --kk-canvas-minimap-viewport-radius
+          value: var(--kk-radius-xs)
+          important: false
+        - property: --kk-canvas-minimap-viewport-stroke
+          value: var(--kk-text-primary)
           important: false
         - property: --kk-conversation-header-h
           value: var(--kk-control-h-xl)

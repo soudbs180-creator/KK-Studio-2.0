@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { SlidingPillIndicator } from "./ui/SlidingPillIndicator";
 import { StartDiscoveryTabs } from "./StartDiscoveryTabs.tsx";
 import BrandLogo from "./BrandLogo";
 import FirstRunModelAccess from "./settings/FirstRunModelAccess.tsx";
@@ -12,7 +11,7 @@ import {
   type CreationDraft,
 } from "../features/creation/index.ts";
 import type { SkillRecord } from "../features/skills/index.ts";
-import { INSPIRATIONS } from "./startInspirations.ts";
+import { INSPIRATIONS, INSPIRATION_CATEGORIES } from "./startInspirations.ts";
 import {
   StartRecentProjects,
   StartScenarioBar,
@@ -63,13 +62,11 @@ export default function StartPage({
   );
   const [status, setStatus] = useState("");
   const [activePresetId, setActivePresetId] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("精选");
+  const [selectedCategory, setSelectedCategory] =
+    useState<(typeof INSPIRATION_CATEGORIES)[number]>("精选");
   const { ref: chipRowRef, ...chipScroll } = useHorizontalScrollHint(activeTab);
   const filteredInspirations = INSPIRATIONS.filter(
-    (item) =>
-      selectedCategory === "精选" ||
-      item.tag === selectedCategory ||
-      (selectedCategory === "MV" && item.id === "mv-board"),
+    (item) => selectedCategory === "精选" || item.category === selectedCategory,
   );
   function updateDraft(
     next: CreationDraft,
@@ -179,15 +176,7 @@ export default function StartPage({
               data-can-scroll-left={chipScroll.left}
               data-can-scroll-right={chipScroll.right}
             >
-              {[
-                "精选",
-                "特效包装",
-                "品牌广告",
-                "影视片头",
-                "MV",
-                "二次元 PV",
-                "商业棚拍",
-              ].map((chip) => (
+              {INSPIRATION_CATEGORIES.map((chip) => (
                 <button
                   type="button"
                   className={selectedCategory === chip ? "is-selected" : ""}
@@ -199,11 +188,6 @@ export default function StartPage({
                   {chip}
                 </button>
               ))}
-              <SlidingPillIndicator
-                containerRef={chipRowRef}
-                activeKey={selectedCategory}
-                variant="line"
-              />
             </div>
             <div
               className="start-inspiration-grid"
@@ -251,8 +235,8 @@ export default function StartPage({
                     <div>
                       <strong>{item.title}</strong>
                       <div className="start-inspiration-meta">
-                        <p>{item.description}</p>
-                        <span>{item.tag}</span>
+                        <p>{item.metadata}</p>
+                        <span>同款创作 ›</span>
                       </div>
                     </div>
                   </button>

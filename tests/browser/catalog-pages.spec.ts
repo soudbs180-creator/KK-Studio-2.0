@@ -101,7 +101,7 @@ test("开始创作首页、目录页和项目行操作保持真实状态", async
 
 test("开始创作的 Skill 选项卡与 Skill 目录页保持职责分离", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: "技能", exact: true }).click();
+  await page.getByRole("tab", { name: "精选技能", exact: true }).click();
   await expect(page.getByRole("region", { name: "开始创作" })).toBeVisible();
   await expect(page.getByText("从精选技能开始", { exact: true })).toBeVisible();
   await expect(
@@ -268,23 +268,35 @@ test("窄屏首页扩展菜单不遮挡发现区", async ({ page }) => {
 test("首页筛选无匹配项时显示真实空态并可返回精选", async ({ page }) => {
   await page.goto("/");
   const discovery = page.locator(".start-discovery");
-  for (const category of ["特效包装", "影视片头", "二次元 PV"]) {
-    await discovery
-      .getByRole("button", { name: category, exact: true })
-      .click();
-    await expect(discovery.locator(".start-inspiration-card")).toHaveCount(0);
-    await expect(
-      discovery.getByRole("status").filter({ hasText: "暂时没有精选灵感" }),
-    ).toBeVisible();
-  }
+  await expect(discovery.locator(".start-chip-row button")).toHaveText([
+    "精选",
+    "品牌广告",
+    "产品视觉",
+    "影视分镜",
+    "二次元 PV",
+  ]);
+  const cards = discovery.locator(".start-inspiration-card");
+  await discovery
+    .getByRole("button", { name: "产品视觉", exact: true })
+    .click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText("产品视觉 · 16:9 · 2K");
+  await expect(cards.first()).toContainText("同款创作");
+  await discovery
+    .getByRole("button", { name: "二次元 PV", exact: true })
+    .click();
+  await expect(cards).toHaveCount(0);
+  await expect(
+    discovery.getByRole("status").filter({ hasText: "暂时没有精选灵感" }),
+  ).toBeVisible();
   await discovery
     .getByRole("button", { name: "返回精选", exact: true })
     .click();
-  await expect(discovery.locator(".start-inspiration-card")).toHaveCount(4);
+  await expect(cards).toHaveCount(4);
 });
 
 test("窄屏首页分类 chips 溢出时提供横向滚动提示", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 720 });
+  await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/");
   const chipRow = page.locator(".start-chip-row");
   await expect(chipRow).toHaveAttribute(
@@ -351,7 +363,7 @@ test("首页发现 tabs 与 panel 语义关联并支持方向键切换", async (
   await page.goto("/");
   const tabs = page.getByRole("tablist", { name: "开始创作内容" });
   const inspiration = tabs.getByRole("tab", { name: "创作灵感", exact: true });
-  const skill = tabs.getByRole("tab", { name: "技能", exact: true });
+  const skill = tabs.getByRole("tab", { name: "精选技能", exact: true });
   await expect(inspiration).toHaveAttribute(
     "aria-controls",
     "start-panel-inspiration",

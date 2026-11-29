@@ -4,9 +4,11 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type RefObject,
 } from "react";
 import { useDismissible } from "../useDismissible";
 import type { CanvasCollectionItem } from "../../domain/canvasItems";
+import type { ViewportRect } from "../../domain/canvasViewport";
 import type { Point, ViewTransform } from "./canvasModel";
 import CanvasZoomMenu from "./CanvasZoomMenu";
 import CanvasMinimap from "./CanvasMinimap";
@@ -18,6 +20,8 @@ interface NavigationProps {
   minimapVisible?: boolean;
   onMinimapVisible?: (visible: boolean) => void;
   transform: ViewTransform;
+  viewport: Pick<ViewportRect, "width" | "height">;
+  canvasRef: RefObject<HTMLDivElement>;
   nodes: Record<string, Point>;
   items: CanvasCollectionItem[];
   onZoom: (scale: number) => void;
@@ -39,6 +43,8 @@ export default function CanvasNavigation({
   minimapVisible,
   onMinimapVisible,
   transform,
+  viewport,
+  canvasRef,
   nodes,
   items,
   onZoom,
@@ -68,7 +74,12 @@ export default function CanvasNavigation({
         minimapVisible ? "map" : current === "map" ? null : current,
       );
   }, [minimapVisible]);
-  useDismissible(open !== null, ref, dismiss, opener);
+  useDismissible(
+    open !== null,
+    open === "map" ? canvasRef : ref,
+    dismiss,
+    opener,
+  );
   function closeAndFocus(): void {
     dismiss();
     opener.current?.focus({ preventScroll: true });
@@ -254,6 +265,8 @@ export default function CanvasNavigation({
         <CanvasMinimap
           items={items}
           nodes={nodes}
+          transform={transform}
+          viewport={viewport}
           onLocate={(id) => {
             dismiss();
             onLocate(id);

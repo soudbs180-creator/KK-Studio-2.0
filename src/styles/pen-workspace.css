@@ -3040,6 +3040,10 @@ button.settings-scope-pill:hover:not(.is-active) {
 }
 
 @media (min-width: 68rem) {
+  .start-recent-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .start-page .start-hero {
     margin-top: var(--kk-workspace-inset);
     gap: var(--kk-workspace-row-gap);

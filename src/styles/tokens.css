@@ -64,6 +64,7 @@
   --kk-dimension-816: 51rem; /* Pencil zi6T6 */
   --kk-dimension-48: 48px;
   --kk-dimension-72: 72px;
+  --kk-dimension-240: 15rem; /* Pencil P6nNl */
   --kk-dimension-360: 360px;
   --kk-dimension-736: 736px;
 
@@ -336,6 +337,7 @@
   --kk-workspace-label-line: var(--kk-line-field-label);
   --kk-workspace-body-weight: var(--kk-font-weight-body);
   --kk-workspace-caption-font: var(--kk-font-caption);
+  --kk-start-inspiration-action-text: var(--kk-success);
   --kk-pen-settings-content-top: calc(
     var(--kk-control-h-xl) + var(--kk-space-6)
   );
@@ -433,6 +435,11 @@
   --kk-canvas-nav-gap: var(--kk-space-1);
   --kk-canvas-nav-divider-h: var(--kk-control-h-sm);
   --kk-canvas-nav-radius: var(--kk-radius-control);
+  --kk-canvas-minimap-width: var(--kk-dimension-240);
+  --kk-canvas-minimap-gutter: var(--kk-space-4);
+  --kk-canvas-minimap-radius: var(--kk-radius-menu);
+  --kk-canvas-minimap-viewport-radius: var(--kk-radius-xs);
+  --kk-canvas-minimap-viewport-stroke: var(--kk-text-primary);
   --kk-conversation-header-h: var(--kk-control-h-xl);
   --kk-conversation-header-gap: var(--kk-space-2);
   --kk-conversation-header-font: var(--kk-font-body);
