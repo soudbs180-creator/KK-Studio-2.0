@@ -122,8 +122,10 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .demo-result-node[data-source="provider"][data-kind="image"]
-    .demo-result-preview.is-image img {
-    animation: kk-result-image-reveal var(--kk-motion-content-fade) ease-out backwards;
+    .demo-result-preview.is-image
+    img {
+    animation: kk-result-image-reveal var(--kk-motion-content-fade) ease-out
+      backwards;
   }
 }
 @keyframes kk-result-image-reveal {
