@@ -180,7 +180,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: fe064b31b26ed35d227bfa6ff5287ae6c3f61a79cc9e18229fc752e5fd9c8f10
+  sha256: 290c13d9ee4188c8bb2a504e6e0c6fa4da046119d905d406672c83a98b71a3c7
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -1467,6 +1467,12 @@ x-kk-studio:
           important: false
         - property: --kk-tabs-weight
           value: var(--kk-font-weight-body)
+          important: false
+        - property: --kk-project-tab-weight
+          value: var(--kk-font-weight-body-strong)
+          important: false
+        - property: --kk-project-tab-selected-weight
+          value: var(--kk-weight-semibold)
           important: false
         - property: --kk-titlebar-menu-weight
           value: var(--kk-font-weight-body)
