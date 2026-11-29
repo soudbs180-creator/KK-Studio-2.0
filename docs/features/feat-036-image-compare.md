@@ -14,7 +14,7 @@
 
 - 领域逻辑：`src/features/compare/imageCompare.ts`
 - 界面：`src/features/compare/`、`src/components/Canvas.tsx`、`src/components/nodes/`
-- 存储/桌面 Rust：无；对比选择只在内存中，素材仍由现有画布/资产机制管理。
+- 选择条仅在当前会话内保留。A/B 连线沿用项目快照，桌面和项目包校验接受可选的对比端口。素材仍由现有画布和资产机制管理。
 
 ## 测试与证据
 
@@ -25,7 +25,7 @@
 - 合并后回归与当前运行证据：`docs/changes/2026-09-28-compare-ci-fix/verification.md`
 - 当前集成版本 Web 与 fresh Tauri 复验：[落地验证](../changes/2026-09-29-project-landing/verification.md)。
 
-## 2026-11-29 Windows 候选
+## 当前能力
 
 - 画布添加资源菜单提供“图片对比”节点。A/B 分别持久化到现有项目连线，支持拖线与下拉选择。
 - 图片原位编辑结果条提供任务归档图的原位预览与同视口对比。
