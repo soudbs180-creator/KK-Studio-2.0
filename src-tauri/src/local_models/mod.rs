@@ -8,8 +8,8 @@ mod paths;
 mod runtime;
 pub use catalog::Selection;
 pub use installation::LocalModelManager;
-pub use runtime::RuntimeStatus;
 pub use runtime::RuntimeAuthorization;
+pub use runtime::RuntimeStatus;
 
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Serialize)]

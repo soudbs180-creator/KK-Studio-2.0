@@ -3,6 +3,7 @@
  * Implementation is original KK code; do not copy AGPL sources.
  */
 import { z } from "zod";
+import { assertCredentialRef } from "./credentials.ts";
 
 export const modelRouteRefSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("bare"), model: z.string().min(1).max(200) }),
@@ -52,7 +53,17 @@ export type RouteGroup = z.infer<typeof routeGroupSchema>;
 export const credentialKeyStateSchema = z
   .object({
     keyId: z.string().min(1).max(120),
-    credentialRef: z.string().min(1).max(200),
+    credentialRef: z.string().transform((value, context) => {
+      try {
+        return assertCredentialRef(value);
+      } catch {
+        context.addIssue({
+          code: "custom",
+          message: "Invalid credential reference.",
+        });
+        return z.NEVER;
+      }
+    }),
     cooldownUntilMs: z.number().int().nonnegative().default(0),
     quarantined: z.boolean().default(false),
     consecutiveFailures: z.number().int().nonnegative().default(0),

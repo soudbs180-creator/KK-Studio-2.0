@@ -18,20 +18,27 @@ function emptyStore(): ProviderKeyPoolStore {
   return { version: 1, pools: [] };
 }
 
+function readStoredKeyPools(
+  storage?: Pick<Storage, "getItem"> | null,
+): ProviderKeyPoolStore | null {
+  try {
+    const source =
+      storage === undefined && typeof window !== "undefined"
+        ? window.localStorage
+        : storage;
+    if (!source) return null;
+    const raw = source.getItem(STORAGE_KEY);
+    return raw === null ? emptyStore() : storeSchema.parse(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+
 /** Browser/Desktop webview metadata only — never secrets. */
 export function readProviderKeyPoolStore(
-  storage: Pick<Storage, "getItem"> | null = typeof window === "undefined"
-    ? null
-    : window.localStorage,
+  storage?: Pick<Storage, "getItem"> | null,
 ): ProviderKeyPoolStore {
-  if (!storage) return emptyStore();
-  try {
-    const raw = storage.getItem(STORAGE_KEY);
-    if (!raw) return emptyStore();
-    return storeSchema.parse(JSON.parse(raw));
-  } catch {
-    return emptyStore();
-  }
+  return readStoredKeyPools(storage) ?? emptyStore();
 }
 
 export function writeProviderKeyPoolStore(
@@ -59,10 +66,15 @@ export function upsertProviderKeyPool(
   pool: ProviderKeyPool,
   storage?: Pick<Storage, "getItem" | "setItem"> | null,
 ): boolean {
-  const current = readProviderKeyPoolStore(storage ?? undefined);
+  const parsed = providerKeyPoolSchema.safeParse(pool);
+  if (!parsed.success) return false;
+  const current = readStoredKeyPools(storage ?? undefined);
+  if (!current) return false;
   const nextPools = [
-    ...current.pools.filter((item) => item.connectionId !== pool.connectionId),
-    providerKeyPoolSchema.parse(pool),
+    ...current.pools.filter(
+      (item) => item.connectionId !== parsed.data.connectionId,
+    ),
+    parsed.data,
   ];
   return writeProviderKeyPoolStore(
     { version: 1, pools: nextPools },
@@ -85,7 +97,8 @@ export function removeProviderKeyPool(
   connectionId: string,
   storage?: Pick<Storage, "getItem" | "setItem"> | null,
 ): boolean {
-  const current = readProviderKeyPoolStore(storage ?? undefined);
+  const current = readStoredKeyPools(storage ?? undefined);
+  if (!current) return false;
   return writeProviderKeyPoolStore(
     {
       version: 1,

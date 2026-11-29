@@ -136,7 +136,5 @@ pub async fn local_model_stop(
     manager: State<'_, Arc<LocalModelManager>>,
     instance_id: String,
 ) -> Result<RuntimeStatus, String> {
-    manager
-        .stop_owned(&owner(&window), &instance_id)
-        .await
+    manager.stop_owned(&owner(&window), &instance_id).await
 }

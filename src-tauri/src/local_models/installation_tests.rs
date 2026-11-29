@@ -61,6 +61,46 @@ fn future_and_corrupt_records_are_not_replaced() {
         assert_eq!(std::fs::read(&path).unwrap(), bytes);
     }
 }
+#[cfg(windows)]
+#[test]
+fn long_windows_paths_publish_records_and_protect_existing_targets() {
+    use std::os::windows::ffi::OsStrExt;
+
+    let root = Root::new();
+    let directory = paths::Directory::open(&root.0).unwrap();
+    let segment = format!("本{}", "a".repeat(74));
+    let nested = format!("{segment}/{segment}/{segment}");
+    let receipt = directory
+        .child(&format!("{nested}/record.json"), true)
+        .unwrap();
+    assert!(receipt.as_os_str().encode_wide().count() > 260);
+
+    let original = serde_json::json!({"version": 1, "state": "pending"});
+    let complete = serde_json::json!({"version": 1, "state": "ready"});
+    paths::write_record(&receipt, &original).unwrap();
+    paths::write_record(&receipt, &complete).unwrap();
+    assert_eq!(paths::read_record(&receipt).unwrap(), Some(complete));
+
+    let staged = receipt.with_extension("staged");
+    let published = receipt.with_extension("published");
+    std::fs::write(&staged, b"artifact").unwrap();
+    let handle = std::fs::File::open(&staged).unwrap();
+    assert!(!paths::partial_identity(&handle, &staged)
+        .unwrap()
+        .is_empty());
+    assert!(paths::partial_identity(&handle, &receipt).is_err());
+    drop(handle);
+    assert!(paths::rename(&staged, &receipt, false).is_err());
+    assert_eq!(std::fs::read(&staged).unwrap(), b"artifact");
+    assert_eq!(
+        paths::read_record(&receipt).unwrap().unwrap()["state"],
+        "ready"
+    );
+    paths::rename(&staged, &published, false).unwrap();
+    assert!(!staged.exists());
+    assert_eq!(std::fs::read(&published).unwrap(), b"artifact");
+}
+
 #[tokio::test]
 async fn synthetic_install_status_and_receipt_publish_only_after_integrity() {
     let target = Root::new();
@@ -101,8 +141,8 @@ async fn synthetic_install_status_and_receipt_publish_only_after_integrity() {
         )
         .await
         .unwrap();
+    assert_eq!(status.state, "installed", "{:?}", status.error);
     task.await.unwrap();
-    assert_eq!(status.state, "installed");
     assert_eq!(status.installation_ids.len(), 1);
     assert_eq!(manager.list_installed().unwrap().len(), 1);
     // A synthetic transport receipt cannot bypass the real fixed artifact inspection.
@@ -208,7 +248,15 @@ async fn active_operation_survives_view_reopen_is_owner_scoped_and_clears_when_f
             .await
             .unwrap()
     });
-    ready.notified().await;
+    tokio::time::timeout(std::time::Duration::from_secs(10), ready.notified())
+        .await
+        .unwrap_or_else(|_| {
+            let status = manager.status("a", &plan.operation_id).unwrap();
+            panic!(
+                "loopback request did not start: {} {:?}",
+                status.state, status.error
+            )
+        });
     assert_eq!(
         manager
             .current_operation("a")
@@ -361,7 +409,15 @@ async fn dropping_install_future_releases_active_operation_without_claiming_succ
             )
             .await
     });
-    ready.notified().await;
+    tokio::time::timeout(std::time::Duration::from_secs(10), ready.notified())
+        .await
+        .unwrap_or_else(|_| {
+            let status = manager.status("a", &plan.operation_id).unwrap();
+            panic!(
+                "loopback request did not start: {} {:?}",
+                status.state, status.error
+            )
+        });
     operation.abort();
     assert!(operation.await.err().unwrap().is_cancelled());
     assert!(manager.current_operation("a").unwrap().is_none());

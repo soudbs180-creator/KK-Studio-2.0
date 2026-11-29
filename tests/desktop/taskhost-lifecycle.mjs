@@ -386,15 +386,11 @@ async function stop(graceful = false) {
       "Owned process PID missing",
     );
     if (graceful) {
-      execFileSync(
-        "powershell.exe",
-        [
-          "-NoProfile",
-          "-Command",
-          `if (!(Get-Process -Id ${app.pid}).CloseMainWindow()) { exit 1 }`,
-        ],
-        { windowsHide: true, stdio: "ignore" },
-      );
+      await page.getByRole("button", { name: "关闭窗口", exact: true }).click();
+      await page
+        .getByRole("dialog", { name: "关闭 KK Design？", exact: true })
+        .getByRole("button", { name: "保存并退出", exact: true })
+        .click();
     } else {
       execFileSync("taskkill", ["/PID", String(app.pid), "/T", "/F"], {
         windowsHide: true,
@@ -402,6 +398,7 @@ async function stop(graceful = false) {
       });
     }
     await expect.poll(() => app.exitCode, { timeout: 10000 }).not.toBeNull();
+    if (graceful) assert.equal(app.exitCode, 0);
   }
   await browser?.close().catch(() => {});
   browser = undefined;
@@ -619,17 +616,20 @@ try {
     .getByRole("menu", { name: "选择模型", exact: true })
     .getByRole("button", { name: "模型接入…", exact: true })
     .click();
-  await page
+  const settings = page.getByRole("region", { name: "设置", exact: true });
+  await settings.getByRole("button", { name: "API 服务", exact: true }).click();
+  await settings
+    .getByRole("tablist", { name: "API 服务类型", exact: true })
     .getByRole("tab", { name: "中转路由 Gateway", exact: true })
     .click();
-  const providerForm = page.getByRole("region", {
+  const providerForm = settings.getByRole("region", {
     name: "中转站 API Key 配置",
     exact: true,
   });
   const customRelay = providerForm
     .locator("details.settings-usage-guide")
     .filter({ hasText: "展开连接名称与模型" });
-  if (!(await customRelay.getAttribute("open")))
+  if ((await customRelay.getAttribute("open")) === null)
     await customRelay.locator("summary").click();
   await expect(customRelay).toHaveAttribute("open", "");
   await providerForm.getByLabel("提供商", { exact: true }).fill(providerName);
@@ -637,15 +637,15 @@ try {
   await providerForm.getByLabel("API Key", { exact: true }).fill(secret);
   await providerForm.getByLabel("模型名称").fill("image-test");
   ownedCredentials.add(uiRef);
-  await page.getByRole("button", { name: "保存连接", exact: true }).click();
-  const settings = page.getByRole("dialog", { name: "设置", exact: true });
+  await providerForm
+    .getByRole("button", { name: "保存连接", exact: true })
+    .click();
   await expect(
-    settings
-      .getByRole("region", { name: "官方 API Key 配置", exact: true })
-      .getByRole("status")
-      .filter({ hasText: "连接信息已保存。" }),
+    providerForm.getByRole("status").filter({ hasText: "连接信息已保存。" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
+  await settings
+    .getByRole("button", { name: "返回工作区", exact: true })
+    .click();
   await expect(settings).toBeHidden();
   await page.getByRole("button", { name: "模型", exact: true }).click();
   const initialModelMenu = page.getByRole("menu", {
