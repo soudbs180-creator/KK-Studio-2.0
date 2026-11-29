@@ -380,7 +380,11 @@ fn validate_project(project: &Value, version: u64) -> Result<(), String> {
     attachments(project)?;
     let items = array(&project["items"], "items")?;
     let node_ids = unique_ids(items, "items")?;
+    let mut comparison_targets = HashSet::new();
     for item in items {
+        if item["plugin"]["type"] == "kk-canvas:image-compare" {
+            comparison_targets.insert(id(&item["id"], "items.id")?);
+        }
         labels(item, "tags")?;
         if !item["title"].is_string() || !item["description"].is_string() {
             return Err(corrupt("items"));
@@ -402,7 +406,7 @@ fn validate_project(project: &Value, version: u64) -> Result<(), String> {
         }
     }
     if let Some(canvas) = project.get("canvas") {
-        validate_canvas(canvas, &node_ids)?;
+        validate_canvas(canvas, &node_ids, &comparison_targets)?;
     }
 
     if version == 3 {
@@ -537,7 +541,11 @@ fn validate_v3_chats(project: &Value) -> Result<(), String> {
     }
     Ok(())
 }
-fn validate_canvas(canvas: &Value, node_ids: &HashSet<&str>) -> Result<(), String> {
+fn validate_canvas(
+    canvas: &Value,
+    node_ids: &HashSet<&str>,
+    comparison_targets: &HashSet<&str>,
+) -> Result<(), String> {
     object(canvas, "canvas")?;
     match canvas["version"].as_u64() {
         Some(1) => (),
@@ -576,7 +584,11 @@ fn validate_canvas(canvas: &Value, node_ids: &HashSet<&str>) -> Result<(), Strin
         {
             return Err(corrupt("canvas.edges.kind"));
         }
-        if let Some(input) = edge.get("compareInput") {
+        let input = edge.get("compareInput");
+        if input.is_some() != comparison_targets.contains(target) {
+            return Err(corrupt("canvas.edges.compareInput"));
+        }
+        if let Some(input) = input {
             let Some(input @ ("A" | "B")) = input.as_str() else {
                 return Err(corrupt("canvas.edges.compareInput"));
             };

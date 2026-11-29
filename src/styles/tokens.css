@@ -510,6 +510,8 @@
   --kk-tabs-gap: var(--kk-space-4);
   --kk-tabs-text: var(--kk-text-secondary);
   --kk-tabs-weight: var(--kk-font-weight-body);
+  --kk-project-tab-weight: var(--kk-font-weight-body-strong);
+  --kk-project-tab-selected-weight: var(--kk-weight-semibold);
   --kk-titlebar-menu-weight: var(--kk-font-weight-body);
   --kk-generation-count-font: var(--kk-font-caption);
   --kk-generation-count-line: var(--kk-line-caption);

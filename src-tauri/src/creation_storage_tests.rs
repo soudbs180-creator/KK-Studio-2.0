@@ -540,6 +540,40 @@ fn malformed_canvas_main_recovers_from_valid_backup_without_erasing_original() {
 }
 
 #[test]
+fn comparison_ports_require_matching_canvas_nodes() {
+    let mut value = snapshot(1);
+    let project = &mut value["projects"][0];
+    project["items"].as_array_mut().unwrap().push(json!({
+        "id": "n2", "title": "compare", "description": "", "kind": "text",
+        "plugin": {"type": "kk-canvas:image-compare"}
+    }));
+    project["canvas"] = json!({
+        "version": 1,
+        "positions": {"n1": {"x": 0, "y": 0}, "n2": {"x": 1, "y": 1}},
+        "edges": [{"id": "e1", "source": "n1", "target": "n2", "compareInput": "A"}],
+        "viewport": {"x": 0, "y": 0, "scale": 1}
+    });
+    validate_snapshot_value(&value).unwrap();
+
+    let mut wrong_target = value.clone();
+    wrong_target["projects"][0]["items"][1]
+        .as_object_mut()
+        .unwrap()
+        .remove("plugin");
+    assert!(validate_snapshot_value(&wrong_target)
+        .unwrap_err()
+        .contains("compareInput"));
+
+    value["projects"][0]["canvas"]["edges"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("compareInput");
+    assert!(validate_snapshot_value(&value)
+        .unwrap_err()
+        .contains("compareInput"));
+}
+
+#[test]
 fn duplicate_canvas_endpoints_are_corrupt() {
     let f = Fixture::new();
     let mut main = snapshot(3);

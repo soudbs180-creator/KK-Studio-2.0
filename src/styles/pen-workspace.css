@@ -1314,6 +1314,7 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
   min-height: var(--kk-hit-touch);
   padding-inline: var(--kk-workspace-gap);
   color: var(--kk-text-secondary);
+  font-weight: var(--kk-project-tab-weight);
 }
 .catalog-page-projects .catalog-page-tabs button:last-of-type {
   min-inline-size: calc(2 * var(--kk-control-h-md));
@@ -1324,7 +1325,7 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
   color: var(--kk-text-primary);
 }
 .catalog-page-projects .catalog-page-tabs button[aria-selected="true"] {
-  font-weight: var(--kk-settings-row-title-weight);
+  font-weight: var(--kk-project-tab-selected-weight);
 }
 .catalog-page-projects .catalog-page-tabs .sliding-pill-indicator {
   background: var(--kk-choice-selected-bg);

@@ -1,8 +1,21 @@
+import { IMAGE_COMPARE_NODE } from "../../domain/canvasItems.ts";
 import type { CreationProject } from "../../domain/creationTypes";
 import { cardLayout } from "../../domain/canvasGraph.ts";
 import { enclosingRect } from "../../domain/canvasViewport.ts";
 
 export function minimaxExchangePayload(p: CreationProject) {
+  if (
+    p.items.some((item) => item.plugin?.type === IMAGE_COMPARE_NODE) ||
+    p.canvas.edges.some((edge) => edge.compareInput !== undefined)
+  ) {
+    throw new Error(
+      "MiniMax 原工程无法保存图片对比节点的 A/B 输入，请保存 KK 项目包。",
+    );
+  }
+  return projectExchangePayload(p);
+}
+
+function projectExchangePayload(p: CreationProject) {
   const layouts = new Map(
     p.importedGroupLayouts?.map((group) => [group.id, group]),
   );
@@ -70,7 +83,7 @@ export type MiniMaxBlocker = { id: string | null; message: string };
 
 /** Unlike source writeback, the exchange ZIP supports only a small editable subset. */
 export function prepareMiniMaxZip(p: CreationProject) {
-  const exchange = minimaxExchangePayload(p);
+  const exchange = projectExchangePayload(p);
   const layouts = new Map(
     p.importedGroupLayouts?.map((group) => [group.id, group]),
   );

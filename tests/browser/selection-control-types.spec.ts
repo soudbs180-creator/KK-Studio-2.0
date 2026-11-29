@@ -161,21 +161,24 @@ test("工具栏独立箭头保持圆形居中，展开后向上且菜单不推�
   );
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  const plate = await toggle.evaluate((element) => {
-    const style = getComputedStyle(element, "::before");
-    return {
-      width: style.width,
-      height: style.height,
-      radius: style.borderRadius,
-      background: style.backgroundColor,
-    };
-  });
-  expect(plate).toEqual({
-    width: "24px",
-    height: "24px",
-    radius: "1000px",
-    background: "rgb(27, 27, 27)",
-  });
+  await expect
+    .poll(() =>
+      toggle.evaluate((element) => {
+        const style = getComputedStyle(element, "::before");
+        return {
+          width: style.width,
+          height: style.height,
+          radius: style.borderRadius,
+          background: style.backgroundColor,
+        };
+      }),
+    )
+    .toEqual({
+      width: "24px",
+      height: "24px",
+      radius: "1000px",
+      background: "rgb(27, 27, 27)",
+    });
   await expect(arrow).toHaveCSS("transform", "matrix(-1, 0, 0, -1, 0, 0)");
   const menu = page.getByRole("menu", { name: "画布工具选择", exact: true });
   await expect(menu).toBeVisible();
@@ -290,7 +293,7 @@ test("扩展标题靠左按内容排列，单一下划线随点击和缩放保�
   }
 });
 
-test("项目库标题切换文字保持同色同字重，只有细胶囊移位", async ({ page }) => {
+test("项目库页签按 Pen 切换文字颜色、字重与细胶囊", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   const tabs = page.locator(".catalog-page-tabs").first();
@@ -306,13 +309,19 @@ test("项目库标题切换文字保持同色同字重，只有细胶囊移位",
       };
     }),
   );
-  expect(new Set(colors.map((item) => item.color)).size).toBe(1);
-  expect(new Set(colors.map((item) => item.weight)).size).toBe(1);
+  const [active, idle, trash] = colors;
+  expect(active.color).not.toBe(idle.color);
+  expect(trash.color).toBe(idle.color);
+  expect(colors.map((item) => item.weight)).toEqual(["600", "500", "500"]);
   expect(colors.every((item) => item.background === "rgba(0, 0, 0, 0)")).toBe(
     true,
   );
   await buttons.nth(1).click();
   await expect(buttons.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(buttons.nth(1)).toHaveCSS("color", active.color);
+  await expect(buttons.nth(1)).toHaveCSS("font-weight", "600");
+  await expect(buttons.nth(0)).toHaveCSS("color", idle.color);
+  await expect(buttons.nth(0)).toHaveCSS("font-weight", "500");
   const indicator = tabs.getByTestId("sliding-pill-indicator");
   await expect(indicator).toHaveCount(1);
   const chosen = (await buttons.nth(1).boundingBox())!;

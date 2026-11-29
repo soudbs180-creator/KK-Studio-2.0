@@ -478,9 +478,11 @@ test("active project canvas uses the provider command for a non-root source and 
         .closest(".canvas-node")!
         .querySelector(".demo-result-node")!
         .getBoundingClientRect();
+      const composer = element.getBoundingClientRect();
+      const scale = composer.height / (element as HTMLElement).offsetHeight;
       return {
-        composerGap: element.getBoundingClientRect().top - card.bottom,
-        referenceBottom: refs?.bottom ?? element.getBoundingClientRect().top,
+        composerGap: (composer.top - card.bottom) / scale,
+        referenceBottom: refs?.bottom ?? composer.top,
         inputTop: input.top,
         inputBottom: input.bottom,
         controlsTop: controls.top,

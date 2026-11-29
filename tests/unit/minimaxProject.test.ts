@@ -11,6 +11,7 @@ import {
   minimaxExchangePayload,
   prepareMiniMaxZip,
 } from "../../src/features/projects/minimaxExchangePayload.ts";
+import { IMAGE_COMPARE_NODE } from "../../src/domain/canvasItems.ts";
 import { withDroppedImage } from "../../src/domain/canvasMediaDrag.ts";
 import { decodeSnapshot } from "../../src/domain/creationSnapshotCodec.ts";
 const canvas: MiniMaxCanvas = {
@@ -182,6 +183,23 @@ test("editable ZIP blocks plugin objects and nested groups without changing sour
     "frame-a",
   );
 });
+test("MiniMax source writeback rejects image comparisons even before their inputs are connected", () => {
+  const project = importMiniMaxProject(canvas);
+  const original = project.items[1];
+  const edges = project.canvas.edges;
+  project.items[1] = { ...original, plugin: { type: IMAGE_COMPARE_NODE } };
+  project.canvas.edges = [];
+  assert.throws(() => minimaxExchangePayload(project), /图片对比.*KK 项目包/);
+  assert.equal(
+    prepareMiniMaxZip(project).blockers.some(({ id }) => id === "next"),
+    true,
+  );
+
+  project.items[1] = original;
+  project.canvas.edges = edges.map((edge) => ({ ...edge, compareInput: "A" }));
+  assert.throws(() => minimaxExchangePayload(project), /图片对比.*KK 项目包/);
+});
+
 test("replacing image changes the selected object only and preserves its prior asset", () => {
   const p = importMiniMaxProject(canvas);
   const old = p.items[0];
