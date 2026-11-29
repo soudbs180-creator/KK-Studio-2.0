@@ -1,0 +1,80 @@
+{
+  "sourceHead": "fd4b33efb37e91fae4c6a63bee39dcfd1ced53f8",
+  "provider": {
+    "promptId": "820e7e1d-e50d-46ac-aaef-41bd64dd18a7",
+    "engine": "0.34.1",
+    "model": "v1-5-pruned-emaonly.safetensors",
+    "device": "cuda:0 NVIDIA GeForce RTX 5080 : cudaMallocAsync",
+    "status": "succeeded",
+    "bytes": 345053,
+    "sha256": "b4fd98d9279f1255796576b37ca144a390abe5276b286631e8423924afb9298a",
+    "dimensions": [
+      512,
+      320
+    ]
+  },
+  "canvas": {
+    "png": {
+      "width": 640,
+      "height": 400,
+      "band": [
+        102,
+        59,
+        22,
+        255
+      ],
+      "white": 4145,
+      "sha": "65d4189d73422ece537626196425e9f4e219fcccf3effe494f98531d771b3a90"
+    },
+    "result": {
+      "assetRef": "asset-65d4189d73422ece53762619",
+      "width": 640,
+      "height": 400,
+      "format": "png",
+      "rendererVersion": "kk-layered-2d/1",
+      "runId": "run-live-layout",
+      "templateId": "fixture-poster",
+      "templateVersion": 1,
+      "sourceAssets": [
+        "asset-b4fd98d9279f1255796576b3"
+      ]
+    },
+    "readback": true
+  },
+  "initialOcr": {
+    "engine": "Windows.Media.Ocr",
+    "language": "zh-Hans-CN",
+    "source": {
+      "width": 512,
+      "height": 320,
+      "text": "",
+      "sha256": "b4fd98d9279f1255796576b37ca144a390abe5276b286631e8423924afb9298a"
+    },
+    "composition": {
+      "width": 320,
+      "height": 200,
+      "text": "青 石 杯",
+      "sha256": "debffc7cd4bc6bc1cd63e7e5c35d809df199aee3fb6ef887dddd9520b966620b"
+    },
+    "expected": "青石蓝杯",
+    "exactAfterWhitespaceNormalization": false
+  },
+  "finalOcr": {
+    "engine": "Windows.Media.Ocr",
+    "language": "zh-Hans-CN",
+    "source": {
+      "width": 512,
+      "height": 320,
+      "text": "",
+      "sha256": "b4fd98d9279f1255796576b37ca144a390abe5276b286631e8423924afb9298a"
+    },
+    "composition": {
+      "width": 640,
+      "height": 400,
+      "text": "青 石 蓝 杯",
+      "sha256": "65d4189d73422ece537626196425e9f4e219fcccf3effe494f98531d771b3a90"
+    },
+    "expected": "青石蓝杯",
+    "exactAfterWhitespaceNormalization": true
+  }
+}

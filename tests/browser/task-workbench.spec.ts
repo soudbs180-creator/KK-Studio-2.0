@@ -1,5 +1,10 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test, type Page } from "@playwright/test";
-import { selectHomeApiModel } from "./helpers";
+import {
+  openOfficialApi,
+  expandProviderAdvanced,
+  selectHomeApiModel,
+} from "./helpers";
 import fs from "node:fs/promises";
 import {
   CREATION_STORAGE_KEY,
@@ -14,7 +19,7 @@ const endpoint = "https://models.example.test/v1/images/generations";
 const pixel =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
 
-async function configure(page: Page, outputCount = 4) {
+async function configure(page: Page, outputCount = 4, model = "image-test") {
   const snapshot = emptySnapshot();
   snapshot.revision = Date.now();
   snapshot.homeDraft.outputCount = outputCount;
@@ -33,14 +38,13 @@ async function configure(page: Page, outputCount = 4) {
     .getByRole("menu")
     .getByRole("button", { name: "模型接入…", exact: true })
     .click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
+  await expandProviderAdvanced(page);
   await page.getByLabel("接口地址").fill("https://models.example.test/v1");
   await page.getByLabel("API Key", { exact: true }).fill("fixture-key");
-  await page.getByLabel("模型名称").fill("image-test");
+  await page.getByLabel("模型名称").fill(model);
   await page.getByRole("button", { name: "保存连接", exact: true }).click();
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await selectHomeApiModel(page);
 }
 async function submit(page: Page) {
@@ -50,6 +54,204 @@ async function submit(page: Page) {
 async function workbench(page: Page) {
   await page.getByRole("button", { name: "打开任务列表" }).click();
   await page.getByRole("button", { name: "打开任务工作台" }).click();
+}
+
+const connectionsKey = "kk-studio-next:provider-connections:v1";
+async function configureBatch(page: Page, concurrencyLimit: number) {
+  await configure(page, 5, "dall-e-3");
+  await page.evaluate(
+    ({ key, concurrencyLimit }) => {
+      const connections = JSON.parse(localStorage.getItem(key) ?? "[]");
+      if (connections.length !== 1)
+        throw new Error("Expected one fixture connection");
+      connections[0].concurrencyLimit = concurrencyLimit;
+      localStorage.setItem(key, JSON.stringify(connections));
+    },
+    { key: connectionsKey, concurrencyLimit },
+  );
+}
+
+async function openBatch(page: Page) {
+  await workbench(page);
+  await page.getByRole("tab", { name: "Generate" }).click();
+  return page.getByRole("group", { name: "批次输出进度" });
+}
+
+for (const limit of [1, 2, 3, 4]) {
+  test(`批次连接并发 ${limit} 的真实派发和槽位回写`, async ({ page }) => {
+    const calls: string[] = [];
+    const release = Promise.withResolvers<void>();
+    await page.route(endpoint, async (route) => {
+      calls.push(route.request().headers()["idempotency-key"]);
+      await release.promise;
+      await route.fulfill({ json: { data: [{ b64_json: pixel }] } });
+    });
+    try {
+      await configureBatch(page, limit);
+      await submit(page);
+      await page.getByRole("button", { name: "批准并提交" }).click();
+      const progress = await openBatch(page);
+      await expect(
+        progress.getByText(`运行 ${limit}`, { exact: true }),
+      ).toBeVisible();
+      await expect(
+        progress.getByText(`排队 ${5 - limit}`, { exact: true }),
+      ).toBeVisible();
+      await expect.poll(() => calls.length).toBe(limit);
+      await expect
+        .poll(() =>
+          page.evaluate(
+            (key) =>
+              JSON.parse(localStorage.getItem(key) ?? "[]")[0]?.activeJobs,
+            connectionsKey,
+          ),
+        )
+        .toBe(limit);
+      release.resolve();
+      await expect(progress).toContainText("完成 5 / 5 个输出");
+      expect(calls).toHaveLength(5);
+      expect(new Set(calls).size).toBe(5);
+    } finally {
+      release.resolve();
+    }
+  });
+}
+
+test("批次 429 等待连接冷却，按原幂等键恢复且只重发已拒绝请求", async ({
+  page,
+}, info) => {
+  const calls: { key: string; at: number }[] = [];
+  const first = Promise.withResolvers<void>();
+  const second = Promise.withResolvers<void>();
+  await page.route(endpoint, async (route) => {
+    const requestKey = route.request().headers()["idempotency-key"];
+    calls.push({ key: requestKey, at: Date.now() });
+    if (calls.length === 1) {
+      await first.promise;
+      await route.fulfill({
+        status: 429,
+        headers: {
+          "Retry-After": "1",
+          "Access-Control-Expose-Headers": "Retry-After",
+        },
+        json: { error: { message: "fixture" } },
+      });
+      return;
+    }
+    if (calls.length === 2) await second.promise;
+    await route.fulfill({ json: { data: [{ b64_json: pixel }] } });
+  });
+  try {
+    await configureBatch(page, 2);
+    await submit(page);
+    await page.getByRole("button", { name: "批准并提交" }).click();
+    const progress = await openBatch(page);
+    await expect.poll(() => calls.length).toBe(2);
+    first.resolve();
+    await expect(page.locator("[data-pencil-node=gnVEc]")).toContainText(
+      "连接冷却中",
+    );
+    const deadline = await page.evaluate(
+      (key) =>
+        JSON.parse(localStorage.getItem(key) ?? "[]")[0]
+          .cooldownUntil as number,
+      connectionsKey,
+    );
+    second.resolve();
+    await expect(progress).toContainText("完成 1 / 5 个输出");
+    expect(calls).toHaveLength(2);
+    await page.screenshot({ path: info.outputPath("batch-429-cooldown.png") });
+    await expect(progress).toContainText("完成 5 / 5 个输出", {
+      timeout: 12_000,
+    });
+    expect(calls).toHaveLength(6);
+    expect(calls.filter(({ key }) => key === calls[0].key)).toHaveLength(2);
+    expect(new Set(calls.map(({ key }) => key)).size).toBe(5);
+    expect(calls.slice(2).every(({ at }) => at >= deadline)).toBe(true);
+  } finally {
+    first.resolve();
+    second.resolve();
+  }
+});
+
+for (const [mode, title] of [
+  ["abort", "原请求断开后停止批次派发并锁定原任务重试"],
+  ["cancel", "取消保留已归档输出并区分待核对和未发取消"],
+  ["unusable", "受理不明的成功回执停止派发并保留原请求键"],
+] as const) {
+  test(title, async ({ page }, info) => {
+    let requests = 0;
+    let originalKey: string | undefined;
+    const cancel = mode === "cancel";
+    const release = Promise.withResolvers<void>();
+    await page.route(endpoint, async (route) => {
+      if (++requests === 1) {
+        await route.fulfill({ json: { data: [{ b64_json: pixel }] } });
+        return;
+      }
+      originalKey = route.request().headers()["idempotency-key"];
+      await release.promise;
+      if (mode === "unusable") await route.fulfill({ json: { data: [] } });
+      else await route.abort();
+    });
+    try {
+      await configureBatch(page, 1);
+      await submit(page);
+      await page.getByRole("button", { name: "批准并提交" }).click();
+      const progress = await openBatch(page);
+      await expect(progress).toContainText("完成 1 / 5 个输出");
+      await expect.poll(() => requests).toBe(2);
+      if (cancel)
+        await page
+          .getByTestId("task-workbench")
+          .getByRole("button", { name: "取消", exact: true })
+          .click();
+      else release.resolve();
+      await expect(
+        progress.getByText("待核对 1", { exact: true }),
+      ).toBeVisible();
+      await expect(
+        progress.getByText(cancel ? "取消 3" : "失败 3", { exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "单项重试", exact: true }),
+      ).toHaveCount(0);
+      await expect
+        .poll(() =>
+          page.evaluate(
+            (key) =>
+              JSON.parse(localStorage.getItem(key) ?? "[]")[0]?.activeJobs,
+            connectionsKey,
+          ),
+        )
+        .toBe(0);
+      expect(requests).toBe(2);
+      expect(originalKey).toBeTruthy();
+      await expect(page.locator(".batch-cell.is-unknown")).toContainText(
+        originalKey!,
+      );
+      if (mode === "unusable") {
+        await page.reload();
+        await page.getByRole("button", { name: "项目库", exact: true }).click();
+        await page.locator(".project-library-card").click();
+        const restored = await openBatch(page);
+        await expect(
+          restored.getByText("待核对 1", { exact: true }),
+        ).toBeVisible();
+        await expect(page.locator(".batch-cell.is-unknown")).toContainText(
+          originalKey!,
+        );
+        expect(requests).toBe(2);
+      }
+      await page.screenshot({
+        path: info.outputPath(
+          cancel ? "batch-cancelled.png" : "batch-unknown.png",
+        ),
+      });
+    } finally {
+      release.resolve();
+    }
+  });
 }
 
 for (const [status, submissionState, reason] of [
@@ -150,8 +352,8 @@ test("重试动作遵循活动子任务的输出保护", async ({ page }, info) 
       });
     await route
       .fulfill({
-        contentType: "application/json",
-        body: JSON.stringify({ data: [] }),
+        status: 400,
+        json: { error: { message: "fixture: rejected before acceptance" } },
       })
       .catch(() => undefined);
   });
@@ -319,101 +521,129 @@ async function injectPlanReview(page: Page) {
   });
 }
 
-test("阶段计划在任务工作台显示并通过编排器审批", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "项目库", exact: true }).click();
-  await page.getByRole("button", { name: "新建项目", exact: true }).click();
-  await injectPlanReview(page);
-  await page.reload();
-  await page.getByRole("button", { name: "项目库", exact: true }).click();
-  await page.locator(".project-library-card").first().click();
-  await workbench(page);
-  await expect(
-    page.getByRole("tab", { name: "Plan", exact: true }),
-  ).toHaveCount(1);
-  await expect(page.getByRole("tab", { name: /^阶段计划/ })).toHaveCount(0);
-  await page.getByRole("tab", { name: "Plan", exact: true }).click();
-  await expect(page.getByTestId("stage-plan-panel")).toHaveCount(1);
-  await expect(page.getByTestId("stage-plan-panel")).toContainText(
-    "季度宣传计划",
-  );
-  await expect(page.getByTestId("stage-plan-panel")).toContainText("计划审批");
-  await page.getByRole("button", { name: "批准计划" }).click();
-  await expect(page.getByTestId("stage-plan-panel")).toContainText("执行中");
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator(".task-workbench-tabs")).toBeVisible();
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth,
-    ),
-  ).toBe(true);
-});
-
-test("审批阻断远程请求，部分成功矩阵单项重试回填且审阅任务保留", async ({
-  page,
-}) => {
-  let requests = 0;
-  const preview = (
-    await fs.readFile("public/fixtures/demo/blue-hour.png")
-  ).toString("base64");
-  await page.route(endpoint, async (route) => {
-    requests += 1;
-    await route.fulfill({
-      contentType: "application/json",
-      body: JSON.stringify({
-        data:
-          requests === 1
-            ? [{ b64_json: pixel }, { b64_json: preview }]
-            : [{ b64_json: preview }],
+test(
+  "阶段计划在任务工作台显示，未配置模型时批准前保留计划且不派发",
+  { tag: "@task-workbench-flags" },
+  async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "项目库", exact: true }).click();
+    await page.getByRole("button", { name: "新建项目", exact: true }).click();
+    await injectPlanReview(page);
+    await page.reload();
+    await page.getByRole("button", { name: "项目库", exact: true }).click();
+    await page.locator(".project-library-card").first().click();
+    await workbench(page);
+    await expect(
+      page.getByRole("tab", { name: "Plan", exact: true }),
+    ).toHaveCount(1);
+    await expect(page.getByRole("tab", { name: /^阶段计划/ })).toHaveCount(0);
+    await page.getByRole("tab", { name: "Plan", exact: true }).click();
+    await expect(page.getByTestId("stage-plan-panel")).toHaveCount(1);
+    await expect(page.getByTestId("stage-plan-panel")).toContainText(
+      "季度宣传计划",
+    );
+    await expect(page.getByTestId("stage-plan-panel")).toContainText(
+      "计划审批",
+    );
+    await page.getByRole("button", { name: "核对并执行", exact: true }).click();
+    await expect(
+      page.getByTestId("stage-plan-panel").getByRole("alert"),
+    ).toContainText("指定已配置的真实模型");
+    await expect(page.getByTestId("stage-plan-panel")).toContainText(
+      "等待计划审批",
+    );
+    expect(
+      await page.evaluate(() => {
+        const snapshot = JSON.parse(
+          localStorage.getItem("kk-studio-next:creation:v1")!,
+        );
+        return snapshot.projects.find(
+          (p: { id: string }) => p.id === snapshot.activeProjectId,
+        ).tasks.length;
       }),
+    ).toBe(0);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator(".task-workbench-tabs")).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+  },
+);
+
+test(
+  "审批阻断远程请求，部分成功矩阵单项重试回填且审阅任务保留",
+  { tag: "@task-workbench-flags" },
+  async ({ page }) => {
+    let requests = 0;
+    const preview = (
+      await fs.readFile("public/fixtures/demo/blue-hour.png")
+    ).toString("base64");
+    await page.route(endpoint, async (route) => {
+      requests += 1;
+      await route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({
+          data:
+            requests === 1
+              ? [{ b64_json: pixel }, { b64_json: preview }]
+              : [{ b64_json: preview }],
+        }),
+      });
     });
-  });
-  await configure(page);
-  await submit(page);
-  await expect(
-    page.getByRole("dialog", { name: "人工审批任务" }),
-  ).toBeVisible();
-  expect(requests).toBe(0);
-  await expect(
-    page.getByRole("dialog", { name: "人工审批任务" }),
-  ).toContainText("数据保留");
-  await expect(
-    page.getByRole("dialog", { name: "人工审批任务" }),
-  ).toContainText("尚未取得报价");
-  await page.getByRole("button", { name: "批准并提交" }).click();
-  await expect(page.locator(".project-task-partial")).toBeVisible();
-  await workbench(page);
-  await page.getByRole("tab", { name: "Generate" }).click();
-  await expect(page.locator(".batch-cell")).toHaveCount(4);
-  await expect(page.locator(".batch-preview")).toHaveCount(2);
-  await expect(page.locator(".batch-matrix-header")).toContainText(
-    "单项可重试",
-  );
-  await page.getByRole("button", { name: "单项重试" }).first().click();
-  await page.getByRole("button", { name: "批准并提交" }).click();
-  await expect(page.locator(".batch-cell.is-succeeded")).toHaveCount(3);
-  await expect(page.locator(".task-queue-item")).toHaveCount(2);
-  await page.getByRole("tab", { name: "Export" }).click();
-  const region = page.getByLabel("评论区域标记");
-  await expect(region).toBeVisible();
-  const box = (await region.boundingBox())!;
-  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.2);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.6);
-  await page.mouse.up();
-  await page.getByLabel("评论", { exact: true }).fill("降低这一区域的高光");
-  await page.getByRole("button", { name: "添加评论", exact: true }).click();
-  await page.getByRole("button", { name: "评论转任务", exact: true }).click();
-  await page.getByLabel("评论任务分配").selectOption("reviewer");
-  await page.getByRole("button", { name: "关闭任务工作台" }).click();
-  await workbench(page);
-  await page.locator(".task-queue-item").first().click();
-  await page.getByRole("tab", { name: "Export" }).click();
-  await expect(page.locator(".comment-entry")).toContainText(
-    "降低这一区域的高光",
-  );
-  await expect(page.getByLabel("评论任务分配")).toHaveValue("reviewer");
-});
+    await configure(page);
+    await submit(page);
+    await expect(
+      page.getByRole("dialog", { name: "人工审批任务" }),
+    ).toBeVisible();
+    expect(requests).toBe(0);
+    await expect(
+      page.getByRole("dialog", { name: "人工审批任务" }),
+    ).toContainText("数据保留");
+    await expect(
+      page.getByRole("dialog", { name: "人工审批任务" }),
+    ).toContainText("尚未取得报价");
+    await page.getByRole("button", { name: "批准并提交" }).click();
+    await expect(page.locator(".project-task-partial")).toBeVisible();
+    await workbench(page);
+    await page.getByRole("tab", { name: "Generate" }).click();
+    await expect(page.locator(".batch-cell")).toHaveCount(4);
+    await expect(page.locator(".batch-preview")).toHaveCount(2);
+    await expect(page.locator(".batch-matrix-header")).toContainText(
+      "单项可重试",
+    );
+    const progress = page.getByRole("group", { name: "批次输出进度" });
+    await expect(progress).toContainText("完成 2 / 4 个输出");
+    await expect(progress.getByText("失败 2", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "单项重试" }).first().click();
+    await page.getByRole("button", { name: "批准并提交" }).click();
+    await expect(page.locator(".batch-cell.is-succeeded")).toHaveCount(3);
+    await expect(progress).toContainText("完成 3 / 4 个输出");
+    await expect(progress.getByText("失败 1", { exact: true })).toBeVisible();
+    await expect(page.locator(".task-queue-item")).toHaveCount(2);
+    await page.getByRole("tab", { name: "Export" }).click();
+    const region = page.getByLabel("评论区域标记");
+    await expect(region).toBeVisible();
+    const box = (await region.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.6);
+    await page.mouse.up();
+    await page.getByLabel("评论", { exact: true }).fill("降低这一区域的高光");
+    await page.getByRole("button", { name: "添加评论", exact: true }).click();
+    await page.getByRole("button", { name: "评论转任务", exact: true }).click();
+    await page.getByLabel("评论任务分配").selectOption("reviewer");
+    await page.getByRole("button", { name: "关闭任务工作台" }).click();
+    await workbench(page);
+    await page.locator(".task-queue-item").first().click();
+    await page.getByRole("tab", { name: "Export" }).click();
+    await expect(page.locator(".comment-entry")).toContainText(
+      "降低这一区域的高光",
+    );
+    await expect(page.getByLabel("评论任务分配")).toHaveValue("reviewer");
+  },
+);
 
 test("归档不明与失败输出并存时，矩阵不提供普通重试", async ({
   page,
@@ -437,6 +667,10 @@ test("归档不明与失败输出并存时，矩阵不提供普通重试", async
   await expect(page.locator(".batch-cell.is-succeeded")).toHaveCount(1);
   await expect(page.locator(".batch-cell.is-unknown")).toHaveCount(1);
   await expect(page.locator(".batch-cell.is-failed")).toHaveCount(2);
+  const progress = page.getByRole("group", { name: "批次输出进度" });
+  await expect(progress).toContainText("完成 1 / 4 个输出");
+  await expect(progress.getByText("待核对 1", { exact: true })).toBeVisible();
+  await expect(progress.getByText("失败 2", { exact: true })).toBeVisible();
   await expect(page.locator(".batch-cell.is-failed").first()).not.toContainText(
     "可单项重试",
   );
@@ -494,7 +728,7 @@ test("提交后暂停进入受理状态不明并保留已归档结果", async ({
       .locator(".task-workbench-actions")
       .getByRole("button", { name: action, exact: true });
     await expect(button).toHaveCSS("height", "32px");
-    await expect(button).toHaveCSS("font-size", "14px");
+    await expect(button).toHaveCSS("font-size", "12px");
   }
   await page.getByRole("button", { name: "暂停", exact: true }).click();
   await expect(page.locator(".task-workbench-task-head")).toContainText(
@@ -509,31 +743,25 @@ test("提交后暂停进入受理状态不明并保留已归档结果", async ({
   finish?.();
 });
 
-test("指定风格参考槽可上传并移除，展开按钮仍可点击", async ({ page }) => {
+test("展开只增加输入空间，参考图仍逐个上传和移除", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await page.getByRole("button", { name: "新建项目", exact: true }).click();
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "图片", exact: true }).click();
+  await addNodeChoice(page, "图片");
   await page.locator(".image-preview").click();
   await page.getByRole("button", { name: "展开提示词", exact: true }).click();
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "添加风格参考图" }).click();
+  await page.getByRole("button", { name: "添加参考图片", exact: true }).click();
   await (await chooser).setFiles("public/fixtures/demo/blue-hour.png");
-  await expect(
-    page.locator('.reference-slot[data-slot="风格"] img'),
-  ).toBeVisible();
-  await expect(
-    page.locator('.reference-slot[data-slot="主体"] img'),
-  ).toHaveCount(0);
+  await expect(page.locator(".composer-ref-thumb img")).toBeVisible();
+  await expect(page.locator(".reference-slot")).toHaveCount(0);
   await page.getByRole("button", { name: "收起提示词", exact: true }).click();
   await expect(page.getByTestId("image-composer")).not.toHaveClass(/expanded/);
   await page.getByRole("button", { name: "展开提示词", exact: true }).click();
   await expect(page.getByTestId("image-composer")).toHaveClass(/expanded/);
-  await page.getByRole("button", { name: /移除风格参考图/ }).click();
-  await expect(
-    page.locator('.reference-slot[data-slot="风格"] img'),
-  ).toHaveCount(0);
+  await page.getByRole("button", { name: "移除参考图", exact: true }).click();
+  await expect(page.locator(".composer-ref-thumb")).toHaveCount(0);
 });
 
 test("16 项批次在归档 10 项后暂停，剩余受理状态进入未知", async ({ page }) => {
@@ -583,10 +811,11 @@ test("重复重试被锁定，重试任务再次重试后回填原始输出", as
       });
     await route
       .fulfill({
-        contentType: "application/json",
-        body: JSON.stringify({
-          data: attempt < 3 ? [] : [{ b64_json: pixel }],
-        }),
+        status: attempt < 3 ? 400 : 200,
+        json:
+          attempt < 3
+            ? { error: { message: "fixture: rejected before acceptance" } }
+            : { data: [{ b64_json: pixel }] },
       })
       .catch(() => {});
   });
@@ -698,6 +927,44 @@ test("相同内容重新导入保持 AI 来源，SHA-256 去重和本地集合�
     .locator(".menu-popover")
     .getByRole("button", { name: "资产管理", exact: true })
     .click();
+  await expect(page.locator(".asset-card")).toHaveCount(0);
   await page.getByLabel("来源筛选").selectOption("collection");
   await expect(page.locator(".asset-card")).toHaveCount(1);
+  await page.getByLabel("来源筛选").selectOption("all");
+  await expect(page.locator(".asset-card")).toHaveCount(0);
+});
+
+const isFlagEnabled = (value?: string) =>
+  value !== undefined &&
+  ["1", "true", "on", "yes"].includes(value.trim().toLowerCase());
+
+test("构建注入的 KK_FF_* 开关控制 Plan/Export 页签", async ({ page }) => {
+  const plannerEnabled = isFlagEnabled(
+    process.env.KK_FF_TASK_WORKBENCH_PLANNER ??
+      process.env.VITE_KK_FF_TASK_WORKBENCH_PLANNER,
+  );
+  const exportEnabled = isFlagEnabled(
+    process.env.KK_FF_TASK_WORKBENCH_EXPORT ??
+      process.env.VITE_KK_FF_TASK_WORKBENCH_EXPORT,
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "项目库", exact: true }).click();
+  await page.getByRole("button", { name: "新建项目", exact: true }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "项目库", exact: true }).click();
+  await page.locator(".project-library-card").first().click();
+  await workbench(page);
+  const planTab = page.getByRole("tab", { name: "Plan", exact: true });
+  const exportTab = page.getByRole("tab", { name: "Export", exact: true });
+  await expect(planTab).toHaveCount(plannerEnabled ? 1 : 0);
+  await expect(exportTab).toHaveCount(exportEnabled ? 1 : 0);
+  if (plannerEnabled) {
+    await planTab.click();
+    await expect(planTab).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByTestId("stage-plan-panel")).toHaveCount(1);
+  }
+  if (exportEnabled) {
+    await exportTab.click();
+    await expect(exportTab).toHaveAttribute("aria-selected", "true");
+  }
 });

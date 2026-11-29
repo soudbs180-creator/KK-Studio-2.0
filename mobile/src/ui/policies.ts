@@ -9,6 +9,9 @@ import {
   supportsImageReferences,
 } from "../services/twelveAiProtocol.ts";
 import { videoModelProfile } from "../services/twelveAiVideoModels.ts";
+export function mobileProviderConnections(connections: readonly MobileConnectionMetadata[] = []) {
+  return connections.filter((connection) => connection.protocol !== "comfyui");
+}
 export function taskActions(
   task: CreationTask,
   active: boolean,
@@ -27,7 +30,7 @@ export function composerUnavailable(
 ): string | undefined {
   if (!draft.prompt.trim()) return "写下你的想法。";
   if (connection?.protocol === "comfyui")
-    return "此连接需在 ComfyUI 工作流页面预检并明确提交。";
+    return "ComfyUI 仅在电脑端可用。请选择其他模型连接。";
   if (
     draft.attachments.length &&
     (draft.kind !== "image" ||

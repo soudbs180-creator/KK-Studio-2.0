@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "model-gateway-local-store-managed-path",
+      "platform": "cli",
+      "entryPoint": "现有模型商店、调度以及 Windows 原生安装文件路径",
+      "action": "执行原五组应用验收，并在 Windows Native 测试运行真实文件写入、发布、校验、取消和接续。",
+      "expected": "路由与推荐符合原规格。原生安装只在复核完成后发布，中断能在持久化状态上恢复。",
+      "observed": "应用 42/42，Windows 真实磁盘入口的四项用例通过。测试传输提供受控字节及取消条件。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "source-and-verification.txt"
+        }
+      ]
+    }
+  ]
+}

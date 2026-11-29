@@ -1,0 +1,8 @@
+{
+  "originalCommit": "4990025b6a5ac391407aa5b4030a29b5b165018f",
+  "toolReplay": {
+    "run": "parity-final",
+    "sha256": "7e0a2b84c921fc8879c229e7205acc9213a5da704091ed25031076b5e837eab7",
+    "checksPassed": 19
+  }
+}

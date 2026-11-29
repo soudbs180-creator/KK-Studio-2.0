@@ -6,22 +6,51 @@ import {
   themeTokens,
 } from "../helpers/designSystem.ts";
 
-import { selectSettingsSection } from "./helpers";
+import {
+  expandSidebar,
+  openOfficialApi,
+  selectSettingsSection,
+} from "./helpers";
 
 const pages = ["项目库", "扩展"];
+test.use({ reducedMotion: "reduce" });
 
 test("sidebar SVG marks remain distinguishable in both themes", async ({
   page,
 }) => {
   await page.goto("/");
+  await expandSidebar(page);
   for (const theme of ["dark", "light"]) {
     await appearance(page, theme, "default");
     for (const selector of [
-      ".sidebar-icon-archive img",
-      ".sidebar-icon-skill img",
+      ".sidebar-icon-archive svg",
+      ".sidebar-icon-skill svg",
       ".sidebar .brand [data-brand-logo]",
     ]) {
       const pixels = await page.locator(selector).evaluate(async (element) => {
+        if (element instanceof SVGElement) {
+          const shape = element.querySelector(
+            "path,rect,circle,line,polyline,polygon",
+          );
+          if (!shape) throw new Error("Icon has no visible SVG geometry");
+          const box = element.getBoundingClientRect();
+          const brand = element.hasAttribute("data-brand-logo");
+          const size = brand ? 24 : 16;
+          if (box.width !== size || box.height !== size)
+            throw new Error(`Sidebar glyph must use its ${size}px source slot`);
+          if (brand) {
+            const visible = shape.getBoundingClientRect();
+            const ratio = Math.max(visible.width, visible.height) / size;
+            if (Math.abs(ratio - 0.8) > 0.02)
+              throw new Error("Brand mark must fill 80% of its source slot");
+          }
+          return {
+            mark: brand
+              ? getComputedStyle(shape).fill
+              : getComputedStyle(shape).stroke,
+            bg: getComputedStyle(element.closest(".sidebar")!).backgroundColor,
+          };
+        }
         const img = element as HTMLImageElement;
         await img.decode();
         const canvas = document.createElement("canvas");
@@ -43,6 +72,10 @@ test("sidebar SVG marks remain distinguishable in both themes", async ({
         };
       });
       expect(pixels.mark).toBeTruthy();
+      await test.info().attach(`${theme}-${selector}`, {
+        contentType: "application/json",
+        body: JSON.stringify(pixels),
+      });
       expect
         .soft(contrast(pixels.mark!, pixels.bg), `${theme} ${selector}`)
         .toBeGreaterThanOrEqual(3);
@@ -76,55 +109,51 @@ for (const width of [390, 1920]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const opener = page.getByRole("button", { name: "打开设置", exact: true });
     await opener.click();
-    const dialog = page.getByRole("dialog", { name: "设置" });
+    const dialog = page.getByRole("region", { name: "设置" });
     for (const theme of ["dark", "light"]) {
       await appearance(page, theme, "default");
       for (const section of [
-        "个人主页",
-        "套餐与积分",
-        "快捷键",
-        "数据管理",
-        "网络",
-        "记忆",
+        "个人资料",
+        "套餐与用量",
+        "快捷键管理",
+        "数据与存储",
+        "网络与代理",
+        "记忆管理",
         "模型接入",
-        "扩展",
-        "安全中心",
+        "扩展与 MCP",
+        "安全与隐私",
       ]) {
         await selectSettingsSection(page, section);
         const content = dialog.locator(".settings-content");
-        await expect(content.locator("h2")).toHaveText(section);
+        await expect(content.locator("#settings-section-title")).toHaveText(
+          section === "快捷键管理"
+            ? "快捷键"
+            : section === "模型接入"
+              ? /^(连接 AI 提供商|模型接入)$/
+              : section,
+        );
         expect(
           await content.evaluate((el) => el.scrollWidth - el.clientWidth),
           `${theme}/${section} horizontal overflow`,
         ).toBeLessThanOrEqual(1);
         if (section === "模型接入") {
-          const methods = content.locator(".model-access-methods");
-          if (
-            width === 390 &&
-            (await content
-              .locator(".model-access-settings")
-              .getAttribute("data-navigation")) === "detail"
-          )
-            await content
-              .getByRole("button", { name: "返回接入方式", exact: true })
-              .click();
-          await expect(methods.getByRole("button")).toHaveCount(6);
-          await methods
-            .getByRole("button", { name: "API Key（官方）", exact: true })
-            .click();
+          await openOfficialApi(content);
+          const methods = content.locator(".channel-segmented-tabs");
+          await expect(methods.getByRole("tab")).toHaveCount(4);
           await expect(
-            methods.locator('[aria-pressed="true"]'),
-          ).toHaveAttribute("aria-pressed", "true");
-          await expect(methods.locator('[aria-pressed="true"]')).toHaveText(
-            "API Key（官方）",
-          );
+            content.getByRole("tab", { name: "官方直连 API", exact: true }),
+          ).toHaveAttribute("aria-selected", "true");
           await expect(
             content.getByRole("region", {
               name: "官方 API Key 配置",
               exact: true,
             }),
           ).toBeVisible();
-          if (width === 390) await expect(methods).toBeHidden();
+          const advanced = content
+            .locator("details.settings-usage-guide")
+            .filter({ hasText: "展开连接名称与模型" });
+          await expect(advanced).toBeVisible();
+          await advanced.locator("summary").click();
           await expect(
             content.getByLabel("接口地址", { exact: true }),
           ).toBeEditable();
@@ -137,8 +166,16 @@ for (const width of [390, 1920]) {
             elements
               .filter((el) => el.getClientRects().length)
               .flatMap((el) => {
-                const css = getComputedStyle(el);
-                const expectedHeight = innerWidth <= 1200 ? "40px" : "32px";
+                const visual = el.closest(".kk-input-container") ?? el;
+                const css = getComputedStyle(visual);
+                const expectedHeight = el.matches(".pen-settings-group select")
+                  ? "44px"
+                  : visual.classList.contains("kk-input--32")
+                    ? "32px"
+                    : visual.classList.contains("kk-input--40") ||
+                        innerWidth <= 1200
+                      ? "40px"
+                      : "32px";
                 return css.height === expectedHeight &&
                   css.borderRadius === "8px"
                   ? []
@@ -154,8 +191,10 @@ for (const width of [390, 1920]) {
               }),
           );
         expect(fieldErrors, `${theme}/${section} shared fields`).toEqual([]);
-        if (section === "扩展") {
-          await dialog.getByRole("tab", { name: /MCP/ }).click();
+        if (section === "扩展与 MCP") {
+          await dialog
+            .getByRole("button", { name: "管理服务", exact: true })
+            .click();
           await expect(
             dialog.locator(".settings-nav").locator('[aria-current="page"]'),
           ).toHaveCount(1);
@@ -224,10 +263,10 @@ for (const theme of ["dark", "light"]) {
     for (const name of pages) {
       await navigate(page, name);
       const section = page.locator(".catalog-page");
-      await expect.soft(section.locator("h1")).toHaveCSS("font-size", "26px");
+      await expect.soft(section.locator("h1")).toHaveCSS("font-size", "28px");
       await expect
         .soft(section.locator(".catalog-page-search"))
-        .toHaveCSS("height", "32px");
+        .toHaveCSS("height", "40px");
       await expect
         .soft(section.locator(".catalog-page-search"))
         .toHaveCSS("border-radius", "8px");
@@ -235,13 +274,17 @@ for (const theme of ["dark", "light"]) {
         ".catalog-card, .project-library-card, .project-library-action",
       );
       expect(await cards.count()).toBeGreaterThan(0);
-      await expect.soft(cards.first()).toHaveCSS("border-radius", "20px");
+      await expect
+        .soft(cards.first())
+        .toHaveCSS("border-radius", name === "扩展" ? "12px" : "20px");
       for (const accent of ACCENTS) {
         await page.mouse.move(0, 0);
         await appearance(page, theme, accent);
         const token = themeTokens(theme, accent);
         const primary = section
-          .locator(".catalog-page-actions .primary-button")
+          .locator(
+            ".catalog-page-actions :is(.primary-button,.kk-button--primary)",
+          )
           .first();
         await expect(primary).toHaveCSS(
           "background-color",
@@ -268,7 +311,7 @@ for (const theme of ["dark", "light"]) {
         );
         await expect(section.locator(".catalog-page-search")).toHaveCSS(
           "background-color",
-          cssRgb(token("--bg-input")),
+          cssRgb(token("--kk-bg-elevated")),
         );
         if (name === "扩展") {
           const filter = section.locator(".catalog-categories button").first();
@@ -286,7 +329,7 @@ for (const theme of ["dark", "light"]) {
       if (name === "扩展") {
         const filter = section.locator(".catalog-categories button").first();
         await expect.soft(filter).toHaveAttribute("aria-pressed", "true");
-        await expect.soft(filter).toHaveCSS("border-radius", "999px");
+        await expect.soft(filter).toHaveCSS("border-radius", "1000px");
         await expect
           .soft(filter)
           .toHaveCSS(
@@ -341,8 +384,43 @@ for (const width of [390, 1920]) {
     await page.goto("/");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await navigate(page, "扩展");
+    const skill = page.locator(".skill-record-row").first();
+    const more = skill.locator("summary");
+    await more.click();
+    await skill.getByRole("button", { name: "查看内容与权限" }).click();
+    const details = page.getByRole("dialog", { name: "查看内容与权限" });
+    await expect(
+      details.getByRole("heading", { name: "声明的权限" }),
+    ).toBeVisible();
+    await expect(details.locator(".skill-instructions")).not.toBeEmpty();
+    await details.getByRole("button", { name: "关闭", exact: true }).click();
+    await expect(more).toBeFocused();
+    await more.click();
+    await page.keyboard.press("Escape");
+    await expect(skill.locator("details")).not.toHaveAttribute("open", "");
+    await page.getByRole("button", { name: "浏览模板", exact: true }).click();
+    const cards = page.getByRole("button", { name: /^应用模板 / });
+    await expect(cards).toHaveCount(4);
+    const covers = await cards
+      .locator("img")
+      .evaluateAll((images) =>
+        images.map((image) => (image as HTMLImageElement).getAttribute("src")),
+      );
+    expect(covers).toEqual([
+      "/design/pen/skill-cover-city-1x.png",
+      "/design/pen/skill-cover-camera-1x.png",
+      "/design/pen/skill-cover-product-1x.png",
+      "/design/pen/skill-cover-city-1x.png",
+    ]);
+    await cards.nth(1).click();
+    const template = page.getByRole("dialog", { name: "编辑本地 Skill" });
+    await expect(template.getByLabel("名称", { exact: true })).toHaveValue(
+      "品牌宣传短片生成器",
+    );
+    await template.getByRole("button", { name: "取消", exact: true }).click();
+    await page.getByRole("button", { name: "返回技能库", exact: true }).click();
     const opener = page.getByRole("button", {
-      name: "新建本地 Skill",
+      name: "新建技能",
       exact: true,
     });
     await opener.click();
@@ -392,6 +470,7 @@ for (const width of [390, 1920]) {
     await expect(opener).toBeFocused();
     await page.reload();
     await navigate(page, "扩展");
+    await page.locator(".skill-filters summary").click();
     const category = page
       .getByRole("group", { name: "Skill分类", exact: true })
       .getByRole("button", { name: longCategory, exact: true });

@@ -1,3 +1,4 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -71,7 +72,7 @@ try {
   await expect(
     menu.getByRole("menuitem", { name: "SVG", exact: true }),
   ).toBeVisible();
-  await menu.getByRole("menuitem", { name: "SVG", exact: true }).click();
+  await addNodeChoice(menu, "SVG");
   await expect(page.locator('[data-plugin-type="svg:vector"]')).toBeVisible();
 
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
@@ -86,7 +87,7 @@ try {
     .first();
   await expect(pluginRow).toBeVisible();
   await pluginRow.getByRole("switch").click();
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
   await expect(
     menu.getByRole("menuitem", { name: "SVG", exact: true }),
@@ -105,7 +106,7 @@ try {
     .first()
     .getByRole("switch")
     .click();
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
   await expect(
     menu.getByRole("menuitem", { name: "SVG", exact: true }),

@@ -5,19 +5,36 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { credentialId } from "../../features/creation/providerCredentials";
+import { credentialId } from "../../features/creation/index.ts";
 import type { ModelProviderProfile } from "../../domain/modelProvider";
 import {
   findModelProfileConnection,
   readProviderConnections,
-} from "../../features/creation/providerRegistry";
+} from "../../features/creation/index.ts";
 import {
   readModelProviderProfile,
   requiresModelProviderSelection,
   type ConnectionState,
 } from "./modelProviderSettingsState";
+import type { ProviderConnection } from "../../domain/providerConnections";
 import { isLocalProviderUrl } from "../../domain/providerUrl";
 import { providerChannel } from "../../domain/modelChannels";
+
+export function savedConnectionProfile(
+  connection: ProviderConnection,
+): ModelProviderProfile {
+  return {
+    version: 1,
+    connectionId: connection.id,
+    name: connection.provider,
+    baseUrl: connection.baseUrl ?? "",
+    model: connection.model ?? "",
+    protocol: connection.protocol,
+    authMode: connection.authMode,
+    channel: providerChannel(connection),
+    priority: connection.priority,
+  };
+}
 
 type ProviderDraft = {
   profile: ModelProviderProfile;
@@ -27,7 +44,15 @@ type ProviderDraft = {
 
 export function readModelProviderDraft(
   scope?: "official" | "relay" | "local",
+  fresh = false,
 ): ProviderDraft {
+  if (fresh) {
+    return {
+      profile: { version: 1, name: "", baseUrl: "", model: "", channel: scope },
+      credentialRef: "",
+      apiKey: "",
+    };
+  }
   let profile = readModelProviderProfile();
   const connections = readProviderConnections();
   const current = findModelProfileConnection(profile, connections);
@@ -42,17 +67,7 @@ export function readModelProviderDraft(
         isLocalProviderUrl(item.baseUrl),
     );
     profile = local?.baseUrl
-      ? {
-          version: 1,
-          connectionId: local.id,
-          name: local.provider,
-          baseUrl: local.baseUrl,
-          model: local.model ?? "",
-          protocol: local.protocol,
-          authMode: local.authMode,
-          channel: providerChannel(local),
-          priority: local.priority,
-        }
+      ? savedConnectionProfile(local)
       : {
           version: 1,
           name: "本地对话服务",
@@ -83,6 +98,7 @@ export function readModelProviderDraft(
 
 export default function useScopedModelProviderDraft({
   scope,
+  newConnection,
   profile,
   apiKey,
   credentialRef,
@@ -97,6 +113,7 @@ export default function useScopedModelProviderDraft({
   setConnection,
 }: {
   scope: "official" | "relay" | "local";
+  newConnection?: boolean;
   profile: ModelProviderProfile;
   apiKey: string;
   credentialRef: string;
@@ -136,7 +153,8 @@ export default function useScopedModelProviderDraft({
       credentialRef,
     };
     cancelRequest();
-    const next = draftsRef.current[scope] ?? readModelProviderDraft(scope);
+    const next =
+      draftsRef.current[scope] ?? readModelProviderDraft(scope, newConnection);
     setProfile(next.profile);
     setApiKey(next.apiKey);
     setCredentialRef(next.credentialRef);

@@ -35,8 +35,9 @@ export function useCanvasPreferences() {
       setPreferences((current) => ({ ...current, snapEnabled })),
     setShowConnections: (showConnections: boolean) =>
       setPreferences((current) => ({ ...current, showConnections })),
-    setBackgroundPattern: (backgroundPattern: "dots" | "grid") =>
-      setPreferences((current) => ({ ...current, backgroundPattern })),
+    setBackgroundPattern: (
+      backgroundPattern: CanvasPreferences["backgroundPattern"],
+    ) => setPreferences((current) => ({ ...current, backgroundPattern })),
     setBackgroundColor: (backgroundColor: string) =>
       setPreferences((current) => ({ ...current, backgroundColor })),
   };

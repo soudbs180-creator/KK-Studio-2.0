@@ -1,0 +1,22 @@
+{
+  "chat": "01a1a0f4-55e5-7a32-91d7-3d103b704da2",
+  "commandItems": [
+    "exec-46654858-7886-4a3e-96ba-b8baffbb81f1",
+    "exec-9ee62df1-f729-4603-8d0e-6cd52be0ae2d",
+    "exec-4e649423-2033-4b44-a9d3-a473fbe79eb4"
+  ],
+  "nativeParameters": {
+    "result": "PASS",
+    "projectId": "project-mw0p0eel-u90rdlte",
+    "runtime": "Tauri release",
+    "endpoint": "http://127.0.0.1:8188",
+    "originalPort": 18188,
+    "nativeGraphNodes": 7,
+    "restoredPrompt": "a blue frosted glass sphere on a warm wooden desk, studio photography",
+    "archivedOutputs": 1,
+    "reloadedOutputs": 1,
+    "source": "native-parameters4.log with reload-library followup",
+    "exeSha256": "1287d40eaaa0189819b0b23f8e7ec5747717c1aa453df6624022c59e68dc04d8",
+    "externalComfyUnaffected": true
+  }
+}

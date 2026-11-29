@@ -228,6 +228,10 @@ def health(base, manifest, fixture=None):
     names = entry_assets(base, files, "index.html")
     require(any(name.endswith(".js") for name in names) and any(name.endswith(".css") for name in names), "Missing main JS/CSS")
     names.update({"index.html", "build-info.json"})
+    if "dist/updates/latest.json" in files or "dist/download/index.html" in files:
+        require(all("dist/" + name in files for name in ("updates/latest.json", "download/index.html")),
+                "Incomplete desktop release")
+        names.update({"updates/latest.json", "download/index.html"})
     if "dist/mobile/index.html" in files:
         mobile = entry_assets(base, files, "mobile/index.html")
         require(any(name.endswith(".js") for name in mobile) and

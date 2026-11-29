@@ -1,0 +1,36 @@
+{
+  "lockSource": "cc222004d8b3104357854d9c6b7a331d0c52a869",
+  "lockSha256": "1690e6c98b470ead0f4d870d113e189facbe2af6f2c46de47d1f85e892933173",
+  "versions": {
+    "@modelcontextprotocol/sdk": "1.30.0",
+    "body-parser": "2.3.0",
+    "fast-uri": "3.1.8",
+    "hono": "4.13.8",
+    "@hono/node-server": "2.1.1",
+    "ip-address": "10.7.2",
+    "qs": "6.16.0"
+  },
+  "upstreamDeclarations": [
+    {
+      "commit": "0469a8198396c5e0608cefc3a4226afee6ebc9ef",
+      "path": "vendor/canvas-agent/UPSTREAM.md",
+      "sha256": "4287ad2cf7fc797dc02c5d089fe2fb2cd8c84b73af9c5b3e77bde1f3f9a9a113"
+    },
+    {
+      "commit": "0469a8198396c5e0608cefc3a4226afee6ebc9ef",
+      "path": "vendor/canvas-plugins/UPSTREAM.md",
+      "sha256": "27d2690aa879993d578b7625c44bf50ba97ff2db29f289ea58be35f6e666fdaf"
+    },
+    {
+      "commit": "0469a8198396c5e0608cefc3a4226afee6ebc9ef",
+      "path": "vendor/canvas-proxy/UPSTREAM.md",
+      "sha256": "6e02b13015c633bb35441def27d65a53ee0b8c35280e9d6daad77272c3796dc6"
+    }
+  ],
+  "currentSource": "e10cafbac962ff6d2187f0ba2ae92e36c0f79d32",
+  "currentPluginGate": {
+    "run": "plugin-permissions-current",
+    "sha256": "802d367aee2301cfb1bf9d39705e87ac4737c2f3bed04121ebdd2e55bcd8bc56",
+    "checksPassed": 8
+  }
+}

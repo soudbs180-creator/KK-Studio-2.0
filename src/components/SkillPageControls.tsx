@@ -1,12 +1,16 @@
-import type { RefObject } from "react";
+import UiIcon from "./UiIcon";
+import { useRef, type RefObject } from "react";
+import { Button } from "./ui";
+import { SlidingPillIndicator } from "./ui/SlidingPillIndicator";
 
-export type ExtensionView = "skills" | "connectors" | "partners";
+export type ExtensionView = "skills" | "plugins" | "connectors" | "partners";
 const VIEWS = [
   {
     id: "skills",
-    label: "Skill",
+    label: "技能",
     description: "把常用方法整理成可复用的指令。",
   },
+  { id: "plugins", label: "插件", description: "管理已安装插件。" },
   {
     id: "connectors",
     label: "MCP",
@@ -21,12 +25,13 @@ const VIEWS = [
 
 export default function SkillPageControls({
   view,
-  tab,
   query,
   status,
+  category,
+  categories,
+  onCategory,
   fileInput,
   onView,
-  onTab,
   onQuery,
   onCreate,
   onImport,
@@ -34,12 +39,13 @@ export default function SkillPageControls({
   onOpenModels,
 }: {
   view: ExtensionView;
-  tab: "catalog" | "mine";
   query: string;
   status: string;
+  category: string;
+  categories: string[];
+  onCategory: (category: string) => void;
   fileInput: RefObject<HTMLInputElement>;
   onView: (view: ExtensionView) => void;
-  onTab: (tab: "catalog" | "mine") => void;
   onQuery: (query: string) => void;
   onCreate: () => void;
   onImport: (file: File) => void;
@@ -47,47 +53,54 @@ export default function SkillPageControls({
   onOpenModels?: () => void;
 }) {
   const active = VIEWS.find((item) => item.id === view)!;
+  const titleTabs = useRef<HTMLDivElement>(null);
   return (
     <>
       <header className="catalog-page-header">
         <div>
           <h1>扩展</h1>
-          <p>{active.description}</p>
+          <p>
+            {view === "skills"
+              ? "管理技能、插件与 MCP，按需加入创作。"
+              : active.description}
+          </p>
         </div>
         <div className="catalog-page-actions">
           {view === "skills" && (
             <>
-              <button
-                type="button"
-                className="primary-button"
+              <Button
+                heightTier="32px"
+                variant="primary"
+                isPill
                 onClick={onCreate}
               >
-                新建本地 Skill
-              </button>
-              <button
-                type="button"
-                className="ui-button"
+                新建技能
+              </Button>
+              <Button
+                heightTier="32px"
+                isPill
                 onClick={() => fileInput.current?.click()}
               >
-                导入 Skill
-              </button>
+                导入
+              </Button>
             </>
           )}
           {view === "connectors" && (
-            <button
-              type="button"
-              className="primary-button"
+            <Button
+              heightTier="32px"
+              variant="primary"
+              isPill
               onClick={onOpenMcp}
               disabled={!onOpenMcp}
               title={!onOpenMcp ? "请从设置 › 扩展 › MCP 配置工具" : undefined}
             >
               配置 MCP
-            </button>
+            </Button>
           )}
           {view === "partners" && onOpenModels && (
-            <button type="button" className="ui-button" onClick={onOpenModels}>
+            <Button heightTier="32px" isPill onClick={onOpenModels}>
               模型接入
-            </button>
+            </Button>
           )}
           <input
             ref={fileInput}
@@ -102,96 +115,107 @@ export default function SkillPageControls({
           />
         </div>
       </header>
-      <div
-        className="catalog-page-tabs catalog-page-top-tabs"
-        role="tablist"
-        aria-label="扩展分类"
-      >
-        {VIEWS.map((item, index) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={view === item.id}
-            tabIndex={view === item.id ? 0 : -1}
-            aria-controls="extensions-catalog-panel"
-            id={`extensions-catalog-tab-${item.id}`}
-            onClick={() => onView(item.id)}
-            onKeyDown={(event) => {
-              const next =
-                event.key === "Home"
-                  ? 0
-                  : event.key === "End"
-                    ? VIEWS.length - 1
-                    : event.key === "ArrowRight"
-                      ? (index + 1) % VIEWS.length
-                      : event.key === "ArrowLeft"
-                        ? (index + VIEWS.length - 1) % VIEWS.length
-                        : -1;
-              if (next < 0) return;
-              event.preventDefault();
-              onView(VIEWS[next].id);
-              event.currentTarget.parentElement
-                ?.querySelectorAll<HTMLButtonElement>("[role='tab']")
-                .item(next)
-                .focus();
-            }}
-          >
-            {item.label}
-          </button>
-        ))}
+      <div className="catalog-page-rule" data-pencil-node="c2K1B" />
+      <div className="extensions-filter-bar" data-pencil-node="Z20jW1">
+        <div
+          className="catalog-page-tabs catalog-page-top-tabs"
+          ref={titleTabs}
+          role="tablist"
+          aria-label="扩展分类"
+        >
+          {VIEWS.map((item, index) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={view === item.id}
+              tabIndex={view === item.id ? 0 : -1}
+              aria-controls="extensions-catalog-panel"
+              id={`extensions-catalog-tab-${item.id}`}
+              onClick={() => onView(item.id)}
+              onKeyDown={(event) => {
+                const next =
+                  event.key === "Home"
+                    ? 0
+                    : event.key === "End"
+                      ? VIEWS.length - 1
+                      : event.key === "ArrowRight"
+                        ? (index + 1) % VIEWS.length
+                        : event.key === "ArrowLeft"
+                          ? (index + VIEWS.length - 1) % VIEWS.length
+                          : -1;
+                if (next < 0) return;
+                event.preventDefault();
+                onView(VIEWS[next].id);
+                event.currentTarget.parentElement
+                  ?.querySelectorAll<HTMLButtonElement>("[role='tab']")
+                  .item(next)
+                  .focus();
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+          <SlidingPillIndicator
+            containerRef={titleTabs}
+            activeKey={view}
+            variant="pill"
+          />
+        </div>
+        {view !== "plugins" && (
+          <div className="catalog-page-toolbar">
+            {view === "connectors" && (
+              <span className="extension-boundary">工具与服务</span>
+            )}
+            {view === "skills" && (
+              <details className="skill-filters">
+                <summary>{category === "全部" ? "筛选" : category}</summary>
+                <div
+                  className="catalog-categories"
+                  role="group"
+                  aria-label="Skill分类"
+                >
+                  {["全部", ...categories].map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className="ui-capsule"
+                      aria-pressed={category === item}
+                      onClick={() => onCategory(item)}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              </details>
+            )}
+            <label className="catalog-page-search">
+              <UiIcon name="search" size={16} />
+              <input
+                aria-label={`搜索 ${active.label}`}
+                value={query}
+                onChange={(event) => onQuery(event.target.value)}
+                placeholder={
+                  view === "skills"
+                    ? "搜索技能名称或用途"
+                    : `搜索 ${active.label}`
+                }
+              />
+            </label>
+          </div>
+        )}
       </div>
       {status && (
         <p className="catalog-page-status" role="status">
           {status}
         </p>
       )}
-      <div className="catalog-page-toolbar">
-        {view === "skills" ? (
-          <div
-            className="catalog-page-tabs"
-            role="tablist"
-            aria-label="Skill分类"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "catalog"}
-              onClick={() => onTab("catalog")}
-            >
-              全部 Skill
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "mine"}
-              onClick={() => onTab("mine")}
-            >
-              我的 Skill
-            </button>
-          </div>
-        ) : (
-          <span className="extension-boundary">
-            {view === "connectors" ? "工具与服务" : "任务角色"}
-          </span>
-        )}
-        <label className="catalog-page-search">
-          <span aria-hidden="true">⌕</span>
-          <input
-            aria-label={`搜索 ${active.label}`}
-            value={query}
-            onChange={(event) => onQuery(event.target.value)}
-            placeholder={`搜索 ${active.label}`}
-          />
-        </label>
-      </div>
-      {view !== "partners" && (
+      {view === "connectors" && (
         <details className="extension-help">
           <summary>使用说明</summary>
           <p>
-            {view === "skills"
-              ? "Skill 保存在当前设备，应用时把指令加入草稿。可导入 JSON / SKILL.md；启用不会自动执行脚本。"
-              : "MCP 用于连接工具。请在设置中配置受信任的服务；目录中的桌面连接器安装尚未接入。"}
+            MCP
+            用于连接工具。请在设置中配置受信任的服务；目录中的桌面连接器安装尚未接入。
           </p>
         </details>
       )}

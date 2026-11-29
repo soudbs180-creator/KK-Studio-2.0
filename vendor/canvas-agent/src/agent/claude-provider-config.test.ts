@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 
 import {
@@ -108,7 +111,9 @@ test("baseUrl 内嵌 userinfo 被拒绝", () => {
 
 // ── 编排（dry-run 不写盘）────────────────────────────────────────────────
 
-test("applyClaudeProviderConfig dry-run 返回合并结果且不写盘", () => {
+test("applyClaudeProviderConfig dry-run 返回合并结果且不写盘", (t) => {
+  const configDir = fs.mkdtempSync(path.join(os.tmpdir(), "kk-claude-config-"));
+  t.after(() => fs.rmSync(configDir, { recursive: true, force: true }));
   const result = applyClaudeProviderConfig(
     [
       {
@@ -127,8 +132,7 @@ test("applyClaudeProviderConfig dry-run 返回合并结果且不写盘", () => {
     ],
     {
       dryRun: true,
-      configDir:
-        "D:/kk-studio/.worktrees/TASK-PROV-004-claude-landing/.tmp-claude-test-unit",
+      configDir,
     },
   );
   assert.equal(result.dryRun, true);
@@ -149,8 +153,7 @@ test("applyClaudeProviderConfig dry-run 返回合并结果且不写盘", () => {
     [{ id: "bare", provider: "Bare", baseUrl: "https://bare.example.com" }],
     {
       dryRun: true,
-      configDir:
-        "D:/kk-studio/.worktrees/TASK-PROV-004-claude-landing/.tmp-claude-test-unit",
+      configDir,
     },
   );
   assert.ok(noModel.warnings.some((w) => w.includes("没有连接带 model")));

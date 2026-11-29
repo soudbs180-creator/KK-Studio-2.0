@@ -1,0 +1,41 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "w1-original-agent-canvas-complexity",
+      "platform": "cli",
+      "entryPoint": "原 W1 提交的 agentCanvas 源码与现用测量器",
+      "action": "读原 Git 位置并查看 applyAgentOpsToItems 复杂度。",
+      "expected": "原函数保持在 20 的上限内。",
+      "observed": "原函数复杂度实测为 2。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-complexity-and-windows-replace.txt"
+        }
+      ]
+    },
+    {
+      "id": "w1-atomic-windows-publication",
+      "platform": "cli",
+      "entryPoint": "Windows 上真实 runtime-package 发布入口和独立目录",
+      "action": "实际重命名候选和现有目录，在调用端注入短暂与永久文件错误，读回旧、新目录身份。",
+      "expected": "暂时拒绝有界重试，永久拒绝即时回滚，已有旧目录和 staging 可读。",
+      "observed": "短暂拒绝后第三次发布成功，旧版本备份存在。耗尽七次后恢复旧 runtime 并保留候选，永久拒绝只尝试一次。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-complexity-and-windows-replace.txt"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "public-capability-manifest-validation",
+      "platform": "cli",
+      "entryPoint": "Node 消费 creation-contracts 的公开 API",
+      "action": "向公开业务 schema 提交有效声明和四种错误声明，并单独编译无 DOM 契约包。",
+      "expected": "有效声明补齐默认字段且保持输入对象原值。精确 host 许可可读，错误身份、范围和未知字段拒绝。",
+      "observed": "有效 image.inpaint 保持原身份且补齐 enabled，四种无效输入各有结构化错误，契约包类型检查通过。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "public-contract-runtime.txt"
+        }
+      ]
+    }
+  ]
+}

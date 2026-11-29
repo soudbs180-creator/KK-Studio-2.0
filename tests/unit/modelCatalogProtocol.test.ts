@@ -47,6 +47,25 @@ test("model catalogs retain legacy identity but never cross protocol or authenti
       catalogForConnection({ ...connection, authMode: "none" }).length,
       0,
     );
+    const draftModel = { id: "draft-model", kind: "image" as const };
+    for (const draft of [
+      { ...connection, baseUrl: connection.baseUrl + " " },
+      { ...connection, protocol: "anthropic" as const },
+      { ...connection, authMode: "none" as const },
+      { ...connection, credentialRef: "other-reference" },
+    ]) {
+      assert.throws(() => saveModelCatalog(draft, [draftModel], true));
+      assert.equal(catalogForConnection(connection)[0].id, "key-scope-model");
+    }
+    saveModelCatalog(
+      connection,
+      [...catalogForConnection(connection), draftModel],
+      true,
+    );
+    assert.deepEqual(
+      catalogForConnection(connection).map((model) => model.id),
+      ["key-scope-model", "draft-model"],
+    );
     const local = {
       ...connection,
       protocol: "ollama" as const,

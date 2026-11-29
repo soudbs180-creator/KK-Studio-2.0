@@ -1,5 +1,10 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test, type Page } from "@playwright/test";
-import { openWorkspace, showCanvasNavigation } from "./helpers";
+import {
+  openWorkspace,
+  showCanvasNavigation,
+  panCanvasToRevealAction,
+} from "./helpers";
 
 const productionOrigin = "http://127.0.0.1:1423";
 
@@ -13,7 +18,7 @@ async function uploadImage(page: Page, node: ReturnType<Page["getByTestId"]>) {
 
 async function addSecondImage(page: Page) {
   await page.getByRole("button", { name: "添加资源" }).click();
-  await page.getByRole("menuitem", { name: "图片", exact: true }).click();
+  await addNodeChoice(page, "图片");
   const node = page.getByTestId(/^canvas-node-added-image-/).first();
   await uploadImage(page, node);
   return node;
@@ -55,11 +60,11 @@ test("two canvas images open a comparison and the slider supports keyboard steps
   ).toBeDisabled();
 
   const second = await addSecondImage(page);
-  await (
-    await imageActions(page, second)
-  )
-    .getByRole("button", { name: /加入对比/ })
-    .click();
+  const secondCompare = (await imageActions(page, second)).getByRole("button", {
+    name: /加入对比/,
+  });
+  await panCanvasToRevealAction(page, secondCompare);
+  await secondCompare.click();
   await expect(selection).toContainText("2/4");
   const open = selection.getByRole("button", { name: "打开对比" });
   const trayBox = (await selection.boundingBox())!;
@@ -69,7 +74,7 @@ test("two canvas images open a comparison and the slider supports keyboard steps
 
   const dialog = page.getByRole("dialog", { name: "图片对比" });
   await expect(dialog).toBeVisible();
-  await expect(dialog).toHaveCSS("background-color", "rgb(22, 22, 22)");
+  await expect(dialog).toHaveCSS("background-color", "rgb(20, 20, 22)");
   await expect
     .poll(async () => (await dialog.boundingBox())?.width ?? 0)
     .toBeGreaterThan(1000);
@@ -188,14 +193,16 @@ test("narrow canvas keeps the comparison controls reachable and slider draggable
     const firstCompare = (await imageActions(page, first)).getByRole("button", {
       name: /加入对比/,
     });
-    expect((await firstCompare.boundingBox())!.height).toBeCloseTo(32, 0);
+    expect((await firstCompare.boundingBox())!.height).toBeCloseTo(44, 0);
+    await panCanvasToRevealAction(page, firstCompare);
     await firstCompare.click();
     const second = await addSecondImage(page);
-    await (
-      await imageActions(page, second)
-    )
-      .getByRole("button", { name: /加入对比/ })
-      .click();
+    const secondCompare = (await imageActions(page, second)).getByRole(
+      "button",
+      { name: /加入对比/ },
+    );
+    await panCanvasToRevealAction(page, secondCompare);
+    await secondCompare.click();
     const selection = page.getByRole("region", { name: "图片对比选择" });
     await expect(
       selection.getByRole("button", { name: "打开对比" }),

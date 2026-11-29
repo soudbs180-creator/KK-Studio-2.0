@@ -1,0 +1,3 @@
+{"phase":"SDK tools/call","tools":["first"],"callCompleted":true}
+{"phase":"SDK tools/list changed","tools":["second"],"notifications":3}
+{"phase":"SDK tools withdrawn","tools":[]}

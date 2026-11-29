@@ -1,0 +1,44 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "bundle": "http://127.0.0.1:1423/assets/index-CFUigrdG.js",
+  "sourceHead": "adb6f13fbc20750ade8e03ad475b883e4d450411",
+  "before": {
+    "status": "plan_review",
+    "references": [],
+    "taskCount": 0,
+    "budgetEntries": 0
+  },
+  "after": {
+    "status": "result_review",
+    "workAssetId": "asset-9cce5151d8ea9d5816e1de3e",
+    "references": [
+      {
+        "id": "kvis-guide-8e00d1904eb77e377489061c9b02d2e5298408dc3b04c5c350c413d20ee79f55",
+        "assetId": "asset-9cce5151d8ea9d5816e1de3e",
+        "kind": "image",
+        "referenceOnly": true,
+        "mediaWidth": 1024,
+        "mediaHeight": 1024
+      }
+    ],
+    "taskCount": 0,
+    "budgetEntries": 0
+  },
+  "reopened": {
+    "status": "result_review",
+    "workAssetId": "asset-9cce5151d8ea9d5816e1de3e",
+    "references": [
+      {
+        "id": "kvis-guide-8e00d1904eb77e377489061c9b02d2e5298408dc3b04c5c350c413d20ee79f55",
+        "assetId": "asset-9cce5151d8ea9d5816e1de3e",
+        "kind": "image",
+        "referenceOnly": true,
+        "mediaWidth": 1024,
+        "mediaHeight": 1024
+      }
+    ],
+    "taskCount": 0,
+    "budgetEntries": 0
+  },
+  "providerRequests": []
+}

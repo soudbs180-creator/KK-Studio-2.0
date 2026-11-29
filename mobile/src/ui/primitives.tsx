@@ -1,9 +1,11 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { Action } from "./Action.tsx";
-import { radii, spacing, typography } from "./geometry.ts";
+import { radii, settingsGeometry, spacing, typography } from "./geometry.ts";
 import { Label } from "./Label.tsx";
 import { Icon } from "./Icon.tsx";
 import type { ReactNode } from "react";
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -22,13 +24,19 @@ export { Label } from "./Label.tsx";
 export { Action } from "./Action.tsx";
 export { Icon } from "./Icon.tsx";
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function Field({
+  label,
+  hideLabel = false,
+  ...props
+}: TextInputProps & { label: string; hideLabel?: boolean }) {
   const t = useTheme();
   return (
     <View style={{ gap: 8 }}>
-      <Label small muted>
-        {label}
-      </Label>
+      {!hideLabel && (
+        <Label small muted>
+          {label}
+        </Label>
+      )}
       <TextInput
         {...props}
         accessibilityLabel={label}
@@ -126,7 +134,9 @@ export function Header({
             label="返回"
             style={{ backgroundColor: t.surface, borderRadius: 24 }}
             onPress={() =>
-              router.canGoBack() ? router.back() : router.replace("/")
+              router.canGoBack()
+                ? router.back()
+                : router.replace(mobilePath("landing"))
             }
           />
         ) : (
@@ -138,7 +148,7 @@ export function Header({
           title
           selectable={false}
           numberOfLines={1}
-          style={{ textAlign: "center", fontSize: 18, lineHeight: 26 }}
+          style={{ ...typography.pageTitle, textAlign: "center" }}
         >
           {title}
         </Label>
@@ -217,15 +227,22 @@ export function Screen({
     content
   );
 }
-export function Content({ children }: { children: ReactNode }) {
+export function Content({
+  children,
+  settings = false,
+}: {
+  children: ReactNode;
+  settings?: boolean;
+}) {
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{
         padding: spacing.page,
+        paddingTop: settings ? settingsGeometry.pageTop : spacing.page,
         paddingBottom: 32,
-        gap: spacing.section,
+        gap: settings ? settingsGeometry.sectionGap : spacing.section,
         flexGrow: 1,
         width: "100%",
         maxWidth: 720,
@@ -240,25 +257,36 @@ export function Empty({
   title,
   description,
   children,
+  illustrated = false,
 }: {
   title: string;
   description: string;
   children?: ReactNode;
+  illustrated?: boolean;
 }) {
   const t = useTheme();
   return (
     <View
       style={{
-        flex: 1,
+        flex: illustrated ? undefined : 1,
         justifyContent: "center",
         alignItems: "center",
         gap: 14,
-        paddingVertical: 48,
+        paddingVertical: illustrated ? 16 : 48,
         paddingHorizontal: 16,
       }}
     >
       <View style={{ marginBottom: 4 }}>
-        <Icon name="sparkles" size={32} color={t.text} />
+        {illustrated ? (
+          <Image
+            accessible={false}
+            resizeMode="contain"
+            source={require("../../assets/pen/empty.png")}
+            style={{ width: 240, height: 176, maxWidth: "100%" }}
+          />
+        ) : (
+          <Icon name="sparkles" size={32} color={t.text} />
+        )}
       </View>
       <Label title style={{ textAlign: "center" }}>
         {title}
@@ -266,7 +294,11 @@ export function Empty({
       <Label muted small style={{ textAlign: "center", maxWidth: 300 }}>
         {description}
       </Label>
-      {children}
+      {illustrated && children ? (
+        <View style={{ width: "100%", maxWidth: 228 }}>{children}</View>
+      ) : (
+        children
+      )}
     </View>
   );
 }

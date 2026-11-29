@@ -22,6 +22,7 @@ const ports: Record<string, string> = {
   application: `export const useApplication=()=>globalThis.resultRuntime.application;`,
   primitives: `import {createElement} from 'react';import {View,Text,Pressable} from 'react-native-web';export const Card=({children})=>createElement(View,null,children);export const Content=Card,Screen=Card,Row=Card;export const Label=({children})=>createElement(Text,null,children);export const Header=({title})=>createElement(Text,null,title);export const Empty=({title,description})=>createElement(View,null,createElement(Text,null,title),createElement(Text,null,description));export const Field=()=>null;export const Action=({label,reason,disabled})=>createElement(View,null,createElement(Pressable,{disabled,accessibilityLabel:label},createElement(Text,null,label)),reason?createElement(Text,null,reason):null);`,
   action: `export const useAction=()=>({busy:false,run(){throw new Error('render must not dispatch actions')}});`,
+  chrome: `export {Header as PhoneHeader} from "../ui/primitives.tsx";`,
   sheet: `export const Sheet=()=>null;`,
   players: `export const LocalAudioPlayer=()=>null,LocalVideoPlayer=()=>null;`,
 };
@@ -126,6 +127,8 @@ async function render(
                   ),
                 ),
               };
+            if (path.endsWith("/PhoneChrome.tsx"))
+              return { path: "chrome", namespace: "port" };
             const key =
               path === "expo-router"
                 ? "router"

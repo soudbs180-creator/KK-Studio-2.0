@@ -1,0 +1,23 @@
+{
+  "round": 2,
+  "cases": [
+    {
+      "id": "gpu-original-transcript-byte-preservation",
+      "platform": "cli",
+      "entryPoint": "历史工具原始 stdout 归档与 Git 字节读回",
+      "action": "用 JSON 转义保存原终端换行，解码后与当年输出摘要比较。",
+      "expected": "从 Git 读回后恢复同一原始字节流及摘要。",
+      "observed": "原 2213 字节命令输出逐字节匹配，保留原生成、归档、回写和重开记录。首轮的证据保持原登记。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-transcript-byte-envelope.txt"
+        }
+      ]
+    }
+  ]
+}

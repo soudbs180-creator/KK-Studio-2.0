@@ -1,9 +1,32 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from "react";
+import UiIcon from "../UiIcon";
 import { createPortal } from "react-dom";
 import type { CanvasCollectionItem } from "../../domain/canvasItems";
-import { cardLayout } from "../../domain/canvasGraph";
+import {
+  cardLayout,
+  cardVisualBounds,
+  connectionPath,
+} from "../../domain/canvasGraph";
 import type { Point } from "../../domain/canvasViewport";
 import type { AddMenuRequest } from "./useCanvasAddMenu";
+
+// Node presentation can scale X and Y independently. The ratios already
+// include that presentation; screen width supplies the shared viewport zoom.
+function screenBody(node: HTMLElement): DOMRect {
+  const box = node.getBoundingClientRect();
+  return new DOMRect(
+    box.x + Number(node.dataset.bodyLeft) * box.width,
+    box.y + Number(node.dataset.bodyTop) * box.width,
+    Number(node.dataset.bodyWidth) * box.width,
+    Number(node.dataset.bodyHeight) * box.width,
+  );
+}
 
 type Drag = {
   pointerId: number;
@@ -34,6 +57,17 @@ export default function NodeActions({
   const [preview, setPreview] = useState<Drag | null>(null);
   const [active, setActive] = useState(false);
   const [magnet, setMagnet] = useState({ x: 0, y: 0 });
+  useEffect(() => {
+    const button = trigger.current;
+    const preventDragScroll = (event: TouchEvent) => {
+      if (drag.current?.moved) event.preventDefault();
+    };
+    // React 的 touchmove 委托为 passive，拖出连线时需在源按钮取消原生滚动。
+    button?.addEventListener("touchmove", preventDragScroll, {
+      passive: false,
+    });
+    return () => button?.removeEventListener("touchmove", preventDragScroll);
+  }, []);
   function cancel(): void {
     const current = drag.current;
     drag.current = null;
@@ -73,24 +107,35 @@ export default function NodeActions({
       const moved =
         current.moved ||
         Math.hypot(to.x - current.origin.x, to.y - current.origin.y) > 4;
-      drag.current = { ...current, to, moved };
-      setPreview(moved ? drag.current : null);
       const target = nodeAtPoint(to.x, to.y);
       const targetId = target?.dataset.nodeId;
+      const body = target && targetId !== item.id ? screenBody(target) : null;
+      drag.current = {
+        ...current,
+        to: body ? { x: body.left, y: body.y + body.height / 2 } : to,
+        moved,
+      };
+      setPreview(moved ? drag.current : null);
       onConnectionTargetChange?.(
         item.id,
         moved && targetId && targetId !== item.id ? targetId : null,
       );
     } else if (!event.buttons && event.pointerType !== "touch") {
-      const box = trigger.current!.getBoundingClientRect();
+      const buttonEl = trigger.current!;
+      const box = buttonEl.getBoundingClientRect();
+      const stageScale =
+        parseFloat(
+          getComputedStyle(buttonEl).getPropertyValue("--canvas-scale"),
+        ) || 1;
+      const visualSpanScreen = cardVisualBounds(item).height * stageScale;
+      const maxVerticalFollow = Math.max(18, visualSpanScreen / 2 - 14);
+      const centerX = box.x + box.width / 2;
+      const centerY = box.y + box.height / 2;
       setMagnet({
-        x: Math.max(
-          -10,
-          Math.min(10, (event.clientX - box.x - box.width / 2) * 0.45),
-        ),
+        x: Math.max(-8, Math.min(14, (event.clientX - centerX) * 0.48)),
         y: Math.max(
-          -16,
-          Math.min(16, (event.clientY - box.y - box.height / 2) * 0.45),
+          -maxVerticalFollow,
+          Math.min(maxVerticalFollow, (event.clientY - centerY) * 0.88),
         ),
       });
     }
@@ -132,41 +177,38 @@ export default function NodeActions({
     });
   }
   function nodeAtPoint(x: number, y: number): HTMLElement | null {
-    const hit = document.elementFromPoint(x, y);
-    if (hit?.closest(".canvas-hud,.canvas-toolbar,.conversation-panel"))
+    const hits = document.elementsFromPoint(x, y);
+    const canvas = trigger.current?.closest(".canvas");
+    if (
+      !canvas ||
+      hits[0]?.closest(".canvas") !== canvas ||
+      hits[0].closest(".canvas-hud,.canvas-toolbar,.conversation-panel")
+    )
       return null;
-    const direct = hit?.closest<HTMLElement>(
-      ".image-preview,.video-placeholder,.demo-result-node,.creation-composer",
+    const nodes = new Set(
+      hits.map((hit) => hit.closest<HTMLElement>("[data-canvas-node]")),
     );
-    if (direct) return direct.closest<HTMLElement>("[data-canvas-node]");
-    /* Image cards keep their outer shell transparent to pointer events. Check
-       the visible body rectangles as a fallback, while leaving the label,
-       composer and empty world space available for the add menu. */
-    const candidates = [
-      ...document.querySelectorAll<HTMLElement>("[data-canvas-node]"),
-    ];
-    return (
-      candidates.reverse().find((node) => {
-        const body = node.querySelector<HTMLElement>(
-          ".image-preview,.video-placeholder,.demo-result-node,.creation-composer",
-        );
-        if (!body) return false;
-        const box = body.getBoundingClientRect();
-        return (
-          x >= box.left && x <= box.right && y >= box.top && y <= box.bottom
-        );
-      }) ?? null
-    );
+    for (const node of nodes) {
+      if (!node || !canvas.contains(node)) continue;
+      const box = screenBody(node);
+      if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom)
+        return node;
+    }
+    return null;
   }
+  const visual = cardVisualBounds(item);
   const anchor = cardLayout(item).anchor;
-  const bend = preview
-    ? Math.max(48, Math.abs(preview.to.x - preview.from.x) * 0.45)
-    : 0;
   return (
     <>
       <div
         className="node-actions"
-        style={{ left: anchor.x, top: anchor.y }}
+        style={
+          {
+            left: anchor.x,
+            top: anchor.y,
+            "--node-follow-span": `${Math.max(72, Math.round(visual.height))}px`,
+          } as CSSProperties
+        }
         onWheel={(event) => event.stopPropagation()}
       >
         <button
@@ -181,13 +223,20 @@ export default function NodeActions({
             event.stopPropagation();
             suppressClick.current = false;
             setActive(true);
-            const box = event.currentTarget.getBoundingClientRect();
+            const host =
+              event.currentTarget.closest<HTMLElement>("[data-canvas-node]");
+            if (!host) return;
+            const box = host.getBoundingClientRect();
+            const scale = box.width / cardLayout(item).width;
             const point = { x: event.clientX, y: event.clientY };
             drag.current = {
               pointerId: event.pointerId,
               origin: point,
               to: point,
-              from: { x: box.x - 8, y: box.y + box.height / 2 },
+              from: {
+                x: box.x + anchor.x * scale,
+                y: box.y + anchor.y * scale,
+              },
               moved: false,
             };
             event.currentTarget.focus({ preventScroll: true });
@@ -210,7 +259,7 @@ export default function NodeActions({
             }
             const box = event.currentTarget.getBoundingClientRect();
             onOpenMenu({
-              client: { x: box.right + 6, y: box.top },
+              client: { x: box.right + magnet.x + 6, y: box.top + magnet.y },
               trigger: event.currentTarget,
               parentId: item.id,
             });
@@ -220,7 +269,9 @@ export default function NodeActions({
             className="node-add-visual"
             style={{ translate: `${magnet.x}px ${magnet.y}px` }}
           >
-            <span className="node-port-plus" aria-hidden="true" />
+            <span className="node-port-plus" aria-hidden="true">
+              <UiIcon name="plus" size={12} />
+            </span>
           </span>
         </button>
       </div>
@@ -231,9 +282,7 @@ export default function NodeActions({
             aria-hidden="true"
             data-testid="connection-drag-preview"
           >
-            <path
-              d={`M ${preview.from.x} ${preview.from.y} C ${preview.from.x + bend} ${preview.from.y}, ${preview.to.x - bend} ${preview.to.y}, ${preview.to.x} ${preview.to.y}`}
-            />
+            <path d={connectionPath(preview.from, preview.to)} />
           </svg>,
           document.body,
         )}

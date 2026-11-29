@@ -40,7 +40,7 @@ function desktopEntry(html) {
     )
     .replace(
       /<body\b[^>]*>/i,
-      '$&\n    <noscript><p>请启用 JavaScript 使用 KK Studio。<a href="/mobile/">手机端</a> · <a href="/?view=desktop">桌面端</a></p></noscript>',
+      '$&\n    <noscript><p>请启用 JavaScript 使用 KK Design。<a href="/mobile/">手机端</a> · <a href="/?view=desktop">桌面端</a></p></noscript>',
     );
 }
 

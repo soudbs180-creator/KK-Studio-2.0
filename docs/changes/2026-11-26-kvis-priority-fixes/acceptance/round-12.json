@@ -1,0 +1,19 @@
+{
+  "round": 12,
+  "cases": [
+    {
+      "id": "approved-original-to-editable-product-draft",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan → 产品档案与参考图 → 从标准图新建",
+      "action": "选一张归档标准图，依次测试取消、格式错误和正常响应，再补全未知项并保存。",
+      "expected": "确认前零请求，原件与选择一致，异常不写档案，未知信息可查看并手动补充。",
+      "observed": "取消零发送。失败和成功两次各发送一张相同 SHA-256 的原件。未知配色留空，保存后档案和试稿版次均可重开复查。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        { "type": "screenshot", "file": "analysis-review.jpg" },
+        { "type": "runtime-log", "file": "runtime.txt" }
+      ]
+    }
+  ]
+}

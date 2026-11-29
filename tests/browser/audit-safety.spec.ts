@@ -22,7 +22,10 @@ for (const width of [1920, 390]) {
         exact: true,
       });
       await expect(item).toBeDisabled();
-      await expect(item).toHaveAttribute("title", /尚未完成/);
+      await expect(item).toHaveAttribute(
+        "title",
+        name === "新建窗口" ? "此桌面只使用一个工作台。" : /尚未完成/,
+      );
     }
     await page.screenshot({
       path: testInfo.outputPath("disabled-chat-entries.png"),
@@ -77,7 +80,7 @@ test("受保护历史聊天可切换查看，重开仍保留原始快照", async
     [390, 480],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.getByRole("button", { name: "个人信息", exact: true }).click();
+    await page.getByRole("button", { name: /，本地登录$/ }).click();
     await page
       .locator(".account-popup")
       .getByRole("button", { name: "查看", exact: true })

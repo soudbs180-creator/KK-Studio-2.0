@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p4-remaining-original-import-graph",
+      "platform": "cli",
+      "entryPoint": "原 P4 提交的架构审查入口",
+      "action": "以 P3 基线扫描 P4 原始生产依赖图并核对公开入口和原 CSS 路径。",
+      "expected": "其余跨切片深层引用不增加，R1、R3、R4 清零，样式文件保持。",
+      "observed": "原依赖图报告 R1、R3、R4 均为零，原阶段基准对比没有新增违规。原 Git 差异没有样式源码。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-p4-architecture.txt"
+        }
+      ]
+    }
+  ]
+}

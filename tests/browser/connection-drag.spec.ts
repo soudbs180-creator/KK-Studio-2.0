@@ -1,3 +1,4 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test, type Page } from "@playwright/test";
 import { openWorkspace, showCanvasNavigation } from "./helpers";
 
@@ -89,6 +90,11 @@ test("不同缩放下图片和两张视频连接均落在可见侧边正中", as
         ];
       });
     });
+    if (scale === "100%")
+      await test.info().attach("本地画布连线", {
+        body: await page.screenshot(),
+        contentType: "image/png",
+      });
     for (const delta of deltas.flat())
       expect(Math.abs(delta)).toBeLessThan(0.1);
   }
@@ -112,7 +118,7 @@ test("加号区域磁吸，拖动只预览，释放后选类型才创建并连�
     await port
       .locator(".node-port-plus")
       .evaluate((el) => getComputedStyle(el).width),
-  ).toBe("11.75px");
+  ).toBe("12px");
   await beginDrag(page);
   await expect(page.getByTestId("connection-drag-preview")).toBeVisible();
   await expect(page.locator(".add-node-menu")).toHaveCount(0);
@@ -130,15 +136,37 @@ test("加号区域磁吸，拖动只预览，释放后选类型才创建并连�
   const menu = page.getByRole("menu", { name: "新增下游卡片" });
   await expect(menu).toBeVisible();
   await expect(page.getByTestId("connection-drag-preview")).toHaveCount(0);
-  expect(await menu.boundingBox()).toMatchObject({ width: 296, height: 586 });
-  await expect(menu.getByRole("menuitem")).toHaveCount(12);
-  await expect(
-    menu.getByRole("menuitem", { name: "表格", exact: true }),
-  ).toBeDisabled();
-  await expect(
-    menu.getByRole("menuitem", { name: "表格", exact: true }),
-  ).toHaveAttribute("title", "表格编辑器尚未接入");
-  await menu.getByRole("menuitem", { name: "视频", exact: true }).click();
+  // Pen AJPbt defines the desktop frame and SQ6VW the audio row.
+  expect(await menu.boundingBox()).toMatchObject({ width: 360 });
+  expect(
+    (
+      await menu
+        .getByRole("menuitem", { name: "音频", exact: true })
+        .boundingBox()
+    )?.height,
+  ).toBe(72);
+  const labels = await menu
+    .getByRole("menuitem")
+    .evaluateAll((items) =>
+      items.map((item) => item.getAttribute("aria-label")).sort(),
+    );
+  expect(labels).toEqual(
+    [
+      "文本",
+      "表格",
+      "图片",
+      "视频",
+      "音频",
+      "视频剪辑",
+      "ComfyUI 工作流",
+      "3D 导演镜头台",
+      "插件",
+    ].sort(),
+  );
+  await menu.getByRole("menuitem", { name: "表格", exact: true }).click();
+  await expect(menu.getByText("组织结构化内容；当前未接入")).toBeVisible();
+  await expect(menu.getByRole("button", { name: "暂不可用" })).toBeDisabled();
+  await addNodeChoice(menu, "视频");
   const created = page.getByTestId(/^canvas-node-added-video-/).nth(0);
   await expect(created).toBeFocused();
   await expect(page.getByTestId(/^connector-added-video-/)).toHaveCount(1);
@@ -174,10 +202,41 @@ test("新增节点同事件连线仍遵守参考图能力限制", async ({ page 
     .getByRole("menu", { name: "新增下游卡片" })
     .getByRole("menuitem", { name: "图片", exact: true })
     .click();
+  await page.getByRole("button", { name: "添加图片", exact: true }).click();
   await expect(
     page.getByTestId(/^canvas-node-added-image-/).nth(0),
   ).toBeVisible();
   await expect(page.getByTestId(/^connector-added-image-/)).toHaveCount(0);
+});
+
+test("拖动时曲线吸附到目标左侧中点", async ({ page }) => {
+  await openWorkspace(page);
+  const source = (await page
+    .getByTestId("canvas-node-image")
+    .locator(".image-preview")
+    .boundingBox())!;
+  const target = (await page
+    .getByTestId("canvas-node-video1")
+    .locator(".video-placeholder")
+    .boundingBox())!;
+  await beginDrag(page);
+  await page.mouse.move(target.x + 10, target.y + 16, { steps: 6 });
+  const preview = page.getByTestId("connection-drag-preview").locator("path");
+  await expect(preview).toHaveAttribute("d", /^M[^C]+C/i);
+  const [first, last] = await preview.evaluate((node) => {
+    const curve = node as SVGPathElement;
+    return [0, curve.getTotalLength()].map((distance) => {
+      const point = curve
+        .getPointAtLength(distance)
+        .matrixTransform(curve.getScreenCTM()!);
+      return { x: point.x, y: point.y };
+    });
+  });
+  expect(first.x).toBeCloseTo(source.x + source.width, 1);
+  expect(first.y).toBeCloseTo(source.y + source.height / 2, 1);
+  expect(last.x).toBeCloseTo(target.x, 1);
+  expect(last.y).toBeCloseTo(target.y + target.height / 2, 1);
+  await page.mouse.up();
 });
 
 test("拖出取消和无效区域释放无残留，键盘随后仍能打开菜单", async ({ page }) => {
@@ -239,12 +298,12 @@ test("底栏、空白双击与下游共用菜单；窄屏和减弱动态可用",
     ).toBeFocused();
     await page.keyboard.press("ArrowDown");
     await expect(
-      menu.getByRole("menuitem", { name: "图片", exact: true }),
+      menu.getByRole("menuitem", { name: "表格", exact: true }),
     ).toBeFocused();
     await page.keyboard.press("End");
     // Plugins activate asynchronously; End targets the current last enabled item.
     await expect(
-      menu.locator('button[role="menuitem"]:enabled').last(),
+      menu.getByRole("button", { name: "创作工具", exact: true }),
     ).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(
@@ -272,7 +331,7 @@ test("平移缩放后按释放点创建文本，结果连线居中并保留原�
   const releasePoint = await findBlankCanvasPoint(page);
   await page.mouse.move(releasePoint.x, releasePoint.y, { steps: 5 });
   await page.mouse.up();
-  await page.getByRole("menuitem", { name: "文本", exact: true }).click();
+  await addNodeChoice(page, "文本");
   const text = page.getByTestId(/^canvas-node-added-text-/).nth(0);
   const body = (await text.locator(".demo-result-node").boundingBox())!;
   expect(Math.abs(body.x - releasePoint.x)).toBeLessThanOrEqual(1);
@@ -280,7 +339,7 @@ test("平移缩放后按释放点创建文本，结果连线居中并保留原�
     Math.abs(body.y + body.height / 2 - releasePoint.y),
   ).toBeLessThanOrEqual(1);
   await text.locator(".node-add-follow").click();
-  await page.getByRole("menuitem", { name: "音频", exact: true }).click();
+  await addNodeChoice(page, "音频");
   const deltas = await page
     .getByTestId(/^connector-added-audio-/)
     .evaluate((el) => {
@@ -323,6 +382,7 @@ test("触屏加号可拖出释放，菜单保持44px以上行高并可点选", a
   await openWorkspace(page);
   await page.getByRole("button", { name: "添加资源", exact: true }).tap();
   await page.getByRole("menuitem", { name: "文本", exact: true }).tap();
+  await page.getByRole("button", { name: "添加文本", exact: true }).tap();
   const port = page
     .getByTestId(/^canvas-node-added-text-/)
     .nth(0)
@@ -354,6 +414,7 @@ test("触屏加号可拖出释放，菜单保持44px以上行高并可点选", a
       .boundingBox())!.height,
   ).toBeGreaterThanOrEqual(44);
   await menu.getByRole("menuitem", { name: "音频", exact: true }).tap();
+  await menu.getByRole("button", { name: "添加音频", exact: true }).tap();
   await expect(page.getByTestId(/^connector-added-audio-/)).toHaveCount(1);
   await expect(page.getByTestId("connection-drag-preview")).toHaveCount(0);
   await expect(page.locator("[data-canvas-node]")).toHaveCount(5);

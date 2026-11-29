@@ -1,3 +1,5 @@
+import { chooseCliTool } from "./helpers";
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 async function ownFixtureThread(page: import("@playwright/test").Page) {
   await expect
     .poll(() =>
@@ -24,7 +26,12 @@ async function ownFixtureThread(page: import("@playwright/test").Page) {
   await page.locator(".project-library-card").filter({ hasText: name }).click();
 }
 import { expect, test } from "@playwright/test";
-import { expandSidebar, openWorkspace } from "./helpers";
+import {
+  openModelChannel,
+  openConversationOptions,
+  expandSidebar,
+  openWorkspace,
+} from "./helpers";
 import { showCanvasNavigation } from "./helpers";
 import { startAgentServer } from "../helpers/agentServer";
 import {
@@ -39,6 +46,12 @@ import {
   cssRgb,
   themeTokens,
 } from "../helpers/designSystem";
+
+async function openAdvancedConnection(page: import("@playwright/test").Page) {
+  await openModelChannel(page, "CLI 直连");
+  await chooseCliTool(page, "Codex CLI");
+  await page.getByText("高级连接选项", { exact: true }).click();
+}
 
 async function openPromptLibrary(page: import("@playwright/test").Page) {
   if (page.viewportSize()!.width < 768) {
@@ -55,13 +68,13 @@ async function openPromptLibrary(page: import("@playwright/test").Page) {
   return trigger;
 }
 
-test("text templates change visible input while audio exposes only its demo capability", async ({
+test("text templates change visible input while audio guides model configuration", async ({
   page,
 }) => {
   await openWorkspace(page);
   await showCanvasNavigation(page);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "文本", exact: true }).click();
+  await addNodeChoice(page, "文本");
   const textNode = page
     .locator('.canvas-node[data-node-id^="added-text-"]')
     .last();
@@ -79,14 +92,14 @@ test("text templates change visible input while audio exposes only its demo capa
   );
   await expect(textNode.getByLabel("文案提示词")).not.toHaveValue(/剧本/);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "音频", exact: true }).click();
+  await addNodeChoice(page, "音频");
   const audio = page
     .locator('.canvas-node[data-node-id^="added-audio-"]')
     .last();
   await expect(audio.getByRole("group", { name: "文案创作方式" })).toHaveCount(
     0,
   );
-  await expect(audio).toContainText("本地演示");
+  await expect(audio).toContainText("配置音频模型连接");
 });
 
 test("Agent controls match the vendor protocol fixture, with error feedback and no fallback", async ({
@@ -96,9 +109,11 @@ test("Agent controls match the vendor protocol fixture, with error feedback and 
   try {
     await openWorkspace(page);
     const panel = page.locator(".conversation-panel");
+    await openConversationOptions(page);
     await panel.getByLabel("执行方式").selectOption("codex");
+    await openConversationOptions(page);
     await panel.getByRole("button", { name: "连接设置", exact: true }).click();
-    await page.getByText("高级连接选项", { exact: true }).click();
+    await openAdvancedConnection(page);
     await page.getByLabel("Agent 地址").fill(server.url);
     await page.getByLabel("连接 Token", { exact: true }).fill("fixture-token");
     await expect(
@@ -107,7 +122,7 @@ test("Agent controls match the vendor protocol fixture, with error feedback and 
     await page.getByRole("button", { name: "连接 Agent", exact: true }).click();
     await expect(
       page
-        .getByRole("dialog", { name: "设置" })
+        .getByRole("region", { name: "设置" })
         .getByRole("button", { name: "已连接", exact: true }),
     ).toBeVisible();
     await expect
@@ -211,11 +226,13 @@ for (const status of ["idle", "warning"] as const) {
       await openWorkspace(page);
       if (status !== "idle") await ownFixtureThread(page);
       const panel = page.locator(".conversation-panel");
+      await openConversationOptions(page);
       await panel.getByLabel("执行方式").selectOption("codex");
+      await openConversationOptions(page);
       await panel
         .getByRole("button", { name: "连接设置", exact: true })
         .click();
-      await page.getByText("高级连接选项", { exact: true }).click();
+      await openAdvancedConnection(page);
       await page.getByLabel("Agent 地址").fill(server.url);
       await page
         .getByLabel("连接 Token", { exact: true })
@@ -225,7 +242,7 @@ for (const status of ["idle", "warning"] as const) {
         .click();
       await expect(
         page
-          .getByRole("dialog", { name: "设置" })
+          .getByRole("region", { name: "设置" })
           .getByRole("button", { name: "已连接", exact: true }),
       ).toBeVisible();
       await page.keyboard.press("Escape");
@@ -259,6 +276,7 @@ for (const status of ["idle", "warning"] as const) {
             await page
               .getByRole("button", { name: "打开对话", exact: true })
               .click();
+          await openConversationOptions(page);
           await expect(
             panel.locator(".chat-agent-controls .is-primary"),
           ).toHaveCount(1);
@@ -390,9 +408,11 @@ test("migrated chat keeps its thread and disables advanced session replacement",
       )
       .toEqual({ version: 3, thread: "fixture-thread", rootThread: false });
     const panel = page.locator(".conversation-panel");
+    await openConversationOptions(page);
     await panel.getByLabel("执行方式").selectOption("codex");
+    await openConversationOptions(page);
     await panel.getByRole("button", { name: "连接设置", exact: true }).click();
-    await page.getByText("高级连接选项", { exact: true }).click();
+    await openAdvancedConnection(page);
     await page.getByLabel("Agent 地址").fill(server.url);
     await page.getByLabel("连接 Token", { exact: true }).fill("fixture-token");
     await page.getByRole("button", { name: "连接 Agent", exact: true }).click();
@@ -405,6 +425,7 @@ test("migrated chat keeps its thread and disables advanced session replacement",
         .getByRole("button", { name: "已连接", exact: true }),
     ).toBeDisabled();
     await page.keyboard.press("Escape");
+    await openConversationOptions(page);
     const connected = panel.getByRole("button", {
       name: "已连接",
       exact: true,
@@ -492,11 +513,13 @@ for (const action of ["interrupt", "turn"] as const) {
       await openWorkspace(page);
       await ownFixtureThread(page);
       const panel = page.locator(".conversation-panel");
+      await openConversationOptions(page);
       await panel.getByLabel("执行方式").selectOption("codex");
+      await openConversationOptions(page);
       await panel
         .getByRole("button", { name: "连接设置", exact: true })
         .click();
-      await page.getByText("高级连接选项", { exact: true }).click();
+      await openAdvancedConnection(page);
       await page.getByLabel("Agent 地址").fill(server.url);
       await page
         .getByLabel("连接 Token", { exact: true })
@@ -506,7 +529,7 @@ for (const action of ["interrupt", "turn"] as const) {
         .click();
       await expect(
         page
-          .getByRole("dialog", { name: "设置" })
+          .getByRole("region", { name: "设置" })
           .getByRole("button", { name: "已连接", exact: true }),
       ).toBeVisible();
       await page.keyboard.press("Escape");
@@ -518,9 +541,11 @@ for (const action of ["interrupt", "turn"] as const) {
         })
         .click();
       await expect.poll(() => intercepted).toBe(true);
+      await openConversationOptions(page);
       await panel
         .getByRole("button", { name: "连接设置", exact: true })
         .click();
+      await openAdvancedConnection(page);
       const disconnect = page.getByRole("button", {
         name: "断开",
         exact: true,
@@ -541,7 +566,7 @@ for (const action of ["interrupt", "turn"] as const) {
         .click();
       await expect(
         page
-          .getByRole("dialog", { name: "设置" })
+          .getByRole("region", { name: "设置" })
           .getByRole("button", { name: "已连接", exact: true }),
       ).toBeVisible();
       await page.keyboard.press("Escape");
@@ -620,7 +645,7 @@ for (const width of [768, 1920]) {
     });
     await page.goto("/");
     const opener = await openPromptLibrary(page);
-    const dialog = page.getByRole("dialog", { name: "提示词库" });
+    const dialog = page.getByRole("region", { name: "提示词库" });
     await dialog.getByRole("button", { name: "加载来源" }).click();
     await expect(dialog.getByRole("status")).toContainText("15 条");
     await dialog.locator(".prompt-library-item").first().click();
@@ -685,9 +710,9 @@ test("plugin menu reflects installed canvas plugins and opens their manager", as
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page
     .getByRole("navigation", { name: "设置分类" })
-    .getByRole("button", { name: "扩展", exact: true })
+    .getByRole("button", { name: "扩展与 MCP", exact: true })
     .click();
-  await page.getByRole("tab", { name: "MCP 工具", exact: true }).click();
+  await page.getByRole("button", { name: "管理插件", exact: true }).click();
   await expect(page.getByRole("heading", { name: "已安装插件" })).toBeVisible();
 });
 
@@ -711,7 +736,7 @@ test("prompt library searches, previews and appends text without submitting", as
   await page.goto("/");
   await page.getByLabel("创作提示词").fill("现有草稿");
   await openPromptLibrary(page);
-  const dialog = page.getByRole("dialog", { name: "提示词库" });
+  const dialog = page.getByRole("region", { name: "提示词库" });
   await dialog.getByRole("button", { name: "加载来源" }).click();
   await dialog.getByRole("searchbox", { name: "搜索提示词" }).fill("光影");
   await dialog.getByRole("button", { name: "光影产品", exact: true }).click();
@@ -728,8 +753,10 @@ test("disconnected Agent preserves the canonical draft and cannot submit to imag
 }) => {
   await openWorkspace(page);
   const panel = page.locator(".conversation-panel");
+  await openConversationOptions(page);
   await panel.getByLabel("执行方式").selectOption("direct");
   await panel.getByLabel("对话内容").fill("图片草稿");
+  await openConversationOptions(page);
   await panel.getByLabel("执行方式").selectOption("codex");
   await expect(panel.getByLabel("对话内容")).toHaveValue("图片草稿");
   await expect(
@@ -751,9 +778,11 @@ test("disconnected Agent preserves the canonical draft and cannot submit to imag
   await panel.getByRole("button", { name: "发送消息" }).click();
   await expect(panel.getByRole("alert")).toContainText("连接");
   await expect(panel.locator(".start-attachment-chip")).toHaveCount(1);
+  await openConversationOptions(page);
   await panel.getByLabel("执行方式").selectOption("direct");
   await expect(panel.getByLabel("对话内容")).toHaveValue("读取当前画布");
   await expect(panel.locator(".start-attachment-chip")).toHaveCount(1);
+  await openConversationOptions(page);
   await panel.getByLabel("执行方式").selectOption("codex");
   await expect(panel.getByLabel("对话内容")).toHaveValue("读取当前画布");
   await expect(panel.locator(".start-attachment-chip")).toContainText(

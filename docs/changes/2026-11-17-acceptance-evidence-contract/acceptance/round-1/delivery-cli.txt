@@ -1,0 +1,8 @@
+First round 703a012ce67d4a0a126970e2e24b8f1ef76c5f23 -> c4e9500c100a988476f576ffa94de0e64753db76
+Delivery: 9 files; 0 violations. Structure only; not proof of review quality.
+Rewrite 703a012ce67d4a0a126970e2e24b8f1ef76c5f23 -> f2a9f27cda1eca24bbe7e3cadf5a48b2698630ec
+docs/changes/2026-11-17-oss-live-pilot/acceptance/round-1.json: submitted round evidence is immutable; append a new round.
+Delivery: 9 files; 1 violations. Structure only; not proof of review quality.
+Append c4e9500c100a988476f576ffa94de0e64753db76 -> afccd962788f0dae803fe2bc00642c44442ecc88
+Delivery: 11 files; 0 violations. Structure only; not proof of review quality.
+Expected exit 0/1/0, observed 0/1/0

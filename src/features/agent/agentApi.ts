@@ -10,6 +10,7 @@ import type {
   AgentTurnResponse,
   AgentExecutionScope,
 } from "./agentTypes.ts";
+import type { ProjectedMcpCatalog } from "../mcp/index.ts";
 
 export class AgentApiError<T = unknown> extends Error {
   readonly status: number;
@@ -38,6 +39,7 @@ export type AgentApiClientOptions = {
   endpoint: string;
   token: string;
   clientId: string;
+  clientBinding?: string;
   fetcher?: typeof fetch;
   signal?: AbortSignal;
   scope?: AgentExecutionScope;
@@ -62,6 +64,16 @@ export function agentEndpoint(value: string): string {
 export function createAgentApi(options: AgentApiClientOptions) {
   const fetchImpl = options.fetcher ?? fetch;
   const endpoint = agentEndpoint(options.endpoint.trim());
+  const scopeHeaders = {
+    "x-canvas-agent-token": options.token.trim(),
+    "x-canvas-agent-client": options.clientId,
+    ...(options.clientBinding
+      ? { "x-kk-client-binding": options.clientBinding }
+      : {}),
+    ...(options.scope
+      ? { "x-canvas-agent-scope": JSON.stringify(options.scope) }
+      : {}),
+  };
   async function request<T>(
     path: string,
     body?: unknown,
@@ -70,15 +82,7 @@ export function createAgentApi(options: AgentApiClientOptions) {
     const response = await fetchImpl(endpoint + path, {
       method: body === undefined ? "GET" : "POST",
       headers: {
-        ...(authenticated
-          ? {
-              "x-canvas-agent-token": options.token.trim(),
-              "x-canvas-agent-client": options.clientId,
-              ...(options.scope
-                ? { "x-canvas-agent-scope": JSON.stringify(options.scope) }
-                : {}),
-            }
-          : {}),
+        ...(authenticated ? scopeHeaders : {}),
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
       ...(body === undefined
@@ -126,6 +130,13 @@ export function createAgentApi(options: AgentApiClientOptions) {
   }
   const clientQuery = `?clientId=${encodeURIComponent(options.clientId)}`;
   return {
+    pairInboundMcp: (enabled: boolean) =>
+      request<{
+        pairing: { token: string; expiresAt: number } | null;
+        url: string;
+      }>("/canvas/mcp-pairing" + clientQuery, { enabled }),
+    postMcpTools: (catalog: ProjectedMcpCatalog) =>
+      request("/api/plugin-tools" + clientQuery, catalog),
     health: () =>
       request<{ ok?: boolean; protocolVersion?: number }>(
         "/health",
@@ -161,7 +172,10 @@ export function createAgentApi(options: AgentApiClientOptions) {
               },
               hasCanvas: true,
             }
-          : { hasCanvas: false },
+          : {
+              hasCanvas: false,
+              ...(options.scope ? { projectId: options.scope.projectId } : {}),
+            },
       );
       return true;
     },
@@ -228,18 +242,40 @@ export function createAgentApi(options: AgentApiClientOptions) {
       ),
     readThread: (threadId: string) =>
       requestThread(`/agent/codex/threads/${encodeURIComponent(threadId)}`),
+    revertThread: (
+      threadId: string,
+      beforeTurnId: string,
+      expectedTurnIds: string[],
+    ) =>
+      requestThread(
+        `/agent/codex/threads/${encodeURIComponent(threadId)}/revert`,
+        { beforeTurnId, expectedTurnIds },
+      ),
+    async turnAttachment(id: string, signal: AbortSignal): Promise<Blob> {
+      const response = await fetchImpl(
+        endpoint + "/agent/attachments/" + encodeURIComponent(id),
+        {
+          headers: scopeHeaders,
+          signal: AbortSignal.any([signal, AbortSignal.timeout(60_000)]),
+          cache: "no-store",
+        },
+      );
+      if (!response.ok) throw new Error("当前会话的附件已不可用。");
+      const blob = await response.blob();
+      if (
+        !/^image\/(png|jpeg|webp)$/.test(blob.type) ||
+        !blob.size ||
+        blob.size > 25 * 1024 * 1024
+      )
+        throw new Error("附件格式或大小无效。");
+      return blob;
+    },
     async generatedImage(threadId: string, itemId: string): Promise<Blob> {
       const response = await fetchImpl(
         endpoint +
           `/agent/codex/generated-image/${encodeURIComponent(threadId)}/${encodeURIComponent(itemId)}`,
         {
-          headers: {
-            "x-canvas-agent-token": options.token.trim(),
-            "x-canvas-agent-client": options.clientId,
-            ...(options.scope
-              ? { "x-canvas-agent-scope": JSON.stringify(options.scope) }
-              : {}),
-          },
+          headers: scopeHeaders,
           signal: options.signal
             ? AbortSignal.any([options.signal, AbortSignal.timeout(60000)])
             : AbortSignal.timeout(60000),

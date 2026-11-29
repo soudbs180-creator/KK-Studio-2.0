@@ -1,0 +1,13 @@
+{
+  "source": "9d8d51708499b702b5cc6aa3a8dda2f9a576e7e3",
+  "runner": {
+    "run": "controls-design-browser",
+    "sha256": "7c1df6816e9ebe106a18b202c3539cb515d62f7ff47975299cc63849491ee2b9"
+  },
+  "reportSha256": "99a81cdf8c5ccad5d3925853837c6999c3fb25686c55ac319e04f252e1d5cb76",
+  "run": "8e0aac7e-b511-4610-af1b-e7ba0dd67381",
+  "originalScreenshotsSha256": {
+    "controls-light.png": "e714d9c8494e4afd6b84c4ddfee935a912eee5468571175e7c163d4735087c06",
+    "controls-dark.png": "67d4135584022f92600e8104730a5f63c4f25e4498e3aeade821ae9af142ad46"
+  }
+}

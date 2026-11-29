@@ -1,0 +1,40 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "legacy-inpaint-switch-parity",
+      "platform": "browser",
+      "entryPoint": "历史 2.1.48 生产 Edge 的图片编辑器",
+      "action": "按原提交分别构建能力开关 OFF 和 ON。把两种遮罩送入原发布链，复核出站请求、结果归档和刷新。",
+      "expected": "两种上游请求均只一次，开关仅改变派发标记。保存的结果在刷新后可恢复，界面与请求保持等价。",
+      "observed": "每个构建两项均通过。派发标记 OFF 为 0、ON 为 1，四对前后截图逐字节相同。两边的实际请求和 DOM 回读一致。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "native-before.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "native-after.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "fallback-before.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "fallback-after.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "original-switch-comparison.txt"
+        }
+      ]
+    }
+  ]
+}

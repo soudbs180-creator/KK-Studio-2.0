@@ -1,0 +1,28 @@
+{
+  "source": "29e5b045b1b0e9677e0b3900c76eaa34dd80504e",
+  "run": "e671f5c7-f2f2-446b-b8bf-2fd7a49bc66f",
+  "browserReportSha256": "5a0950f2d17c6dc26744f647cc958d20dd57bee9c340e1680cb9cf6292429b83",
+  "cases": [
+    "M1 生产宿主归档当前会话附件，验证探针、宫格归档与 Comfy 拆层回写",
+    "M1 生产任务的多分片图片批次通过既有队列按各自请求键落盘"
+  ],
+  "passed": 2,
+  "failures": 0,
+  "skipped": 0,
+  "retries": 0,
+  "gates": [
+    {
+      "run": "m1-retry-2",
+      "sha256": "ba8fed8c7e63fa7565e6760c9fce81409b4d06ab017eb901ea12eff7c2c5eabc"
+    },
+    {
+      "run": "m1-retry-3",
+      "sha256": "ab79520ded95995e072f478934a402d801b71639464529f55d22c2ce4c797bc4",
+      "checksPassed": 2
+    },
+    {
+      "run": "m1-retry-4",
+      "sha256": "46660d7ebca1cd5d9c4c3e49f62d4f41f678507215f5e0616e0d0df17ffb195f"
+    }
+  ]
+}

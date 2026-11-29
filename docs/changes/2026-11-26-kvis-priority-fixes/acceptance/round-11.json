@@ -1,0 +1,33 @@
+{
+  "round": 11,
+  "cases": [
+    {
+      "id": "see-direction-and-composition-before-approval",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan → 视觉分工与构图预览",
+      "action": "根据已确认的靠左构图创建音箱试稿方案，展开预览。",
+      "expected": "审批前可核对分工、镜头、主体区和安全留白区，供应商调用为零。",
+      "observed": "原生 WebView 绘制 SVG，展示 85 mm、f/8、主体靠左和右侧至少 20% 留白。生成与审核均未提前发送。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        { "type": "screenshot", "file": "guide.jpg" },
+        { "type": "runtime-log", "file": "runtime.txt" }
+      ]
+    },
+    {
+      "id": "run-one-approved-generation-and-independent-review",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan 的生成和独立审核阶段",
+      "action": "分别按现有审批执行，核对回环服务记录。",
+      "expected": "一次试稿生成收到构图和镜头参数。一次独立审核取得归档试稿原图，保留最终人工验收。",
+      "observed": "两个阶段分别调用一次，审核收到与归档字节一致的试稿原图，生成与审核均未附参考原图。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        { "type": "screenshot", "file": "review.jpg" },
+        { "type": "runtime-log", "file": "runtime.txt" }
+      ]
+    }
+  ]
+}

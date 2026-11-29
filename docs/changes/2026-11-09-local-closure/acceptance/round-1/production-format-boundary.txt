@@ -1,0 +1,36 @@
+{
+  "source": "e10cafbac962ff6d2187f0ba2ae92e36c0f79d32",
+  "run": "cb0b1aa0-853f-4e7a-9ac3-3d325db6118c",
+  "reportSha256": "93a970d90de29e1094144cfd8ea10fe5bb6f93a54ce21d057d36fb848450e27d",
+  "suiteChecks": [
+    {
+      "file": "companion-format.spec.ts",
+      "count": 2,
+      "titles": [
+        "本机服务 SNAPSHOT_UNSUPPORTED 保留浏览器旧数据并暂停写入，不另建浏览器项目库",
+        "本机服务 IO 保留浏览器旧数据并暂停写入，不另建浏览器项目库"
+      ]
+    },
+    {
+      "file": "companion-busy.spec.ts",
+      "count": 3,
+      "titles": [
+        "companion check, pairing and disconnect each own the navigation lock",
+        "child backup and restore lock parent actions and cancelled restore sends no POST",
+        "preflight and import own independent locks without losing legacy data"
+      ]
+    },
+    {
+      "file": "project-package.spec.ts",
+      "count": 6,
+      "titles": [
+        "Web 项目包入口禁用并解释 Desktop 支持范围",
+        "Desktop 取消导出文件选择不会调用项目包写入",
+        "Desktop 旧本机服务清单沿用预检恢复，导出仍仅项目包",
+        "项目包预检失败显示错误且不允许恢复",
+        "原生恢复完成前不报告成功，完成后可明确打开独立副本",
+        "恢复失败保留重试入口并且不会出现成功或打开按钮"
+      ]
+    }
+  ]
+}

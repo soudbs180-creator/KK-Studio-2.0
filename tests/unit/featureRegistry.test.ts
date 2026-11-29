@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { CONTROL_FLOW_MAP_PATH } from "../../scripts/control-flow-map.mjs";
 import {
   validateFeatures,
   validateFeatureReservations,
@@ -235,8 +236,14 @@ test("feature CLI rejects a competing branch after main accepts the same number"
   const { root, card, feature, tasks } = fixture(t, "PLANNED");
   const registry = path.join(root, "docs/features/features.registry.json");
   const ledger = path.join(root, "docs/governance/task-ledger.json");
+  const flow = path.join(root, CONTROL_FLOW_MAP_PATH);
   fs.unlinkSync(path.join(root, feature.card));
   fs.mkdirSync(path.dirname(ledger));
+  fs.mkdirSync(path.dirname(flow));
+  fs.writeFileSync(
+    flow,
+    "<!-- CONTROL-FLOW-PROGRESS:START -->\n<!-- CONTROL-FLOW-PROGRESS:END -->\n",
+  );
   fs.writeFileSync(ledger, JSON.stringify(tasks));
   fs.writeFileSync(registry, "[]");
   const env = {
@@ -284,6 +291,7 @@ test("feature CLI rejects a competing branch after main accepts the same number"
   };
   reserve("outpaint");
   assert.equal(run(sharedBase).status, 0);
+  assert.match(fs.readFileSync(flow, "utf8"), /\| FEAT-040 \| 示例 \| PLANNED/);
   git("add", "--", "docs");
   git("commit", "-qm", "main accepts outpaint");
   git("switch", "-q", "competing");

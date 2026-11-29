@@ -1,5 +1,9 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
-import { selectHomeApiModel } from "./helpers";
+import {
+  openOfficialApi,
+  expandProviderAdvanced,
+  selectHomeApiModel,
+} from "./helpers";
 
 const generationsEndpoint = "https://models.example.test/v1/images/generations";
 const creationKey = "kk-studio-next:creation:v1";
@@ -181,9 +185,8 @@ async function configure(page: Page): Promise<void> {
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
+  await expandProviderAdvanced(page);
   await page.getByLabel("接口地址").fill("https://models.example.test/v1");
   await page.getByLabel("API Key", { exact: true }).fill("fixture-key");
   await page.getByLabel("模型名称").fill("image-test");
@@ -191,7 +194,7 @@ async function configure(page: Page): Promise<void> {
   await expect(page.locator(".provider-status")).toContainText(
     "连接信息已保存",
   );
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await selectHomeApiModel(page);
 }
 

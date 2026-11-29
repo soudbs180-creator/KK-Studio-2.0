@@ -1,0 +1,73 @@
+{
+  "generation": {
+    "sentAt": "2026-11-28T10:54:39.378Z",
+    "prompt": "生成一张正方形产品图。纯白背景上的一枚绿色透明玻璃立方体，柔和的自然光，中心构图。只生成一张图，画面不要任何文字、标志或水印。",
+    "mode": "ordinary-chat",
+    "origin": "https://chatgpt.com",
+    "imageTool": "创建图像",
+    "imageCount": 1,
+    "creditsBefore": 0,
+    "autoRecharge": false
+  },
+  "download": {
+    "attemptedAt": "2026-11-28T10:57:09.013Z",
+    "browserControl": "图片预览 → 下载",
+    "binding": {
+      "host": "chatgpt.com",
+      "officialConversation": true,
+      "downloadButtons": 1,
+      "dialogs": 1,
+      "previewCount": 1,
+      "width": 1254,
+      "height": 1254,
+      "cardCount": 1,
+      "samePreview": true
+    },
+    "completedAt": "2026-11-28T10:57:11.402Z",
+    "browserDownloadCompleted": true,
+    "downloadEvents": 1,
+    "downloadHost": null,
+    "downloadScheme": "blob:",
+    "bytes": 1391348,
+    "sha256": "471e22bf42176c66f55c3af738c67e79706746d61db3920b645ed37f1cfd8b7e",
+    "width": 1254,
+    "height": 1254,
+    "format": "image/png"
+  },
+  "decode": {
+    "format": "image/png",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 1391348,
+    "sha256": "471e22bf42176c66f55c3af738c67e79706746d61db3920b645ed37f1cfd8b7e",
+    "fullRasterReadback": true,
+    "centerArgb": -6696559
+  },
+  "isolatedDesktopImport": {
+    "artifactSha256": "04741fc4894d67187526799a951aedb929faee1b3521b150be462025e438dcbf",
+    "source": "upload",
+    "assetId": "asset-471e22bf42176c66f55c3af7",
+    "coldReopen": {
+      "pngSha256": "471e22bf42176c66f55c3af738c67e79706746d61db3920b645ed37f1cfd8b7e",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "coldProcess": true,
+      "reopenedFromProjectLibrary": true
+    }
+  },
+  "historicalOriginal": {
+    "stdoutHashesVerified": 4,
+    "oldJobId": "2340fa4b-eb36-4e11-b055-bbbad1a71a90",
+    "oldNativeDownloadStatus": "downloaded",
+    "archiveSha256": "18ec1ed6ae59c91714adc50d172872a836e184fbbd5734e42a69055b7136a81d",
+    "archiveBytes": 1500598,
+    "fullRasterDecodedBefore": true,
+    "quotaEvidence": "verified false on original log",
+    "localCommitId": "3104867830913c57c25f21e7b25e86d9e0c8ce37",
+    "gitObjectRecovered": false,
+    "remoteExactLookupHttpStatus": 422,
+    "previousFix": "3e080b0a555d2ea37a6131ede884212de7e0737a"
+  }
+}

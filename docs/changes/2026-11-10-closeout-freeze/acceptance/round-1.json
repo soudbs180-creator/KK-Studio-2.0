@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "r2-original-freeze-registration",
+      "platform": "cli",
+      "entryPoint": "原冻结提交的 Git 父提交、原登记及原台账",
+      "action": "读取原 Git 父子关系并遍历原登记，将 50 个工作树与同树台账逐个配对。",
+      "expected": "候选基线是 a45547e6，50 个登记一对一匹配初始 TODO 和 NOT_VERIFIED。",
+      "observed": "基线和工作树登记均与原提交相符，50 个历史记录保持待验身份。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-freeze-registry-readback.txt"
+        }
+      ]
+    }
+  ]
+}

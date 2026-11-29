@@ -1,37 +1,24 @@
 import { useContext, useState } from "react";
+import UiIcon, { type UiIconName } from "../UiIcon";
 import { SettingsNavigationContext } from "./SettingsNavigationContext";
-import type { SkillRegistry } from "../../features/skills/skillRegistry";
+import type { SkillRegistry } from "../../features/skills/index.ts";
+import { SettingRow } from "./SettingsControls";
 import McpSettings from "./McpSettings";
+import InboundMcpSettings from "./InboundMcpSettings.tsx";
 import PluginManagerSettings from "./PluginManagerSettings";
 import SkillsSettings from "./SkillsSettings";
-import PartnerRoles from "../../features/partners/PartnerRoles";
+import { PartnerRoles as PartnerRoles } from "../../features/partners/index.ts";
 
 export type ExtensionsTab = "plugins" | "skills" | "partners";
 
 const EXTENSION_TABS: {
   id: ExtensionsTab;
   label: string;
-  hint: string;
-  icon: string;
+  icon: UiIconName;
 }[] = [
-  {
-    id: "skills",
-    label: "Skill",
-    hint: "指令",
-    icon: "/design/figma/settings-nav-skills.svg",
-  },
-  {
-    id: "plugins",
-    label: "MCP",
-    hint: "工具",
-    icon: "/design/figma/settings-nav-mcp.svg",
-  },
-  {
-    id: "partners",
-    label: "协作伙伴",
-    hint: "角色",
-    icon: "/design/figma/settings-nav-account.svg",
-  },
+  { id: "skills", label: "Skill", icon: "book-open" },
+  { id: "plugins", label: "MCP", icon: "cable" },
+  { id: "partners", label: "协作伙伴", icon: "user-round" },
 ];
 
 /**
@@ -41,17 +28,102 @@ const EXTENSION_TABS: {
 export default function ExtensionsSettings({
   registry,
   onFeedback,
-  defaultTab = "skills",
+  defaultTab,
 }: {
   registry: SkillRegistry;
   onFeedback: (message: string) => void;
   defaultTab?: ExtensionsTab;
 }) {
-  const [tab, setTab] = useState<ExtensionsTab>(defaultTab);
+  const [tab, setTab] = useState<ExtensionsTab | "canvas" | undefined>(
+    defaultTab,
+  );
   const { busy } = useContext(SettingsNavigationContext);
+
+  if (!tab)
+    return (
+      <div className="pen-settings-groups" data-pencil-node="I9rjj">
+        <section className="pen-settings-group">
+          <h3>扩展管理</h3>
+          <SettingRow
+            id="extensions-skills"
+            title="Skills"
+            description="管理指令与能力包。"
+          >
+            <button
+              type="button"
+              className="settings-action secondary"
+              onClick={() => setTab("skills")}
+            >
+              管理 Skills
+            </button>
+          </SettingRow>
+          <SettingRow
+            id="extensions-plugins"
+            title="插件"
+            description="查看已安装插件与授权范围。"
+          >
+            <button
+              type="button"
+              className="settings-action secondary"
+              onClick={() => setTab("canvas")}
+            >
+              管理插件
+            </button>
+          </SettingRow>
+          <SettingRow
+            id="extensions-mcp"
+            title="MCP 服务"
+            description="填写服务配置后手动测试连接。"
+          >
+            <button
+              type="button"
+              className="settings-action secondary"
+              onClick={() => setTab("plugins")}
+            >
+              管理服务
+            </button>
+          </SettingRow>
+        </section>
+        <section className="pen-settings-group">
+          <h3>权限</h3>
+          <SettingRow
+            id="extensions-grants"
+            title="插件权限"
+            description="按插件查看授权范围。"
+          >
+            <button
+              type="button"
+              className="settings-action secondary"
+              onClick={() => setTab("canvas")}
+            >
+              查看权限
+            </button>
+          </SettingRow>
+        </section>
+      </div>
+    );
+
+  const back = (
+    <button
+      type="button"
+      className="settings-action secondary shortcut-back"
+      disabled={busy}
+      onClick={() => setTab(undefined)}
+    >
+      返回扩展管理
+    </button>
+  );
+  if (tab === "canvas")
+    return (
+      <div className="settings-detail-stack">
+        {back}
+        <PluginManagerSettings onFeedback={onFeedback} />
+      </div>
+    );
 
   return (
     <div className="settings-extensions">
+      {back}
       <div
         className="settings-ext-tabs"
         role="tablist"
@@ -97,9 +169,8 @@ export default function ExtensionsSettings({
                 buttons?.item(next)?.focus();
               }}
             >
-              <img src={item.icon} alt="" aria-hidden="true" />
+              <UiIcon name={item.icon} size={16} />
               <span>{item.label}</span>
-              <span className="settings-ext-tab-hint">{item.hint}</span>
             </button>
           );
         })}
@@ -113,6 +184,7 @@ export default function ExtensionsSettings({
         {tab === "plugins" && (
           <div className="settings-detail-stack">
             <McpSettings onFeedback={onFeedback} />
+            <InboundMcpSettings />
             <h3 className="settings-detail-label">画布插件</h3>
             <p className="settings-network-activity">
               在画布「添加节点 › 插件」中使用已启用插件；下方管理画布扩展。

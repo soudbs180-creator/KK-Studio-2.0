@@ -1,0 +1,28 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "figma-sync-original-settings-and-canvas",
+      "platform": "browser",
+      "entryPoint": "原同步源码的 1423 生产首页、设置和画布",
+      "action": "重建原版本，在实际浏览器核对输入区、模型入口、设置紧凑布局及手机分级导航。",
+      "expected": "已有原控件可访问，按原契约保留布局、交互和保存动作。",
+      "observed": "两组原规格 20/20 首轮通过，取得原生产画布菜单截图。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "original-canvas-composer.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "browser-and-source.txt"
+        }
+      ]
+    }
+  ]
+}

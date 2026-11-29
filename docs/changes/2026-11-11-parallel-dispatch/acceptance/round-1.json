@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "r2-original-dispatch-registration",
+      "platform": "cli",
+      "entryPoint": "原并行收口 Git 登记和三轨台账",
+      "action": "对照 50 项冻结清单和原第二次登记，对三个指定轨道读取现场当时写入的结果。",
+      "expected": "原 50 项均保留，新登记四项可一对一回读，三轨原未收口状态不提升。",
+      "observed": "原台账共 295 个任务，54 个工作树逐一对到任务。三个轨道都有明确的原局部状态。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-parallel-dispatch-readback.txt"
+        }
+      ]
+    }
+  ]
+}

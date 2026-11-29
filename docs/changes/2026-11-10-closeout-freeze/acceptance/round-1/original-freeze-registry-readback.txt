@@ -1,0 +1,9 @@
+{
+  "commit": "05c3d817987c8a2027b013d1c6da0ce43b36234f",
+  "registrySha256": "f58b5d26cc3a5a5ab26fa01a4423e0d7d11599608e17295726f384c71f7dddcd",
+  "ledgerSha256": "764dc7577ec2e1b9776999188932fc3e3d75b8b6da907089d3df617dce1cd27c",
+  "registeredWorktrees": 50,
+  "totalTasks": 285,
+  "candidateTask": "TASK-INTEGRATION-CANDIDATE-R2-20261110",
+  "candidateState": "IN_PROGRESS"
+}

@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -23,6 +24,7 @@ export default function TagEditor({
   label = "编辑标签",
   compact = false,
   floating = false,
+  externalTrigger,
 }: {
   tags?: string[];
   customTags?: string[];
@@ -31,12 +33,19 @@ export default function TagEditor({
   label?: string;
   compact?: boolean;
   floating?: boolean;
+  externalTrigger?: {
+    anchor: RefObject<HTMLButtonElement>;
+    onClose: () => void;
+  };
 }) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setOpen] = useState(false);
+  const open = Boolean(externalTrigger) || internalOpen;
+  const dismiss = externalTrigger?.onClose ?? (() => setOpen(false));
   const [draft, setDraft] = useState("");
   const [status, setStatus] = useState("");
   const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
+  const internalTrigger = useRef<HTMLButtonElement>(null);
+  const trigger = externalTrigger?.anchor ?? internalTrigger;
   const popover = useRef<HTMLDivElement>(null);
   const [floatingStyle, setFloatingStyle] = useState<CSSProperties>();
   const options = useMemo(
@@ -53,17 +62,18 @@ export default function TagEditor({
   );
   useEffect(() => {
     if (!open) return;
-    const dismiss = (event: PointerEvent) => {
+    const onOutside = (event: PointerEvent) => {
       if (
         event.target instanceof Node &&
         !root.current?.contains(event.target) &&
+        !trigger.current?.contains(event.target) &&
         !popover.current?.contains(event.target)
       )
-        setOpen(false);
+        dismiss();
     };
-    document.addEventListener("pointerdown", dismiss, true);
-    return () => document.removeEventListener("pointerdown", dismiss, true);
-  }, [open]);
+    document.addEventListener("pointerdown", onOutside, true);
+    return () => document.removeEventListener("pointerdown", onOutside, true);
+  }, [open, dismiss, trigger]);
   useLayoutEffect(() => {
     if (open)
       popover.current
@@ -95,7 +105,7 @@ export default function TagEditor({
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);
     };
-  }, [open, floating, options.length, status]);
+  }, [open, floating, options.length, status, trigger]);
   function toggle(tag: string): void {
     setStatus("");
     if (
@@ -138,26 +148,28 @@ export default function TagEditor({
     setStatus("");
   }
   function close(): void {
-    setOpen(false);
+    dismiss();
     trigger.current?.focus();
   }
   return (
     <div ref={root} className="tag-editor">
-      <button
-        ref={trigger}
-        type="button"
-        className={`tag-editor-trigger ${compact ? "is-compact" : ""}`}
-        aria-label={label}
-        aria-expanded={open}
-        title={label}
-        onClick={() => {
-          setStatus("");
-          setOpen((value) => !value);
-        }}
-      >
-        <UiIcon name="tag" size={compact ? 15 : 17} />
-        {!compact && <span>标签</span>}
-      </button>
+      {!externalTrigger && (
+        <button
+          ref={internalTrigger}
+          type="button"
+          className={`tag-editor-trigger ${compact ? "is-compact" : ""}`}
+          aria-label={label}
+          aria-expanded={open}
+          title={label}
+          onClick={() => {
+            setStatus("");
+            setOpen((value) => !value);
+          }}
+        >
+          <UiIcon name="tag" size={16} />
+          {!compact && <span>标签</span>}
+        </button>
+      )}
       {open &&
         (() => {
           const panel = (
@@ -178,7 +190,7 @@ export default function TagEditor({
               <header>
                 <strong>标签</strong>
                 <button type="button" aria-label="关闭标签编辑" onClick={close}>
-                  <UiIcon name="close" size={15} />
+                  <UiIcon name="close" size={16} />
                 </button>
               </header>
               <div className="tag-editor-options">
@@ -217,7 +229,7 @@ export default function TagEditor({
                   aria-label="添加标签"
                   disabled={!draft.trim()}
                 >
-                  <UiIcon name="add" size={15} />
+                  <UiIcon name="add" size={16} />
                 </button>
               </form>
               {status && (

@@ -183,7 +183,7 @@ test("项目库与侧栏共用名称分组和完整垃圾箱，取消删除不�
   page.once("dialog", (dialog) => dialog.accept());
   await row.getByRole("menuitem", { name: "删除项目", exact: true }).click();
   await page.getByRole("button", { name: "项目库", exact: true }).click();
-  await library.getByRole("tab", { name: "垃圾箱", exact: true }).click();
+  await library.getByRole("tab", { name: "回收站", exact: true }).click();
   await library.getByRole("button", { name: "更多项目设置" }).click();
   await library
     .getByRole("menuitem", { name: "恢复项目", exact: true })
@@ -551,4 +551,71 @@ test("垃圾箱保存延迟期间切到另一项目，迟到保存不会改变�
     .toBe(original.id);
   await expect(page.getByRole("region", { name: "无限画布" })).toBeVisible();
   await expect(page.getByRole("region", { name: "项目库" })).toHaveCount(0);
+});
+
+test("390 宽回收站末页恢复后回到有效页，刷新仍保留项目和原稿", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const projects = Array.from({ length: 13 }, (_, index) => {
+    const project = createProject({
+      prompt: `归档项目 ${index + 1}`,
+      model: "image-test",
+      kind: "image",
+      attachments: [],
+    });
+    project.trashedAt = Date.now();
+    project.chats![project.activeChatId!].draft.prompt =
+      `待恢复原稿 ${index + 1}`;
+    return project;
+  });
+  await page.evaluate(
+    ({ key, value }) => localStorage.setItem(key, JSON.stringify(value)),
+    {
+      key: CREATION_STORAGE_KEY,
+      value: serializeCreationSnapshot({
+        ...emptySnapshot(),
+        version: 3,
+        revision: Date.now(),
+        projects: projects.map(projectChatView),
+        activeProjectId: null,
+      }),
+    },
+  );
+  await page.reload();
+  await expandSidebar(page);
+  await page.getByRole("button", { name: "项目库", exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const library = page.getByRole("region", { name: "项目库" });
+  await library.getByRole("tab", { name: "回收站", exact: true }).click();
+  const cards = library.locator(".project-library-card");
+  const pagination = library.getByRole("navigation", { name: "回收站分页" });
+  await expect(cards).toHaveCount(12);
+  await expect(
+    pagination.getByRole("button", { name: "上一页" }),
+  ).toBeDisabled();
+  await pagination.getByRole("button", { name: "下一页" }).click();
+  await expect(cards).toHaveCount(1);
+  await expect(pagination).toContainText("第 2 / 2 页");
+  const id = await cards.getAttribute("data-project-id");
+  const original = projects.find((project) => project.id === id)!;
+  await cards.getByRole("button", { name: "更多项目设置" }).click();
+  await cards.getByRole("menuitem", { name: "恢复项目" }).click();
+  await expect(cards).toHaveCount(12);
+  await expect(pagination).toHaveCount(0);
+  await expect
+    .poll(
+      async () =>
+        (await snapshot(page)).projects.find((project) => project.id === id)
+          ?.trashedAt,
+    )
+    .toBeUndefined();
+  await page.reload();
+  const restored = (await snapshot(page)).projects.find(
+    (project) => project.id === id,
+  );
+  expect(restored?.trashedAt).toBeUndefined();
+  expect(restored?.chats?.[original.activeChatId!].draft.prompt).toBe(
+    original.chats![original.activeChatId!].draft.prompt,
+  );
 });

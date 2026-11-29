@@ -1,3 +1,4 @@
+import { matchesShortcut } from "../../features/settings/index.ts";
 import {
   useCallback,
   useEffect,
@@ -120,6 +121,7 @@ export function useCanvasControls({
   const pointer = useCanvasPointer({
     containerRef,
     nodes,
+    items,
     setNodes,
     transform,
     setTransform,
@@ -301,7 +303,7 @@ export function useCanvasControls({
         setSelectedNode(nodeId);
         return;
       }
-      if (event.key === "Delete" || event.key === "Backspace") {
+      if (matchesShortcut("canvas.delete", event, "BACKSPACE")) {
         event.preventDefault();
         onDelete();
         setSelectedNode(null);

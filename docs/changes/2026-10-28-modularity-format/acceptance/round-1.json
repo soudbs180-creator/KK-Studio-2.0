@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "legacy-format-source-ast-replay",
+      "platform": "cli",
+      "entryPoint": "Git 中原始格式修复前后源码和 TypeScript 转译器",
+      "action": "从原两个精确提交读 18 个文件，经同参数转译后比较 JavaScript AST 与型别、值及运算符。",
+      "expected": "全部 AST 一致。故意更改运算符或字符串内空格时应检测出不一致。",
+      "observed": "原格式修复 18/18 语义一致，两个负控都检测到变更。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "historical-typescript-ast.txt"
+        }
+      ]
+    }
+  ]
+}

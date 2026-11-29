@@ -1,0 +1,20 @@
+Historical delivery evidence reconciliation
+Candidate 1b3458c6d7fc1914fec6ac3c48b17b51dfeda209
+Authoritative main 6322adbb3d2c0fc46dd5e0ebab4fc5da585a4b0b
+Read back task TASK-KVIS-FORMAT-DELIVERY-20261127
+Bound unchanged Git blob 9ac8ea8124dbcccf293c02cbe42299f8b5a03cf3 from 23f34a12df6dcdb2118cb15001ed0223ce6cf1fe at docs/changes/2026-11-11-governance-v3/verification.md
+Bound unchanged Git blob d5b839dd3962b0f6be9e2ff20e0d5a8666d57606 from 23f34a12df6dcdb2118cb15001ed0223ce6cf1fe at docs/changes/2026-11-11-plugin-kernel-a1/verification.md
+Bound unchanged Git blob 90db7bd8d32793776f5927d6eb884f67e876deef from 23f34a12df6dcdb2118cb15001ed0223ce6cf1fe at docs/changes/2026-11-11-plugin-mcp-projection-a2/verification.md
+Bound unchanged Git blob 8e92cf61f270c8c90131a35a4f877bac5ead9676 from 23f34a12df6dcdb2118cb15001ed0223ce6cf1fe at docs/changes/2026-11-12-ai-gateway-s1/verification.md
+Bound unchanged Git blob 511a896f7332b9583535c7e06ec1a7361685fcb1 from 23f34a12df6dcdb2118cb15001ed0223ce6cf1fe at docs/changes/2026-11-16-canvas-layered-s2/verification.md
+Bound unchanged Git blob 33359941c9588c7177787a7bd23f75ddccbd99e3 from 23f34a12df6dcdb2118cb15001ed0223ce6cf1fe at docs/changes/2026-11-16-ui-optical-metrics/verification.md
+Bound unchanged Git blob dda845c4b383ec7f353adea4ad970c03a69ee502 from 23f34a12df6dcdb2118cb15001ed0223ce6cf1fe at docs/changes/2026-11-17-agent-team-mode/verification.md
+Bound unchanged Git blob 1ddbeaf137ec00280d62716ecaed14842be68909 from 23f34a12df6dcdb2118cb15001ed0223ce6cf1fe at docs/changes/2026-11-17-headless-route-kernel/verification.md
+Archived unchanged historical README a5f393a4953da4e3da03193c84b8c7a9750e49a7 at docs/archive/2026-11-24-pen-unify/README.md
+Original 199 diagnostics; historical fixed 16; historical still reported 183.
+The prior failed or missing feature acceptance stays recorded.
+missingHistoricalRounds 106
+missingCoreFiles 49
+incompletePackages 15
+taskBindingsMissingVerification 12
+unsupportedSignedUpgrade 1

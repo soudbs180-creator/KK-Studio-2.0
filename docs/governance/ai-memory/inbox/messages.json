@@ -1,0 +1,18 @@
+{
+  "messages": [
+    {
+      "id": "MSG-20261124194340-unittester",
+      "from": "UnitTester",
+      "to": "Cursor",
+      "timestamp": "2026-11-24T19:43:40.970Z",
+      "taskId": "TASK-TEST-001",
+      "type": "DIRECT_HANDOFF",
+      "subject": "Test Handoff Notice",
+      "body": "Please verify and pickup task.",
+      "action": {
+        "command": "npm run typecheck && npm run lint && npm test"
+      },
+      "read": false
+    }
+  ]
+}

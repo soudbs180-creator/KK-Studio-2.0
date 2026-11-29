@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "repo-layout-real-git-baseline",
+      "platform": "cli",
+      "entryPoint": "当前隔离工作树和临时 Git 仓库",
+      "action": "从固定 Git 基线读取布局。另创建独立临时仓，检查超限图、错放文档、空白文件名和根日志，再收紧基线。",
+      "expected": "现行证据树无新增问题。错误路径被精确拒绝，不能在基线新添该日志规则，无效 base 直接失败。",
+      "observed": "当前工作树按主线 SHA 核对，新增违规 0。在临时仓复现五类匹配以及基线扩大、无效基线拒绝。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "repository-layout-runtime.txt"
+        }
+      ]
+    }
+  ]
+}

@@ -1,18 +1,17 @@
+import { layeredImageAssetIds } from "../../domain/layeredSceneModel.ts";
+import { canonicalJson } from "../../domain/canonicalJson.ts";
 import { z } from "zod";
 import type {
   CreationAttachment,
   CreationProject,
   CreationSnapshot,
-} from "../creation/model.ts";
-import type { StoredGeneratedAsset } from "../creation/assetRepository.ts";
-import { isAssetReference } from "../creation/snapshotAssets.ts";
-import { encodeSnapshotAssets } from "../creation/snapshotAssets.ts";
-import {
-  assetProvenanceSchema,
-  loadStoredAsset,
-} from "../creation/assetRepository.ts";
-import { serializeCreationSnapshot } from "../creation/model.ts";
-import { decodeSnapshot } from "../creation/snapshotCodec.ts";
+} from "../creation/index.ts";
+import type { StoredGeneratedAsset } from "../creation/index.ts";
+import { isAssetReference } from "../creation/index.ts";
+import { encodeSnapshotAssets } from "../creation/index.ts";
+import { assetProvenanceSchema, loadStoredAsset } from "../creation/index.ts";
+import { serializeCreationSnapshot } from "../creation/index.ts";
+import { decodeSnapshot } from "../creation/index.ts";
 
 const ASSET_ID = /^asset-[a-f0-9]{24}$/;
 const SHA256 = /^[a-f0-9]{64}$/;
@@ -169,18 +168,7 @@ function rejectSnapshotLoss(original: unknown, normalized: unknown): void {
   }
 }
 
-export function canonicalJson(value: unknown): string {
-  // Serialize sorted keys directly: JSON.stringify(Object.fromEntries(...))
-  // reorders integer-like keys, which disagrees with native RFC 8785 output.
-  if (Array.isArray(value))
-    return `[${value.map((child) => canonicalJson(child) ?? "null").join(",")}]`;
-  if (!value || typeof value !== "object") return JSON.stringify(value);
-  return `{${Object.entries(value)
-    .filter(([, child]) => child !== undefined)
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([key, child]) => `${JSON.stringify(key)}:${canonicalJson(child)}`)
-    .join(",")}}`;
-}
+export { canonicalJson } from "../../domain/canonicalJson.ts";
 
 export async function sha256Hex(bytes: Uint8Array): Promise<string> {
   if (typeof crypto === "undefined" || !crypto.subtle)
@@ -259,10 +247,11 @@ function collectAttachment(
   ids: Set<string>,
   attachment: CreationAttachment,
 ): void {
-  if (attachment.assetId) {
-    checkAssetId(attachment.assetId);
-    ids.add(attachment.assetId);
-  }
+  for (const id of [attachment.assetId, attachment.originalAssetId])
+    if (id !== undefined) {
+      checkAssetId(id);
+      ids.add(id);
+    }
   if (attachment.dataUrl?.startsWith("kk-asset:")) {
     if (!isAssetReference(attachment.dataUrl))
       throw new ProjectPackageError("corrupt", "项目包中的素材引用无效。");
@@ -277,6 +266,35 @@ function collectAttachment(
 }
 
 function collectProject(ids: Set<string>, project: CreationProject): void {
+  for (const ref of project.projectAssetRefs ?? []) ids.add(ref.id);
+  for (const profile of project.visualInputs?.profiles ?? []) {
+    for (const id of [
+      profile.canonicalAssetId,
+      ...Object.values(profile.views),
+      ...profile.skus.flatMap((sku) => Object.values(sku.viewAssetIds)),
+      ...profile.functionalStates.map((state) => state.referenceAssetId),
+      ...profile.verifiedCorrectAssetIds,
+    ]) {
+      if (!id) continue;
+      checkAssetId(id);
+      ids.add(id);
+    }
+  }
+  for (const refs of Object.values(
+    project.visualInputs?.referencesByChat ?? {},
+  ))
+    for (const { assetId } of refs) {
+      checkAssetId(assetId);
+      ids.add(assetId);
+    }
+  for (const group of project.projectRecords?.compositions ?? [])
+    for (const version of group.versions)
+      for (const member of version.members) {
+        if (member.versionId?.startsWith("asset-")) {
+          checkAssetId(member.versionId);
+          ids.add(member.versionId);
+        }
+      }
   project.attachments.forEach((attachment) =>
     collectAttachment(ids, attachment),
   );
@@ -321,15 +339,41 @@ function collectProject(ids: Set<string>, project: CreationProject): void {
       }
     });
   });
-  project.stagePlans?.forEach((plan) =>
+  project.stagePlans?.forEach((plan) => {
+    const proposal = plan.visual?.proposal;
+    const visualAssetIds =
+      proposal?.assetBindings.references.map(({ assetId }) => assetId) ?? [];
+    for (const { assetId } of proposal?.assetBindings.confirmedInputs
+      ?.references ?? [])
+      visualAssetIds.push(assetId);
+    if (proposal?.preservedContent.sourceAssetId)
+      visualAssetIds.push(proposal.preservedContent.sourceAssetId);
+    for (const report of plan.visual?.reviewReports ?? []) {
+      visualAssetIds.push(report.candidateAssetId);
+      for (const finding of report.hardChecks)
+        if (finding.referenceAssetId)
+          visualAssetIds.push(finding.referenceAssetId);
+    }
+    for (const id of visualAssetIds) {
+      checkAssetId(id);
+      ids.add(id);
+    }
     plan.stages.forEach((stage) =>
       stage.workItems.forEach((workItem) => {
-        if (!workItem.assetId) return;
-        checkAssetId(workItem.assetId);
-        ids.add(workItem.assetId);
+        const reviewed =
+          workItem.visualReviewReceipts?.flatMap((receipt) => [
+            receipt.originalAssetId,
+            receipt.candidateAssetId,
+            receipt.previousAssetId,
+          ]) ?? [];
+        for (const id of [workItem.assetId, ...reviewed]) {
+          if (!id) continue;
+          checkAssetId(id);
+          ids.add(id);
+        }
       }),
-    ),
-  );
+    );
+  });
   project.items.forEach((item) => {
     for (const id of [
       item.imageEditContext?.originalAssetId,
@@ -340,7 +384,12 @@ function collectProject(ids: Set<string>, project: CreationProject): void {
         checkAssetId(id);
         ids.add(id);
       }
-    for (const id of [item.assetId, item.parentAssetId]) {
+    for (const id of [
+      item.assetId,
+      item.parentAssetId,
+      ...(item.designComposition?.sourceAssets ?? []),
+      ...(item.layeredImage ? layeredImageAssetIds(item.layeredImage) : []),
+    ]) {
       if (id) {
         checkAssetId(id);
         ids.add(id);

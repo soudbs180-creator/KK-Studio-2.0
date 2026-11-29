@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
@@ -122,7 +123,9 @@ function Editor({ id, scope }: { id: string; scope: string }) {
               exit.allow();
               if (app.getState().accountId === scope)
                 router.replace(
-                  id === "new" || asNew ? "/library" : `/library/${id}`,
+                  id === "new" || asNew
+                    ? mobilePath("library")
+                    : mobilePath("library-item", id),
                 );
             })
           }

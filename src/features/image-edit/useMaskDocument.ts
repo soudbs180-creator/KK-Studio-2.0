@@ -1,10 +1,19 @@
 import { useContext, useEffect, useRef, useState } from "react";
+import type { CapabilityAsset } from "../../../packages/creation-contracts/index.ts";
 import type { CanvasCollectionItem } from "../../domain/canvasItems.ts";
-import { CanvasImageCommandContext } from "../creation/CanvasImageCommand.tsx";
-import { loadStoredAsset } from "../creation/assetRepository.ts";
+import { CanvasImageCommandContext } from "../../runtime/canvasCommandRuntime.tsx";
+
 import { decodeImage } from "./imageProcessing.ts";
 import { readMaskDocument, type MaskDocument } from "./mask.ts";
-export function useMaskDocument(source: CanvasCollectionItem) {
+import type { ReviewComment } from "../../domain/reviewWorkflow.ts";
+import { buildVisualRepairDraft } from "./visualRepairDraft.ts";
+export function useMaskDocument(
+  source: CanvasCollectionItem,
+  onOriginalReady?: (asset: CapabilityAsset) => void,
+  repair?: ReviewComment,
+) {
+  const originalReady = useRef(onOriginalReady);
+  originalReady.current = onOriginalReady;
   const command = useContext(CanvasImageCommandContext),
     original = useRef<HTMLCanvasElement>(),
     undo = useRef<MaskDocument[]>([]),
@@ -20,7 +29,7 @@ export function useMaskDocument(source: CanvasCollectionItem) {
     void (async () => {
       if (!source.assetId)
         throw new Error("请先导入归档原件，当前图片不能编辑。");
-      const asset = await loadStoredAsset(source.assetId);
+      const asset = await command?.assets?.read(source.assetId);
       if (!asset) throw new Error("原图归档缺失，请重新导入原件。");
       const image = await decodeImage(asset.preview, controller.signal);
       controller.signal.throwIfAborted();
@@ -31,12 +40,18 @@ export function useMaskDocument(source: CanvasCollectionItem) {
       )
         throw new Error("原图尺寸与选区不一致，请重新加载。");
       original.current = image;
+      const suggestion =
+        !saved?.regions.length && repair
+          ? buildVisualRepairDraft(source, repair, image.width, image.height)
+          : undefined;
       setDocument(
-        saved ?? { width: image.width, height: image.height, regions: [] },
+        suggestion ??
+          saved ?? { width: image.width, height: image.height, regions: [] },
       );
       undo.current = [];
       redo.current = [];
       setReady(true);
+      originalReady.current?.(asset);
     })().catch((reason: unknown) => {
       if (!controller.signal.aborted)
         setError(

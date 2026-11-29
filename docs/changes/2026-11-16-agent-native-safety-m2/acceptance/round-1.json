@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "m2-original-scoped-tool-receipts",
+      "platform": "cli",
+      "entryPoint": "原 Agent Host、实际本地 stdio/HTTP/SSE 和随包会话",
+      "action": "按原 SHA 构建服务再执行正常配置往返、热换、项目版本保护与会话读写，回读原独立审查记录。",
+      "expected": "受控密钥不出现在配置往返，原修订拒绝和单次提交语义保留。",
+      "observed": "Host 与投影 20/20，随包会话和 Skill 47/47。原独审同 SHA 回连，包含当时 Rust CommandBus 专项。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "source-and-verification.txt"
+        }
+      ]
+    }
+  ]
+}

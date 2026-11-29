@@ -4,9 +4,14 @@ import {
   stagePlanProgress,
   type StageStatus,
 } from "../domain/stagePlan";
-import type { CreationProject } from "../features/creation/model";
-import type { StageDecisionInput } from "../features/agent/orchestrator";
+import type { CreationProject } from "../features/creation/index.ts";
+import {
+  isDirectionFinish,
+  type StageDecisionInput,
+} from "../features/agent/index.ts";
+import { visualPlanBudget } from "../domain/visualPlanBudget.ts";
 import StagePlanDetail from "./StagePlanDetail";
+import StageWorkbenchModal from "./StageWorkbenchModal";
 
 export const stageStatusLabels: Record<StageStatus, string> = {
   doing: "待执行 / 执行中",
@@ -17,6 +22,14 @@ export const stageStatusLabels: Record<StageStatus, string> = {
 };
 
 export interface StagePlanActions {
+  preferredPlanId?: string;
+  onExecuteStage?: (
+    projectId: string,
+    planId: string,
+    stageIndex: number,
+    revision: number,
+  ) => Promise<void>;
+  onCancelStage?: (projectId: string) => void;
   onStageDecision: (
     projectId: string,
     input: StageDecisionInput,
@@ -39,11 +52,14 @@ export interface StagePlanActions {
 export default function TaskWorkbenchStages({
   project,
   onStageDecision,
+  onExecuteStage,
+  onCancelStage,
   onRetryStage,
   onRequestPlanApproval,
   stageWriteDisabledReason,
+  preferredPlanId = "",
 }: StagePlanActions & { project?: CreationProject }) {
-  const [planId, setPlanId] = useState("");
+  const [planId, setPlanId] = useState(preferredPlanId);
   const [stageIndex, setStageIndex] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -64,6 +80,9 @@ export default function TaskWorkbenchStages({
     plan?.stages.find((item) => item.index === pending[0]?.stageIndex) ??
     plan?.stages[0];
   const progress = plan ? stagePlanProgress(plan) : null;
+  const budget =
+    plan?.visual && project ? visualPlanBudget(plan, project.tasks) : undefined;
+  const limit = plan?.visual?.proposal.budgetAndFallback.maxEstimatedCostUsd;
 
   async function run(action: () => Promise<void>) {
     if (busyRef.current || stageWriteDisabledReason) return;
@@ -74,7 +93,7 @@ export default function TaskWorkbenchStages({
     setNotice("");
     try {
       await action();
-      if (mounted.current) setNotice("阶段状态已保存到当前项目。");
+      if (mounted.current) setNotice("阶段已更新");
     } catch (cause) {
       if (mounted.current)
         setError(cause instanceof Error ? cause.message : "阶段操作失败。");
@@ -93,77 +112,122 @@ export default function TaskWorkbenchStages({
       {!project || !plan || !stage || !progress ? (
         <div className="stage-plan-empty">
           <h3>暂无阶段计划</h3>
-          <p>打开或导入包含阶段计划的项目后，可在这里审阅计划与结果。</p>
-          <p>计划自动创建和自动执行尚未接入；现有生成任务仍在 Queue 中查看。</p>
+          <p>在协同对话中提出设计方案，或打开已有方案的项目。</p>
         </div>
       ) : (
         <>
           <header className="stage-plan-heading">
-            <label>
-              选择阶段计划
-              <select
-                value={plan.id}
-                disabled={busy}
-                onChange={(event) => {
-                  setPlanId(event.target.value);
-                  setStageIndex(null);
-                  setError("");
-                  setNotice("");
-                }}
-              >
-                {plans.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.title}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {plans.length === 1 ? (
+              <h3>{plan.title}</h3>
+            ) : (
+              <label>
+                阶段计划
+                <select
+                  value={plan.id}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setPlanId(event.target.value);
+                    setStageIndex(null);
+                    setError("");
+                    setNotice("");
+                  }}
+                >
+                  {plans.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <p>
               {progress.done} / {progress.total} 阶段已完成 ·{" "}
               {progress.pendingApprovals} 项待审批
             </p>
+            {budget &&
+              (limit !== undefined ||
+                budget.accountedUsd > 0 ||
+                budget.unknown > 0) && (
+                <p>
+                  已入账 {budget.actualUsd.toFixed(2)} USD · 待核对估算{" "}
+                  {budget.reservedUsd.toFixed(2)} USD
+                  {budget.unknown > 0 && ` · ${budget.unknown} 笔费用未知`}
+                  {limit !== undefined && ` · 上限 ${limit.toFixed(2)} USD`}
+                </p>
+              )}
           </header>
-          <ol className="stage-plan-timeline" aria-label="计划阶段">
-            {plan.stages.map((item, index) => (
-              <li key={item.index}>
-                <button
-                  type="button"
-                  aria-pressed={item.index === stage.index}
-                  onClick={() => setStageIndex(item.index)}
-                >
-                  <strong>
-                    阶段 {index + 1}：{item.name}
-                  </strong>
-                  <span>{stageStatusLabels[item.status]}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
+          {plan.stages.length > 1 && (
+            <ol className="stage-plan-timeline" aria-label="计划阶段">
+              {plan.stages.map((item, index) => (
+                <li key={item.index}>
+                  <button
+                    type="button"
+                    aria-pressed={item.index === stage.index}
+                    onClick={() => setStageIndex(item.index)}
+                  >
+                    <strong>
+                      阶段 {index + 1}：{item.name}
+                    </strong>
+                    <span>
+                      {isDirectionFinish(plan, item) &&
+                      !plan.visual?.directionSelection
+                        ? "等待方向选择"
+                        : stageStatusLabels[item.status]}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
           {stageWriteDisabledReason && (
             <p className="stage-plan-error" role="alert">
               {stageWriteDisabledReason}
             </p>
           )}
           {error && (
-            <div className="stage-plan-error" role="alert">
-              <p>{error}</p>
-              <p>请查看最新阶段状态；保存失败时请先处理项目恢复提示。</p>
-            </div>
+            <p className="stage-plan-error" role="alert">
+              {error}
+            </p>
           )}
           {notice && <p role="status">{notice}</p>}
           <StagePlanDetail
+            onExecute={
+              onExecuteStage
+                ? () =>
+                    run(() =>
+                      onExecuteStage(
+                        project.id,
+                        plan.id,
+                        stage.index,
+                        plan.revision,
+                      ),
+                    )
+                : undefined
+            }
+            onCancel={
+              onCancelStage ? () => onCancelStage(project.id) : undefined
+            }
             key={`${plan.id}-${stage.index}`}
             plan={plan}
             stage={stage}
             busy={busy}
             disabledReason={stageWriteDisabledReason}
             onDecision={(input) =>
-              run(() => onStageDecision(project.id, input))
+              run(async () => {
+                await onStageDecision(project.id, input);
+                if (input.directionReportId) setStageIndex(null);
+              })
             }
             onRetry={() =>
-              run(() =>
-                onRetryStage(project.id, plan.id, stage.index, plan.revision),
-              )
+              run(async () => {
+                await onRetryStage(
+                  project.id,
+                  plan.id,
+                  stage.index,
+                  plan.revision,
+                );
+                if (plan.visual?.takenOverAt !== undefined) setStageIndex(null);
+              })
             }
             onRequestPlanApproval={() =>
               run(() =>
@@ -176,6 +240,7 @@ export default function TaskWorkbenchStages({
               )
             }
           />
+          <StageWorkbenchModal projectId={project.id} />
         </>
       )}
     </section>

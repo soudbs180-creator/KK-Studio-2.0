@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "KK Studio",
+    "name": "KK Design",
     "slug": "kk-studio-mobile",
-    "version": "2.1.42",
+    "version": "2.1.46",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -31,7 +31,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "允许 KK Studio 选择图片作为创作素材。",
+          "photosPermission": "允许 KK Design 选择图片作为创作素材。",
           "cameraPermission": false,
           "microphonePermission": false
         }

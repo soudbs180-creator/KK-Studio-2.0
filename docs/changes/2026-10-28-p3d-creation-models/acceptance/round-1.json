@@ -1,0 +1,28 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p3d-credentials-selection-and-runtime-route",
+      "platform": "browser",
+      "entryPoint": "生产 Web 模型接入、用途目录与调度",
+      "action": "在实际接入页打开模型能力并保存，再操作固定连接、冷却、失效和替代入口。",
+      "expected": "连接身份保持，公开元数据与模型能力不误归并，受控限流不旁路原草稿或重复请求。",
+      "observed": "模型用途和调度原有相关场景均通过。受控传输验证了账号、重试和草稿边界。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "model-contract-390.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "current-architecture.txt"
+        }
+      ]
+    }
+  ]
+}

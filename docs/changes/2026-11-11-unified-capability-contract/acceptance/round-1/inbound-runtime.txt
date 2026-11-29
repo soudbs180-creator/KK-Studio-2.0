@@ -1,0 +1,18 @@
+{
+  "stockSidecarHttpMcpStatus": 404,
+  "realInboundFiles": [
+    "claude-code-user",
+    "claude-code-project",
+    "codebuddy-enterprise-user",
+    "codebuddy-enterprise-project",
+    "codex-cli-user",
+    "codex-cli-project"
+  ],
+  "configuredClient": "Codex CLI",
+  "loopbackSdkHttp": true,
+  "tool": "canvas_get_state",
+  "projectId": "formal-inbound-project",
+  "inspectOnly": true,
+  "existingEntryPreserved": true,
+  "undo": true
+}

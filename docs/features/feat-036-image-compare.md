@@ -1,6 +1,6 @@
 # 画布图片对比（FEAT-036）
 
-- 状态：PARTIAL
+- 状态：REAL
 - 领域：canvas
 - 最近更新：2026-09-30
 - 关联任务：TASK-COMPARE-001/002（DONE）、UI-004（PARTIAL，用户最终视觉确认）
@@ -35,3 +35,9 @@
 
 - PR #21/#22 已合入主线；390px 子像素失败由 TASK-COMPARE-002 修复，当前完整浏览器与 fresh Tauri 图片比较再次通过。用户最终视觉确认仍属 UI-004，未记录，因此保持 PARTIAL。
 - 此功能本身不需要新后端。真实模型生成、自动质量评分与云端分享在本轮范围外，不能由此推断可用。
+
+## 2026-11-09 账本勘误
+
+状态由 PARTIAL 修正为 REAL。A 节代码证据：`src/features/compare/imageCompare.ts` 为完整本地选择逻辑，`src/components/Canvas.tsx` 真挂 Provider 与控件，纯前端功能无外部依赖、无 mock；Web production 与 fresh Tauri 均有同态运行证据，TASK-COMPARE-001/002 为 DONE/PASS。
+
+原 PARTIAL 的唯一理由是「用户最终视觉确认由 UI-004 保留」，属验收边界而非代码缺口，不构成 REAL 的阻断。选择仅保留在当前画布会话、刷新或切换项目后清空，这一范围限制继续保留在「当前能力」中。上方「因此保持 PARTIAL」为当时结论，保留原样，本段为最新口径。

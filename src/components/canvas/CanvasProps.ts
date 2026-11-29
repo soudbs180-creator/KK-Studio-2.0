@@ -5,18 +5,32 @@ import type {
   SetStateAction,
 } from "react";
 import type { CanvasCollectionItem } from "../../domain/canvasItems";
+import type { DesignCardWrite } from "../../domain/designCompositionWriteback.ts";
 import type { ProjectCanvas } from "../../domain/projectCanvas";
-import type { CreationTask } from "../../features/creation/model";
+import type { CreationTask } from "../../features/creation/index.ts";
 import type { AgentCanvasBinding } from "./useAgentCanvasView";
 
 /** Canvas host inputs, including the project-scoped Agent controller. */
 export interface CanvasProps {
   projectId?: string;
+  comfyRuntime?: import("../../features/comfyui/index.ts").ComfyRuntimePort;
+  onFlush?: () => Promise<void>;
+  onPersistDesignCard?: (
+    write: DesignCardWrite,
+    assertCurrent: () => void,
+  ) => Promise<void>;
+  operationDisabledReason?: string;
+  onAtomicChange?: (
+    items: CanvasCollectionItem[],
+    canvas: ProjectCanvas,
+  ) => void;
   agentViewRef?: MutableRefObject<AgentCanvasBinding | null>;
   onAgentViewChange?: () => void;
   projectStatus?: ReactNode;
+  teamActions?: ReactNode;
   covered?: boolean;
   initialCanvas?: ProjectCanvas;
+  importedGroupLayouts?: import("../../domain/creationTypes").ImportedGroupLayout[];
   onCanvasChange?: (canvas: ProjectCanvas) => void;
   onOpen?: (view: string) => void;
   chatOpen?: boolean;

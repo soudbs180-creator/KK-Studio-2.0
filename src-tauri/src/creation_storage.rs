@@ -205,12 +205,19 @@ impl SnapshotRepository {
     }
 
     pub fn read(&self) -> Result<ReadResult, String> {
+        self.with_read_lease(Ok)
+    }
+
+    pub(crate) fn with_read_lease<T>(
+        &self,
+        use_snapshot: impl FnOnce(ReadResult) -> Result<T, String>,
+    ) -> Result<T, String> {
         let _transaction = self.access.begin(&self.lock, || self.file_lock())?;
         let current = self.current()?;
         let read_only_reason = self
             .current_write_block_reason(&current)?
             .map(str::to_string);
-        Ok(ReadResult {
+        use_snapshot(ReadResult {
             status: if current.recovered {
                 "recovered"
             } else if current.stored.is_some() {

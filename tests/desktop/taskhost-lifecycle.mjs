@@ -620,12 +620,22 @@ try {
     .getByRole("button", { name: "模型接入…", exact: true })
     .click();
   await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
+    .getByRole("tab", { name: "中转路由 Gateway", exact: true })
     .click();
-  await page.getByLabel("提供商", { exact: true }).fill(providerName);
-  await page.getByLabel("接口地址").fill(baseUrl);
-  await page.getByLabel("API Key", { exact: true }).fill(secret);
-  await page.getByLabel("模型名称").fill("image-test");
+  const providerForm = page.getByRole("region", {
+    name: "中转站 API Key 配置",
+    exact: true,
+  });
+  const customRelay = providerForm
+    .locator("details.settings-usage-guide")
+    .filter({ hasText: "展开连接名称与模型" });
+  if (!(await customRelay.getAttribute("open")))
+    await customRelay.locator("summary").click();
+  await expect(customRelay).toHaveAttribute("open", "");
+  await providerForm.getByLabel("提供商", { exact: true }).fill(providerName);
+  await providerForm.getByLabel("接口地址").fill(baseUrl);
+  await providerForm.getByLabel("API Key", { exact: true }).fill(secret);
+  await providerForm.getByLabel("模型名称").fill("image-test");
   ownedCredentials.add(uiRef);
   await page.getByRole("button", { name: "保存连接", exact: true }).click();
   const settings = page.getByRole("dialog", { name: "设置", exact: true });
@@ -635,7 +645,7 @@ try {
       .getByRole("status")
       .filter({ hasText: "连接信息已保存。" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await expect(settings).toBeHidden();
   await page.getByRole("button", { name: "模型", exact: true }).click();
   const initialModelMenu = page.getByRole("menu", {
@@ -643,7 +653,7 @@ try {
     exact: true,
   });
   await initialModelMenu
-    .getByRole("tab", { name: "本地", exact: true })
+    .getByRole("tab", { name: "图像生成", exact: true })
     .click();
   await initialModelMenu.getByRole("searchbox").fill("image-test");
   await expect(initialModelMenu.getByRole("menuitemradio")).toHaveCount(1);
@@ -701,7 +711,7 @@ try {
   // through the real menu rather than rewriting settings or credentials.
   await page.getByRole("button", { name: "模型", exact: true }).click();
   const modelMenu = page.getByRole("menu", { name: "选择模型", exact: true });
-  await modelMenu.getByRole("tab", { name: "本地", exact: true }).click();
+  await modelMenu.getByRole("tab", { name: "图像生成", exact: true }).click();
   await modelMenu.getByRole("searchbox").fill("image-test");
   await expect(modelMenu.getByRole("menuitemradio")).toHaveCount(1);
   await modelMenu.getByRole("menuitemradio").click();

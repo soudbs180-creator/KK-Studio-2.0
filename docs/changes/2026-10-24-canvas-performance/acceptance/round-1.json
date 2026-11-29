@@ -1,0 +1,28 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "canvas-history-performance-regression",
+      "platform": "browser",
+      "entryPoint": "生产 Web 画布与生产 React 性能探针",
+      "action": "在真实画布运行移动、撤销重做、图层调整、运行中和取消状态隔离。另由 React 探针对 100、500、1000 节点采集帧和几何计算。",
+      "expected": "正常编辑与历史回放保持，移动节点时只重算关联边，探针输出可读。",
+      "observed": "历史和边界断言通过。探针采集 12 组开关/布局组合。报告包含原始本机观测。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "canvas-layers.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "canvas-profile.txt"
+        }
+      ]
+    }
+  ]
+}

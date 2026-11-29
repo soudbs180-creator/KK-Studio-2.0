@@ -221,7 +221,7 @@ test("combined builder CLI rejects unknown arguments without exporting", () => {
   assert.match(result.stderr, /Expected optional --dist and --mobile paths/);
 });
 
-test("formal release builds both independent entries before the existing manifest and SSH activation", async () => {
+test("Web packaging builds both entries before creating and uploading the archive", async () => {
   const workflow = await readFile(
     new URL("../../.github/workflows/web-release.yml", import.meta.url),
     "utf8",
@@ -238,9 +238,5 @@ test("formal release builds both independent entries before the existing manifes
       desktopBuild < combinedBuild &&
       combinedBuild < packageBuild,
   );
-  assert.ok(packageBuild < workflow.indexOf("secrets.KK_WEB_DEPLOY_KEY"));
-  const required = JSON.parse(
-    /all\((\["deploy-linux"[^\]]+\])\[\]/.exec(workflow)[1],
-  );
-  assert.ok(required.includes("mobile"), "Mobile quality must gate activation");
+  assert.ok(packageBuild < workflow.indexOf("actions/upload-artifact@"));
 });

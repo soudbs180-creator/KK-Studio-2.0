@@ -1,11 +1,14 @@
 import { useLayoutEffect, useRef } from "react";
 import type { DemoResult } from "../../domain/canvasItems";
+import type { LayeredArtboard } from "../../domain/layeredSceneModel.ts";
+import LayeredArtworkPreview from "../canvas/LayeredArtworkPreview.tsx";
 import UiIcon from "../UiIcon";
 import { aspectRatioForDimensions } from "../../domain/mediaDimensions";
 import { useCanvasMediaContent } from "../canvas/useCanvasMediaContent";
 
 export default function ResultPreview({
   result,
+  artboard,
   title,
   onPreview,
   mediaWidth,
@@ -16,6 +19,7 @@ export default function ResultPreview({
   onPreviewError,
 }: {
   result: DemoResult;
+  artboard?: LayeredArtboard;
   title: string;
   onPreview: () => void;
   mediaWidth?: number;
@@ -136,6 +140,7 @@ export default function ResultPreview({
         }}
       >
         {content}
+        {artboard && <LayeredArtworkPreview artboard={artboard} embedded />}
       </div>
     ) : (
       <button

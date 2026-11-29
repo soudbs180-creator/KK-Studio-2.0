@@ -1,0 +1,4 @@
+{"source":"loopback HTTP","httpStatus":429,"fallbackCandidate":"backup","signal":"RATE_LIMITED"}
+{"event":"same keyed result","decision":"needs_confirmation","cooldownBefore":61000,"cooldownAfter":61000,"appliedCount":1}
+{"event":"different scope","signal":"INSUFFICIENT_QUOTA","exhausted":true}
+{"event":"full journal and keyed conflict","capacity":2048,"lifetimeMs":86400000,"recoveredAfterExpiry":true}

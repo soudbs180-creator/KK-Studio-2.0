@@ -58,11 +58,11 @@
   pointer-events: none;
 }
 .node-port-plus {
-  display: block;
-  width: 11.75px;
-  height: 11.75px;
-  background: currentColor;
-  mask: url("/design/figma/node-port-plus.svg") center / contain no-repeat;
+  display: grid;
+  place-items: center;
+  width: var(--kk-icon-glyph-xs);
+  height: var(--kk-icon-glyph-xs);
+  background: none;
 }
 .connection-drag-preview {
   position: fixed;
@@ -76,8 +76,7 @@
 .connection-drag-preview path {
   fill: none;
   stroke: var(--ui-selected);
-  stroke-width: 1.5px;
-  stroke-dasharray: 5 4;
+  stroke-width: var(--kk-border-width-focus);
 }
 
 .canvas-node.is-connection-target .image-preview,
@@ -159,26 +158,8 @@
 }
 .connection.is-active .canvas-connectors path:not(.connection-hit),
 .connection.is-related .canvas-connectors path:not(.connection-hit) {
-  stroke: var(--ui-connection);
+  stroke: var(--kk-border-default);
   stroke-width: 2px;
-}
-.connection-particles circle {
-  fill: var(--ui-selected);
-  filter: drop-shadow(0 0 3px var(--ui-selected));
-}
-.connection-particle-0 {
-  opacity: 1;
-}
-.connection-particle-1 {
-  opacity: 0.55;
-}
-.connection-particle-2 {
-  opacity: 0.22;
-}
-@media (prefers-reduced-motion: reduce) {
-  .connection-particles {
-    display: none;
-  }
 }
 .connection-delete,
 .connection-delete:active:not(:disabled) {
@@ -202,13 +183,11 @@
     opacity var(--motion-fast) var(--motion-ease);
 }
 .connection-cut-icon {
-  display: block;
+  display: grid;
+  place-items: center;
   width: 16px;
   height: 16px;
-  background: currentColor;
-  mask: url("/design/figma/connection-cut.svg") center / contain no-repeat;
-  -webkit-mask: url("/design/figma/connection-cut.svg") center / contain
-    no-repeat;
+  background: none;
 }
 .connection.is-active .connection-delete,
 .connection-delete:focus-visible {

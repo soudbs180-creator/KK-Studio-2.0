@@ -1,5 +1,10 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test, type Page } from "@playwright/test";
-import { waitForConversationPanelSettled } from "./helpers";
+import {
+  openOfficialApi,
+  expandProviderAdvanced,
+  waitForConversationPanelSettled,
+} from "./helpers";
 import { createServer } from "node:http";
 
 const endpoint = "http://127.0.0.1:19432/v1/chat/completions";
@@ -17,20 +22,19 @@ async function setup(
       .getByRole("menu")
       .getByRole("button", { name: "模型接入…", exact: true })
       .click();
-    await page
-      .getByRole("button", { name: "API Key（官方）", exact: true })
-      .click();
+    await openOfficialApi(page);
+    await expandProviderAdvanced(page);
     await page.getByLabel("接口地址").fill(baseUrl);
     await page.getByLabel("API Key", { exact: true }).fill("fixture-text-key");
     await page.getByLabel("模型名称").fill("gpt-text-test");
     await page.getByRole("button", { name: "保存连接", exact: true }).click();
-    await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+    await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   }
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await page.getByRole("button", { name: "新建项目", exact: true }).click();
   await waitForConversationPanelSettled(page);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "文本", exact: true }).click();
+  await addNodeChoice(page, "文本");
   const source = page
     .locator('.canvas-node[data-node-id^="added-text-"]')
     .first();
@@ -47,6 +51,22 @@ test("文本节点只用真实连接，缺配置明确禁用并保留草稿", as
   ).toHaveCount(0);
 });
 
+test("文本节点选模忽略旧的图像生成筛选", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "kk:model-picker:canvas-text",
+      JSON.stringify({ capability: "image", pins: {} }),
+    );
+  });
+  const source = await setup(page);
+  await source.getByRole("button", { name: "画布模型", exact: true }).click();
+  const menu = source.getByRole("menu", { name: "选择模型" });
+  await expect(menu.getByText("文本", { exact: true })).toBeVisible();
+  await expect(
+    menu.getByRole("menuitemradio", { name: /^gpt-text-test/ }),
+  ).toBeEnabled();
+});
+
 test("文本请求经真实产品链生成中文、保存并在刷新后恢复", async ({ page }) => {
   let requests = 0;
   await page.route(endpoint, async (route) => {
@@ -55,6 +75,7 @@ test("文本请求经真实产品链生成中文、保存并在刷新后恢复",
       model: "gpt-text-test",
       messages: [{ role: "user", content: "给这件产品写一句中文介绍" }],
       stream: true,
+      stream_options: { include_usage: true },
     });
     expect(route.request().headers()["authorization"]).toBe(
       "Bearer fixture-text-key",

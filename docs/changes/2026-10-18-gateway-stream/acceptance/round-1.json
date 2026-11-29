@@ -1,0 +1,41 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "gateway-loopback-first-text-and-cancel",
+      "platform": "cli",
+      "entryPoint": "本机生产网关的 HTTP 文本端点",
+      "action": "连接自有回环上游，分别运行首段屏障、首段后断开、首段后报错和终态截断。",
+      "expected": "首段在上游完成之前到达。断开向上游传播，出字后不换账号，也不发送成功终态。",
+      "observed": "客户端读到首段后才释放上游屏障。断开只有一次上游请求，报错和截断均无成功终态。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "gateway-loopback.txt"
+        }
+      ]
+    },
+    {
+      "id": "gateway-loopback-compatibility",
+      "platform": "cli",
+      "entryPoint": "本机生产网关的流式和非流式 HTTP 入口",
+      "action": "复演出字前 503 降级和非流式 JSON 消费。",
+      "expected": "出字前允许受控降级，非流式调用仍读到合法 JSON。",
+      "observed": "503 情形完成且只发生一次降级。非流式返回 HTTP 200 和可解析的 JSON。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "gateway-loopback.txt"
+        }
+      ]
+    }
+  ]
+}

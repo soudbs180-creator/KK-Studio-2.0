@@ -1,0 +1,78 @@
+{
+  "round": 6,
+  "cases": [
+    {
+      "id": "priced-stage-and-cumulative-authorization",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan 与 Windows 确认",
+      "action": "读取本机回环公开价目表。批准并完成第一阶段后打开第二阶段预算，取消确认。",
+      "expected": "计划沿用第一阶段估算，超出剩余预算时等待明确授权。取消保持原状态。",
+      "observed": "第一阶段记录 0.08 USD，计划上限 0.12 USD。浏览器确认文本验证剩余 0.04 USD 的等价超额逻辑。桌面取消第二阶段预算后依然只有一次生成请求。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "budget.jpg"
+        },
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        }
+      ]
+    },
+    {
+      "id": "takeover-and-replan-before-dispatch",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan",
+      "action": "第二阶段读取报价时人工接管，按当前画布重排，再明确批准。",
+      "expected": "第一阶段的归档和费用保留。重排进入计划审批，审批前不派发。",
+      "observed": "重排保留第一项资产和 0.08 USD 估算。审批后只执行第二阶段并返回结果待确认。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "replan.jpg"
+        },
+        {
+          "type": "screenshot",
+          "file": "resumed.jpg"
+        },
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        }
+      ]
+    },
+    {
+      "id": "takeover-keeps-unresolved-provider-task",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan",
+      "action": "派发第三阶段后人工接管，按当前画布重排，再尝试执行。",
+      "expected": "保留原任务编号和费用记录。供应商受理不明期间阻止重发。",
+      "observed": "界面提示先核对供应商，三次生成请求总数保持不变。待核对任务编号和累计记录均持久化。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "unresolved.jpg"
+        },
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        }
+      ]
+    }
+  ]
+}

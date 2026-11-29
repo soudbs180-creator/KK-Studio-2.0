@@ -1,0 +1,27 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "original-hosted-mobile-web",
+      "platform": "browser",
+      "entryPoint": "原 GitHub Actions 的组合站 Mobile Web",
+      "action": "恢复质量运行的原报告与真实手机浏览器视口截图，核对文件 SHA、原提交和测试终态。",
+      "expected": "原报告能读回，受控 Mobile Web 入口、导航和草稿场景按历史记录通过。",
+      "observed": "原 Mobile Web 工件 40 项通过，零失败、跳过和重试。截图按原字节提取。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "original-phone-creation.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "original-phone-drawer.png"
+        }
+      ]
+    }
+  ]
+}

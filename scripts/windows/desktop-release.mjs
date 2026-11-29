@@ -295,7 +295,7 @@ function buildDesktopRelease(projectRoot) {
   const dependencies = inspectDesktopDependencies(projectRoot);
   if (dependencies.needsInstall) {
     console.log(
-      `[KK Studio] Repairing desktop dependencies from package-lock.json: ${dependencies.mismatches
+      `[KK Design] Repairing desktop dependencies from package-lock.json: ${dependencies.mismatches
         .map(
           ({ name, expected, actual }) =>
             `${name} ${actual ?? "missing"} -> ${expected}`,
@@ -370,10 +370,10 @@ if (isMainModule()) {
     const launchArguments = parseDesktopLaunchArguments(process.argv.slice(2));
     const initial = inspectDesktopRelease(projectRoot);
     if (initial.reason === "missing") {
-      console.log("[KK Studio] Desktop release is missing; building...");
+      console.log("[KK Design] Desktop release is missing; building...");
     } else if (initial.reason === "unverified") {
       console.log(
-        "[KK Studio] Desktop release identity is unverified; rebuilding before launch...",
+        "[KK Design] Desktop release identity is unverified; rebuilding before launch...",
       );
     }
     const result = runDesktopRelease(projectRoot, {
@@ -382,11 +382,11 @@ if (isMainModule()) {
         launchDesktopRelease(executablePath, projectRoot, launchArguments),
     });
     console.log(
-      `[KK Studio] Launched ${result.rebuilt ? "rebuilt" : "current"} desktop release.`,
+      `[KK Design] Launched ${result.rebuilt ? "rebuilt" : "current"} desktop release.`,
     );
   } catch (error) {
     console.error(
-      `[KK Studio] ${error instanceof Error ? error.message : String(error)}`,
+      `[KK Design] ${error instanceof Error ? error.message : String(error)}`,
     );
     process.exitCode = 1;
   }

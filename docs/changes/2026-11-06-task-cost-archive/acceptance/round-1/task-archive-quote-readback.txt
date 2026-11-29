@@ -1,0 +1,4 @@
+{"entry":"reconcileNativeTasks","kind":"explicit estimate","api":"controlled task_host_list","estimate":0.08,"hasActual":false,"tokens":8}
+{"entry":"reconcileNativeTasks","kind":"different later receipt","estimateAfterConflict":0.08}
+{"entry":"reconcileNativeTasks","kind":"foreign task identity","resultStatus":"unknown","hasEstimate":false}
+{"entry": "Windows native project package archive readback", "taskCostReceiptIdentityBound": true, "fullNativeLogSha256": "c51aeeb4a627b8f18fe6524dd6c4ab86798ad86be94e9102cef23ff7acba3ac0"}

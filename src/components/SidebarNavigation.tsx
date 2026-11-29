@@ -35,7 +35,7 @@ export default function SidebarNavigation({
 }) {
   const items = ITEMS.filter((item) => phone || !item.phoneOnly);
   return (
-    <nav className="primary-nav" aria-label="主导航">
+    <nav className="primary-nav" aria-label="主导航" data-pencil-node="opoKL">
       {items.map(({ id, label, compact, icon }) => (
         <button
           key={id}

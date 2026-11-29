@@ -7,16 +7,15 @@ if exist "%NODE24%\node.exe" set "PATH=%NODE24%;%PATH%"
 
 where node >nul 2>nul
 if errorlevel 1 (
-    echo [KK Studio] Node.js was not found. Install Node 24 or restore %NODE24%.
+    echo [KK Design] Node.js was not found. Install Node 24 or restore %NODE24%.
     if /i not "%~1"=="--background" pause
     exit /b 1
 )
 
-rem Check source freshness on every launch. The existing launcher rebuilds
-rem only missing/stale releases and never starts the old executable on failure.
+rem Rebuild only missing or stale releases. Never start an old executable on failure.
 node "%~dp0scripts\windows\desktop-release.mjs" %*
 if errorlevel 1 (
-    echo [KK Studio] Desktop launch failed. The previous release was not started.
+    echo [KK Design] Desktop launch failed. The previous release was not started.
     if /i not "%~1"=="--background" pause
     exit /b 1
 )

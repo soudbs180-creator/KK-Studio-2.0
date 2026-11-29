@@ -4,7 +4,9 @@ import { appPlatform } from "../runtime/appInfo";
 import { isTauri } from "@tauri-apps/api/core";
 import CompactAppMenu from "./CompactAppMenu";
 import WindowControls from "./WindowControls";
+import UiIcon from "./UiIcon";
 import { useHiddenControlFocus } from "./useHiddenControlFocus";
+import { ExtensionSlot } from "../features/extensions/index.ts";
 export default function TopBar({
   onOpen,
   onToggleSidebar,
@@ -132,12 +134,13 @@ export default function TopBar({
     <header
       className={`topbar${desktop ? " desktop-titlebar" : ""}`}
       data-tauri-drag-region={desktop ? "" : undefined}
+      data-pencil-node="bxry6"
       ref={headerRef}
     >
       <strong data-tauri-drag-region={desktop ? "" : undefined}>
-        KK Studio
+        KK Design
       </strong>
-      <nav ref={navRef} aria-label="应用菜单">
+      <nav ref={navRef} aria-label="应用菜单" data-pencil-node="EHtjP">
         {Object.entries(entries).map(([label, items]) => (
           <div className="top-menu" key={label}>
             <button
@@ -176,7 +179,7 @@ export default function TopBar({
         title="搜索"
         onClick={() => onOpen("search")}
       >
-        <img src="/design/figma/search.svg" alt="" />
+        <UiIcon name="search" size={24} />
       </button>
       <button
         className="mobile-project-switch"
@@ -184,7 +187,7 @@ export default function TopBar({
         title="切换项目"
         onClick={() => onOpen("projects")}
       >
-        <img src="/design/figma/sidebar-archive.svg" alt="" />
+        <UiIcon name="archive" size={24} />
       </button>
       <button
         className="mobile-settings"
@@ -192,8 +195,9 @@ export default function TopBar({
         title="打开设置"
         onClick={() => onOpen("settings")}
       >
-        <img src="/design/figma/sidebar-settings-container.svg" alt="" />
+        <UiIcon name="settings" size={24} />
       </button>
+      <ExtensionSlot id="titlebar.actions" />
       {desktop ? (
         <WindowControls />
       ) : (

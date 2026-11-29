@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { expandSidebar, waitForConversationPanelSettled } from "./helpers";
+import {
+  openOfficialApi,
+  openConversationOptions,
+  expandSidebar,
+  waitForConversationPanelSettled,
+} from "./helpers";
 
 test("latest Figma shell is loaded by the real production page", async ({
   page,
@@ -14,12 +19,12 @@ test("latest Figma shell is loaded by the real production page", async ({
     "data-runtime-mode",
     "production",
   );
-  await expect(page.locator(".sidebar")).toHaveCSS("width", "70px");
+  await expect(page.locator(".sidebar")).toHaveCSS("width", "72px");
   await expandSidebar(page);
-  await expect(page.locator(".sidebar")).toHaveCSS("width", "291px");
+  await expect(page.locator(".sidebar")).toHaveCSS("width", "220px");
   await expect(page.locator(".sidebar")).toHaveCSS(
     "background-color",
-    "rgb(22, 22, 22)",
+    "rgb(20, 20, 22)",
   );
   await page.screenshot({
     path: test.info().outputPath("runtime/after-landing.png"),
@@ -33,7 +38,7 @@ test("latest Figma shell is loaded by the real production page", async ({
   await waitForConversationPanelSettled(page);
   await expect(page.locator(".conversation-panel")).toHaveCSS(
     "background-color",
-    "rgb(22, 22, 22)",
+    "rgb(20, 20, 22)",
   );
   const boxes = await page.evaluate(() =>
     Object.fromEntries(
@@ -51,9 +56,9 @@ test("latest Figma shell is loaded by the real production page", async ({
     ),
   );
   const figma: Record<string, number[]> = {
-    ".workspace-content": [291, 45, 1619, 1025],
-    ".conversation-panel": [1430, 61, 470, 998],
-    ".canvas-toolbar": [719, 998, 244, 50],
+    ".workspace-content": [220, 52, 1700, 1028],
+    ".conversation-panel": [1432, 68, 472, 996],
+    ".canvas-toolbar": [682, 1016, 288, 52],
   };
   for (const [selector, expected] of Object.entries(figma))
     expected.forEach((value, index) =>
@@ -65,13 +70,13 @@ test("latest Figma shell is loaded by the real production page", async ({
   const form = boxes[".chat-composer"];
   const input = boxes[".chat-composer textarea"];
   const toolbar = boxes[".chat-composer .composer-toolbar"];
-  expect(input).toEqual([form[0] + 13, form[1] + 13, form[2] - 26, 64]);
+  expect(input).toEqual([form[0] + 12, form[1] + 12, form[2] - 24, 64]);
   expect(toolbar[0]).toBe(input[0]);
   expect(toolbar[2]).toBe(input[2]);
   expect(toolbar[1]).toBeGreaterThanOrEqual(input[1] + input[3]);
   expect(toolbar[1] + toolbar[3]).toBeLessThanOrEqual(form[1] + form[3] - 12);
   expect(toolbar[3]).toBeGreaterThanOrEqual(32);
-  expect(form[3]).toBeGreaterThanOrEqual(170);
+  expect(form[3]).toBe(144);
   await expect(
     page.getByRole("button", { name: "开启语音输入", exact: true }),
   ).toHaveCSS("height", "32px");
@@ -80,15 +85,15 @@ test("latest Figma shell is loaded by the real production page", async ({
     animations: "disabled",
   });
   await page.getByRole("button", { name: "收起侧边栏", exact: true }).click();
-  await expect(page.locator(".sidebar")).toHaveCSS("width", "70px");
+  await expect(page.locator(".sidebar")).toHaveCSS("width", "72px");
   await expect
     .poll(
       async () => (await page.locator(".workspace-content").boundingBox())!.x,
     )
-    .toBe(70);
+    .toBe(72);
   await expect
     .poll(async () => (await page.locator(".canvas-toolbar").boundingBox())!.x)
-    .toBeCloseTo(719, 0);
+    .toBeCloseTo(608, 0);
   await page.screenshot({
     path: test.info().outputPath("runtime/after-collapsed.png"),
     animations: "disabled",
@@ -113,18 +118,17 @@ test("responsive desktop fills the viewport without scaling readable controls", 
     .first()
     .click();
   await page.getByRole("button", { name: "新建项目", exact: true }).click();
+  await openConversationOptions(page);
   await page.getByLabel("执行方式").selectOption("direct");
   const send = page.getByRole("button", { name: "发送消息", exact: true });
   await expect(send).toBeDisabled();
   await page.getByLabel("对话内容", { exact: true }).fill("本地 UI 验证草稿");
   await expect(send).toBeDisabled();
   await page.getByRole("button", { name: "前往模型设置", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
   await expect(page.getByLabel("API Key", { exact: true })).toBeVisible();
   await expect(page.getByLabel("对话内容")).toHaveValue("本地 UI 验证草稿");
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await page.getByRole("button", { name: "AI权限模式", exact: true }).click();
   await expect(
     page.getByRole("menuitemradio", { name: "自动", exact: true }),

@@ -1,7 +1,7 @@
 /**
  * src/features/agent/agentTurnFreezing.ts
  *
- * Turn Freezing & Step Completion Controller for KK Studio.
+ * Turn Freezing & Step Completion Controller for KK Design.
  * Manages 6-state action button lifecycle, atomic step completion, queue suspension,
  * and resumption without canceling background task polling or discarding drafts.
  */

@@ -1,0 +1,22 @@
+[Unit]
+Description=KK Design private project storage
+After=local-fs.target
+
+[Service]
+User=kk-design-projects
+Group=www-data
+WorkingDirectory=/opt/kk-design/services
+Environment=KK_PROJECT_STORE=/var/lib/kk-design-projects
+StateDirectory=kk-design-projects
+StateDirectoryMode=0700
+RuntimeDirectory=kk-design-projects
+RuntimeDirectoryMode=0750
+UMask=0007
+ExecStart=/usr/bin/gunicorn --bind unix:/run/kk-design-projects/service.sock --umask 007 --workers 2 --threads 2 --timeout 180 project_sync:app
+Restart=on-failure
+PrivateTmp=true
+ProtectSystem=strict
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

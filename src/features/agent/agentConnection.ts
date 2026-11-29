@@ -1,5 +1,41 @@
+import {
+  attachmentNodeBatch,
+  nativeAgentToolNames,
+  type NativeAgentToolName,
+} from "../../domain/nativeAgentTools.ts";
 /** Codex 会话、具名 SSE 与 KK 画布桥的应用级 store。 */
 import { memoryService } from "../memory/index.ts";
+import {
+  isConfigToolName,
+  safeConfigToolResult,
+  type ConfigToolName,
+} from "../../domain/configTools.ts";
+import { agentAnswerabilityError } from "./agentAnswerability.ts";
+import {
+  createAgentTurnControl,
+  rejectTurnTool,
+  restoreRunningTurn,
+} from "./agentTurnControl.ts";
+import {
+  AgentOpExecutionError,
+  type AgentOpExecutionContext,
+} from "./agentToolRuntime.ts";
+import type { ConfirmationCheckpoint } from "../../domain/agentWorkflow.ts";
+import type { LoopStopReason } from "../../domain/agentLoop.ts";
+import type { StatuslineListener } from "./statuslineIpc.ts";
+import {
+  signalPipeline,
+  type AgentCheckpointState,
+  type AgentTurnReceipt,
+} from "../../../packages/creation-contracts/index.ts";
+import {
+  checkpointOutcome,
+  checkpointSignal,
+  createAgentSignalProjection,
+  finishedTurnSignal,
+  projectAgentSignal,
+  type AgentWorkEvent,
+} from "./agentSignalProjection.ts";
 import {
   AGENT_CONNECT_TIMEOUT_MS,
   AGENT_DEFAULT_URL,
@@ -15,7 +51,6 @@ import {
   type CanvasAgentSnapshot,
   type AgentTurnResponse,
   type AgentThreadResponse,
-  type AgentActivityDetail,
   type ChatScope,
   type AgentExecutionScope,
 } from "./agentTypes.ts";
@@ -27,11 +62,15 @@ import {
   type AgentApi,
 } from "./agentApi.ts";
 import {
+  agentEventThreadId,
+  applyAgentFrame,
   formatAgentActivity,
-  mergeAgentChatItem,
-  parseAgentSseEvent,
+  hasBoundAgentTurn,
+  mergeRetainedMessage,
   agentActivityMessage,
-  isAgentActivitySettled,
+  matchTerminalReceipt,
+  settleAgentTurnMessages,
+  settleHistoryMessages,
 } from "./agentEvents.ts";
 import {
   createAgentEventStream,
@@ -48,7 +87,7 @@ import {
   generatedImageId,
   generatedImageSource,
   reportedImageModel,
-  canvasGenerationMetadata,
+  buildTurnMessageMetadata,
 } from "./agentImages.ts";
 import {
   prepareAgentAttachments,
@@ -68,13 +107,41 @@ import {
   codexGenerationPrompt,
   codexReasoningModel,
 } from "./codexGeneration.ts";
-import { compileStructuredPrompt } from "../prompts/structuredPromptCompiler.ts";
+import { compileStructuredPrompt } from "../prompts/index.ts";
 export interface AgentOpResult {
+  stopReason?: LoopStopReason;
+  outputs?: Array<{ operationIndex: number; data: unknown }>;
   applied: CanvasAgentOp[];
   rejected: Array<{ op: CanvasAgentOp; reason: string }>;
   tasks?: Array<{ taskId: string; nodeId: string; status: string }>;
 }
 export interface AgentBridge {
+  importAttachmentNodes?(
+    input: ReturnType<typeof attachmentNodeBatch.parse>,
+    read: (id: string) => Promise<Blob>,
+    signal: AbortSignal,
+  ): Promise<unknown>;
+  getMcpTools?(): import("../mcp/index.ts").ProjectedMcpCatalog;
+  subscribeMcpTools?(listener: () => void): () => void;
+  executeMcpTool?(
+    name: string,
+    input: Record<string, unknown>,
+    signal?: AbortSignal,
+  ): Promise<unknown>;
+  executeConfigTool?(
+    name: string,
+    input: unknown,
+    signal?: AbortSignal,
+  ): Promise<Record<string, unknown>>;
+  executeReversePromptFlow?(
+    input: unknown,
+    signal?: AbortSignal,
+  ): Promise<Record<string, unknown>>;
+  executeGetResult?(
+    input: unknown,
+    signal?: AbortSignal,
+  ): Promise<Record<string, unknown>>;
+  subscribeStatusline?(listener: StatuslineListener): () => void;
   getChatScope?(): ChatScope | null;
   getExecutionAdapter?(): string | undefined;
   getExecutionBlockReason?(): string | undefined;
@@ -111,7 +178,7 @@ export interface AgentBridge {
   getSnapshot(): CanvasAgentSnapshot | null;
   applyOps(
     ops: CanvasAgentOp[],
-    context?: { signal: AbortSignal; modelAllowlist?: readonly string[] },
+    context?: AgentOpExecutionContext,
   ): AgentOpResult | Promise<AgentOpResult>;
 }
 export type AgentConnectionStatus =
@@ -127,6 +194,7 @@ export interface AgentConnectionState {
   clientId: string;
   conversation: AgentConversationState | null;
   messages: AgentChatItem[];
+  lastTurnReceipt?: AgentTurnReceipt;
   pendingApproval: AgentApprovalRequest | null;
   sending: boolean;
   lastConnectedAt: number | null;
@@ -200,46 +268,15 @@ export function writeAgentEffort(effort: AgentReasoningEffort | ""): void {
   else safeStorage.removeItem(EFFORT_KEY);
 }
 
-const KK_INSTRUCTIONS = `你是 KK Studio 的主 Agent。用户选择的生成模型不是你的推理模型。
-先读取画布再操作。KK 支持 canvas_apply_ops 的 add_node/update_node/delete_node/connect_nodes/delete_connections/run_generation/select_nodes/set_viewport。选择节点和设置视口会更新真实界面；视口缩放范围 0.2–4。
-节点类型为 text、image（video/audio 生成暂未接入）；配置节点 metadata.mode 指定 image/text，metadata.prompt 为提示词。
-run_generation 通过 KK 已配置的 Provider 提交真实任务，返回任务 ID 仅表示已受理。通过 canvas_get_state 的 generationStatus 和 generationTask 查询状态，不能把 queued/running 当作完成。
-先优化提示词，再按用户要求生成。没有 Provider 或登录时说明缺口，不虚构成功，不自行改用其他付费接口。
-用户明确要求 Codex/ChatGPT 内置生图、或选择 Codex 图片入口时，可直接使用内置 imagegen/image_generation 工具，KK 会读取完成事件并将图片归档到画布；这使用 Codex 账号额度，不需要生成 API Key。必须实际调用内置工具，不能用脚本绘图冒充。
-用户主动添加的图片会作为附件传给你；引用画布图片时以所附原件为准。附件导入画布工具尚未接入，其他工具如返回 unsupported，不得声称已执行。不要为实现画布操作修改项目源码。
+const KK_INSTRUCTIONS = `你是 KK Design 的主 Agent。用工具清单、kk_get_capabilities 和 kk_get_runtime_context 核对当前宿主，再读取画布并操作。只调用已暴露的工具。
+将本轮附件放入画布时用 canvas_create_attachment_nodes。反推时先观察用户提供的原图，将基于原图写出的提示词交给 canvas_create_reverse_prompt_flow。
+生成只使用用户授权的模型和通道。任务 ID 代表已受理，通过 canvas_get_result 核对最终状态。用户明确选择 Codex 内置生图时，可使用其内置工具，KK 将实际完成的图归档。
 `;
-function mergeRetainedMessage(
-  previous: AgentChatItem | undefined,
-  incoming: AgentChatItem,
-): AgentChatItem {
-  return {
-    ...previous,
-    ...mergeAgentChatItem(previous, incoming),
-    id: previous?.id ?? incoming.id,
-  };
-}
-function mergeHistory(
-  saved: AgentChatItem[],
-  remote: AgentChatItem[],
-): AgentChatItem[] {
-  const messages = [...saved];
-  for (const item of remote) {
-    const index = messages.findIndex(
-      (previous) =>
-        previous.id === item.id ||
-        Boolean(
-          item.clientMessageId &&
-          previous.clientMessageId === item.clientMessageId,
-        ),
-    );
-    if (index < 0) messages.push(item);
-    else messages[index] = mergeRetainedMessage(messages[index], item);
-  }
-  return messages;
-}
 export function createAgentConnection(options: AgentConnectionOptions = {}) {
   const turnFreezing = createTurnFreezingController();
+  const projection = createAgentSignalProjection();
   const clientId = options.clientId ?? crypto.randomUUID();
+  const clientBinding = crypto.randomUUID();
   const storage = options.storage ?? safeStorage;
   storage.removeItem("canvas-agent-token");
   let state: AgentConnectionState = {
@@ -261,12 +298,23 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
     usageError: null,
     freezingState: "idle",
   };
-  const listeners = new Set<() => void>();
+  const view = {};
+  let unsubscribeMcpTools: (() => void) | undefined;
   let api: AgentApi | null = null;
   let source: EventSourceLike | null = null;
   let controller: AbortController | null = null;
-  let toolController = new AbortController();
+  const turnControl = createAgentTurnControl();
+  let pendingTurn:
+    | {
+        clientMessageId: string;
+        threadId: string;
+        model?: string;
+        externalSignal?: AbortSignal;
+        memory?: { text: string; projectId?: string; mutationVersion: number };
+      }
+    | undefined;
   let bridge: AgentBridge | null = null;
+  let unsubscribeStatusline: (() => void) | undefined;
   let epoch = 0;
   let projectId = "";
   let connectedScopeKey = "";
@@ -281,9 +329,13 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
   let toolQueue = Promise.resolve();
   let toolReceiptError: string | null = null;
   const approvals = new Map<string, AgentApprovalRequest>();
+  const localApprovals = new Map<
+    string,
+    (allowed: boolean, outcome?: AgentCheckpointState) => void
+  >();
   const patch = (next: Partial<AgentConnectionState>) => {
     state = { ...state, ...next };
-    listeners.forEach((fn) => fn());
+    void signalPipeline.publish(view, "agent.state", undefined);
   };
   turnFreezing.subscribe(() => {
     patch({ freezingState: turnFreezing.getState().state });
@@ -322,6 +374,8 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
   function syncProject() {
     if (state.status !== "disconnected" && getExecutionBlockReason())
       disconnect();
+    else if (state.status === "disconnected")
+      patch({ messages: bridge?.readAgentMessages?.() ?? [] });
   }
   const scopedKey = () =>
     currentChatScope()?.chatId != null
@@ -347,13 +401,19 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
     }
   }
   function stopTransport() {
+    if (executionScope) projection.closeScope(executionScope);
+    executionScope = undefined;
+    unsubscribeMcpTools?.();
+    unsubscribeMcpTools = undefined;
     turnFreezing.reset();
-    toolController.abort();
+    turnControl.controller.abort();
+    pendingTurn = undefined;
     epoch++;
     turnModelAllowlist = undefined;
     approvals.clear();
     patch({
       connectionRevision: epoch,
+      lastTurnReceipt: undefined,
       preparing: false,
       pendingApproval: null,
     });
@@ -413,43 +473,73 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
           item.clientMessageId && x.clientMessageId === item.clientMessageId,
         ),
     );
+    const merged = mergeRetainedMessage(existing, item);
     patch({
       messages: existing
-        ? state.messages.map((x) =>
-            x === existing ? mergeRetainedMessage(x, item) : x,
-          )
-        : [...state.messages, mergeRetainedMessage(undefined, item)],
+        ? state.messages.map((x) => (x === existing ? merged : x))
+        : [...state.messages, merged],
     });
     void persistMessages().catch(() => undefined);
+    return merged;
   }
   async function persistMessages(): Promise<void> {
     const scope = executionScope;
+    const owner = turnControl.controller;
     if (!scope || !currentChatScope() || getExecutionBlockReason()) return;
     try {
       await bridge?.saveAgentMessages?.(state.messages, scope);
     } catch (error) {
-      if (executionScope === scope) {
+      if (executionScope === scope && owner === turnControl.controller) {
         toolReceiptError =
           "聊天记录保存未确认，已暂停后续操作；请先处理保存提示。";
-        toolController.abort();
+        owner.abort();
         patch({ error: errorText(error) });
       }
       throw error;
     }
+  }
+  function project(event: AgentWorkEvent, version = epoch) {
+    const scope = executionScope;
+    if (!scope || version !== epoch) return;
+    const projected = projectAgentSignal(
+      event,
+      scope,
+      state.conversation?.threadId,
+      [state.token, clientBinding],
+    );
+    if (!projected) return;
+    projection.publish(
+      projected,
+      () =>
+        version === epoch &&
+        scope === executionScope &&
+        !getExecutionBlockReason(),
+    );
+  }
+  function completeApproval(requestId: string, decision: string) {
+    const approval = approvals.get(requestId);
+    if (!approval) return;
+    approvals.delete(requestId);
+    project(checkpointSignal(approval, checkpointOutcome(decision)));
   }
   function handle(event: AgentEvent) {
     if (getExecutionBlockReason()) {
       syncProject();
       return;
     }
-    if (
-      "threadId" in event &&
-      event.threadId &&
-      state.conversation?.threadId &&
-      event.threadId !== state.conversation.threadId
-    )
-      return;
+    const threadId = agentEventThreadId(event);
+    const activeThreadId = state.conversation?.threadId;
+    if (threadId && activeThreadId && threadId !== activeThreadId) return;
+    const version = epoch;
     switch (event.kind) {
+      case "token_usage": {
+        const target = state.messages.find(
+          (m) => m.turnId === event.turnId && m.role === "user",
+        );
+        if (target) message({ ...target, tokenUsage: event.usage });
+        project(event, version);
+        break;
+      }
       case "conversation":
         if (
           !initializing &&
@@ -464,43 +554,41 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
           ...(event.conversation.status === "running" ? { sending: true } : {}),
         });
         break;
-      case "message":
-        if (
-          event.item.threadId &&
-          state.conversation?.threadId &&
-          event.item.threadId !== state.conversation.threadId
-        )
-          return;
-        message(event.item);
+      case "message": {
+        const item = message(event.item);
+        project({ kind: "message", item }, version);
         break;
+      }
       case "activity": {
         const text = formatAgentActivity(event.itemType, event.item);
         patch({ activity: text });
         message(agentActivityMessage(event, state.conversation?.threadId));
+        project(event, version);
         break;
       }
+      case "turn_started":
+        startObservedTurn(event, version);
+        break;
       case "terminal":
-        toolController.abort();
-        void finishTurn(event);
+        settleObservedTurn(event);
         break;
       case "approval":
-        if (
-          event.approval.threadId &&
-          state.conversation?.threadId &&
-          event.approval.threadId !== state.conversation.threadId
-        )
-          return;
+        if (!turnControl.owns(event.approval.turnId)) break;
+        if (!approvals.has(event.approval.requestId))
+          project(checkpointSignal(event.approval, "pending"));
         approvals.set(event.approval.requestId, event.approval);
         patch({ pendingApproval: approvals.values().next().value ?? null });
         break;
       case "approval_resolved":
-        approvals.delete(event.requestId);
+        if (!turnControl.owns(event.turnId)) break;
+        completeApproval(event.requestId, event.decision);
         patch({ pendingApproval: approvals.values().next().value ?? null });
         break;
       case "codex":
+        if (!turnControl.owns(event.turnId)) break;
         if (event.busy) patch({ sending: true });
         else if (state.sending && !initializing) {
-          toolController.abort();
+          turnControl.finish(event.turnId);
           void finishTurn({ kind: "terminal", status: "completed" });
         }
         break;
@@ -509,11 +597,18 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
           fail(new Error(event.error || "Codex 启动失败，请检查登录状态。"));
         break;
       case "tool_call":
+        if (api && !turnControl.acceptsTool(event.turnId)) {
+          rejectTurnTool(
+            event,
+            api,
+            handledTools,
+            "工具调用的回合已切换，未执行。",
+          );
+          break;
+        }
         if (!handledTools.has(event.requestId)) {
-          const version = epoch,
-            signal = toolController.signal;
-          // A new request ID may be a retry of an already accepted operation.
-          // Do not execute another write until the previous receipt is confirmed.
+          const signal = turnControl.controller.signal;
+          // Wait for the prior receipt to prevent duplicate writes under a new request ID.
           const run = toolQueue.then(async () => {
             if (!isCurrent(version) || signal.aborted || toolReceiptError)
               return;
@@ -539,6 +634,56 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
         }
         break;
     }
+  }
+  function startObservedTurn(
+    event: Extract<AgentEvent, { kind: "turn_started" }>,
+    version: number,
+  ) {
+    const { threadId, turnId } = event;
+    if (!threadId || !turnId) return;
+    const local = hasBoundAgentTurn(
+      state.messages,
+      pendingTurn,
+      threadId,
+      turnId,
+    );
+    const origin = turnControl.start(turnId, local);
+    if (!origin) return;
+    project({ ...event, kind: "turn", status: "running" }, version);
+    if (origin === "background") {
+      pendingTurn = undefined;
+      turnModelAllowlist = currentChatScope()?.chatId != null ? [] : undefined;
+      turnFreezing.onTurnStart();
+      patch({
+        sending: true,
+        error: toolReceiptError,
+        pendingApproval: approvals.values().next().value ?? null,
+      });
+    }
+  }
+  function settleObservedTurn(
+    event: Extract<AgentEvent, { kind: "terminal" }>,
+  ) {
+    if (!turnControl.owns(event.turnId)) return;
+    const pending = pendingTurn;
+    const receipt = matchTerminalReceipt(
+      event,
+      pending,
+      state.messages,
+      turnControl.controller.signal,
+      pending?.externalSignal,
+    );
+    if (
+      pending &&
+      event.threadId &&
+      event.turnId &&
+      !receipt &&
+      !event.fallback
+    )
+      return;
+    if (receipt || event.fallback) pendingTurn = undefined;
+    turnControl.finish(event.turnId);
+    void finishTurn(event, receipt, pending?.memory);
   }
   async function syncGeneratedImages(
     messages?: AgentChatItem[],
@@ -588,6 +733,15 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
             ? { effectiveModel: reportedImageModel(item) }
             : {}),
         });
+        if (isCurrent(version) && !signal.aborted) {
+          project({
+            kind: "image",
+            threadId,
+            turnId: item.turnId,
+            itemId: item.itemId ?? item.id,
+            nodeId: id,
+          });
+        }
       })();
       imageImports.set(importKey, importing);
       try {
@@ -600,17 +754,40 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
   }
   async function finishTurn(
     event: Extract<AgentEvent, { kind: "terminal" }>,
+    receipt?: AgentTurnReceipt,
+    memory?: NonNullable<typeof pendingTurn>["memory"],
   ): Promise<void> {
     const version = epoch;
+    const finishing = turnControl.controller;
     let error = toolReceiptError ?? event.error ?? null;
+    for (const settle of localApprovals.values()) settle(false);
+    for (const requestId of approvals.keys())
+      completeApproval(requestId, "cancel");
     try {
       await syncGeneratedImages();
     } catch (failure) {
       error = errorText(failure) + "；请重新连接以重试归档，勿重复生成。";
     }
     if (!isCurrent(version)) return;
-    if (event.status === "completed") error ??= state.error;
-    approvals.clear();
+    const sameTurn = finishing === turnControl.controller;
+    if (sameTurn && event.status === "completed") error ??= state.error;
+    const finished = finishedTurnSignal(event, error);
+    if (finished) project(finished, version);
+    if (receipt) {
+      if (error) receipt.status = "failed";
+      if (receipt.status === "completed" && memory)
+        void memoryService.ingestMessage(
+          memory.text,
+          "user",
+          {
+            sourceThreadId: receipt.threadId,
+            sourceTurnId: receipt.turnId,
+            sourceProjectId: memory.projectId,
+          },
+          memory.mutationVersion,
+        );
+    }
+    if (!sameTurn) return;
     turnFreezing.onTurnComplete(
       event.status === "completed" ? "completed" : "failed",
     );
@@ -619,31 +796,78 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
       pendingApproval: null,
       activity: event.status === "completed" ? "本轮已完成" : "本轮已结束",
       error,
+      ...(receipt ? { lastTurnReceipt: receipt } : {}),
       canvasNodeId: undefined,
-      messages: state.messages.map((item) => {
-        const detail = item.detail as AgentActivityDetail | undefined;
-        if (
-          item.role !== "tool" ||
-          !detail?.phase ||
-          isAgentActivitySettled(detail) ||
-          (event.turnId && item.turnId !== event.turnId)
-        )
-          return item;
-        return {
-          ...item,
-          detail: {
-            ...detail,
-            turnStatus:
-              event.status === "completed" && detail.turnStatus
-                ? detail.turnStatus
-                : event.status,
-          },
-        };
-      }),
+      messages: settleAgentTurnMessages(state.messages, event),
     });
     if (error) message({ id: crypto.randomUUID(), role: "error", text: error });
     void persistMessages().catch(() => undefined);
     void refreshUsage();
+  }
+  async function handleUnconfirmedReceipt(
+    activeApi: AgentApi,
+    owner: AbortController,
+    version: number,
+    error: string,
+  ): Promise<void> {
+    if (
+      !isCurrent(version) ||
+      owner !== turnControl.controller ||
+      turnControl.settled
+    )
+      return;
+    const threadId = state.conversation?.threadId;
+    const requestInterrupt = !owner.signal.aborted;
+    toolReceiptError = error;
+    owner.abort();
+    patch({ error });
+    if (
+      requestInterrupt &&
+      isCurrent(version) &&
+      owner === turnControl.controller
+    )
+      await activeApi.interrupt(threadId).catch(() => undefined);
+  }
+  async function handleConfigTool(
+    requestId: string,
+    name: ConfigToolName,
+    input: Record<string, unknown>,
+    turn: { threadId?: string; turnId?: string },
+  ) {
+    const activeApi = api;
+    const version = epoch;
+    const owner = turnControl.controller;
+    const { signal } = owner;
+    if (!activeApi) return;
+    const unconfirmed = (error: string) =>
+      handleUnconfirmedReceipt(activeApi, owner, version, error);
+    if (!bridge?.executeConfigTool) throw new Error("CONFIG_HOST_UNAVAILABLE");
+    const result = safeConfigToolResult(
+      name,
+      await bridge.executeConfigTool(name, input, signal),
+    );
+    if (!isCurrent(version)) return;
+    await activeApi
+      .postToolResult({ requestId, ...turn, result })
+      .catch(() =>
+        unconfirmed(
+          "配置回执未能确认，请重新读取配置；已写入的配置可用快照撤销。",
+        ),
+      );
+    if (
+      isCurrent(version) &&
+      !signal.aborted &&
+      ["applied", "restored"].includes(String(result.status))
+    ) {
+      message({
+        id: "config:" + requestId,
+        role: "system",
+        text: `已修改，可撤销。快照：${String(result.snapshotId)}`,
+        ...turn,
+      });
+      void persistMessages().catch(() => undefined);
+    }
+    return;
   }
   async function handleTool(
     requestId: string,
@@ -653,53 +877,194 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
   ) {
     const activeApi = api;
     const version = epoch;
-    const signal = toolController.signal;
+    const owner = turnControl.controller;
+    const { signal } = owner;
     if (!activeApi) return;
+    const unconfirmed = (error: string) =>
+      handleUnconfirmedReceipt(activeApi, owner, version, error);
     try {
       if (currentProject() !== projectId)
         throw new Error("项目已切换，未执行旧会话操作。");
-      if (name !== "canvas_apply_ops")
+      if (isConfigToolName(name)) {
+        await handleConfigTool(requestId, name, input, turn);
+        return;
+      }
+      if (
+        bridge?.executeMcpTool &&
+        bridge.getMcpTools?.().tools.some((tool) => tool.name === name)
+      ) {
+        const result = await bridge.executeMcpTool(name, input, signal);
+        if (!isCurrent(version)) return;
+        await activeApi.postToolResult({ requestId, ...turn, result });
+        return;
+      }
+      if (!(nativeAgentToolNames as readonly string[]).includes(name))
         throw new Error("KK 尚未接入工具 " + name);
+      const tool = name as NativeAgentToolName;
+      if (tool === "canvas_create_attachment_nodes") {
+        if (!bridge?.importAttachmentNodes)
+          throw new Error("ATTACHMENT_HOST_UNAVAILABLE");
+        const result = await bridge.importAttachmentNodes(
+          attachmentNodeBatch.parse(input),
+          (id) => activeApi.turnAttachment(id, signal),
+          signal,
+        );
+        if (!isCurrent(version) || signal.aborted) return;
+        await activeApi.postToolResult({ requestId, ...turn, result });
+        await activeApi.postState(bridge.getSnapshot()).catch(() => undefined);
+        return;
+      }
+      if (tool === "canvas_create_reverse_prompt_flow") {
+        if (!bridge?.executeReversePromptFlow)
+          throw new Error("REVERSE_PROMPT_HOST_UNAVAILABLE");
+        const result = await bridge.executeReversePromptFlow(input, signal);
+        if (!isCurrent(version)) return;
+        await activeApi
+          .postToolResult({ requestId, ...turn, result })
+          .catch(() =>
+            unconfirmed("反推提示词流程回执未确认，请核对画布状态。"),
+          );
+        if (!isCurrent(version) || signal.aborted) return;
+        await activeApi.postState(bridge.getSnapshot()).catch(() => undefined);
+        return;
+      }
+      if (tool === "canvas_get_result") {
+        if (!bridge?.executeGetResult)
+          throw new Error("GET_RESULT_HOST_UNAVAILABLE");
+        const result = await bridge.executeGetResult(input, signal);
+        if (!isCurrent(version)) return;
+        await activeApi
+          .postToolResult({ requestId, ...turn, result })
+          .catch(() => unconfirmed("读取生成结果回执未确认。"));
+        return;
+      }
+      if (tool === "generation_get_status") {
+        if (!bridge?.executeMcpTool)
+          throw new Error("GENERATION_STATUS_HOST_UNAVAILABLE");
+        const result = await bridge.executeMcpTool(
+          "kk_creation_task_status",
+          input,
+          signal,
+        );
+        if (isCurrent(version))
+          await activeApi.postToolResult({ requestId, ...turn, result });
+        return;
+      }
+      tool satisfies "canvas_apply_ops";
       if (!bridge || !Array.isArray(input.ops))
         throw new Error("没有可操作的画布或操作参数无效");
       const result = await bridge.applyOps(input.ops as CanvasAgentOp[], {
         signal,
+        ...(typeof input.expectedRevision === "number" &&
+        typeof input.idempotencyKey === "string"
+          ? {
+              mutation: {
+                expectedRevision: input.expectedRevision,
+                idempotencyKey: input.idempotencyKey,
+              },
+            }
+          : {}),
         modelAllowlist: turnModelAllowlist,
+        ...(pendingTurn?.threadId === turn.threadId
+          ? { textModel: pendingTurn?.model }
+          : {}),
+        confirmPlan: (checkpoint, signal) =>
+          requestPlanApproval(checkpoint, signal, turn),
       });
       if (!isCurrent(version)) return;
-      // Receipt must report already accepted tasks even if the snapshot upload fails.
       await activeApi
         .postToolResult({
           requestId,
           ...turn,
           result: {
-            ok: result.rejected.length === 0,
+            ok: result.stopReason
+              ? result.stopReason === "done"
+              : result.rejected.length === 0,
             applied: result.applied.length,
             rejected: result.rejected.map((x) => x.reason),
             tasks: result.tasks ?? [],
+            ...(result.stopReason && { stopReason: result.stopReason }),
+            ...(result.outputs?.length ? { outputs: result.outputs } : {}),
           },
         })
-        .catch(async () => {
-          if (!isCurrent(version)) return;
-          toolReceiptError =
-            "画布操作已执行，但回执未确认。本轮写入已停止；请核对任务记录后重新连接，避免重复生成。";
-          toolController.abort();
-          patch({ error: toolReceiptError });
-          await activeApi
-            .interrupt(state.conversation?.threadId)
-            .catch(() => undefined);
-        });
+        .catch(() =>
+          unconfirmed(
+            "画布操作已执行，但回执未确认。本轮写入已停止；请核对任务记录后重新连接，避免重复生成。",
+          ),
+        );
       if (!isCurrent(version) || signal.aborted) return;
       await activeApi.postState(bridge.getSnapshot()).catch(() => undefined);
     } catch (error) {
+      const text = isConfigToolName(name)
+        ? "CONFIG_HOST_FAILED"
+        : errorText(error);
       if (isCurrent(version))
         await activeApi
-          .postToolResult({ requestId, ...turn, error: errorText(error) })
+          .postToolResult({
+            requestId,
+            ...turn,
+            ...(error instanceof AgentOpExecutionError &&
+            text !== "ERR_REV_CONFLICT" &&
+            text !== "ERR_NODE_LOCKED"
+              ? {
+                  result: {
+                    ok: false,
+                    stopReason: error.stopReason,
+                    error: text,
+                  },
+                }
+              : { error: text }),
+          })
           .catch(() => undefined);
     }
   }
-  function connectShared(newConversation = false): Promise<void> {
-    if (newConversation && currentChatScope()?.chatId != null) {
+  function requestPlanApproval(
+    checkpoint: ConfirmationCheckpoint,
+    signal: AbortSignal,
+    turn: { threadId?: string; turnId?: string },
+  ): Promise<boolean> {
+    if (signal.aborted) return Promise.resolve(false);
+    if (readPermissionMode() !== "request") return Promise.resolve(true);
+    return new Promise((resolve) => {
+      const requestId = "kk-plan-" + checkpoint.checkpointId;
+      const settle = (
+        allowed: boolean,
+        outcome: AgentCheckpointState = allowed ? "accepted" : "cancelled",
+      ) => {
+        signal.removeEventListener("abort", cancel);
+        localApprovals.delete(requestId);
+        const approval = approvals.get(requestId);
+        approvals.delete(requestId);
+        if (approval) project(checkpointSignal(approval, outcome));
+        patch({ pendingApproval: approvals.values().next().value ?? null });
+        resolve(allowed);
+      };
+      const cancel = () => settle(false);
+      localApprovals.set(requestId, settle);
+      signal.addEventListener("abort", cancel, { once: true });
+      const approval = {
+        requestId,
+        method: "执行画布计划",
+        threadId: turn.threadId,
+        turnId: turn.turnId,
+        reason: `${checkpoint.plan.items.length} 项操作：${checkpoint.plan.userPrompt}。生成使用当前配置的模型；删除和已受理生成可能无法撤销。`,
+      };
+      approvals.set(requestId, approval);
+      project(checkpointSignal(approval, "pending"));
+      patch({ pendingApproval: approvals.values().next().value ?? null });
+    });
+  }
+  function connectShared(
+    newConversation = false,
+    newProjectId?: string,
+  ): Promise<void> {
+    if (
+      newConversation &&
+      currentChatScope()?.chatId != null &&
+      (newProjectId !== currentChatScope()?.projectId ||
+        !bridge?.readAgentThread ||
+        bridge.readAgentThread())
+    ) {
       patch({
         error: "当前聊天的 Agent 线程不可替换，请继续当前聊天。",
       });
@@ -732,6 +1097,336 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
     );
     return flight.promise;
   }
+  function awaitHelloHandshake(
+    endpoint: string,
+    activeApi: AgentApi,
+    version: number,
+    queuedEvents: AgentEvent[],
+  ): Promise<Extract<AgentEvent, { kind: "hello" }>> {
+    return new Promise<Extract<AgentEvent, { kind: "hello" }>>(
+      (resolve, reject) => {
+        const timeout = setTimeout(
+          () => reject(new Error("等待 Agent 握手超时")),
+          options.connectTimeoutMs ?? AGENT_CONNECT_TIMEOUT_MS,
+        );
+        rejectHello = (error) => {
+          clearTimeout(timeout);
+          reject(error);
+        };
+        const streamUrl =
+          endpoint +
+          "/events?clientId=" +
+          encodeURIComponent(clientId) +
+          "&scope=" +
+          encodeURIComponent(JSON.stringify(executionScope));
+        source = options.eventSourceFactory
+          ? options.eventSourceFactory(streamUrl, state.token)
+          : createAgentEventStream(
+              streamUrl,
+              state.token,
+              options.fetcher,
+              clientBinding,
+            );
+        source.onmessage = (frame) => {
+          if (!isCurrent(version)) return;
+          applyAgentFrame(
+            frame,
+            executionScope,
+            (event) => {
+              if (event.kind === "hello") {
+                clearTimeout(timeout);
+                rejectHello = null;
+                resolve(event);
+              } else if (initializing && event.kind === "tool_call") {
+                const error =
+                  "KK 正在恢复连接，未执行本次画布操作。请在连接完成后确认是否需要重试。";
+                if (rejectTurnTool(event, activeApi, handledTools, error))
+                  queuedEvents.push({
+                    kind: "message",
+                    item: {
+                      id: "recovery:" + event.requestId,
+                      role: "error",
+                      text: error,
+                    },
+                  });
+              } else if (initializing) queuedEvents.push(event);
+              else handle(event);
+            },
+            () =>
+              fail(
+                new Error("Agent 工具缺少冻结的线程或 turn 身份，当前未执行。"),
+              ),
+          );
+        };
+        source.onerror = (error) => {
+          const failure =
+            error ?? new Error("本地 Agent 连接已断开，请重连确认会话状态。");
+          clearTimeout(timeout);
+          reject(failure);
+          if (isCurrent(version)) fail(failure);
+        };
+      },
+    );
+  }
+  function resolveSavedThreadId(
+    newConversation: boolean,
+    remote: AgentConversationState | undefined,
+  ): string | null {
+    if (newConversation) return null;
+    const localSaved =
+      bridge?.readAgentThread?.() ||
+      (currentChatScope()?.chatId == null
+        ? storage.getItem(threadKey())
+        : null);
+    if (localSaved) return localSaved;
+    if (
+      remote?.threadId &&
+      remote.scope &&
+      remote.scope.projectId === executionScope?.projectId &&
+      remote.scope.chatId === executionScope?.chatId
+    )
+      return remote.threadId;
+    return null;
+  }
+  function verifyRemoteOwnership(
+    newConversation: boolean,
+    saved: string | null,
+    hello: Extract<AgentEvent, { kind: "hello" }>,
+  ): boolean {
+    const remote = hello.conversation;
+    if (
+      (hello.busy || hello.pendingApprovals.length > 0) &&
+      (newConversation || !saved || saved !== remote?.threadId)
+    )
+      throw new Error("Codex 当前有其他会话运行，未接管。请等待结束后重连。");
+    const knownOwners = bridge
+      ?.knownAgentProjects?.()
+      .filter(
+        (owner) =>
+          (owner.threadId ||
+            (owner.chatId == null
+              ? storage.getItem("kk-agent-thread:" + owner.projectId)
+              : null)) === remote?.threadId,
+      );
+    const knownOwner = knownOwners?.length === 1 ? knownOwners[0] : undefined;
+    const initializeProject = Boolean(
+      projectId &&
+      !saved &&
+      remote?.threadId &&
+      knownOwner &&
+      (knownOwner.projectId !== projectId ||
+        (knownOwner.chatId ?? null) !== currentChatScope()?.chatId) &&
+      ["ready", "warning"].includes(remote.status),
+    );
+    if (!newConversation && !saved && remote?.threadId && !initializeProject)
+      throw new Error(
+        "服务已有其他会话，未创建或替换。请在原项目继续，或明确点击新建 Agent 会话。",
+      );
+    return initializeProject;
+  }
+  async function rememberOwnership(
+    version: number,
+    conversation?: AgentConversationState | null,
+  ) {
+    if (!isCurrent(version) || !conversation?.threadId) return;
+    if (
+      typeof conversation.threadId !== "string" ||
+      !/^[A-Za-z0-9_-]{1,160}$/.test(conversation.threadId)
+    )
+      throw new Error("Agent 返回了无效会话身份，未保存或接管。");
+    // Ownership is a receipt for this operation, not a success badge. Save
+    // it before history/model reads so a transient failure cannot orphan
+    // the thread we just prepared. Native projects also retain the receipt.
+    storage.setItem(threadKey(), conversation.threadId);
+    storage.removeItem(preparationKey());
+    if (projectId)
+      await bridge?.saveAgentThread?.(conversation.threadId, projectId);
+  }
+  async function rememberThreadMutation(
+    version: number,
+    request: Promise<AgentThreadResponse>,
+  ): Promise<AgentThreadResponse> {
+    try {
+      const response = await request;
+      await rememberOwnership(version, response.conversation);
+      return response;
+    } catch (error) {
+      if (error instanceof AgentHistoryError)
+        await rememberOwnership(version, error.conversation);
+      throw error;
+    }
+  }
+  async function prepareEmptyRemoteConversation(
+    activeApi: AgentApi,
+    version: number,
+    remote: AgentConversationState | undefined,
+  ): Promise<AgentThreadResponse | null> {
+    const ownedFailedPreparation =
+      remote?.status === "failed" &&
+      Boolean(remote.sourceClientId) &&
+      preparationOwners().includes(remote.sourceClientId!);
+    if (
+      !remote ||
+      (remote.status !== "idle" && !ownedFailedPreparation) ||
+      remote.threadId
+    )
+      throw new Error("Agent 未返回可安全初始化的空会话，请更新服务后重连。");
+    patch({ preparing: true });
+    storage.setItem(
+      preparationKey(),
+      JSON.stringify(
+        [...new Set([...preparationOwners(), clientId])].slice(-8),
+      ),
+    );
+    let thread = await rememberThreadMutation(
+      version,
+      activeApi.prepareConversation(
+        readPermissionMode(),
+        remote,
+        ownedFailedPreparation ? remote.sourceClientId : undefined,
+      ),
+    );
+    if (!isCurrent(version)) return null;
+    if (thread.conversation?.threadId)
+      thread = {
+        ...thread,
+        ...(await activeApi.readThread(thread.conversation.threadId)),
+        conversation: thread.conversation,
+      };
+    return thread;
+  }
+  async function openOrResumeConversationThread(
+    activeApi: AgentApi,
+    version: number,
+    newConversation: boolean,
+    initializeProject: boolean,
+    saved: string | null,
+    hello: Extract<AgentEvent, { kind: "hello" }>,
+  ): Promise<AgentThreadResponse | null> {
+    const remote = hello.conversation;
+    if (newConversation || initializeProject) {
+      return rememberThreadMutation(
+        version,
+        activeApi.newThread(readPermissionMode()),
+      );
+    }
+    if (saved && saved === remote?.threadId) {
+      await rememberOwnership(version, remote);
+      if (!isCurrent(version)) return null;
+      const retryOwnedPreparation =
+        remote.status === "failed" &&
+        !hello.busy &&
+        hello.pendingApprovals.length === 0;
+      if (retryOwnedPreparation) patch({ preparing: true });
+      const thread = retryOwnedPreparation
+        ? await rememberThreadMutation(
+            version,
+            activeApi.resumeThread(saved, readPermissionMode()),
+          )
+        : await activeApi.readThread(saved);
+      thread.conversation ??= remote;
+      return thread;
+    }
+    if (saved) {
+      return rememberThreadMutation(
+        version,
+        activeApi.resumeThread(saved, readPermissionMode()),
+      );
+    }
+    return prepareEmptyRemoteConversation(activeApi, version, remote);
+  }
+  function replayBufferedEvents(version: number, queuedEvents: AgentEvent[]) {
+    // SSE may advance while the history/model reads are in flight. Replay in
+    // order after seeding the snapshot, never overwrite it with stale hello.
+    for (const event of queuedEvents) {
+      if (!isCurrent(version)) return;
+      if (
+        event.kind === "conversation" &&
+        event.conversation.revision < (state.conversation?.revision ?? 0)
+      )
+        continue;
+      handle(event);
+    }
+  }
+  async function finalizeConnectedSession(
+    activeApi: AgentApi,
+    version: number,
+    saved: string | null,
+    hello: Extract<AgentEvent, { kind: "hello" }>,
+    thread: AgentThreadResponse,
+    queuedEvents: AgentEvent[],
+    ready: () => void,
+  ): Promise<void> {
+    const remote = hello.conversation;
+    const conversation = thread.conversation ?? state.conversation;
+    if (
+      !conversation?.threadId ||
+      !["ready", "warning", ...(hello.busy ? ["running"] : [])].includes(
+        conversation.status,
+      )
+    )
+      throw new Error(
+        conversation?.error || "Codex 会话未就绪，请确认 Codex 已登录。",
+      );
+    const models = await activeApi.models();
+    if (!isCurrent(version)) return;
+    storage.setItem(threadKey(), conversation.threadId);
+    if (thread.settledTurnIds?.length)
+      await activeApi.acknowledgeHistory(
+        conversation.threadId,
+        thread.settledTurnIds,
+      );
+    if (!isCurrent(version)) return;
+    if (saved && saved === remote?.threadId)
+      for (const approval of hello.pendingApprovals) {
+        approvals.set(approval.requestId, approval);
+        project(checkpointSignal(approval, "pending"));
+      }
+    ready();
+    patch({
+      status: "connected",
+      activity: "Codex 已就绪",
+      conversation,
+      messages: settleHistoryMessages(
+        bridge?.readAgentMessages?.() ?? [],
+        thread.messages ?? [],
+      ),
+      models: models.data ?? [],
+      sending: hello.busy,
+      preparing: false,
+      pendingApproval: approvals.values().next().value ?? null,
+      lastConnectedAt: Date.now(),
+    });
+    if (bridge?.saveAgentMessages) await persistMessages();
+    if (!isCurrent(version)) return;
+    restoreRunningTurn(hello.runningTurn, conversation.threadId, handle);
+    initializing = false;
+    replayBufferedEvents(version, queuedEvents);
+    await refreshUsage();
+    if (!isCurrent(version)) return;
+    await syncGeneratedImages(thread.messages ?? []);
+  }
+  async function syncMcpTools(activeApi: AgentApi, version: number) {
+    if (!bridge?.getMcpTools) return;
+    let queue: Promise<unknown> = Promise.resolve();
+    const send = () => {
+      const publish = () =>
+        isCurrent(version)
+          ? activeApi.postMcpTools(bridge!.getMcpTools!())
+          : undefined;
+      queue = queue.then(publish, publish);
+      return queue;
+    };
+    unsubscribeMcpTools = bridge.subscribeMcpTools?.(() => {
+      void send().catch(() => {
+        if (isCurrent(version))
+          patch({
+            error: "插件 MCP 目录同步失败，请重新连接；未确认工具不会执行。",
+          });
+      });
+    });
+    await send();
+  }
   async function connect(
     newConversation: boolean,
     ready: () => void,
@@ -753,7 +1448,7 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
     const queuedEvents: AgentEvent[] = [];
     toolQueue = Promise.resolve();
     toolReceiptError = null;
-    toolController = new AbortController();
+    turnControl.reset();
     initializing = true;
     patch({
       status: "connecting",
@@ -774,6 +1469,7 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
         endpoint,
         token: state.token,
         clientId,
+        clientBinding,
         fetcher: options.fetcher,
         signal: controller.signal,
         scope: executionScope,
@@ -786,320 +1482,45 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
         );
       if (!isCurrent(version)) return;
       patch({ protocolVersion: config.protocolVersion });
-      const hello = await new Promise<Extract<AgentEvent, { kind: "hello" }>>(
-        (resolve, reject) => {
-          const timeout = setTimeout(
-            () => reject(new Error("等待 Agent 握手超时")),
-            options.connectTimeoutMs ?? AGENT_CONNECT_TIMEOUT_MS,
-          );
-          rejectHello = (error) => {
-            clearTimeout(timeout);
-            reject(error);
-          };
-          source = options.eventSourceFactory
-            ? options.eventSourceFactory(
-                endpoint +
-                  "/events?clientId=" +
-                  encodeURIComponent(clientId) +
-                  "&scope=" +
-                  encodeURIComponent(JSON.stringify(executionScope)),
-                state.token,
-              )
-            : createAgentEventStream(
-                endpoint +
-                  "/events?clientId=" +
-                  encodeURIComponent(clientId) +
-                  "&scope=" +
-                  encodeURIComponent(JSON.stringify(executionScope)),
-                state.token,
-                options.fetcher,
-              );
-          source.onmessage = (frame) => {
-            if (!isCurrent(version)) return;
-            try {
-              const payload = JSON.parse(frame.data ?? "null");
-              const eventScope = payload?.scope;
-              if (
-                eventScope &&
-                (eventScope.projectId !== executionScope?.projectId ||
-                  eventScope.chatId !== executionScope?.chatId ||
-                  eventScope.epoch !== executionScope?.epoch)
-              )
-                return;
-              if (
-                frame.type === "tool_call" &&
-                (typeof payload?.threadId !== "string" ||
-                  typeof payload?.turnId !== "string")
-              ) {
-                fail(
-                  new Error(
-                    "Agent 工具缺少冻结的线程或 turn 身份，当前未执行。",
-                  ),
-                );
-                return;
-              }
-              if (
-                [
-                  "tool_call",
-                  "chat_message",
-                  "agent_event",
-                  "codex_approval",
-                  "codex_approval_resolved",
-                ].includes(frame.type ?? "message") &&
-                !eventScope
-              )
-                return;
-              const event = parseAgentSseEvent(
-                frame.type ?? "message",
-                payload,
-              );
-              if (!event) return;
-              if (event.kind === "hello") {
-                clearTimeout(timeout);
-                rejectHello = null;
-                resolve(event);
-              } else if (initializing && event.kind === "tool_call") {
-                // A pending write can expire before history/model reads finish.
-                // Reply now; never execute a buffered write after reconnect.
-                if (!handledTools.has(event.requestId)) {
-                  const error =
-                    "KK 正在恢复连接，未执行本次画布操作。请在连接完成后确认是否需要重试。";
-                  const receipt = activeApi
-                    .postToolResult({
-                      requestId: event.requestId,
-                      threadId: event.threadId,
-                      turnId: event.turnId,
-                      error,
-                    })
-                    .then(() => undefined)
-                    .catch(() => undefined);
-                  handledTools.set(event.requestId, receipt);
-                  queuedEvents.push({
-                    kind: "message",
-                    item: {
-                      id: "recovery:" + event.requestId,
-                      role: "error",
-                      text: error,
-                    },
-                  });
-                }
-              } else if (initializing) queuedEvents.push(event);
-              else handle(event);
-            } catch {
-              /* Ignore malformed frames without reporting a successful connection. */
-            }
-          };
-          source.onerror = (error) => {
-            const failure =
-              error ?? new Error("本地 Agent 连接已断开，请重连确认会话状态。");
-            clearTimeout(timeout);
-            reject(failure);
-            if (isCurrent(version)) fail(failure);
-          };
-        },
+      const hello = await awaitHelloHandshake(
+        endpoint,
+        activeApi,
+        version,
+        queuedEvents,
       );
       if (!isCurrent(version)) return;
-      let saved = newConversation
-        ? null
-        : bridge?.readAgentThread?.() ||
-          (currentChatScope()?.chatId == null
-            ? storage.getItem(threadKey())
-            : null);
       const remote = hello.conversation;
-      if (
-        !saved &&
-        !newConversation &&
-        remote?.threadId &&
-        remote.scope &&
-        remote.scope.projectId === executionScope?.projectId &&
-        remote.scope.chatId === executionScope?.chatId
-      )
-        saved = remote.threadId;
+      const saved = resolveSavedThreadId(newConversation, remote);
       patch({ conversation: remote ?? null });
-      if (
-        (hello.busy || hello.pendingApprovals.length > 0) &&
-        (newConversation || !saved || saved !== remote?.threadId)
-      )
-        throw new Error("Codex 当前有其他会话运行，未接管。请等待结束后重连。");
-      const knownOwners = bridge
-        ?.knownAgentProjects?.()
-        .filter(
-          (owner) =>
-            (owner.threadId ||
-              (owner.chatId == null
-                ? storage.getItem("kk-agent-thread:" + owner.projectId)
-                : null)) === remote?.threadId,
-        );
-      const knownOwner = knownOwners?.length === 1 ? knownOwners[0] : undefined;
-      const initializeProject = Boolean(
-        projectId &&
-        !saved &&
-        remote?.threadId &&
-        knownOwner &&
-        (knownOwner.projectId !== projectId ||
-          (knownOwner.chatId ?? null) !== currentChatScope()?.chatId) &&
-        ["ready", "warning"].includes(remote.status),
+      const initializeProject = verifyRemoteOwnership(
+        newConversation,
+        saved,
+        hello,
       );
-      if (!newConversation && !saved && remote?.threadId && !initializeProject)
-        throw new Error(
-          "服务已有其他会话，未创建或替换。请在原项目继续，或明确点击新建 Agent 会话。",
-        );
       await activeApi.postState(bridge?.getSnapshot() ?? null);
       if (!isCurrent(version)) return;
       await activeApi.activate();
       if (!isCurrent(version)) return;
-      const rememberOwnership = async (
-        conversation?: AgentConversationState | null,
-      ) => {
-        if (!isCurrent(version) || !conversation?.threadId) return;
-        if (
-          typeof conversation.threadId !== "string" ||
-          !/^[A-Za-z0-9_-]{1,160}$/.test(conversation.threadId)
-        )
-          throw new Error("Agent 返回了无效会话身份，未保存或接管。");
-        // Ownership is a receipt for this operation, not a success badge. Save
-        // it before history/model reads so a transient failure cannot orphan
-        // the thread we just prepared. Native projects also retain the receipt.
-        storage.setItem(threadKey(), conversation.threadId);
-        storage.removeItem(preparationKey());
-        if (projectId)
-          await bridge?.saveAgentThread?.(conversation.threadId, projectId);
-      };
-      const rememberThreadMutation = async (
-        request: Promise<AgentThreadResponse>,
-      ) => {
-        try {
-          const response = await request;
-          await rememberOwnership(response.conversation);
-          return response;
-        } catch (error) {
-          if (error instanceof AgentHistoryError)
-            await rememberOwnership(error.conversation);
-          throw error;
-        }
-      };
-      let thread: AgentThreadResponse;
-      if (newConversation || initializeProject) {
-        thread = await rememberThreadMutation(
-          activeApi.newThread(readPermissionMode()),
-        );
-      } else if (saved && saved === remote?.threadId) {
-        await rememberOwnership(remote);
-        if (!isCurrent(version)) return;
-        const retryOwnedPreparation =
-          remote.status === "failed" &&
-          !hello.busy &&
-          hello.pendingApprovals.length === 0;
-        if (retryOwnedPreparation) patch({ preparing: true });
-        thread = retryOwnedPreparation
-          ? await rememberThreadMutation(
-              activeApi.resumeThread(saved, readPermissionMode()),
-            )
-          : await activeApi.readThread(saved);
-        thread.conversation ??= remote;
-      } else if (saved) {
-        thread = await rememberThreadMutation(
-          activeApi.resumeThread(saved, readPermissionMode()),
-        );
-      } else {
-        const ownedFailedPreparation =
-          remote?.status === "failed" &&
-          Boolean(remote.sourceClientId) &&
-          preparationOwners().includes(remote.sourceClientId!);
-        if (
-          !remote ||
-          (remote.status !== "idle" && !ownedFailedPreparation) ||
-          remote.threadId
-        )
-          throw new Error(
-            "Agent 未返回可安全初始化的空会话，请更新服务后重连。",
-          );
-        patch({ preparing: true });
-        storage.setItem(
-          preparationKey(),
-          JSON.stringify(
-            [...new Set([...preparationOwners(), clientId])].slice(-8),
-          ),
-        );
-        thread = await rememberThreadMutation(
-          activeApi.prepareConversation(
-            readPermissionMode(),
-            remote,
-            ownedFailedPreparation ? remote.sourceClientId : undefined,
-          ),
-        );
-        if (!isCurrent(version)) return;
-        if (thread.conversation?.threadId)
-          thread = {
-            ...thread,
-            ...(await activeApi.readThread(thread.conversation.threadId)),
-            conversation: thread.conversation,
-          };
-      }
+      await syncMcpTools(activeApi, version);
       if (!isCurrent(version)) return;
-      const conversation = thread.conversation ?? state.conversation;
-      if (
-        !conversation?.threadId ||
-        !["ready", "warning", ...(hello.busy ? ["running"] : [])].includes(
-          conversation.status,
-        )
-      )
-        throw new Error(
-          conversation?.error || "Codex 会话未就绪，请确认 Codex 已登录。",
-        );
-      const models = await activeApi.models();
-      if (!isCurrent(version)) return;
-      storage.setItem(threadKey(), conversation.threadId);
-      if (thread.settledTurnIds?.length)
-        await activeApi.acknowledgeHistory(
-          conversation.threadId,
-          thread.settledTurnIds,
-        );
-      if (!isCurrent(version)) return;
-      if (saved && saved === remote?.threadId)
-        for (const approval of hello.pendingApprovals)
-          approvals.set(approval.requestId, approval);
-      ready();
-      patch({
-        status: "connected",
-        activity: "Codex 已就绪",
-        conversation,
-        messages: mergeHistory(
-          bridge?.readAgentMessages?.() ?? [],
-          thread.messages ?? [],
-        ).map((item) =>
-          item.role === "assistant"
-            ? {
-                ...item,
-                detail: {
-                  ...(item.detail as Record<string, unknown>),
-                  phase: "completed",
-                },
-              }
-            : item,
-        ),
-        models: models.data ?? [],
-        sending: hello.busy,
-        preparing: false,
-        pendingApproval: approvals.values().next().value ?? null,
-        lastConnectedAt: Date.now(),
-      });
-      if (bridge?.saveAgentMessages) await persistMessages();
-      initializing = false;
-      // SSE may advance while the history/model reads are in flight. Replay in
-      // order after seeding the snapshot, never overwrite it with stale hello.
-      for (const event of queuedEvents) {
-        if (!isCurrent(version)) return;
-        if (
-          event.kind === "conversation" &&
-          event.conversation.revision < (state.conversation?.revision ?? 0)
-        )
-          continue;
-        handle(event);
-      }
-      await refreshUsage();
-      if (!isCurrent(version)) return;
-      await syncGeneratedImages(thread.messages ?? []);
+      const thread = await openOrResumeConversationThread(
+        activeApi,
+        version,
+        newConversation,
+        initializeProject,
+        saved,
+        hello,
+      );
+      if (!thread || !isCurrent(version)) return;
+      await finalizeConnectedSession(
+        activeApi,
+        version,
+        saved,
+        hello,
+        thread,
+        queuedEvents,
+        ready,
+      );
     } catch (error) {
       if (version === epoch) fail(error);
     } finally {
@@ -1126,6 +1547,70 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
         patch({ usageError: "暂时无法读取 Codex 额度；已有数据可能过期" });
     }
   }
+  function validateSendPreconditions(
+    text: string,
+    signal?: AbortSignal,
+  ): string | undefined {
+    const blocked = getExecutionBlockReason();
+    if (blocked) {
+      disconnect();
+      return blocked;
+    }
+    if (turnFreezing.isFrozen())
+      return "会话当前已暂停，请点击继续按钮恢复执行。";
+    if (signal?.aborted) return "发送已取消";
+    if (toolReceiptError) return toolReceiptError;
+    if (!text.trim() || state.status !== "connected" || !api)
+      return "请先连接 Codex 主 Agent。";
+    if (currentProject() !== projectId) {
+      disconnect();
+      return "项目已切换，请重新连接。";
+    }
+    if (state.sending) return "Codex 正在运行，请稍候。";
+    const conversation = state.conversation;
+    if (!conversation?.threadId) return "对话尚未就绪";
+    if (!["ready", "warning"].includes(conversation.status))
+      return "当前会话尚未就绪，请等待或重新连接。";
+    return undefined;
+  }
+  function resolveTurnAllowlist(
+    explicitAllowlist?: string[],
+  ): readonly string[] | undefined {
+    const allowed =
+      explicitAllowlist !== undefined
+        ? explicitAllowlist
+        : bridge?.getModelAllowlist?.();
+    if (allowed === undefined) return undefined;
+    return Array.isArray(allowed) &&
+      allowed.every((model) => typeof model === "string")
+      ? [...allowed]
+      : [];
+  }
+  function assertTurnActive(version: number, signal: AbortSignal): void {
+    if (!isCurrent(version) || signal.aborted) throw new Error("发送已取消");
+  }
+  function handleSendTurnError(
+    error: unknown,
+    version: number,
+    turnController: AbortController,
+  ): { ok: false; error: string } {
+    if (isCurrent(version) && turnControl.controller === turnController) {
+      if (
+        error instanceof AgentApiError &&
+        (error.response as AgentTurnResponse).state
+      )
+        handle({
+          kind: "conversation",
+          conversation: (error.response as AgentTurnResponse).state!,
+        });
+      patch({
+        sending: false,
+        error: errorText(error),
+        activity: "发送未确认，请查看会话后重试",
+      });
+    }
+    return { ok: false, error: errorText(error) };
+  }
   async function sendMessage(
     text: string,
     input?: {
@@ -1145,33 +1630,22 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
       modelAllowlist?: string[];
     },
   ): Promise<{ ok: boolean; error?: string; messageId?: string }> {
-    const blocked = getExecutionBlockReason();
-    if (blocked) {
-      disconnect();
-      return { ok: false, error: blocked };
-    }
-    if (turnFreezing.isFrozen())
-      return { ok: false, error: "会话当前已暂停，请点击继续按钮恢复执行。" };
-    if (input?.signal?.aborted) return { ok: false, error: "发送已取消" };
-    if (toolReceiptError) return { ok: false, error: toolReceiptError };
-    if (!text.trim() || state.status !== "connected" || !api)
-      return { ok: false, error: "请先连接 Codex 主 Agent。" };
-    if (currentProject() !== projectId) {
-      disconnect();
-      return { ok: false, error: "项目已切换，请重新连接。" };
-    }
-    if (state.sending) return { ok: false, error: "Codex 正在运行，请稍候。" };
-    const conversation = state.conversation;
-    if (!conversation?.threadId) return { ok: false, error: "对话尚未就绪" };
-    if (!["ready", "warning"].includes(conversation.status))
-      return { ok: false, error: "当前会话尚未就绪，请等待或重新连接。" };
+    const preconditionError = validateSendPreconditions(text, input?.signal);
+    if (preconditionError) return { ok: false, error: preconditionError };
+    const conversation = state.conversation!;
+    const memoryScope = currentChatScope();
     const selectedAttachments = (input?.attachments ?? []).map((item) => ({
       ...item,
     }));
-    const compiled = compileStructuredPrompt({
-      prompt: text.trim(),
-      attachments: selectedAttachments,
-    });
+    let compiled: ReturnType<typeof compileStructuredPrompt>;
+    try {
+      compiled = compileStructuredPrompt({
+        prompt: text.trim(),
+        attachments: selectedAttachments,
+      });
+    } catch (error) {
+      return { ok: false, error: errorText(error) };
+    }
     let userInstruction = compiled.preamble
       ? `${compiled.preamble}\n\n【用户创作指令】：\n${compiled.cleanPrompt || "按各参考素材与要求执行生成"}`
       : compiled.cleanPrompt || text.trim();
@@ -1186,18 +1660,8 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
       return { ok: false, error: errorText(error) };
     }
     const version = epoch;
-    const activeApi = api;
-    const allowed =
-      input?.modelAllowlist !== undefined
-        ? input.modelAllowlist
-        : bridge?.getModelAllowlist?.();
-    turnModelAllowlist =
-      allowed === undefined
-        ? undefined
-        : Array.isArray(allowed) &&
-            allowed.every((model) => typeof model === "string")
-          ? [...allowed]
-          : [];
+    const activeApi = api!;
+    turnModelAllowlist = resolveTurnAllowlist(input?.modelAllowlist);
     const messageId = crypto.randomUUID();
     const messageText =
       compiled.cleanPrompt +
@@ -1205,10 +1669,19 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
         ? "\n\n参考图片：" +
           selectedAttachments.map((item) => item.name).join("、")
         : "");
-    const turnController = new AbortController();
-    toolController = turnController;
+    const turnController = turnControl.openLocalTurn();
     const signal = turnController.signal;
     const abort = () => turnController.abort();
+    const memory =
+      input?.memoryMode !== "none" &&
+      !input?.isTemporary &&
+      memoryService.isEnabled()
+        ? {
+            text: text.trim(),
+            projectId: memoryScope?.projectId,
+            mutationVersion: memoryService.getMutationVersion(),
+          }
+        : undefined;
     input?.signal?.addEventListener("abort", abort, { once: true });
     message({
       id: messageId,
@@ -1217,16 +1690,19 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
       text: messageText,
       threadId: conversation.threadId,
     });
-    patch({ sending: true, error: null, activity: "发送中…" });
+    patch({
+      sending: true,
+      error: null,
+      activity: "发送中…",
+      lastTurnReceipt: undefined,
+    });
     turnFreezing.onTurnStart();
-    if (input?.memoryMode !== "none" && !input?.isTemporary)
-      void memoryService.ingestMessage(text.trim(), "user");
     try {
       if (bridge?.saveAgentMessages) await persistMessages();
       const attachments = await (
         options.prepareAttachments ?? prepareAgentAttachments
       )(selectedAttachments, { signal });
-      if (!isCurrent(version) || signal.aborted) throw new Error("发送已取消");
+      assertTurnActive(version, signal);
       const snapshot = bridge?.getSnapshot();
       const canvasReferences = selectedAttachments
         .filter((item) => item.canvasNodeId)
@@ -1241,23 +1717,45 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
           };
         });
       await refreshUsage();
-      if (!isCurrent(version) || signal.aborted) throw new Error("发送已取消");
+      assertTurnActive(version, signal);
       if (!state.usageError && isAgentQuotaExhausted(state.usage))
         throw new Error("Codex 额度已用完，请等待重置。");
       await activeApi.activate();
-      if (!isCurrent(version) || signal.aborted) throw new Error("发送已取消");
+      assertTurnActive(version, signal);
       await activeApi.postState(bridge?.getSnapshot() ?? null);
-      if (!isCurrent(version) || signal.aborted) throw new Error("发送已取消");
+      assertTurnActive(version, signal);
       const memoryInjection =
         input?.memoryMode === "none" || input?.isTemporary
           ? ""
-          : await memoryService.buildInjection(text.trim());
-      if (!isCurrent(version) || signal.aborted) throw new Error("发送已取消");
+          : await memoryService.buildInjection(text.trim(), {
+              projectId: memoryScope?.projectId,
+              sessionId: memoryScope
+                ? JSON.stringify([memoryScope.projectId, memoryScope.chatId])
+                : undefined,
+            });
+      assertTurnActive(version, signal);
       const requestedModel = input?.selection
         ? codexReasoningModel(input.selection)
         : (input?.model ?? readAgentModel());
       const validationError = input?.validate?.();
       if (validationError) throw new Error(validationError);
+      const referenceError = agentAnswerabilityError(
+        bridge?.getSnapshot(),
+        text,
+        [
+          ...selectedAttachments.map((item) => item.canvasNodeId),
+          input?.canvasSource?.nodeId,
+        ],
+      );
+      if (referenceError) throw new Error(referenceError);
+      const model = resolveCodexModel(state.models, requestedModel);
+      pendingTurn = {
+        clientMessageId: messageId,
+        threadId: conversation.threadId,
+        model,
+        externalSignal: input?.signal,
+        memory,
+      };
       const response = await activeApi.postTurn({
         prompt:
           KK_INSTRUCTIONS +
@@ -1274,55 +1772,32 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
         conversationId: conversation.conversationId,
         expectedRevision: conversation.revision,
         permissionMode: readPermissionMode(),
-        model: resolveCodexModel(state.models, requestedModel),
+        model,
         effort: input?.effort ?? readAgentEffort(),
         attachments,
-        messageMetadata: input?.canvasSource
-          ? {
-              canvasReferences: [
-                ...canvasGenerationMetadata(
-                  projectId,
-                  input.canvasSource.nodeId,
-                  input.canvasSource.kind,
-                ).canvasReferences!,
-                ...canvasReferences,
-              ],
-            }
-          : canvasReferences.length
-            ? { canvasReferences }
-            : undefined,
+        messageMetadata: buildTurnMessageMetadata(
+          projectId,
+          input?.canvasSource,
+          canvasReferences,
+        ),
       });
       if (!isCurrent(version))
         return { ok: false, error: "连接已变更，请重连确认执行结果。" };
-      if (signal.aborted && toolController === turnController)
+      if (signal.aborted && turnControl.controller === turnController)
         await activeApi.interrupt(conversation.threadId);
       if (response.state)
         handle({ kind: "conversation", conversation: response.state });
       return { ok: true, messageId };
     } catch (error) {
-      if (isCurrent(version) && toolController === turnController) {
-        if (
-          error instanceof AgentApiError &&
-          (error.response as AgentTurnResponse).state
-        )
-          handle({
-            kind: "conversation",
-            conversation: (error.response as AgentTurnResponse).state!,
-          });
-        patch({
-          sending: false,
-          error: errorText(error),
-          activity: "发送未确认，请查看会话后重试",
-        });
-      }
-      return { ok: false, error: errorText(error) };
+      if (pendingTurn?.clientMessageId === messageId) pendingTurn = undefined;
+      return handleSendTurnError(error, version, turnController);
     } finally {
       input?.signal?.removeEventListener("abort", abort);
     }
   }
   async function interrupt(): Promise<{ ok: boolean; error?: string }> {
     const version = epoch;
-    toolController.abort();
+    turnControl.controller.abort();
     if (!api) return { ok: false, error: "Agent 未连接" };
     try {
       await api.interrupt(state.conversation?.threadId);
@@ -1376,10 +1851,10 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
         validate: input.validate,
       },
     );
-    const requestController = toolController;
+    const requestController = turnControl.controller;
     const result = await pending;
     if (!result.ok) {
-      if (isCurrent(version) && requestController === toolController)
+      if (isCurrent(version) && requestController === turnControl.controller)
         patch({ canvasNodeId: undefined });
       return result.error;
     }
@@ -1398,10 +1873,18 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
     const version = epoch;
     const requestId = state.pendingApproval.requestId;
     try {
+      const local = localApprovals.get(requestId);
+      if (local) {
+        local(
+          decision !== "decline",
+          decision === "decline" ? "declined" : "accepted",
+        );
+        return { ok: true };
+      }
       await api.resolveApproval(requestId, decision);
       if (!isCurrent(version))
         return { ok: false, error: "连接已变更，请检查当前权限请求。" };
-      approvals.delete(requestId);
+      completeApproval(requestId, decision);
       patch({ pendingApproval: approvals.values().next().value ?? null });
       return { ok: true };
     } catch (error) {
@@ -1410,19 +1893,90 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
     }
   }
   return {
+    subscribeAgentSignals: projection.subscribeAgentSignals,
+    subscribeCanvasEvents: projection.subscribeCanvasEvents,
     getState: () => state,
     getExecutionBlockReason,
-    subscribe(listener: () => void) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    subscribe: (listener: () => void) =>
+      signalPipeline.subscribe(view, "agent.state", listener),
     connect: connectShared,
     getProjectId: currentProject,
+    async pairInboundMcp(enabled: boolean) {
+      const version = epoch;
+      const workspace = bridge?.getSnapshot();
+      if (
+        !api ||
+        state.status !== "connected" ||
+        !workspace ||
+        !isCurrent(version)
+      )
+        throw new Error("请先打开项目并连接本机 Codex Agent。");
+      const activeApi = api;
+      if (enabled) await activeApi.postState(workspace);
+      if (!isCurrent(version)) throw new Error("工作区已切换，请重新授权。");
+      const reply = await activeApi.pairInboundMcp(enabled);
+      if (!isCurrent(version)) throw new Error("工作区已切换，请重新授权。");
+      return reply;
+    },
     refreshUsage,
     disconnect,
     sendMessage,
+    async readRewindHistory() {
+      if (
+        !api ||
+        state.sending ||
+        state.pendingApproval ||
+        !state.conversation?.threadId
+      )
+        throw new Error("Agent 未就绪或正在执行，暂不可回滚");
+      const version = epoch;
+      const history = await api.readThread(state.conversation.threadId);
+      if (!isCurrent(version) || !history.rewindSupported)
+        throw new Error(
+          "当前线程不支持安全回滚，原历史已保留；请新建聊天后使用",
+        );
+      return history;
+    },
+    async revertConversation(beforeTurnId: string, expectedTurnIds: string[]) {
+      if (
+        !api ||
+        state.sending ||
+        state.pendingApproval ||
+        !state.conversation?.threadId
+      )
+        throw new Error("Agent 正在执行，暂不可回滚");
+      const version = epoch,
+        threadId = state.conversation.threadId;
+      const history = await api.revertThread(
+        threadId,
+        beforeTurnId,
+        expectedTurnIds,
+      );
+      if (!isCurrent(version))
+        throw new Error("聊天已切换，远端已回滚，请在原聊天核对结果");
+      const retained = (history.messages ?? []).map((incoming) =>
+        mergeRetainedMessage(
+          state.messages.find(
+            (old) =>
+              old.id === incoming.id ||
+              Boolean(
+                incoming.clientMessageId &&
+                incoming.clientMessageId === old.clientMessageId,
+              ),
+          ),
+          incoming,
+        ),
+      );
+      patch({
+        messages: retained,
+        conversation: history.conversation ?? state.conversation,
+        activity: "历史已回滚",
+      });
+      const scope = currentChatScope();
+      if (!scope)
+        throw new Error("聊天身份已失效，远端历史已回滚，请重新打开原聊天");
+      await bridge?.saveAgentMessages?.(retained, scope);
+    },
     generateFromCanvas,
     interrupt,
     resolveApproval,
@@ -1432,7 +1986,24 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
     getFreezingState: () => turnFreezing.getState().state,
     turnFreezing,
     setBridge(next: AgentBridge | null) {
+      unsubscribeStatusline?.();
       bridge = next;
+      unsubscribeStatusline = next?.subscribeStatusline?.((payload) => {
+        if (payload.scope && payload.scope !== currentScopeKey()) return;
+        const labels = {
+          thinking: "规划画布操作",
+          blocked: "等待计划授权",
+          tool_use: "执行画布操作",
+          completed: "画布操作完成",
+          failed: "画布操作未完成",
+          idle: "就绪",
+          working: "执行中",
+          review: "审阅中",
+        };
+        patch({
+          activity: `${labels[payload.state]} · ${payload.agent} · ${payload.step}/${payload.totalSteps} · ${payload.durationMs}ms`,
+        });
+      });
       syncProject();
     },
     syncProject,

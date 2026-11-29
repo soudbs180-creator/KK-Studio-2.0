@@ -1,0 +1,49 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "wave-g-browser-settings-and-task",
+      "platform": "browser",
+      "entryPoint": "生产 Web 设置接入、项目库与任务工作台",
+      "action": "进入现行网络配置核对官方表单，再操作窄屏项目回收和工作台受控任务。",
+      "expected": "设置可操作，项目回收入口可达，工作台受理状态和取消不会覆盖已有输出。",
+      "observed": "正式构建上的相关浏览器规格均通过，保留工作台取消和侧栏状态截图。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "settings-390.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "workbench-cancelled.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "project-trash-390.png"
+        }
+      ]
+    },
+    {
+      "id": "wave-g-phone-editor-reachability",
+      "platform": "browser",
+      "entryPoint": "生产 Web 窄屏画布编辑与对话",
+      "action": "进入项目执行画布缩放，触控访问模型、参数及编辑。相邻对话回退用既有测试。",
+      "expected": "缩放及窄屏工具可达，对话回退仍保护原任务。",
+      "observed": "320 与 390 的画布编辑入口和指定对话回退用例通过。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "phone-editor-320.png"
+        }
+      ]
+    }
+  ]
+}

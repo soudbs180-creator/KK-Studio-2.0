@@ -100,19 +100,21 @@ try {
 
   async function openPluginSettings() {
     await page.getByRole("button", { name: "打开设置", exact: true }).click();
-    const settings = page.getByRole("dialog", { name: "设置" });
+    const settings = page.getByRole("region", { name: "设置", exact: true });
     await settings
       .getByRole("navigation", { name: "设置分类" })
-      .getByRole("button", { name: "扩展", exact: true })
+      .getByRole("button", { name: "扩展与 MCP", exact: true })
       .click();
-    await settings.getByRole("tab", { name: /MCP/ }).click();
+    await settings
+      .getByRole("button", { name: "管理插件", exact: true })
+      .click();
     await expect(settings.locator(".plugin-manager-row")).toHaveCount(4);
     return settings;
   }
   let settings = await openPluginSettings();
   await expect(page.locator("vite-error-overlay")).toHaveCount(0);
   receipt.steps.push("discover-four-plugins-without-overlay");
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await page.getByRole("button", { name: "新建项目", exact: true }).click();
   await expect(page.getByRole("region", { name: "无限画布" })).toBeVisible();
@@ -129,8 +131,9 @@ try {
     "aria-checked",
     "false",
   );
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
+  await menu.getByRole("menuitem", { name: "插件", exact: true }).click();
   await expect(
     menu.getByRole("menuitem", { name: "SVG", exact: true }),
   ).toHaveCount(0);
@@ -150,7 +153,7 @@ try {
     "aria-checked",
     "true",
   );
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   // Reload returns to the normal home route. Reopen the persisted project
   // through the real library before checking the canvas menu.
   await page.getByRole("button", { name: "项目库", exact: true }).click();
@@ -160,6 +163,7 @@ try {
   await expect(page.getByRole("region", { name: "无限画布" })).toBeVisible();
   await expectBundledPluginContents(page);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
+  await menu.getByRole("menuitem", { name: "插件", exact: true }).click();
   await expect(
     menu.getByRole("menuitem", { name: "SVG", exact: true }),
   ).toBeVisible();

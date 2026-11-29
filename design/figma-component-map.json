@@ -1,0 +1,620 @@
+{
+  "schema": "kk-studio.figma-component-map/1",
+  "fileKey": "ZiadpErDoFweCjG3uHjkM3",
+  "description": "Figma component/master <-> local implementation <-> token prefix <-> sync status. Rules: docs/FIGMA-SYNC.md §3-§4. Managed base components and icons registered for 100% tokenization.",
+  "components": [
+    {
+      "id": "product-standard-image-analysis",
+      "name": "标准图档案草稿",
+      "pen": { "page": "05 · UI交互与界面状态", "nodeId": "eMdJl" },
+      "local": { "paths": ["src/components/ProductImageAnalysisForm.tsx", "src/components/ProductStandardImageField.tsx", "src/components/ProductProfileForm.tsx"] },
+      "tokens": ["--kk-space", "--kk-hit"],
+      "status": "SYNCED",
+      "verifiedAt": "2026-11-27",
+      "notes": "标准图发送确认沿用原生确认。草稿核对反馈对应 xLMYx，保存前不写档案。"
+    },
+    {
+      "id": "stage-visual-direction",
+      "name": "视觉分工与构图预览",
+      "pen": { "page": "05 · UI交互与界面状态", "nodeId": "M6D0t" },
+      "local": { "paths": ["src/components/StageVisualDirection.tsx", "src/components/StagePlanDesignInputs.tsx"] },
+      "tokens": ["--kk-space", "--kk-hit"],
+      "status": "SYNCED",
+      "verifiedAt": "2026-11-27",
+      "notes": "审批卡内按需展开视觉分工、镜头和构图。主体与留白区由方案坐标渲染。"
+    },
+    {
+      "id": "visual-dna-rule-management",
+      "name": "视觉基因与规则管理",
+      "pen": {"page": "05 · UI交互与界面状态", "nodeId": "yTP0W"},
+      "local": {"paths": ["src/components/settings/VisualDnaSettings.tsx", "src/components/settings/VisualRulePromotion.tsx"]},
+      "tokens": ["--kk-space", "--kk-hit"],
+      "status": "SYNCED",
+      "verifiedAt": "2026-11-27",
+      "notes": "使用现有设置分组与标准输入。自动候选和样本测量对应 Dh2st，当前规则与历史对应 N4Nnd、CTc8y。"
+    },
+    {
+      "id": "project-visual-inputs",
+      "name": "产品档案与参考图用途",
+      "pen": { "page": "05 · UI交互与界面状态", "nodeId": "ZGPKi" },
+      "local": {
+        "paths": ["src/components/ProjectVisualInputs.tsx", "src/components/ProductProfileForm.tsx", "src/components/VisualReferenceEditor.tsx", "src/styles/stage-workbench.css"]
+      },
+      "tokens": ["--kk-space", "--kk-hit"],
+      "status": "SYNCED",
+      "verifiedAt": "2026-11-27",
+      "notes": "复用 40 档输入、按钮和标准下拉。工作台审批使用 wauiJ 展示固定版次与确认要点。"
+    },
+    {
+      "id": "stage-visual-directions",
+      "name": "方向比选与审核依据",
+      "pen": { "page": "05 · UI交互与界面状态", "nodeId": "dQn1L" },
+      "local": {
+        "paths": ["src/components/StageVisualReviews.tsx", "src/components/StageVisualReportDetails.tsx", "src/styles/stage-workbench.css"]
+      },
+      "tokens": ["--kk-space", "--kk-hit"],
+      "status": "SYNCED",
+      "verifiedAt": "2026-11-27",
+      "notes": "审批卡显示草稿与结论，依据在下方的全宽展开态 dAy0c 展示。选择与禁用复用标准按钮，键盘焦点沿用阶段面板。"
+    },
+    {
+      "id": "title-tabs",
+      "name": "标题页签 / Title Tabs",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "940:24897"
+      },
+      "local": {
+        "paths": ["src/styles/catalog-pages.css", "src/styles/tokens.css"]
+      },
+      "tokens": ["--kk-tabs", "--kk-menu-item-h"],
+      "status": "FIGMA_READY",
+      "notes": "Equal text color/weight, no fill, 24x2 indicator line, 36px height."
+    },
+    {
+      "id": "contained-choice-group",
+      "name": "容器内选择组 / Contained Choice Group",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "2538:48403"
+      },
+      "local": {
+        "paths": ["src/styles/model-picker.css", "src/styles/tokens.css"]
+      },
+      "tokens": [
+        "--kk-choice-selected",
+        "--kk-choice-group",
+        "--kk-choice-item"
+      ],
+      "status": "FIGMA_READY",
+      "notes": "Selected fill consumes Figma control/selected (1514:88998); 8px container radius."
+    },
+    {
+      "id": "action-button",
+      "name": "操作按钮 / Action Button",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "551:6356"
+      },
+      "local": {
+        "paths": [
+          "src/components/ui/Button.tsx",
+          "src/styles/ui-governance.css",
+          "src/styles/workspace.css",
+          "src/styles/tokens.css"
+        ]
+      },
+      "tokens": [
+        "--kk-button",
+        "--kk-radius-full",
+        "--kk-space-3",
+        "--kk-font-caption"
+      ],
+      "status": "FIGMA_READY",
+      "notes": "Pen U2WTOM B01: 32px compact uses 12px graphic with text; 40px uses 16px graphic with text. 44px touch target remains independent of graphic size."
+    },
+    {
+      "id": "icon-button",
+      "name": "图标按钮 / Icon Button",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "551:7196"
+      },
+      "local": {
+        "paths": [
+          "src/components/ui/Button.tsx",
+          "src/styles/workspace.css",
+          "src/styles/tokens.css"
+        ]
+      },
+      "tokens": ["--kk-icon-button", "--kk-radius-control"],
+      "status": "FIGMA_READY",
+      "notes": "Pen U2WTOM B01: 32px compact uses 16px graphic; 40px and 44px standard use 20px graphic. The 44px send action explicitly uses the 28px variant."
+    },
+    {
+      "id": "ui-icon",
+      "name": "原子图标 / Atomic Icons",
+      "figma": {
+        "page": "02-icons-brand",
+        "nodeId": "372:838"
+      },
+      "local": {
+        "paths": [
+          "src/components/UiIcon.tsx",
+          "src/components/uiIconSizing.ts",
+          "src/styles/tokens.css"
+        ]
+      },
+      "tokens": ["--kk-icon-glyph", "--kk-icon-stroke", "--kk-hit-touch"],
+      "status": "FIGMA_READY",
+      "notes": "Pen z3Eu0: 133 functional icon masters. Frame/stroke pairs: 8–16/1, 18–20/1.25, 24/1.5, 28/1.75, 32/2. Page components choose a frame size independently of the 44px touch target."
+    },
+    {
+      "id": "text-input",
+      "name": "单行输入与搜索 / Text Input & Search",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "551:7313"
+      },
+      "local": {
+        "paths": ["src/components/ui/Input.tsx", "src/styles/tokens.css"]
+      },
+      "tokens": ["--kk-input", "--kk-radius-control"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-06 live source: 489:2652 size32, type12/16, icon12; 21:1525 size40, type16/24, icon16. Search has separate source607:1557. Six states inherit the shared input tokens; runtime acceptance pending."
+    },
+    {
+      "id": "ui-switch",
+      "name": "开关切换 / Switch Toggle",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "551:7000"
+      },
+      "local": {
+        "paths": ["src/styles/tokens.css"]
+      },
+      "tokens": ["--kk-switch", "--kk-motion-switch"],
+      "status": "FIGMA_READY",
+      "notes": "36x20 capsule, 16px thumb, 280ms motion, accent on / dark-7 off."
+    },
+    {
+      "id": "ui-checkbox",
+      "name": "复选框 / Checkbox",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "551:7050"
+      },
+      "local": {
+        "paths": ["src/styles/tokens.css"]
+      },
+      "tokens": ["--kk-checkbox", "--kk-motion-checkbox-draw"],
+      "status": "FIGMA_READY",
+      "notes": "16x16 square, 4px radius, 200ms check draw, accent bg."
+    },
+    {
+      "id": "ui-dialog",
+      "name": "模态弹窗外壳 / Modal Dialog Shell",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "399:27506"
+      },
+      "local": {
+        "paths": ["src/components/ui/ModalDialog.tsx", "src/styles/tokens.css"]
+      },
+      "tokens": ["--kk-dialog", "--kk-radius-card"],
+      "status": "FIGMA_READY",
+      "notes": "20px radius, 0 16 48 shadow, dark-1 background, overlay 72%."
+    },
+    {
+      "id": "ui-menu",
+      "name": "下拉与上下文菜单 / Dropdown Menu",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "1228:37021"
+      },
+      "local": {
+        "paths": ["src/styles/tokens.css"]
+      },
+      "tokens": ["--kk-menu", "--kk-radius-menu"],
+      "status": "FIGMA_READY",
+      "notes": "12px radius, 36px item height, 16px indent, 0 8 24 shadow."
+    },
+    {
+      "id": "credential-request-dialog",
+      "name": "凭据请求弹窗 / Credential Request Dialog",
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "47:185"
+      },
+      "local": {
+        "paths": [
+          "src/components/settings/CredentialRequestDialog.tsx",
+          "src/components/settings/ProviderApiKeyField.tsx",
+          "src/components/settings/ProviderConnectionStatus.tsx",
+          "src/components/settings/ProviderSettingsActions.tsx",
+          "src/components/ui/ModalDialog.tsx"
+        ]
+      },
+      "tokens": ["--kk-dialog", "--kk-input", "--kk-settings-action"],
+      "status": "DESIGN_PENDING",
+      "notes": "PARTIAL: 47:185 is the current Settings Panel container reference only; Figma has no dedicated credential dialog/API-key node. Six-state visual parity and dedicated design acceptance remain unverified."
+    },
+    {
+      "id": "ui-badge",
+      "name": "徽标与数据标签 / Badge & Tag",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "551:7200"
+      },
+      "local": {
+        "paths": ["src/components/ui/Badge.tsx", "src/styles/tokens.css"]
+      },
+      "tokens": ["--kk-badge", "--kk-tag"],
+      "status": "FIGMA_READY",
+      "notes": "20px height, 4px radius, 6 semantic tag color pairs."
+    },
+    {
+      "id": "asset-library-panel",
+      "name": "素材库面板 / Asset Library Panel",
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "732:37005"
+      },
+      "local": {
+        "paths": [
+          "src/components/assets/AssetPanel.tsx",
+          "src/components/assets/assets.css"
+        ]
+      },
+      "tokens": ["--kk-card", "--kk-space"],
+      "status": "DESIGN_PENDING",
+      "notes": "Header + scrolling body + fixed actions; 16 complete states recorded in UI_INDEX 2026-10-26."
+    },
+    {
+      "id": "settings-panel",
+      "name": "设置面板 / Settings Panel",
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "47:185"
+      },
+      "local": {
+        "paths": ["src/components/settings/SettingsPanel.tsx"]
+      },
+      "tokens": ["--kk-settings"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-06: old399:27506 is unavailable; current47:184 high-fidelity context resolves panel47:185. All settings runtime/state acceptance remains scoped separately."
+    },
+    {
+      "id": "settings-general",
+      "name": "通用设置分组",
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "47:184"
+      },
+      "local": {
+        "paths": [
+          "src/components/settings/GeneralSettings.tsx",
+          "src/components/settings/GeneralAdvancedPreferences.tsx",
+          "src/components/settings/settings.css"
+        ]
+      },
+      "tokens": ["--kk-settings"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-06 read: 4457:63562/63564 groups, 214:703 disclosure, flat system/reset content. Disabled integrations keep their actual reason."
+    },
+    {
+      "id": "canvas-view-toggle",
+      "name": "画布与浏览器切换",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "563:1506"
+      },
+      "local": {
+        "paths": [
+          "src/components/canvas/CanvasHud.tsx",
+          "src/styles/canvas-hud.css"
+        ]
+      },
+      "tokens": ["--kk-canvas-view"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-06 read 563:1450: 116x36, inset2, gap4, selected icon-only32 and other icon+label. Disabled N/A: local view switch stays available. Browser workspace has no real caller handler and remains disabled with a reason."
+    },
+    {
+      "id": "canvas-navigation",
+      "name": "画布视图与整理工具栏",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "435:48879"
+      },
+      "local": {
+        "paths": [
+          "src/components/canvas/CanvasNavigation.tsx",
+          "src/components/canvas/CanvasWorkbenchNavigation.tsx",
+          "src/styles/canvas-navigation.css"
+        ]
+      },
+      "tokens": ["--kk-canvas-nav", "--kk-canvas-view"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-06 read: outer36, controls32, glyph16; snap uses persisted canvas preferences. Popover geometry retained, not newly accepted."
+    },
+    {
+      "id": "conversation-header",
+      "name": "工作台对话页头",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "2076:42222"
+      },
+      "local": {
+        "paths": [
+          "src/components/ConversationHeader.tsx",
+          "src/styles/conversation-panel.css"
+        ]
+      },
+      "tokens": ["--kk-conversation-header"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-06 read: row44, actual child instances32/glyph16. Description44/glyph28 is stale and conflicts with geometry. Selected/disabled N/A for history and close actions."
+    },
+    {
+      "id": "home-media-controls",
+      "name": "首页多模态参数与数量",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "619:3412"
+      },
+      "local": {
+        "paths": [
+          "src/components/StartComposer.tsx",
+          "src/components/StartMediaControls.tsx",
+          "src/components/StartCompactTools.tsx"
+        ]
+      },
+      "tokens": ["--kk-generation-count", "--kk-input"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-05/06 read: media parameters and count; conversation retains extensions/mode. No unconfigured provider or audio parameter edit is presented as ready. 2026-11-06 mobile 719:11857 uses add/model/more/send, all tools share one parent menu and draft."
+    },
+    {
+      "id": "task-entry",
+      "name": "任务列表入口",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "431:62948"
+      },
+      "local": {
+        "paths": [
+          "src/components/canvas/TaskPanel.tsx",
+          "src/styles/canvas-hud.css"
+        ]
+      },
+      "tokens": ["--kk-task-trigger"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-06 get_design_context9:818: visual32/glyph20, left8/gap8/right12, 44 transparent hit. Real task list/popover retained; selected/disabled N/A for this always-available local entry."
+    },
+    {
+      "id": "conversation-panel",
+      "name": "工作台对话面板",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "2053:41685"
+      },
+      "local": {
+        "paths": [
+          "src/components/ConversationPanel.tsx",
+          "src/components/ResizeHandle.tsx",
+          "src/styles/conversation-panel.css",
+          "src/styles/tokens.css"
+        ]
+      },
+      "tokens": ["--kk-conversation-panel"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-06 live9:818/655:141066: default472, inset top15/right16/bottom17, padding12 gap12 R16. User resize override retained; short-screen and full-state acceptance pending."
+    },
+    {
+      "id": "task-panel-close",
+      "name": "任务页头关闭控件",
+      "figma": {
+        "page": "03-components",
+        "nodeId": "1164:16172"
+      },
+      "local": {
+        "paths": [
+          "src/components/canvas/TaskDetail.tsx",
+          "src/components/canvas/TaskPanelPopover.tsx",
+          "src/components/UiIcon.tsx",
+          "src/styles/canvas-hud.css",
+          "src/styles/tokens.css"
+        ]
+      },
+      "tokens": ["--kk-icon"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-06 MCP verified source437:64052 via1196:25545, close1164:16172 is32 control/glyph16. Historical Description32/20 conflict was corrected in Figma first and read back. TaskDetail reuses only this close control; independent full detail source and acceptance remain pending."
+    },
+    {
+      "id": "home-visual-assets",
+      "name": "首页封面与设计字体",
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "9:3"
+      },
+      "local": {
+        "paths": [
+          "src/components/startInspirations.ts",
+          "src/main.tsx",
+          "src/styles/fonts.css",
+          "public/design/figma/home-inspiration-product.png",
+          "public/design/figma/home-inspiration-mv.png",
+          "public/fonts/source-han-sans/SourceHanSansCN-VF.otf.woff2",
+          "public/design/figma/logo-hero.svg"
+        ]
+      },
+      "tokens": ["--kk-font-sans"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-06 MCP get_design_context9:3 and 949:35855/35863/35871 source948:23239: city/product/stage covers use exact assets. Existing city asset byte-identical and reused. Source Han Sans CN VF is bundled from Adobe, rather than silently falling back. Only asset/font gap addressed; complete card structure, actions and pixel parity remain pending. Current hero655:140742 uses exact64 SVG asset; previous bordered logo replaced. Runtime font and images verified via MCP/CDP; full card/whole-page pixel/state acceptance still pending."
+    },
+    {
+      "id": "settings-network",
+      "name": "网络与代理设置",
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "47:926"
+      },
+      "local": {
+        "paths": [
+          "src/components/settings/ConnectionSettings.tsx",
+          "src/components/settings/SettingsSections.tsx",
+          "src/components/settings/settings.css"
+        ]
+      },
+      "tokens": ["--kk-settings", "--kk-space"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-06: guide214:703; flat groups655:143029/036/046 and command655:143044. Preserve real Companion behavior and all business text; dynamic heights are not fixed."
+    },
+    {
+      "id": "mobile-settings",
+      "name": "独立手机设置",
+      "figma": {
+        "page": "05-mobile",
+        "nodeId": "106:5650"
+      },
+      "local": {
+        "paths": [
+          "mobile/src/screens/SettingsScreen.tsx",
+          "mobile/src/screens/settings/GeneralSettings.tsx",
+          "mobile/src/screens/settings/AccountStorageSettings.tsx",
+          "mobile/src/screens/settings/AccessSettings.tsx",
+          "mobile/src/screens/settings/AdvancedSettings.tsx",
+          "mobile/src/ui/mobileColors.source.json",
+          "mobile/src/ui/Action.tsx"
+        ]
+      },
+      "tokens": ["--kk-bg-app", "--kk-text-primary", "--kk-control"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-06 light106:5650/dark770:97841 current context/variables: settings groups flat; theme controls idle/selected,R8,48h. Existing native JSON compiler retained; other palette roles, typography/full-page pixels and physical-device acceptance are not claimed. Advanced design-state conflict preserves current business controls."
+    },
+    {
+      "id": "settings-inline-select",
+      "name": "贴内容下拉 / Hug Dropdown",
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "655:142612"
+      },
+      "local": {
+        "paths": [
+          "src/components/ui/InlineSelect.tsx",
+          "src/styles/workspace.css",
+          "src/styles/tokens.css"
+        ]
+      },
+      "tokens": ["--kk-select-hug"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-09 read 47:184 / 655:142612: h32, pad4, gap4, radius8, 12/16 Medium, 12px chevron, width hugs the selected label. Native select stays for value and keyboard. Hover/focus/disabled consume the shell. Selected N/A on the closed control. Active is the open platform list."
+    },
+    {
+      "id": "settings-stepper",
+      "name": "设置步进器 / Settings Stepper",
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "655:142641"
+      },
+      "local": {
+        "paths": [
+          "src/components/settings/SettingsStepper.tsx",
+          "src/components/settings/settings.css",
+          "src/styles/tokens.css"
+        ]
+      },
+      "tokens": ["--kk-settings-stepper"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-09 read 655:142641: outer 134x32, value 16/24 Medium (dark 460), glyphs 16. Hover/active/focus/disabled on the step buttons. Selected N/A."
+    },
+    {
+      "id": "settings-shortcuts",
+      "name": "快捷键设置页",
+      "figma": { "page": "04-desktop", "nodeId": "47:372" },
+      "local": { "paths": ["src/components/settings/ShortcutsManagementPage.tsx", "src/components/settings/settings.css"] },
+      "tokens": ["--kk-settings", "--kk-space"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-10 Figma-first pass removed the duplicate usage card and made the body scrollable. Local parity is still pending."
+    },
+    {
+      "id": "settings-model-access",
+      "name": "模型接入设置页",
+      "figma": { "page": "04-desktop", "nodeId": "65:735" },
+      "local": { "paths": ["src/components/settings/ModelAccessSettings.tsx", "src/components/settings/ProviderProfileFields.tsx", "src/components/settings/ProviderSettingsActions.tsx", "src/components/settings/settings.css"] },
+      "tokens": ["--kk-settings", "--kk-input", "--kk-button"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-10 Figma-first pass: 1120x700 viewport, OAuth hidden, advanced connection fields and example data removed from the first view, save/test actions retained. Local parity is still pending."
+    },
+    {
+      "id": "settings-gemini-cli",
+      "name": "Gemini CLI 接入状态",
+      "figma": { "page": "04-desktop", "nodeId": "47:2350" },
+      "local": { "paths": ["src/components/settings/GoogleConnectionSettings.tsx", "src/components/settings/NativeCliControls.tsx", "src/components/settings/settings.css"] },
+      "tokens": ["--kk-settings", "--kk-input", "--kk-button"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-10 Figma-first progressive disclosure: summary/status/bridge/actions remain visible; install/login/bridge commands move to the expanded usage state. Local parity is still pending."
+    },
+    {
+      "id": "settings-memory",
+      "name": "记忆管理设置页",
+      "figma": { "page": "04-desktop", "nodeId": "47:738" },
+      "local": { "paths": ["src/components/settings/MemorySettingsSection.tsx", "src/components/settings/settings.css"] },
+      "tokens": ["--kk-settings", "--kk-space"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-10 Figma-first pass removed the duplicate usage card. Memory extraction/storage controls still require a dedicated design state before local sync."
+    },
+    {
+      "id": "settings-memory-review",
+      "name": "记忆列表与审阅",
+      "figma": { "page": "04-desktop", "nodeId": "4750:70224" },
+      "local": { "paths": ["src/components/settings/MemoryRecordsList.tsx", "src/components/settings/settings.css"] },
+      "tokens": ["--kk-settings", "--kk-input", "--kk-hit-touch"],
+      "status": "FIGMA_READY",
+      "notes": "Narrow state 4750:70264. Review, edit and restore reuse the shared action button and embedded multiline input variants."
+    },
+    {
+      "id": "settings-extensions",
+      "name": "扩展与 MCP 设置页",
+      "figma": { "page": "04-desktop", "nodeId": "47:822" },
+      "local": { "paths": ["src/components/settings/ExtensionsSettings.tsx", "src/components/settings/McpSettings.tsx", "src/components/settings/InboundMcpSettings.tsx", "src/components/settings/InboundMcpTargets.tsx", "src/components/settings/SkillsSettings.tsx", "src/components/settings/settings.css"] },
+      "tokens": ["--kk-settings", "--kk-tabs", "--kk-button"],
+      "status": "FIGMA_READY",
+      "notes": "Desktop inbound MCP pairing uses Pen master C3d5GZ and its available and paired states vhWl6 and vaHTf. The runtime uses the shared settings rows and secondary actions."
+    },
+    {
+      "id": "settings-storage",
+      "name": "数据管理设置页",
+      "figma": { "page": "04-desktop", "nodeId": "47:1051" },
+      "local": { "paths": ["src/components/settings/StorageOverview.tsx", "src/features/projects/ProjectPackageActions.tsx", "src/components/settings/settings.css"] },
+      "tokens": ["--kk-settings", "--kk-card", "--kk-button"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-10 Figma-first pass removed path/cache placeholder rows, shortened the note, and brought project backup/restore into the visible flow. Local parity is still pending."
+    },
+    {
+      "id": "settings-updates",
+      "name": "软件更新设置页",
+      "figma": { "page": "04-desktop", "nodeId": "47:594" },
+      "local": { "paths": ["src/components/settings/AppUpdatePage.tsx", "src/components/settings/settings.css"] },
+      "tokens": ["--kk-settings", "--kk-card"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-10 Figma-first pass removed disabled/unverified update controls and history placeholders. Local parity is still pending."
+    },
+    {
+      "id": "settings-account",
+      "name": "个人主页与用量设置页",
+      "figma": { "page": "04-desktop", "nodeId": "66:904" },
+      "local": { "paths": ["src/components/settings/ProfileUsagePage.tsx", "src/components/settings/settings.css"] },
+      "tokens": ["--kk-settings", "--kk-card"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-10 Figma-first pass removed the unconnected cloud-account action. Local parity is still pending."
+    },
+    {
+      "id": "settings-security",
+      "name": "安全中心设置页",
+      "figma": { "page": "04-desktop", "nodeId": "47:1214" },
+      "local": { "paths": ["src/components/settings/SecuritySettings.tsx", "src/components/settings/settings.css"] },
+      "tokens": ["--kk-settings", "--kk-card"],
+      "status": "FIGMA_READY",
+      "notes": "2026-11-10 Figma-first pass removed the duplicate usage card. Local parity is still pending."
+    }
+  ]
+}

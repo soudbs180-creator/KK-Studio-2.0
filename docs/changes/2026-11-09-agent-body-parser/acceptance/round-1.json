@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "agent-http-benign-json-compatibility",
+      "platform": "cli",
+      "entryPoint": "当前随包 Canvas Agent 的生产 Express HTTP 入口",
+      "action": "启动随机回环端口。用合法普通 JSON 和 gzip JSON 配置空白临时用户，再发普通无效 JSON 并查询 health。",
+      "expected": "两种正常表示解析成功。普通无效 JSON 报客户端错误，服务继续健康。",
+      "observed": "Express 实际解析 body-parser 2.4.0。正常请求各 200，普通无效 JSON 为 400，随后 health 为 200。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "agent-http-compatibility.txt"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,443 @@
+{
+  "generatedAt": "2026-11-10",
+  "source": [
+    "git worktree list --porcelain",
+    "git status --porcelain",
+    "docs/governance/task-ledger.json"
+  ],
+  "candidate": "TASK-INTEGRATION-CANDIDATE-R2-20261110",
+  "records": [
+    {
+      "taskId": "TASK-AGENT-BODY-PARSER-20261109",
+      "worktree": "D:/kk-studio/.worktrees/TASK-AGENT-BODY-PARSER-20261109",
+      "branch": "fix/TASK-AGENT-BODY-PARSER-20261109",
+      "head": "cc222004",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-BP-B1-MANIFEST-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-BP-B1-MANIFEST-20261110",
+      "branch": "feat/TASK-BP-B1-MANIFEST-20261110",
+      "head": "e2252bd3",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-BP-B2-STDIO-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-BP-B2-STDIO-20261110",
+      "branch": "feat/TASK-BP-B2-STDIO-20261110",
+      "head": "e2252bd3",
+      "dirty": false,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-BP-B3-HTTP-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-BP-B3-HTTP-20261110",
+      "branch": "feat/TASK-BP-B3-HTTP-20261110",
+      "head": "e2252bd3",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-BP-B4-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-BP-B4-20261110",
+      "branch": "feat/TASK-BP-B4-20261110",
+      "head": "e2252bd3",
+      "dirty": false,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-BP-B6-READY-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-BP-B6-READY-20261110",
+      "branch": "fix/TASK-BP-B6-READY-20261110",
+      "head": "e2252bd3",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-BP-B7-MCPSEC-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-BP-B7-MCPSEC-20261110",
+      "branch": "fix/TASK-BP-B7-MCPSEC-20261110",
+      "head": "e2252bd3",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-CANVAS-SCREEN-COMPOSER-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-CANVAS-SCREEN-COMPOSER-20261110",
+      "branch": "fix/TASK-CANVAS-SCREEN-COMPOSER-20261110",
+      "head": "3336a16e",
+      "dirty": false,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-CLOSURE-BUILD-PORT-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-CLOSURE-BUILD-PORT-20261110",
+      "branch": "fix/TASK-CLOSURE-BUILD-PORT-20261110",
+      "head": "e2252bd3",
+      "dirty": true,
+      "classification": "PORT"
+    },
+    {
+      "taskId": "TASK-DELIVERY-GATE-FIX-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-DELIVERY-GATE-FIX-20261110",
+      "branch": "fix/TASK-DELIVERY-GATE-20261110",
+      "head": "9f33431a",
+      "dirty": false,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-DOCS-LEDGER-CLOSEOUT-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-DOCS-LEDGER-CLOSEOUT-20261110",
+      "branch": "docs/TASK-DOCS-LEDGER-CLOSEOUT-20261110",
+      "head": "a45547e6",
+      "dirty": true,
+      "classification": "DOCS"
+    },
+    {
+      "taskId": "TASK-DOCS-LEDGER-SYNC-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-DOCS-LEDGER-SYNC-20261110",
+      "branch": "docs/TASK-DOCS-LEDGER-SYNC-20261110",
+      "head": "5f1c0d9e",
+      "dirty": true,
+      "classification": "DOCS"
+    },
+    {
+      "taskId": "TASK-FEATURE-FLAG-BROWSER-INJECT-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-FEATURE-FLAG-BROWSER-INJECT-20261110",
+      "branch": "fix/TASK-FEATURE-FLAG-BROWSER-20261110",
+      "head": "56e3da56",
+      "dirty": false,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-FIGMA-04-ROUND3-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-FIGMA-04-ROUND3-20261110",
+      "branch": "audit/TASK-FIGMA-04-ROUND3-20261110",
+      "head": "5f1c0d9e",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-FIGMA-LAYOUT-DIAG-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-FIGMA-LAYOUT-DIAG-20261110",
+      "branch": "audit/TASK-FIGMA-LAYOUT-20261110",
+      "head": "91cedd8c",
+      "dirty": false,
+      "classification": "AUDIT"
+    },
+    {
+      "taskId": "TASK-FIGMA-SETTINGS-SYNC-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-FIGMA-SETTINGS-SYNC-20261110",
+      "branch": "feat/TASK-FIGMA-SETTINGS-SYNC-20261110",
+      "head": "e2252bd3",
+      "dirty": false,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-FIGMA04-FOCUS-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-FIGMA04-FOCUS-20261110",
+      "branch": "TASK-FIGMA04-FOCUS-20261110",
+      "head": "e2252bd3",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-FORMAT-GATE-FIX-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-FORMAT-GATE-FIX-20261110",
+      "branch": "fix/TASK-FORMAT-GATE-20261110",
+      "head": "2b5fbbfd",
+      "dirty": false,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-GATE-OAUTH-LABEL-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-GATE-OAUTH-LABEL-20261110",
+      "branch": "fix/TASK-GATE-OAUTH-LABEL-20261110",
+      "head": "69d56686",
+      "dirty": false,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-GATE-TRIAGE-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-GATE-TRIAGE-20261110",
+      "branch": "fix/TASK-GATE-TRIAGE-20261110",
+      "head": "99cbacbf",
+      "dirty": false,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-GATE-TRIAGE-CODEHEALTH",
+      "worktree": "D:/kk-studio/.worktrees/TASK-GATE-TRIAGE-CODEHEALTH",
+      "branch": "fix/TASK-GATE-TRIAGE-CODEHEALTH",
+      "head": "fefa6ed1",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-GIT-SYNC-20261109",
+      "worktree": "D:/kk-studio/.worktrees/TASK-GIT-SYNC-20261109",
+      "branch": "fix/TASK-GIT-SYNC-20261109",
+      "head": "5eb408eb",
+      "dirty": false,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-INTEG-BASELINE-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-INTEG-BASELINE-20261110",
+      "branch": "detached",
+      "head": "e2252bd3",
+      "dirty": true,
+      "classification": "INTEGRATION"
+    },
+    {
+      "taskId": "TASK-INTEGRATION-CANDIDATE-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-INTEGRATION-CANDIDATE-20261110",
+      "branch": "integration/TASK-INTEGRATION-CANDIDATE-20261110",
+      "head": "e2252bd3",
+      "dirty": false,
+      "classification": "INTEGRATION"
+    },
+    {
+      "taskId": "TASK-MAINLINE-CLOSURE-PREP-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-MAINLINE-CLOSURE-PREP-20261110",
+      "branch": "detached",
+      "head": "5f1c0d9e",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-MERGE-REHEARSAL-2.2B-2.3-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-MERGE-REHEARSAL-2.2B-2.3-20261110",
+      "branch": "rehearsal/2.2B-2.3-20261110",
+      "head": "e2252bd3",
+      "dirty": true,
+      "classification": "REHEARSAL"
+    },
+    {
+      "taskId": "TASK-PH1-1.2-APIKEY-FIX-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-PH1-1.2-APIKEY-FIX-20261110",
+      "branch": "fix/TASK-PH1-1.2-APIKEY-FIX-20261110",
+      "head": "84dece62",
+      "dirty": false,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-PH1-1.4-DEFAULTS",
+      "worktree": "D:/kk-studio/.worktrees/TASK-PH1-1.4-DEFAULTS",
+      "branch": "feat/TASK-PH1-1.4-DEFAULTS",
+      "head": "5f1c0d9e",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-PH1-1.4-PORT-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-PH1-1.4-PORT-20261110",
+      "branch": "fix/TASK-PH1-1.4-PORT-20261110",
+      "head": "ae78cd2c",
+      "dirty": false,
+      "classification": "PORT"
+    },
+    {
+      "taskId": "TASK-PH1-1.5-GOLDEN-PATH",
+      "worktree": "D:/kk-studio/.worktrees/TASK-PH1-1.5-GOLDEN-PATH",
+      "branch": "test/TASK-PH1-1.5-GOLDEN-PATH",
+      "head": "5f1c0d9e",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-PH1-1.8-UI-ACTIONS",
+      "worktree": "D:/kk-studio/.worktrees/TASK-PH1-1.8-UI-ACTIONS",
+      "branch": "feat/TASK-PH1-1.8-UI-ACTIONS",
+      "head": "3f7eaee9",
+      "dirty": false,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-PH2-2.1-AUTOROUTE",
+      "worktree": "D:/kk-studio/.worktrees/TASK-PH2-2.1-AUTOROUTE",
+      "branch": "fix/TASK-PH2-2.1-AUTOROUTE",
+      "head": "c7d4ce1a",
+      "dirty": false,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-PH2-2.2-RUNTIME",
+      "worktree": "D:/kk-studio/.worktrees/TASK-PH2-2.2-RUNTIME",
+      "branch": "feat/TASK-PH2-2.2-RUNTIME",
+      "head": "b292739e",
+      "dirty": false,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-PH2-2.2B-ACP",
+      "worktree": "D:/kk-studio/.worktrees/TASK-PH2-2.2B-ACP",
+      "branch": "feat/TASK-PH2-2.2B-ACP",
+      "head": "5f1c0d9e",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-PH2-2.2B-PORT-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-PH2-2.2B-PORT-20261110",
+      "branch": "TASK-PH2-2.2B-PORT-20261110",
+      "head": "4cb15308",
+      "dirty": false,
+      "classification": "PORT"
+    },
+    {
+      "taskId": "TASK-PH2-2.3-ORCH",
+      "worktree": "D:/kk-studio/.worktrees/TASK-PH2-2.3-ORCH",
+      "branch": "feat/TASK-PH2-2.3-ORCH",
+      "head": "5f1c0d9e",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-PH2-2.3-PORT-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-PH2-2.3-PORT-20261110",
+      "branch": "fix/TASK-PH2-2.3-PORT-20261110",
+      "head": "fb814bb7",
+      "dirty": false,
+      "classification": "PORT"
+    },
+    {
+      "taskId": "TASK-PH2-2.4-PORT-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-PH2-2.4-PORT-20261110",
+      "branch": "fix/TASK-PH2-2.4-PORT-20261110",
+      "head": "e2252bd3",
+      "dirty": true,
+      "classification": "PORT"
+    },
+    {
+      "taskId": "TASK-PH2-2.4-UI-SIMPLIFY",
+      "worktree": "D:/kk-studio/.worktrees/TASK-PH2-2.4-UI-SIMPLIFY",
+      "branch": "feat/TASK-PH2-2.4-UI-SIMPLIFY",
+      "head": "5f1c0d9e",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-RELEASE-CHECKLIST-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-RELEASE-CHECKLIST-20261110",
+      "branch": "audit/TASK-RELEASE-CHECKLIST-20261110-20261110",
+      "head": "5f1c0d9e",
+      "dirty": true,
+      "classification": "AUDIT"
+    },
+    {
+      "taskId": "TASK-RELEASE-SECMEDIA-PORT-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-RELEASE-SECMEDIA-PORT-20261110",
+      "branch": "TASK-RELEASE-SECMEDIA-PORT-20261110",
+      "head": "1c4bf781",
+      "dirty": false,
+      "classification": "PORT"
+    },
+    {
+      "taskId": "TASK-RELEASE-SECURITY-MEDIA-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-RELEASE-SECURITY-MEDIA-20261110",
+      "branch": "audit/TASK-RELEASE-SECURITY-MEDIA-20261110",
+      "head": "5f1c0d9e",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-RELEASE-UI-GOV-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-RELEASE-UI-GOV-20261110",
+      "branch": "fix/TASK-RELEASE-UI-GOV-20261110",
+      "head": "5f1c0d9e",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-RELEASE-UI-GOV-PORT-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-RELEASE-UI-GOV-PORT-20261110",
+      "branch": "TASK-RELEASE-UI-GOV-PORT-20261110",
+      "head": "e9bfacc3",
+      "dirty": false,
+      "classification": "PORT"
+    },
+    {
+      "taskId": "TASK-RELEASE-WINDOWS-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-RELEASE-WINDOWS-20261110",
+      "branch": "fix/TASK-RELEASE-WINDOWS-20261110",
+      "head": "5f1c0d9e",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-RELEASE-WINDOWS-PORT-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-RELEASE-WINDOWS-PORT-20261110",
+      "branch": "fix/TASK-RELEASE-WINDOWS-PORT-20261110",
+      "head": "84a702bb",
+      "dirty": false,
+      "classification": "PORT"
+    },
+    {
+      "taskId": "TASK-SETTINGS-PLAYWRIGHT-FIX-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-SETTINGS-PLAYWRIGHT-FIX-20261110",
+      "branch": "fix/TASK-SETTINGS-PLAYWRIGHT-20261110",
+      "head": "8981fe32",
+      "dirty": false,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-STAGE-WORKBENCH-FIX-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-STAGE-WORKBENCH-FIX-20261110",
+      "branch": "fix/TASK-STAGE-WORKBENCH-20261110",
+      "head": "0d6394df",
+      "dirty": false,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-STORAGE-CLOSURE-20261109",
+      "worktree": "D:/kk-studio/.worktrees/TASK-STORAGE-CLOSURE-20261109",
+      "branch": "fix/TASK-STORAGE-CLOSURE-20261109",
+      "head": "cc222004",
+      "dirty": true,
+      "classification": "IMPLEMENTATION"
+    },
+    {
+      "taskId": "TASK-STORAGE-PORT-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-STORAGE-PORT-20261110",
+      "branch": "fix/TASK-STORAGE-PORT-20261110",
+      "head": "604b6167",
+      "dirty": false,
+      "classification": "PORT"
+    },
+    {
+      "taskId": "PARALLEL-A-FORMAT-DESKTOP-20261110",
+      "worktree": "D:/kk-studio/.worktrees/PARALLEL-A-FORMAT-DESKTOP-20261110",
+      "branch": "audit/PARALLEL-A-FORMAT-DESKTOP-20261110",
+      "head": "d109ee51",
+      "dirty": true,
+      "classification": "PARALLEL"
+    },
+    {
+      "taskId": "TASK-PARALLEL-B-FIGMA-UI-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-PARALLEL-B-FIGMA-UI-20261110",
+      "branch": "audit/PARALLEL-B-FIGMA-UI-20261110",
+      "head": "d109ee51",
+      "dirty": false,
+      "classification": "PARALLEL"
+    },
+    {
+      "taskId": "PARALLEL-C-STORAGE-SECURITY-PROVIDER-20261110",
+      "worktree": "D:/kk-studio/.worktrees/PARALLEL-C-STORAGE-SECURITY-PROVIDER-20261110",
+      "branch": "fix/PARALLEL-C-STORAGE-SECURITY-PROVIDER-20261110",
+      "head": "d109ee51",
+      "dirty": false,
+      "classification": "PARALLEL"
+    },
+    {
+      "taskId": "TASK-R2-FORMAT-AUDIT-20261110",
+      "worktree": "D:/kk-studio/.worktrees/TASK-R2-FORMAT-AUDIT-20261110",
+      "branch": "audit/TASK-R2-FORMAT-AUDIT-20261110",
+      "head": "dc9242b8",
+      "dirty": true,
+      "classification": "PARALLEL"
+    }
+  ]
+}

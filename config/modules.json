@@ -1,0 +1,358 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-11",
+  "modules": [
+    {
+      "id": "contracts",
+      "kind": "kernel",
+      "paths": ["packages/creation-contracts"],
+      "featureIds": ["FEAT-006", "FEAT-007", "FEAT-031"],
+      "card": "packages/creation-contracts/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "domain",
+      "kind": "kernel",
+      "paths": ["src/domain"],
+      "featureIds": [
+        "FEAT-001",
+        "FEAT-003",
+        "FEAT-006",
+        "FEAT-007",
+        "FEAT-022",
+        "FEAT-025",
+        "FEAT-030",
+        "FEAT-032",
+        "FEAT-035",
+        "FEAT-038",
+        "FEAT-039",
+        "FEAT-043",
+        "FEAT-044"
+      ],
+      "card": "src/domain/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "app-shell",
+      "kind": "kernel",
+      "paths": ["src/app", "src/runtime", "src/shared"],
+      "featureIds": ["FEAT-025", "FEAT-044"],
+      "card": "src/app/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "capabilities",
+      "kind": "kernel",
+      "paths": ["src/features/capabilities"],
+      "featureIds": ["FEAT-035", "FEAT-040", "FEAT-041", "FEAT-042"],
+      "card": "src/features/capabilities/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "extensions",
+      "kind": "kernel",
+      "paths": ["src/features/extensions"],
+      "featureIds": ["FEAT-013"],
+      "card": "src/features/extensions/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "integrations",
+      "kind": "kernel",
+      "paths": ["src/integrations"],
+      "featureIds": ["FEAT-004", "FEAT-009"],
+      "card": "src/integrations/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "account",
+      "kind": "plugin",
+      "paths": ["src/features/account"],
+      "featureIds": ["FEAT-017"],
+      "card": "src/features/account/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "agent",
+      "kind": "plugin",
+      "paths": ["src/features/agent"],
+      "featureIds": [
+        "FEAT-002",
+        "FEAT-009",
+        "FEAT-012",
+        "FEAT-020",
+        "FEAT-030",
+        "FEAT-038"
+      ],
+      "card": "src/features/agent/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "agent-dispatch",
+      "kind": "plugin",
+      "paths": ["src/features/agent-dispatch"],
+      "featureIds": ["FEAT-030"],
+      "card": "src/features/agent-dispatch/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "ai-gateway",
+      "kind": "plugin",
+      "paths": ["src/features/ai-gateway"],
+      "featureIds": ["FEAT-038"],
+      "card": "src/features/ai-gateway/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "browser",
+      "kind": "plugin",
+      "paths": ["src/features/browser"],
+      "featureIds": ["FEAT-009"],
+      "card": "src/features/browser/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "canvas",
+      "kind": "plugin",
+      "paths": ["src/features/canvas"],
+      "featureIds": ["FEAT-043"],
+      "card": "src/features/canvas/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "comfyui",
+      "kind": "plugin",
+      "paths": ["src/features/comfyui"],
+      "featureIds": ["FEAT-004", "FEAT-005"],
+      "card": "src/features/comfyui/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "commands",
+      "kind": "plugin",
+      "paths": ["src/features/commands"],
+      "featureIds": ["FEAT-009"],
+      "card": "src/features/commands/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "compare",
+      "kind": "plugin",
+      "paths": ["src/features/compare"],
+      "featureIds": ["FEAT-036"],
+      "card": "src/features/compare/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "creation",
+      "kind": "plugin",
+      "paths": ["src/features/creation"],
+      "featureIds": [
+        "FEAT-002",
+        "FEAT-003",
+        "FEAT-006",
+        "FEAT-007",
+        "FEAT-008",
+        "FEAT-009",
+        "FEAT-014",
+        "FEAT-015",
+        "FEAT-016",
+        "FEAT-018",
+        "FEAT-022",
+        "FEAT-025",
+        "FEAT-030",
+        "FEAT-031",
+        "FEAT-035",
+        "FEAT-037",
+        "FEAT-038",
+        "FEAT-039"
+      ],
+      "card": "src/features/creation/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "generation-server",
+      "kind": "plugin",
+      "paths": ["src/features/generation-server"],
+      "featureIds": ["FEAT-018", "FEAT-024", "FEAT-038"],
+      "card": "src/features/generation-server/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "image-edit",
+      "kind": "plugin",
+      "paths": ["src/features/image-edit"],
+      "featureIds": ["FEAT-035", "FEAT-040", "FEAT-041", "FEAT-042"],
+      "card": "src/features/image-edit/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "local-service",
+      "kind": "plugin",
+      "paths": ["src/features/local-service"],
+      "featureIds": ["FEAT-037"],
+      "card": "src/features/local-service/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "mcp",
+      "kind": "plugin",
+      "paths": ["src/features/mcp"],
+      "featureIds": ["FEAT-012", "FEAT-032"],
+      "card": "src/features/mcp/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "memory",
+      "kind": "plugin",
+      "paths": ["src/features/memory"],
+      "featureIds": ["FEAT-020"],
+      "card": "src/features/memory/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "models",
+      "kind": "plugin",
+      "paths": ["src/features/models"],
+      "featureIds": [
+        "FEAT-003",
+        "FEAT-009",
+        "FEAT-022",
+        "FEAT-032",
+        "FEAT-038"
+      ],
+      "card": "src/features/models/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "partners",
+      "kind": "plugin",
+      "paths": ["src/features/partners"],
+      "featureIds": ["FEAT-030"],
+      "card": "src/features/partners/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "plugins",
+      "kind": "plugin",
+      "paths": ["src/features/plugins"],
+      "featureIds": ["FEAT-013"],
+      "card": "src/features/plugins/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "projects",
+      "kind": "plugin",
+      "paths": ["src/features/projects"],
+      "featureIds": ["FEAT-015"],
+      "card": "src/features/projects/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "prompts",
+      "kind": "plugin",
+      "paths": ["src/features/prompts"],
+      "featureIds": ["FEAT-029"],
+      "card": "src/features/prompts/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "providers",
+      "kind": "plugin",
+      "paths": ["src/features/providers"],
+      "featureIds": ["FEAT-032"],
+      "card": "src/features/providers/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "settings",
+      "kind": "plugin",
+      "paths": ["src/features/settings"],
+      "featureIds": ["FEAT-022"],
+      "card": "src/features/settings/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "skills",
+      "kind": "plugin",
+      "paths": ["src/features/skills"],
+      "featureIds": ["FEAT-011"],
+      "card": "src/features/skills/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "speech",
+      "kind": "plugin",
+      "paths": ["src/features/speech"],
+      "featureIds": ["FEAT-010"],
+      "card": "src/features/speech/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "sync",
+      "kind": "plugin",
+      "paths": ["src/features/sync"],
+      "featureIds": ["FEAT-019"],
+      "card": "src/features/sync/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "usage",
+      "kind": "plugin",
+      "paths": ["src/features/usage"],
+      "featureIds": ["FEAT-018"],
+      "card": "src/features/usage/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    },
+    {
+      "id": "visual-intelligence",
+      "kind": "plugin",
+      "paths": ["src/features/visual-intelligence"],
+      "featureIds": ["FEAT-045", "FEAT-046"],
+      "card": "src/features/visual-intelligence/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "changing"
+    },
+    {
+      "id": "workflows",
+      "kind": "plugin",
+      "paths": ["src/features/workflows"],
+      "featureIds": ["FEAT-044"],
+      "card": "src/features/workflows/MODULE.md",
+      "status": "ACTIVE",
+      "interface": "stable"
+    }
+  ]
+}

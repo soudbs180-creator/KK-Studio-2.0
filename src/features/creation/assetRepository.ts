@@ -1,3 +1,4 @@
+import { mergeAssetOrigins } from "../../../packages/creation-contracts/index.ts";
 import { z } from "zod";
 import {
   usesNativeAssets,
@@ -5,13 +6,13 @@ import {
   readNativeAsset,
   listNativeAssets,
 } from "./nativeAssetAdapter.ts";
-import { CompanionClient } from "../local-service/client.ts";
-import { readCompanionConnection } from "../local-service/connection.ts";
+import { CompanionClient } from "../local-service/index.ts";
+import { readCompanionConnection } from "../local-service/index.ts";
 
 export const assetProvenanceSchema = z.object({
   provider: z.string().max(80).optional(),
   model: z.string().max(120).optional(),
-  providerRequestId: z.string().max(200).optional(),
+  providerRequestId: z.string().max(240).optional(),
   connectionId: z.string().max(160).optional(),
   c2paPresent: z.boolean().optional(),
   synthIdSignal: z.boolean().optional(),
@@ -110,32 +111,7 @@ async function persistBlob(
           transaction.abort();
           return;
         }
-        const origins = [
-          ...(old.origins ?? [
-            {
-              sourceJobId: old.sourceJobId,
-              promptHash: old.promptHash,
-              parentId: old.parentId,
-              provenance: old.provenance,
-            },
-          ]),
-          {
-            sourceJobId: metadata.sourceJobId,
-            promptHash: metadata.promptHash,
-            parentId: metadata.parentId,
-            provenance: metadata.provenance,
-          },
-        ];
-        const unique = origins
-          .filter(
-            (origin, index) =>
-              origins.findIndex(
-                (entry) =>
-                  entry.sourceJobId === origin.sourceJobId &&
-                  entry.promptHash === origin.promptHash,
-              ) === index,
-          )
-          .slice(-200);
+        const unique = mergeAssetOrigins(old, metadata);
         // Content deduplication never erases prior AI provenance when those bytes are uploaded again.
         const canonical =
           old.isAiGenerated !== false
@@ -315,7 +291,7 @@ function assetId(sha256: string): string {
  * The preview remains a data URL so existing canvas snapshots can recover it.
  */
 export async function storeGeneratedAsset(options: {
-  source: string;
+  source: string | Blob;
   provider?: string;
   model?: string;
   providerRequestId?: string;
@@ -330,7 +306,12 @@ export async function storeGeneratedAsset(options: {
   tags?: string[];
   signal?: AbortSignal;
 }): Promise<StoredGeneratedAsset> {
-  const blob = await sourceToBlob(options.source, options.signal);
+  const blob =
+    typeof options.source === "string"
+      ? await sourceToBlob(options.source, options.signal)
+      : options.source;
+  if (blob.size > MAX_ASSET_BYTES || !ALLOWED_MIME.test(blob.type))
+    throw new Error("素材超过 100 MB 或格式不支持");
   const bytes = new Uint8Array(await blob.arrayBuffer());
   const sha256 = await digest(bytes);
   if (options.signal?.aborted) throw new Error("素材归档已取消。");

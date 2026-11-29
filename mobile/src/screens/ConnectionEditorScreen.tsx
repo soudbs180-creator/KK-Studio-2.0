@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useTheme } from "../ui/theme.tsx";
 import { useState } from "react";
 import { Platform, Switch, View } from "react-native";
@@ -12,7 +13,6 @@ import {
   Label,
   Row,
   Screen,
-  Empty,
 } from "../ui/primitives.tsx";
 import { useAction } from "../ui/useAction.ts";
 import type { ProviderConnection } from "../services/providerTypes.ts";
@@ -37,17 +37,10 @@ export default function ConnectionEditorScreen() {
   if (existing?.protocol === "comfyui")
     return (
       <Screen>
-        <Header title="ComfyUI 连接" back />
+        <Header title="模型连接" back />
         <Content>
-          <Empty
-            title="此连接使用独立工作流协议"
-            description="此连接使用独立工作流协议，请在 ComfyUI 控制台管理连接与工作流。"
-          />
-          <Action
-            primary
-            label="打开 ComfyUI 控制台"
-            onPress={() => router.replace(`/comfy/${existing.id}`)}
-          />
+          <Label>此工作流连接可在电脑端管理。</Label>
+          <Action label="返回模型连接" onPress={() => router.replace(mobilePath("connections"))} />
         </Content>
       </Screen>
     );

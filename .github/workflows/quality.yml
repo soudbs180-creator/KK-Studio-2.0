@@ -113,6 +113,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm ci --prefix mobile --ignore-scripts
+      - run: npm run agent:install
+      - run: npm run plugins:install
       - run: npm run version:check
       - run: npm run version:consistency
       - run: node node_modules/@playwright/test/cli.js install msedge

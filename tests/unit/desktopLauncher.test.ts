@@ -66,7 +66,7 @@ test(
       { windowsHide: true, encoding: "utf8", timeout: 15000 },
     );
     assert.equal(install.status, 0, install.stdout + install.stderr);
-    const exe = path.join(root, "KK Studio Launcher.exe");
+    const exe = path.join(root, "KK Design Launcher.exe");
     const bytes = fs.readFileSync(exe);
     const pe = bytes.readUInt32LE(0x3c);
     assert.equal(
@@ -74,7 +74,7 @@ test(
       2,
       "launcher must use the Windows GUI subsystem",
     );
-    const link = path.join(root, "启动 KK Studio.lnk");
+    const link = path.join(root, "启动 KK Design.lnk");
     const inspect = spawnSync(
       "powershell.exe",
       [

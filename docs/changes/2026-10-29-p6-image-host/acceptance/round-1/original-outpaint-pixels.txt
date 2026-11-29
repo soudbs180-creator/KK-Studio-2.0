@@ -1,0 +1,1 @@
+{"originalDimensions":[512,512],"outputDimensions":[640,640],"changedOriginalBytes":0}

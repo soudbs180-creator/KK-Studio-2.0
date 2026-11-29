@@ -1,3 +1,4 @@
+import { matchesShortcut } from "../../features/settings/index.ts";
 import type { Dispatch, SetStateAction, KeyboardEvent } from "react";
 import type { CanvasCollectionItem } from "../../domain/canvasItems";
 import { cardLayout, cardSelectionLayout } from "../../domain/canvasGraph";
@@ -60,7 +61,7 @@ export function useCanvasView({
           x: point.x + (selected ? layout.left : 0),
           y: point.y,
           width:
-            item.result || ["audio", "text"].includes(item.kind)
+            selected || item.result || ["audio", "text"].includes(item.kind)
               ? layout.width
               : image || selected
                 ? 590
@@ -75,8 +76,7 @@ export function useCanvasView({
   }
 
   function handleViewKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
-    if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey)
-      return;
+    if (event.defaultPrevented || event.nativeEvent.isComposing) return;
     if (
       event.target instanceof Element &&
       event.target.closest(
@@ -85,18 +85,14 @@ export function useCanvasView({
     )
       return;
     if (
+      !event.altKey &&
       (event.ctrlKey || event.metaKey) &&
       ["+", "=", "-"].includes(event.key)
     ) {
       event.preventDefault();
       event.stopPropagation();
       updateZoom(event.key === "-" ? 1 / 1.1 : 1.1, true);
-    } else if (
-      event.shiftKey &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      (event.key === "!" || event.code === "Digit1")
-    ) {
+    } else if (matchesShortcut("canvas.fitView", event)) {
       event.preventDefault();
       event.stopPropagation();
       fitView();

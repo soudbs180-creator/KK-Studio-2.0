@@ -38,13 +38,15 @@ const assetSchema = z
   .object({
     id: z.string().min(1).max(100),
     name: z.string().min(1).max(120),
-    type: z.enum(["image", "video", "subject"]),
+    type: z.enum(["image", "video", "audio", "text", "subject"]),
     tag: z.string().max(40),
     tags: z.array(z.string().max(40)).max(32).optional(),
+    resourcePackId: z.string().min(1).max(160).optional(),
     createdAt: z.iso.datetime(),
   })
   .strict();
 export type Asset = z.infer<typeof assetSchema> & {
+  text?: string;
   src?: string;
   /** Optional metadata present for generated assets and provenance views. */
   isAiGenerated?: boolean;
@@ -59,13 +61,80 @@ export type Asset = z.infer<typeof assetSchema> & {
   synthIdSignal?: boolean;
   originCount?: number;
   sha256?: string;
+  storedAssetId?: string;
   source?: "upload" | "demo" | "provider";
 };
+export const projectAssetRefSchema = z.object({
+  id: z.string().min(1).max(160),
+  name: z.string().min(1).max(300),
+  type: z.enum(["image", "audio", "video"]),
+});
+export type ProjectAssetRef = z.infer<typeof projectAssetRefSchema>;
+export function workspaceAssets(
+  active: import("./creationTypes").CreationProject,
+  projects: readonly import("./creationTypes").CreationProject[],
+  archive: readonly Asset[],
+): Asset[] {
+  const known = new Map(archive.map((asset) => [asset.id, asset]));
+  const result = new Map<string, Asset>();
+  const pages = projects.filter(
+    (page) =>
+      page.id !== active.id &&
+      active.importedWorkspaceId &&
+      page.importedWorkspaceId === active.importedWorkspaceId &&
+      page.trashedAt === undefined,
+  );
+  for (const page of [...pages, active]) {
+    const add = (ref: ProjectAssetRef) => {
+      result.set(ref.id, {
+        tag: "",
+        createdAt: new Date(page.updatedAt).toISOString(),
+        ...known.get(ref.id),
+        ...ref,
+        storedAssetId: ref.id,
+      });
+    };
+    for (const ref of page.projectAssetRefs ?? []) add(ref);
+    for (const item of page.items) {
+      if (
+        item.assetId &&
+        (item.kind === "image" ||
+          item.kind === "audio" ||
+          item.kind === "video")
+      ) {
+        if (!result.has(item.assetId))
+          add({ id: item.assetId, name: item.title, type: item.kind });
+      } else if (item.kind === "text" && item.result?.text) {
+        result.set(item.id, {
+          id: item.id,
+          name: item.title,
+          type: "text",
+          text: item.result.text,
+          tag: "",
+          createdAt: new Date(item.updatedAt ?? page.updatedAt).toISOString(),
+        });
+      }
+    }
+    for (const ref of page.attachments) {
+      if (
+        ref.assetId &&
+        !result.has(ref.assetId) &&
+        ref.mime.startsWith("image/")
+      )
+        add({ id: ref.assetId, name: ref.name, type: "image" });
+    }
+  }
+  return [...result.values()];
+}
 export interface AssetFilter {
   query: string;
   type: string;
   tag: string;
   days: number;
+  resourcePackId?: string;
+  sort?: "newest" | "oldest";
+  from?: string;
+  to?: string;
 }
 export function getAssetTags(asset: Pick<Asset, "tag" | "tags">): string[] {
   return Array.from(
@@ -78,7 +147,7 @@ export function filterAssets(
   now = Date.now(),
 ): Asset[] {
   const query = filter.query.trim().toLocaleLowerCase();
-  return assets.filter((asset) => {
+  const visible = assets.filter((asset) => {
     const age = now - Date.parse(asset.createdAt);
     const tags = getAssetTags(asset);
     const searchable = [
@@ -96,9 +165,24 @@ export function filterAssets(
       searchable.includes(query) &&
       (filter.type === "all" || asset.type === filter.type) &&
       (filter.tag === "all" || tags.includes(filter.tag)) &&
-      (!filter.days || (age >= 0 && age <= filter.days * 86400000))
+      (!filter.resourcePackId ||
+        filter.resourcePackId === "all" ||
+        asset.resourcePackId === filter.resourcePackId) &&
+      (!filter.from ||
+        Date.parse(asset.createdAt) >= Date.parse(filter.from)) &&
+      (!filter.to ||
+        Date.parse(asset.createdAt) < Date.parse(filter.to) + 86400000) &&
+      (!filter.days ||
+        filter.days < 0 ||
+        (age >= 0 && age <= filter.days * 86400000))
     );
   });
+  if (filter.sort)
+    visible.sort((a, b) => {
+      const delta = Date.parse(a.createdAt) - Date.parse(b.createdAt);
+      return filter.sort === "newest" ? -delta : delta;
+    });
+  return visible;
 }
 export function parseResourcePack(raw: string): Asset[] {
   let value: unknown;

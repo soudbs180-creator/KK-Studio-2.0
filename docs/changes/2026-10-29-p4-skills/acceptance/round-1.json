@@ -1,0 +1,45 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p4-skills-extension-routing",
+      "platform": "browser",
+      "entryPoint": "实际项目创作区和扩展角色选择入口",
+      "action": "进入指令、工具和任务角色各类入口，从原项目应用新角色并检查长度超限和草稿存续。",
+      "expected": "能力与角色保持公开合同，应用不触发其他连接或聊天的提交，窄窗可恢复。",
+      "observed": "相关浏览器交互七项首轮通过，角色写到原项目，超限保持源草稿。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "skill-library-and-role.jpg"
+        },
+        {
+          "type": "screenshot",
+          "file": "skill-narrow-or-recovery.jpg"
+        }
+      ]
+    },
+    {
+      "id": "p4-skills-original-import-boundaries",
+      "platform": "cli",
+      "entryPoint": "P4 原提交架构扫描器",
+      "action": "在原提交读回 R1/R4，并确认原样式源码。",
+      "expected": "原公开接口迁移无新增跨模块深层依赖。",
+      "observed": "原扫描 R1/R4 为零，无新增违规。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-p4-architecture.txt"
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test } from "@playwright/test";
 import { openWorkspace } from "./helpers";
 
@@ -8,6 +9,7 @@ test("插件分组：添加菜单列出内置插件，创建后按 plugin 变体
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
   const menu = page.locator(".add-node-menu");
   await expect(menu).toBeVisible();
+  await menu.getByRole("menuitem", { name: "插件", exact: true }).click();
   // 内置插件随应用启动发现并默认启用，出现在「插件」分组。
   await expect(
     menu.getByRole("menuitem", { name: "HTML", exact: true }),
@@ -18,7 +20,7 @@ test("插件分组：添加菜单列出内置插件，创建后按 plugin 变体
   await expect(
     menu.getByRole("menuitem", { name: "便利贴", exact: true }),
   ).toBeVisible();
-  await menu.getByRole("menuitem", { name: "SVG", exact: true }).click();
+  await addNodeChoice(menu, "SVG");
   const node = page.locator('[data-plugin-type="svg:vector"]');
   await expect(node).toBeVisible();
   await expect(node).toHaveClass(/plugin-node/);
@@ -40,9 +42,9 @@ test("插件管理拒绝明文地址并说明远程代码权限", async ({ page 
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page
     .getByRole("navigation", { name: "设置分类" })
-    .getByRole("button", { name: "扩展", exact: true })
+    .getByRole("button", { name: "扩展与 MCP", exact: true })
     .click();
-  await page.getByRole("tab", { name: /^MCP(?: 工具)?$/, exact: true }).click();
+  await page.getByRole("button", { name: "管理插件", exact: true }).click();
   await expect(
     page.getByText(
       "远程插件会以应用权限运行。请仅安装你信任的 HTTPS 插件地址。",
@@ -87,14 +89,12 @@ test("手机延迟插件启用可停止等待并恢复导航，迟到模块不�
   });
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "设置", exact: true });
+  const dialog = page.getByRole("region", { name: "设置", exact: true });
   await dialog
     .getByRole("button", { name: "返回设置分类", exact: true })
     .click();
-  await dialog.getByRole("button", { name: "扩展", exact: true }).click();
-  await dialog
-    .getByRole("tab", { name: /^MCP(?: 工具)?$/, exact: true })
-    .click();
+  await dialog.getByRole("button", { name: "扩展与 MCP", exact: true }).click();
+  await dialog.getByRole("button", { name: "管理插件", exact: true }).click();
   const toggle = dialog.getByRole("switch", {
     name: "启用 Cancel fixture",
     exact: true,
@@ -116,7 +116,7 @@ test("手机延迟插件启用可停止等待并恢复导航，迟到模块不�
     dialog.getByRole("button", { name: "返回设置分类", exact: true }),
   ).toBeDisabled();
   await expect(
-    dialog.getByRole("button", { name: "关闭设置", exact: true }),
+    dialog.getByRole("button", { name: "返回工作区", exact: true }),
   ).toBeDisabled();
   await dialog
     .getByRole("button", { name: "停止等待插件操作", exact: true })
@@ -130,7 +130,7 @@ test("手机延迟插件启用可停止等待并恢复导航，迟到模块不�
     dialog.getByRole("button", { name: "返回设置分类", exact: true }),
   ).toBeEnabled();
   await expect(
-    dialog.getByRole("button", { name: "关闭设置", exact: true }),
+    dialog.getByRole("button", { name: "返回工作区", exact: true }),
   ).toBeEnabled();
   await page.evaluate(() =>
     (

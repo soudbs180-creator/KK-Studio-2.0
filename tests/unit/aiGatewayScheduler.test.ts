@@ -381,3 +381,100 @@ test("extractNormalized always yields a usable classification", () => {
     "RATE_LIMITED",
   );
 });
+
+test("resolveCandidates supports provider-scoped and group selectors", () => {
+  const registry = new ChannelRegistry();
+  registry.registerAdapter(offlineAdapter);
+  const a = registration("alpha");
+  const b = registration("beta", { priority: 50 });
+  registry.replace({
+    registrations: [a, b],
+    states: new Map(),
+  });
+  const scheduler = new Scheduler(registry, {
+    random: () => 0,
+    now: () => FIXED_NOW,
+    routeGroups: new Map([
+      [
+        "coding",
+        {
+          id: "coding",
+          strategy: "sequential",
+          members: [
+            {
+              channelId: "beta",
+              model: "kk-default",
+              weight: 1,
+              remainingQuota: null,
+              avgFirstTokenMs: null,
+            },
+            {
+              channelId: "alpha",
+              model: "kk-default",
+              weight: 1,
+              remainingQuota: null,
+              avgFirstTokenMs: null,
+            },
+          ],
+        },
+      ],
+    ]),
+  });
+  assert.deepEqual(
+    scheduler
+      .resolveCandidates("beta/kk-default", "generate")
+      .map((entry) => entry.channelId),
+    ["beta"],
+  );
+  assert.deepEqual(
+    scheduler
+      .resolveCandidates("group/coding", "generate")
+      .map((entry) => entry.channelId),
+    ["beta", "alpha"],
+  );
+});
+
+test("dispatch waits for an untried cooling account, and cancellation never submits", async () => {
+  for (const cancel of [false, true]) {
+    let calls = 0;
+    let now = 1000;
+    const controller = new AbortController();
+    const adapter: ChannelAdapter = {
+      ...offlineAdapter,
+      provider: "wait-provider",
+      async submit() {
+        calls++;
+        return { kind: "inline", assetBase64: "aGk=", mime: "text/plain" };
+      },
+    };
+    const registry = new ChannelRegistry();
+    registry.registerAdapter(adapter);
+    registry.replace({
+      registrations: [registration("only", { adapter })],
+      states: new Map(),
+    });
+    const scheduler = new Scheduler(registry, {
+      now: () => now,
+      coolingWaitLimitMs: 100,
+      random: () => 0,
+    });
+    scheduler
+      .health()
+      .recordFailure("only", { ...rateLimited, cooldownMs: 10 });
+    if (cancel) setTimeout(() => controller.abort(new Error("cancel-wait")), 0);
+    else
+      setTimeout(() => {
+        now += 100;
+      }, 0);
+    if (cancel) {
+      await assert.rejects(
+        () => scheduler.dispatch({ ...request, signal: controller.signal }),
+        /cancel-wait/,
+      );
+      assert.equal(calls, 0);
+    } else {
+      assert.equal((await scheduler.dispatch(request)).channelId, "only");
+      assert.equal(calls, 1);
+    }
+  }
+});

@@ -1,0 +1,45 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "team-takeover-live-canvas",
+      "platform": "browser",
+      "entryPoint": "生产 Edge 的团队执行和画布",
+      "action": "派发团队，运行中从面板接管，检查实际节点、边、上游计数和延迟结果。",
+      "expected": "接管阻止后续依赖分支，迟到结果不改写当前画布。",
+      "observed": "接管可操作，实际画布可读回，上游收到的请求满足边界。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "team-takeover.jpg"
+        }
+      ]
+    },
+    {
+      "id": "team-approval-and-return-live-canvas",
+      "platform": "browser",
+      "entryPoint": "生产 Edge 的团队画布及审批",
+      "action": "分别批准当前裁决和打回，沿界面观察队列与画布收据。",
+      "expected": "批准才允许下游执行，打回保留当前画布并停止错误分支。",
+      "observed": "审批及打回各从实际项目界面执行，受控本机上游请求与现场状态一致。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "team-approved.jpg"
+        },
+        {
+          "type": "screenshot",
+          "file": "team-returned.jpg"
+        }
+      ]
+    }
+  ]
+}

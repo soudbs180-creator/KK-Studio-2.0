@@ -64,9 +64,10 @@ test("integration preserves approved runtime tokens and registered dimensions", 
     path.join(root, "src/styles/tokens.css"),
     "utf8",
   );
-  // A new token baseline requires source review; sync alone cannot approve it.
+  // Includes the 5-step Pen 00/01 surface luminance hierarchy & desktop redraw dimensions.
+  assert.match(source, /--kk-stage-matte: var\(--kk-dark-1\);/);
   const approvedHash =
-    "741f1739101b5cb1d407b65929a9e133d9a363390239a066005d95ee4d5d8138";
+    "16519bc06b61c34a2881398862c317079016376029fc91da955566ebef3655b0";
   assert.equal(
     createHash("sha256").update(source.replace(/\r\n/g, "\n")).digest("hex"),
     approvedHash,
@@ -81,6 +82,31 @@ test("integration preserves approved runtime tokens and registered dimensions", 
   for (const theme of ["dark", "light"])
     for (const accent of ACCENTS) {
       const token = themeTokens(theme, accent);
+      assert.equal(token("--kk-conversation-panel-default-width"), "472px");
+      assert.equal(token("--kk-settings-detail-width"), "680px");
+      assert.equal(token("--kk-search-page-width"), "900px");
+      assert.equal(token("--kk-search-page-height"), "696px");
+      assert.equal(token("--kk-extensions-page-width"), "1200px");
+      assert.equal(token("--kk-settings-general-shell-width"), "816px");
+      assert.equal(token("--kk-asset-manager-width"), "900px");
+      assert.equal(token("--kk-asset-manager-height"), "696px");
+      assert.equal(token("--kk-canvas-add-menu-width"), "360px");
+      assert.equal(token("--kk-canvas-add-menu-row-height"), "72px");
+      assert.equal(token("--kk-composer-home-width"), "736px");
+      assert.equal(token("--kk-composer-frame-h"), "152px");
+      assert.equal(token("--kk-composer-home-text-height"), "48px");
+      assert.equal(token("--kk-image-operation-width"), "600px");
+      assert.equal(token("--kk-image-operation-preview-height"), "270px");
+      assert.equal(token("--kk-image-editor-desktop-width"), "51rem");
+      assert.equal(token("--kk-image-editor-desktop-preview-height"), "27rem");
+      assert.equal(token("--kk-image-editor-selection-tool-space"), "4rem");
+      assert.equal(token("--kk-connection-form-width"), "520px");
+      assert.equal(token("--kk-model-picker-height"), "304px");
+      assert.equal(token("--kk-model-picker-row-height"), "68px");
+      assert.equal(
+        token("--kk-choice-selected-bg"),
+        theme === "dark" ? "#333333" : "#ededed",
+      );
       for (const surface of [
         "--kk-bg-app",
         "--kk-bg-surface",

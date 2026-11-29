@@ -114,6 +114,18 @@ fn project(project: &Value) -> Result<Value, String> {
     let updated = timestamp(&project["updatedAt"], created);
     let mut ids = BTreeMap::new();
     if let Some(thread) = project["agentThreadId"].as_str() {
+        let matching: Vec<_> = chats
+            .iter()
+            .filter(|(_, chat)| chat["agentThreadId"].as_str() == Some(thread))
+            .map(|(id, _)| id.clone())
+            .collect();
+        match matching.as_slice() {
+            [id] if chats[id]["mainAgent"] == "codex" => {
+                ids.insert("codex", id.clone());
+            }
+            [] => (),
+            _ => return Err(bad()),
+        }
         ensure(&mut chats, &mut ids, "codex", created, updated)["agentThreadId"] = json!(thread);
     }
     if project
@@ -165,6 +177,13 @@ fn project(project: &Value) -> Result<Value, String> {
                 _ => "unknown",
             }
         };
+        let existing_draft = ids
+            .get(source)
+            .and_then(|id| chats.get(id))
+            .is_some_and(|chat| meaningful(&chat["draft"]));
+        if existing_draft {
+            ids.remove(source);
+        }
         ensure(&mut chats, &mut ids, source, created, updated)["draft"] = draft.clone();
         if let (Some(prompt), Some(text)) = (draft["prompt"].as_str(), draft["text"].as_str()) {
             if !prompt.is_empty() && !text.is_empty() && prompt != text {

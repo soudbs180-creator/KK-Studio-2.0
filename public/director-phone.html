@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>KK Design · 手机取景</title>
+    <link rel="stylesheet" href="/tokens.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html {
+        background: var(--kk-bg-surface);
+        color: var(--kk-text-primary);
+        font-family: var(--kk-font-sans);
+      }
+      body {
+        margin: 0 auto;
+        max-width: 40rem;
+        padding: max(1rem, env(safe-area-inset-top)) 1rem
+          max(1rem, env(safe-area-inset-bottom));
+      }
+      main {
+        display: grid;
+        gap: 1rem;
+      }
+      header,
+      .lens-label,
+      .direction,
+      .movement {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+      p {
+        margin: 0;
+        color: var(--kk-text-secondary);
+        font-size: 0.875rem;
+      }
+      .viewfinder {
+        aspect-ratio: 16/9;
+        border-radius: var(--kk-radius-lg);
+        overflow: hidden;
+        background: var(--kk-stage-matte);
+        display: grid;
+        place-items: center;
+      }
+      .viewfinder :is(video, img) {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        object-fit: contain;
+      }
+      button,
+      summary {
+        font: inherit;
+        font-size: 0.875rem;
+        min-height: var(--kk-hit-touch);
+        border-radius: var(--kk-button-radius-control);
+        color: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button {
+        padding: 0 0.5rem;
+        border: 1px solid var(--kk-border-control);
+        background: var(--kk-bg-surface);
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      button:focus-visible,
+      summary:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--kk-focus-ring);
+        outline-offset: 2px;
+      }
+      header button,
+      summary {
+        border: 0;
+        background: transparent;
+      }
+      summary {
+        display: list-item;
+        align-content: center;
+      }
+      .direction button,
+      .movement button {
+        flex: 1;
+        min-width: 0;
+      }
+      .movement {
+        flex-wrap: wrap;
+      }
+      details[open] > .movement {
+        margin-block: 0.5rem;
+      }
+      label {
+        display: grid;
+        gap: 0.25rem;
+      }
+      input[type="range"] {
+        width: 100%;
+        margin: 0;
+        min-height: var(--kk-hit-touch);
+        accent-color: var(--kk-text-primary);
+      }
+      .primary {
+        width: 100%;
+        color: var(--kk-button-primary-text);
+        background: var(--kk-button-primary-bg);
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>手机取景</h1>
+        <button id="disconnect" disabled>断开连接</button>
+      </header>
+      <div class="viewfinder">
+        <video autoplay muted playsinline aria-label="桌面舞台实时取景"></video
+        ><img id="preview" alt="桌面舞台实时取景" hidden />
+      </div>
+      <p role="status">正在连接导演台…</p>
+      <section class="direction" aria-label="调整朝向">
+        <button data-yaw="-4" disabled>向左转</button
+        ><button data-pitch="4" disabled>向上看</button
+        ><button data-pitch="-4" disabled>向下看</button
+        ><button data-yaw="4" disabled>向右转</button>
+      </section>
+      <label
+        ><span class="lens-label"
+          >焦距 <output id="lens-value" for="lens">50 mm</output></span
+        ><input
+          aria-label="焦距"
+          id="lens"
+          type="range"
+          min="10"
+          max="200"
+          value="50"
+          disabled
+      /></label>
+      <details>
+        <summary>更多机位控制</summary>
+        <div class="movement">
+          <button data-move=".25" disabled>前进</button
+          ><button data-move="-.25" disabled>后退</button
+          ><button data-lift=".15" disabled>升高</button
+          ><button data-lift="-.15" disabled>降低</button>
+        </div>
+        <button id="motion" disabled>启用手机转动</button>
+      </details>
+      <button class="primary" id="record" disabled>录制机位轨迹</button
+      ><button class="primary" id="finish" hidden disabled>保存轨迹</button>
+    </main>
+    <script type="module" src="/phone.js"></script>
+  </body>
+</html>

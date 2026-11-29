@@ -1,0 +1,32 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "original-design-preview-controls",
+      "platform": "browser",
+      "entryPoint": "原 Git 设计预览的亮暗共享控件",
+      "action": "执行原 preview 规格，核验实际 32/40px 档位、对比度、字阶以及三个视口横向边界。",
+      "expected": "两档字号与高度对应，亮暗中禁用控件和焦点状态可读。",
+      "observed": "原预览 9 项首轮全通过，保存同一轮的亮、暗控件截图和 PNG 原件摘要。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "controls-light.jpg"
+        },
+        {
+          "type": "screenshot",
+          "file": "controls-dark.jpg"
+        },
+        {
+          "type": "runtime-log",
+          "file": "browser-and-source.txt"
+        }
+      ]
+    }
+  ]
+}

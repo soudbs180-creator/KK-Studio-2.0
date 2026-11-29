@@ -9,6 +9,13 @@
 import type { CapabilityManifest } from "../../../domain/providerConnections.ts";
 import type { ChannelAdapter, ChannelContext, ChannelKind } from "./adapter.ts";
 import { noChannelAvailable } from "../errors.ts";
+import type {
+  CapabilitySource,
+  ChannelRuntimeReadiness,
+  GatewayRevisionSnapshot,
+  LogicalChannelKind,
+  ModelRouteReason,
+} from "../routePlan.ts";
 
 export interface ChannelRegistration {
   readonly id: string;
@@ -26,6 +33,12 @@ export interface ChannelRegistration {
   readonly timeoutMs: number;
   readonly costLimit?: number;
   readonly unitPrice?: number;
+  readonly provider?: string;
+  readonly logicalKind?: LogicalChannelKind;
+  readonly capabilitySource?: CapabilitySource;
+  readonly readiness?: ChannelRuntimeReadiness;
+  readonly supportedRouteReasons?: readonly ModelRouteReason[];
+  readonly contextWindow?: number;
 }
 
 export interface ChannelIndexEntry {
@@ -41,6 +54,12 @@ export interface ChannelIndexEntry {
   readonly timeoutMs: number;
   readonly costLimit?: number;
   readonly unitPrice?: number;
+  readonly provider?: string;
+  readonly logicalKind?: LogicalChannelKind;
+  readonly capabilitySource?: CapabilitySource;
+  readonly readiness?: ChannelRuntimeReadiness;
+  readonly supportedRouteReasons?: readonly ModelRouteReason[];
+  readonly contextWindow?: number;
 }
 
 /** States mirrored from providerConnections so the index stays authoritative-free. */
@@ -50,6 +69,8 @@ export type IndexableState =
 export interface ModelIndexSnapshot {
   readonly registrations: readonly ChannelRegistration[];
   readonly states: ReadonlyMap<string, IndexableState>;
+  readonly catalogRevision?: number;
+  readonly capabilityRevision?: number;
 }
 
 export interface PublicModelDescriptor {
@@ -70,6 +91,21 @@ export function supportsOperation(
 export class ChannelRegistry {
   readonly #adapters = new Map<string, ChannelAdapter>();
   #index: ModelIndexSnapshot = { registrations: [], states: new Map() };
+  #revision = 1;
+  #catalogRevision = 1;
+  #capabilityRevision = 1;
+
+  revision(): number {
+    return this.#revision;
+  }
+
+  revisions(): GatewayRevisionSnapshot {
+    return {
+      registryRevision: this.#revision,
+      catalogRevision: this.#catalogRevision,
+      capabilityRevision: this.#capabilityRevision,
+    };
+  }
 
   /**
    * Adapters register by provider id. Registering a duplicate provider is an
@@ -102,6 +138,11 @@ export class ChannelRegistry {
         );
     }
     this.#index = snapshot;
+    this.#revision += 1;
+    this.#catalogRevision =
+      snapshot.catalogRevision ?? this.#catalogRevision + 1;
+    this.#capabilityRevision =
+      snapshot.capabilityRevision ?? this.#capabilityRevision + 1;
   }
 
   snapshot(): ModelIndexSnapshot {
@@ -244,6 +285,24 @@ function toEntry(registration: ChannelRegistration): ChannelIndexEntry {
     ...(registration.unitPrice === undefined
       ? {}
       : { unitPrice: registration.unitPrice }),
+    ...(registration.provider === undefined
+      ? {}
+      : { provider: registration.provider }),
+    ...(registration.logicalKind === undefined
+      ? {}
+      : { logicalKind: registration.logicalKind }),
+    ...(registration.capabilitySource === undefined
+      ? {}
+      : { capabilitySource: registration.capabilitySource }),
+    ...(registration.readiness === undefined
+      ? {}
+      : { readiness: registration.readiness }),
+    ...(registration.supportedRouteReasons === undefined
+      ? {}
+      : { supportedRouteReasons: registration.supportedRouteReasons }),
+    ...(registration.contextWindow === undefined
+      ? {}
+      : { contextWindow: registration.contextWindow }),
   };
 }
 

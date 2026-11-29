@@ -1,29 +1,66 @@
 import { isTauri } from "@tauri-apps/api/core";
+import { SettingRow } from "./SettingsControls";
+import type { SettingsSection } from "./SettingsSectionData";
 
-export default function SecuritySettings() {
+export default function SecuritySettings({
+  onNavigate,
+}: {
+  onNavigate: (section: SettingsSection) => void;
+}) {
   return (
-    <div className="settings-detail-stack">
-      <div className="settings-info-row">
-        <span>模型密钥</span>
-        <strong>{isTauri() ? "系统凭据库" : "仅当前会话"}</strong>
-      </div>
-      <p className="settings-section-intro">
-        模型连接与密钥在「模型接入」中管理。密钥不会包含在偏好备份或项目包中。
-      </p>
-      <div className="settings-info-row">
-        <span>账号与同步</span>
-        <strong>尚未接入</strong>
-      </div>
-      <p className="settings-section-intro">
-        当前可免登录使用。统一登录、加密同步与设备授权管理尚未开放；本机服务配对在「网络」中管理。
-      </p>
-      <div className="settings-info-row">
-        <span>项目与扩展权限</span>
-        <strong>统一管理尚未接入</strong>
-      </div>
-      <p className="settings-section-intro">
-        现有操作仍按各工具自己的权限提示确认；这里暂不能统一查看或撤销授权。
-      </p>
+    <div className="pen-settings-groups" data-pencil-node="g22cg0">
+      <section className="pen-settings-group">
+        <h3>隐私</h3>
+        <SettingRow
+          id="privacy-storage"
+          title="本机数据"
+          description="查看项目与原件的保存位置。"
+        >
+          <button
+            type="button"
+            className="settings-action secondary"
+            onClick={() => onNavigate("storage")}
+          >
+            查看存储
+          </button>
+        </SettingRow>
+        <SettingRow
+          id="privacy-hardware"
+          title="本机信息读取"
+          description="只有你主动检测时才读取硬件信息。"
+        >
+          <span>按次检测</span>
+        </SettingRow>
+      </section>
+      <section className="pen-settings-group">
+        <h3>安全</h3>
+        <SettingRow
+          id="security-credentials"
+          title="连接凭据"
+          description={isTauri() ? "系统安全凭据库" : "当前浏览器会话"}
+        >
+          <button
+            type="button"
+            className="settings-action secondary"
+            onClick={() => onNavigate("providers")}
+          >
+            管理连接
+          </button>
+        </SettingRow>
+        <SettingRow
+          id="security-extensions"
+          title="扩展权限"
+          description="查看已安装的扩展与授权配置。"
+        >
+          <button
+            type="button"
+            className="settings-action secondary"
+            onClick={() => onNavigate("extensions")}
+          >
+            查看扩展
+          </button>
+        </SettingRow>
+      </section>
     </div>
   );
 }

@@ -1,0 +1,32 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p4-model-public-entries",
+      "platform": "browser",
+      "entryPoint": "现行四渠道模型选择器与模型参数入口",
+      "action": "在共享模型菜单用键盘搜索、选中精确版本，切换渠道和参数后检查连接及草稿。",
+      "expected": "公开模型入口保留精确供应商 ID、键盘回焦及已选帐号保存。",
+      "observed": "模型目录和菜单交互在实际生产路由通过，包括四渠道、精确 ID、参数和筛选。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "model-entry-390.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "model-variants.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "original-p4-architecture.txt"
+        }
+      ]
+    }
+  ]
+}

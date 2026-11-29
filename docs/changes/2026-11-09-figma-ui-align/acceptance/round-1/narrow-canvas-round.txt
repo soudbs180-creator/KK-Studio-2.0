@@ -1,0 +1,25 @@
+{
+  "originalFailedRun": "a189459e-f8e3-4622-9f83-96b47ab6b55e",
+  "originalRenderedLabel": "1:1 · 1K · 最小",
+  "historicalReplay": {
+    "source": "fc073fae4b7a00f248d448202af05eee569b1266",
+    "run": "03841c67-6c5f-421f-a372-93ae3212a7ae",
+    "passed": 17,
+    "reportSha256": "1d860c5dbbc7b8f29c7360ae6ac191b48a00ae2f3a516ddf8b1894c8801cb903"
+  },
+  "currentReplay": {
+    "source": "fe02eaed9914613753d9957d817c9b8b5c4051cf",
+    "run": "99e082ea-d6d9-4d31-814f-a947819310f9",
+    "passed": 6,
+    "reportSha256": "78e54e9a3f878e361c12ecab9550a79fa372f40348ad547c23a27597c2ef36c6"
+  },
+  "currentTestMatchesHistoricalReplay": true,
+  "stableTitle": "使用当前模型声明支持的尺寸",
+  "locatorOnlyDiffSha256": "8dfeae3276160130f31f81f432d18bbdb5a2e13d6750259b72a925d1511e87bc",
+  "historicalReplayTestSha256": "29c38d77c40d35ca4047da4a1c134ba464a9c77235b54a8e2a7453c52bfdbe57",
+  "unchangedAssertions": [
+    "toEqual({ height, hit: true })",
+    "expect(await scale()).toBeLessThan(before)",
+    "toHaveValue(\"同一节点的手机编辑草稿\")"
+  ]
+}

@@ -325,8 +325,8 @@ export function renderFeatures(features) {
     "",
     "1. 在协调台账的功能任务中登记申请，核对当前官方 main 的编号，复制 [`_feature-template.md`](_feature-template.md) 为 `docs/features/feat-<编号>-<名称>.md`。",
     "2. 在 `features.registry.json` 以 PLANNED 状态登记编号、卡片和开放账本任务。编号在登记 PR 合入官方 main 时生效。提交实现的候选以包含登记的 main 为基准。",
-    "3. 运行 `npm run features:write` 生成本看板，再运行 `npm run features:check`。已登记编号与卡片的绑定持续保留，功能状态与证据随实现更新。",
-    "4. 功能做到 REAL 必须有同态运行证据，Web 与 Desktop 分别验证。更新卡片、账本与 `docs/PROGRESS.md`。",
+    "3. 运行 `npm run features:write` 生成本看板并刷新[控制流图](../architecture/KK-CONTROL-FLOW-MAP.md)的进度快照，再运行 `npm run features:check`。同步核对主图中的完成标签和连线。",
+    "4. 保留已登记编号与卡片的绑定。功能做到 REAL 必须有同态运行证据，Web 与 Desktop 分别验证。更新卡片、账本与 `docs/PROGRESS.md`。",
     "",
   ];
 

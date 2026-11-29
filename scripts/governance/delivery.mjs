@@ -53,7 +53,13 @@ export function checkDeliveryFiles(
   changed,
   exists,
   baseExists = () => false,
-  { headLedger, baseLedger, branch, isLegacyExempt = () => false } = {},
+  {
+    headLedger,
+    baseLedger,
+    branch,
+    isLegacyExempt = () => false,
+    checkAcceptance = () => [],
+  } = {},
 ) {
   const issues = [];
   const normalized = [...new Set(changed)];
@@ -85,6 +91,17 @@ export function checkDeliveryFiles(
     const isNew = newPackages.includes(name);
     const isExempt =
       isNew && PR55_HISTORICAL_PACKAGES.has(name) && isLegacyExempt(name);
+    const verification = prefix + "verification.md";
+    if (
+      !isExempt &&
+      (isNew ||
+        exists(verification) ||
+        baseExists(verification) ||
+        normalized.some((file) => file.startsWith(prefix + "acceptance/")))
+    )
+      issues.push(
+        ...checkAcceptance("docs/changes/" + name, !baseExists(verification)),
+      );
     if (isNew && !isExempt) {
       for (const requiredUpdate of REQUIRED_ARTIFACTS)
         if (!normalized.includes(`${prefix}${requiredUpdate}`))

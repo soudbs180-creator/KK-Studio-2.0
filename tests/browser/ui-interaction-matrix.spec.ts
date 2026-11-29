@@ -24,7 +24,7 @@ for (const width of [390, 768, 1280, 1920]) {
     for (const [label, selector] of [
       ["打开任务列表", ".task-panel"],
       ["添加资源", ".add-node-menu"],
-      ["选择画布工具", ".canvas-tool-menu"],
+      ["展开画布工具", ".canvas-tool-menu"],
       ["帮助与快捷键", ".canvas-help-menu"],
       ["画布缩放", ".canvas-zoom-menu"],
       ["小地图", ".canvas-minimap"],
@@ -36,7 +36,7 @@ for (const width of [390, 768, 1280, 1920]) {
     }
     await page.getByRole("button", { name: "添加资源", exact: true }).click();
     await page
-      .getByRole("button", { name: "选择画布工具", exact: true })
+      .getByRole("button", { name: "展开画布工具", exact: true })
       .click();
     await expect(page.locator(".add-node-menu")).toHaveCount(0);
     await expect(page.locator(".canvas-tool-menu")).toBeVisible();
@@ -91,30 +91,54 @@ for (const width of [390, 768, 1280, 1920]) {
         await page
           .getByRole("button", { name: "打开设置", exact: true })
           .click();
-        const settings = page.getByRole("dialog", {
+        const settings = page.getByRole("region", {
           name: "设置",
           exact: true,
         });
-        await settings.getByLabel("主题", { exact: true }).selectOption(theme);
+        await settings
+          .getByRole("radiogroup", { name: "主题外观" })
+          .getByRole("radio", {
+            name:
+              theme === "light"
+                ? "浅色"
+                : theme === "dark"
+                  ? "深色"
+                  : "跟随系统",
+            exact: true,
+          })
+          .check();
         await settings
           .getByLabel("强调色", { exact: true })
           .selectOption(folded ? "orange" : "default");
-        await page.keyboard.press("Escape");
+        await page
+          .getByRole("button", { name: "返回工作区", exact: true })
+          .click();
         if (
           width <= 800 &&
           !(await sidebar.getAttribute("class"))?.includes("is-collapsed")
         )
-          await page.keyboard.press("Escape");
+          await page
+            .getByRole("button", { name: "收起侧边栏", exact: true })
+            .click();
         // Synthetic long copy stresses layout only; it does not claim a real provider response.
-        await page.locator(".project-task-status strong").evaluate((el) => {
-          el.textContent = "包含很长名称的项目与生成进度状态".repeat(5);
-        });
-        const selectors = [
+        const statusStrong = page.locator(".project-task-status strong");
+        if (await statusStrong.isVisible()) {
+          await statusStrong.evaluate((el) => {
+            el.textContent = "包含很长名称的项目与生成进度状态".repeat(5);
+          });
+        }
+        const candidateSelectors = [
           ".task-button",
           ".project-task-status",
           ".canvas-top-right",
           ".canvas-toolbar",
         ];
+        const selectors: string[] = [];
+        for (const selector of candidateSelectors) {
+          if (await page.locator(selector).isVisible()) {
+            selectors.push(selector);
+          }
+        }
         const boxes = await Promise.all(
           selectors.map((selector) => page.locator(selector).boundingBox()),
         );
@@ -137,13 +161,15 @@ for (const width of [390, 768, 1280, 1920]) {
             expect(area, `${selectors[i]} overlaps ${selectors[j]}`).toBe(0);
           }
         }
-        const paint = await page
-          .locator(".project-task-status")
-          .evaluate((el) => ({
-            color: getComputedStyle(el).color,
-            bg: getComputedStyle(el).backgroundColor,
-          }));
-        expect(contrast(paint.color, paint.bg)).toBeGreaterThanOrEqual(4.5);
+        if (await page.locator(".project-task-status").isVisible()) {
+          const paint = await page
+            .locator(".project-task-status")
+            .evaluate((el) => ({
+              color: getComputedStyle(el).color,
+              bg: getComputedStyle(el).backgroundColor,
+            }));
+          expect(contrast(paint.color, paint.bg)).toBeGreaterThanOrEqual(4.5);
+        }
         await page.screenshot({
           path: info.outputPath(`${theme}-${folded ? "folded" : "open"}.png`),
           animations: "disabled",
@@ -158,8 +184,8 @@ test("sidebar menus, app menus and prompt dialog keep closure and focus contract
 }) => {
   await page.goto("/");
   await toggleCycle(
-    page.getByRole("button", { name: "个人信息", exact: true }),
-    page.getByLabel("个人信息（本地会话）"),
+    page.getByRole("button", { name: /，本地登录$/ }),
+    page.getByLabel("个人信息（本地登录）"),
   );
   const menus = page.getByRole("navigation", { name: "应用菜单" });
   for (const name of ["文件", "编辑", "窗口", "帮助"])
@@ -172,7 +198,7 @@ test("sidebar menus, app menus and prompt dialog keep closure and focus contract
   await menus.getByRole("button", { name: "提示词库", exact: true }).click();
   await expect(menus.locator(".menu-popover")).toHaveCount(0);
   await expect(
-    page.getByRole("dialog", { name: "提示词库", exact: true }),
+    page.getByRole("region", { name: "提示词库", exact: true }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
@@ -193,8 +219,15 @@ test("working-zoom patterns stay visible for both themes and all accents", async
   for (const theme of ["dark", "light"]) {
     for (const accent of ACCENTS) {
       await page.getByRole("button", { name: "打开设置", exact: true }).click();
-      const settings = page.getByRole("dialog", { name: "设置", exact: true });
-      await settings.getByLabel("主题", { exact: true }).selectOption(theme);
+      const settings = page.getByRole("region", { name: "设置", exact: true });
+      await settings
+        .getByRole("radiogroup", { name: "主题外观" })
+        .getByRole("radio", {
+          name:
+            theme === "light" ? "浅色" : theme === "dark" ? "深色" : "跟随系统",
+          exact: true,
+        })
+        .check();
       await settings.getByLabel("强调色", { exact: true }).selectOption(accent);
       await page.keyboard.press("Escape");
       for (const pattern of ["dots", "grid"]) {

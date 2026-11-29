@@ -1,0 +1,36 @@
+{
+  "carrier": "Actual Edge browser, real localStorage and Web Locks, isolated Vite-served application modules",
+  "cancellation": {
+    "afterReservation": true,
+    "receipt": {
+      "action": "kk_config_apply",
+      "requestId": "native-browser-cancel",
+      "snapshotId": "config-80ee17ed-b9d1-41dc-932f-abf090083dc1",
+      "expectedVersion": "960baae99faf7057",
+      "outcome": "cancelled",
+      "code": "CONFIG_CANCELLED"
+    },
+    "businessWrites": 0,
+    "notifications": 1,
+    "sameAfterBrowserReload": true
+  },
+  "replay": {
+    "activeWebLock": true,
+    "receipt": {
+      "action": "kk_config_apply",
+      "requestId": "native-browser-commit",
+      "snapshotId": "config-a6bfc412-f4f2-4175-8c64-c8e82e88a035",
+      "expectedVersion": "960baae99faf7057",
+      "outcome": "committed",
+      "version": "97e4fd854e81a8d0"
+    },
+    "identicalReplay": true,
+    "changedPayload": "CONFIG_REQUEST_CONFLICT",
+    "newRequest": "CONFIG_BUSY",
+    "totalBusinessWrites": 1,
+    "totalNotifications": 1,
+    "snapshotsUnchangedByReplay": true
+  },
+  "integratedCode": "0fac89ea066a6a7b5d60127a4268117cb65d0d36",
+  "sourceCommit": "3227013f341b0e06fe9c57a10d18c90874a9739c"
+}

@@ -1,6 +1,10 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
-import { openWorkspace } from "./helpers";
+import {
+  openOfficialApi,
+  expandProviderAdvanced,
+  openWorkspace,
+} from "./helpers";
 import {
   ACCENTS,
   contrast,
@@ -31,7 +35,7 @@ for (const theme of ["dark", "light"]) {
       "production",
     );
     await page.getByRole("button", { name: "打开设置", exact: true }).click();
-    const dialog = page.getByRole("dialog", { name: "设置" });
+    const dialog = page.getByRole("region", { name: "设置" });
     await expect
       .poll(() =>
         dialog.locator("img.settings-nav-icon").evaluateAll((icons) =>
@@ -45,8 +49,17 @@ for (const theme of ["dark", "light"]) {
     const results = [];
     for (const accent of ACCENTS) {
       const expected = themeTokens(theme, accent);
-      await dialog.getByRole("button", { name: "通用", exact: true }).click();
-      await dialog.getByLabel("主题", { exact: true }).selectOption(theme);
+      await dialog
+        .getByRole("button", { name: "通用设置", exact: true })
+        .click();
+      await dialog
+        .getByRole("radiogroup", { name: "主题外观" })
+        .getByRole("radio", {
+          name:
+            theme === "light" ? "浅色" : theme === "dark" ? "深色" : "跟随系统",
+          exact: true,
+        })
+        .check();
       const select = dialog.getByLabel("强调色", { exact: true });
       await select.selectOption(accent);
       await expect(page.locator("html")).toHaveAttribute("data-accent", accent);
@@ -66,7 +79,7 @@ for (const theme of ["dark", "light"]) {
         cssRgb(
           expected(
             (await switchControl.getAttribute("aria-checked")) === "true"
-              ? "--bg-accent"
+              ? "--kk-text-primary"
               : "--ui-control-off",
           ),
         ),
@@ -77,13 +90,12 @@ for (const theme of ["dark", "light"]) {
           .locator("span"),
       );
       expect(contrast(thumbPaint.bg, switchPaint.bg)).toBeGreaterThanOrEqual(3);
-      expect((await paint(select)).height).toBe("32px");
+      await expect(select.locator("..")).toHaveCSS("height", "40px");
+      expect((await paint(select)).height).toBe("38px");
       await dialog
         .getByRole("button", { name: "模型接入", exact: true })
         .click();
-      await page
-        .getByRole("button", { name: "API Key（官方）", exact: true })
-        .click();
+      await openOfficialApi(page);
       const save = dialog.getByRole("button", {
         name: "保存连接",
         exact: true,
@@ -95,7 +107,7 @@ for (const theme of ["dark", "light"]) {
       );
       const normal = await paint(save);
       expect(contrast(normal.color, normal.bg)).toBeGreaterThanOrEqual(4.5);
-      expect(normal.radius).toBe("999px");
+      expect(normal.radius).toBe("1000px");
       expect(normal.height).toBe("32px");
       expect(normal.filter).toBe("none");
       await save.hover();
@@ -116,6 +128,7 @@ for (const theme of ["dark", "light"]) {
         .boundingBox())!;
       await page.mouse.move(safeArea.x + 4, safeArea.y + 4);
       await page.mouse.up();
+      await expandProviderAdvanced(dialog);
       const field = dialog.getByLabel("提供商", { exact: true });
       const fieldPaint = await paint(field);
       const placeholder = await field.evaluate(
@@ -176,7 +189,10 @@ test("accent preference supports keyboard, reload, system theme and modal focus 
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(select).toHaveValue("blue");
-  await page.getByLabel("主题", { exact: true }).selectOption("system");
+  await page
+    .getByRole("radiogroup", { name: "主题外观" })
+    .getByRole("radio", { name: "跟随系统", exact: true })
+    .check();
   await page.keyboard.press("Escape");
   await expect(opener).toBeFocused();
   await page.reload();
@@ -209,7 +225,7 @@ for (const width of [390, 768, 1920]) {
       animations: "disabled",
       path: testInfo.outputPath(`settings-${width}.png`),
     });
-    await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+    await page.getByRole("button", { name: "返回工作区", exact: true }).click();
     await expect(
       page.getByRole("button", { name: "打开设置", exact: true }),
     ).toBeFocused();
@@ -222,6 +238,9 @@ for (const theme of ["dark", "light"]) {
   }, testInfo) => {
     await openWorkspace(page);
     await page.getByRole("button", { name: "资源管理", exact: true }).click();
+    await page
+      .getByRole("button", { name: "打开完整资产管理", exact: true })
+      .click();
     await page.getByRole("tab", { name: "资产", exact: true }).click();
     const create = page.getByRole("button", { name: "创建主体", exact: true });
     for (const accent of ACCENTS) {
@@ -263,12 +282,12 @@ for (const theme of ["dark", "light"]) {
       .click();
     await page.getByRole("button", { name: "打开设置", exact: true }).click();
     await page
-      .getByRole("dialog", { name: "设置" })
-      .getByRole("button", { name: "扩展", exact: true })
+      .getByRole("region", { name: "设置" })
+      .getByRole("button", { name: "扩展与 MCP", exact: true })
       .click();
     await page
-      .getByRole("dialog", { name: "设置" })
-      .getByRole("tab", { name: /MCP/ })
+      .getByRole("region", { name: "设置" })
+      .getByRole("button", { name: "管理服务", exact: true })
       .click();
     const uninstall = page
       .getByRole("button", { name: "卸载", exact: true })

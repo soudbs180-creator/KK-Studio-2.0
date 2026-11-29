@@ -1,0 +1,4 @@
+{"historicalCommit":"3eae01c21ea7359201ca0d7b88aee92d093192bc","function":"applyAgentOpsToItems","complexity":2,"allowed":20}
+{"step":"bounded transient rename","attempts":3,"runtime":"new-runtime","backup":"old-runtime"}
+{"step":"recover old runtime after exhausted transient retries","attempts":7,"elapsedMs":9508,"oldRuntime":"old-runtime","preservedStaging":"new-runtime"}
+{"step":"permanent refusal","attempts":1,"preservedRuntime":"old-runtime"}

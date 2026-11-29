@@ -1,6 +1,6 @@
 # KK Studio 数据与文件存储约定
 
-本文定义 KK Studio 客户端的文件边界。实现以 `D:/kk-studio/KK-Studio-2.0` 为唯一工程来源；`D:/kk-studio` 仅为父容器，用户数据不存放在代码仓库。
+本文定义 KK Studio 客户端的文件边界。实现以 `D:/KK Design` 为唯一工程来源；`D:/KK Design` 仅为父容器，用户数据不存放在代码仓库。
 
 ## 2026-10-15 已批准目标与当前实现
 
@@ -35,6 +35,8 @@ kk-studio/
 │  └─ index.json        # 会话索引；正文后续按会话拆分
 ├─ memory/              # 旧隔离版记忆的迁移源，不再作为主存储
 │  └─ memory.json       # 首次迁移时只作种子，不覆盖已有共享文件
+├─ visual-dna/          # KVIS 专属视觉基因，本机显式初始化
+│  └─ profile.json      # 可编辑偏好、作用域与回滚修订
 ├─ assets/              # 已接线的原生素材仓库，不把原件写入 JSON
 │  ├─ records/<assetId>.json # version=1及非敏感metadata
 │  ├─ blobs/<sha256>    # 无扩展名的原始字节，内容寻址
@@ -168,3 +170,9 @@ API Key、OAuth refresh token、代理凭据等只进入系统凭据库（Window
 ## Agent 会话归属与连接恢复
 
 项目可保存非敏感 agentThreadId，随原生快照及项目包恢复。旧 kk-agent-thread:<projectId> 缓存保持兼容；Token 与 API 秘密均不进入该字段。服务就绪、项目会话已连接、任务权限和 API 保存是不同状态；未知归属与未完成操作不被自动接管。详见 [ADR-016](adr/ADR-016-agent-and-provider-recovery.md)。
+
+## 确定性作用域记忆候选（2026-11-04）
+
+TASK-E2E-WIRING-20261104 将 MemoryService 正式存储接到 kkMemoryStore。Desktop 文件 V2、旧 API V1 投影、global/project/session 的路径、权重、读写/备份/并发边界以 [记忆契约](../MEMORY-CONTRACT.md) §8 为准；此段取代上文“仅用户级、只支持V1”的当前实现描述。Web 保留原有全局私有库，作用域独立事务；授权目录共享只读。文件内容不进入项目包和云同步。当前实现/验证保持 PARTIAL，见 [验收记录](../changes/2026-11-04-e2e-wiring/verification.md)。
+
+从旧 Windows 版本升级时，若当前账号已有 `%APPDATA%/kk-design`，应用继续打开该目录；否则沿用 `%APPDATA%/kk-studio`。安装目录迁移与数据目录独立，两份资料同时存在时保留原目录。

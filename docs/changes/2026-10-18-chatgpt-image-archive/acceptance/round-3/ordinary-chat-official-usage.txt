@@ -1,0 +1,41 @@
+{
+  "accountUsagePage": "https://chatgpt.com/settings/usage",
+  "preGeneration": {
+    "capturedAt": "2026-11-28T10:52:45.349Z",
+    "sharedCounter": [
+      {
+        "label": "剩余用量",
+        "now": "20",
+        "max": "100"
+      }
+    ],
+    "autoRecharge": {
+      "checked": "false",
+      "state": "unchecked"
+    },
+    "purchasedCreditBalance": 0,
+    "noCreditActivityReported": true
+  },
+  "postGeneration": {
+    "capturedAt": "2026-11-28T10:57:51.332Z",
+    "host": "chatgpt.com",
+    "path": "/settings/usage",
+    "autoRecharge": {
+      "checked": "false",
+      "state": "unchecked"
+    },
+    "ordinaryChatExcludedFromSharedLimit": true,
+    "sharedCounter": [
+      {
+        "label": "剩余用量",
+        "now": "20",
+        "max": "100"
+      }
+    ],
+    "purchasedCreditBalance": "剩余额度：0",
+    "creditActivity": "暂无额度使用记录",
+    "perImageActivityPanelAdvertised": false,
+    "sharedCounterSame": true
+  },
+  "perImageServiceLedgerObtained": false
+}

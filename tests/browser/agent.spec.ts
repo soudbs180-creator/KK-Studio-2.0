@@ -1,10 +1,16 @@
 import { test, expect, type Page } from "@playwright/test";
 import { createServer, type ServerResponse } from "node:http";
-import { openSeededProject } from "./helpers";
+import {
+  openOfficialApi,
+  openConversationOptions,
+  expandProviderAdvanced,
+  openSeededProject,
+} from "./helpers";
 import {
   CREATION_STORAGE_KEY,
   type CreationSnapshot,
 } from "../../src/features/creation/model";
+import { step, visualPlan } from "../support/kvisPlanFixture";
 const productionOrigin = "http://127.0.0.1:1423";
 const png =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
@@ -54,10 +60,13 @@ test("Agent 图变更同步已有/新增节点及 reference 连线并从 Indexed
     const oldPath = await page
       .getByTestId("connector-video1")
       .getAttribute("d");
+    await openConversationOptions(page);
     await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
+    await openConversationOptions(page);
     await expect(
       page.getByText("Codex 主 Agent · 已连接", { exact: true }),
     ).toBeVisible();
+    await page.getByLabel("会话更多", { exact: true }).click();
     await page.getByLabel("对话内容").fill("调整画布位置和引用线");
     await page.getByRole("button", { name: "发送消息", exact: true }).click();
     await expect.poll(() => agent.received.turns.length).toBe(1);
@@ -88,6 +97,7 @@ test("Agent 图变更同步已有/新增节点及 reference 连线并从 Indexed
         ],
       },
     });
+    await approveCanvasPlan(page);
     await expect.poll(() => agent.received.tools.length).toBe(1);
     expect(agent.received.tools[0].result).toMatchObject({
       ok: true,
@@ -186,10 +196,13 @@ test("取消本地拖动保留 Agent 对其他节点的位置和新增节点", a
       agent.url,
     );
     await project(page);
+    await openConversationOptions(page);
     await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
+    await openConversationOptions(page);
     await expect(
       page.getByText("Codex 主 Agent · 已连接", { exact: true }),
     ).toBeVisible();
+    await page.getByLabel("会话更多", { exact: true }).click();
     await page.getByLabel("对话内容").fill("调整其他节点");
     await page.getByRole("button", { name: "发送消息", exact: true }).click();
     await expect.poll(() => agent.received.turns.length).toBe(1);
@@ -256,10 +269,13 @@ test("已保存的拖动预览不被 Agent 同节点更新覆盖，松开后可�
       agent.url,
     );
     await project(page);
+    await openConversationOptions(page);
     await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
+    await openConversationOptions(page);
     await expect(
       page.getByText("Codex 主 Agent · 已连接", { exact: true }),
     ).toBeVisible();
+    await page.getByLabel("会话更多", { exact: true }).click();
     await page.getByLabel("对话内容").fill("调整同一节点");
     await page.getByRole("button", { name: "发送消息", exact: true }).click();
     await expect.poll(() => agent.received.turns.length).toBe(1);
@@ -335,9 +351,10 @@ async function fixture(nativeImage = false) {
   const received: {
     turns: Record<string, unknown>[];
     tools: Record<string, unknown>[];
+    catalogs: { revision: number; tools: { name: string }[] }[];
     images: Record<string, unknown>[];
     state: Record<string, unknown>;
-  } = { turns: [], tools: [], images: [], state: {} };
+  } = { turns: [], tools: [], images: [], state: {}, catalogs: [] };
   const messages: unknown[] = [];
   const emit = (type: string, data: unknown) =>
     stream?.write(
@@ -347,7 +364,7 @@ async function fixture(nativeImage = false) {
     res.setHeader("Access-Control-Allow-Origin", productionOrigin);
     res.setHeader(
       "Access-Control-Allow-Headers",
-      "content-type,x-canvas-agent-token,authorization,idempotency-key,x-canvas-agent-client,x-canvas-agent-scope",
+      "content-type,x-canvas-agent-token,authorization,idempotency-key,x-canvas-agent-client,x-canvas-agent-scope,x-kk-client-binding",
     );
     res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
     if (req.method === "OPTIONS") {
@@ -361,6 +378,19 @@ async function fixture(nativeImage = false) {
     if (path.startsWith("/agent/codex/generated-image/")) {
       res.writeHead(200, { "Content-Type": "image/png" });
       res.end(Buffer.from(png, "base64"));
+      return;
+    }
+    if (path.startsWith("/agent/attachments/")) {
+      const id = decodeURIComponent(path.split("/").at(-1)!);
+      const attachments = received.turns.at(-1)?.attachments as
+        Array<{ id: string; type: string; dataUrl: string }> | undefined;
+      const attachment = attachments?.find((item) => item.id === id);
+      if (!attachment) {
+        res.writeHead(404).end();
+        return;
+      }
+      res.writeHead(200, { "Content-Type": attachment.type });
+      res.end(Buffer.from(attachment.dataUrl.split(",")[1], "base64"));
       return;
     }
     if (path === "/events") {
@@ -380,6 +410,8 @@ async function fixture(nativeImage = false) {
     let payload: unknown = { ok: true };
     if (path === "/config") payload = { ok: true, protocolVersion: 7 };
     if (path === "/canvas/state") received.state = body;
+    if (path === "/api/plugin-tools")
+      received.catalogs.push(body as (typeof received.catalogs)[number]);
     if (path.endsWith("/models"))
       payload = {
         ok: true,
@@ -499,6 +531,21 @@ async function fixture(nativeImage = false) {
     },
   };
 }
+async function selectCanvasReference(page: Page) {
+  const control = page.getByRole("combobox", { name: "引用画布图片" });
+  await control.press("ArrowDown");
+  await expect(
+    page.getByRole("listbox", { name: "引用画布图片" }),
+  ).toBeVisible();
+  await control.press("Enter");
+}
+
+async function approveCanvasPlan(page: Page) {
+  const approval = page.getByRole("group", { name: "确认 Agent 权限请求" });
+  await expect(approval).toContainText("执行画布计划");
+  await approval.getByRole("button", { name: "允许", exact: true }).click();
+}
+
 async function project(page: Page, modelAllowlist?: string[]) {
   await openSeededProject(page);
   if (modelAllowlist === undefined) return;
@@ -555,11 +602,13 @@ test("同一聊天切换 Agent 保留参考图和输入，发送后清理附件�
     await expect(
       page.getByRole("button", { name: "移除素材 reference.png" }),
     ).toBeVisible();
+    await openConversationOptions(page);
     await page.getByLabel("执行方式").selectOption("direct");
     await expect(
       page.getByRole("button", { name: "移除素材 reference.png" }),
     ).toBeVisible();
     await page.getByLabel("对话内容").fill("API 草稿");
+    await openConversationOptions(page);
     await page.getByLabel("执行方式").selectOption("codex");
     await expect(page.getByLabel("对话内容")).toHaveValue("API 草稿");
     await page.getByLabel("对话内容").fill("请描述附图");
@@ -568,10 +617,13 @@ test("同一聊天切换 Agent 保留参考图和输入，发送后清理附件�
     await expect(
       page.getByRole("button", { name: "移除素材 reference.png" }),
     ).toBeVisible();
+    await openConversationOptions(page);
     await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
+    await openConversationOptions(page);
     await expect(
       page.getByText("Codex 主 Agent · 已连接", { exact: true }),
     ).toBeVisible();
+    await page.getByLabel("会话更多", { exact: true }).click();
     await page.getByRole("button", { name: "发送消息", exact: true }).click();
     await expect.poll(() => agent.received.turns.length).toBe(1);
     expect(agent.received.turns[0].attachments).toEqual([
@@ -734,7 +786,7 @@ test("Agent 图片批次失败阻止发送，重新选择可恢复；切走再�
       return request;
     };
   });
-  await page.getByLabel("引用画布图片").selectOption("image");
+  await selectCanvasReference(page);
   await expect
     .poll(() =>
       page.evaluate(
@@ -744,13 +796,15 @@ test("Agent 图片批次失败阻止发送，重新选择可恢复；切走再�
       ),
     )
     .toBe("function");
+  await openConversationOptions(page);
   await page.getByLabel("执行方式").selectOption("direct");
+  await openConversationOptions(page);
   await page.getByLabel("执行方式").selectOption("codex");
   await page.evaluate(() =>
     (window as unknown as { releaseAgentRead: () => void }).releaseAgentRead(),
   );
   // Wait for the real read/digest continuation to settle via the next successful read.
-  await page.getByLabel("引用画布图片").selectOption("image");
+  await selectCanvasReference(page);
   await expect(
     page.locator(".chat-composer .start-attachment-chip"),
   ).toHaveCount(1);
@@ -769,7 +823,7 @@ test("Agent 图片批次失败阻止发送，重新选择可恢复；切走再�
   await expect(
     page.locator(".chat-composer .start-attachment-chip"),
   ).toHaveCount(6);
-  await page.getByLabel("引用画布图片").selectOption("image");
+  await selectCanvasReference(page);
   await expect(page.getByRole("alert")).toContainText("本次画布图片未添加");
   await expect(
     page.getByRole("button", { name: "发送消息", exact: true }),
@@ -798,7 +852,20 @@ test("Agent 画布引用接受恰好 8 MiB 的合法原件", async ({ page }) =>
       ]),
     });
   await expect(source.locator(".uploaded-image")).toBeVisible();
-  await page.getByLabel("引用画布图片").selectOption("image");
+  const referencePicker = page.getByRole("combobox", { name: "引用画布图片" });
+  await referencePicker.press("ArrowUp");
+  await expect(
+    page.getByRole("listbox", { name: "引用画布图片" }),
+  ).toBeVisible();
+  await referencePicker.press("Escape");
+  await expect(page.getByRole("listbox", { name: "引用画布图片" })).toHaveCount(
+    0,
+  );
+  await expect(referencePicker).toBeFocused();
+  await expect(
+    page.locator(".chat-composer .start-attachment-chip"),
+  ).toHaveCount(0);
+  await selectCanvasReference(page);
   await expect(
     page.getByRole("button", { name: "移除素材 boundary.png" }),
   ).toBeVisible();
@@ -827,14 +894,17 @@ test("画布引用发送真实原件；原件丢失和损坏图片均保留草�
         buffer: Buffer.from(png, "base64"),
       });
     await expect(source.locator(".uploaded-image")).toBeVisible();
-    await page.getByLabel("引用画布图片").selectOption("image");
+    await selectCanvasReference(page);
     await expect(
       page.locator(".chat-composer .start-attachment-chip"),
     ).toHaveCount(1);
+    await openConversationOptions(page);
     await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
+    await openConversationOptions(page);
     await expect(
       page.getByText("Codex 主 Agent · 已连接", { exact: true }),
     ).toBeVisible();
+    await page.getByLabel("会话更多", { exact: true }).click();
     await page.getByLabel("对话内容").fill("读取画布原件");
     await page.getByRole("button", { name: "发送消息", exact: true }).click();
     await expect.poll(() => agent.received.turns.length).toBe(1);
@@ -846,7 +916,7 @@ test("画布引用发送真实原件；原件丢失和损坏图片均保留草�
     });
     agent.emit("agent_event", { type: "turn.completed", status: "completed" });
     await expect(page.getByLabel("引用画布图片")).toBeEnabled();
-    await page.getByLabel("引用画布图片").selectOption("image");
+    await selectCanvasReference(page);
     await expect(
       page.locator(".chat-composer .start-attachment-chip"),
     ).toHaveCount(1);
@@ -929,6 +999,12 @@ for (const scenario of ["image", "missing-original", "text"] as const) {
           exact: true,
         })
         .click();
+      await page
+        .getByRole("button", {
+          name: textCard ? "添加文本" : "添加图片",
+          exact: true,
+        })
+        .click();
       const generator = page
         .getByTestId(
           textCard ? /^canvas-node-added-text-/ : /^canvas-node-added-image-/,
@@ -937,6 +1013,7 @@ for (const scenario of ["image", "missing-original", "text"] as const) {
       const generatorId = (await generator.getAttribute(
         "data-testid",
       ))!.replace("canvas-node-", "");
+      await openConversationOptions(page);
       await page
         .getByRole("button", { name: "连接 Codex", exact: true })
         .click();
@@ -945,7 +1022,9 @@ for (const scenario of ["image", "missing-original", "text"] as const) {
         .getByRole("button", { name: "画布模型", exact: true })
         .click();
       const menu = generator.getByRole("menu", { name: "选择模型" });
-      await menu.getByRole("tab", { name: "登录账号", exact: true }).click();
+      await expect(
+        menu.getByText(textCard ? "文本" : "图片", { exact: true }),
+      ).toBeVisible();
       await menu
         .getByRole("searchbox")
         .fill(textCard ? "Fixture Codex" : "Codex 内置生图");
@@ -1065,6 +1144,7 @@ for (const scenario of ["image", "missing-original", "text"] as const) {
         await page.reload();
         await page.getByRole("button", { name: "项目库", exact: true }).click();
         await page.locator(".project-library-card").first().click();
+        await openConversationOptions(page);
         await page
           .getByRole("button", { name: "连接 Codex", exact: true })
           .click();
@@ -1107,26 +1187,28 @@ test("卡片 Codex 生图在刷新后归档并恢复来源；切 API 清除旧�
     await page.goto("/");
     await page.getByRole("button", { name: "打开设置", exact: true }).click();
     await page.getByRole("button", { name: "模型接入", exact: true }).click();
-    await page
-      .getByRole("button", { name: "API Key（官方）", exact: true })
-      .click();
+    await openOfficialApi(page);
+    await expandProviderAdvanced(page);
     await page.getByLabel("接口地址").fill(agent.url + "/v1");
     await page.getByLabel("API Key", { exact: true }).fill("fixture-key");
     await page.getByLabel("模型名称").fill("image-fixture");
     await page.getByRole("button", { name: "保存连接", exact: true }).click();
-    await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+    await page.getByRole("button", { name: "返回工作区", exact: true }).click();
     await project(page);
+    await openConversationOptions(page);
     await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
+    await openConversationOptions(page);
     await expect(
       page.getByText("Codex 主 Agent · 已连接", { exact: true }),
     ).toBeVisible();
+    await page.getByLabel("会话更多", { exact: true }).click();
     const source = page.getByTestId("canvas-node-image");
     await source.focus();
     await source.press("Enter");
     await source.getByRole("button", { name: "画布模型", exact: true }).click();
     const menu = source.getByRole("menu", { name: "选择模型" });
-    await menu.getByRole("tab", { name: "登录账号", exact: true }).click();
-    await menu.getByRole("menuitemradio", { name: /图片模型未报告/ }).click();
+    await expect(menu.getByText("图片", { exact: true })).toBeVisible();
+    await menu.getByRole("menuitemradio", { name: /Codex 内置生图/ }).click();
     await expect(
       source.getByText("图片模型未报告", { exact: true }),
     ).toBeVisible();
@@ -1140,6 +1222,7 @@ test("卡片 Codex 生图在刷新后归档并恢复来源；切 API 清除旧�
     agent.completeNative();
     await page.getByRole("button", { name: "项目库", exact: true }).click();
     await page.locator(".project-library-card").first().click();
+    await openConversationOptions(page);
     await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
     await expect(
       page.locator('.demo-result-node[data-source="provider"]'),
@@ -1150,20 +1233,21 @@ test("卡片 Codex 生图在刷新后归档并恢复来源；切 API 清除旧�
           const projects = JSON.parse(
             localStorage.getItem("kk-studio-next:creation:v1") || "{}",
           ).projects;
-          return projects?.[0]?.canvas.edges.some(
-            (edge: { source: string; target: string }) =>
-              edge.source === "image" &&
-              edge.target === "codex-thread-fixture-native-image",
-          );
+          return projects?.[0]?.canvas.edges;
         }),
       )
-      .toBe(true);
+      .toContainEqual(
+        expect.objectContaining({
+          source: "image",
+          target: "codex-thread-fixture-native-image",
+        }),
+      );
     expect(agent.received.images).toHaveLength(0);
     await source.focus();
     await source.press("Enter");
     await source.getByRole("button", { name: "画布模型", exact: true }).click();
     const cardMenu = source.getByRole("menu", { name: "选择模型" });
-    await cardMenu.getByRole("tab", { name: "本地", exact: true }).click();
+    await expect(cardMenu.getByText("图片", { exact: true })).toBeVisible();
     await cardMenu.getByRole("searchbox").fill("image-fixture");
     await cardMenu
       .getByRole("menuitemradio", { name: /image-fixture/ })
@@ -1203,9 +1287,8 @@ for (const authorized of [true, false])
           .getByRole("menu")
           .getByRole("button", { name: "模型接入…", exact: true })
           .click();
-        await page
-          .getByRole("button", { name: "API Key（官方）", exact: true })
-          .click();
+        await openOfficialApi(page);
+        await expandProviderAdvanced(page);
         await page.getByLabel("接口地址").fill(agent.url + "/v1");
         await page.getByLabel("API Key", { exact: true }).fill("fixture-key");
         await page.getByLabel("模型名称").fill("image-fixture");
@@ -1213,18 +1296,22 @@ for (const authorized of [true, false])
           .getByRole("button", { name: "保存连接", exact: true })
           .click();
         await page
-          .getByRole("button", { name: "关闭设置", exact: true })
+          .getByRole("button", { name: "返回工作区", exact: true })
           .click();
+        await openConversationOptions(page);
         await page
           .getByRole("button", { name: "连接 Codex", exact: true })
           .click();
+        await openConversationOptions(page);
         await expect(
           page.getByText("Codex 主 Agent · 已连接", { exact: true }),
         ).toBeVisible();
+        await page.getByLabel("会话更多", { exact: true }).click();
         await page.getByLabel("对话内容").fill("优化后生成一张图片");
         await page
           .getByRole("button", { name: "发送消息", exact: true })
           .click();
+        await approveCanvasPlan(page);
         if (!authorized) {
           await expect.poll(() => agent.received.tools.length).toBe(1);
           expect(JSON.stringify(agent.received.tools[0])).toContain("白名单");
@@ -1247,11 +1334,13 @@ for (const authorized of [true, false])
         expect(JSON.stringify(agent.received.state)).not.toContain(
           "fixture-key",
         );
+        await openConversationOptions(page);
         await page.locator(".chat-agent-usage summary").click();
         await expect(page.locator(".chat-agent-usage")).toContainText("65%");
         await page.reload();
         await page.getByRole("button", { name: "项目库", exact: true }).click();
         await page.locator(".project-library-card").first().click();
+        await openConversationOptions(page);
         await page
           .getByRole("button", { name: "连接 Codex", exact: true })
           .click();
@@ -1276,10 +1365,13 @@ test("真实 Agent 表单允许立即发送下一条，执行中重复提交只�
     );
     await project(page);
     await page.clock.setFixedTime(new Date("2026-10-17T00:00:00Z"));
+    await openConversationOptions(page);
     await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
+    await openConversationOptions(page);
     await expect(
       page.getByText("Codex 主 Agent · 已连接", { exact: true }),
     ).toBeVisible();
+    await page.getByLabel("会话更多", { exact: true }).click();
     const input = page.getByLabel("对话内容", { exact: true });
     const send = page.getByRole("button", { name: "发送消息", exact: true });
     await input.fill("第一条快速消息");
@@ -1304,6 +1396,394 @@ test("真实 Agent 表单允许立即发送下一条，执行中重复提交只�
       "第一条快速消息",
       "第二条快速消息",
     ]);
+  } finally {
+    await agent.close();
+  }
+});
+
+test("KVIS 构图示意按方案修订归档，重开保留同一张本地参考卡", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const agent = await fixture(true);
+  const providerRequests: string[] = [];
+  page.on("request", (request) => {
+    if (/\/v1\/(images|chat\/completions)/.test(request.url()))
+      providerRequests.push(request.url());
+  });
+  try {
+    await page.addInitScript(
+      (url) => localStorage.setItem("canvas-agent-url", url),
+      agent.url,
+    );
+    await project(page);
+    await openConversationOptions(page);
+    await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
+    await openConversationOptions(page);
+    await expect(
+      page.getByText("Codex 主 Agent · 已连接", { exact: true }),
+    ).toBeVisible();
+    await page.getByLabel("会话更多", { exact: true }).click();
+    const tools = () =>
+      agent.received.catalogs.at(-1)?.tools.map(({ name }) => name);
+    await expect.poll(tools).toContain("kk_visual_archive_guide");
+
+    async function call(name: string, input: Record<string, unknown>) {
+      const requestId = crypto.randomUUID();
+      const count = agent.received.turns.length;
+      await page.getByLabel("对话内容").fill("验证 " + name);
+      await page.getByRole("button", { name: "发送消息", exact: true }).click();
+      await expect.poll(() => agent.received.turns.length).toBe(count + 1);
+      agent.emit("tool_call", { requestId, name, input });
+      const receipt = () =>
+        agent.received.tools.find((reply) => reply.requestId === requestId);
+      await expect.poll(receipt).toBeTruthy();
+      return receipt()!;
+    }
+
+    const context = await call("kk_get_runtime_context", {});
+    expect(context.error).toBeUndefined();
+    const proposal = visualPlan([
+      step("generate", "generate", "visual_designer"),
+    ]);
+    proposal.projectId = (context.result as { projectId: string }).projectId;
+    proposal.toolAndModelRouting.selectedSkillIds.push(
+      "visual.svg-composition-control",
+    );
+    proposal.outputSpec = {
+      ...proposal.outputSpec,
+      width: 4096,
+      height: 2048,
+      ratio: "2:1",
+    };
+    const submitted = await call("plan_patch_stage", {
+      visualPlan: proposal,
+      expectedRevision: null,
+      idempotencyKey: "visual-guide-test",
+    });
+    expect(submitted.error).toBeUndefined();
+    expect(submitted.result).toMatchObject({ ok: true });
+    const revision = (await readCanvasSnapshot(page)).projects
+      .find(({ id }) => id === proposal.projectId)!
+      .stagePlans!.find(({ id }) => id === proposal.planId)!.revision;
+    const request = { planId: proposal.planId, expectedRevision: revision };
+    const stale = await call("kk_visual_archive_guide", {
+      ...request,
+      expectedRevision: revision + 1,
+    });
+    expect(stale.error).toBe("MCP_ACTION_FAILED");
+    expect(
+      (await readCanvasSnapshot(page)).projects
+        .find(({ id }) => id === proposal.projectId)!
+        .items.some(({ id }) => id.startsWith("kvis-guide-")),
+    ).toBe(false);
+    const saved = await call("kk_visual_archive_guide", request);
+    expect(saved.error).toBeUndefined();
+    expect(saved.result).toMatchObject({
+      nodeId: expect.stringMatching(/^kvis-guide-/),
+      assetId: expect.stringMatching(/^asset-/),
+      width: 2048,
+      height: 1024,
+    });
+    const repeated = await call("kk_visual_archive_guide", request);
+    expect(repeated.error).toBeUndefined();
+    expect(repeated.result).toEqual(saved.result);
+
+    const result = saved.result as { nodeId: string; assetId: string };
+    const items = async () =>
+      (await readCanvasSnapshot(page)).projects
+        .find(({ id }) => id === proposal.projectId)!
+        .items.filter(({ id }) => id === result.nodeId);
+    await expect
+      .poll(items)
+      .toMatchObject([
+        { title: "构图示意", assetId: result.assetId, referenceOnly: true },
+      ]);
+    await page.reload();
+    await page.getByRole("button", { name: "项目库", exact: true }).click();
+    await page
+      .locator(".project-library-card")
+      .filter({ hasText: "Agent 验证项目" })
+      .click();
+    const card = page.getByTestId(`canvas-node-${result.nodeId}`);
+    await expect(card.getByText("构图示意", { exact: true })).toBeVisible();
+    await expect
+      .poll(() =>
+        card
+          .getByRole("img", { name: "参考图片" })
+          .evaluate((image: HTMLImageElement) => [
+            image.naturalWidth,
+            image.naturalHeight,
+          ]),
+      )
+      .toEqual([2048, 1024]);
+    await expect.poll(items).toHaveLength(1);
+    expect(providerRequests).toEqual([]);
+  } finally {
+    await agent.close();
+  }
+});
+
+test("M1 生产宿主归档当前会话附件，验证探针、宫格归档与 Comfy 拆层回写", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const agent = await fixture(true);
+  let upload = "";
+  let promptClient = "";
+  const frame = { x: 0, y: 0, width: 1, height: 1 };
+  const layer = { frame, locked: false, visible: true, opacity: 1 };
+  try {
+    await page.addInitScript((url) => {
+      localStorage.setItem("canvas-agent-url", url);
+      localStorage.setItem(
+        "kk-studio.comfyui.workflows.v1",
+        JSON.stringify([
+          {
+            id: "m1-comfy",
+            name: "kk-decomposition",
+            description: "",
+            source: "imported",
+            tags: ["本地"],
+            createdAt: 1,
+            updatedAt: 1,
+            workflow: {
+              source: { class_type: "LoadImage", inputs: { image: "old.png" } },
+            },
+          },
+        ]),
+      );
+    }, agent.url);
+    await project(page);
+    const [original, background, foreground] = await page.evaluate(() => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 96;
+      canvas.height = 64;
+      const context = canvas.getContext("2d")!;
+      return ["#ebbc14", "#142789", "#03de37"].map((color) => {
+        context.fillStyle = color;
+        context.fillRect(0, 0, 96, 64);
+        return canvas.toDataURL().split(",")[1];
+      });
+    });
+    await page.route("http://127.0.0.1:8188/**", async (route) => {
+      const path = new URL(route.request().url()).pathname;
+      const headers = { "access-control-allow-origin": "*" };
+      if (route.request().method() === "OPTIONS")
+        return route.fulfill({
+          status: 204,
+          headers: {
+            ...headers,
+            "access-control-allow-headers": "content-type",
+            "access-control-allow-methods": "GET,POST",
+          },
+        });
+      if (path === "/upload/image") {
+        upload =
+          /filename="([^"]+\.png)"/.exec(
+            route.request().postData() ?? "",
+          )?.[1] ?? "";
+        return route.fulfill({
+          headers,
+          json: { name: upload, type: "input" },
+        });
+      }
+      if (path === "/prompt") {
+        const submission = route.request().postDataJSON();
+        expect(submission.prompt.source.inputs.image).toBe(upload);
+        promptClient = submission.client_id;
+        return route.fulfill({
+          headers,
+          json: { prompt_id: "m1-fixture-prompt" },
+        });
+      }
+      if (path === "/history/m1-fixture-prompt")
+        return route.fulfill({
+          headers,
+          json: {
+            "m1-fixture-prompt": {
+              prompt: [0, "m1-fixture-prompt", {}, { client_id: promptClient }],
+              outputs: {
+                scene: {
+                  layered_scene: JSON.stringify({
+                    sourceImage: { assetRef: upload, width: 96, height: 64 },
+                    background: {
+                      ...layer,
+                      id: "bg-layer",
+                      kind: "Background",
+                      assetRef: "bg",
+                    },
+                    subjectForeground: {
+                      ...layer,
+                      id: "fg-layer",
+                      kind: "SubjectForeground",
+                      assetRef: "fg",
+                    },
+                    editableText: [],
+                  }),
+                },
+                bg: { images: [{ filename: "bg.png", type: "output" }] },
+                fg: { images: [{ filename: "fg.png", type: "output" }] },
+              },
+            },
+          },
+        });
+      if (path === "/view")
+        return route.fulfill({
+          headers,
+          contentType: "image/png",
+          body: Buffer.from(
+            new URL(route.request().url()).searchParams.get("filename") ===
+              "bg.png"
+              ? background
+              : foreground,
+            "base64",
+          ),
+        });
+      return route.abort();
+    });
+    await openConversationOptions(page);
+    await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
+    await openConversationOptions(page);
+    await expect(
+      page.getByText("Codex 主 Agent · 已连接", { exact: true }),
+    ).toBeVisible();
+    await page.getByLabel("会话更多", { exact: true }).click();
+    const names = () =>
+      agent.received.catalogs.at(-1)?.tools.map(({ name }) => name) ?? [];
+    await expect
+      .poll(names)
+      .toEqual(
+        expect.arrayContaining([
+          "kk_get_capabilities",
+          "plan_get_stage_status",
+          "kk_canvas_decompose_image",
+        ]),
+      );
+    await page.getByRole("button", { name: "打开设置", exact: true }).click();
+    await expect.poll(names).not.toContain("kk_canvas_decompose_image");
+    await page.getByRole("button", { name: "返回工作区", exact: true }).click();
+    await expect.poll(names).toContain("kk_canvas_decompose_image");
+    await page.locator('.chat-composer input[type="file"]').setInputFiles({
+      name: "m1-source.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(original, "base64"),
+    });
+    await expect(
+      page.getByRole("button", { name: "移除素材 m1-source.png" }),
+    ).toBeVisible();
+    async function call(
+      name: string,
+      input: Record<string, unknown> | (() => Record<string, unknown>),
+    ) {
+      const count = agent.received.turns.length;
+      await page.getByLabel("对话内容").fill("验证 " + name);
+      await page.getByRole("button", { name: "发送消息", exact: true }).click();
+      await expect.poll(() => agent.received.turns.length).toBe(count + 1);
+      agent.emit("tool_call", {
+        requestId: name,
+        name,
+        input: typeof input === "function" ? input() : input,
+      });
+      await expect
+        .poll(() =>
+          agent.received.tools.find(({ requestId }) => requestId === name),
+        )
+        .toBeTruthy();
+      const receipt = agent.received.tools.find(
+        ({ requestId }) => requestId === name,
+      )!;
+      expect(receipt.error).toBeUndefined();
+      return receipt.result;
+    }
+    const nodeId = "image-12345678-1234-1234-1234-123456789012";
+    const attachment = await call("canvas_create_attachment_nodes", () => {
+      const attachmentId = (
+        agent.received.turns.at(-1)?.attachments as Array<{ id: string }>
+      )[0].id;
+      return {
+        nodes: [
+          {
+            id: nodeId,
+            attachmentId,
+            title: "M1 原图",
+            position: { x: 120, y: 110 },
+            width: 96,
+            height: 64,
+          },
+        ],
+      };
+    });
+    expect(attachment).toMatchObject({
+      nodes: [{ id: nodeId, assetId: expect.any(String) }],
+    });
+    const assetId = (attachment as { nodes: Array<{ assetId: string }> })
+      .nodes[0].assetId;
+    const context = await call("kk_get_runtime_context", {});
+    expect(context).toMatchObject({
+      screen: "workspace",
+      projectId: expect.any(String),
+      canvas: expect.any(Object),
+    });
+    expect(await call("kk_get_capabilities", {})).toMatchObject({
+      plugins: expect.arrayContaining(
+        [
+          "kk.image-edit",
+          "kk.visual-intelligence",
+          "kk.creation",
+          "kk.agent",
+          "kk.canvas",
+          "kk.projects",
+          "kk.settings",
+        ].map((id) => expect.objectContaining({ id, state: "ACTIVE" })),
+      ),
+    });
+    const flow = await call("canvas_create_reverse_prompt_flow", {
+      imageNodeId: nodeId,
+      prompt: "黄色背景，正视图",
+    });
+    expect(flow).toMatchObject({
+      imageNodeId: nodeId,
+      prompt: "黄色背景，正视图",
+    });
+    expect(await call("plan_get_stage_status", {})).toMatchObject({
+      ok: false,
+    });
+    expect(await call("generation_get_status", { scope: "all" })).toEqual({
+      total: 0,
+      tasks: [],
+    });
+    const grid = await call("kk_archive_grid_split", { assetId, rows: 2 });
+    expect(grid).toHaveLength(6);
+    expect(grid).toMatchObject(
+      Array.from({ length: 6 }, () => ({
+        assetId: expect.any(String),
+        lineage: { derivedFromAssetId: assetId },
+      })),
+    );
+    await call("kk_canvas_decompose_image", {
+      image: { assetRef: assetId, width: 96, height: 64 },
+      sourceKind: "finished",
+      parameters: { maxTextLayers: 0 },
+    });
+    expect(upload).toMatch(/\.png$/);
+    expect(promptClient).toMatch(/-decomp$/);
+    const storedLayers = async () =>
+      (await readCanvasSnapshot(page)).projects[0].items.find(
+        ({ id }) => id === nodeId,
+      )?.layeredImage;
+    await expect.poll(storedLayers).toMatchObject({
+      sourceAssetId: assetId,
+      artboard: {
+        layers: [
+          {
+            kind: "Background",
+            assetRef: expect.not.stringMatching(new RegExp(assetId)),
+          },
+          { kind: "SubjectForeground", assetRef: expect.any(String) },
+        ],
+      },
+    });
   } finally {
     await agent.close();
   }

@@ -1,66 +1,48 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { useAddNodeMenuPosition } from "./useAddNodeMenuPosition";
+import { supportsComfyDevice } from "../../features/comfyui/index.ts";
+import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useDismissible } from "../useDismissible";
 import type { CanvasItemKind } from "../../domain/canvasItems";
 import type { AddMenuState } from "./useCanvasAddMenu";
-import { pluginStore } from "../../features/plugins/pluginStore";
-import {
-  getPluginNodesRevision,
-  listPluginNodeDefinitions,
-  subscribePluginNodes,
-} from "../../features/plugins/nodeRegistry";
+import { useAddNodeMenuPlugins } from "./useAddNodeMenuPlugins.ts";
+import UiIcon, { type UiIconName } from "../UiIcon";
 import "../../styles/node-menu.css";
 
-const ITEMS: {
-  key: string;
+type Choice = {
   label: string;
-  kind?: CanvasItemKind;
-  badge?: string;
-  reason?: string;
-}[] = [
-  { key: "text", label: "文本", kind: "text" },
-  { key: "table", label: "表格", reason: "表格编辑器尚未接入" },
-  { key: "image", label: "图片", kind: "image" },
-  { key: "video", label: "视频", kind: "video", badge: "MiniMax H3" },
-  { key: "audio", label: "音频", kind: "audio" },
-  {
-    key: "director",
-    label: "3D 导演台",
-    badge: "新",
-    reason: "3D 导演台尚未接入",
-  },
-  {
-    key: "edit",
-    label: "视频剪辑",
-    badge: "新",
-    reason: "视频剪辑编辑器尚未接入",
-  },
-  {
-    key: "workflow",
-    label: "ComfyUI 工作流",
-    badge: "新",
-    reason: "ComfyUI 工作流编辑器尚未接入",
-  },
-];
+  icon: UiIconName;
+  description: string;
+  activate?: () => void;
+  group?: "tools" | "plugins";
+  open?: boolean;
+  recommended?: boolean;
+  dividerBefore?: boolean;
+  pluginIcon?: ReactNode;
+};
 
-export default function AddNodeMenu({
-  menu,
-  onChoose,
-  onChoosePlugin,
-  onDismiss,
-}: {
+export default function AddNodeMenu(props: {
   menu: AddMenuState;
   onChoose: (kind: CanvasItemKind) => void;
   onChoosePlugin?: (type: string) => void;
+  onChooseWorkflow?: () => void;
+  onOpenStoryboard?: () => void;
+  onOpenRecords?: () => void;
+  onOpenDirector?: () => void;
+  onOpenBlueprint?: () => void;
   onDismiss: (restoreFocus?: boolean) => void;
 }) {
+  const {
+    menu,
+    onChoose,
+    onChoosePlugin,
+    onChooseWorkflow,
+    onOpenStoryboard,
+    onOpenRecords,
+    onOpenDirector,
+    onOpenBlueprint,
+    onDismiss,
+  } = props;
   const ref = useRef<HTMLDivElement>(null);
   const trigger = useRef(menu.trigger);
   trigger.current = menu.trigger;
@@ -70,62 +52,114 @@ export default function AddNodeMenu({
     () => onDismiss(),
     menu.atPoint ? undefined : trigger,
   );
-  const pluginState = useSyncExternalStore(
-    pluginStore.subscribe,
-    pluginStore.getState,
-  );
-  useSyncExternalStore(subscribePluginNodes, getPluginNodesRevision);
-  const enabledIds = new Set(
-    pluginState.plugins
-      .filter((record) => record.enabled)
-      .map((record) => record.id),
-  );
-  const pluginEntries = listPluginNodeDefinitions().filter(
-    (entry) =>
-      enabledIds.has(entry.pluginId) &&
-      entry.definition.showInCreateMenu !== false,
-  );
-  const touch = useRef<{
-    key: string;
-    id: number;
-    x: number;
-    y: number;
-  } | null>(null);
-  const [position, setPosition] = useState({ x: 16, y: 16 });
-  useLayoutEffect(() => {
-    const place = (): void => {
-      const box = ref.current?.getBoundingClientRect();
-      if (!box) return;
-      setPosition({
-        x: Math.max(16, Math.min(menu.client.x, innerWidth - box.width - 16)),
-        y: Math.max(16, Math.min(menu.client.y, innerHeight - box.height - 16)),
-      });
-    };
-    place();
-    ref.current
-      ?.querySelector<HTMLButtonElement>("button:not(:disabled)")
-      ?.focus({ preventScroll: true });
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [menu]);
-  useEffect(() => {
-    const outside = (event: Event): void => {
-      if (
-        event.target instanceof Node &&
-        !ref.current?.contains(event.target) &&
-        (menu.atPoint || !menu.trigger.contains(event.target))
-      )
-        onDismiss(false);
-    };
-    document.addEventListener("focusin", outside, true);
-    return () => {
-      document.removeEventListener("focusin", outside, true);
-    };
-  }, [menu.trigger, menu.atPoint, onDismiss]);
+  const plugins = useAddNodeMenuPlugins(onChoosePlugin);
+  const [group, setGroup] = useState<"main" | "tools" | "plugins">("main");
+  const [selected, select] = useState<string>();
+  const [hovered, setHovered] = useState<string>();
+  const position = useAddNodeMenuPosition(ref, menu, group, onDismiss);
+  const tools: Choice[] = [
+    ...(!menu.parentId && onOpenRecords
+      ? [
+          {
+            label: "文档与组合",
+            icon: "file-text" as const,
+            description: "编辑文档和组合版本",
+            activate: onOpenRecords,
+          },
+        ]
+      : []),
+    {
+      label: "漫剧分镜工作流",
+      icon: "video",
+      description: "安排镜头与分镜",
+      activate: onOpenStoryboard,
+    },
+    {
+      label: "架构蓝图映射",
+      icon: "workflow",
+      description: "查看和编辑架构蓝图",
+      activate: onOpenBlueprint,
+    },
+  ];
+  const choices: Choice[] =
+    group === "tools"
+      ? tools
+      : group === "plugins"
+        ? plugins
+        : [
+            {
+              label: "文本",
+              icon: "type",
+              description: "脚本、广告词、品牌文案",
+              activate: () => onChoose("text"),
+            },
+            {
+              label: "表格",
+              icon: "table-2",
+              description: "组织结构化内容；当前未接入",
+            },
+            {
+              label: "图片",
+              icon: "image",
+              description: "图片素材与图像创作",
+              recommended: true,
+              activate: () => onChoose("image"),
+            },
+            {
+              label: "视频",
+              icon: "video",
+              description: "视频素材与视频创作",
+              activate: () => onChoose("video"),
+            },
+            {
+              label: "音频",
+              icon: "audio-lines",
+              description: "音效、配音、音乐",
+              activate: () => onChoose("audio"),
+            },
+            {
+              label: "3D 导演镜头台",
+              icon: "boxes",
+              description: "布置三维场景并调整机位",
+              dividerBefore: true,
+              activate: onOpenDirector,
+              open: true,
+            },
+            {
+              label: "视频剪辑",
+              icon: "video-edit",
+              description: "剪辑视频素材；当前未接入",
+            },
+            ...(supportsComfyDevice()
+              ? [
+                  {
+                    label: "ComfyUI 工作流",
+                    icon: "workflow" as const,
+                    description: onChooseWorkflow
+                      ? "在电脑上创建本地节点工作流"
+                      : "请在桌面版连接本地工作流",
+                    activate: onChooseWorkflow,
+                  },
+                ]
+              : []),
+            {
+              label: "插件",
+              icon: "puzzle",
+              description: "需启用节点插件",
+              dividerBefore: true,
+              group: plugins.length ? "plugins" : undefined,
+            },
+          ];
+  const chosen = choices.find((choice) => choice.label === selected);
+  function navigate(next: typeof group) {
+    select(undefined);
+    setGroup(next);
+  }
   return createPortal(
     <div
       ref={ref}
       className="add-node-menu"
+      data-pencil-node="AJPbt"
       role="menu"
       aria-label={menu.parentId ? "新增下游卡片" : "添加节点"}
       style={{ left: position.x, top: position.y }}
@@ -159,121 +193,87 @@ export default function AddNodeMenu({
         buttons[next]?.scrollIntoView({ block: "nearest" });
       }}
     >
-      <p className="add-node-title">添加节点</p>
-      <div className="add-node-items">
-        {ITEMS.map((item) => (
-          <button
-            key={item.key}
-            role="menuitem"
-            aria-label={item.label}
-            aria-description={
-              item.reason ??
-              (item.key === "video"
-                ? "创建视频节点；当前仅支持本地演示素材，API未连接"
-                : undefined)
-            }
-            disabled={!item.kind}
-            title={
-              item.reason ??
-              (item.key === "video"
-                ? "创建视频节点；当前仅支持本地演示素材，API未连接"
-                : undefined)
-            }
-            onPointerDown={(event) => {
-              if (event.pointerType === "touch")
-                touch.current = {
-                  key: item.key,
-                  id: event.pointerId,
-                  x: event.clientX,
-                  y: event.clientY,
-                };
-            }}
-            onPointerMove={(event) => {
-              if (
-                touch.current &&
-                Math.hypot(
-                  event.clientX - touch.current.x,
-                  event.clientY - touch.current.y,
-                ) > 8
-              )
-                touch.current = null;
-            }}
-            onPointerCancel={() => {
-              touch.current = null;
-            }}
-            onPointerUp={(event) => {
-              const tap = touch.current;
-              touch.current = null;
-              if (
-                event.pointerType !== "touch" ||
-                tap?.key !== item.key ||
-                tap.id !== event.pointerId ||
-                !item.kind
-              )
-                return;
-              // Captured touch drags may suppress the following compatibility click.
-              event.preventDefault();
-              onChoose(item.kind);
-            }}
-            onClick={() => {
-              if (item.kind) onChoose(item.kind);
-            }}
-          >
-            <span className="add-node-icon-box">
-              <span
-                className={`add-node-icon add-node-icon-${item.key}`}
-                aria-hidden="true"
-              />
-            </span>
-            <span className="add-node-label">{item.label}</span>
-            {item.badge && (
-              <span
-                className={`add-node-badge ${item.key === "video" ? "is-model" : ""}`}
-              >
-                {item.badge}
-              </span>
-            )}
-            {item.key === "workflow" && (
-              <span
-                className="add-node-icon add-node-icon-next"
-                aria-hidden="true"
-              />
-            )}
-            {item.reason && (
-              <span className="add-node-unavailable">{item.reason}</span>
-            )}
+      <header className="add-node-header">
+        <span>
+          {group === "main"
+            ? "添加节点"
+            : group === "tools"
+              ? "创作工具"
+              : "插件"}
+        </span>
+        {group !== "main" && (
+          <button type="button" onClick={() => navigate("main")}>
+            返回
           </button>
-        ))}
-        {pluginEntries.length > 0 && (
-          <>
-            <p className="add-node-title add-node-title-plugin">插件</p>
-            {pluginEntries.map(({ definition }) => (
-              <button
-                key={definition.type}
-                role="menuitem"
-                aria-label={definition.title}
-                aria-description={definition.description}
-                title={definition.description ?? definition.title}
-                onClick={() => {
-                  onChoosePlugin?.(definition.type);
-                }}
-              >
-                <span className="add-node-icon-box">
-                  <span className="add-node-icon plugin" aria-hidden="true">
-                    {definition.icon as ReactNode}
-                  </span>
-                </span>
-                <span className="add-node-label">{definition.title}</span>
-                {definition.description && (
-                  <span className="add-node-unavailable">
-                    {definition.description}
-                  </span>
-                )}
-              </button>
-            ))}
-          </>
         )}
+      </header>
+      <div
+        className="add-node-items"
+        key={group}
+        onPointerLeave={() => setHovered(undefined)}
+      >
+        {choices.map((choice) => (
+          <div key={choice.label} className="add-node-entry">
+            {choice.dividerBefore && (
+              <div className="add-node-divider" role="separator" />
+            )}
+            <button
+              type="button"
+              role="menuitem"
+              aria-label={choice.label}
+              aria-description={choice.description}
+              data-selected={selected === choice.label}
+              data-unavailable={!choice.activate && !choice.group}
+              onPointerEnter={() => setHovered(choice.label)}
+              onFocus={() => setHovered(choice.label)}
+              onClick={() =>
+                choice.group ? navigate(choice.group) : select(choice.label)
+              }
+              onDoubleClick={() => {
+                if (!choice.group && choice.activate) choice.activate();
+              }}
+            >
+              <span className="add-node-icon-box">
+                {choice.pluginIcon || <UiIcon name={choice.icon} size={20} />}
+              </span>
+              <span className="add-node-label">
+                <span className="add-node-title-row">
+                  <strong>{choice.label}</strong>
+                  {choice.recommended && (
+                    <em className="add-node-badge">推荐</em>
+                  )}
+                </span>
+                {(selected === choice.label || hovered === choice.label) && (
+                  <small>{choice.description}</small>
+                )}
+              </span>
+              {choice.group && <UiIcon name="chevron-right" size={16} />}
+            </button>
+          </div>
+        ))}
       </div>
+      {group === "main" && (
+        <button
+          type="button"
+          className="add-node-tools"
+          onClick={() => navigate("tools")}
+        >
+          创作工具
+        </button>
+      )}
+      {chosen && (
+        <button
+          type="button"
+          className="add-node-confirm"
+          disabled={!chosen.activate}
+          onClick={chosen.activate}
+        >
+          {chosen.activate
+            ? (chosen.open || group === "tools" ? "打开" : "添加") +
+              chosen.label
+            : "暂不可用"}
+        </button>
+      )}
     </div>,
     document.body,
   );

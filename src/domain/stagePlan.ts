@@ -13,6 +13,14 @@
  */
 
 import { z } from "zod";
+import {
+  VISUAL_REVIEW_VERDICTS,
+  visualReviewReportSchema,
+} from "../../packages/creation-contracts/visualReview.ts";
+import {
+  visualPlanDagStepSchema,
+  visualPlanSchema,
+} from "../../packages/creation-contracts/visualPlan.ts";
 
 export const stageStatusSchema = z.enum([
   "doing",
@@ -46,9 +54,33 @@ export const stageWorkItemKindSchema = z.enum([
 ]);
 export type StageWorkItemKind = z.infer<typeof stageWorkItemKindSchema>;
 
+const stageAssetId = z.string().regex(/^asset-[0-9a-f]{24}$/);
+const visualReviewReceiptSchema = z.strictObject({
+  reportId: z.string().min(1).max(120),
+  originalAssetId: stageAssetId,
+  candidateAssetId: stageAssetId,
+  sourceTaskId: z.string().min(1).max(160),
+  previousAssetId: stageAssetId.optional(),
+  verdict: z.enum(VISUAL_REVIEW_VERDICTS),
+});
+export type StageVisualReviewReceipt = z.infer<
+  typeof visualReviewReceiptSchema
+>;
+
 export const stageWorkItemSchema = z.object({
+  sourceNodeId: z.string().min(1).max(160).optional(),
+  taskId: z.string().min(1).max(160).optional(),
   id: z.string().min(1).max(160),
   kind: stageWorkItemKindSchema,
+  /** Authored visual operation, preserved even when its media kind looks generic. */
+  visualStep: z
+    .strictObject({
+      id: visualPlanDagStepSchema.shape.stepId,
+      kind: visualPlanDagStepSchema.shape.kind,
+      requiresAdapter: z.boolean(),
+    })
+    .optional(),
+  visualReviewReceipts: z.array(visualReviewReceiptSchema).max(48).optional(),
   prompt: z.string().min(1).max(4000),
   /** 宿主结果返工时给出的执行提示词；原始 prompt 保持不变以支持同 ID 重放。 */
   reworkPrompt: z.string().min(1).max(4000).optional(),
@@ -65,16 +97,24 @@ export const stageWorkItemSchema = z.object({
     .optional(),
   error: z.string().max(500).optional(),
   /** 成功产出的本地资产 id（素材注册完成证明）。 */
-  assetId: z
-    .string()
-    .regex(/^asset-[0-9a-f]{24}$/)
-    .optional(),
+  assetId: stageAssetId.optional(),
   createdAt: z.number(),
   updatedAt: z.number(),
 });
 export type StageWorkItem = z.infer<typeof stageWorkItemSchema>;
 
 export const stageSchema = z.object({
+  executionMandate: z
+    .object({
+      id: z.string(),
+      authorizedBy: z.enum(["Router", "User"]),
+      allowedTools: z.array(z.string()),
+      maxStepCount: z.number().int().positive(),
+      issuedAt: z.string(),
+      expiresAt: z.string().optional(),
+      scope: z.string().optional(),
+    })
+    .optional(),
   index: z.number().int().min(0).max(64),
   name: z.string().max(120),
   goal: z.string().max(400),
@@ -91,6 +131,15 @@ export const stageSchema = z.object({
 });
 export type Stage = z.infer<typeof stageSchema>;
 
+const visualBudgetEntrySchema = z.strictObject({
+  id: z.string().uuid(),
+  stageIndex: z.number().int().min(0).max(31),
+  workItemId: z.string().min(1).max(160),
+  connectionId: z.string().min(1).max(120),
+  taskId: z.string().min(1).max(200).optional(),
+  quotedUsd: z.number().min(0).max(1_000_000_000).optional(),
+});
+
 export const stagePlanSchema = z
   .object({
     id: z.string().min(1).max(160),
@@ -99,14 +148,98 @@ export const stagePlanSchema = z
     createdBy: z.enum(["agent", "user"]),
     /** 每次推进递增，作为并发写入的乐观锁（UI/编排器侧校验）。 */
     revision: z.number().int().min(0),
+    visual: z
+      .strictObject({
+        proposal: visualPlanSchema,
+        chatId: z.string().min(1).max(160),
+        takenOverAt: z.number().int().min(0).optional(),
+        replannedAt: z.number().int().min(0).optional(),
+        referenceNodes: z
+          .array(
+            z.strictObject({
+              assetId: z.string().min(1).max(160),
+              nodeId: z.string().min(1).max(160),
+              revision: z.number().int().min(0).optional(),
+            }),
+          )
+          .max(32)
+          .optional(),
+        budgetEntries: z.array(visualBudgetEntrySchema).max(512).optional(),
+        reviewReports: z.array(visualReviewReportSchema).max(128).optional(),
+        directionSelection: z
+          .strictObject({
+            draftStepId: visualPlanDagStepSchema.shape.stepId,
+            reportId: z.string().min(1).max(120),
+            candidateAssetId: stageAssetId,
+          })
+          .optional(),
+      })
+      .optional(),
     stages: z.array(stageSchema).min(1).max(32),
     createdAt: z.number(),
     updatedAt: z.number(),
   })
   .superRefine((plan, context) => {
+    if (
+      plan.visual &&
+      (plan.visual.proposal.planId !== plan.id ||
+        plan.visual.proposal.projectId !== plan.projectId)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["visual"],
+        message: "视觉方案与项目计划身份不一致。",
+      });
+    }
     const stageIndexes = new Set<number>();
     const ids = new Set<string>();
     const workItems = plan.stages.flatMap((stage) => stage.workItems);
+    const reports = plan.visual?.reviewReports ?? [];
+    if (
+      new Set(reports.map(({ reportId }) => reportId)).size !==
+        reports.length ||
+      reports.some(({ planId }) => planId !== plan.id)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["visual", "reviewReports"],
+        message: "审核报告身份重复或与计划不符。",
+      });
+    }
+    const selected = plan.visual?.directionSelection;
+    if (selected) {
+      const direction = plan.visual?.proposal.directionComparison;
+      const draft = workItems.find(({ id }) => id === selected.draftStepId);
+      const review = workItems.find(({ id }) => id === direction?.reviewStepId);
+      const report = reports.find(
+        ({ reportId }) => reportId === selected.reportId,
+      );
+      const latest = review?.visualReviewReceipts
+        ?.filter(
+          ({ originalAssetId, sourceTaskId }) =>
+            originalAssetId === draft?.assetId &&
+            sourceTaskId === draft?.taskId,
+        )
+        .at(-1);
+      if (
+        !direction?.drafts.some(
+          ({ stepId }) => stepId === selected.draftStepId,
+        ) ||
+        !draft?.assetId ||
+        !draft.taskId ||
+        latest?.reportId !== selected.reportId ||
+        latest?.verdict !== "approved" ||
+        report?.verdict !== "approved" ||
+        report.candidateAssetId !== selected.candidateAssetId ||
+        latest.candidateAssetId !== selected.candidateAssetId
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: ["visual", "directionSelection"],
+          message: "选定方向与最新通过的报告不一致。",
+        });
+      }
+    }
     plan.stages.forEach((stage, stageIndex) => {
       if (stage.planApprovedAt !== undefined && stage.approvalGate !== "plan")
         context.addIssue({
@@ -126,7 +259,14 @@ export const stagePlanSchema = z
       if (
         stage.approvalGate === "plan" &&
         stage.planApprovedAt === undefined &&
-        stage.workItems.some((item) => item.status !== "queued")
+        stage.workItems.some(
+          (item) =>
+            item.status !== "queued" &&
+            !(
+              plan.visual?.replannedAt !== undefined &&
+              item.status === "succeeded"
+            ),
+        )
       )
         context.addIssue({
           code: "custom",
@@ -235,10 +375,12 @@ function now(): number {
 }
 
 /** 物化一个新 StagePlan：stages 按输入顺序编号，状态统一 doing。 */
-export function createStagePlan(input: CreateStagePlanInput): StagePlan {
+export function createStagePlan(
+  input: CreateStagePlanInput,
+  stamp = now(),
+): StagePlan {
   if (!input.stages.length || input.stages.length > 32)
     throw new StagePlanError("Stage 计划必须包含 1–32 个阶段。");
-  const stamp = now();
   const candidate = {
     id:
       input.id ??
@@ -379,7 +521,7 @@ export function stagePlanProgress(plan: StagePlan): StagePlanProgress {
   };
 }
 
-/** 只重试失败/部分成功的工作项（failed/partial → queued，清 error）；cancelled/succeeded 不动。 */
+/** 宿主明确解除阻断时重排失败/部分成功/取消项；保留任务身份供受理核验。 */
 export function retryStageWorkItems(
   plan: StagePlan,
   stageIndex: number,
@@ -388,7 +530,7 @@ export function retryStageWorkItems(
   if (!stage) throw new StagePlanError(`阶段 ${stageIndex} 不存在。`);
   const stamp = now();
   const workItems = stage.workItems.map((item) =>
-    item.status === "failed" || item.status === "partial"
+    ["failed", "partial", "cancelled"].includes(item.status)
       ? {
           ...item,
           status: "queued" as const,

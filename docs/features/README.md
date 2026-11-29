@@ -13,23 +13,23 @@
 | PROTOTYPE | 只有 UI、本地 fixture 或固定演示素材，无真实后端；界面必须显式标注 Prototype |
 | PLANNED | 只有计划/设计，无实现或无 UI |
 
-当前共 **50** 个功能：REAL（真实可用）2、PARTIAL（部分可用）29、PROTOTYPE（仅演示/UI）5、PLANNED（仅计划）14。
+当前共 **50** 个功能：REAL（真实可用）9、PARTIAL（部分可用）37、PROTOTYPE（仅演示/UI）3、PLANNED（仅计划）1。
 
 ## 如何新增一个功能（任何 AI 照此执行）
 
 1. 在协调台账的功能任务中登记申请，核对当前官方 main 的编号，复制 [`_feature-template.md`](_feature-template.md) 为 `docs/features/feat-<编号>-<名称>.md`。
 2. 在 `features.registry.json` 以 PLANNED 状态登记编号、卡片和开放账本任务。编号在登记 PR 合入官方 main 时生效。提交实现的候选以包含登记的 main 为基准。
-3. 运行 `npm run features:write` 生成本看板，再运行 `npm run features:check`。已登记编号与卡片的绑定持续保留，功能状态与证据随实现更新。
-4. 功能做到 REAL 必须有同态运行证据，Web 与 Desktop 分别验证。更新卡片、账本与 `docs/PROGRESS.md`。
+3. 运行 `npm run features:write` 生成本看板并刷新[控制流图](../architecture/KK-CONTROL-FLOW-MAP.md)的进度快照，再运行 `npm run features:check`。同步核对主图中的完成标签和连线。
+4. 保留已登记编号与卡片的绑定。功能做到 REAL 必须有同态运行证据，Web 与 Desktop 分别验证。更新卡片、账本与 `docs/PROGRESS.md`。
 
 ## 画布
 
 | ID | 功能 | 状态 | 卡片 | 关联任务 |
 | --- | --- | --- | --- | --- |
-| FEAT-001 | 创作画布（节点/连线/编辑） | REAL（真实可用） | [卡片](feat-001-canvas-workbench.md) | T2, UI-004, TASK-UI-006, TASK-CANVAS-KAWORKAI-001, TASK-UI-011, TASK-CANVAS-SYNC-20261014, TASK-CANVAS-WIDE-PORT-20261014, TASK-222-ACTIONS-20261014, TASK-223-ACTIONS-20261014, TASK-CODEX-HOME-20261015 |
-| FEAT-036 | 画布图片对比 | PARTIAL（部分可用） | [卡片](feat-036-image-compare.md) | TASK-COMPARE-001, TASK-COMPARE-002, UI-004 |
+| FEAT-001 | 创作画布（节点/连线/编辑） | REAL（真实可用） | [卡片](feat-001-canvas-workbench.md) | T2, UI-004, TASK-UI-006, TASK-CANVAS-KAWORKAI-001, TASK-UI-011, TASK-CANVAS-SYNC-20261014, TASK-CANVAS-WIDE-PORT-20261014, TASK-222-ACTIONS-20261014, TASK-223-ACTIONS-20261014, TASK-CODEX-HOME-20261015, TASK-CANVAS-PERF-20261024 |
+| FEAT-036 | 画布图片对比 | REAL（真实可用） | [卡片](feat-036-image-compare.md) | TASK-COMPARE-001, TASK-COMPARE-002, UI-004 |
 | FEAT-039 | 画布喜欢、标签与分类搜索 | PARTIAL（部分可用） | [卡片](feat-039-canvas-collections.md) | TASK-UI-CONSOLIDATE-20261014, TASK-PROTOCOL-CLI-20261014, TASK-222-ACTIONS-20261014, TASK-223-ACTIONS-20261014 |
-| FEAT-043 | 进阶画布操作 | PLANNED（仅计划） | [卡片](feat-043-advanced-canvas.md) | TASK-KVIS-FEATURE-RESERVE-20261127 |
+| FEAT-043 | 进阶画布操作 | PARTIAL（部分可用） | [卡片](feat-043-advanced-canvas.md) | TASK-E2E-WIRING-20261104, TASK-DEEP-WATER-20261105 |
 
 ## 创作生成
 
@@ -37,68 +37,68 @@
 | --- | --- | --- | --- | --- |
 | FEAT-002 | BYOK 图片生成与持久任务宿主 | PARTIAL（部分可用） | [卡片](feat-002-image-generation.md) | T5, TASK-PROV-001, EXT-PROVIDER, TASK-AGENT-001, TASK-AGENT-004, TASK-AGENT-008, TASK-PROV-005, TASK-PROV-006, TASK-CODEX-HOME-20261015, TASK-CODEX-REF-20261015, TASK-KK-UNIFIED-20261015, TASK-AUDIT-REPAIR-20261017 |
 | FEAT-003 | 图片比例与清晰度参数 | PARTIAL（部分可用） | [卡片](feat-003-image-parameters.md) | BACKEND-IMAGE-PARAMS, TASK-AGENT-001, TASK-MODEL-001, TASK-KK-UNIFIED-20261015 |
-| FEAT-004 | ComfyUI 本地出图链 | PARTIAL（部分可用） | [卡片](feat-004-comfyui.md) | T6, EXT-COMFY, TASK-KK-UNIFIED-20261015 |
-| FEAT-005 | ComfyUI 工作流库（本地管理） | PARTIAL（部分可用） | [卡片](feat-005-comfyui-workflows.md) | T6, TASK-CAP-001, TASK-DS-002, TASK-KK-UNIFIED-20261015 |
-| FEAT-006 | 视频生成节点 | PROTOTYPE（仅演示/UI） | [卡片](feat-006-video-generation.md) | BACKEND-MEDIA-001, TASK-MINIMAX-001, EXT-PROVIDER, TASK-KK-UNIFIED-20261015 |
+| FEAT-004 | ComfyUI 本地出图链 | REAL（真实可用） | [卡片](feat-004-comfyui.md) | T6, EXT-COMFY, TASK-KK-UNIFIED-20261015, TASK-MOD-P6-1, TASK-COMFY-IMAGE-20261103 |
+| FEAT-005 | ComfyUI 工作流库（本地管理） | REAL（真实可用） | [卡片](feat-005-comfyui-workflows.md) | T6, TASK-CAP-001, TASK-DS-002, TASK-KK-UNIFIED-20261015, TASK-MOD-P6-1, TASK-COMFY-IMAGE-20261103 |
+| FEAT-006 | 视频生成节点 | PARTIAL（部分可用） | [卡片](feat-006-video-generation.md) | BACKEND-MEDIA-001, TASK-MINIMAX-001, EXT-PROVIDER, TASK-KK-UNIFIED-20261015 |
 | FEAT-007 | 音频生成节点 | PARTIAL（部分可用） | [卡片](feat-007-audio-generation.md) | BACKEND-MEDIA-001, EXT-PROVIDER, TASK-UI-005 |
 | FEAT-008 | 文本创作节点 | PARTIAL（部分可用） | [卡片](feat-008-text-node.md) | BACKEND-TEXT-NODE, TASK-UI-005, T5, TASK-PROV-006, EXT-PROVIDER, TASK-KK-UNIFIED-20261015 |
-| FEAT-009 | 对话与模型聊天 | PARTIAL（部分可用） | [卡片](feat-009-conversation.md) | T4, BACKEND-CONVERSATION, TASK-UI-005, TASK-AGENT-001, TASK-AGENT-002, TASK-AGENT-003, TASK-AGENT-004, TASK-AGENT-005, TASK-AGENT-007, TASK-AGENT-008, TASK-AGENT-RECOVERY-20261013, TASK-CANVAS-SYNC-20261014, TASK-AGENT-UX-20261014, TASK-CODEX-HOME-20261015, TASK-KK-UNIFIED-20261015, TASK-AUDIT-REPAIR-20261017 |
+| FEAT-009 | 对话与模型聊天 | PARTIAL（部分可用） | [卡片](feat-009-conversation.md) | T4, BACKEND-CONVERSATION, TASK-UI-005, TASK-AGENT-001, TASK-AGENT-002, TASK-AGENT-003, TASK-AGENT-004, TASK-AGENT-005, TASK-AGENT-007, TASK-AGENT-008, TASK-AGENT-RECOVERY-20261013, TASK-CANVAS-SYNC-20261014, TASK-AGENT-UX-20261014, TASK-CODEX-HOME-20261015, TASK-KK-UNIFIED-20261015, TASK-AUDIT-REPAIR-20261017, TASK-CHAT-MIGRATION-20261017 |
 | FEAT-010 | 语音输入 | PARTIAL（部分可用） | [卡片](feat-010-voice-input.md) | TASK-CAP-001 |
 | FEAT-029 | 提示词库 | PARTIAL（部分可用） | [卡片](feat-029-prompt-library.md) | TASK-UI-005, BACKEND-PLATFORM |
 | FEAT-031 | 统一任务态契约 | PARTIAL（部分可用） | [卡片](feat-031-unified-task-state.md) | TASK-TASKSTATE-001, TASK-TASKSTATE-002, BACKEND-MEDIA-001, TASK-KK-UNIFIED-20261015 |
-| FEAT-035 | 图片蒙版编辑 | PARTIAL（部分可用） | [卡片](feat-035-image-mask-editing.md) | TASK-IMAGE-EDIT-001, TASK-IMAGE-EDIT-VERIFY-002 |
-| FEAT-040 | 扩图 | PLANNED（仅计划） | [卡片](feat-040-outpaint.md) | EXT-COMFY |
-| FEAT-041 | 高清修复 | PLANNED（仅计划） | [卡片](feat-041-upscale.md) | TASK-KVIS-FEATURE-RESERVE-20261127 |
-| FEAT-042 | 图层拆分 | PLANNED（仅计划） | [卡片](feat-042-layer-split.md) | TASK-KVIS-FEATURE-RESERVE-20261127 |
-| FEAT-044 | 分镜、光学与逐帧拉片 | PLANNED（仅计划） | [卡片](feat-044-storyboard-optics-shots.md) | TASK-KVIS-FEATURE-RESERVE-20261127 |
+| FEAT-035 | 图片蒙版编辑 | PARTIAL（部分可用） | [卡片](feat-035-image-mask-editing.md) | TASK-IMAGE-EDIT-001, TASK-IMAGE-EDIT-VERIFY-002, TASK-MOD-P2, TASK-MOD-P3A, TASK-MOD-P4-CREATION, TASK-MOD-P4-REMAINING, TASK-COMFY-IMAGE-20261103 |
+| FEAT-040 | 扩图 | REAL（真实可用） | [卡片](feat-040-outpaint.md) | TASK-MOD-P6-OUTPAINT, TASK-COMFY-IMAGE-20261103 |
+| FEAT-041 | 高清修复 | REAL（真实可用） | [卡片](feat-041-upscale.md) | TASK-MOD-P6-UPSCALE, TASK-COMFY-IMAGE-20261103 |
+| FEAT-042 | 图层拆分 | REAL（真实可用） | [卡片](feat-042-layer-split.md) | TASK-MOD-P6-LAYER-SPLIT, TASK-COMFY-IMAGE-20261103 |
+| FEAT-044 | 分镜、光学与逐帧拉片 | PARTIAL（部分可用） | [卡片](feat-044-storyboard-optics-shots.md) | TASK-E2E-WIRING-20261104, TASK-DEEP-WATER-20261105 |
 
 ## 智能能力
 
 | ID | 功能 | 状态 | 卡片 | 关联任务 |
 | --- | --- | --- | --- | --- |
-| FEAT-011 | 本地技能 Skills | PARTIAL（部分可用） | [卡片](feat-011-skills.md) | TASK-CAP-001, TASK-DS-002 |
+| FEAT-011 | 本地技能 Skills | PARTIAL（部分可用） | [卡片](feat-011-skills.md) | TASK-CAP-001, TASK-DS-002, TASK-MOD-P4-SKILLS |
 | FEAT-012 | MCP 客户端 | PARTIAL（部分可用） | [卡片](feat-012-mcp.md) | TASK-CAP-001, BACKEND-MCP-AUTO, TASK-AGENT-001, TASK-AGENT-003, TASK-MINIMAX-001, TASK-MCP-PROTO-001, TASK-MCP-REGISTRY-001, TASK-MCP-REGISTRY-002, TASK-CANVAS-SYNC-20261014, TASK-222-ACTIONS-20261014, TASK-223-ACTIONS-20261014 |
-| FEAT-013 | 连接器目录 | PARTIAL（部分可用） | [卡片](feat-013-connectors.md) | TASK-CAP-001, TASK-MINIMAX-001, TASK-UI-005, PLUGIN-DESKTOP-001, TASK-PLUGIN-DEV-001, TASK-PLUGIN-RECOVERY-001, TASK-PLUGIN-MARKDOWN-001, TASK-DESKTOP-FLUSH-001 |
-| FEAT-030 | Agent 编排与画布交付契约 | PARTIAL（部分可用） | [卡片](feat-030-agent-orchestration.md) | TASK-ORCH-001, TASK-ORCH-002, TASK-ORCH-003, TASK-CANVAS-001, TASK-UI-CLASSIFY-20261013, TASK-KK-UNIFIED-20261015 |
+| FEAT-013 | 连接器目录 | PARTIAL（部分可用） | [卡片](feat-013-connectors.md) | TASK-CAP-001, TASK-MINIMAX-001, TASK-UI-005, PLUGIN-DESKTOP-001, TASK-PLUGIN-DEV-001, TASK-PLUGIN-RECOVERY-001, TASK-PLUGIN-MARKDOWN-001, TASK-DESKTOP-FLUSH-001, TASK-MOD-P4-PLUGINS, TASK-MOD-P5 |
+| FEAT-030 | Agent 编排与画布交付契约 | PARTIAL（部分可用） | [卡片](feat-030-agent-orchestration.md) | TASK-ORCH-001, TASK-ORCH-002, TASK-ORCH-003, TASK-CANVAS-001, TASK-UI-CLASSIFY-20261013, TASK-KK-UNIFIED-20261015, TASK-MOD-P3B, TASK-MOD-P3E, TASK-MOD-P4-AGENT, TASK-MOD-P4-REMAINING, TASK-E2E-WIRING-20261104 |
 | FEAT-032 | 多供应商接入与多目标配置 | PARTIAL（部分可用） | [卡片](feat-032-provider-connectivity.md) | TASK-PROV-002, TASK-PROV-003, TASK-PROV-004, TASK-UI-CONSOLIDATE-20261014, TASK-PROTOCOL-CLI-20261014, TASK-222-ACTIONS-20261014, TASK-223-ACTIONS-20261014, TASK-KK-UNIFIED-20261015, TASK-AUDIT-REPAIR-20261017 |
-| FEAT-045 | 反推提示词流程编排 | PLANNED（仅计划） | [卡片](feat-045-reverse-prompt-flow.md) | TASK-KVIS-FEATURE-RESERVE-20261127 |
-| FEAT-046 | 视觉反推 vision.caption | PLANNED（仅计划） | [卡片](feat-046-vision-caption.md) | TASK-KVIS-FEATURE-RESERVE-20261127 |
-| FEAT-047 | Agent 调度注册表与预算门 | PLANNED（仅计划） | [卡片](feat-047-agent-dispatch.md) | TASK-KVIS-FEATURE-RESERVE-20261127 |
+| FEAT-045 | 反推提示词流程编排 | PARTIAL（部分可用） | [卡片](feat-045-reverse-prompt-flow.md) | TASK-FEAT-045-20261109 |
+| FEAT-046 | 视觉反推 vision.caption | PROTOTYPE（仅演示/UI） | [卡片](feat-046-vision-caption.md) | TASK-FEAT-046-20261109 |
+| FEAT-047 | Agent 调度注册表与预算门 | PROTOTYPE（仅演示/UI） | [卡片](feat-047-agent-dispatch.md) | TASK-FEAT-047-20261109 |
 
 ## 平台服务
 
 | ID | 功能 | 状态 | 卡片 | 关联任务 |
 | --- | --- | --- | --- | --- |
-| FEAT-017 | 账号与登录 | PROTOTYPE（仅演示/UI） | [卡片](feat-017-account.md) | BACKEND-PLATFORM, T10, TASK-KK-UNIFIED-20261015 |
-| FEAT-018 | 积分、订阅与平台额度 | PROTOTYPE（仅演示/UI） | [卡片](feat-018-credits.md) | BACKEND-PLATFORM, T10, TASK-KK-UNIFIED-20261015 |
+| FEAT-017 | 账号与登录 | PARTIAL（部分可用） | [卡片](feat-017-account.md) | BACKEND-PLATFORM, T10, TASK-KK-UNIFIED-20261015 |
+| FEAT-018 | 积分、订阅与平台额度 | PARTIAL（部分可用） | [卡片](feat-018-credits.md) | BACKEND-PLATFORM, T10, TASK-KK-UNIFIED-20261015 |
 | FEAT-019 | 云端保存与多端同步 | PARTIAL（部分可用） | [卡片](feat-019-cloud-sync.md) | BACKEND-PLATFORM, T10, T9, TASK-KK-UNIFIED-20261015 |
-| FEAT-020 | 长期记忆服务 | PARTIAL（部分可用） | [卡片](feat-020-memory.md) | TASK-MEMORY-001, TASK-MEMORY-002, BACKEND-PLATFORM, T10, TASK-222-ACTIONS-20261014, TASK-223-ACTIONS-20261014 |
+| FEAT-020 | 长期记忆服务 | PARTIAL（部分可用） | [卡片](feat-020-memory.md) | TASK-MEMORY-001, TASK-MEMORY-002, BACKEND-PLATFORM, T10, TASK-222-ACTIONS-20261014, TASK-223-ACTIONS-20261014, TASK-MOD-P3E, TASK-E2E-WIRING-20261104 |
 | FEAT-021 | 应用内代理 | PARTIAL（部分可用） | [卡片](feat-021-proxy.md) | BACKEND-PLATFORM, TASK-UI-005, TASK-KKD-DESKTOP-PROXY-20261121 |
-| FEAT-037 | Web 本机伴随服务 | PARTIAL（部分可用） | [卡片](feat-037-web-local-service.md) | TASK-LOCAL-SERVICE-001, TASK-222-ACTIONS-20261014, TASK-223-ACTIONS-20261014, TASK-KK-UNIFIED-20261015 |
-| FEAT-048 | 配置代理工具 kk_config_* | PLANNED（仅计划） | [卡片](feat-048-config-tools.md) | TASK-KVIS-FEATURE-RESERVE-20261127 |
+| FEAT-037 | Web 本机伴随服务 | PARTIAL（部分可用） | [卡片](feat-037-web-local-service.md) | TASK-LOCAL-SERVICE-001, TASK-222-ACTIONS-20261014, TASK-223-ACTIONS-20261014, TASK-KK-UNIFIED-20261015, TASK-MOD-P3C |
+| FEAT-048 | 配置代理工具 kk_config_* | PARTIAL（部分可用） | [卡片](feat-048-config-tools.md) | TASK-FEAT-048-20261109 |
 
 ## 系统与数据
 
 | ID | 功能 | 状态 | 卡片 | 关联任务 |
 | --- | --- | --- | --- | --- |
-| FEAT-014 | 素材库与资产管理 | REAL（真实可用） | [卡片](feat-014-assets.md) | T3a, TASK-PERF-ASSETS-001, PERF-001, TASK-222-ACTIONS-20261014, TASK-223-ACTIONS-20261014, TASK-KK-UNIFIED-20261015, TASK-AUDIT-REPAIR-20261017 |
-| FEAT-015 | 项目与项目包 | PARTIAL（部分可用） | [卡片](feat-015-projects.md) | T3a, T3b, T9, TASK-DS-002, TASK-PROJECT-SIDEBAR-001, TASK-KK-UNIFIED-20261015 |
+| FEAT-014 | 素材库与资产管理 | REAL（真实可用） | [卡片](feat-014-assets.md) | T3a, TASK-PERF-ASSETS-001, PERF-001, TASK-222-ACTIONS-20261014, TASK-223-ACTIONS-20261014, TASK-KK-UNIFIED-20261015, TASK-AUDIT-REPAIR-20261017, TASK-CHAT-MIGRATION-20261017, TASK-MOD-P7 |
+| FEAT-015 | 项目与项目包 | REAL（真实可用） | [卡片](feat-015-projects.md) | T3a, T3b, T9, TASK-DS-002, TASK-PROJECT-SIDEBAR-001, TASK-KK-UNIFIED-20261015 |
 | FEAT-016 | 任务工作台与审批 | PARTIAL（部分可用） | [卡片](feat-016-task-workbench.md) | T4, T5, UI-003, TASK-UI-006, TASK-ORCH-002, TASK-TASKSTATE-001, TASK-AGENT-UX-20261014 |
 | FEAT-022 | 设置中心 | PARTIAL（部分可用） | [卡片](feat-022-settings.md) | TASK-PROV-001, UI-004, TASK-DS-001, TASK-DS-002, TASK-UI-005, TASK-AGENT-001, TASK-AGENT-RECOVERY-20261013, TASK-UI-CONSOLIDATE-20261014, TASK-CCSWITCH-LEARN-20261014, TASK-PROTOCOL-CLI-20261014, TASK-222-ACTIONS-20261014, TASK-223-ACTIONS-20261014, TASK-SETTINGS-LATEST-20261015, TASK-KK-UNIFIED-20261015 |
 | FEAT-023 | 导航、侧栏与多创作页 | PARTIAL（部分可用） | [卡片](feat-023-navigation.md) | TASK-UI-DISMISS-002, UI-004, TASK-UI-006, TASK-PROJECT-SIDEBAR-001, TASK-UI-013, TASK-UI-CONSOLIDATE-20261014, TASK-KK-UNIFIED-20261015 |
-| FEAT-025 | 本地演示素材管线（待替换 seam） | PROTOTYPE（仅演示/UI） | [卡片](feat-025-demo-media.md) | UI-003, BACKEND-MEDIA-001, BACKEND-TEXT-NODE |
+| FEAT-025 | 生产生成去演示与显式离线夹具 | PARTIAL（部分可用） | [卡片](feat-025-demo-media.md) | UI-003, BACKEND-MEDIA-001, BACKEND-TEXT-NODE |
 | FEAT-026 | Windows 启动器与分享包 | PARTIAL（部分可用） | [卡片](feat-026-launcher.md) | T7, TASK-DESKTOP-INSTALLER-001, TASK-LAUNCH-001, TASK-PROTOCOL-CLI-20261014, TASK-222-ACTIONS-20261014, TASK-223-ACTIONS-20261014, TASK-KK-UNIFIED-20261015 |
-| FEAT-049 | 功能开关体系 | PLANNED（仅计划） | [卡片](feat-049-feature-flags.md) | TASK-KVIS-FEATURE-RESERVE-20261127 |
-| FEAT-050 | 设置三层导航 | PLANNED（仅计划） | [卡片](feat-050-settings-three-tier.md) | TASK-KVIS-FEATURE-RESERVE-20261127 |
-| FEAT-051 | 软件更新页 | PLANNED（仅计划） | [卡片](feat-051-app-update.md) | TASK-KVIS-FEATURE-RESERVE-20261127 |
+| FEAT-049 | 功能开关体系 | PARTIAL（部分可用） | [卡片](feat-049-feature-flags.md) | TASK-FEAT-049-20261109 |
+| FEAT-050 | 设置三层导航 | PARTIAL（部分可用） | [卡片](feat-050-settings-three-tier.md) | TASK-FEAT-050-20261109 |
+| FEAT-051 | 软件更新页 | PROTOTYPE（仅演示/UI） | [卡片](feat-051-app-update.md) | TASK-FEAT-051-20261109 |
 
 ## 后端服务
 
 | ID | 功能 | 状态 | 卡片 | 关联任务 |
 | --- | --- | --- | --- | --- |
 | FEAT-024 | Generation Gateway/Worker（持久后端） | PARTIAL（部分可用） | [卡片](feat-024-gateway.md) | T5, T8 |
-| FEAT-038 | 多平台 AI 模型网关 | PROTOTYPE（仅演示/UI） | [卡片](feat-038-ai-model-gateway.md) | TASK-AI-GATEWAY-001 |
-| FEAT-052 | 本地模型商店与统一网关路由 | PLANNED（仅计划） | [卡片](feat-052-local-model-store-and-gateway-routing.md) | TASK-AI-GATEWAY-001 |
+| FEAT-038 | 多平台 AI 模型网关 | PARTIAL（部分可用） | [卡片](feat-038-ai-model-gateway.md) | TASK-AI-GATEWAY-001, TASK-LOCAL-GUARDS-20261018, TASK-MOD-P3D, TASK-MOD-P4-MODELS |
+| FEAT-052 | 本地模型商店与统一网关路由 | PARTIAL（部分可用） | [卡片](feat-052-local-model-store-and-gateway-routing.md) | TASK-MODEL-GW-20261122 |
 
 ## 未来规划
 

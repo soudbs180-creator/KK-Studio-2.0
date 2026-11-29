@@ -1,0 +1,28 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p4-creation-public-route-archive",
+      "platform": "browser",
+      "entryPoint": "工作台新建、项目库回收与项目包入口",
+      "action": "进入实际创建入口，提交受控任务，再执行项目回收、重开与项目包导入前置并检查状态。",
+      "expected": "旧入口仍进入共享项目宿主，已归档内容和项目身份在重开时可读，冲突受到保护。",
+      "observed": "实际创建及项目生命周期、项目包用例均通过。真实项目库窄窗截图已保存。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "project-restore-390.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "original-p4-architecture.txt"
+        }
+      ]
+    }
+  ]
+}

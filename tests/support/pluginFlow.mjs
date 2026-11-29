@@ -1,4 +1,6 @@
+import { addNodeChoice } from "./addNodeChoice.mjs";
 import { expect } from "@playwright/test";
+import { panCanvasToRevealAction } from "./canvasPointer.mjs";
 
 export const bundledPlugins = [
   {
@@ -31,10 +33,9 @@ export const bundledPlugins = [
 export async function addAndEditBundledPlugins(page) {
   for (const plugin of bundledPlugins) {
     await page.getByRole("button", { name: "添加资源", exact: true }).click();
-    await page
-      .locator(".add-node-menu")
-      .getByRole("menuitem", { name: plugin.title, exact: true })
-      .click();
+    const menu = page.locator(".add-node-menu");
+    await menu.getByRole("menuitem", { name: "插件", exact: true }).click();
+    await addNodeChoice(menu, plugin.title);
     const node = page.locator(`[data-plugin-type="${plugin.type}"]`);
     await expect(node).toBeVisible();
     const frame = page.locator(
@@ -59,6 +60,10 @@ export async function addAndEditBundledPlugins(page) {
     await node.locator("textarea").fill(plugin.content);
     await expect(toolbar).toBeVisible();
     if (plugin.title === "HTML" || plugin.title === "Markdown") {
+      await panCanvasToRevealAction(
+        page,
+        toolbar.getByTitle("预览渲染结果", { exact: true }),
+      );
       await toolbar.getByTitle("预览渲染结果", { exact: true }).click();
     } else {
       await node.locator("textarea").press("Escape");

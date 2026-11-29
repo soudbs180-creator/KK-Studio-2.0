@@ -1,0 +1,2 @@
+{"entry":"repository","original":"1e63b722164d6216694212c3bd9a4b7b027373a0","resolvedVersion":"4.6.7","ordinaryInputAccepted":true,"ordinaryInvalidInputRejected":true}
+{"entry":"bundled Canvas Agent","original":"1e63b722164d6216694212c3bd9a4b7b027373a0","resolvedVersion":"4.6.7","ordinaryInputAccepted":true,"ordinaryInvalidInputRejected":true}

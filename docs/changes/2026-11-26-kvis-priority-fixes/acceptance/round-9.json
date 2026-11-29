@@ -1,0 +1,35 @@
+{
+  "round": 9,
+  "cases": [
+    {
+      "id": "visual-rule-promotion-and-scope",
+      "platform": "desktop",
+      "entryPoint": "设置 → 记忆管理 → 管理视觉基因",
+      "action": "启用视觉基因，使用已验收作品评估项目留白规则，先验证失败，再批准通过的候选并切换查看范围。",
+      "expected": "不足阈值时禁用批准。人工批准后保留样本与范围，项目规则仅在匹配项目生效。",
+      "observed": "填写 20% 时批准禁用，填写 40% 后可批准 30% 最低留白要求。档案升到第 2 版。项目可见规则，全局视图没有此规则。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        {"type": "screenshot", "file": "promotion.jpg"},
+        {"type": "screenshot", "file": "rules.jpg"},
+        {"type": "runtime-log", "file": "runtime.txt"}
+      ]
+    },
+    {
+      "id": "visual-rule-rollback-and-frozen-plans",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan、视觉基因版本历史",
+      "action": "晋升后创建试稿，再回退到晋升前，重开项目并创建另一份试稿。",
+      "expected": "旧试稿保留当时的规则，新试稿应用恢复后的规则。回退写入新的档案版本。",
+      "observed": "晋升时试稿提示词为 30%。第 3 版恢复第 1 版规则，第 2 版仍在历史。重开后新试稿使用 25%，旧试稿保持 30%。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        {"type": "screenshot", "file": "plan.jpg"},
+        {"type": "screenshot", "file": "rollback.jpg"},
+        {"type": "runtime-log", "file": "runtime.txt"}
+      ]
+    }
+  ]
+}

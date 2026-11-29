@@ -1,0 +1,5 @@
+{"manifestSha256": "33e49ed51c625544b792f903c9fb330b0053f476bdc07270ae04452ea8dd2d6a", "originalDate": "2026-10-28T03:01:22.693Z"}
+{"name": "architecture_audit.md", "size": 14571, "lineCount": 171, "sha256": "1049b0348dfa9a9f49f4900fc31e8af5950df93bf71bcf94f2d75f945266c9b9", "headings": 13}
+{"name": "modularity_review_and_spec.md", "size": 13411, "lineCount": 142, "sha256": "0c97b52557ca365747885dfa3eb683b9cc6671fea34f5ec7032ee9161092eb7f", "headings": 16}
+{"name": "modularity_execution_spec.md", "size": 43274, "lineCount": 534, "sha256": "14850919e7aad353f4724528f2628b8177656f02412c1777e8342f5dee81b605", "headings": 76}
+{"name": "standards_and_repo_organization.md", "size": 39648, "lineCount": 433, "sha256": "b909137eb177691014465cb50dd76fde8320f1f29c1d667cbccf71945e52dcfd", "headings": 52}

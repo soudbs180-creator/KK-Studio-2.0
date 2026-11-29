@@ -1,0 +1,5 @@
+{"entry":"creation-contracts public input","capability":"image.inpaint","enabledDefault":true,"inputPreserved":true,"parsedVersion":"1.0.0"}
+{"entry":"creation-contracts public input","scenario":"wildcard host","validated":false,"issueCount":1}
+{"entry":"creation-contracts public input","scenario":"invalid capability identity","validated":false,"issueCount":2}
+{"entry":"creation-contracts public input","scenario":"no compatible adapter","validated":false,"issueCount":1}
+{"entry":"creation-contracts public input","scenario":"undeclared payload field","validated":false,"issueCount":1}

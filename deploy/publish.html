@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KK Design 作品发布</title>
+<main>
+  <h1>发布静态作品</h1>
+  <p>选择包含 index.html 的 ZIP 文件，最大 64 MiB。发布后，任何持有链接的人都能查看。</p>
+  <form id="publish"><input type="file" id="archive" aria-label="作品 ZIP" accept=".zip" required> <button>发布</button></form>
+  <p id="message" role="status"></p>
+  <p><a id="share" hidden target="_blank" rel="noopener noreferrer">打开作品</a></p>
+  <form id="source">
+    <h2>继续编辑已发布版本</h2>
+    <label>版本链接 <input id="source-address" type="url" required></label>
+    <label>仅发布账号可读的源码检查点 <input id="checkpoint" type="file" accept=".kkcode"></label>
+    <button value="upload">关联检查点</button> <button value="download">下载源码继续编辑</button>
+  </form>
+  <form id="withdraw"><label>要撤下的作品链接 <input type="url" id="address" required></label> <button>撤下作品</button></form>
+</main>
+<script>
+const message = document.getElementById("message");
+const share = document.getElementById("share");
+const address = document.getElementById("address");
+const matchesSite = (path) => /^\/works\/[a-f0-9]{32}\/$/.test(path);
+for (const form of document.forms) form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = event.submitter || form.querySelector("button");
+  button.disabled = true;
+  try {
+    if (form.id === "publish") {
+      const file = document.getElementById("archive").files[0];
+      if (!file || file.size > 64 * 1024 * 1024) throw Error("请选择 64 MiB 以内的作品 ZIP。");
+      message.textContent = "正在发布…";
+      const result = await fetch("/publish/", {method:"POST", body:file, headers:{"Content-Type":"application/zip","X-KK-Publish":"1"}});
+      if (!result.ok) throw Error("发布失败，请检查账号、文件内容和大小。");
+      const path = await result.text();
+      if (!matchesSite(path)) throw Error("站点返回了无效的作品链接。");
+      share.href = path;
+      share.hidden = false;
+      address.value = share.href;
+      document.getElementById("source-address").value = share.href;
+      message.textContent = "已发布，可以复制作品链接。";
+    } else if (form.id === "source") {
+      const url = new URL(document.getElementById("source-address").value);
+      if (url.origin !== location.origin || !matchesSite(url.pathname)) throw Error("请填写本站的作品链接。");
+      const path = "/publish/" + url.pathname.split("/")[2] + "/source";
+      if (button.value === "upload") {
+        const file = document.getElementById("checkpoint").files[0];
+        if (!file || !file.size || file.size > 64 * 1024 * 1024) throw Error("请选择 64 MiB 以内的 .kkcode 检查点。");
+        const res = await fetch(path, {method:"PUT",headers:{"Content-Type":"application/octet-stream","X-KK-Publish":"1"},body:file});
+        if (!res.ok) throw Error(res.status === 409 ? "这个版本已有检查点，请发布一个新版本。" : "关联失败，请检查文件和发布账号。");
+        message.textContent = "已关联源码检查点，仅发布账号可下载。";
+      } else {
+        const res = await fetch(path, {method:"HEAD"});
+        if (!res.ok) throw Error("当前账号无法读取这个版本的源码检查点。");
+        const link = document.createElement("a");
+        link.href = path;
+        link.download = "KK-Design-" + url.pathname.split("/")[2] + ".kkcode";
+        link.click();
+        message.textContent = "在 KK Design 选择“恢复代码检查点”即可继续编辑。";
+      }
+    } else {
+      const url = new URL(address.value);
+      if (url.origin !== location.origin || !matchesSite(url.pathname)) throw Error("请填写本站的作品链接。");
+      const id = url.pathname.split("/")[2];
+      const result = await fetch("/publish/" + id, {method:"DELETE",headers:{"X-KK-Publish":"1"}});
+      if (!result.ok) throw Error("撤下失败，请确认链接和发布账号。");
+      if (share.href === url.href) share.hidden = true;
+      address.value = "";
+      message.textContent = "作品已撤下。";
+    }
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script></html>

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "sourcePath": "docs/changes/2026-10-18-chatgpt-image-archive/acceptance/round-3/reopened-downloaded-image.png",
+      "sourceCommit": "1845506d4a00594d29e89a459530c3881f4d02ba",
+      "sourceGitBlob": "933af3ad3c8c2493161c44ccbec2301247d9daa7",
+      "containerRelativePath": "output/originals/2026-10-18-chatgpt-image-archive/round-3/reopened-downloaded-image.png",
+      "bytes": 283150,
+      "sha256": "bea9d23ac435f4945eadc050b208da7ec02d9ea4804c6cfdae3ff99be242504a",
+      "description": "交付附件路径 docs/changes/2026-10-18-chatgpt-image-archive/acceptance/round-3/reopened-downloaded-image.jpg，同尺寸 JPEG。"
+    },
+    {
+      "sourcePath": "docs/changes/2026-11-10-design-composer/acceptance/round-1/composer-from-provider.png",
+      "sourceCommit": "81121cdc6626d71db3e79e0acb98767373d77269",
+      "sourceGitBlob": "191fe2a7639cfd9c1624334c2a1d5af10389eb06",
+      "containerRelativePath": "output/originals/2026-11-10-design-composer/round-1/composer-from-provider.png",
+      "bytes": 292684,
+      "sha256": "65d4189d73422ece537626196425e9f4e219fcccf3effe494f98531d771b3a90",
+      "description": "交付附件路径 docs/changes/2026-11-10-design-composer/acceptance/round-1/composer-from-provider.jpg，同尺寸 JPEG。"
+    },
+    {
+      "sourcePath": "docs/changes/2026-11-10-design-composer/acceptance/round-1/provider-source.png",
+      "sourceCommit": "81121cdc6626d71db3e79e0acb98767373d77269",
+      "sourceGitBlob": "ad2591bb9fe4df304d845173e933748d5e72c4d7",
+      "containerRelativePath": "output/originals/2026-11-10-design-composer/round-1/provider-source.png",
+      "bytes": 345053,
+      "sha256": "b4fd98d9279f1255796576b37ca144a390abe5276b286631e8423924afb9298a",
+      "description": "交付附件路径 docs/changes/2026-11-10-design-composer/acceptance/round-1/provider-source.jpg，同尺寸 JPEG。"
+    },
+    {
+      "sourcePath": "docs/changes/2026-11-10-design-composer/acceptance/round-2/ocr-mismatch.png",
+      "sourceCommit": "81121cdc6626d71db3e79e0acb98767373d77269",
+      "sourceGitBlob": "f71ad713c3f52a2ae2263a78aa0c0a04e11415a4",
+      "containerRelativePath": "output/originals/2026-11-10-design-composer/round-2/ocr-mismatch.png",
+      "bytes": 502449,
+      "sha256": "a4fa6828d2f3e70329c097b3aa47168f1237aa79a13a4152a460f3824ac90052",
+      "description": "交付附件路径 docs/changes/2026-11-10-design-composer/acceptance/round-2/ocr-mismatch.jpg，同尺寸 JPEG。"
+    },
+    {
+      "sourcePath": "docs/changes/2026-11-10-design-composer/acceptance/round-2/reopened-composition.png",
+      "sourceCommit": "81121cdc6626d71db3e79e0acb98767373d77269",
+      "sourceGitBlob": "7999135a3f484452dcb61b0ac7c2d084a6c20e7d",
+      "containerRelativePath": "output/originals/2026-11-10-design-composer/round-2/reopened-composition.png",
+      "bytes": 238623,
+      "sha256": "f063354c121a181dfcfb66de014a7a9ae0b15f05ccb76af6be81e31eb2f3585b",
+      "description": "交付附件路径 docs/changes/2026-11-10-design-composer/acceptance/round-2/reopened-composition.jpg，同尺寸 JPEG。"
+    },
+    {
+      "sourcePath": "docs/changes/2026-11-10-design-composer/acceptance/round-3/cold-reopened-result.png",
+      "sourceCommit": "81121cdc6626d71db3e79e0acb98767373d77269",
+      "sourceGitBlob": "f61e4c544ed78dd82b97a212cd5928507ab15ca9",
+      "containerRelativePath": "output/originals/2026-11-10-design-composer/round-3/cold-reopened-result.png",
+      "bytes": 238666,
+      "sha256": "bc060853cb41031bc7618c322bf370e06e09e00bc6c5432a566c2fd3765fb048",
+      "description": "交付附件路径 docs/changes/2026-11-10-design-composer/acceptance/round-3/cold-reopened-result.jpg，同尺寸 JPEG。"
+    },
+    {
+      "sourcePath": "docs/changes/2026-11-10-agent-presence/acceptance/round-1/runtime-observation.log",
+      "sourceCommit": "6042c2ec8d98b8f2bc84a2e1b9579ff4e6e902c7",
+      "sourceGitBlob": "0e7f8096364dd79fb7b9115a3b3af4b599b0860b",
+      "containerRelativePath": "output/originals/2026-11-10-agent-presence/round-1/runtime-observation.log",
+      "bytes": 1219,
+      "sha256": "cc3984ce34f4395013cf9bc7359d5d1c626d7945819c9a7d63d84ac61fcfccac",
+      "description": "交付附件路径 docs/changes/2026-11-10-agent-presence/acceptance/round-1/runtime-observation.txt，内容保持原样。"
+    }
+  ]
+}

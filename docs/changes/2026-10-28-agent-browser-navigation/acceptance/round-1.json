@@ -1,0 +1,49 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "agent-entry-and-session",
+      "entryPoint": "生产设置的 CLI 直连与 Codex 主 Agent",
+      "platform": "browser",
+      "action": "通过当前设置入口进入主 Agent，验证就绪、恢复暂停、会话归属、审批锁定和 Web Token 仅驻留内存。",
+      "expected": "能触达设置并遵循会话归属、审批和凭据边界。",
+      "observed": "六个连接和恢复用例通过。使用回环夹具，没有访问真实外部模型。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "home-ready-390.png"
+        }
+      ]
+    },
+    {
+      "id": "agent-card-originals",
+      "entryPoint": "生产画布的 Codex 模型选择和原件入口",
+      "platform": "browser",
+      "action": "按文本和图片的当前能力分类选择模型，回放归档原件、缺失原件和文本卡片三个场景。",
+      "expected": "归档原件恢复同一结果连线，缺失和文本拒绝时保留草稿。",
+      "observed": "三个原件保护场景均通过，外部生成请求为零。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "card-image.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "card-missing-original.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "card-text.png"
+        }
+      ]
+    }
+  ]
+}

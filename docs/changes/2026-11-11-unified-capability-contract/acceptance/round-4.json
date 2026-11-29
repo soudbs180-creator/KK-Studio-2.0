@@ -1,0 +1,28 @@
+{
+  "round": 4,
+  "cases": [
+    {
+      "id": "inbound-mcp-native-settings-pairing",
+      "platform": "desktop",
+      "entryPoint": "Windows 交付候选设置、随包 Agent 与外部 Codex 客户端",
+      "action": "用交付候选打开隔离桌面项目，创建、显示、隐藏并撤销临时授权。在隔离目录用随包配置宿主写入 Codex 配置，从环境变量传授权。以真实 Codex 和 MCP SDK 复验，然后重新配对。",
+      "expected": "只读工具可读取活动项目。授权撤销后拒绝旧凭据。新配对可用，关闭桌面后停止监听。设置组件可追溯到 Pen。",
+      "observed": "真实 Codex 发现 3 个只读工具，MCP SDK 读回活动项目。撤销返回 401，轮换可用，结束桌面后连接关闭。组件映射通过独立复核。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log",
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "desktop.jpg"
+        }
+      ]
+    }
+  ]
+}

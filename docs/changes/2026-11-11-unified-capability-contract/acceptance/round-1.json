@@ -1,0 +1,64 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "config-cold-restart-idempotency",
+      "platform": "browser",
+      "entryPoint": "生产 Web 与同一隔离浏览器用户目录",
+      "action": "提交一次配置修改，退出浏览器进程，重开后复用相同 requestId、原版本和原草稿。",
+      "expected": "返回同一已确认回执，只写一次配置和回滚快照。",
+      "observed": "两个浏览器进程的首个文档启动时间不同，回执逐字段相同，快照计数保持 1。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log",
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "cold-restart-runtime.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "hub-cold-restart.png"
+        }
+      ]
+    },
+    {
+      "id": "inbound-mcp-config-and-real-read",
+      "platform": "cli",
+      "entryPoint": "独立 home 与项目目录、已安装的 Codex CLI、MCP SDK 临时本机 HTTP 挂载",
+      "action": "配置六个入站目标，读回 Codex 实际生效地址，外部客户端握手并读取当前受限工作区。",
+      "expected": "六个目标可登记及回退。外部客户端可调用只读工具，现有第三方条目保留。",
+      "observed": "六个目标均写入，Codex CLI 读出已登记地址，MCP 客户端实际调用 canvas_get_state 并收到同作用域画布，现有条目及撤销正常。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "inbound-runtime.txt"
+        }
+      ]
+    },
+    {
+      "id": "inbound-mcp-packaged-http-entry",
+      "platform": "cli",
+      "entryPoint": "候选自带 Canvas Agent HTTP 服务",
+      "action": "对应用内置 Agent 的 /mcp 发起本机请求，核对能否直接作为入站接入地址。",
+      "expected": "内置入口能接受 MCP 握手，使用应用的工作区权限。",
+      "observed": "内置 Agent 的 /mcp 返回 404。上一用例通过的是隔离验收时挂载的 HTTP 入口。",
+      "status": "uncertain",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "inbound-runtime.txt"
+        }
+      ]
+    }
+  ]
+}

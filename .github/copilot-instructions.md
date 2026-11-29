@@ -1,3 +1,6 @@
-# KK Studio instructions
+# KK Design — Copilot entry
 
-Read root AGENTS.md and AI_RULES.md, then docs/engineering/SDLC.md, docs/engineering/BRANCH-POLICY.md, docs/engineering/REVIEW.md and docs/engineering/PROMPTING.md plus current docs/governance/ sources before editing. Understand the user's natural language and produce a scoped engineering brief. Use task branches, actual tests and independent review; never direct-push main, force-push or delete protected refs. Follow shared rules; summarize in concise Chinese.
+Before any write, read RULES.md, AGENTS.md, AI_RULES.md, docs/architecture/KK-CONTROL-FLOW-MAP.md, docs/FIGMA-SYNC.md, docs/governance/.
+When FEAT status or UI→gateway control flow changes, update KK-CONTROL-FLOW-MAP.md and run `npm run features:write`.
+UI design truth has fully migrated to Pen (`design/*.pen`); do not specify Figma.
+Follow the 7-step workflow in RULES.md: query/claim tasks via `npm run task`, edit only allowlisted files in your isolated worktree under `D:/KK Design/.worktrees/`, run gates, update `MODULE.md`, and report concise Chinese results.

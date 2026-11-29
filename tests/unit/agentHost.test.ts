@@ -365,14 +365,40 @@ test("纯更新、位置及连线操作会落地，删除节点清理悬空边",
   await host.applyOps([{ type: "delete_node", id: "a" }]);
   assert.ok(!getProject().canvas.edges.some((x) => x.source === "a"));
 });
-test("生成错误原样回传；不支持的视频不调用 Provider", async () => {
+test("视频节点缺少已授权模型时不调用 Provider", async () => {
   const { host, calls } = harness();
   const result = await host.applyOps([
     { type: "add_node", id: "v", nodeType: "video" },
     { type: "run_generation", nodeId: "v", mode: "video", prompt: "视频" },
   ]);
   assert.equal(calls.length, 0);
-  assert.match(result.rejected[0].reason, /暂未/);
+  assert.match(result.rejected[0].reason, /白名单/);
+});
+
+test("视频与音频通过真实宿主生成入口并保留任务身份", async () => {
+  const { host, calls } = harness();
+  const result = await host.applyOps([
+    {
+      type: "add_node",
+      id: "v",
+      nodeType: "video",
+      metadata: { model: "image-model" },
+    },
+    { type: "run_generation", nodeId: "v", mode: "video", prompt: "视频" },
+    {
+      type: "add_node",
+      id: "a",
+      nodeType: "audio",
+      metadata: { model: "image-model" },
+    },
+    { type: "run_generation", nodeId: "a", mode: "audio", prompt: "朗读" },
+  ]);
+  assert.deepEqual(
+    calls.map((call) => call.nodeId),
+    ["v", "a"],
+  );
+  assert.equal(result.rejected.length, 0);
+  assert.equal(result.tasks?.length, 2);
 });
 
 test("取消在途生成后，不再落地同批后续操作", async () => {
@@ -417,4 +443,160 @@ test("取消在途生成后，不再落地同批后续操作", async () => {
   assert.equal(result.tasks?.length, 0);
   assert.ok(!project.items.some((item) => item.id === "late-node"));
   assert.equal(result.rejected.length, 2);
+});
+
+test("revisioned canvas batches reject stale revisions and publish once after validation", async () => {
+  let project = createProject({
+    kind: "text",
+    prompt: "",
+    model: "",
+    attachments: [],
+  });
+  let revision = 7;
+  let commits = 0;
+  const host = createAgentHost({
+    getProject: () => project,
+    getRevision: () => revision,
+    commit(next) {
+      project = next;
+      revision++;
+      commits++;
+    },
+    generate: async () => assert.fail("unexpected generation"),
+  });
+  const context = {
+    mutation: { expectedRevision: 7, idempotencyKey: "batch-1" },
+    signal: new AbortController().signal,
+  };
+  const first = {
+    type: "add_node" as const,
+    id: "first",
+    nodeType: "text",
+    title: "First",
+  };
+  const duplicate = await host.applyOps(
+    [first, { ...first, title: "Duplicate" }],
+    context,
+  );
+  assert.equal(duplicate.applied.length, 0);
+  assert.equal(duplicate.rejected.length, 1);
+  assert.equal(commits, 0);
+  const valid = await host.applyOps(
+    [first, { ...first, id: "second" }],
+    context,
+  );
+  assert.equal(valid.applied.length, 2);
+  assert.equal(commits, 1);
+  assert.equal(host.getSnapshot()?.revision, 8);
+  await assert.rejects(
+    host.applyOps([{ ...first, id: "third" }], context),
+    /ERR_REV_CONFLICT/,
+  );
+  assert.equal(
+    project.items.some((item) => item.id === "third"),
+    false,
+  );
+});
+
+test("streamed chat messages leave the read canvas revision valid for a write", async () => {
+  let project = createProject({
+    kind: "text",
+    prompt: "",
+    model: "",
+    attachments: [],
+  });
+  let storageRevision = 4;
+  const host = createAgentHost({
+    getProject: () => project,
+    getRevision: () => storageRevision,
+    commit(next) {
+      project = next;
+      storageRevision++;
+    },
+    generate: async () => assert.fail("unexpected generation"),
+  });
+  const scope = host.getChatScope()!;
+  const expectedRevision = host.getSnapshot()!.revision!;
+  for (const text of ["正在", "正在准备写回"]) {
+    await host.saveAgentMessages(
+      [{ id: "stream", role: "assistant", text }],
+      scope,
+    );
+  }
+  assert.equal(storageRevision, 6);
+  const result = await host.applyOps(
+    [{ type: "add_node", nodeType: "text", id: "result" }],
+    {
+      mutation: { expectedRevision, idempotencyKey: "streaming-write" },
+      signal: new AbortController().signal,
+    },
+  );
+  assert.equal(result.applied.length, 1);
+  assert.equal(
+    project.items.some(({ id }) => id === "result"),
+    true,
+  );
+  assert.equal(
+    project.chats![scope.chatId!].messages[0].content,
+    "正在准备写回",
+  );
+  assert.notEqual(host.getSnapshot()!.revision, expectedRevision);
+});
+
+test("a durable design receipt does not depend on a later project flush", async () => {
+  const project = createProject({
+    kind: "text",
+    prompt: "",
+    model: "",
+    attachments: [],
+  });
+  const receipt = { assetRef: "asset-000000000000000000000000" };
+  let saved = false;
+  const host = createAgentHost({
+    getProject: () => project,
+    getRevision: () => 4,
+    getView: () => ({
+      getState: () => ({
+        selectedNodeIds: [],
+        viewport: { x: 0, y: 0, scale: 1 },
+      }),
+      selectNodes() {},
+      setViewport() {},
+      async executeOperation(_op, assertCurrent) {
+        assertCurrent?.();
+        saved = true;
+        return { success: true, op: "compose_design", data: receipt };
+      },
+    }),
+    flush: async () => {
+      throw new Error("subsequent unrelated save failed");
+    },
+    commit() {},
+    generate: async () => assert.fail("unexpected generation"),
+  });
+  const mutation = {
+    expectedRevision: host.getSnapshot()!.revision!,
+    idempotencyKey: "durable-design",
+  };
+  const result = await host.applyOps(
+    [
+      {
+        type: "canvas_operation",
+        operation: {
+          op: "compose_design",
+          payload: {
+            cardId: "design",
+            title: "Design",
+            position: { x: 40, y: 50 },
+            template: {},
+            run: {},
+          },
+        },
+      },
+    ],
+    { mutation, signal: new AbortController().signal },
+  );
+  assert(saved);
+  assert.equal(result.applied.length, 1);
+  assert.deepEqual(result.outputs, [{ operationIndex: 0, data: receipt }]);
 });

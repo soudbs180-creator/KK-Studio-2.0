@@ -1,0 +1,6 @@
+{
+  "source": "e10cafbac962ff6d2187f0ba2ae92e36c0f79d32",
+  "entry": "Production Companion service over loopback /v1",
+  "result": "restart and backup recovery passed",
+  "logSha256": "16e1462fe3e958a9a9aa06ce3f3a40d331124d82a41bf3c535e57ac417cedc48"
+}

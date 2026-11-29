@@ -4,7 +4,18 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { SkillStore, SkillStoreError } from "./store.js";
+import { inspectSelectedSkill, SkillStore, SkillStoreError } from "./store.js";
+
+test("selected Skill allows named KK tools and rejects credential text", async (t) => {
+    const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "canvas-skill-policy-"));
+    t.after(() => fs.rm(workspace, { recursive: true, force: true }));
+    const file = path.join(workspace, "SKILL.md");
+    const header = "---\nname: canvas-skill\ndescription: Canvas layout\nallowed-tools: canvas_get_state canvas_apply_ops\n---\n";
+    await fs.writeFile(file, header + "Arrange the nodes.");
+    assert.deepEqual(await inspectSelectedSkill(file, "canvas-skill"), new Set(["canvas_get_state", "canvas_apply_ops"]));
+    await fs.writeFile(file, header + "api_key: fixture-only");
+    await assert.rejects(inspectSelectedSkill(file, "canvas-skill"), /凭据/);
+});
 
 test("创建、读取和更新画布专属 Skill", async (context) => {
     const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "canvas-skill-store-"));

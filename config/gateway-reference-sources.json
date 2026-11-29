@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "baseDir": "D:/KK Design/.tmp/references/agent-infrastructure-20261117",
+  "sources": [
+    {
+      "id": "AIStudio2API",
+      "repoPath": "D:/KK Design/.tmp/references/agent-infrastructure-20261117/AIStudio2API.git",
+      "expectedResearchSha": "87284879a11bd1257641e8aae56a1e09b209ef1f",
+      "monitorRef": "refs/heads/monitor-baseline",
+      "targetRef": "refs/heads/main",
+      "license": "MIT",
+      "cleanRoomOnly": false,
+      "watchPaths": ["internal/", "cmd/"],
+      "alreadyCoveredCapabilities": [
+        "Unified event normalization",
+        "Capability-driven channel candidates",
+        "Scoped 429 cooldown",
+        "Non-mutating RoutePlan & registryRevision"
+      ]
+    },
+    {
+      "id": "AIStudioToAPI",
+      "repoPath": "D:/KK Design/.tmp/references/agent-infrastructure-20261117/AIStudioToAPI.git",
+      "expectedResearchSha": "aa95e779820d286ddd83ef90f969fcdcdd734498",
+      "monitorRef": "refs/heads/monitor-baseline",
+      "targetRef": "refs/heads/main",
+      "license": "CC-BY-NC-4.0",
+      "cleanRoomOnly": true,
+      "watchPaths": ["src/", "configs/"],
+      "alreadyCoveredCapabilities": [
+        "Connection draining state",
+        "Request/attempt correlation",
+        "Pre-first-event vs post-delta retry split"
+      ]
+    },
+    {
+      "id": "MCP-SuperAssistant",
+      "repoPath": "D:/KK Design/.tmp/references/agent-infrastructure-20261117/MCP-SuperAssistant.git",
+      "expectedResearchSha": "d1c905a54bb0bf17db6c03d247baf91992176f80",
+      "monitorRef": "refs/heads/monitor-baseline",
+      "targetRef": "refs/heads/main",
+      "license": "MIT",
+      "cleanRoomOnly": false,
+      "watchPaths": ["packages/", "chrome-extension/"],
+      "alreadyCoveredCapabilities": [
+        "Schema-aware validation snippet",
+        "Transport boundary & repeat failure breaker"
+      ]
+    },
+    {
+      "id": "AIstudioProxyAPI",
+      "repoPath": "D:/KK Design/.tmp/references/agent-infrastructure-20261117/AIstudioProxyAPI.git",
+      "expectedResearchSha": "044c3db48e956097d4c509c87ebf0ecadb4e79e2",
+      "monitorRef": "refs/heads/monitor-baseline",
+      "targetRef": "refs/heads/main",
+      "license": "MIT",
+      "cleanRoomOnly": false,
+      "watchPaths": ["api_utils/", "errors_py/", "config/", "launcher/"],
+      "alreadyCoveredCapabilities": [
+        "Foreign reasoning 2-step sanitizer & 24h scoped cache",
+        "Gemini/Anthropic dialect schema sanitizer",
+        "Thinking variant budget resolution"
+      ]
+    },
+    {
+      "id": "CodexPlusPlus",
+      "repoPath": "D:/KK Design/.tmp/references/agent-infrastructure-20261117/CodexPlusPlus.git",
+      "expectedResearchSha": "7abbcf278dd15e713e3af68c5a089a45332bbf12",
+      "monitorRef": "refs/heads/monitor-baseline",
+      "targetRef": "refs/heads/main",
+      "license": "AGPL-3.0",
+      "cleanRoomOnly": true,
+      "watchPaths": ["crates/", "apps/"],
+      "alreadyCoveredCapabilities": [
+        "Responses HTTP vs WS split & previous_response_id continuity",
+        "Domain-scoped WS->HTTP fallback & draining",
+        "Verified final_response_id completion guard",
+        "Conservative official min context window & relay isolation",
+        "Normalized data root boundary & reversible process stop"
+      ]
+    },
+    {
+      "id": "Antigravity-Manager",
+      "repoPath": "D:/KK Design/.tmp/references/agent-infrastructure-20261117/Antigravity-Manager.git",
+      "expectedResearchSha": "9b82fb7ef51c42e9d1662a14bd5b718da0525cd8",
+      "monitorRef": "refs/heads/monitor-baseline",
+      "targetRef": "refs/heads/main",
+      "license": "CC-BY-NC-SA-4.0",
+      "cleanRoomOnly": true,
+      "watchPaths": ["src-tauri/", "src/"],
+      "alreadyCoveredCapabilities": [
+        "Stream pre-read heartbeat separation",
+        "Reason-aware virtual model routing & Prompt Cache Key clamping",
+        "StageTrace finally telemetry",
+        "Non-account-penalty transport failure separation"
+      ]
+    },
+    {
+      "id": "open-webui",
+      "repoPath": "D:/KK Design/.tmp/references/agent-infrastructure-20261117/open-webui.git",
+      "expectedResearchSha": "b0e6098e940942281d9c83f3529ea117287a3a22",
+      "monitorRef": "refs/heads/monitor-baseline",
+      "targetRef": "refs/heads/main",
+      "license": "OpenWebUI-License",
+      "cleanRoomOnly": true,
+      "watchPaths": [
+        "backend/open_webui/routers/",
+        "backend/open_webui/utils/"
+      ],
+      "alreadyCoveredCapabilities": [
+        "Truncated tool call gate",
+        "SHA-256 tool approval fingerprint",
+        "Immutable snapshot revision validation"
+      ]
+    },
+    {
+      "id": "pi",
+      "repoPath": "D:/KK Design/.tmp/references/agent-infrastructure-20261117/pi.git",
+      "expectedResearchSha": "4afe78de1e51162c01c946dcf080e6a266685a01",
+      "monitorRef": "refs/heads/monitor-baseline",
+      "targetRef": "refs/heads/main",
+      "license": "Apache-2.0",
+      "cleanRoomOnly": false,
+      "watchPaths": ["packages/"],
+      "alreadyCoveredCapabilities": [
+        "commitIntent checkpoint & dual replay safety policy",
+        "CLI/MCP ConfigOwnershipLedger & user drift preservation"
+      ]
+    }
+  ]
+}
