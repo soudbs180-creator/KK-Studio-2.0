@@ -131,10 +131,7 @@ export default function ImageCompareDialog({
         <ImageComparisonStage
           first={media(images[0])}
           second={media(images[1])}
-          labels={[
-            `版本 1 · ${images[0].title}`,
-            `版本 2 · ${images[1].title}`,
-          ]}
+          labels={["版本 1", "版本 2"]}
           unavailable={
             sliderFailures.length ? (
               <div className="compare-slider-failures">

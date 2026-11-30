@@ -29,7 +29,7 @@ export default function AssetDetail({
   useEffect(() => setDecodeError(false), [detail.id, detail.src]);
   const mediaProps = { src: detail.src, onError: () => setDecodeError(true) };
   return (
-    <div className="asset-detail">
+    <div className="asset-detail" data-pencil-node="q4eiN">
       <button className="text-button" onClick={onBack}>
         {backIcon} 返回资产
       </button>

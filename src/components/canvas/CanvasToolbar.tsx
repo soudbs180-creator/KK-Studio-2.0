@@ -117,7 +117,11 @@ export default function CanvasToolbar({
       <button
         className="toolbar-current-tool"
         aria-label="选择画布工具"
-        title={tool === "hand" ? "小手工具（按住空格拖拽）" : "移动工具"}
+        title={
+          tool === "hand"
+            ? "抓手工具（拖动画布）"
+            : "选择工具（V；按住空格临时平移）"
+        }
         aria-pressed="true"
         onClick={() => {
           setPopup(null);
@@ -151,9 +155,11 @@ export default function CanvasToolbar({
             <button
               key={value}
               role="menuitemradio"
-              aria-label={value === "select" ? "移动工具" : "小手工具"}
+              aria-label={value === "select" ? "选择工具" : "抓手工具"}
               title={
-                value === "select" ? "移动（V）" : "小手工具（H，按住空格拖拽）"
+                value === "select"
+                  ? "选择工具（V；按住空格临时平移）"
+                  : "抓手工具（H）"
               }
               aria-checked={tool === value}
               onClick={() => {
@@ -167,7 +173,7 @@ export default function CanvasToolbar({
                 size={16}
               />
               <span className="tool-menu-label">
-                {value === "select" ? "移动" : "小手工具"}
+                {value === "select" ? "选择工具" : "抓手工具"}
               </span>
               <span className="tool-menu-kbd">
                 {value === "select" ? "V" : "H"}

@@ -6,7 +6,7 @@ export default function CanvasMarquee({
   return (
     <>
       <p id="canvas-drag-help" className="visually-hidden">
-        左键拖动空白处框选，中键或右键拖动画布；拖动卡片可移动，卡片聚焦后可用方向键微调。
+        左键拖动空白处平移画布，Shift+左键框选；中键、右键或抓手工具也可平移；拖动卡片可移动，卡片聚焦后可用方向键微调。
       </p>
       {rect && (
         <div

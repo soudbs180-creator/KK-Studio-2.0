@@ -344,7 +344,7 @@ test("拖动资产标题保持停靠，展开全页后缩小窗口仍可关闭",
   await page.mouse.up();
   expect((await dock.boundingBox())!.x).toBe(home.x);
   await panel.getByRole("button", { name: "打开完整资产管理" }).click();
-  await expect(panel).toHaveAttribute("data-pencil-node", "GuAqj");
+  await expect(panel).toHaveAttribute("data-pencil-node", "j7FfuS");
   for (const width of [1920, 390]) {
     await page.setViewportSize({ width, height: 560 });
     const box = (await panel.boundingBox())!;

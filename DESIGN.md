@@ -181,7 +181,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: e2e54833e14dfdde53002d32055beb608f749c7f4be1af4d7d5287233480f54a
+  sha256: 11299430902dbbb5f9f02e6d0debea3e627cc925d7a67c991fdf313ce4e236b6
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -297,8 +297,14 @@ x-kk-studio:
         - property: --kk-dimension-816
           value: 51rem
           important: false
+        - property: --kk-dimension-42
+          value: 42px
+          important: false
         - property: --kk-dimension-48
           value: 48px
+          important: false
+        - property: --kk-dimension-68
+          value: 68px
           important: false
         - property: --kk-dimension-72
           value: 72px
@@ -944,6 +950,27 @@ x-kk-studio:
         - property: --kk-asset-manager-height
           value: 696px
           important: false
+        - property: --kk-asset-card-cover-w
+          value: 140px
+          important: false
+        - property: --kk-asset-card-cover-h
+          value: 128px
+          important: false
+        - property: --kk-asset-card-cover-ratio
+          value: 140 / 128
+          important: false
+        - property: --kk-asset-row-height
+          value: 72px
+          important: false
+        - property: --kk-asset-row-thumb
+          value: 40px
+          important: false
+        - property: --kk-asset-delete-confirm-width
+          value: 440px
+          important: false
+        - property: --kk-asset-delete-confirm-summary-max
+          value: 160px
+          important: false
         - property: --kk-canvas-zoom-slot-width
           value: 48px
           important: false
@@ -1141,6 +1168,24 @@ x-kk-studio:
           important: false
         - property: --kk-project-resource-row-height
           value: 52px
+          important: false
+        - property: --kk-project-library-folder-height
+          value: 54px
+          important: false
+        - property: --kk-project-library-cover-height
+          value: 156px
+          important: false
+        - property: --kk-project-library-section-gap
+          value: 18px
+          important: false
+        - property: --kk-project-library-card-inset
+          value: 10px
+          important: false
+        - property: --kk-project-library-title-line
+          value: 23px
+          important: false
+        - property: --kk-project-library-group-select-width
+          value: 94px
           important: false
         - property: --kk-radius-combo
           value: 10px
@@ -1583,6 +1628,18 @@ x-kk-studio:
         - property: --kk-sidebar-row-h
           value: var(--kk-hit-touch)
           important: false
+        - property: --kk-sidebar-project-row-h
+          value: var(--kk-hit-touch)
+          important: false
+        - property: --kk-sidebar-project-row-pad
+          value: var(--kk-space-1)
+          important: false
+        - property: --kk-sidebar-project-row-gap
+          value: var(--kk-space-1)
+          important: false
+        - property: --kk-sidebar-project-title-line
+          value: var(--kk-line-body)
+          important: false
         - property: --kk-sidebar-row-gap
           value: var(--kk-space-2)
           important: false
@@ -1725,7 +1782,7 @@ x-kk-studio:
           value: var(--kk-space-4)
           important: false
         - property: --kk-conversation-panel-padding
-          value: var(--kk-space-3)
+          value: var(--kk-space-4)
           important: false
         - property: --kk-conversation-panel-gap
           value: var(--kk-space-3)
@@ -2110,6 +2167,21 @@ x-kk-studio:
           important: false
         - property: --kk-home-layout-shell-inset
           value: var(--kk-space-3)
+          important: false
+        - property: --kk-home-titlebar-inset
+          value: var(--kk-layout-gutter-sm)
+          important: false
+        - property: --kk-home-titlebar-brand-width
+          value: var(--kk-dimension-68)
+          important: false
+        - property: --kk-home-titlebar-brand-gap
+          value: var(--kk-control-h-md)
+          important: false
+        - property: --kk-home-titlebar-menu-width
+          value: var(--kk-dimension-42)
+          important: false
+        - property: --kk-home-titlebar-control-gap
+          value: var(--kk-space-1)
           important: false
         - property: --kk-compact-shell-inset
           value: var(--kk-space-3)

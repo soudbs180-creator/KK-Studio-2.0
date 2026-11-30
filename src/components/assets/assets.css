@@ -656,8 +656,56 @@
   height: var(--ui-icon-md);
 }
 
+.asset-delete-confirm {
+  position: absolute;
+  inset: var(--kk-workspace-inset);
+  z-index: var(--kk-z-modal);
+  display: flex;
+  flex-direction: column;
+  gap: var(--kk-workspace-pad);
+  max-width: var(--kk-asset-delete-confirm-width);
+  margin: auto;
+  padding: var(--kk-layout-gutter-lg);
+  border-radius: var(--kk-panel-radius);
+  background: var(--kk-bg-elevated);
+  box-shadow: var(--kk-elevation-3);
+  color: var(--kk-text-primary);
+}
+
+.asset-delete-confirm h2 {
+  margin: 0;
+  font-size: var(--kk-role-title-size);
+  line-height: var(--kk-role-title-line);
+}
+
+.asset-delete-confirm p {
+  margin: 0;
+  color: var(--kk-text-secondary);
+  font-size: var(--kk-workspace-label-font);
+  line-height: var(--kk-workspace-label-line);
+}
+
+.asset-delete-confirm-summary {
+  margin: 0;
+  max-height: var(--kk-asset-delete-confirm-summary-max);
+  overflow: auto;
+  padding: var(--kk-workspace-row-gap);
+  border-radius: var(--kk-workspace-control-radius);
+  background: var(--kk-control-selected-bg);
+  color: var(--kk-text-primary);
+  font: inherit;
+  white-space: pre-wrap;
+}
+
+.asset-delete-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--kk-workspace-row-gap);
+}
+
 /* Figma 732:37005: header + scrolling body + fixed actions. */
 .asset-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding: 12px;

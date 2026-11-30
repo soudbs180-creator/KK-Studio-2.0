@@ -13,6 +13,12 @@
 /* UiIcon replaced the old img assets. Block layout keeps the glyph on the
    control center; an inline svg sits on the baseline and reads about 6px low. */
 .sidebar-icon,
+.sidebar-icon .sidebar-kk-mark,
+.sidebar-icon .sidebar-kk-mark[data-brand-logo] {
+  width: var(--kk-icon-glyph-sm);
+  height: var(--kk-icon-glyph-sm);
+  display: block;
+}
 .sidebar-icon .ui-icon,
 .sidebar-icon .ui-icon > svg {
   display: block;
@@ -510,11 +516,21 @@
   .sidebar .project-link {
     white-space: nowrap;
   }
-  .sidebar .project-link > span:last-child {
+  .sidebar .project-link-title {
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
+  }
+  .sidebar .project-link-title-text {
+    display: inline-block;
+    max-width: none;
+    white-space: nowrap;
+    transform: translateX(0);
+    transition: transform var(--kk-title-scroll-duration, 1.2s) linear;
+  }
+  .sidebar .project-link:hover .project-link-title[data-overflow="1"] .project-link-title-text,
+  .sidebar .project-link:focus-visible .project-link-title[data-overflow="1"] .project-link-title-text {
+    transform: translateX(calc(-1 * var(--kk-title-overflow, 0px)));
   }
   .sidebar .project-folder,
   .sidebar .project-yellow,
@@ -576,11 +592,13 @@
     height: var(--kk-icon-glyph-sm);
   }
   .sidebar .project-link {
-    height: 36px;
-    padding: var(--kk-space-1) 76px var(--kk-space-1) var(--kk-space-1);
-    gap: var(--kk-space-1);
+    height: var(--kk-sidebar-project-row-h);
+    min-height: var(--kk-sidebar-project-row-h);
+    padding: var(--kk-sidebar-project-row-pad) 76px
+      var(--kk-sidebar-project-row-pad) var(--kk-sidebar-project-row-pad);
+    gap: var(--kk-sidebar-project-row-gap);
     font-size: var(--kk-font-body);
-    line-height: var(--kk-line-body);
+    line-height: var(--kk-sidebar-project-title-line);
     font-weight: var(--kk-font-weight-body);
     color: var(--text-secondary);
     background: transparent;
@@ -669,7 +687,7 @@
     height: var(--kk-control-h-md);
   }
   .sidebar .project-groups .project-entry > .project-title-input {
-    height: 36px;
+    height: var(--kk-sidebar-project-row-h);
     padding-right: 76px;
   }
   .sidebar .account-row .sidebar-settings {

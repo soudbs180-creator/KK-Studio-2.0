@@ -109,3 +109,37 @@
   font-size: var(--kk-font-caption);
   white-space: nowrap;
 }
+
+/* Pen BdD4P / Z1D2vT: title bar shared by wide desktop home and project library. */
+@media (min-width: 75.0625rem) {
+  .app:has(.start-page, .catalog-page-projects) .topbar.desktop-titlebar {
+    gap: var(--kk-home-titlebar-brand-gap);
+    padding-inline: var(--kk-home-titlebar-inset);
+  }
+
+  .app:has(.start-page, .catalog-page-projects) .desktop-titlebar > strong {
+    flex: none;
+    width: var(--kk-home-titlebar-brand-width);
+    color: var(--kk-text-secondary);
+  }
+
+  .app:has(.start-page, .catalog-page-projects)
+    .desktop-titlebar
+    .top-menu
+    > button {
+    min-width: var(--kk-home-titlebar-menu-width);
+  }
+
+  .app:has(.start-page, .catalog-page-projects)
+    .desktop-titlebar
+    .window-controls {
+    gap: var(--kk-home-titlebar-control-gap);
+  }
+
+  .app:has(.start-page, .catalog-page-projects)
+    .desktop-titlebar
+    .window-controls
+    > button:not(:hover) {
+    color: var(--kk-text-secondary);
+  }
+}

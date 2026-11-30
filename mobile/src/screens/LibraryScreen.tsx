@@ -1,4 +1,4 @@
-import { PhoneHeader, PhoneLink } from "../ui/PhoneChrome.tsx";
+import { PhoneHeader } from "../ui/PhoneChrome.tsx";
 import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { router } from "expo-router";
@@ -69,18 +69,10 @@ export default function LibraryScreen() {
               onPress={() => setKind(k)}
             />
           ))}
-          <Action
-            compact
-            quiet
-            iconOnly
-            icon="sliders"
-            label="搜索与筛选创作库"
-            onPress={() => setTools(true)}
-          />
         </Row>
         {!visible.length && (
           <Empty
-            illustrated
+            decorativeMark={false}
             title={entries.length ? "没有匹配条目" : "收好每一次灵感"}
             description="提示词、模板、角色说明与 Skill 指令。"
           >
@@ -98,11 +90,6 @@ export default function LibraryScreen() {
             onPress={() => router.push(mobilePath("library-new"))}
           />
         )}
-        <PhoneLink
-          title="导入 / 导出"
-          detail="保留原始内容与模板变量"
-          onPress={() => setTools(true)}
-        />
         {visible.map((entry) => (
           <Card key={entry.id}>
             <Label title>{entry.name}</Label>

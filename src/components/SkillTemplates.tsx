@@ -1,7 +1,7 @@
 import UiIcon from "./UiIcon";
 
 const SKILL_EXAMPLES = [
-  ["city", "3D 动画短片", "根据故事创意完成角色、场景、镜头规划与视频整合。"],
+  ["city", "三维动画短片", "根据故事创意完成角色、场景、镜头规划与视频整合。"],
   [
     "camera",
     "品牌宣传短片生成器",
@@ -12,7 +12,7 @@ const SKILL_EXAMPLES = [
     "极简产品广告生成器",
     "从产品图片和广告需求出发，输出可编辑的卖点表达。",
   ],
-  ["city", "H3 提示词专家", "把参考素材整理成可控的多模态视频生成指令。"],
+  ["city", "视频提示词整理", "把参考素材整理成可控的多模态视频生成指令。"],
 ] as const;
 
 export default function SkillTemplates({
@@ -27,7 +27,7 @@ export default function SkillTemplates({
       <header className="catalog-page-header skill-template-header">
         <div>
           <h1>本地技能模板</h1>
-          <p>本地演示 Prototype；没有联网目录、官方安装或下载统计。</p>
+          <p>从本地模板创建可编辑的技能。</p>
         </div>
         <div className="catalog-page-actions">
           <button className="ui-button" type="button" onClick={onBack}>

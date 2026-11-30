@@ -93,8 +93,7 @@
 
 /* Catalog pages consume the same grid template; responsive changes only the
    minimum column size, never a second ad-hoc spacing or radius system. */
-.page-template-shell[data-template="grid"] .catalog-card-grid,
-.page-template-shell[data-template="grid"] .project-grid {
+.page-template-shell[data-template="grid"] .catalog-card-grid {
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: var(--kk-space-4);
 }
@@ -116,8 +115,7 @@
 @media (max-width: 900px) {
   .kk-page-template-grid,
   .kk-cardgrid,
-  .page-template-shell[data-template="grid"] .catalog-card-grid,
-  .page-template-shell[data-template="grid"] .project-grid {
+  .page-template-shell[data-template="grid"] .catalog-card-grid {
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   }
 
@@ -130,8 +128,7 @@
 @media (max-width: 600px) {
   .kk-page-template-grid,
   .kk-cardgrid,
-  .page-template-shell[data-template="grid"] .catalog-card-grid,
-  .page-template-shell[data-template="grid"] .project-grid {
+  .page-template-shell[data-template="grid"] .catalog-card-grid {
     grid-template-columns: 1fr;
   }
 

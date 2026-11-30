@@ -108,6 +108,35 @@ test("real trash hook and controls refuse operations without durable ports", asy
   assert.match(controls, /持久/);
 });
 
+test("soft delete and restore unlock without permanent purge port", async () => {
+  const messages: string[] = [];
+  const deleted: string[] = [];
+  const restored: string[] = [];
+  let trash: ReturnType<typeof exports.useAssetTrash>;
+  function Harness() {
+    trash = exports.useAssetTrash({
+      onDeleteAsset: (id) => {
+        deleted.push(id);
+      },
+      onRestoreAsset: (id) => {
+        restored.push(id);
+      },
+      setMessage: (message) => messages.push(message),
+    });
+    return null;
+  }
+  renderToStaticMarkup(createElement(Harness));
+  assert.equal(trash!.disabledReason, undefined);
+  assert.match(trash!.permanentDisabledReason ?? "", /引用检查/);
+  await trash!.handleSoftDelete(asset);
+  await trash!.handleRestore(asset.id);
+  await trash!.handlePermanentDelete(asset.id);
+  assert.deepEqual(deleted, [asset.id]);
+  assert.deepEqual(restored, [asset.id]);
+  assert.equal(messages.at(-1)?.includes("彻底"), false);
+  assert.match(messages.at(-1)!, /引用检查|暂不可用/);
+});
+
 test("real trash hook waits for the persistence acknowledgement and reports failed writes", async () => {
   const messages: string[] = [];
   let acknowledge!: () => void;

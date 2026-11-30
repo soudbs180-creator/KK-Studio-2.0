@@ -31,7 +31,6 @@ export default function SkillRecordCard({
     <article className="catalog-card skill-record-row" data-pencil-node="RhDiZ">
       <div className="skill-card-head">
         <div className="skill-card-title-group">
-          <UiIcon name="layout-dashboard" size={20} />
           <strong>{record.manifest.name}</strong>
         </div>
         <div className="skill-card-head-right">
@@ -138,9 +137,6 @@ export default function SkillRecordCard({
                 ? "已启用"
                 : "已停用"}
           </small>
-          <small className="skill-card-version">
-            {record.manifest.version} · {record.manifest.author}
-          </small>
         </div>
         <div className="catalog-page-actions">
           <button
@@ -173,6 +169,9 @@ export default function SkillRecordCard({
                 <p className="skill-instructions">{record.instructions}</p>
                 <h3>声明的权限</h3>
                 <p>{record.manifest.permissions.join("、") || "未声明权限"}</p>
+                <p>
+                  {record.manifest.version} · {record.manifest.author}
+                </p>
                 <button
                   type="button"
                   className="ui-button"

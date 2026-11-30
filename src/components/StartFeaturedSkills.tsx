@@ -1,4 +1,3 @@
-import UiIcon from "./UiIcon";
 import type { SkillRecord } from "../features/skills/index.ts";
 
 export function StartFeaturedSkills({
@@ -47,16 +46,10 @@ export function StartFeaturedSkills({
                 if (message) onFeedback(message);
               }}
             >
-              <span className="start-featured-skill-icon" aria-hidden="true">
-                <UiIcon name="sparkles" size={20} />
-              </span>
               <div className="start-featured-skill-body">
                 <strong>{record.manifest.name}</strong>
                 <p>{record.manifest.description}</p>
                 <div className="start-inspiration-meta">
-                  <small>
-                    v{record.manifest.version} · {record.manifest.author}
-                  </small>
                   <span>加入草稿 ›</span>
                 </div>
               </div>

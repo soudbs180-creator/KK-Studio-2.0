@@ -1,5 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { useAssetMediaSource } from "../../shared/useAssetMediaSource";
+import UiIcon from "../UiIcon";
 
 export function ImageComparisonStage({
   first,
@@ -36,7 +37,7 @@ export function ImageComparisonStage({
           <div className="compare-slider-image is-overlay">{first}</div>
           <span className="compare-divider" aria-hidden="true" />
           <span className="compare-handle" aria-hidden="true">
-            ↔
+            <UiIcon name="move-horizontal" size={16} />
           </span>
           <input
             className="compare-range"

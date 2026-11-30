@@ -9,6 +9,7 @@ import type { DesignCardWrite } from "../../domain/designCompositionWriteback.ts
 import type { ProjectCanvas } from "../../domain/projectCanvas";
 import type { CreationTask } from "../../features/creation/index.ts";
 import type { AgentCanvasBinding } from "./useAgentCanvasView";
+import type { TaskOverview } from "../taskOverview";
 
 /** Canvas host inputs, including the project-scoped Agent controller. */
 export interface CanvasProps {
@@ -36,6 +37,8 @@ export interface CanvasProps {
   chatOpen?: boolean;
   onOpenChat: () => void;
   onOpenTasks?: () => void;
+  taskOverview?: TaskOverview;
+  onTaskOverviewChange?: (overview: TaskOverview) => void;
   tasks?: CreationTask[];
   onCancelTask?: (taskId: string) => void;
   onRetryTask?: (taskId: string) => void;

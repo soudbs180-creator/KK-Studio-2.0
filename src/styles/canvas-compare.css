@@ -231,8 +231,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   border-radius: var(--kk-workspace-control-radius);
-  background: var(--kk-bg-card);
-  color: var(--kk-text-primary);
+  background: var(--kk-canvas-comparison-overlay);
+  color: var(--kk-canvas-comparison-overlay-text);
 }
 
 .compare-slider-stage {
@@ -301,10 +301,10 @@
   place-items: center;
   width: var(--compare-handle-size);
   height: var(--compare-handle-size);
-  border: var(--kk-border-width) solid var(--kk-border-default);
+  border: none;
   border-radius: var(--kk-button-radius);
-  background: var(--kk-button-primary-bg);
-  color: var(--kk-button-primary-text);
+  background: var(--kk-canvas-comparison-overlay);
+  color: var(--kk-canvas-comparison-overlay-text);
   translate: -50% -50%;
   pointer-events: none;
 }

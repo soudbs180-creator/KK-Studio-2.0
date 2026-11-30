@@ -4,7 +4,7 @@ import {
   emptySnapshot,
   CREATION_STORAGE_KEY,
 } from "../../src/features/creation/model";
-import { expandSidebar } from "./helpers";
+import { expandSidebar, openWorkspace } from "./helpers";
 
 for (const width of [1920, 390]) {
   test(`尚未开放的聊天入口说明原因 ${width}`, async ({ page }, testInfo) => {
@@ -132,22 +132,33 @@ test("受保护历史聊天可切换查看，重开仍保留原始快照", async
   );
 });
 
-test("素材未接持久垃圾箱时禁用操作，保留已归档原件", async ({
+test("素材垃圾箱可移入与还原，永久删除在引用检查完成前禁用", async ({
   page,
 }, testInfo) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "文件", exact: true }).click();
-  await page.getByRole("button", { name: "资产管理", exact: true }).click();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await openWorkspace(page);
+  await page.getByRole("button", { name: "资源管理", exact: true }).click();
   const panel = page.getByTestId("asset-panel");
-  await panel
-    .locator('input[type="file"]')
-    .setInputFiles("public/fixtures/demo/blue-hour.png");
-  const action = panel.getByRole("button", { name: /移入垃圾箱/ }).first();
-  await expect(action).toBeDisabled();
-  await expect(action).toHaveAttribute("title", /持久存储/);
+  await panel.getByRole("button", { name: "打开完整资产管理" }).click();
+  const chooser = page.waitForEvent("filechooser");
+  await panel.getByRole("button", { name: "导入", exact: true }).click();
+  await (await chooser).setFiles("public/fixtures/demo/blue-hour.png");
+  const card = panel.locator(".asset-card-wrapper").first();
+  const action = card.getByRole("button", { name: /移入垃圾箱/ });
+  await expect(action).toBeEnabled();
+  await card.hover();
+  await action.click();
+  await panel.getByRole("button", { name: "确认移入回收站" }).click();
+  await expect(panel).toContainText("素材已移入垃圾箱");
   await panel.getByRole("tab", { name: /垃圾箱/ }).click();
-  await expect(panel).toContainText("素材垃圾箱尚未接入持久存储");
+  const trashCard = panel.locator(".asset-card-wrapper").first();
+  await trashCard.hover();
+  const purge = trashCard.getByRole("button", { name: "彻底删除" });
+  await expect(purge).toBeDisabled();
+  await expect(purge).toHaveAttribute("title", /引用检查/);
+  await trashCard.getByRole("button", { name: "还原" }).click();
+  await expect(panel).toContainText("素材已还原");
   await page.screenshot({
-    path: testInfo.outputPath("disabled-asset-trash.png"),
+    path: testInfo.outputPath("asset-trash-soft-delete.png"),
   });
 });

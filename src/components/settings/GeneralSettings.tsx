@@ -169,7 +169,7 @@ export default function GeneralSettings({
         <section
           hidden={short && group !== "creation"}
           className="settings-general-section"
-          data-figma-node="4457:63564"
+          data-pencil-node="kKk2I"
           aria-labelledby="settings-creation-title"
         >
           <h3
@@ -229,7 +229,7 @@ export default function GeneralSettings({
         <div
           hidden={!showSystem}
           className="settings-general-version"
-          data-figma-node="655:142688"
+          data-pencil-node="pQjSj"
         >
           <div>
             <span className="settings-general-version-title">版本状态</span>

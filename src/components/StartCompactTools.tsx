@@ -13,7 +13,7 @@ type CompactProps = Omit<StartMediaControlsProps, "placement"> & {
 /** Figma 719:11857 keeps the phone action row to add, model, more and send. */
 export default function StartCompactTools({ menus, ...props }: CompactProps) {
   return (
-    <div className="start-compact-tools" data-figma-node="1096:62948">
+    <div className="start-compact-tools">
       <button
         type="button"
         className="start-more-button"

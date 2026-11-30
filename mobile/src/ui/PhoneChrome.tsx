@@ -21,10 +21,12 @@ export type PhoneTab = (typeof tabs)[number][0];
 export function PhoneHeader({
   title,
   back = false,
+  backPlate = false,
   action,
 }: {
   title: string;
   back?: boolean;
+  backPlate?: boolean;
   action?: React.ReactNode;
 }) {
   const colors = useTheme(),
@@ -46,6 +48,7 @@ export function PhoneHeader({
             quiet
             icon="back"
             label="返回"
+            style={backPlate ? { backgroundColor: colors.phoneSurface, borderRadius: 24 } : undefined}
             onPress={() =>
               router.canGoBack()
                 ? router.back()
@@ -160,27 +163,29 @@ export function PhoneDock({ active }: { active: PhoneTab }) {
           </Pressable>
         ))}
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="新创作"
-        disabled={busy}
-        onPress={() =>
-          void run(async () => {
-            await app.createProject("新创作");
-            router.navigate(mobilePath("landing"));
-          })
-        }
-        style={{
-          width: 52,
-          height: 52,
-          borderRadius: 26,
-          backgroundColor: t.text,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Icon name="plus" size={24} color={t.background} />
-      </Pressable>
+      {active !== "projects" && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="新创作"
+          disabled={busy}
+          onPress={() =>
+            void run(async () => {
+              await app.createProject("新创作");
+              router.navigate(mobilePath("landing"));
+            })
+          }
+          style={{
+            width: 52,
+            height: 52,
+            borderRadius: 26,
+            backgroundColor: t.text,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Icon name="plus" size={24} color={t.background} />
+        </Pressable>
+      )}
     </View>
   );
 }

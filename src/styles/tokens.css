@@ -62,7 +62,9 @@
   --kk-dimension-64: 4rem; /* Pencil fKree */
   --kk-dimension-432: 27rem; /* Pencil desktop preview */
   --kk-dimension-816: 51rem; /* Pencil zi6T6 */
+  --kk-dimension-42: 42px;
   --kk-dimension-48: 48px;
+  --kk-dimension-68: 68px;
   --kk-dimension-72: 72px;
   --kk-dimension-240: 15rem; /* Pencil P6nNl */
   --kk-dimension-360: 360px;
@@ -314,8 +316,15 @@
   --kk-extensions-page-width: 1200px;
   --kk-settings-general-shell-height: 674px;
   --kk-settings-general-shell-width: 816px; /* Pen hgib1 */
-  --kk-asset-manager-width: 900px; /* Pen GuAqj */
-  --kk-asset-manager-height: 696px;
+  --kk-asset-manager-width: 900px; /* Pen j7FfuS */
+  --kk-asset-manager-height: 696px; /* Pen j7FfuS */
+  --kk-asset-card-cover-w: 140px; /* Pen QdLdX/PMu2B */
+  --kk-asset-card-cover-h: 128px; /* Pen QdLdX/PMu2B */
+  --kk-asset-card-cover-ratio: 140 / 128; /* Pen QdLdX/PMu2B 无单位比例 */
+  --kk-asset-row-height: 72px; /* Pen ufoNk */
+  --kk-asset-row-thumb: 40px; /* Pen ufoNk/nu0dr */
+  --kk-asset-delete-confirm-width: 440px; /* Pen ijHrh */
+  --kk-asset-delete-confirm-summary-max: 160px;
   --kk-canvas-zoom-slot-width: 48px;
   --kk-canvas-view-slot-width: 116px;
   --kk-canvas-minimap-slot-width: 76px;
@@ -386,6 +395,12 @@
   /* Pen Co2by / KYIPR shared page header, excluding divider spacing. */
   --kk-project-library-header-height: 64px;
   --kk-project-resource-row-height: 52px;
+  --kk-project-library-folder-height: 54px;
+  --kk-project-library-cover-height: 156px;
+  --kk-project-library-section-gap: 18px;
+  --kk-project-library-card-inset: 10px;
+  --kk-project-library-title-line: 23px;
+  --kk-project-library-group-select-width: 94px;
   --kk-radius-combo: 10px;
   --kk-control-font-sm: 12px;
   --kk-control-font-md: 12px;
@@ -552,6 +567,11 @@
   --kk-sidebar-shell-pad-bottom: var(--kk-space-4);
   --kk-sidebar-shell-gap: var(--kk-space-4);
   --kk-sidebar-row-h: var(--kk-hit-touch);
+  /* Pen MAhFS / pc_29：侧栏项目行 44 高（含 4 内边距），标题单行悬停横滑。 */
+  --kk-sidebar-project-row-h: var(--kk-hit-touch);
+  --kk-sidebar-project-row-pad: var(--kk-space-1);
+  --kk-sidebar-project-row-gap: var(--kk-space-1);
+  --kk-sidebar-project-title-line: var(--kk-line-body);
   --kk-sidebar-row-gap: var(--kk-space-2);
   --kk-sidebar-stack-h: var(--kk-sidebar-desktop-stack-h);
   --kk-sidebar-label-font: var(--kk-font-body);
@@ -577,6 +597,8 @@
   --kk-canvas-view-font: var(--kk-font-caption);
   --kk-canvas-view-line: var(--kk-line-caption);
   --kk-canvas-view-weight: var(--kk-font-weight-body-strong);
+  --kk-canvas-comparison-overlay: color-mix(in srgb, var(--kk-bg-app) 55%, transparent);
+  --kk-canvas-comparison-overlay-text: var(--kk-text-primary);
   --kk-canvas-nav-control: var(--kk-control-h-md);
   --kk-canvas-nav-zoom-width: var(--kk-canvas-zoom-slot-width);
   --kk-canvas-nav-map-width: var(--kk-canvas-minimap-slot-width);
@@ -599,7 +621,7 @@
   --kk-conversation-header-control: var(--kk-control-h-md);
   --kk-conversation-panel-width: var(--kk-conversation-panel-default-width);
   --kk-conversation-panel-inset: var(--kk-space-4);
-  --kk-conversation-panel-padding: var(--kk-space-3);
+  --kk-conversation-panel-padding: var(--kk-space-4); /* Pen WQFOz pad 16 */
   --kk-conversation-panel-gap: var(--kk-space-3);
   --kk-conversation-panel-radius: var(--kk-radius-lg);
 
@@ -743,6 +765,11 @@
   --kk-home-layout-section-gap: var(--kk-space-5);
   --kk-home-layout-hero-gap: var(--kk-control-tab-px);
   --kk-home-layout-shell-inset: var(--kk-space-3);
+  --kk-home-titlebar-inset: var(--kk-layout-gutter-sm);
+  --kk-home-titlebar-brand-width: var(--kk-dimension-68);
+  --kk-home-titlebar-brand-gap: var(--kk-control-h-md);
+  --kk-home-titlebar-menu-width: var(--kk-dimension-42);
+  --kk-home-titlebar-control-gap: var(--kk-space-1);
   --kk-compact-shell-inset: var(--kk-space-3);
   --kk-compact-shell-nav-reserve: var(--kk-navigation-compact-reserve);
   --kk-compact-nav-height: var(--kk-navigation-compact-height);
@@ -890,7 +917,7 @@
   --kk-panel-radius: var(--kk-radius-panel);
   --kk-toolbar-h: var(--kk-toolbar-height);
   /* Registered task workbench shell; selection cards are content, not standard buttons. */
-  --kk-task-workbench-width: 1100px;
+  --kk-task-workbench-width: 1480px;
   --kk-task-workbench-height: 760px;
   --kk-task-queue-width: 220px;
   /* Readable task popover from the 2026-10-10 UI review; shared HUD shell. */

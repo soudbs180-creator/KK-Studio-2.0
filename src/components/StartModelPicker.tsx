@@ -3,6 +3,7 @@ import {
   type ModelSelection,
 } from "../domain/modelSelection";
 import { selectedModelLabel } from "../features/models/index.ts";
+import BrandLogo from "./BrandLogo";
 import ModelPickerMenu from "./ModelPickerMenu";
 import UiIcon from "./UiIcon";
 
@@ -34,7 +35,11 @@ export default function StartModelPicker({
         title={label}
         onClick={onToggle}
       >
-        <UiIcon name="package" size={12} />
+        {selection.source === "api" ? (
+          <BrandLogo variant="app" className="start-model-mark" />
+        ) : (
+          <UiIcon name="package" size={12} />
+        )}
         <span>{label || "选模型"}</span>
       </button>
       {open && (

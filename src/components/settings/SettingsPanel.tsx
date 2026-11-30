@@ -184,8 +184,7 @@ export default function SettingsPanel({
         data-settings-tier={getSettingsTier(section)}
         data-navigation={navigation}
         aria-busy={busy}
-        data-figma-node="47:185"
-        data-pencil-node="hgib1"
+        data-pencil-node="gsYD1"
       >
         <div className="settings-phone-navigation">
           <Button

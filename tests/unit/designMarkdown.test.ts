@@ -67,7 +67,7 @@ test("integration preserves approved runtime tokens and registered dimensions", 
   // Includes the 5-step Pen 00/01 surface luminance hierarchy & desktop redraw dimensions.
   assert.match(source, /--kk-stage-matte: var\(--kk-dark-1\);/);
   const approvedHash =
-    "e2e54833e14dfdde53002d32055beb608f749c7f4be1af4d7d5287233480f54a";
+    "11299430902dbbb5f9f02e6d0debea3e627cc925d7a67c991fdf313ce4e236b6";
   assert.equal(
     createHash("sha256").update(source.replace(/\r\n/g, "\n")).digest("hex"),
     approvedHash,
@@ -83,6 +83,17 @@ test("integration preserves approved runtime tokens and registered dimensions", 
     for (const accent of ACCENTS) {
       const token = themeTokens(theme, accent);
       assert.equal(token("--kk-conversation-panel-default-width"), "472px");
+      assert.equal(token("--kk-home-titlebar-inset"), "20px");
+      assert.equal(token("--kk-home-titlebar-brand-width"), "68px");
+      assert.equal(token("--kk-home-titlebar-brand-gap"), "32px");
+      assert.equal(token("--kk-home-titlebar-menu-width"), "42px");
+      assert.equal(token("--kk-home-titlebar-control-gap"), "4px");
+      assert.equal(token("--kk-project-library-folder-height"), "54px");
+      assert.equal(token("--kk-project-library-cover-height"), "156px");
+      assert.equal(token("--kk-project-library-section-gap"), "18px");
+      assert.equal(token("--kk-project-library-card-inset"), "10px");
+      assert.equal(token("--kk-project-library-title-line"), "23px");
+      assert.equal(token("--kk-project-library-group-select-width"), "94px");
       assert.equal(token("--kk-settings-detail-width"), "680px");
       // Pen kKk2I/t8Wxd: the shell and its children have different sizes.
       assert.equal(token("--kk-settings-stepper-w"), "160px");
@@ -132,6 +143,10 @@ test("integration preserves approved runtime tokens and registered dimensions", 
       assert.equal(token("--kk-sidebar-shell-pad-bottom"), "16px");
       assert.equal(token("--kk-sidebar-shell-gap"), "16px");
       assert.equal(token("--kk-sidebar-row-h"), "44px");
+      assert.equal(token("--kk-sidebar-project-row-h"), "44px");
+      assert.equal(token("--kk-sidebar-project-row-pad"), "4px");
+      assert.equal(token("--kk-sidebar-project-row-gap"), "4px");
+      assert.equal(token("--kk-sidebar-project-title-line"), "24px");
       assert.equal(token("--kk-sidebar-row-gap"), "8px");
       assert.equal(token("--kk-sidebar-stack-h"), "148px");
       assert.equal(token("--kk-sidebar-label-font"), "16px");
@@ -153,6 +168,11 @@ test("integration preserves approved runtime tokens and registered dimensions", 
       assert.equal(token("--kk-settings-general-shell-width"), "816px");
       assert.equal(token("--kk-asset-manager-width"), "900px");
       assert.equal(token("--kk-asset-manager-height"), "696px");
+      assert.equal(token("--kk-asset-card-cover-w"), "140px");
+      assert.equal(token("--kk-asset-card-cover-h"), "128px");
+      assert.equal(token("--kk-asset-card-cover-ratio"), "140 / 128");
+      assert.equal(token("--kk-asset-row-height"), "72px");
+      assert.equal(token("--kk-asset-row-thumb"), "40px");
       assert.equal(token("--kk-canvas-add-menu-width"), "288px");
       assert.equal(token("--kk-canvas-add-menu-row-height"), "48px");
       assert.equal(token("--kk-canvas-minimap-width"), "15rem");

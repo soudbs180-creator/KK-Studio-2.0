@@ -237,9 +237,6 @@ export default function SkillsPage({
                   >
                     浏览模板
                   </button>
-                  <p className="skill-permissions">
-                    启用技能不会执行脚本。应用前可在更多操作中查看指令。
-                  </p>
                 </>
               ) : view === "plugins" ? (
                 <PluginManagerSettings onFeedback={setStatus} />

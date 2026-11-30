@@ -11,22 +11,20 @@ import type { StagePlanActions } from "./TaskWorkbenchStages";
 import {
   resolveWorkbenchTab,
   visibleWorkbenchTabs,
+  WORKBENCH_TAB_LABELS,
   type WorkbenchTab,
 } from "./TaskWorkbenchVisibility";
 import UiIcon from "./UiIcon";
 import { Button, Badge } from "./ui";
+import {
+  matchesTaskFilter,
+  matchesTaskQuery,
+  TASK_FILTERS,
+  type TaskOverview,
+} from "./taskOverview";
 import ProjectVisualInputs, {
   type ProjectVisualInputActions,
 } from "./ProjectVisualInputs";
-
-const TAB_LABELS: Record<WorkbenchTab, string> = {
-  queue: "Queue",
-  prompt: "Prompt",
-  generate: "Generate",
-  review: "Review",
-  export: "Export",
-  plan: "Plan",
-};
 
 export default function TaskWorkbench({
   project,
@@ -38,6 +36,9 @@ export default function TaskWorkbench({
   onResumeTask,
   onRetryTask,
   onRetryOutput,
+  overview,
+  onOverviewChange,
+  onQueryTask,
   onCommentsChange,
   onStageDecision,
   onExecuteStage,
@@ -56,15 +57,25 @@ export default function TaskWorkbench({
   onResumeTask: (taskId: string) => void;
   onRetryTask: (taskId: string) => void;
   onRetryOutput: (taskId: string, outputIndex: number) => void;
+  overview: TaskOverview;
+  onOverviewChange: (overview: TaskOverview) => void;
+  onQueryTask?: (taskId: string) => Promise<void>;
   onCommentsChange: (comments: ReviewComment[]) => void;
   visualInputActions?: ProjectVisualInputActions;
 } & StagePlanActions) {
-  const [tab, setTab] = useState<WorkbenchTab>("queue");
+  const [tab, setTab] = useState<WorkbenchTab>(
+    overview.taskId ? "generate" : "queue",
+  );
   const [visualInputsOpen, setVisualInputsOpen] = useState(false);
   const [preferredPlanId, setPreferredPlanId] = useState("");
-  const [selectedId, setSelectedId] = useState(project?.tasks.at(-1)?.id ?? "");
-  const tasks = project?.tasks ?? [];
-  const selected = tasks.find((task) => task.id === selectedId) ?? tasks.at(-1);
+  const allTasks = project?.tasks ?? [];
+  const tasks = allTasks.filter(
+    (task) =>
+      matchesTaskFilter(task.status, overview.filter) &&
+      matchesTaskQuery(task, statusLabel(task), overview.query),
+  );
+  const selected =
+    tasks.find((task) => task.id === overview.taskId) ?? tasks.at(-1);
   const outputs = selected ? outputsFor(selected) : [];
   const tabs = useMemo(() => visibleWorkbenchTabs(), []);
   const activeTab = resolveWorkbenchTab(tab);
@@ -83,7 +94,7 @@ export default function TaskWorkbench({
     <section
       className="task-workbench"
       data-testid="task-workbench"
-      data-pencil-node="j1zGwg"
+      data-pencil-node="Zbjui"
     >
       <header className="task-workbench-header" data-pencil-node="ecq9a">
         <div>
@@ -109,6 +120,33 @@ export default function TaskWorkbench({
             <span>任务队列</span>
             <strong>{tasks.length}</strong>
           </div>
+          {allTasks.length > 0 && (
+            <div className="task-workbench-find">
+              <input
+                type="search"
+                aria-label="搜索任务"
+                placeholder="搜索任务"
+                value={overview.query}
+                onChange={(event) =>
+                  onOverviewChange({ ...overview, query: event.target.value })
+                }
+              />
+              <select
+                aria-label="任务状态"
+                value={overview.filter}
+                onChange={(event) => {
+                  const filter = TASK_FILTERS.find(
+                    (item) => item === event.target.value,
+                  );
+                  if (filter) onOverviewChange({ ...overview, filter });
+                }}
+              >
+                {TASK_FILTERS.map((filter) => (
+                  <option key={filter}>{filter}</option>
+                ))}
+              </select>
+            </div>
+          )}
           {tasks.length ? (
             tasks.map((task) => (
               <button
@@ -116,7 +154,9 @@ export default function TaskWorkbench({
                 key={task.id}
                 className={`task-queue-item ${selected?.id === task.id ? "is-selected" : ""}`}
                 aria-pressed={selected?.id === task.id}
-                onClick={() => setSelectedId(task.id)}
+                onClick={() =>
+                  onOverviewChange({ ...overview, taskId: task.id })
+                }
               >
                 <span>{task.model || "未选模型"}</span>
                 <Badge height="16px" variant="neutral">
@@ -126,10 +166,12 @@ export default function TaskWorkbench({
             ))
           ) : (
             <p className="task-queue-empty">
-              暂无任务。连接模型后可从画布提交。
+              {allTasks.length
+                ? "没有匹配的任务"
+                : "暂无任务。连接模型后可从画布提交。"}
             </p>
           )}
-          {!tasks.length && activeTab !== "plan" && (
+          {!allTasks.length && activeTab !== "plan" && (
             <Button
               type="button"
               heightTier="40px"
@@ -152,7 +194,11 @@ export default function TaskWorkbench({
                     type="button"
                     key={entry.id}
                     onClick={() => {
-                      setSelectedId(entry.sourceTaskId);
+                      onOverviewChange({
+                        taskId: entry.sourceTaskId,
+                        filter: "全部",
+                        query: "",
+                      });
                       setTab(
                         isFeatureEntryEnabled("tasks/export")
                           ? "export"
@@ -186,7 +232,7 @@ export default function TaskWorkbench({
                   className={activeTab === value ? "is-active" : ""}
                   onClick={() => setTab(value)}
                 >
-                  {TAB_LABELS[value]}
+                  {WORKBENCH_TAB_LABELS[value]}
                 </button>
               ))}
             </div>
@@ -216,6 +262,7 @@ export default function TaskWorkbench({
             onResumeTask={onResumeTask}
             onRetryTask={onRetryTask}
             onRetryOutput={onRetryOutput}
+            onQueryTask={onQueryTask}
             gates={gates}
             comments={project?.reviewComments ?? []}
             onCommentsChange={onCommentsChange}

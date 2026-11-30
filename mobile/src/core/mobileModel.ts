@@ -3,6 +3,7 @@ import type {
   CreationTask,
 } from "@kk-studio/creation-contracts";
 import type { MobileComfyCapture } from "./comfyModel.ts";
+import type { ManualMemory } from "./manualMemory.ts";
 
 export interface MobileMessage {
   id: string;
@@ -148,6 +149,7 @@ export interface MobileSnapshot {
   preferences: { theme: "system" | "light" | "dark" };
   assets: MobileAsset[];
   library?: MobileLibraryEntry[];
+  manualMemories?: ManualMemory[];
 }
 export function newMobileDraft(now: number): CreationDraft {
   return {

@@ -24,6 +24,7 @@ import {
   type MemoryStoreFile,
   type MemorySummaryEntry,
   type MemoryTurnOrigin,
+  type MemoryType,
   MEMORY_CONTENT_MAX_LENGTH,
   MEMORY_RECORDS_MAX,
 } from "./types.ts";
@@ -421,6 +422,52 @@ export class MemoryService {
       expectedFingerprint,
       assertCurrent,
     );
+  }
+
+  async addManualRecord(
+    content: string,
+    memoryType: MemoryType,
+    namespace = "global",
+  ): Promise<MemoryStoreFile> {
+    const text = content.trim();
+    if (!text || text.length > MEMORY_CONTENT_MAX_LENGTH)
+      throw new Error(
+        `请输入 1 至 ${MEMORY_CONTENT_MAX_LENGTH} 字的记忆内容。`,
+      );
+    if (containsSensitiveCredential(text))
+      throw new Error("记忆不能包含凭据，请移除敏感内容。");
+    const fingerprint = await fingerprintFor(text);
+    return this.enqueueMutation(async () => {
+      const storage = this.scopedStorage(namespace);
+      const mode = await storage.mode();
+      if (mode === "shared-readonly" || mode === "locked")
+        throw new Error("当前记忆目录不可写。请检查共享目录授权。");
+      const store = await storage.read();
+      if (!this.isEnabled()) throw new Error("请先开启「允许使用记忆」。");
+      if (store.records.some((record) => record.fingerprint === fingerprint))
+        throw new Error("当前范围已有相同的记忆，请查看列表。");
+      if (store.records.length >= MEMORY_RECORDS_MAX)
+        throw new Error("记忆条目已达上限。");
+      const timestamp = this.now().toISOString();
+      const record: MemoryRecord = {
+        id: crypto.randomUUID(),
+        content: text,
+        memoryType,
+        confidence: 1,
+        fingerprint,
+        source: "manual_user",
+        provenance: "manual_event",
+        createdAt: timestamp,
+        updatedAt: timestamp,
+        active: true,
+      };
+      const saved = await storage.write(
+        { ...store, records: [...store.records, record] },
+        store,
+      );
+      this.mutationVersion += 1;
+      return saved;
+    });
   }
 
   deleteRecord(

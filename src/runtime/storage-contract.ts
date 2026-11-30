@@ -8,6 +8,7 @@ export const BROWSER_STORAGE_KEYS = {
   modelProvider: MODEL_PROVIDER_STORAGE_KEY,
   providerConnections: "kk-studio-next:provider-connections:v1",
   assetCollections: "kk-studio-next:asset-collections:v1",
+  assetTrash: "kk-studio-next:asset-trash:v1",
   collectionPositions: "kk-studio-next:collection-position:v1",
   companion: "kk-studio-next:companion:v1",
   gatewayRouting: "kk-studio-next:gateway-routing:v1",

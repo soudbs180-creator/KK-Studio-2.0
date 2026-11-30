@@ -3,6 +3,15 @@ import { isFeatureEntryEnabled } from "../app/featureFlags.ts";
 export type WorkbenchTab =
   "queue" | "prompt" | "generate" | "review" | "export" | "plan";
 
+export const WORKBENCH_TAB_LABELS: Record<WorkbenchTab, string> = {
+  queue: "Queue",
+  prompt: "Prompt",
+  generate: "Generate",
+  review: "Review",
+  export: "Export",
+  plan: "Plan",
+};
+
 const CORE_WORKBENCH_TABS: WorkbenchTab[] = [
   "queue",
   "prompt",

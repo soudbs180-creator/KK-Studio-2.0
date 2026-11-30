@@ -780,3 +780,20 @@
   color: var(--text-secondary);
   font-weight: var(--kk-font-weight-body-strong);
 }
+.canvas-hud .task-panel:not(.is-expanded) {
+  height: auto;
+  max-height: var(--task-panel-available-height);
+}
+.canvas-hud .task-panel.is-expanded .task-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.canvas-hud .task-panel-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--kk-workspace-gap);
+  flex-shrink: 0;
+}
+.canvas-hud .task-panel-actions .task-workbench-link {
+  min-height: var(--kk-control-h-lg);
+  width: 100%;
+}

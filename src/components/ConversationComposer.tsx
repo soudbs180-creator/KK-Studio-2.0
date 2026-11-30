@@ -101,7 +101,7 @@ export default function ConversationComposer({
     <form
       ref={formRef}
       className="chat-composer composer-surface"
-      data-node-id="407:29310"
+      data-pencil-node="cmpf_3y"
       onSubmit={async (e) => {
         e.preventDefault();
         if (

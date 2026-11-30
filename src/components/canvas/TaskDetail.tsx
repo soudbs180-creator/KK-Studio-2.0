@@ -51,7 +51,7 @@ export default function TaskDetail({
           type="button"
           aria-label="关闭任务详情"
           onClick={close}
-          data-figma-node="1164:16172"
+          data-pencil-node="EaTKL"
         >
           <UiIcon name="close" size={16} />
         </button>

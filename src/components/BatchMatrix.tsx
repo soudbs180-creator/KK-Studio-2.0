@@ -21,14 +21,41 @@ export default function BatchMatrix({
   tasks,
   outputs,
   onRetryOutput,
+  onQueryTask,
 }: {
   task: CreationTask;
   tasks?: readonly CreationTask[];
   outputs: CreationTaskOutput[];
   onRetryOutput: (taskId: string, outputIndex: number) => void;
+  onQueryTask?: (taskId: string) => Promise<void>;
 }) {
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [loadError, setLoadError] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState<number>();
+  const [querying, setQuerying] = useState(false);
+  const [queryError, setQueryError] = useState(false);
+  const selected =
+    outputs.find((output) => output.index === selectedIndex) ??
+    outputs.find((output) => output.status === "unknown") ??
+    outputs[0];
+  const canQuery =
+    onQueryTask &&
+    task.kind === "video" &&
+    ["unknown", "partial", "interrupted"].includes(task.status) &&
+    selected?.status === "unknown" &&
+    selected.mediaReceipt?.acceptance === "accepted";
+  async function queryOriginal() {
+    if (!canQuery || querying) return;
+    setQueryError(false);
+    setQuerying(true);
+    try {
+      await onQueryTask(task.id);
+    } catch {
+      setQueryError(true);
+    } finally {
+      setQuerying(false);
+    }
+  }
   const retryableIndices = new Set(retryableOutputIndices(task, outputs));
   const availability = taskRetryAvailability(task, tasks);
   const availableIndices = new Set(availability.indices);
@@ -80,7 +107,7 @@ export default function BatchMatrix({
   return (
     <div className="batch-matrix" aria-label="Batch Matrix">
       <div className="batch-matrix-header">
-        <h3>Batch Matrix</h3>
+        <h3>批次输出</h3>
         <span>
           {outputs.length} 个输出
           {availableIndices.size > 0 && " · 单项可重试"}
@@ -125,68 +152,105 @@ export default function BatchMatrix({
         </p>
       )}
       {loadError && <p role="status">本地预览读取失败，素材标识仍保留。</p>}
-      <div className="batch-grid">
-        {outputs.map((output) => (
-          <div className={`batch-cell is-${output.status}`} key={output.index}>
-            <span className="batch-cell-index">
-              {String(output.index + 1).padStart(2, "0")}
-            </span>
-            {output.assetId && previews[output.assetId] && (
+      <div className="batch-split">
+        <div className="batch-grid">
+          {outputs.map((output) => (
+            <div
+              className={`batch-cell is-${output.status}`}
+              key={output.index}
+            >
+              <button
+                type="button"
+                className="batch-cell-select"
+                aria-pressed={selected?.index === output.index}
+                onClick={() => setSelectedIndex(output.index)}
+              >
+                输出 {String(output.index + 1).padStart(2, "0")}
+              </button>
+              <strong>
+                {output.status === "succeeded"
+                  ? "成功"
+                  : output.status === "failed"
+                    ? "失败"
+                    : output.status === "cancelled"
+                      ? "取消"
+                      : output.status === "running"
+                        ? "生成中"
+                        : output.status === "unknown"
+                          ? "受理状态不明"
+                          : "等待"}
+              </strong>
+              {output.status === "unknown" && output.error && (
+                <small>{output.error}</small>
+              )}
+              {retryableIndices.has(output.index) && (
+                <button
+                  type="button"
+                  className="kk-button kk-button--secondary"
+                  disabled={!availableIndices.has(output.index)}
+                  title={
+                    !availableIndices.has(output.index)
+                      ? availability.blockedReason
+                      : undefined
+                  }
+                  onClick={() => onRetryOutput(task.id, output.index)}
+                >
+                  单项重试
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+        {selected && (
+          <section
+            className="batch-output-details"
+            aria-label="所选输出 · 执行详情"
+            data-pencil-node="sUwVx"
+          >
+            <h3>
+              输出 {String(selected.index + 1).padStart(2, "0")} · 执行详情
+            </h3>
+            {selected.assetId && previews[selected.assetId] && (
               <img
                 className="batch-preview"
-                src={previews[output.assetId]}
-                alt={`输出 ${output.index + 1}`}
+                src={previews[selected.assetId]}
+                alt={`输出 ${selected.index + 1}`}
               />
             )}
-            <strong>
-              {output.status === "succeeded"
-                ? "成功"
-                : output.status === "failed"
-                  ? "失败"
-                  : output.status === "cancelled"
-                    ? "取消"
-                    : output.status === "running"
-                      ? "生成中"
-                      : output.status === "unknown"
-                        ? "受理状态不明"
-                        : "等待"}
-            </strong>
             <dl className="batch-output-meta">
-              <dt>assetId</dt>
-              <dd title={output.assetId}>{output.assetId ?? "等待归档"}</dd>
+              <dt>状态</dt>
+              <dd>{outputStates[selected.status]}</dd>
+              <dt>素材</dt>
+              <dd title={selected.assetId}>{selected.assetId ?? "等待归档"}</dd>
               <dt>模型</dt>
-              <dd>{output.model || task.model}</dd>
+              <dd>{selected.model || task.model}</dd>
               <dt>连接</dt>
-              <dd title={task.providerConnectionId}>
-                {output.provider ?? task.providerName ?? "未绑定"}
-              </dd>
+              <dd>{selected.provider ?? task.providerName ?? "未绑定"}</dd>
               <dt>Prompt Hash</dt>
-              <dd title={output.promptHash}>
-                {output.promptHash ?? "等待编译"}
+              <dd title={selected.promptHash}>
+                {selected.promptHash ?? "等待编译"}
               </dd>
             </dl>
-            <details>
-              <summary>查看提示词</summary>
-              <p>{task.prompt}</p>
-            </details>
-            {output.error && <small>{output.error}</small>}
-            {retryableIndices.has(output.index) && (
+            {selected.error && <p>{selected.error}</p>}
+            {selected.status === "unknown" && (
+              <p>原请求可能已经受理。请先核对供应商回执，再决定下一步。</p>
+            )}
+            {canQuery && (
               <button
                 type="button"
                 className="kk-button kk-button--secondary"
-                disabled={!availableIndices.has(output.index)}
-                title={
-                  !availableIndices.has(output.index)
-                    ? availability.blockedReason
-                    : undefined
-                }
-                onClick={() => onRetryOutput(task.id, output.index)}
+                data-kk-action="tasks.query-original"
+                disabled={querying}
+                onClick={() => void queryOriginal()}
               >
-                单项重试
+                {querying ? "正在查询…" : "查询原任务"}
               </button>
             )}
-          </div>
-        ))}
+            {queryError && (
+              <p role="alert">查询失败。任务状态和已有素材仍可查看。</p>
+            )}
+          </section>
+        )}
       </div>
     </div>
   );

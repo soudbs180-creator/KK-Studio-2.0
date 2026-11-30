@@ -880,6 +880,7 @@ test("项目区支持筛选、排序和创建文件夹入口", async ({ page }) 
 
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await expect(page.locator(".project-library-action").first()).toBeVisible();
+  await page.getByRole("button", { name: "导入项目…", exact: true }).click();
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "上传文件", exact: true }).click();
   const original = Buffer.from([0, 255, 13, 10, 42]);

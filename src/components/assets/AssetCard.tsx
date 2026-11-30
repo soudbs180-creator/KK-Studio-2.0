@@ -7,12 +7,14 @@ import type { AssetArchiveState } from "../../features/creation/index.ts";
 export default function AssetCard({
   asset,
   selected,
+  view = "grid",
   onSelect,
   onOpen,
   loadPreview,
 }: {
   asset: Asset;
   selected: boolean;
+  view?: "grid" | "list";
   onSelect: () => void;
   onOpen: () => void;
   loadPreview?: AssetArchiveState["loadPreview"];
@@ -78,6 +80,7 @@ export default function AssetCard({
     <button
       ref={host}
       className="asset-card"
+      data-pencil-node={view === "list" ? "ufoNk" : "QdLdX"}
       data-asset-key={asset.id}
       draggable={
         ["image", "audio", "video"].includes(asset.type) &&

@@ -280,8 +280,7 @@
   .catalog-page-search {
     width: 100%;
   }
-  .catalog-card-grid,
-  .project-grid {
+  .catalog-card-grid:not(.skill-template-grid) {
     grid-template-columns: minmax(0, 1fr);
   }
   .catalog-page-actions {

@@ -9,9 +9,9 @@
 
 .start-page {
   background: var(--bg-app);
-  /* Figma 9:3: the page starts directly below the shared application rail. */
+  /* Pen BdD4P / kipYb：尺寸由 pen-workspace + tokens 接管，此处只保留布局壳。 */
   inset: 0;
-  padding: 0 10px 0 0;
+  padding: 0;
   overflow-x: hidden;
   overflow-y: auto;
   border: 1px solid var(--border-default);
@@ -19,13 +19,13 @@
 }
 .start-hero {
   position: relative;
-  margin-top: 56px;
+  margin-top: 0;
   left: 0;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--kk-space-5);
+  gap: var(--kk-home-layout-hero-gap);
   text-align: center;
 }
 .start-release {
@@ -34,20 +34,20 @@
 .start-brand {
   display: flex;
   flex-direction: column;
-  gap: var(--kk-space-3);
+  gap: var(--kk-home-brand-gap);
   align-items: center;
-  width: min(100%, 1052.333px);
-  padding-top: 44.432px;
+  width: auto;
+  padding-top: 0;
   margin: 0;
 }
 .start-brand img {
-  width: 64px;
-  height: 64px;
+  width: var(--kk-home-brand-logo);
+  height: var(--kk-home-brand-logo);
   object-fit: contain;
 }
 .start-brand h1 {
-  font-size: 40px;
-  line-height: 48px;
+  font-size: var(--kk-home-brand-title-size);
+  line-height: var(--kk-home-brand-title-line);
   letter-spacing: 0;
   color: var(--text-primary);
 }
@@ -787,9 +787,39 @@
 }
 .project-library-actions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 224px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--kk-workspace-row-gap);
   margin-bottom: 28px;
+}
+.project-library-import {
+  position: relative;
+}
+.project-library-import > button {
+  width: 100%;
+  height: 100%;
+}
+.project-library-import-options {
+  position: absolute;
+  z-index: var(--kk-z-floating-panel);
+  inset: 100% 0 auto auto;
+  display: grid;
+  gap: var(--kk-workspace-small-gap);
+  width: min(16rem, calc(100vw - 2rem));
+  padding: var(--kk-workspace-gap);
+  border: var(--kk-border-width) solid var(--kk-border-default);
+  border-radius: var(--kk-workspace-control-radius);
+  background: var(--kk-bg-surface);
+  box-shadow: var(--ui-shadow);
+}
+.project-library-import-options .ui-button {
+  min-height: var(--kk-control-h-lg);
+  justify-content: flex-start;
+  text-align: left;
+}
+.project-library-import-options small {
+  padding: var(--kk-workspace-gap);
+  color: var(--kk-text-secondary);
+  font-size: var(--kk-workspace-caption-font);
 }
 .project-library-action {
   min-height: var(--kk-project-action-height);
@@ -879,8 +909,23 @@
 }
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  grid-template-columns: repeat(var(--project-columns, 1), minmax(0, 1fr));
   gap: var(--ui-space-4);
+}
+@media (min-width: 40rem) {
+  .project-grid {
+    --project-columns: 2;
+  }
+}
+@media (min-width: 56.25rem) {
+  .project-grid {
+    --project-columns: 3;
+  }
+}
+@media (min-width: 75.0625rem) {
+  .project-grid {
+    --project-columns: 4;
+  }
 }
 .project-library-card {
   position: relative;
@@ -920,6 +965,48 @@
 .project-library-card .project-entry {
   margin: var(--kk-space-3);
 }
+/* Pen pOZYF 项目卡标题：单行；超出后悬停横向滑动（同侧栏 MAhFS / 用户口径）。 */
+.project-library-card .project-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: var(--kk-sidebar-project-row-h);
+  min-height: var(--kk-sidebar-project-row-h);
+  padding: var(--kk-sidebar-project-row-pad);
+  gap: var(--kk-sidebar-project-row-gap);
+  white-space: nowrap;
+  font-size: var(--kk-font-body);
+  line-height: var(--kk-sidebar-project-title-line);
+  font-weight: var(--kk-workspace-body-weight);
+}
+.project-library-card .project-link-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.project-library-card .project-link-title-text {
+  display: inline-block;
+  white-space: nowrap;
+  transform: translateX(0);
+  transition: transform var(--kk-title-scroll-duration, 1.2s) linear;
+}
+.project-library-card
+  .project-link:hover
+  .project-link-title[data-overflow="1"]
+  .project-link-title-text,
+.project-library-card
+  .project-link:focus-visible
+  .project-link-title[data-overflow="1"]
+  .project-link-title-text {
+  transform: translateX(calc(-1 * var(--kk-title-overflow, 0px)));
+}
+.project-library-card .project-pin,
+.project-library-card .project-more {
+  flex: 0 0 var(--kk-control-h-md);
+  width: var(--kk-control-h-md);
+  height: var(--kk-control-h-md);
+}
 .project-library-group-controls {
   display: flex;
   flex-wrap: wrap;
@@ -942,6 +1029,100 @@
 .project-library-group-controls input {
   height: var(--kk-input-h);
   background: var(--kk-bg-input);
+}
+.project-library-group-controls > label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kk-workspace-row-gap);
+}
+.project-library-group-controls .kk-inline-select {
+  min-inline-size: var(--kk-project-library-group-select-width);
+  justify-content: space-between;
+  padding-inline: var(--kk-workspace-row-gap);
+  border-width: 0;
+  color: var(--kk-text-secondary);
+}
+.project-library-folder-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--kk-workspace-row-gap);
+}
+.project-library-folder-shortcut {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--kk-project-library-card-inset);
+  min-block-size: var(--kk-project-library-folder-height);
+  padding-inline: var(--kk-workspace-inset);
+  border-radius: var(--kk-menu-radius);
+  background: var(--kk-bg-surface);
+  color: var(--kk-text-secondary);
+  text-align: start;
+}
+.project-library-folder-shortcut:is(:hover, [aria-pressed="true"]) {
+  background: var(--kk-neutral-selected);
+}
+.project-library-folder-shortcut > span:not(.ui-icon) {
+  display: grid;
+  gap: var(--kk-control-inset);
+}
+.project-library-folder-shortcut strong,
+.project-library-folder-shortcut small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.project-library-folder-shortcut strong,
+.project-library-recent-heading h2 {
+  color: var(--kk-text-primary);
+  font-size: var(--kk-home-recent-title-font);
+  font-weight: var(--kk-home-recent-title-weight);
+  line-height: var(--kk-home-recent-title-line);
+}
+.project-library-folder-shortcut small {
+  font-size: var(--kk-home-recent-meta-font);
+  line-height: var(--kk-home-recent-meta-line);
+}
+.project-library-recent {
+  display: grid;
+  gap: var(--kk-project-library-section-gap);
+}
+.project-library-content > .project-library-recent:not(:first-child) {
+  margin-block-start: var(--kk-project-library-section-gap);
+}
+.project-library-recent-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--kk-workspace-gap);
+  min-block-size: var(--kk-workspace-pad);
+  color: var(--kk-text-secondary);
+  font-size: var(--kk-workspace-caption-font);
+  line-height: var(--kk-control-tab-line);
+}
+.project-library-recent-heading h2 {
+  margin: 0;
+}
+.project-library-clear-search {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--kk-control-h-md);
+  block-size: var(--kk-control-h-md);
+  border-radius: var(--kk-button-radius);
+  color: var(--kk-text-secondary);
+}
+.catalog-page-search-field {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: inherit;
+  min-width: 0;
+}
+.project-library-clear-search:hover {
+  background: var(--kk-control-surface-hover);
+  color: var(--kk-text-primary);
 }
 .catalog-folder-mark {
   font-size: 54px;
@@ -1095,9 +1276,6 @@
   .catalog-card-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   }
-  .project-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  }
   .project-library-hero {
     padding-right: 24px;
   }
@@ -1142,8 +1320,7 @@
   .catalog-page-search {
     width: 100%;
   }
-  .catalog-card-grid,
-  .project-grid {
+  .catalog-card-grid:not(.skill-template-grid) {
     grid-template-columns: 1fr;
   }
   .catalog-card-body p {
@@ -1240,13 +1417,23 @@
 .catalog-page-projects
   .catalog-page-actions
   > .project-library-tutorial[data-height-tier="32px"] {
-  border-color: var(--kk-border-default);
+  border-color: transparent;
+  color: var(--kk-text-secondary);
+  font-weight: var(--kk-workspace-body-weight);
   font-size: var(--kk-workspace-caption-font);
   line-height: var(--kk-role-action-compact-line);
 }
 .catalog-page-projects .catalog-page-search:has(input:disabled) {
   cursor: not-allowed;
   opacity: var(--ui-disabled-opacity);
+}
+.catalog-page-projects .catalog-page-search {
+  background: var(--kk-bg-input);
+  border-color: var(--kk-border-default);
+}
+.catalog-page-projects .catalog-page-search input {
+  font-size: var(--kk-workspace-label-font);
+  line-height: var(--kk-workspace-label-line);
 }
 .project-library-action > img {
   flex: 0 0 24px;

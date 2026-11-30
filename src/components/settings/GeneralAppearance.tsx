@@ -15,7 +15,7 @@ export default function GeneralAppearance({
   return (
     <section
       className="settings-general-section settings-appearance"
-      data-figma-node="4457:63562"
+      data-pencil-node="kKk2I"
       aria-labelledby="settings-appearance-title"
     >
       <h3 id="settings-appearance-title" className="settings-general-heading">

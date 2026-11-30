@@ -125,7 +125,7 @@ export default function CanvasNavigation({
     <div
       ref={ref}
       className="canvas-top-right"
-      data-figma-node="435:48879"
+      data-pencil-node="fyLo3"
       role="group"
       aria-label="画布导航"
       onPointerDown={(e) => e.stopPropagation()}
@@ -133,7 +133,7 @@ export default function CanvasNavigation({
     >
       <button
         className="canvas-zoom-trigger"
-        data-node-id="100:16337"
+        data-kk-action="canvas-zoom"
         aria-label="画布缩放"
         title="画布缩放"
         aria-haspopup="menu"
@@ -146,7 +146,7 @@ export default function CanvasNavigation({
         <span>{Math.round(transform.scale * 100)}%</span>
       </button>
       <span className="canvas-navigation-divider" aria-hidden="true" />
-      <div className="canvas-navigation-tools" data-node-id="100:16334">
+      <div className="canvas-navigation-tools">
         <button
           className="canvas-arrange"
           onClick={() => {

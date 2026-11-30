@@ -10,7 +10,7 @@ export default function GeneralAdvancedPreferences({
   const [confirmReset, setConfirmReset] = useState(false);
 
   return (
-    <section className="settings-general-reset" data-figma-node="655:142697">
+    <section className="settings-general-reset" data-pencil-node="kKk2I">
       <h3 className="settings-general-heading">高级偏好重置</h3>
       <p>
         恢复应用主题、强调色和界面布局至初始状态。您的项目工程、素材资产、已配置的模型连接与密钥将完整保留。

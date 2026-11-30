@@ -1896,19 +1896,19 @@
 }
 .conversation-panel {
   position: absolute;
-  /* Figma outer frame 1:8090: x=1429, y=56, 472x1003. */
-  top: 11px;
-  bottom: 11px;
-  right: 8px;
+  /* Pen WQFOz：472w / pad16；具体定位由 conversation-panel.css + pen-workspace 接管。 */
+  top: var(--kk-conversation-panel-inset);
+  bottom: var(--kk-conversation-panel-inset);
+  right: var(--kk-conversation-panel-inset);
   width: var(--conversation-width-user, var(--conversation-width));
-  border: 1px solid var(--border-default);
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--bg-surface) 36%, transparent);
-  backdrop-filter: blur(10px);
+  border: var(--kk-border-width) solid var(--border-default);
+  border-radius: var(--kk-conversation-panel-radius);
+  background: var(--bg-surface);
+  backdrop-filter: none;
   overflow: visible;
   display: flex;
   flex-direction: column;
-  padding: 20px 16px 8px;
+  padding: var(--kk-conversation-panel-padding);
 }
 .conversation-panel::before {
   content: "";

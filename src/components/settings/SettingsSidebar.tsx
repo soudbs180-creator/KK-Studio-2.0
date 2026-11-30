@@ -66,6 +66,7 @@ export default function SettingsSidebar({
                 type="button"
                 className={`settings-nav-item${section === item.id ? " is-active" : ""}`}
                 aria-current={section === item.id ? "page" : undefined}
+                data-kk-action={`settings-nav-${item.id}`}
                 data-initial-focus={section === item.id || undefined}
                 disabled={busy}
                 title={busy ? "连接操作进行中，完成后可切换设置" : undefined}

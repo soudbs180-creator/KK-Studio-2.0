@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { MemoryAgentPort } from "../../../packages/creation-contracts/index.ts";
 import { memoryService } from "./index.ts";
 import { completedAssistantReply } from "./reply.ts";
-import type { MemoryStoreFile } from "./types.ts";
+import type { MemoryStoreFile, MemoryType } from "./types.ts";
 
 const EXTRACT_INSTRUCTION =
   "请从本次对话中提炼关于用户稳定偏好的 3~5 条事实，每行一条，以「记忆：」开头，不要输出其他内容。";
@@ -200,18 +200,20 @@ export function useMemory(
   const changeRecord = useCallback(
     async (
       change: (namespace: string) => Promise<MemoryStoreFile>,
-      failure: string,
+      failure?: string,
+      namespace = currentScope.namespace,
     ) => {
       const scope = currentScope;
       if (!mountedRef.current || scopeRef.current !== scope) return false;
       refreshRevision.current += 1;
       setBusy(true);
       try {
-        const data = await change(scope.namespace);
+        const data = await change(namespace);
         if (!mountedRef.current || scopeRef.current !== scope) return false;
-        setStore({ namespace: scope.namespace, data });
+        if (namespace === scope.namespace) setStore({ namespace, data });
         return true;
-      } catch {
+      } catch (error) {
+        if (!failure) throw error;
         if (mountedRef.current && scopeRef.current === scope)
           onFeedback(failure);
         return false;
@@ -221,6 +223,12 @@ export function useMemory(
     },
     [onFeedback, currentScope],
   );
+  const createRecord = (content: string, type: MemoryType, namespace: string) =>
+    changeRecord(
+      (scope) => memoryService.addManualRecord(content, type, scope),
+      undefined,
+      namespace,
+    );
   const updateRecord = (
     id: string,
     content: string,
@@ -474,6 +482,7 @@ export function useMemory(
     busy,
     codexConnected,
     toggle,
+    createRecord,
     updateRecord,
     removeRecord,
     restoreRecord,

@@ -1,6 +1,57 @@
 import { expect, test } from "@playwright/test";
 import { openWorkspace } from "./helpers";
 
+test("完整资产管理在桌面保留左侧导航、搜索和结果区域", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await openWorkspace(page);
+  await page.getByRole("button", { name: "资源管理", exact: true }).click();
+  const panel = page.getByTestId("asset-panel");
+  await panel.getByRole("button", { name: "打开完整资产管理" }).click();
+  const search = panel.getByRole("textbox", { name: "搜索文件" });
+  const scope = panel.getByRole("group", { name: "浏览范围" });
+  await page.screenshot({ path: info.outputPath("asset-manager-empty.png") });
+  await expect(panel).toHaveCSS("width", "900px");
+  const navigation = (await scope.boundingBox())!;
+  const field = (await search.boundingBox())!;
+  expect(navigation.x + navigation.width).toBeLessThan(field.x);
+  await expect(
+    panel.getByRole("button", { name: "导入", exact: true }),
+  ).toBeInViewport({
+    ratio: 1,
+  });
+  const chooser = page.waitForEvent("filechooser");
+  await panel.getByRole("button", { name: "导入", exact: true }).click();
+  await (
+    await chooser
+  ).setFiles([
+    "public/design/pen/inspiration-camera.png",
+    "public/design/pen/inspiration-city.png",
+    "public/design/pen/inspiration-product.png",
+  ]);
+  await expect(
+    panel.getByRole("status").filter({ hasText: "已导入 3 项" }),
+  ).toBeVisible();
+  await scope.getByRole("button", { name: "全部资产", exact: true }).click();
+  const cards = panel.locator(".asset-card");
+  await expect(cards).toHaveCount(3);
+  await panel.getByRole("button", { name: "网格视图", exact: true }).click();
+  await expect(panel.locator(".asset-content")).toHaveClass(/\bgrid\b/);
+  await expect(cards.first().locator(".asset-thumbnail")).toHaveCSS(
+    "aspect-ratio",
+    "140 / 128",
+  );
+  await page.screenshot({ path: info.outputPath("asset-manager-grid.png") });
+  await panel.getByRole("button", { name: "列表视图", exact: true }).click();
+  await expect(panel.locator(".asset-content")).toHaveClass(/\blist\b/);
+  await expect(cards.first()).toHaveCSS("height", "72px");
+  await page.screenshot({ path: info.outputPath("asset-manager-list.png") });
+  await search.fill("inspiration-city");
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText("inspiration-city.png");
+});
+
 for (const viewport of [
   { width: 1440, height: 900 },
   { width: 1000, height: 700 },
@@ -53,7 +104,7 @@ for (const viewport of [
     await expect(expand).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: info.outputPath("asset-dock.png") });
     await expand.click();
-    await expect(panel).toHaveAttribute("data-pencil-node", "GuAqj");
+    await expect(panel).toHaveAttribute("data-pencil-node", "j7FfuS");
     await expect(panel.getByRole("button", { name: "喜欢" })).toHaveAttribute(
       "aria-pressed",
       "true",

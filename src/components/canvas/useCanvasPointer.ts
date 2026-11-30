@@ -34,6 +34,7 @@ type Gesture = {
   selection: Set<string>;
   nodeId?: string;
   additive: boolean;
+  clearSelectionOnTap?: boolean;
   snap: boolean;
   captureTarget?: Element;
   /** 框选时缓存的节点 rects，在 pointerdown 时一次性读取 */
@@ -209,8 +210,21 @@ export function useCanvasPointer({
   setSelectedNode: Dispatch<SetStateAction<string | null>>;
   snapEnabled: boolean;
 }) {
-  const [tool, setTool] = useState<CanvasTool>("select");
-  const [spaceHeld, setSpaceHeld] = useState(false);
+  const [tool, setToolState] = useState<CanvasTool>("select");
+  const [spaceHeld, setSpaceHeldState] = useState(false);
+  const spaceHeldRef = useRef(false);
+  const toolRef = useRef<CanvasTool>("select");
+  const setTool = (next: CanvasTool | ((current: CanvasTool) => CanvasTool)) => {
+    setToolState((current) => {
+      const value = typeof next === "function" ? next(current) : next;
+      toolRef.current = value;
+      return value;
+    });
+  };
+  const setSpaceHeld = (next: boolean) => {
+    spaceHeldRef.current = next;
+    setSpaceHeldState(next);
+  };
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [marquee, setMarquee] = useState<SelectionRect | null>(null);
   const [dragging, setDragging] = useState<Gesture["kind"] | null>(null);
@@ -343,7 +357,13 @@ export function useCanvasPointer({
     )
       return;
     event.preventDefault();
-    const pan = event.button !== 0 || tool === "hand" || spaceHeld;
+    // Read refs so Space/H updates apply even before the next React render.
+    // Pen/日常习惯：空白左键拖 = 平移；Shift+空白 = 框选；抓手/空格/中键/右键 = 平移。
+    const pan =
+      event.button !== 0 ||
+      toolRef.current === "hand" ||
+      spaceHeldRef.current ||
+      (!nodeId && !event.shiftKey);
     const kind = pan ? "pan" : nodeId ? "node" : "marquee";
     // Preserve the image's click/double-click target. Its captured pointer
     // events still bubble to the canvas, including drags outside the card.
@@ -374,6 +394,8 @@ export function useCanvasPointer({
       selection: new Set(selection),
       nodeId,
       additive: event.shiftKey,
+      clearSelectionOnTap:
+        !nodeId && event.button === 0 && toolRef.current !== "hand" && !spaceHeldRef.current,
       snap: snapEnabled && !event.ctrlKey && !event.metaKey,
       captureTarget,
       cachedNodeRects,
@@ -491,7 +513,9 @@ export function useCanvasPointer({
         event.clientX - drag.client.x,
         event.clientY - drag.client.y,
       ) <= 4;
-    if (clicked && drag.kind !== "pan") {
+    if (clicked && drag.kind === "pan" && drag.clearSelectionOnTap) {
+      select(new Set());
+    } else if (clicked && drag.kind !== "pan") {
       const ids = drag.additive ? new Set(drag.selection) : new Set<string>();
       if (drag.nodeId) {
         if (ids.has(drag.nodeId)) ids.delete(drag.nodeId);

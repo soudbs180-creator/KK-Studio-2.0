@@ -97,12 +97,24 @@ export default function ConversationActions({
   const handleResume = onResume ?? onAgentResume;
 
   return (
-    <div className="composer-toolbar" ref={actionsRef} data-node-id="407:29315">
+    <div
+      className="composer-toolbar"
+      ref={actionsRef}
+      data-pencil-node="cmpf_3y"
+    >
       <button
         type="button"
         className="chat-attachment-trigger"
         aria-label="添加对话素材"
         disabled={(attachmentDisabled ?? submitting) || !composerDraft}
+        title={
+          !composerDraft
+            ? "当前没有可写入的对话草稿"
+            : attachmentDisabled || submitting
+              ? "发送或处理中，暂不可添加素材"
+              : "添加对话素材"
+        }
+        data-kk-action="chat-attach"
         onClick={() => fileInput.current?.click()}
       >
         <UiIcon name="add" size={20} />

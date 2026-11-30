@@ -50,7 +50,7 @@ export function ChannelSegmentedNav({
         className="channel-segmented-tabs"
         role="tablist"
         aria-label="4 大模型接入渠道"
-        data-pencil-node="S0tP2"
+        data-kk-action="model-access-channels"
       >
         {MODEL_ACCESS_CHANNELS.map((ch) => (
           <button

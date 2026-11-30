@@ -3,6 +3,7 @@ import { mobilePath } from "../application/mobileRoutes.ts";
 import { router, useLocalSearchParams } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
 import { MOBILE_AGENT_UNAVAILABLE_REASON } from "../services/agentClient.ts";
+import { SkillTemplateCatalog } from "./SkillTemplateCatalog.tsx";
 import {
   Action,
   Card,
@@ -17,8 +18,9 @@ export default function ExtensionsScreen() {
       (p) => p.id === state.snapshot?.activeProjectId,
     );
   const { section } = useLocalSearchParams<{ section?: string }>();
+  if (section === "templates") return <SkillTemplateCatalog />;
   const sections = [
-    ["skills", "Skills", "管理本地指令"],
+    ["skills", "技能", "管理本地指令"],
     ["plugins", "插件与本地工具", "工具权限与批准"],
     ["mcp", "MCP 连接", "管理工具服务"],
     ["source", "执行模式", "来源与限制"],
@@ -119,13 +121,11 @@ export default function ExtensionsScreen() {
         )}
         {section === "skills" && (
           <Card>
-            <Label title>Skill 指令</Label>
-            <Label muted>
-              Skill
-              指令可以创建、导入、导出和明确应用到草稿。它们是指令文本，与可执行工具分开管理。
-            </Label>
+            <Label title>技能与模板</Label>
+            <Action primary label="浏览模板"
+              onPress={() => router.push({ pathname: mobilePath("skills"), params: { section: "templates" } })} />
             <Action
-              label="管理 Skill 指令条目"
+              label="管理已保存的技能"
               onPress={() => router.push(mobilePath("library"))}
             />
           </Card>

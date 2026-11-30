@@ -100,6 +100,21 @@
   font-size: var(--kk-font-caption);
   line-height: var(--kk-line-caption);
 }
+.task-workbench-find {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--kk-workspace-small-gap);
+  flex-shrink: 0;
+}
+.task-workbench-find :is(input, select) {
+  min-width: 0;
+  min-height: var(--kk-control-h-lg);
+  padding-inline: var(--kk-workspace-gap);
+  color: var(--kk-text-primary);
+  background: var(--kk-bg-input);
+  border: var(--kk-border-width) solid var(--kk-border-control);
+  border-radius: var(--kk-workspace-control-radius);
+}
 .task-queue-item {
   display: grid;
   gap: 5px;
@@ -409,18 +424,50 @@
 }
 .batch-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 8px;
+  align-content: start;
+  gap: var(--kk-workspace-gap);
+}
+.batch-split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--kk-workspace-inset);
+}
+.batch-output-details {
+  min-width: 0;
+  padding: var(--kk-workspace-inset);
+  background: var(--kk-bg-card);
+  border-radius: var(--kk-workspace-control-radius);
+  overflow-wrap: anywhere;
+}
+.batch-output-details h3 {
+  margin: 0 0 var(--kk-workspace-gap);
+}
+@media (max-width: 48rem) {
+  .batch-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .batch-cell {
   position: relative;
   display: grid;
-  gap: 5px;
-  min-height: 95px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--kk-workspace-gap);
   padding: 10px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--kk-radius-menu);
   background: var(--bg-card);
+}
+.batch-cell:has(.batch-cell-select[aria-pressed="true"]) {
+  background: var(--kk-control-selected-bg);
+}
+.batch-cell-select {
+  min-height: var(--kk-control-h-lg);
+  text-align: start;
+  color: var(--kk-text-primary);
+}
+.batch-cell.is-unknown small {
+  grid-column: 1 / -1;
 }
 .batch-cell.is-succeeded {
   border-color: color-mix(in srgb, var(--ui-success) 60%, var(--border-subtle));

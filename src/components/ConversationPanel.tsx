@@ -154,7 +154,7 @@ export default function ConversationPanel({
     <aside
       ref={panelRef}
       className="conversation-panel"
-      data-node-id="407:29265"
+      
       data-pencil-node="C5yCOp"
       data-overlay={overlay}
     >

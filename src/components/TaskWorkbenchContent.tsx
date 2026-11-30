@@ -59,6 +59,7 @@ export default function TaskWorkbenchContent({
   onResumeTask,
   onRetryTask,
   onRetryOutput,
+  onQueryTask,
   gates,
   comments,
   onCommentsChange,
@@ -79,6 +80,7 @@ export default function TaskWorkbenchContent({
   onResumeTask: (taskId: string) => void;
   onRetryTask: (taskId: string) => void;
   onRetryOutput: (taskId: string, outputIndex: number) => void;
+  onQueryTask?: (taskId: string) => Promise<void>;
   gates: ApprovalGate[];
   comments: ReviewComment[];
   onCommentsChange: (comments: ReviewComment[]) => void;
@@ -230,10 +232,12 @@ export default function TaskWorkbenchContent({
       )}
       {activeTab === "generate" && (
         <BatchMatrix
+          key={selected.id}
           task={selected}
           tasks={project?.tasks}
           outputs={outputs}
           onRetryOutput={onRetryOutput}
+          onQueryTask={onQueryTask}
         />
       )}
       {activeTab === "review" && (

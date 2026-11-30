@@ -55,6 +55,7 @@ export default function SidebarProjectEntry({
   onTogglePin,
   canEditProject = true,
   visual,
+  showThumbnail = true,
 }: {
   visible: boolean;
   selected: boolean;
@@ -76,12 +77,14 @@ export default function SidebarProjectEntry({
   onTogglePin?: () => void;
   canEditProject?: boolean;
   visual?: SidebarProjectVisual;
+  showThumbnail?: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const editActive = useRef(autoEdit);
   const [title, setTitle] = useState(defaultTitle ?? "未命名项目");
   const [editing, setEditing] = useState(autoEdit);
   const root = useRef<HTMLDivElement>(null);
+  const titleViewport = useRef<HTMLSpanElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
   useDismissible(
@@ -107,6 +110,22 @@ export default function SidebarProjectEntry({
         ?.querySelector<HTMLButtonElement>('[role="menuitem"]')
         ?.focus();
   }, [menuOpen, visible]);
+  useLayoutEffect(() => {
+    const viewport = titleViewport.current;
+    if (!viewport || editing || !visible) return;
+    if (viewport.clientWidth < 8) {
+      viewport.dataset.overflow = "0";
+      viewport.style.setProperty("--kk-title-overflow", "0px");
+      return;
+    }
+    const text = viewport.querySelector<HTMLElement>(".project-link-title-text");
+    if (!text) return;
+    const overflow = Math.max(0, text.scrollWidth - viewport.clientWidth);
+    viewport.style.setProperty("--kk-title-overflow", `${overflow}px`);
+    viewport.dataset.overflow = overflow > 1 ? "1" : "0";
+    const seconds = Math.min(8, Math.max(1.2, overflow / 40));
+    viewport.style.setProperty("--kk-title-scroll-duration", `${seconds}s`);
+  }, [title, editing, selected, visible]);
   function closeMenus(): void {
     setMenuOpen(false);
   }
@@ -163,8 +182,10 @@ export default function SidebarProjectEntry({
             onNavigate("workspace");
           }}
         >
-          <ProjectThumb visual={visual} />
-          <span>{title}</span>
+          {showThumbnail && <ProjectThumb visual={visual} />}
+          <span className="project-link-title" ref={titleViewport}>
+            <span className="project-link-title-text">{title}</span>
+          </span>
         </button>
       )}
       {onTogglePin && !trashed && (

@@ -37,7 +37,7 @@
 4. `CREDENTIAL_SERVICE = "com.kkstudio.provider"` 只存引用；`sanitizeLogValue` 必须用于任何可能含凭据的日志。
 5. `confirmAction` 是跨端确认抽象，feature 内禁止直接 `window.confirm`。
 6. R2 禁止 `src/features/` → `src/components/`；UI 组装只能在 app / components 层完成。
-7. D-SYNC-01：先读 Pen 主稿 00、01 与目标节点，再同步共享 UI；设计落位与运行验收分别记录。
+7. D-SYNC-01：先读 Pen 00、01 与目标节点。BdD4P 用原生壳和三条最近项目验收。
 8. 桌面/移动差异通过 Port 注入，不在 hooks 内硬编码平台分支。
 9. `canvasPorts` 组装的 assets / agent / modelCapabilities 是注入点，替换实现不得改 feature 侧调用签名。
 10. `src/shared` 新增共享组件前须确认不会造成 features 反向依赖或第二份 UI 清单。

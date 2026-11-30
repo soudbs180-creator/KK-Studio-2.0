@@ -1640,7 +1640,7 @@
 }
 .start-composer .start-submit-button:disabled {
   background: var(--kk-button-primary-bg);
-  color: var(--kk-bg-app);
+  color: var(--kk-text-secondary);
   opacity: 1;
 }
 @media (max-width: 1200px) {

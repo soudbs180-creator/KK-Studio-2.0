@@ -4,6 +4,7 @@ import { snapshotDesktopVisualRules } from "./app/appVisualDna.ts";
 import { prepareDirectedVisualDraft } from "./domain/visualDirectionPlanning.ts";
 import { storyboardAssets } from "./features/workflows/index.ts";
 import { useEffect, useRef, useState, type SetStateAction } from "react";
+import { DEFAULT_TASK_OVERVIEW, type TaskOverview } from "./components/taskOverview";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import "./runtime/appInfo";
 import {
@@ -89,6 +90,11 @@ import {
   saveProjectVisualReferences,
 } from "./domain/projectVisualInputs.ts";
 import { loadStoredAsset } from "./features/creation/index.ts";
+import {
+  readAssetTrash,
+  restoreAssetFromTrash,
+  softDeleteAssetToTrash,
+} from "./runtime/assetTrashStore";
 import {
   parseModelProvider,
   MODEL_PROVIDER_STORAGE_KEY,
@@ -242,6 +248,9 @@ export default function App() {
   const skillRegistry = useAppSkills();
   const assetArchive = useAssetArchive(setAssets);
   const [subjects, setSubjects] = useState<Asset[]>([]);
+  const [trashedAssets, setTrashedAssets] = useState<Asset[]>(() =>
+    readAssetTrash(),
+  );
   const workflows = useLocalWorkflows();
   type CloseAction = "minimize" | "exit" | "cancel";
   const [closeRequest, setCloseRequest] = useState<{
@@ -277,6 +286,13 @@ export default function App() {
   const activeProject = projectLibrary.activeProject
     ? projectChatView(projectLibrary.activeProject)
     : undefined;
+  const taskScope = JSON.stringify([activeProject?.id, activeProject?.activeChatId]);
+  const [taskView, setTaskView] = useState<{ scope: string; overview: TaskOverview }>();
+  const taskOverview =
+    taskView?.scope === taskScope ? taskView.overview : DEFAULT_TASK_OVERVIEW;
+  function updateTaskOverview(overview: TaskOverview) {
+    setTaskView({ scope: taskScope, overview });
+  }
   const [canvasItems, setCanvasItems] = useState<CanvasCollectionItem[]>(
     () => activeProject?.items ?? BASE_CANVAS_ITEMS,
   );
@@ -1631,6 +1647,8 @@ export default function App() {
                         } else open(view);
                       }}
                       onOpenTasks={() => setModal("tasks")}
+                      taskOverview={taskOverview}
+                      onTaskOverviewChange={updateTaskOverview}
                       tasks={activeProject?.tasks}
                       onCancelTask={cancelTask}
                       onRetryTask={(taskId) => {
@@ -1795,7 +1813,7 @@ export default function App() {
                     projectActions={projectLibrary.actions}
                     onOpenProject={openSavedProject}
                     localWorkspaces={localWorkspaces}
-                    onOpenLocalWorkspace={openLocalWorkspace}
+                    onOpenLocalWorkspace={isTauri() ? openLocalWorkspace : undefined}
                     localWorkspacesBusy={localWorkspacesBusy}
                     localWorkspacesError={localWorkspacesError}
                   >
@@ -1967,11 +1985,38 @@ export default function App() {
                     ]}
                     subjects={subjects}
                     projectScoped={Boolean(activeProject)}
+                    trashedAssets={trashedAssets}
                     onAdd={add}
+                    onDeleteAsset={(assetId) => {
+                      const asset =
+                        assets.find((item) => item.id === assetId) ??
+                        subjects.find((item) => item.id === assetId);
+                      if (!asset) {
+                        throw new Error("找不到要移入垃圾箱的素材。");
+                      }
+                      setTrashedAssets(softDeleteAssetToTrash(asset));
+                    }}
+                    onRestoreAsset={(assetId) => {
+                      const { records, restored } =
+                        restoreAssetFromTrash(assetId);
+                      setTrashedAssets(records);
+                      if (!restored) {
+                        throw new Error("垃圾箱中找不到该素材。");
+                      }
+                      if (
+                        restored.type === "subject" &&
+                        !subjects.some((item) => item.id === restored.id)
+                      ) {
+                        setSubjects((current) => [...current, restored]);
+                      }
+                    }}
                   />
                 ) : modal === "tasks" ? (
                   <TaskWorkbench
                     project={activeProject}
+                    overview={taskOverview}
+                    onOverviewChange={updateTaskOverview}
+                    onQueryTask={!isTauri() ? queryTask : undefined}
                     visualInputActions={
                       activeProject && {
                         models: visualDraftModels(),

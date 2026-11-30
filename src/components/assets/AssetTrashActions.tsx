@@ -5,6 +5,7 @@ export interface AssetTrashActionsProps {
   onRestore: (assetId: string) => void;
   onPermanentlyDelete: (assetId: string) => void;
   disabledReason?: string;
+  permanentDisabledReason?: string;
 }
 
 type TrashOperation = (assetId: string) => void | Promise<void>;
@@ -23,16 +24,20 @@ export function useAssetTrash({
   setMessage: (message: string) => void;
 }) {
   const disabledReason =
-    onDeleteAsset && onRestoreAsset && onPermanentlyDeleteAsset
+    onDeleteAsset && onRestoreAsset
       ? undefined
       : "素材垃圾箱尚未接入持久存储，暂不可操作。";
+  const permanentDisabledReason = onPermanentlyDeleteAsset
+    ? undefined
+    : "永久删除尚未完成引用检查，暂不可操作。";
   async function perform(
     assetId: string,
     operation: TrashOperation | undefined,
     success: string,
+    blocked?: string,
   ): Promise<void> {
-    if (disabledReason || !operation) {
-      setMessage(disabledReason ?? "素材操作暂不可用。");
+    if (blocked || !operation) {
+      setMessage(blocked ?? "素材操作暂不可用。");
       return;
     }
     try {
@@ -46,12 +51,18 @@ export function useAssetTrash({
     activeTrash: trashedAssets,
     trashedIds: new Set(trashedAssets.map((asset) => asset.id)),
     disabledReason,
+    permanentDisabledReason,
     handleSoftDelete: (asset: Asset) =>
-      perform(asset.id, onDeleteAsset, "素材已移入垃圾箱"),
+      perform(asset.id, onDeleteAsset, "素材已移入垃圾箱", disabledReason),
     handleRestore: (assetId: string) =>
-      perform(assetId, onRestoreAsset, "素材已还原"),
+      perform(assetId, onRestoreAsset, "素材已还原", disabledReason),
     handlePermanentDelete: (assetId: string) =>
-      perform(assetId, onPermanentlyDeleteAsset, "素材已彻底删除"),
+      perform(
+        assetId,
+        onPermanentlyDeleteAsset,
+        "素材已彻底删除",
+        permanentDisabledReason,
+      ),
   };
 }
 
@@ -60,6 +71,7 @@ export default function AssetTrashActions({
   onRestore,
   onPermanentlyDelete,
   disabledReason,
+  permanentDisabledReason,
 }: AssetTrashActionsProps) {
   return (
     <div className="asset-trash-actions">
@@ -68,6 +80,8 @@ export default function AssetTrashActions({
         className="kk-button kk-button--secondary asset-trash-btn"
         disabled={Boolean(disabledReason)}
         title={disabledReason}
+        aria-description={disabledReason}
+        data-kk-action="asset-restore"
         onClick={(e) => {
           e.stopPropagation();
           onRestore(asset.id);
@@ -78,8 +92,10 @@ export default function AssetTrashActions({
       <button
         type="button"
         className="kk-button kk-button--danger asset-trash-btn"
-        disabled={Boolean(disabledReason)}
-        title={disabledReason}
+        disabled={Boolean(permanentDisabledReason ?? disabledReason)}
+        title={permanentDisabledReason ?? disabledReason}
+        aria-description={permanentDisabledReason ?? disabledReason}
+        data-kk-action="asset-purge"
         onClick={(e) => {
           e.stopPropagation();
           onPermanentlyDelete(asset.id);
@@ -108,6 +124,8 @@ export function AssetSoftDeleteAction({
         title={disabledReason ?? "移入垃圾箱"}
         disabled={Boolean(disabledReason)}
         aria-label={`移入垃圾箱 ${asset.name}`}
+        aria-description={disabledReason}
+        data-kk-action="asset-soft-delete"
         onClick={(e) => {
           e.stopPropagation();
           onDelete(asset);

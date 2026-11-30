@@ -22,6 +22,7 @@ import { validateExecutionReceipts } from "./executionReceipts.ts";
 import { validateRetryLink } from "./taskMutation.ts";
 import { validateCanvas, applyCanvasOperations } from "./canvasOperations.ts";
 import { validateLibrary, validateProposal } from "./localSchema.ts";
+import { validateManualMemories } from "./manualMemory.ts";
 import {
   MAX_MOBILE_TEXT_RESULT_CHARS,
   utf8ByteLength,
@@ -214,6 +215,7 @@ export function validateSnapshot(
     "preferences",
     "assets",
     "library",
+    "manualMemories",
   ]);
   invariant(value.schemaVersion === 1, "Corrupt snapshot schema");
   integer(value.revision);
@@ -230,6 +232,8 @@ export function validateSnapshot(
     validateConnection(connection, policy),
   );
   if (value.library !== undefined) validateLibrary(value.library);
+  if (value.manualMemories !== undefined)
+    validateManualMemories(value.manualMemories);
   value.assets.forEach(validateAsset);
   const assets = new Map(
     value.assets.map((a) => [(a as MobileAsset).id, a as MobileAsset]),

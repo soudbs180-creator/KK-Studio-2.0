@@ -184,7 +184,7 @@ test("没有项目上下文时范围选项禁用，390px 触控范围可见", as
   await panel.getByText("管理记忆", { exact: true }).click();
   await panel.getByText("共享与手动提炼", { exact: true }).click();
   const scope = panel.getByRole("combobox", { name: "记忆范围", exact: true });
-  await scope.scrollIntoViewIfNeeded();
+  await scope.evaluate((button) => button.scrollIntoView({ block: "center" }));
   const hit = await scope.evaluate((button) => {
     const bounds = button.getBoundingClientRect();
     const pseudo = getComputedStyle(button, "::before");

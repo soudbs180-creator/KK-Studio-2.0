@@ -156,6 +156,9 @@ export default function ModelAccessEntry(
                 type="button"
                 className="model-entry-option"
                 aria-label={channel.label}
+                disabled={busy}
+                title={busy ? "连接操作进行中，完成后可切换渠道" : undefined}
+                data-kk-action={`model-access-${channel.id}`}
                 onClick={() => choose(channel.id)}
               >
                 <span className="model-entry-icon-box" aria-hidden="true">
@@ -169,12 +172,9 @@ export default function ModelAccessEntry(
               </button>
             ))}
           </div>
-          <div className="model-entry-preset-bar" data-pencil-node="S29wzV">
-            <span>
-              一键接入预设：OpenAI · Anthropic · DeepSeek · 阿里百炼 ·
-              SiliconFlow · OpenRouter
-            </span>
-          </div>
+          <p className="model-entry-preset-bar" data-pencil-node="S29wzV" role="note">
+            常用服务商可在上方渠道中手动接入；一键预设入口尚未接线。
+          </p>
           <small>密钥默认隐藏；仅在你点击测试时发送检测请求。</small>
         </section>
       )}

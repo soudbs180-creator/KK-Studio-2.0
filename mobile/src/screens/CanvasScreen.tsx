@@ -28,6 +28,7 @@ import { CanvasNodeEditor } from "./CanvasNodeEditor.tsx";
 import { CanvasEdgeEditor } from "./CanvasEdgeEditor.tsx";
 import { CanvasViewportEditor } from "./CanvasViewportEditor.tsx";
 import { CanvasEdges } from "./CanvasEdges.tsx";
+import { CanvasTaskPanel } from "./CanvasTaskPanel.tsx";
 export default function CanvasScreen() {
   const { id } = useLocalSearchParams<{ id: string }>(),
     { state } = useApplication();
@@ -87,6 +88,7 @@ function Editor({ project }: { project: MobileProject }) {
         ListHeaderComponent={
           <View style={{ gap: 12 }}>
             <Label title>{project.name}</Label>
+            <CanvasTaskPanel project={project} />
             <CanvasMap
               canvas={canvas}
               selected={selected}

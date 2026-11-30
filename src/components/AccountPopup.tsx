@@ -22,7 +22,7 @@ export default function AccountPopup({
       ref={popupRef}
       className="account-popup"
       aria-label="个人信息（本地登录）"
-      data-node-id="312:2436"
+      data-pencil-node="n6gXFS"
     >
       <div className="account-identity">
         <span className="account-logo logo" aria-hidden="true">

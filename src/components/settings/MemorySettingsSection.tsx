@@ -1,5 +1,4 @@
 import { agentConnection } from "../../features/agent/index.ts";
-import { isTauri } from "@tauri-apps/api/core";
 import { useState } from "react";
 import type { CreationProject } from "../../features/creation/index.ts";
 import {
@@ -7,7 +6,9 @@ import {
   type MemoryNamespaceScope,
 } from "../../features/memory/index.ts";
 import { SettingRow } from "./SettingsControls";
-import { Select } from "../ui";
+import { Button, Select } from "../ui";
+import MemoryCreateDialog from "./MemoryCreateDialog";
+import MemorySharingSettings from "./MemorySharingSettings";
 import MemoryRecordsList, { MemoryRecordActions } from "./MemoryRecordsList";
 import OntologyCertificationPanel from "./OntologyCertificationPanel";
 import VisualDnaSettingsEntry from "./VisualDnaSettingsEntry";
@@ -21,6 +22,8 @@ export default function MemorySettingsSection({
 }) {
   const [selectedScope, setSelectedScope] =
     useState<MemoryNamespaceScope>("global");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [showRecords, setShowRecords] = useState(false);
   const chatId = activeProject?.activeChatId;
   const { scope, namespace } = memoryScope();
   function memoryScope() {
@@ -29,7 +32,10 @@ export default function MemorySettingsSection({
       (selectedScope === "session" && !chatId)
         ? "global"
         : selectedScope;
-    const namespace = formatNamespaceKey(
+    return { scope, namespace: namespaceFor(scope) };
+  }
+  function namespaceFor(scope: MemoryNamespaceScope) {
+    return formatNamespaceKey(
       scope,
       scope === "project"
         ? activeProject?.id
@@ -37,7 +43,6 @@ export default function MemorySettingsSection({
           ? JSON.stringify([activeProject?.id, chatId])
           : undefined,
     );
-    return { scope, namespace };
   }
   const {
     enabled,
@@ -51,6 +56,7 @@ export default function MemorySettingsSection({
     busy,
     codexConnected,
     toggle,
+    createRecord,
     updateRecord,
     removeRecord,
     restoreRecord,
@@ -189,8 +195,30 @@ export default function MemorySettingsSection({
       {enabled && (
         <>
           <section className="pen-settings-group">
-            <h3>已保存记忆</h3>
-            <details className="storage-location">
+            <div className="memory-settings-heading">
+              <h3>已保存记忆</h3>
+              <Button
+                type="button"
+                heightTier="44px"
+                prefixIcon="add"
+                data-kk-action="memory.create"
+                disabled={
+                  cannotEdit ||
+                  busy ||
+                  extracting ||
+                  loading ||
+                  Boolean(loadError)
+                }
+                onClick={() => setCreateOpen(true)}
+              >
+                新建记忆
+              </Button>
+            </div>
+            <details
+              className="storage-location"
+              open={showRecords}
+              onToggle={(event) => setShowRecords(event.currentTarget.open)}
+            >
               <summary className="package-setting-row">
                 <span>
                   <strong>记忆列表</strong>
@@ -201,91 +229,38 @@ export default function MemorySettingsSection({
               {renderRecords()}
             </details>
           </section>
-          <details className="settings-usage-guide">
-            <summary>共享与手动提炼</summary>
-            <div className="settings-detail-stack">
-              <h3 className="settings-detail-label">共享状态</h3>
-              <div className="settings-detail-card">
-                <div>
-                  <span>存储模式</span>
-                  <strong>
-                    {mode === "shared"
-                      ? "本机共享文件"
-                      : sharedReadOnly
-                        ? "本机共享文件（浏览器只读）"
-                        : mode === "locked"
-                          ? "共享目录需重新授权"
-                          : isTauri()
-                            ? "仅当前数据目录"
-                            : "仅本应用（浏览器私有）"}
-                  </strong>
-                </div>
-                <div>
-                  <span>记忆条数</span>
-                  <strong>{recordCount}</strong>
-                </div>
-              </div>
-              <div className="settings-network-row">
-                <div>
-                  <h3>共享目录授权</h3>
-                  <p>
-                    {storageStatus}。桌面端默认使用
-                    ~/.kk-memory；指定隔离数据目录时仅使用该目录。浏览器端选择共享目录后可只读参考。
-                    浏览器私有记忆会保留，不会自动合并到共享文件。
-                    其他应用只有完成该契约接入后才能读取，不会因登录而自动共享。
-                  </p>
-                </div>
-                {!isTauri() && !sharedReadOnly && (
-                  <button
-                    type="button"
-                    className="settings-action secondary"
-                    disabled={busy}
-                    onClick={() => void authorizeSharedDirectory()}
-                  >
-                    {mode === "locked"
-                      ? "重新授权只读目录"
-                      : "授权只读共享目录"}
-                  </button>
-                )}
-                {!isTauri() && (sharedReadOnly || mode === "locked") && (
-                  <button
-                    type="button"
-                    className="settings-action secondary"
-                    disabled={busy}
-                    onClick={() => void leaveSharedDirectory()}
-                  >
-                    切回浏览器私有记忆
-                  </button>
-                )}
-              </div>
-
-              <h3 className="settings-detail-label">手动提炼</h3>
-              <div className="settings-network-row">
-                <div>
-                  <h3>让 Codex 提炼记忆</h3>
-                  <p>
-                    把当前对话中你的稳定偏好交给 Codex 整理成记忆（消耗 Codex
-                    账号额度；需要 Codex 已连接）。
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="settings-action"
-                  disabled={!codexConnected || extracting || busy || cannotEdit}
-                  title={
-                    cannotEdit
-                      ? "浏览器共享目录只读，请在桌面端提炼记忆"
-                      : codexConnected
-                        ? undefined
-                        : "请先在对话面板连接 Codex 主 Agent"
-                  }
-                  onClick={() => void extractWithCodex()}
-                >
-                  {extracting ? "提炼中…" : "让 Codex 提炼记忆"}
-                </button>
-              </div>
-            </div>
-          </details>
+          {createOpen && (
+            <MemoryCreateDialog
+              initialScope={scope}
+              hasProject={Boolean(activeProject)}
+              hasSession={Boolean(chatId)}
+              onClose={() => setCreateOpen(false)}
+              onSave={async (nextScope, type, content) => {
+                const saved = await createRecord(
+                  content,
+                  type,
+                  namespaceFor(nextScope),
+                );
+                if (saved) {
+                  setSelectedScope(nextScope);
+                  setShowRecords(true);
+                  onFeedback("已新建记忆。");
+                }
+                return saved;
+              }}
+            />
+          )}
+          <MemorySharingSettings
+            mode={mode}
+            storageStatus={storageStatus}
+            recordCount={recordCount}
+            busy={busy}
+            extracting={extracting}
+            codexConnected={codexConnected}
+            authorizeSharedDirectory={authorizeSharedDirectory}
+            leaveSharedDirectory={leaveSharedDirectory}
+            extractWithCodex={extractWithCodex}
+          />
         </>
       )}
       <details className="settings-usage-guide">

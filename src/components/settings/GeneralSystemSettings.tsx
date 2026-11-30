@@ -35,7 +35,7 @@ export default function GeneralSystemSettings({
         </p>
       )}
 
-      <details className="settings-usage-guide" data-figma-node="214:715">
+      <details className="settings-usage-guide" data-pencil-node="kKk2I">
         <summary>
           <span>使用说明</span>
           <span className="settings-usage-guide-toggle">

@@ -14,7 +14,10 @@ export default function AssetEmpty({
   clearFilters: () => void;
 }) {
   return (
-    <div className="asset-empty">
+    <div
+      className="asset-empty"
+      data-pencil-node={!trash && filtered ? "AjVj5" : undefined}
+    >
       <h3>
         {trash
           ? "垃圾箱为空"

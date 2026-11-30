@@ -45,6 +45,8 @@ export default function Canvas(props: CanvasProps) {
     chatOpen = true,
     onOpenChat,
     onOpenTasks,
+    taskOverview,
+    onTaskOverviewChange,
     tasks,
     onCancelTask,
     onRetryTask,
@@ -264,6 +266,8 @@ export default function Canvas(props: CanvasProps) {
               onChat={onOpenChat}
               onConfigure={handleConfigure}
               onOpenTasks={onOpenTasks}
+              taskOverview={taskOverview}
+              onTaskOverviewChange={onTaskOverviewChange}
               tasks={tasks}
               onCancelTask={onCancelTask}
               onRetryTask={onRetryTask}

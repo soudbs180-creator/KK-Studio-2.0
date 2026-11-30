@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef, useState } from "react";
 import { SlidingPillIndicator } from "./ui/SlidingPillIndicator";
-import UiIcon from "./UiIcon";
+import CatalogPageSearch from "./CatalogPageSearch";
 import CatalogPageBody from "./CatalogPageBody";
 import type { CreationProject } from "../features/creation/index.ts";
 import type { ProjectLibraryActions } from "../features/projects/index.ts";
@@ -212,20 +212,16 @@ export default function LibraryPage({
             variant={projectsView ? "pill" : "line"}
           />
         </div>
-        <label className="catalog-page-search" data-pencil-node="F4kNp">
-          <UiIcon name="search" size={16} />
-          <input
-            aria-label={`搜索${meta.title}`}
-            value={visibleQuery}
-            onChange={(event) => {
-              const next = event.currentTarget.value;
-              if (projectsView)
-                setProjectQueries((current) => ({ ...current, [tab]: next }));
-              else setQuery(next);
-            }}
-            placeholder={`搜索${meta.title}`}
-          />
-        </label>
+        <CatalogPageSearch
+          label={`搜索${meta.title}`}
+          value={visibleQuery}
+          clearable={projectsView}
+          onChange={(next) => {
+            if (projectsView)
+              setProjectQueries((current) => ({ ...current, [tab]: next }));
+            else setQuery(next);
+          }}
+        />
       </div>
       <CatalogPageBody
         view={view}

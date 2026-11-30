@@ -23,6 +23,7 @@ export function Sheet({
   onClose,
   children,
   side = false,
+  centered = false,
   size = "large",
   controls,
   onExpand,
@@ -33,6 +34,7 @@ export function Sheet({
   onClose: () => void;
   children: ReactNode;
   side?: boolean;
+  centered?: boolean;
   size?: "compact" | "medium" | "large" | "full";
   controls?: ReactNode;
   onExpand?: () => void;
@@ -95,7 +97,11 @@ export function Sheet({
         style={{
           flex: 1,
           backgroundColor: t.overlay,
-          justifyContent: side ? "flex-start" : "flex-end",
+          justifyContent: side
+            ? "flex-start"
+            : centered
+              ? "center"
+              : "flex-end",
           alignItems: side ? "stretch" : "center",
           flexDirection: side ? "row" : "column",
           paddingBottom: bottom,
@@ -115,8 +121,11 @@ export function Sheet({
             side
               ? { width: Math.min(400, width - 64), height: "100%" }
               : {
-                  maxHeight: available * ratio,
-                  width: Math.min(720, width - insets.left - insets.right),
+                  maxHeight: centered ? available - 16 : available * ratio,
+                  width: Math.min(
+                    centered ? 560 : 720,
+                    width - insets.left - insets.right - (centered ? 32 : 0),
+                  ),
                   ...(fixed && {
                     height: Math.min(available, height * ratio),
                     maxHeight: available,
@@ -128,11 +137,14 @@ export function Sheet({
           <SafeAreaView
             accessibilityViewIsModal
             onAccessibilityEscape={onClose}
-            edges={side ? ["top", "bottom", "left"] : ["bottom"]}
+            edges={
+              side ? ["top", "bottom", "left"] : centered ? [] : ["bottom"]
+            }
             style={{
-              backgroundColor: fixed ? t.surface : t.raised,
+              backgroundColor: fixed || centered ? t.surface : t.raised,
               borderTopLeftRadius: side ? 0 : radii.panel,
               borderTopRightRadius: side ? 0 : radii.panel,
+              ...(centered && { borderRadius: radii.card }),
               borderWidth: 1,
               borderColor: t.subtleBorder,
               flexShrink: 1,
@@ -140,7 +152,7 @@ export function Sheet({
               height: side ? "100%" : undefined,
             }}
           >
-            {!side && (
+            {!side && !centered && (
               <Pressable
                 accessible={onExpand != null}
                 disabled={onExpand == null}

@@ -17,6 +17,7 @@
 
 ## 当前状态
 
+- 2026-11-30：设置侧栏 `BnwUr`/`jBDjR` 保持唯一当前项；渠道分段导航不再误绑 `S0tP2`。
 - 2026-11-29：模型接入及渠道详情共用唯一当前导航项，选中底色随分类立即切换。
 
 - 2026-10-16：设置中心整体（FEAT-022）处于 `PARTIAL`，本切片已接入 `ShortcutsManagementPage.tsx` 与 `KeystrokeRecorder.tsx`。

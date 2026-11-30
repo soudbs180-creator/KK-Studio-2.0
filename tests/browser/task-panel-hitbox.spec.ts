@@ -17,6 +17,8 @@ test("长任务列表逐页查看，搜索和状态筛选重置页码", async ({
   await openSeededProject(page, undefined, tasks);
   await page.getByRole("button", { name: "打开任务列表" }).click();
   const panel = page.getByRole("region", { name: "任务列表", exact: true });
+  await expect(panel.locator(".task-card")).toHaveCount(4);
+  await panel.getByRole("button", { name: "展开批次列表" }).click();
   const nav = panel.getByRole("navigation", { name: "任务历史分页" });
   await expect(panel.locator(".task-card")).toHaveCount(12);
   await expect(nav.getByText("第 1 / 3 页")).toBeVisible();
@@ -38,7 +40,7 @@ test("长任务列表逐页查看，搜索和状态筛选重置页码", async ({
   expect(ids.size).toBe(26);
   await expect(nav.getByRole("button", { name: "下一页" })).toBeDisabled();
   await nav.getByRole("button", { name: "上一页" }).click();
-  await panel.getByRole("button", { name: "失败", exact: true }).click();
+  await panel.getByRole("button", { name: "异常", exact: true }).click();
   await expect(nav.getByText("第 1 / 2 页")).toBeVisible();
   await nav.getByRole("button", { name: "下一页" }).click();
   await panel.getByRole("searchbox").fill("history-01");

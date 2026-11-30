@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import UiIcon from "./UiIcon";
 import { InlineSelect } from "./ui";
 import type { CreationProject } from "../features/creation/index.ts";
+import type { ProjectLibraryActions } from "../features/projects/index.ts";
 import {
-  type ProjectLibraryActions,
-  sidebarProjectItem,
-} from "../features/projects/index.ts";
-import SidebarProjectEntry from "./SidebarProjectEntry";
+  ProjectLibraryCard,
+  ProjectLibraryFolderShortcuts,
+} from "./ProjectLibraryCards";
 import useProjectLibraryFiles from "./useProjectLibraryFiles";
 import LocalWorkspaceCard, { type LocalWorkspace } from "./LocalWorkspaceCard";
 import ProjectLibraryLocalActions, {
@@ -55,18 +55,26 @@ export default function ProjectLibraryContent({
     if (groupId !== "all" && groupId !== "ungrouped" && !selectedGroup)
       setGroupId("all");
   }, [groupId, selectedGroup]);
-  const visible = projects.filter(
-    (project) =>
-      project.trashedAt === undefined &&
-      `${project.name}${project.prompt}`.toLowerCase().includes(search) &&
-      (groupId === "all" ||
-        (groupId === "ungrouped"
-          ? !project.groupId
-          : project.groupId === groupId)),
-  );
-  const visibleWorkspaces = localWorkspaces.filter((workspace) =>
-    `${workspace.name}${workspace.path}`.toLowerCase().includes(search),
-  );
+  const active = projects.filter((project) => project.trashedAt === undefined);
+  const visible = active
+    .filter(
+      (project) =>
+        `${project.name}${project.prompt}`.toLowerCase().includes(search) &&
+        (groupId === "all" ||
+          (groupId === "ungrouped"
+            ? !project.groupId
+            : project.groupId === groupId)),
+    )
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+  const visibleWorkspaces = selectedGroup
+    ? []
+    : localWorkspaces.filter((workspace) =>
+        `${workspace.name}${workspace.path}`.toLowerCase().includes(search),
+      );
+  function selectGroup(id: string) {
+    setGroupId(id);
+    setGroupDraft(null);
+  }
   return (
     <div className="project-library-content">
       <ProjectLibraryLocalActions
@@ -107,10 +115,7 @@ export default function ProjectLibraryContent({
                 label: group.name,
               })),
             ]}
-            onChange={(next) => {
-              setGroupId(next);
-              setGroupDraft(null);
-            }}
+            onChange={selectGroup}
           />
         </label>
         {selectedGroup && (
@@ -148,6 +153,14 @@ export default function ProjectLibraryContent({
           </>
         )}
       </div>
+      {groups.length > 0 && (
+        <ProjectLibraryFolderShortcuts
+          groups={groups}
+          projects={active}
+          selectedId={groupId}
+          onSelect={selectGroup}
+        />
+      )}
       {visibleFiles.length > 0 && (
         <div className="project-file-grid" aria-label="已上传文件">
           {visibleFiles.map((file) => (
@@ -168,82 +181,50 @@ export default function ProjectLibraryContent({
           ))}
         </div>
       )}
-      <div className="project-grid">
-        {visibleWorkspaces.map((workspace) => (
-          <LocalWorkspaceCard
-            key={workspace.path}
-            workspace={workspace}
-            busy={localWorkspacesBusy}
-            onOpen={(path) => onOpenLocalWorkspace?.("known", path)}
-          />
-        ))}
-        {visible.map((project) => {
-          const coverSrc =
-            project.items
-              .map((item) =>
-                item.kind === "image" ? item.result?.src || item.preview : "",
-              )
-              .find(
-                (url) => typeof url === "string" && url.trim().length > 0,
-              ) ?? "";
-          return (
-            <div
-              className="project-library-card"
-              key={project.id}
-              data-project-id={project.id}
-              data-pencil-node="pOZYF-card"
-            >
-              <button
-                type="button"
-                className="project-library-preview"
-                aria-label={`打开编辑 ${project.name}`}
-                data-kk-action="projects.open"
-                onClick={() => onOpen(project.id)}
-              >
-                {coverSrc ? (
-                  <img
-                    className="project-library-cover"
-                    src={coverSrc}
-                    alt=""
-                  />
-                ) : (
-                  <span className="catalog-folder-mark" aria-hidden="true">
-                    <UiIcon name="image" size={24} />
-                  </span>
-                )}
-              </button>
-              <SidebarProjectEntry
-                visible
-                selected={false}
-                defaultTitle={project.name}
-                visual={sidebarProjectItem(project).visual}
-                canEditProject={actions?.canEdit ?? false}
-                moveTargets={groups.map((group) => ({
-                  id: group.id,
-                  title: group.name,
-                }))}
-                onNavigate={() => onOpen(project.id)}
-                onRename={(name) => actions?.onRename(project.id, name)}
-                onDelete={() => actions?.onTrash(project.id)}
-                deleteDisabledReason={actions?.trashDisabledReason(project.id)}
-                onMoveToFolder={(id) =>
-                  actions?.onMove(project.id, id || undefined)
-                }
-                onMoveNewFolder={() =>
-                  actions?.onCreateGroup(project.name, project.id)
-                }
+      {visible.length > 0 && (
+        <section
+          className="project-library-recent"
+          aria-labelledby="project-library-recent-title"
+        >
+          <div
+            className="project-library-recent-heading"
+            data-pencil-node="HPQ9p"
+          >
+            <h2 id="project-library-recent-title">
+              最近活跃画布（点击直接进入上次视口）
+            </h2>
+            <span>按最近编辑排序 · 共 {visible.length} 个本地项目</span>
+          </div>
+          <div className="project-grid" data-pencil-node="l1eFi">
+            {visible.map((project) => (
+              <ProjectLibraryCard
+                key={project.id}
+                project={project}
+                actions={actions}
+                groups={groups}
+                onOpen={onOpen}
               />
-              <div className="project-library-meta">
-                <span>
-                  {new Date(project.updatedAt).toLocaleDateString("zh-CN")} ·{" "}
-                  {project.items.length} 节点
-                </span>
-                <span className="project-library-badge">本地项目</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+            ))}
+          </div>
+        </section>
+      )}
+      {visibleWorkspaces.length > 0 && (
+        <section className="project-library-recent" aria-label="本地工程">
+          <div className="project-library-recent-heading">
+            <h2>本地工程</h2>
+          </div>
+          <div className="project-grid">
+            {visibleWorkspaces.map((workspace) => (
+              <LocalWorkspaceCard
+                key={workspace.path}
+                workspace={workspace}
+                busy={localWorkspacesBusy}
+                onOpen={(path) => onOpenLocalWorkspace?.("known", path)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
       {(localWorkspacesBusy || localWorkspacesError) && (
         <p role={localWorkspacesError ? "alert" : "status"}>
           {localWorkspacesError || "正在读取本地项目…"}

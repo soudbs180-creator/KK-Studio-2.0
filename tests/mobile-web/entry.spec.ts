@@ -410,6 +410,71 @@ for (const profile of [
 
 test.describe("phone browser flows", () => {
   test.use({ userAgent: phoneUA, isMobile: true, hasTouch: true });
+  test("Pen project actions stay above the list in the independent mobile client", async ({
+    page,
+  }, info) => {
+    await page.goto("/mobile/projects");
+    const create = page.getByRole("button", { name: "新建项目", exact: true });
+    const importProject = page.getByRole("button", {
+      name: "导入项目…",
+      exact: true,
+    });
+    const filter = page.getByRole("button", { name: "筛选项目", exact: true });
+    await expect(create).toHaveCount(1);
+    await expect(importProject).toHaveCount(1);
+    await expect(filter).toHaveCount(1);
+    await expect(
+      page.getByRole("button", { name: "新创作", exact: true }),
+    ).toHaveCount(0);
+    await create.tap();
+    await page
+      .getByRole("textbox", { name: "新项目名称" })
+      .fill("手机对接核验");
+    await page.getByRole("button", { name: "创建项目", exact: true }).tap();
+    await expect(page).toHaveURL(/\/mobile\/?$/);
+    await page.goto("/mobile/projects");
+    await expect(page.getByText("手机对接核验", { exact: true })).toBeVisible();
+    await insideAndTouchable(page, importProject);
+    await page.screenshot({ path: info.outputPath("expo-projects-390.png") });
+    await importProject.tap();
+    await insideAndTouchable(
+      page,
+      page
+        .getByRole("dialog")
+        .getByRole("button", { name: "选择项目包并预检恢复" }),
+    );
+    await page.screenshot({
+      path: info.outputPath("expo-project-import-390.png"),
+      animations: "disabled",
+    });
+    await page.goto("/mobile/library");
+    await page.getByRole("button", { name: "管理创作库", exact: true }).tap();
+    await expect(
+      page.getByText("搜索与管理创作库", { exact: true }),
+    ).toBeVisible();
+    const libraryActions = page.getByRole("dialog");
+    await insideAndTouchable(
+      page,
+      libraryActions.getByRole("button", { name: "导入库文件", exact: true }),
+    );
+    await page.screenshot({
+      path: info.outputPath("expo-library-actions-390.png"),
+      animations: "disabled",
+    });
+    await page.goto("/mobile/tasks");
+    await expect(page.getByText("还没有任务", { exact: true })).toBeVisible();
+    await page.screenshot({
+      path: info.outputPath("expo-tasks-empty-390.png"),
+    });
+    await page.goto("/mobile/settings?section=memory");
+    await expect(
+      page.getByRole("button", { name: "新建记忆" }),
+    ).toBeEnabled();
+    await page.screenshot({
+      path: info.outputPath("expo-memory-management-390.png"),
+    });
+  });
+
   for (const [entry, control] of [
     ["选择模型", "管理连接"],
     ["添加附件", "从设备上传图片"],

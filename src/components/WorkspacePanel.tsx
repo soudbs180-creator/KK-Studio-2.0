@@ -11,7 +11,7 @@ export function canNavigateWorkspace(): boolean {
 
 const SOURCES: Record<string, string> = {
   settings: "hgib1",
-  assets: "GuAqj",
+  assets: "j7FfuS",
   assetDock: "CUSuY",
   search: "av3nU",
   prompts: "L2tmx",

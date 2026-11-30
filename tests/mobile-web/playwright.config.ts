@@ -29,6 +29,7 @@ export default defineConfig({
   testDir: ".",
   testMatch: [
     "entry.spec.ts",
+    "pen-mobile-parity.spec.ts",
     "task-results.spec.ts",
     "speech-input.spec.ts",
     "composer-controls.spec.ts",

@@ -138,7 +138,7 @@
 .canvas-node:has(.node-action-menu) {
   z-index: 12;
 }
-.canvas-node-image,
+.canvas-node-image:has(> .image-creation),
 .canvas-node-image > .image-creation {
   pointer-events: none;
 }

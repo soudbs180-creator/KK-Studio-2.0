@@ -252,7 +252,7 @@ test("项目文件夹行保留打开、设置与键盘菜单管理", async ({ pa
   await rect(
     page,
     ".project-groups > section:first-of-type > .project-folder-group > .project-nested-entry > .project-entry",
-    [row.x + 12, row.y + row.height + 4, row.width - 12, 36],
+    [row.x + 12, row.y + row.height + 4, row.width - 12, 44],
   );
   const open = group.getByRole("button", {
     name: "打开 KK项目 工作台",

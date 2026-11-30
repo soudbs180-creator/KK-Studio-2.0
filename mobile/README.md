@@ -6,6 +6,8 @@ From this directory, install with `npm ci` and start with `npm start`. From the 
 
 Web starts in local mode without a fabricated identity. Local projects, drafts and originals are preserved in an isolated Mobile IndexedDB namespace; optional account mode uses its own verified realm. Desktop Web data remains in its original store and is accessible from Settings. Gateway/Comfy execution requires a verified account. This does not deploy a production identity service.
 
+Manual user memories are saved in the active Mobile storage space and read back through the same repository. Project and conversation scopes use Mobile project identity. See [ADR-054](../docs/architecture/adr/ADR-054-mobile-manual-memory.md).
+
 The default identity URL is `https://kkai.plus`. A webpage at this URL does not prove its phone authentication API is available. Account sessions and Provider keys belong in the platform credential vault; project data and originals stay on the device. A browser preview retains credentials only in request memory and uses IndexedDB for non-secret project data. Never put secrets in a `.env` public variable or exported project.
 
 Cherry Studio App is a design research reference pinned at `24a45b54a4225499488842d09405731bab3cd4be`, licensed AGPL-3.0. Its source and artwork are not copied. Phone components are original KK code. The retained [Expo template MIT notice](LICENSE) applies to the original Expo template material, without changing the license of the whole KK repository. App icons are reused from the existing KK brand assets.

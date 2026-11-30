@@ -2,11 +2,8 @@ import { useEffect, useState } from "react";
 import UiIcon from "../UiIcon";
 import { filterAssets } from "../../domain/assets";
 import "./assets.css";
-import AssetEmpty from "./AssetEmpty";
 import CreateSubject from "./CreateSubject";
-import AssetCard from "./AssetCard";
 import useAssetImport from "./useAssetImport";
-import AssetDetail from "./AssetDetail";
 import AssetPanelNavigation, {
   type AssetPanelTab,
 } from "./AssetPanelNavigation";
@@ -14,6 +11,7 @@ import useAssetCollections from "./useAssetCollections";
 import useAssetDetail from "./useAssetDetail";
 import AssetActions from "./AssetActions";
 import AssetPanelHeader from "./AssetPanelHeader";
+import AssetPanelItems from "./AssetPanelItems";
 import {
   EMPTY_FILTER,
   browseAssets,
@@ -23,12 +21,11 @@ import {
   type AssetScope,
   type AssetSection,
 } from "./assetBrowser";
-import AssetTrashActions, {
-  AssetSoftDeleteAction,
-  useAssetTrash,
-} from "./AssetTrashActions";
+import { useAssetTrash } from "./AssetTrashActions";
+import type { Asset } from "../../domain/assets";
 import type { AssetPanelProps } from "./AssetPanel.types.ts";
 export type { AssetPanelProps } from "./AssetPanel.types.ts";
+
 export default function AssetPanel({
   search,
   docked,
@@ -50,6 +47,10 @@ export default function AssetPanel({
   archive,
 }: AssetPanelProps) {
   const [tab, setTab] = useState<AssetPanelTab>("canvas");
+  const [pendingDelete, setPendingDelete] = useState<{
+    assets: Asset[];
+    mode: "trash" | "purge";
+  } | null>(null);
   const [scope, setScope] = useState<AssetScope>(
     search ? "all" : docked ? "canvas" : "project",
   );
@@ -70,7 +71,6 @@ export default function AssetPanel({
     },
   );
   const { collectionIds, toggleCollection } = useAssetCollections(setMessage);
-
   const {
     activeTrash,
     trashedIds,
@@ -78,6 +78,7 @@ export default function AssetPanel({
     handleRestore,
     handlePermanentDelete,
     disabledReason,
+    permanentDisabledReason,
   } = useAssetTrash({
     trashedAssets,
     onRestoreAsset,
@@ -108,14 +109,12 @@ export default function AssetPanel({
       : tab === "assets"
         ? subjects.filter((a) => !trashedIds.has(a.id))
         : activeTrash;
-
   const items = filterAssets(source, filter).filter((asset) =>
     matchesAssetSource(asset, sourceFilter, collectionIds),
   );
   const resourcePacks = Array.from(
     new Set(source.map((asset) => asset.resourcePackId).filter(Boolean)),
   ) as string[];
-
   const filtered = hasAssetFilter(filter, sourceFilter);
   const globalScope = !projectScoped || scope === "all";
   const searchingArchive =
@@ -151,7 +150,7 @@ export default function AssetPanel({
     <section
       className="asset-panel"
       data-testid="asset-panel"
-      data-pencil-node={docked ? "CUSuY" : "GuAqj"}
+      data-pencil-node={docked ? "CUSuY" : "j7FfuS"}
       data-collapsed={docked && collapsed}
     >
       <AssetPanelHeader
@@ -193,60 +192,59 @@ export default function AssetPanel({
           onSource={setSourceFilter}
         />
         <div className={`asset-content ${docked ? "list" : view}`}>
-          {detail ? (
-            <AssetDetail
-              backIcon={<UiIcon name="undo" size={16} />}
-              detail={detail}
-              assets={source}
-              loading={detailLoading}
-              error={detailError}
-              onBack={() => closeDetail()}
-              onRetry={() => void openDetail(detail)}
-              inCollection={collectionIds.has(detail.id)}
-              onToggleCollection={() => toggleCollection(detail.id)}
-            />
-          ) : items.length ? (
-            items.map((asset) => (
-              <div
-                key={asset.id}
-                className="asset-card-wrapper"
-                style={{ display: "flex", flexDirection: "column" }}
-              >
-                <AssetCard
-                  asset={asset}
-                  selected={selected === asset.id}
-                  onSelect={() => setSelected(asset.id)}
-                  onOpen={() => void openDetail(asset)}
-                  loadPreview={archive?.loadPreview}
-                />
-                {tab === "trash" ? (
-                  <AssetTrashActions
-                    asset={asset}
-                    onRestore={handleRestore}
-                    onPermanentlyDelete={handlePermanentDelete}
-                    disabledReason={disabledReason}
-                  />
-                ) : (
-                  !docked && (
-                    <AssetSoftDeleteAction
-                      asset={asset}
-                      onDelete={handleSoftDelete}
-                      disabledReason={disabledReason}
-                    />
-                  )
-                )}
-              </div>
-            ))
-          ) : (
-            <AssetEmpty
-              trash={tab === "trash"}
-              searchingArchive={searchingArchive}
-              filtered={filtered}
-              section={section}
-              disabledReason={disabledReason}
-              clearFilters={clearFilters}
-            />
-          )}
+          <AssetPanelItems
+            detail={detail}
+            detailLoading={detailLoading}
+            detailError={detailError}
+            backIcon={<UiIcon name="undo" size={16} />}
+            items={items}
+            source={source}
+            selected={selected}
+            view={view}
+            docked={docked}
+            tab={tab}
+            trash={tab === "trash"}
+            searchingArchive={searchingArchive}
+            filtered={filtered}
+            section={section}
+            disabledReason={disabledReason}
+            permanentDisabledReason={permanentDisabledReason}
+            pendingDelete={pendingDelete}
+            collectionIds={collectionIds}
+            loadPreview={archive?.loadPreview}
+            onSelect={setSelected}
+            onOpen={(asset) => void openDetail(asset)}
+            onBack={() => closeDetail()}
+            onRetry={() => detail && void openDetail(detail)}
+            onToggleCollection={toggleCollection}
+            onRestore={handleRestore}
+            onRequestPurge={(asset) => {
+              if (permanentDisabledReason) {
+                void handlePermanentDelete(asset.id);
+                return;
+              }
+              setPendingDelete({ assets: [asset], mode: "purge" });
+            }}
+            onRequestSoftDelete={(target) => {
+              if (disabledReason) {
+                void handleSoftDelete(target);
+                return;
+              }
+              setPendingDelete({ assets: [target], mode: "trash" });
+            }}
+            onClearFilters={clearFilters}
+            onCancelDelete={() => setPendingDelete(null)}
+            onConfirmDelete={() => {
+              const request = pendingDelete;
+              setPendingDelete(null);
+              if (!request) return;
+              for (const asset of request.assets) {
+                if (request.mode === "purge")
+                  void handlePermanentDelete(asset.id);
+                else void handleSoftDelete(asset);
+              }
+            }}
+          />
         </div>
         {!detail && globalScope && tab === "canvas" && archive?.hasMore && (
           <button

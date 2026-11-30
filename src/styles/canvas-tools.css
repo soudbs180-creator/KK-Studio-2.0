@@ -205,12 +205,13 @@
   background: color-mix(in srgb, var(--ui-selected) 12%, transparent);
   z-index: 4;
 }
-.infinite-canvas[data-tool="select"] {
-  cursor: default;
-}
+.infinite-canvas[data-tool="select"],
 .infinite-canvas[data-tool="hand"],
 .infinite-canvas[data-space-pan="true"] {
   cursor: grab;
+}
+.infinite-canvas[data-tool="select"] .canvas-node {
+  cursor: default;
 }
 .infinite-canvas[data-tool="hand"] .canvas-node,
 .infinite-canvas[data-space-pan="true"] .canvas-node {
@@ -232,10 +233,13 @@
 .canvas .canvas-toolbar {
   left: calc(var(--canvas-usable-width, 100%) / 2);
   bottom: var(--kk-control-px-md);
-  height: var(--kk-toolbar-height);
-  max-width: calc(100% - 16px);
-  padding: 3px;
-  gap: 4px;
+  /* Pen FpWkg：外框 = 按钮44 + 上下 pad4 → 52；勿用裸 3px pad。 */
+  height: calc(
+    var(--kk-canvas-toolbar-button-h) + 2 * var(--kk-workspace-small-gap)
+  );
+  max-width: calc(100% - var(--kk-workspace-inset));
+  padding: var(--kk-workspace-small-gap);
+  gap: var(--kk-workspace-small-gap);
   border-radius: var(--kk-radius-full);
   background: var(--kk-bg-elevated);
   box-shadow: var(--kk-elevation-2);
@@ -245,10 +249,10 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  flex: 0 0 44px;
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
+  flex: 0 0 var(--kk-canvas-toolbar-button-h);
+  width: var(--kk-canvas-toolbar-button-h);
+  min-width: var(--kk-canvas-toolbar-button-h);
+  height: var(--kk-canvas-toolbar-button-h);
   padding: 0;
   border-radius: var(--kk-radius-full);
   color: var(--kk-control-idle-fg);

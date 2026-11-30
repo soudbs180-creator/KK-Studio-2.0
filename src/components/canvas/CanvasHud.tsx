@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import UiIcon from "../UiIcon";
 import TaskPanel from "./TaskPanel";
+import type { TaskOverview } from "../taskOverview";
 import type { CreationTask } from "../../features/creation/index.ts";
 import "../../styles/canvas-hud.css";
 
@@ -12,6 +13,8 @@ export default function CanvasHud({
   onChat,
   onConfigure,
   onOpenTasks,
+  taskOverview,
+  onTaskOverviewChange,
   tasks,
   onCancelTask,
   onRetryTask,
@@ -25,6 +28,8 @@ export default function CanvasHud({
   onChat: () => void;
   onConfigure: () => void;
   onOpenTasks?: () => void;
+  taskOverview?: TaskOverview;
+  onTaskOverviewChange?: (overview: TaskOverview) => void;
   tasks?: CreationTask[];
   onCancelTask?: (taskId: string) => void;
   onRetryTask?: (taskId: string) => void;
@@ -46,7 +51,7 @@ export default function CanvasHud({
           className="canvas-view-mode-toggle"
           role="radiogroup"
           aria-label="视图切换"
-          data-figma-node="563:1506"
+          data-pencil-node="foRa2"
         >
           <button
             type="button"
@@ -77,6 +82,8 @@ export default function CanvasHud({
         <TaskPanel
           onConfigure={onConfigure}
           onOpenTasks={onOpenTasks}
+          overview={taskOverview}
+          onOverviewChange={onTaskOverviewChange}
           tasks={tasks}
           onCancelTask={onCancelTask}
           onRetryTask={onRetryTask}

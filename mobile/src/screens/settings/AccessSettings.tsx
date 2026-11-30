@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { settingsGeometry } from "../../ui/geometry.ts";
 import { useApplication } from "../../application/AppProvider.tsx";
 import { Action, Card, Label } from "../../ui/primitives.tsx";
+import { MemorySettings } from "./MemorySettings.tsx";
 export function AccessSettings({
   section,
 }: {
@@ -32,18 +33,7 @@ export function AccessSettings({
           />
         </Card>
       )}
-      {section === "memory" && (
-        <Card quiet>
-          <Label title style={{ lineHeight: settingsGeometry.titleLineHeight }}>
-            记忆
-          </Label>
-          <Action
-            label="开启手机记忆"
-            disabled
-            reason="尚无手机端记忆存储与检索适配器；不会把桌面共享文件视为已同步。"
-          />
-        </Card>
-      )}
+      {section === "memory" && <MemorySettings />}
       {section === "models" && (
         <Card quiet>
           <Label title style={{ lineHeight: settingsGeometry.titleLineHeight }}>

@@ -1,4 +1,4 @@
-import { PhoneHeader, PhoneDock, PhoneLink } from "../ui/PhoneChrome.tsx";
+import { PhoneHeader, PhoneDock } from "../ui/PhoneChrome.tsx";
 import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { router } from "expo-router";
@@ -21,7 +21,6 @@ export default function ProjectsScreen() {
   const { app, state } = useApplication(),
     { busy, run } = useAction(),
     [panel, setPanel] = useState<"filter" | "new" | "import" | null>(null),
-    [localOnly, setLocalOnly] = useState(false),
     [pinnedOnly, setPinnedOnly] = useState(false),
     [search, setSearch] = useState(""),
     [groupFilter, setGroupFilter] = useState(""),
@@ -53,29 +52,30 @@ export default function ProjectsScreen() {
       );
   return (
     <Screen>
-      <PhoneHeader title="你的项目" />
+      <PhoneHeader title="项目库" />
       <Content>
         <Row>
           <Action
+            primary
             compact
-            selected={!localOnly && !pinnedOnly && !search && !groupFilter}
-            label="全部"
-            onPress={() => {
-              setLocalOnly(false);
-              setPinnedOnly(false);
-              setSearch("");
-              setGroupFilter("");
-            }}
+            label="新建项目"
+            onPress={() => setPanel("new")}
           />
           <Action
             compact
-            selected={localOnly}
-            label="本地项目"
+            label="导入项目…"
+            onPress={() => setPanel("import")}
+          />
+        </Row>
+        <Row>
+          <Action
+            compact
+            selected={!pinnedOnly && !search && !groupFilter}
+            label="全部"
             onPress={() => {
-              setLocalOnly(true);
+              setPinnedOnly(false);
               setSearch("");
               setGroupFilter("");
-              setPinnedOnly(false);
             }}
           />
           <Action
@@ -89,6 +89,7 @@ export default function ProjectsScreen() {
 
         {!filtered.length && (
           <Empty
+            decorativeMark={false}
             title={projects.length ? "没有匹配项目" : "还没有项目"}
             description="创建后，草稿和生成记录保存在设备。"
           />
@@ -147,23 +148,6 @@ export default function ProjectsScreen() {
               </Row>
             </Card>
           ))}
-        <Card style={{ padding: 0, gap: 0 }}>
-          <PhoneLink
-            title="新建项目"
-            detail="从本机创建项目"
-            onPress={() => setPanel("new")}
-          />
-          <PhoneLink
-            title="分组与星标"
-            detail="查找和整理项目"
-            onPress={() => setPanel("filter")}
-          />
-          <PhoneLink
-            title="导入项目"
-            detail="预检并独立恢复项目包"
-            onPress={() => setPanel("import")}
-          />
-        </Card>
       </Content>
       <Sheet
         title="筛选项目"

@@ -155,7 +155,7 @@ export async function openSettingsSection(
   page: Page,
   name: string,
 ): Promise<void> {
-  const settings = page.getByRole("button", { name: "打开设置", exact: true });
+  const settings = page.getByRole("button", { name: /^(打开设置|设置)$/ });
   await expect(settings).toHaveCount(1);
   await settings.click();
   await selectSettingsSection(page, name);

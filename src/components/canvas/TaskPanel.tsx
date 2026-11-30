@@ -5,30 +5,13 @@ import type { CreationTask } from "../../features/creation/index.ts";
 import {
   TaskPanelPopover,
   type PrototypeTask,
-  type TaskFilter,
 } from "./TaskPanelPopover";
-
-function tasksForFilter(
-  tasks: PrototypeTask[],
-  filter: TaskFilter,
-): PrototypeTask[] {
-  if (filter === "全部") return tasks;
-  if (filter === "执行中")
-    return tasks.filter(
-      (task) => task.status === "running" || task.status === "queued",
-    );
-  if (filter === "未完成")
-    return tasks.filter(
-      (task) => task.status !== "completed" && task.status !== "succeeded",
-    );
-  return tasks.filter(
-    (task) =>
-      task.status === "failed" ||
-      task.status === "offline" ||
-      task.status === "interrupted" ||
-      task.status === "unknown",
-  );
-}
+import {
+  DEFAULT_TASK_OVERVIEW,
+  matchesTaskFilter,
+  matchesTaskQuery,
+  type TaskOverview,
+} from "../taskOverview";
 
 function liveTaskCard(task: CreationTask): PrototypeTask {
   const statusLabel =
@@ -65,22 +48,27 @@ function liveTaskCard(task: CreationTask): PrototypeTask {
 
 export default function TaskPanel({
   onOpenTasks,
+  overview = DEFAULT_TASK_OVERVIEW,
+  onOverviewChange,
   tasks = [],
   onCancelTask,
   onRetryTask,
 }: {
   onConfigure: () => void;
   onOpenTasks?: () => void;
+  overview?: TaskOverview;
+  onOverviewChange?: (overview: TaskOverview) => void;
   tasks?: CreationTask[];
   onCancelTask?: (taskId: string) => void;
   onRetryTask?: (taskId: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<TaskFilter>("全部");
+  const [expanded, setExpanded] = useState(false);
   const [selectedTask, setSelectedTask] = useState<PrototypeTask | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const dismiss = useCallback(() => {
     setOpen(false);
+    setExpanded(false);
     setSelectedTask(null);
     ref.current
       ?.querySelector<HTMLButtonElement>(".task-button")
@@ -88,7 +76,11 @@ export default function TaskPanel({
   }, []);
   useDismissible(open, ref, dismiss);
   const displayTasks = tasks.map(liveTaskCard);
-  const visibleTasks = tasksForFilter(displayTasks, tab);
+  const visibleTasks = displayTasks.filter(
+    (card) => card.task &&
+      matchesTaskFilter(card.task.status, overview.filter) &&
+      matchesTaskQuery(card.task, card.statusLabel ?? "", overview.query),
+  );
   const currentSelected = selectedTask
     ? (displayTasks.find((task) => task.id === selectedTask.id) ?? null)
     : null;
@@ -111,8 +103,10 @@ export default function TaskPanel({
       </button>
       {open && (
         <TaskPanelPopover
-          tab={tab}
-          setTab={setTab}
+          overview={overview}
+          onOverviewChange={onOverviewChange}
+          expanded={expanded}
+          setExpanded={setExpanded}
           visibleTasks={visibleTasks}
           selectedTask={currentSelected}
           tasks={tasks}

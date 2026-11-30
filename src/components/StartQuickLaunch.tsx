@@ -91,6 +91,26 @@ export function StartScenarioBar({
   );
 }
 
+function recentProjectTime(updated: Date, absoluteLabel: string): string {
+  const now = new Date();
+  const elapsedMinutes = Math.floor(
+    (now.getTime() - updated.getTime()) / 60_000,
+  );
+  if (elapsedMinutes >= 0 && elapsedMinutes < 60) {
+    return elapsedMinutes === 0 ? "刚刚" : `${elapsedMinutes} 分钟前`;
+  }
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (updated.toDateString() === yesterday.toDateString()) {
+    const time = updated.toLocaleTimeString("zh-CN", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    return `昨天 ${time}`;
+  }
+  return `更新于 ${absoluteLabel}`;
+}
+
 export function StartRecentProjects({
   projects,
   onOpenProject,
@@ -187,7 +207,7 @@ export function StartRecentProjects({
                           dateTime={updated.toISOString()}
                           title={`更新于 ${updatedLabel}`}
                         >
-                          更新于 {updatedLabel}
+                          {recentProjectTime(updated, updatedLabel)}
                         </time>
                       </>
                     )}

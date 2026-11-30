@@ -6,7 +6,7 @@ import {
   unifiedTaskStatuses,
   type CreationTaskStatus,
 } from "@kk-studio/creation-contracts";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
 import {
   Action,
@@ -20,29 +20,39 @@ import {
 import { Status, taskLabels } from "../ui/Status.tsx";
 import { Sheet } from "../ui/Sheet.tsx";
 import { TaskResults } from "../ui/TaskResults.tsx";
+import { matchesTask, taskGroups, type TaskGroup } from "../ui/taskFilters.ts";
 export default function TasksScreen({
   history = false,
 }: {
   history?: boolean;
 }) {
+  const params = useLocalSearchParams<{
+    project?: string;
+    query?: string;
+    group?: string;
+  }>();
   const { app, state } = useApplication(),
-    [search, setSearch] = useState(""),
+    [search, setSearch] = useState(
+      typeof params.query === "string" ? params.query : "",
+    ),
+    [group, setGroup] = useState<TaskGroup>(
+      taskGroups.find((item) => item === params.group) ?? "全部",
+    ),
     [filter, setFilter] = useState<CreationTaskStatus>(),
     [picker, setPicker] = useState(false);
   const tasks = app
     .allTasks()
     .filter(
-      ({ task }) =>
+      ({ projectId, task }) =>
+        (!params.project || projectId === params.project) &&
         (!history || task.completedOutputs > 0) &&
         (!filter || task.status === filter) &&
-        `${task.prompt} ${task.model}`
-          .toLowerCase()
-          .includes(search.toLowerCase()),
+        matchesTask(task, search, group),
     )
     .sort((a, b) => b.task.createdAt - a.task.createdAt);
   return (
     <Screen>
-      <PhoneHeader title={history ? "生成历史" : "任务"} back />
+      <PhoneHeader title={history ? "生成历史" : "任务工作台"} back />
       <FlatList
         data={tasks}
         keyExtractor={({ task }) => task.id}
@@ -69,39 +79,55 @@ export default function TasksScreen({
               onChangeText={setSearch}
             />
             <Row>
+              {taskGroups.map((item) => (
+                <Action
+                  key={item}
+                  label={item}
+                  compact
+                  selected={!filter && item === group}
+                  onPress={() => {
+                    setGroup(item);
+                    setFilter(undefined);
+                  }}
+                />
+              ))}
               <Action
                 compact
-                primary
-                label={filter ? `状态：${taskLabels[filter]}` : "全部状态"}
+                iconOnly
+                icon="sliders"
+                selected={Boolean(filter)}
+                label={filter ? `状态筛选：${taskLabels[filter]}` : "状态筛选"}
                 onPress={() => setPicker(true)}
               />
             </Row>
           </View>
         }
         ListEmptyComponent={
-          <Empty
-            illustrated
-            title={
-              filter || search
-                ? "没有匹配记录"
-                : history
-                  ? "还没有生成记录"
-                  : "还没有任务"
-            }
-            description={
-              history
-                ? "已归档结果会保存在这里。"
-                : "提交后，在这里查看进度、结果与重试。"
-            }
-          >
-            <Action
-              primary
-              label={history ? "查看任务" : "开始创作"}
-              onPress={() =>
-                router.push(mobilePath(history ? "tasks" : "landing"))
+          <View>
+            <Empty
+              decorativeMark={false}
+              title={
+                filter || search || group !== "全部"
+                  ? "没有匹配记录"
+                  : history
+                    ? "还没有生成记录"
+                    : "还没有任务"
               }
-            />
-          </Empty>
+              description={
+                history
+                  ? "已归档结果会保存在这里。"
+                  : "提交后，在这里查看进度、结果与重试。"
+              }
+            >
+              <Action
+                primary
+                label={history ? "查看任务" : "开始创作"}
+                onPress={() =>
+                  router.push(mobilePath(history ? "tasks" : "landing"))
+                }
+              />
+            </Empty>
+          </View>
         }
         renderItem={({ item: { projectId, task } }) => (
           <Card>
@@ -139,6 +165,7 @@ export default function TasksScreen({
           label="全部"
           onPress={() => {
             setFilter(undefined);
+            setGroup("全部");
             setPicker(false);
           }}
         />
@@ -148,6 +175,7 @@ export default function TasksScreen({
             label={taskLabels[status]}
             onPress={() => {
               setFilter(status);
+              setGroup("全部");
               setPicker(false);
             }}
           />
