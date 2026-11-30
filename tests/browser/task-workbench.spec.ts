@@ -610,7 +610,25 @@ test(
     await workbench(page);
     await page.getByRole("tab", { name: "Generate" }).click();
     await expect(page.locator(".batch-cell")).toHaveCount(4);
-    await expect(page.locator(".batch-preview")).toHaveCount(2);
+    const outputDetails = page.getByRole("region", {
+      name: "所选输出 · 执行详情",
+    });
+    for (const [slot, previewName] of [
+      ["输出 01", "输出 1"],
+      ["输出 02", "输出 2"],
+    ]) {
+      await page.getByRole("button", { name: slot, exact: true }).click();
+      const outputPreview = outputDetails.getByRole("img", {
+        name: previewName,
+        exact: true,
+      });
+      await expect(outputPreview).toBeVisible();
+      await expect
+        .poll(() =>
+          outputPreview.evaluate((image: HTMLImageElement) => image.naturalWidth),
+        )
+        .toBeGreaterThan(0);
+    }
     await expect(page.locator(".batch-matrix-header")).toContainText(
       "单项可重试",
     );
@@ -618,10 +636,17 @@ test(
     await expect(progress).toContainText("完成 2 / 4 个输出");
     await expect(progress.getByText("失败 2", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "单项重试" }).first().click();
+    expect(requests).toBe(1);
     await page.getByRole("button", { name: "批准并提交" }).click();
+    const originalTask = page.getByRole("button", {
+      name: "image-test 部分完成 3/4",
+      exact: true,
+    });
+    await originalTask.click();
     await expect(page.locator(".batch-cell.is-succeeded")).toHaveCount(3);
     await expect(progress).toContainText("完成 3 / 4 个输出");
     await expect(progress.getByText("失败 1", { exact: true })).toBeVisible();
+    expect(requests).toBe(2);
     await expect(page.locator(".task-queue-item")).toHaveCount(2);
     await page.getByRole("tab", { name: "Export" }).click();
     const region = page.getByLabel("评论区域标记");
@@ -637,7 +662,7 @@ test(
     await page.getByLabel("评论任务分配").selectOption("reviewer");
     await page.getByRole("button", { name: "关闭任务工作台" }).click();
     await workbench(page);
-    await page.locator(".task-queue-item").first().click();
+    await originalTask.click();
     await page.getByRole("tab", { name: "Export" }).click();
     await expect(page.locator(".comment-entry")).toContainText(
       "降低这一区域的高光",
