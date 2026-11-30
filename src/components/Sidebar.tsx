@@ -225,7 +225,7 @@ export default function Sidebar({
           onClick={() => setMenu(account ? null : "account")}
         >
           <span className="logo" aria-hidden="true">
-            {profile.avatarInitials || <BrandLogo variant="sidebarAccount" />}
+            <SidebarIcon name="account" />
           </span>
           <span
             className="account-name"

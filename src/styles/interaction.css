@@ -186,6 +186,17 @@
   line-height: var(--ui-line-height-label);
 }
 
+.creation-storage-notice[data-storage-state="loading"] {
+  bottom: var(--kk-workspace-inset);
+  width: auto;
+  min-height: 0;
+  padding: var(--kk-workspace-gap) var(--kk-workspace-row-gap);
+  border-radius: var(--kk-canvas-minimap-radius);
+  font-size: var(--kk-workspace-caption-font);
+  line-height: var(--kk-settings-copy-line);
+  color: var(--kk-text-secondary);
+}
+
 .creation-storage-notice button {
   pointer-events: auto;
 }

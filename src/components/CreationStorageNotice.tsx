@@ -24,6 +24,7 @@ export default function CreationStorageNotice({
     <div
       className="start-status creation-storage-notice"
       data-pencil-node="Zxx9F"
+      data-storage-state={state}
       role={failed ? "alert" : "status"}
     >
       {state === "loading"

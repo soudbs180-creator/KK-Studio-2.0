@@ -10,6 +10,7 @@ const ICONS: Record<string, UiIconName> = {
   assets: "image",
   tasks: "clipboard-list",
   search: "search",
+  account: "user-round",
   toggle: "panel-left-close",
   expand: "panel-left-open",
   settings: "settings",

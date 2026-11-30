@@ -95,10 +95,10 @@ export default function CanvasNavigation({
       const trigger = opener.current!.getBoundingClientRect();
       const root = container.getBoundingClientRect();
       const left =
-        open === "map" ? trigger.left - 8 - menu.offsetWidth : trigger.left;
+        open === "map" ? root.right - menu.offsetWidth : trigger.left;
       menu.style.right = "auto";
       menu.style.left = `${Math.max(8, Math.min(left, window.innerWidth - menu.offsetWidth - 8)) - root.left - container.clientLeft}px`;
-      menu.style.top = `${(open === "map" ? trigger.top : trigger.bottom + 8) - root.top - container.clientTop}px`;
+      menu.style.top = `${trigger.bottom + 8 - root.top - container.clientTop}px`;
       const gap = parseFloat(getComputedStyle(menu).paddingBottom);
       const bottom = Math.min(
         window.innerHeight,

@@ -28,116 +28,136 @@ export default function SkillRecordCard({
   }
   useDismissible(menuOpen, menu, closeMenu, trigger);
   return (
-    <article className="catalog-card skill-record-row">
-      <UiIcon name="layout-dashboard" size={28} />
-      <div className="catalog-card-body">
-        <strong>{record.manifest.name}</strong>
-        <p>{record.manifest.description}</p>
-        <small>
-          {record.manifest.version} · {record.manifest.author}
-        </small>
-      </div>
-      <small className="skill-record-status">
-        {!record.installed ? "未安装" : record.enabled ? "已启用" : "已停用"}
-      </small>
-      <div className="catalog-page-actions">
-        <button
-          type="button"
-          className="ui-button"
-          onClick={() => {
-            const message = onApply?.(record);
-            if (message) onStatus(message);
-          }}
-          disabled={!record.installed || !record.enabled || !onApply}
-          aria-label="应用到草稿"
-          title={!onApply ? "当前没有可应用的草稿。" : undefined}
-        >
-          应用
-        </button>
-        <details className="skill-record-more" ref={menu} open={menuOpen}>
-          <summary
-            ref={trigger}
-            onClick={(event) => {
-              event.preventDefault();
-              setMenuOpen((open) => !open);
-            }}
-            aria-label={record.manifest.name + " 更多操作"}
-          >
-            <UiIcon name="ellipsis" size={16} />
-          </summary>
-          <div
-            className="skill-record-menu"
-            data-pencil-node="S6DrNd"
-            onClick={(event) => {
-              if ((event.target as HTMLElement).closest("button")) {
-                closeMenu();
-                trigger.current?.focus({ preventScroll: true });
-              }
-            }}
-          >
-            <button
-              type="button"
-              className="ui-button"
-              onClick={() => setDialog("inspect")}
+    <article className="catalog-card skill-record-row" data-pencil-node="RhDiZ">
+      <div className="skill-card-head">
+        <div className="skill-card-title-group">
+          <UiIcon name="layout-dashboard" size={20} />
+          <strong>{record.manifest.name}</strong>
+        </div>
+        <div className="skill-card-head-right">
+          {record.manifest.category && (
+            <span className="skill-card-category">
+              {record.manifest.category}
+            </span>
+          )}
+          <details className="skill-record-more" ref={menu} open={menuOpen}>
+            <summary
+              ref={trigger}
+              onClick={(event) => {
+                event.preventDefault();
+                setMenuOpen((open) => !open);
+              }}
+              aria-label={record.manifest.name + " 更多操作"}
             >
-              查看内容与权限
-            </button>
-            <button
-              type="button"
-              className="ui-button"
-              onClick={() => onEdit(record)}
+              <UiIcon name="ellipsis" size={16} />
+            </summary>
+            <div
+              className="skill-record-menu"
+              data-pencil-node="S6DrNd"
+              onClick={(event) => {
+                if ((event.target as HTMLElement).closest("button")) {
+                  closeMenu();
+                  trigger.current?.focus({ preventScroll: true });
+                }
+              }}
             >
-              编辑技能
-            </button>
-            <button
-              type="button"
-              className="ui-button"
-              onClick={() => onExport(record)}
-            >
-              导出
-            </button>
-            {record.installed ? (
-              <>
+              <button
+                type="button"
+                className="ui-button"
+                onClick={() => setDialog("inspect")}
+              >
+                查看内容与权限
+              </button>
+              <button
+                type="button"
+                className="ui-button"
+                onClick={() => onEdit(record)}
+              >
+                编辑技能
+              </button>
+              <button
+                type="button"
+                className="ui-button"
+                onClick={() => onExport(record)}
+              >
+                导出
+              </button>
+              {record.installed ? (
+                <>
+                  <button
+                    type="button"
+                    className="ui-button"
+                    onClick={() =>
+                      onStatus(
+                        registry.setEnabled(record.manifest.id, !record.enabled)
+                          ? record.enabled
+                            ? "Skill 已停用。"
+                            : "Skill 已启用。"
+                          : "保存失败，状态未改变。",
+                      )
+                    }
+                  >
+                    {record.enabled ? "停用" : "启用"}
+                  </button>
+                  <button
+                    type="button"
+                    className="kk-button kk-button--danger"
+                    onClick={() => setDialog("uninstall")}
+                  >
+                    卸载…
+                  </button>
+                </>
+              ) : (
                 <button
                   type="button"
                   className="ui-button"
                   onClick={() =>
                     onStatus(
-                      registry.setEnabled(record.manifest.id, !record.enabled)
-                        ? record.enabled
-                          ? "Skill 已停用。"
-                          : "Skill 已启用。"
-                        : "保存失败，状态未改变。",
+                      registry.install(record.manifest.id)
+                        ? "Skill 已安装。"
+                        : "安装失败，原记录未改变。",
                     )
                   }
                 >
-                  {record.enabled ? "停用" : "启用"}
+                  安装
                 </button>
-                <button
-                  type="button"
-                  className="kk-button kk-button--danger"
-                  onClick={() => setDialog("uninstall")}
-                >
-                  卸载…
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                className="ui-button"
-                onClick={() =>
-                  onStatus(
-                    registry.install(record.manifest.id)
-                      ? "Skill 已安装。"
-                      : "安装失败，原记录未改变。",
-                  )
-                }
-              >
-                安装
-              </button>
-            )}
-          </div>
-        </details>
+              )}
+            </div>
+          </details>
+        </div>
+      </div>
+      <div className="catalog-card-body">
+        <p>{record.manifest.description}</p>
+      </div>
+      <div className="skill-card-foot">
+        <div className="skill-card-meta">
+          <small className="skill-record-status">
+            {!record.installed
+              ? "未安装"
+              : record.enabled
+                ? "已启用"
+                : "已停用"}
+          </small>
+          <small className="skill-card-version">
+            {record.manifest.version} · {record.manifest.author}
+          </small>
+        </div>
+        <div className="catalog-page-actions">
+          <button
+            type="button"
+            className="ui-button skill-card-apply"
+            data-kk-action="skills.apply"
+            onClick={() => {
+              const message = onApply?.(record);
+              if (message) onStatus(message);
+            }}
+            disabled={!record.installed || !record.enabled || !onApply}
+            aria-label="应用到草稿"
+            title={!onApply ? "当前没有可应用的草稿。" : undefined}
+          >
+            应用
+          </button>
+        </div>
       </div>
       {dialog && (
         <Modal

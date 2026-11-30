@@ -177,47 +177,72 @@ export default function ProjectLibraryContent({
             onOpen={(path) => onOpenLocalWorkspace?.("known", path)}
           />
         ))}
-        {visible.map((project) => (
-          <div
-            className="project-library-card"
-            key={project.id}
-            data-project-id={project.id}
-          >
-            <button
-              type="button"
-              className="project-library-preview"
-              aria-label={`打开编辑 ${project.name}`}
-              onClick={() => onOpen(project.id)}
+        {visible.map((project) => {
+          const coverSrc =
+            project.items
+              .map((item) =>
+                item.kind === "image" ? item.result?.src || item.preview : "",
+              )
+              .find(
+                (url) => typeof url === "string" && url.trim().length > 0,
+              ) ?? "";
+          return (
+            <div
+              className="project-library-card"
+              key={project.id}
+              data-project-id={project.id}
+              data-pencil-node="pOZYF-card"
             >
-              <span className="catalog-folder-mark">▱</span>
-            </button>
-            <SidebarProjectEntry
-              visible
-              selected={false}
-              defaultTitle={project.name}
-              visual={sidebarProjectItem(project).visual}
-              canEditProject={actions?.canEdit ?? false}
-              moveTargets={groups.map((group) => ({
-                id: group.id,
-                title: group.name,
-              }))}
-              onNavigate={() => onOpen(project.id)}
-              onRename={(name) => actions?.onRename(project.id, name)}
-              onDelete={() => actions?.onTrash(project.id)}
-              deleteDisabledReason={actions?.trashDisabledReason(project.id)}
-              onMoveToFolder={(id) =>
-                actions?.onMove(project.id, id || undefined)
-              }
-              onMoveNewFolder={() =>
-                actions?.onCreateGroup(project.name, project.id)
-              }
-            />
-            <span>
-              {new Date(project.updatedAt).toLocaleDateString("zh-CN")} ·{" "}
-              本地项目 · {project.items.length} 个画布节点
-            </span>
-          </div>
-        ))}
+              <button
+                type="button"
+                className="project-library-preview"
+                aria-label={`打开编辑 ${project.name}`}
+                data-kk-action="projects.open"
+                onClick={() => onOpen(project.id)}
+              >
+                {coverSrc ? (
+                  <img
+                    className="project-library-cover"
+                    src={coverSrc}
+                    alt=""
+                  />
+                ) : (
+                  <span className="catalog-folder-mark" aria-hidden="true">
+                    <UiIcon name="image" size={24} />
+                  </span>
+                )}
+              </button>
+              <SidebarProjectEntry
+                visible
+                selected={false}
+                defaultTitle={project.name}
+                visual={sidebarProjectItem(project).visual}
+                canEditProject={actions?.canEdit ?? false}
+                moveTargets={groups.map((group) => ({
+                  id: group.id,
+                  title: group.name,
+                }))}
+                onNavigate={() => onOpen(project.id)}
+                onRename={(name) => actions?.onRename(project.id, name)}
+                onDelete={() => actions?.onTrash(project.id)}
+                deleteDisabledReason={actions?.trashDisabledReason(project.id)}
+                onMoveToFolder={(id) =>
+                  actions?.onMove(project.id, id || undefined)
+                }
+                onMoveNewFolder={() =>
+                  actions?.onCreateGroup(project.name, project.id)
+                }
+              />
+              <div className="project-library-meta">
+                <span>
+                  {new Date(project.updatedAt).toLocaleDateString("zh-CN")} ·{" "}
+                  {project.items.length} 节点
+                </span>
+                <span className="project-library-badge">本地项目</span>
+              </div>
+            </div>
+          );
+        })}
       </div>
       {(localWorkspacesBusy || localWorkspacesError) && (
         <p role={localWorkspacesError ? "alert" : "status"}>
