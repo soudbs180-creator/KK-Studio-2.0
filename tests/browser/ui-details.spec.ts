@@ -63,6 +63,20 @@ for (const width of [390, 1099, 1920]) {
     await waitForConversationPanelSettled(page);
     const chat = page.locator(".chat-composer");
     await expect(chat).toBeVisible();
+    if (width >= 768) {
+      const surface = await chat.evaluate((element) => {
+        const style = getComputedStyle(element);
+        const color = new Option().style;
+        color.color = style.getPropertyValue("--kk-bg-input").trim();
+        return {
+          background: style.backgroundColor,
+          input: color.color,
+          border: style.borderTopWidth,
+        };
+      });
+      expect(surface.background).toBe(surface.input);
+      expect(surface.border).toBe("1px");
+    }
     for (const selector of [".chat-model-picker", ".chat-mode-trigger"])
       await expect(chat.locator(selector)).toHaveCSS("border-radius", "1000px");
     const chatExtensions = chat.getByRole("button", {

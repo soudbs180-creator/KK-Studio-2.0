@@ -22,6 +22,22 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 });
 
+test("桌面通用设置首屏完整显示创作偏好", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  const panel = page.locator(".settings-panel");
+  await expect(panel).toHaveCSS("width", "816px");
+  await expect(panel).toHaveCSS("height", "674px");
+  await page.screenshot({ path: info.outputPath("general-settings.png") });
+  await expect(panel.locator("#historyLimit-description")).toBeInViewport({
+    ratio: 1,
+  });
+  await expect(panel.locator(".settings-watermark-row")).toBeInViewport({
+    ratio: 1,
+  });
+});
+
 for (const width of [390, 1099, 1920]) {
   test(`当前Pen网络分组和使用说明保持真实内容 ${width}`, async ({
     page,

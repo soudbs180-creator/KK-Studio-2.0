@@ -14,6 +14,13 @@ for (const viewport of [
     await opener.click();
     const panel = page.getByTestId("asset-panel");
     await expect(panel).toHaveAttribute("data-pencil-node", "CUSuY");
+    await page.screenshot({ path: info.outputPath("asset-dock-hud.png") });
+    const dock = page.locator('.workspace-panel-host[data-docked="true"]');
+    const hud = (await page.locator(".canvas-hud-left").boundingBox())!;
+    expect((await dock.boundingBox())!.y).toBeGreaterThanOrEqual(
+      hud.y + hud.height,
+    );
+    await expect(panel).toHaveCSS("border-top-width", "1px");
     await panel.getByRole("button", { name: "全部资产" }).click();
     await panel.getByRole("button", { name: "喜欢" }).click();
     await expect(panel.getByRole("heading", { level: 2 })).toHaveText(

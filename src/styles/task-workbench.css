@@ -198,10 +198,10 @@
   top: 0;
   z-index: 2;
   display: flex;
-  padding: 8px 0;
+  flex-shrink: 0;
+  padding: var(--kk-workspace-gap) 0;
   overflow-x: auto;
-  border: 0;
-  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  border-bottom: var(--kk-border-width) solid var(--kk-border-subtle);
   background: var(--bg-surface);
   scrollbar-width: none;
 }
@@ -212,8 +212,9 @@
   display: flex;
   flex: 1;
   min-width: 548px;
-  gap: 4px;
-  overflow: hidden;
+  gap: var(--kk-workspace-small-gap);
+  padding: var(--kk-control-inset);
+  border: var(--kk-border-width) solid var(--kk-border-subtle);
   border-radius: var(--ui-radius-pill);
   background: var(--bg-input);
 }

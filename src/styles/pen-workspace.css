@@ -22,16 +22,16 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
 }
 
 .workspace-panel-host[data-docked="true"] {
-  inset: var(--kk-workspace-gap) auto auto var(--kk-workspace-gap);
+  inset: calc(
+      var(--kk-canvas-toolbar-h) + var(--kk-workspace-pad) +
+        var(--kk-workspace-inset) + var(--kk-workspace-gap)
+    )
+    auto var(--kk-workspace-gap) var(--kk-workspace-inset);
   width: min(
     var(--kk-collection-panel-width),
-    calc(100% - 2 * var(--kk-workspace-gap))
+    calc(100% - 2 * var(--kk-workspace-inset))
   );
-  height: min(
-    var(--kk-collection-panel-height),
-    calc(100% - 2 * var(--kk-workspace-gap))
-  );
-  border: var(--kk-border-width) solid var(--kk-border-default);
+  max-height: var(--kk-collection-panel-height);
   box-shadow: var(--kk-elevation-2);
 }
 
@@ -50,13 +50,8 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
   display: none;
 }
 
-.workspace-panel-host[data-docked="true"] {
-  border: 0;
-  border-radius: var(--kk-panel-radius);
-}
-
 .workspace-panel-host[data-docked="true"]:has([data-collapsed="true"]) {
-  height: auto;
+  bottom: auto;
 }
 
 .asset-panel[data-collapsed="true"] > :not(header) {
@@ -157,6 +152,7 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
   );
   gap: var(--asset-row-gap);
   padding: var(--kk-workspace-inset);
+  border: var(--kk-border-width) solid var(--kk-border-default);
   background: var(--kk-bg-surface);
 }
 
@@ -925,7 +921,9 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
     height: auto;
     margin: 0;
     padding: calc(var(--kk-workspace-row-gap) - var(--kk-border-width));
-    background-color: var(--kk-bg-elevated);
+    border: var(--kk-border-width) solid var(--kk-border-default);
+    border-radius: var(--kk-conversation-panel-radius);
+    background-color: var(--kk-bg-input);
   }
   .conversation-panel .agent-composer-region .chat-composer .composer-toolbar {
     margin-top: var(--kk-workspace-row-gap);
@@ -980,26 +978,30 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
   width: min(15rem, 100%);
 }
 @media (min-width: 58rem) and (min-height: 641px) {
+  .workspace-panel .settings-panel[data-section="general"] .settings-content {
+    margin-top: var(--kk-workspace-inset);
+    margin-bottom: var(--kk-workspace-row-gap);
+  }
   .workspace-panel-host[data-workspace="true"]
     .settings-panel[data-section="general"]
     .settings-content {
     margin-top: var(--kk-control-h-xl);
   }
-  .workspace-panel .settings-page-intro + .settings-general-rows {
-    margin-top: 0;
-  }
-  .workspace-panel .settings-page-intro:has(+ .settings-general-rows) {
-    margin-block: var(--kk-workspace-inset);
+  .workspace-panel
+    .settings-panel[data-section="general"]
+    .settings-page-intro {
+    margin-block: var(--kk-workspace-gap) var(--kk-workspace-row-gap);
   }
   .workspace-panel .settings-general-rows {
-    gap: var(--kk-workspace-inset);
+    gap: var(--kk-workspace-row-gap);
+    margin-top: var(--kk-workspace-gap);
   }
   .workspace-panel .settings-general-rows > .settings-general-section {
     row-gap: 0;
   }
   .workspace-panel .settings-general-section .settings-row {
-    padding-block: var(--kk-settings-row-gap);
-    min-height: 4.125rem;
+    padding-block: var(--kk-settings-row-pad);
+    min-height: calc(var(--kk-control-h-lg) + var(--kk-workspace-inset));
   }
 }
 
@@ -1017,7 +1019,7 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
     row-gap: 0;
   }
   .settings-appearance .settings-row {
-    min-height: 4.125rem;
+    min-height: calc(var(--kk-control-h-lg) + var(--kk-workspace-inset));
   }
   .settings-appearance .kk-inline-select {
     width: var(--kk-settings-method-width);
@@ -3924,6 +3926,11 @@ button.settings-scope-pill:hover:not(.is-active) {
   text-transform: none;
   letter-spacing: normal;
   font-weight: var(--kk-settings-row-title-weight);
+}
+
+.task-workbench .task-workbench-main:has(> .task-workbench-empty) {
+  display: flex;
+  flex-direction: column;
 }
 
 .task-workbench .task-workbench-empty {

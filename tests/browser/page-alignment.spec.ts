@@ -252,7 +252,7 @@ test("local account and memory controls reflect the current offline state", asyn
 
 test("task workbench action does not overlap the tabs and empty status is visible", async ({
   page,
-}) => {
+}, info) => {
   await openWorkspace(page);
   await page.getByRole("button", { name: "打开任务列表", exact: true }).click();
   await expect(page.locator(".task-panel-heading")).toHaveText("任务状态");
@@ -265,6 +265,23 @@ test("task workbench action does not overlap the tabs and empty status is visibl
   await action.click();
   await expect(page.locator(".task-panel")).toHaveCount(0);
   await expect(page.locator(".task-workbench")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("task-workbench-empty.png") });
+  const geometry = await page
+    .locator(".task-workbench-empty")
+    .evaluate((el) => {
+      const main = el.closest(".task-workbench-main")!;
+      const area = main.getBoundingClientRect();
+      const tabs = main.querySelector(".task-workbench-tabs")!;
+      const empty = el.getBoundingClientRect();
+      const bottom =
+        area.bottom - parseFloat(getComputedStyle(main).paddingBottom);
+      return {
+        topGap: empty.top - tabs.getBoundingClientRect().bottom,
+        bottomGap: bottom - empty.bottom,
+      };
+    });
+  expect(geometry.topGap).toBeGreaterThan(0);
+  expect(geometry.topGap).toBeCloseTo(geometry.bottomGap, 0);
 });
 
 test("landing discovery content remains reachable below the desktop fold", async ({
