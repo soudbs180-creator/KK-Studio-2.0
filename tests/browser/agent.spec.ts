@@ -999,12 +999,6 @@ for (const scenario of ["image", "missing-original", "text"] as const) {
           exact: true,
         })
         .click();
-      await page
-        .getByRole("button", {
-          name: textCard ? "添加文本" : "添加图片",
-          exact: true,
-        })
-        .click();
       const generator = page
         .getByTestId(
           textCard ? /^canvas-node-added-text-/ : /^canvas-node-added-image-/,

@@ -154,12 +154,6 @@ test("鼠标能从连线移动到删除按钮，键盘新增后可继续微调�
     page.getByRole("menuitem", { name: "视频", exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByTestId(/^canvas-node-added-video-/)).toHaveCount(0);
-  await page.keyboard.press("End");
-  await expect(
-    page.getByRole("button", { name: "添加视频", exact: true }),
-  ).toBeFocused();
-  await page.keyboard.press("Enter");
   const node = page.getByTestId(/^canvas-node-added-video-/).nth(0);
   await expect(node).toBeFocused();
   const before = await node.getAttribute("style");

@@ -40,29 +40,29 @@ test("Pen 画布输入保持屏幕尺寸，缩放与响应式切换不丢草稿"
   await expect(input).toHaveValue("保留在原图片节点的缩放草稿");
 });
 
-test("Pen 添加菜单使用紧凑尺寸，悬停与键盘关闭不改变行高", async ({ page }) => {
+test("Pen 添加菜单使用整行命中，悬停与键盘关闭不改变行高", async ({ page }) => {
   await openWorkspace(page);
   const trigger = page.getByRole("button", { name: "添加资源", exact: true });
   await trigger.click();
   const menu = page.getByRole("menu", { name: "添加节点", exact: true });
   const textRow = menu.getByRole("menuitem", { name: "文本", exact: true });
-  await expect(menu).toHaveCSS("width", "288px");
+  await expect(menu).toHaveCSS("width", "360px");
   await expect(textRow).toBeFocused();
-  await expect(textRow).toHaveCSS("height", "48px");
-  await expect(textRow.locator("strong")).toHaveCSS("font-size", "14px");
+  await expect(textRow).toHaveCSS("height", "72px");
+  await expect(textRow.locator("strong")).toHaveCSS("font-size", "20px");
   await expect(textRow.locator("strong")).toHaveCSS("font-weight", "600");
   await expect(textRow).toHaveCSS("border-radius", "12px");
   await expect(textRow.locator(".add-node-icon-box svg")).toHaveCSS(
     "width",
     "28px",
   );
-  await expect(textRow.locator("small")).toHaveCSS("font-size", "12px");
+  await expect(textRow.locator("small")).toHaveCSS("font-size", "18px");
   await expect(textRow.locator(".add-node-icon-box")).toHaveCSS(
     "width",
-    "32px",
+    "48px",
   );
   await menu.getByRole("menuitem", { name: "图片", exact: true }).hover();
-  await expect(textRow).toHaveCSS("height", "48px");
+  await expect(textRow).toHaveCSS("height", "72px");
   await menu.press("ArrowDown");
   await expect(
     menu.getByRole("menuitem", { name: "表格", exact: true }),
@@ -72,7 +72,6 @@ test("Pen 添加菜单使用紧凑尺寸，悬停与键盘关闭不改变行高"
   await expect(trigger).toBeFocused();
   await page.setViewportSize({ width: 390, height: 600 });
   await trigger.click();
-  await expect(menu).toHaveCSS("width", "288px");
   const box = (await menu.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(390);
@@ -80,34 +79,21 @@ test("Pen 添加菜单使用紧凑尺寸，悬停与键盘关闭不改变行高"
   expect(box.y + box.height).toBeLessThanOrEqual(600);
 });
 
-test("添加菜单双击与选择确认始终创建原点击类型", async ({ page }) => {
+test("添加菜单单击或回车直接创建所选节点", async ({ page }) => {
   await openWorkspace(page);
   const trigger = page.getByRole("button", { name: "添加资源", exact: true });
   await trigger.click();
   const menu = page.getByRole("menu", { name: "添加节点", exact: true });
   const imageRow = menu.getByRole("menuitem", { name: "图片", exact: true });
-  await imageRow.dblclick();
+  await imageRow.click();
+  await expect(menu).toHaveCount(0);
   await expect(page.getByTestId(/^canvas-node-added-image-/)).toHaveCount(1);
   await expect(page.getByTestId(/^canvas-node-added-video-/)).toHaveCount(0);
   await trigger.click();
-  await expect
-    .poll(() =>
-      menu.evaluate(
-        (el) =>
-          el
-            .getAnimations()
-            .filter((animation) => animation.playState === "running").length,
-      ),
-    )
-    .toBe(0);
-  const before = (await imageRow.boundingBox())!;
-  await imageRow.click();
-  await expect(
-    menu.getByRole("button", { name: "添加图片", exact: true }),
-  ).toBeVisible();
-  const after = (await imageRow.boundingBox())!;
-  expect(after.y).toBeCloseTo(before.y, 1);
-  await menu.getByRole("button", { name: "添加图片", exact: true }).click();
+  await imageRow.focus();
+  await expect(imageRow).toHaveCSS("height", "72px");
+  await page.keyboard.press("Enter");
+  await expect(menu).toHaveCount(0);
   await expect(page.getByTestId(/^canvas-node-added-image-/)).toHaveCount(2);
   await expect(page.getByTestId(/^canvas-node-added-video-/)).toHaveCount(0);
 });

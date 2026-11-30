@@ -1,7 +1,7 @@
 {
   "schema": "kk-studio.pen-component-index/1",
   "source": "design/kk-design.pen",
-  "sourceSha256": "a60fbbe3ea7b5792c6d75d47f1e5f7dd63afce2ade9a00654fa04d0023e8a3c5",
+  "sourceSha256": "c232d95fdaf0d1cd5a0d0eec8bdb22da6361a2e2ee769e07873b3bedf0e74b06",
   "updatedAt": "2026-12-01",
   "namespaces": [
     "Brand",
@@ -4417,7 +4417,7 @@
       "entries": [
         {
           "row": "WzwHM",
-          "design": "03 母版：图片节点卡 [PwdAj]；多节点连线画布场景 [Vlujp]；画布底部工具栏 [FpWkg]",
+          "design": "03 母版：图片节点卡 [PwdAj]；多节点连线画布场景 [Vlujp]；画布底部工具栏 [FpWkg]；缩放栏 [fyLo3]；工具选择 [u1v3jd]；添加节点 [AJPbt]",
           "nodes": [
             {
               "id": "PwdAj",
@@ -4430,12 +4430,24 @@
             {
               "id": "FpWkg",
               "board": "03"
+            },
+            {
+              "id": "fyLo3",
+              "board": "03"
+            },
+            {
+              "id": "u1v3jd",
+              "board": "03"
+            },
+            {
+              "id": "AJPbt",
+              "board": "03"
             }
           ]
         },
         {
           "row": "zUkxs",
-          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]；创作工作台（多节点连线） [RaSpm]（实际落位 05）",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]；创作工作台（多节点连线） [RaSpm]",
           "nodes": [
             {
               "id": "H4PEvk",
@@ -4443,7 +4455,7 @@
             },
             {
               "id": "RaSpm",
-              "board": "05"
+              "board": "04"
             }
           ]
         },
@@ -4724,29 +4736,29 @@
       "entries": [
         {
           "row": "M9fJhX",
-          "design": "03 母版：节点右键菜单 [e65Ho]（实际落位 05）；画布空白右键菜单 [m8ksnP]（实际落位 05）；自定义悬浮栏 [WPQ1I]（实际落位 05）",
+          "design": "03 母版：节点右键菜单 [e65Ho]；画布空白右键菜单 [m8ksnP]；自定义悬浮栏 [WPQ1I]",
           "nodes": [
             {
               "id": "e65Ho",
-              "board": "05"
+              "board": "03"
             },
             {
               "id": "m8ksnP",
-              "board": "05"
+              "board": "03"
             },
             {
               "id": "WPQ1I",
-              "board": "05"
+              "board": "03"
             }
           ]
         },
         {
           "row": "F1APu",
-          "design": "04 页面/状态：创作工作台（多节点连线） [RaSpm]（实际落位 05）；创作工作台（画布 + 协同对话） [H4PEvk]",
+          "design": "04 页面/状态：创作工作台（多节点连线） [RaSpm]；创作工作台（画布 + 协同对话） [H4PEvk]",
           "nodes": [
             {
               "id": "RaSpm",
-              "board": "05"
+              "board": "04"
             },
             {
               "id": "H4PEvk",
@@ -4781,11 +4793,11 @@
         },
         {
           "row": "ByBZQ",
-          "design": "04 页面/状态：创作工作台（多节点连线） [RaSpm]（实际落位 05）",
+          "design": "04 页面/状态：创作工作台（多节点连线） [RaSpm]",
           "nodes": [
             {
               "id": "RaSpm",
-              "board": "05"
+              "board": "04"
             }
           ]
         },
@@ -4982,7 +4994,7 @@
       "entries": [
         {
           "row": "dwSOr",
-          "design": "03 母版：原位高清修复 [G8Ukj]（实际落位 05）；图片选中悬浮栏 [Hmgum]（实际落位 05）",
+          "design": "03 母版：原位高清修复 [G8Ukj]（实际落位 05）；图片选中悬浮栏 [Hmgum]",
           "nodes": [
             {
               "id": "G8Ukj",
@@ -4990,7 +5002,7 @@
             },
             {
               "id": "Hmgum",
-              "board": "05"
+              "board": "03"
             }
           ]
         },

@@ -26,7 +26,6 @@ for (const theme of ["light", "dark"])
       await page.getByRole("button", { name: "返回工作区", exact: true }).tap();
       await page.getByRole("button", { name: "添加资源", exact: true }).tap();
       await page.getByRole("menuitem", { name: "图片", exact: true }).tap();
-      await page.getByRole("button", { name: "添加图片", exact: true }).tap();
       const node = page.getByTestId(/^canvas-node-added-image-/).last();
       await node
         .locator('input[type="file"]')
@@ -105,11 +104,11 @@ for (const theme of ["light", "dark"])
         page.getByRole("menu", { name: "画布缩放比例", exact: true }),
       ).toBeHidden();
       const actions = page.getByRole("toolbar", { name: /^图片操作：/ });
-      const preview = actions.getByRole("button", {
-        name: "放大查看参考图片",
+      const more = actions.getByRole("button", {
+        name: "图片更多操作",
         exact: true,
       });
-      await expect(preview).toBeVisible();
+      await expect(more).toBeVisible();
       await expect(actions).toHaveCSS("overflow-x", "visible");
       await expect(canvas).toHaveCSS("overflow-x", "clip");
       await expect
@@ -129,10 +128,10 @@ for (const theme of ["light", "dark"])
       expect(bar.width).toBeLessThanOrEqual(
         Math.min(380, bounds.width - 16) + 1,
       );
-      await panCanvasToRevealAction(page, preview);
+      await panCanvasToRevealAction(page, more);
       await expect
         .poll(() =>
-          preview.evaluate((element) => {
+          more.evaluate((element) => {
             const box = element.getBoundingClientRect();
             const hit = document.elementFromPoint(
               box.x + box.width / 2,
@@ -142,7 +141,11 @@ for (const theme of ["light", "dark"])
           }),
         )
         .toBe(true);
-      await preview.tap();
+      await more.tap();
+      await page
+        .getByRole("menu", { name: "卡片菜单：blue-hour.png", exact: true })
+        .getByRole("menuitem", { name: "预览", exact: true })
+        .tap();
       await expect(
         page.getByRole("dialog", { name: "预览参考图片", exact: true }),
       ).toBeVisible();

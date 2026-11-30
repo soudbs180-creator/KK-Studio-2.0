@@ -78,6 +78,7 @@ export default function CanvasToolbar({
             "[role='menu'] button:not(:disabled)",
           ) ?? [],
         );
+        if (!buttons.length) return;
         const index = buttons.indexOf(
           document.activeElement as HTMLButtonElement,
         );
@@ -86,7 +87,7 @@ export default function CanvasToolbar({
         const next =
           event.key === "Home"
             ? 0
-            : event.key === "End"
+            : event.key === "End" || (event.key === "ArrowUp" && index < 0)
               ? buttons.length - 1
               : (index +
                   (event.key === "ArrowDown" ? 1 : -1) +
@@ -102,6 +103,7 @@ export default function CanvasToolbar({
         prefixIcon={<ToolbarIcon name="add" />}
         className="toolbar-add"
         aria-label="添加资源"
+        data-kk-action="canvas-add-resource"
         aria-haspopup="menu"
         aria-expanded={addOpen}
         title="添加资源"
@@ -117,6 +119,7 @@ export default function CanvasToolbar({
       <button
         className="toolbar-current-tool"
         aria-label="选择画布工具"
+        data-kk-action="canvas-current-tool"
         title={
           tool === "hand"
             ? "抓手工具（拖动画布）"
@@ -137,6 +140,7 @@ export default function CanvasToolbar({
       <button
         className="toolbar-toggle"
         aria-label="展开画布工具"
+        data-kk-action="canvas-open-tool-menu"
         title="选择移动或小手工具"
         aria-haspopup="menu"
         aria-expanded={popup === "tool"}
@@ -185,6 +189,7 @@ export default function CanvasToolbar({
       <button
         className="toolbar-assets"
         aria-label="资源管理"
+        data-kk-action="canvas-open-assets"
         title="资源管理（资产项目）"
         onClick={() => {
           setPopup(null);
@@ -196,6 +201,7 @@ export default function CanvasToolbar({
       <button
         className="toolbar-save"
         aria-label="喜欢与标签"
+        data-kk-action="canvas-open-tags"
         title="喜欢与标签"
         aria-haspopup="menu"
         aria-expanded={popup === "save"}
@@ -234,6 +240,7 @@ export default function CanvasToolbar({
       <button
         className="toolbar-help"
         aria-label="帮助与快捷键"
+        data-kk-action="canvas-open-help"
         title="帮助与快捷键"
         aria-haspopup="menu"
         aria-expanded={popup === "help"}

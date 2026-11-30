@@ -1,4 +1,4 @@
-/* Figma 435:48879: a single container with 32px controls and 16px glyphs. */
+/* Pencil fyLo3: the compact zoom and arrange controls share a raised shell. */
 .canvas .canvas-hud .canvas-top-right {
   position: relative;
   display: flex;
@@ -8,7 +8,7 @@
   border: 0;
   box-shadow: inset 0 0 0 var(--kk-border-width) var(--kk-border-default);
   border-radius: var(--kk-canvas-view-radius);
-  background: var(--kk-canvas-view-bg);
+  background: var(--kk-bg-elevated);
   box-sizing: border-box;
   height: var(--kk-canvas-view-h);
   min-width: 0;

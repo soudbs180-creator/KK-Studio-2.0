@@ -28,6 +28,13 @@ for (const { width, height, theme, reduced } of scenarios) {
       "background-color",
       theme === "dark" ? "rgb(37, 37, 41)" : "rgb(255, 255, 255)",
     );
+    await expect(page.locator('[data-pencil-node="fyLo3"]')).toHaveCSS(
+      "background-color",
+      theme === "dark" ? "rgb(37, 37, 41)" : "rgb(255, 255, 255)",
+    );
+    const disclosure = toolbar.getByRole("button", { name: "展开画布工具" });
+    await expect(disclosure).toHaveCSS("width", "24px");
+    await expect(disclosure).toHaveCSS("height", "44px");
     await expect(currentTool).toHaveAttribute("aria-pressed", "true");
     const initialBox = (await currentTool.boundingBox())!;
     await page.mouse.move(
@@ -66,10 +73,17 @@ for (const { width, height, theme, reduced } of scenarios) {
       expect(box.y).toBeGreaterThanOrEqual(0);
       expect(box.y + box.height).toBeLessThanOrEqual(height);
       if (menuName === "画布工具选择") {
+        await expect(menu).toHaveCSS("width", "240px");
+        await expect(menu).toHaveCSS(
+          "background-color",
+          theme === "dark" ? "rgb(20, 20, 22)" : "rgb(244, 245, 247)",
+        );
+        await trigger.focus();
+        await page.keyboard.press("ArrowUp");
+        const handTool = menu.getByRole("menuitemradio", { name: "抓手工具" });
+        await expect(handTool).toBeFocused();
         await page.keyboard.press("End");
-        await expect(
-          menu.getByRole("menuitemradio", { name: "小手工具" }),
-        ).toBeFocused();
+        await expect(handTool).toBeFocused();
         await page.screenshot({ path: info.outputPath("toolbar-menu.png") });
       }
       await page.keyboard.press("Escape");

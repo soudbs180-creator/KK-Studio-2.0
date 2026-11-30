@@ -15,10 +15,6 @@ export function useAddNodeMenuPosition(
 ) {
   const [position, setPosition] = useState({ x: 16, y: 16 });
   useLayoutEffect(() => {
-    // Selection adds a confirmation action. Keep pointer targets stationary
-    // while the scrollable list makes room inside the initial menu frame.
-    let initialHeight: number | undefined;
-    if (ref.current) ref.current.style.removeProperty("height");
     const place = (): void => {
       const el = ref.current;
       if (!el) return;
@@ -27,10 +23,6 @@ export function useAddNodeMenuPosition(
       el.style.maxHeight = anchoredAboveToolbar
         ? `${Math.max(160, Math.floor(anchor.top - 24))}px`
         : "";
-      if (anchoredAboveToolbar) {
-        initialHeight ??= el.getBoundingClientRect().height;
-        el.style.height = `${initialHeight}px`;
-      }
       const box = el.getBoundingClientRect();
       const top = anchoredAboveToolbar
         ? anchor.top - box.height - 12
@@ -49,15 +41,10 @@ export function useAddNodeMenuPosition(
     ref.current
       ?.querySelector<HTMLButtonElement>("button:not(:disabled)")
       ?.focus({ preventScroll: true });
-    const resize = () => {
-      initialHeight = undefined;
-      ref.current?.style.removeProperty("height");
-      place();
-    };
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", place);
     return () => {
       observer.disconnect();
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", place);
     };
   }, [ref, menu, group]);
   useEffect(() => {

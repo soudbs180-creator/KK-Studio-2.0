@@ -23,7 +23,7 @@ async function findBlankCanvasPoint(
     const bounds = canvas.getBoundingClientRect();
     const bodies = [
       ...document.querySelectorAll<HTMLElement>(
-        ".image-preview,.video-placeholder,.demo-result-node,.creation-composer",
+        ".image-preview,.video-placeholder,.canvas-card-body,.demo-result-node,.creation-composer",
       ),
     ].map((element) => element.getBoundingClientRect());
     const points: { x: number; y: number }[] = [];
@@ -42,7 +42,7 @@ async function findBlankCanvasPoint(
         const hit = document.elementFromPoint(x, y);
         if (
           hit?.closest(".canvas") &&
-          !hit.closest(".canvas-toolbar,.canvas-hud,.conversation-panel")
+          !hit.closest("[data-canvas-node],.canvas-toolbar,.canvas-hud,.conversation-panel")
         )
           points.push({ x, y });
       }
@@ -164,9 +164,14 @@ test("加号区域磁吸，拖动只预览，释放后选类型才创建并连�
       "插件",
     ].sort(),
   );
-  await menu.getByRole("menuitem", { name: "表格", exact: true }).click();
+  const table = menu.getByRole("menuitem", { name: "表格", exact: true });
+  await table.hover();
+  await table.focus();
+  await expect(table).toBeDisabled();
   await expect(menu.getByText("组织结构化内容；当前未接入")).toBeVisible();
-  await expect(menu.getByRole("button", { name: "暂不可用" })).toBeDisabled();
+  await page.keyboard.press("Enter");
+  await expect(menu).toBeVisible();
+  await expect(page.locator("[data-canvas-node]")).toHaveCount(3);
   await addNodeChoice(menu, "视频");
   const created = page.getByTestId(/^canvas-node-added-video-/).nth(0);
   await expect(created).toBeFocused();
@@ -203,7 +208,6 @@ test("新增节点同事件连线仍遵守参考图能力限制", async ({ page 
     .getByRole("menu", { name: "新增下游卡片" })
     .getByRole("menuitem", { name: "图片", exact: true })
     .click();
-  await page.getByRole("button", { name: "添加图片", exact: true }).click();
   await expect(
     page.getByTestId(/^canvas-node-added-image-/).nth(0),
   ).toBeVisible();
@@ -334,7 +338,7 @@ test("平移缩放后按释放点创建文本，结果连线居中并保留原�
   await page.mouse.up();
   await addNodeChoice(page, "文本");
   const text = page.getByTestId(/^canvas-node-added-text-/).nth(0);
-  const body = (await text.locator(".demo-result-node").boundingBox())!;
+  const body = (await text.locator(".canvas-card-body").boundingBox())!;
   expect(Math.abs(body.x - releasePoint.x)).toBeLessThanOrEqual(1);
   expect(
     Math.abs(body.y + body.height / 2 - releasePoint.y),
@@ -346,10 +350,10 @@ test("平移缩放后按释放点创建文本，结果连线居中并保留原�
     .evaluate((el) => {
       const curve = el as SVGPathElement;
       const source = document
-        .querySelector('[data-node-id^="added-text-"] .demo-result-node')!
+        .querySelector('[data-node-id^="added-text-"] .canvas-card-body')!
         .getBoundingClientRect();
       const target = document
-        .querySelector('[data-node-id^="added-audio-"] .demo-result-node')!
+        .querySelector('[data-node-id^="added-audio-"] .canvas-card-body')!
         .getBoundingClientRect();
       const start = curve
         .getPointAtLength(0)
@@ -383,7 +387,6 @@ test("触屏加号可拖出释放，菜单保持44px以上行高并可点选", a
   await openWorkspace(page);
   await page.getByRole("button", { name: "添加资源", exact: true }).tap();
   await page.getByRole("menuitem", { name: "文本", exact: true }).tap();
-  await page.getByRole("button", { name: "添加文本", exact: true }).tap();
   const port = page
     .getByTestId(/^canvas-node-added-text-/)
     .nth(0)
@@ -415,7 +418,6 @@ test("触屏加号可拖出释放，菜单保持44px以上行高并可点选", a
       .boundingBox())!.height,
   ).toBeGreaterThanOrEqual(44);
   await menu.getByRole("menuitem", { name: "音频", exact: true }).tap();
-  await menu.getByRole("button", { name: "添加音频", exact: true }).tap();
   await expect(page.getByTestId(/^connector-added-audio-/)).toHaveCount(1);
   await expect(page.getByTestId("connection-drag-preview")).toHaveCount(0);
   await expect(page.locator("[data-canvas-node]")).toHaveCount(5);

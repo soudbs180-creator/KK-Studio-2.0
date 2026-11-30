@@ -181,7 +181,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: abb083674027798744fcc1845e62c0cd7709bed96c160c07b43f6ce2ff5a7b67
+  sha256: 299d8f1d52af83e4cb0f6581c53332fa26f3cdd673d553c7fbb01f9623de1d5b
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -1011,22 +1011,28 @@ x-kk-studio:
           value: 76px
           important: false
         - property: --kk-canvas-add-menu-width
-          value: 288px
+          value: var(--kk-dimension-360)
           important: false
         - property: --kk-canvas-add-menu-row-height
-          value: 48px
+          value: var(--kk-dimension-72)
           important: false
         - property: --kk-canvas-add-menu-icon-size
-          value: 32px
+          value: var(--kk-dimension-48)
           important: false
         - property: --kk-canvas-add-menu-header-height
-          value: 32px
+          value: var(--kk-dimension-48)
+          important: false
+        - property: --kk-canvas-add-menu-radius
+          value: 24px
+          important: false
+        - property: --kk-canvas-add-menu-row-gap
+          value: 18px
           important: false
         - property: --kk-canvas-add-menu-title-size
-          value: var(--kk-font-field-label)
+          value: var(--kk-font-title)
           important: false
         - property: --kk-canvas-add-menu-title-line
-          value: var(--kk-line-field-label)
+          value: var(--kk-line-body)
           important: false
         - property: --kk-canvas-add-menu-title-weight
           value: var(--kk-weight-semibold)
@@ -1044,10 +1050,10 @@ x-kk-studio:
           value: var(--kk-radius-menu)
           important: false
         - property: --kk-canvas-add-menu-description-size
-          value: var(--kk-font-caption)
+          value: var(--kk-font-subtitle-lg)
           important: false
         - property: --kk-canvas-add-menu-description-line
-          value: var(--kk-line-caption)
+          value: var(--kk-line-body)
           important: false
         - property: --kk-canvas-empty-width
           value: 320px
@@ -1794,6 +1800,9 @@ x-kk-studio:
           value: var(--kk-radius-control)
           important: false
         - property: --kk-canvas-minimap-width
+          value: var(--kk-dimension-240)
+          important: false
+        - property: --kk-canvas-pointer-menu-width
           value: var(--kk-dimension-240)
           important: false
         - property: --kk-canvas-minimap-hit-size

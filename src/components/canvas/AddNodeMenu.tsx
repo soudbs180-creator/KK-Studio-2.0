@@ -20,8 +20,6 @@ type Choice = {
   description: string;
   activate?: () => void;
   group?: "tools" | "plugins";
-  open?: boolean;
-  recommended?: boolean;
   dividerBefore?: boolean;
   pluginIcon?: ReactNode;
 };
@@ -59,8 +57,6 @@ export default function AddNodeMenu(props: {
   );
   const plugins = useAddNodeMenuPlugins(onChoosePlugin);
   const [group, setGroup] = useState<"main" | "tools" | "plugins">("main");
-  const [selected, select] = useState<string>();
-  const [hovered, setHovered] = useState<string>();
   const position = useAddNodeMenuPosition(ref, menu, group, onDismiss);
   const tools: Choice[] = [
     ...(!menu.parentId && onOpenRecords
@@ -107,7 +103,6 @@ export default function AddNodeMenu(props: {
               label: "图片",
               icon: "image",
               description: "图片素材与图像创作",
-              recommended: true,
               activate: () => onChoose("image"),
             },
             {
@@ -128,13 +123,14 @@ export default function AddNodeMenu(props: {
               description: "布置三维场景并调整机位",
               dividerBefore: true,
               activate: onOpenDirector,
-              open: true,
             },
             {
               label: "图片对比",
               icon: "image-compare",
               description: "连接 A 原图与 B 结果",
-              activate: () => onChoosePlugin?.(IMAGE_COMPARE_NODE),
+              activate: onChoosePlugin
+                ? () => onChoosePlugin(IMAGE_COMPARE_NODE)
+                : undefined,
             },
             {
               label: "视频剪辑",
@@ -161,11 +157,6 @@ export default function AddNodeMenu(props: {
               group: plugins.length ? "plugins" : undefined,
             },
           ];
-  const chosen = choices.find((choice) => choice.label === selected);
-  function navigate(next: typeof group) {
-    select(undefined);
-    setGroup(next);
-  }
   return createPortal(
     <div
       ref={ref}
@@ -188,16 +179,12 @@ export default function AddNodeMenu(props: {
               : "插件"}
         </span>
         {group !== "main" && (
-          <button type="button" onClick={() => navigate("main")}>
+          <button type="button" onClick={() => setGroup("main")}>
             返回
           </button>
         )}
       </header>
-      <div
-        className="add-node-items"
-        key={group}
-        onPointerLeave={() => setHovered(undefined)}
-      >
+      <div className="add-node-items" key={group}>
         {choices.map((choice) => (
           <div key={choice.label} className="add-node-entry">
             {choice.dividerBefore && (
@@ -208,30 +195,18 @@ export default function AddNodeMenu(props: {
               role="menuitem"
               aria-label={choice.label}
               aria-description={choice.description}
-              data-selected={selected === choice.label}
+              aria-disabled={!choice.activate && !choice.group}
               data-unavailable={!choice.activate && !choice.group}
-              onPointerEnter={() => setHovered(choice.label)}
-              onFocus={() => setHovered(choice.label)}
               onClick={() =>
-                choice.group ? navigate(choice.group) : select(choice.label)
+                choice.group ? setGroup(choice.group) : choice.activate?.()
               }
-              onDoubleClick={() => {
-                if (!choice.group && choice.activate) choice.activate();
-              }}
             >
               <span className="add-node-icon-box">
                 {choice.pluginIcon || <UiIcon name={choice.icon} size={20} />}
               </span>
               <span className="add-node-label">
-                <span className="add-node-title-row">
-                  <strong>{choice.label}</strong>
-                  {choice.recommended && (
-                    <em className="add-node-badge">推荐</em>
-                  )}
-                </span>
-                {(selected === choice.label || hovered === choice.label) && (
-                  <small>{choice.description}</small>
-                )}
+                <strong>{choice.label}</strong>
+                <small>{choice.description}</small>
               </span>
               {choice.group && <UiIcon name="chevron-right" size={16} />}
             </button>
@@ -242,22 +217,9 @@ export default function AddNodeMenu(props: {
         <button
           type="button"
           className="add-node-tools"
-          onClick={() => navigate("tools")}
+          onClick={() => setGroup("tools")}
         >
           创作工具
-        </button>
-      )}
-      {chosen && (
-        <button
-          type="button"
-          className="add-node-confirm"
-          disabled={!chosen.activate}
-          onClick={chosen.activate}
-        >
-          {chosen.activate
-            ? (chosen.open || group === "tools" ? "打开" : "添加") +
-              chosen.label
-            : "暂不可用"}
         </button>
       )}
     </div>,

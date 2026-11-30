@@ -2471,9 +2471,9 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
   );
   gap: var(--kk-control-inset);
   padding: var(--kk-workspace-gap);
-  border-radius: var(--kk-conversation-panel-radius);
+  border-radius: var(--kk-canvas-add-menu-radius);
   border: var(--kk-border-width) solid var(--kk-border-subtle);
-  background: var(--kk-bg-card);
+  background: var(--kk-bg-surface);
 }
 
 /* 画布卡片右侧范围跟随添加按钮（⊕）：保持紧凑端口命中区，不拦截连线剪断事件 */
@@ -2500,7 +2500,7 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
 .add-node-menu[data-pencil-node="AJPbt"] .add-node-header {
   min-height: var(--kk-canvas-add-menu-header-height);
   padding-inline: var(--kk-workspace-gap);
-  font-size: var(--kk-canvas-add-menu-title-size);
+  font-size: var(--kk-canvas-add-menu-description-size);
   line-height: var(--kk-canvas-add-menu-title-line);
   font-weight: var(--kk-canvas-add-menu-title-weight);
   color: var(--kk-text-secondary);
@@ -2529,7 +2529,7 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
   width: 100%;
   min-width: 0;
   min-height: var(--kk-canvas-add-menu-row-height);
-  gap: var(--kk-workspace-gap);
+  gap: var(--kk-canvas-add-menu-row-gap);
   padding: 0 var(--kk-workspace-gap);
   border-radius: var(--kk-canvas-add-menu-row-radius);
   color: var(--kk-canvas-add-menu-title-color);
@@ -2539,7 +2539,7 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
 .add-node-menu[data-pencil-node="AJPbt"]
   .add-node-items
   > .add-node-entry
-  > button:is(:hover, :focus-visible, [data-selected="true"]) {
+  > button:is(:hover, :focus-visible) {
   background: var(--kk-canvas-add-menu-hover-bg);
 }
 
@@ -2567,18 +2567,12 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
 .add-node-menu[data-pencil-node="AJPbt"]
   .add-node-items
   > .add-node-entry
-  > button:is(:hover, :focus-visible, [data-selected="true"])
+  > button:is(:hover, :focus-visible)
   .add-node-icon-box {
   background: transparent;
 }
 
-.add-node-title-row {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--kk-workspace-gap);
-}
-
-.add-node-title-row strong {
+.add-node-label strong {
   font-size: var(--kk-canvas-add-menu-title-size);
   line-height: var(--kk-canvas-add-menu-title-line);
   font-weight: var(--kk-canvas-add-menu-title-weight);
@@ -2587,15 +2581,10 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
 .add-node-menu[data-pencil-node="AJPbt"] .add-node-label small {
   font-size: var(--kk-canvas-add-menu-description-size);
   line-height: var(--kk-canvas-add-menu-description-line);
-}
-
-.add-node-badge {
-  font-style: normal;
-  padding: 0 var(--kk-workspace-gap);
-  border-radius: var(--kk-settings-network-status-radius);
-  background: var(--kk-tag-scene-bg);
-  color: var(--kk-tag-scene-text);
-  font-size: var(--kk-workspace-caption-font);
+  color: var(--kk-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Pen foRa2 · 画布右上角 HUD 开关态描边 */

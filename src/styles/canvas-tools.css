@@ -15,7 +15,11 @@
 }
 .canvas-tool-menu {
   left: 48px;
-  width: 196px;
+  width: min(
+    var(--kk-canvas-pointer-menu-width),
+    calc(100vw - var(--kk-control-gap-md) * 2)
+  );
+  background: var(--kk-bg-surface);
 }
 .canvas-save-menu {
   left: 120px;
@@ -229,7 +233,7 @@
   background: color-mix(in srgb, var(--ui-selected) 8%, transparent);
 }
 
-/* Figma 2149:42515 owns all six actions and their shared geometry. */
+/* Pencil FpWkg owns the toolbar geometry. */
 .canvas .canvas-toolbar {
   left: calc(var(--canvas-usable-width, 100%) / 2);
   bottom: var(--kk-control-px-md);

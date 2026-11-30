@@ -11,9 +11,6 @@ test.use({ hasTouch: true });
 async function addDraft(page: Page, kind: string, menuName: string) {
   await page.getByRole("button", { name: "添加资源", exact: true }).tap();
   await page.getByRole("menuitem", { name: menuName, exact: true }).tap();
-  await page
-    .getByRole("button", { name: "添加" + menuName, exact: true })
-    .tap();
   const node = page
     .getByTestId(new RegExp(`^canvas-node-added-${kind}-`))
     .last();
@@ -30,11 +27,28 @@ async function reopenProject(page: Page) {
     .tap();
 }
 
+async function openVideoActions(
+  page: Page,
+  toolbar: Locator,
+): Promise<Locator> {
+  const more = toolbar.getByRole("button", {
+    name: "视频更多操作",
+    exact: true,
+  });
+  await panCanvasToRevealAction(page, more);
+  await more.tap();
+  return page.getByRole("menu", {
+    name: "卡片菜单：blue-hour-motion.webm",
+    exact: true,
+  });
+}
+
 async function assertPreferences(page: Page, toolbar: Locator) {
+  const menu = await openVideoActions(page, toolbar);
   await expect(
-    toolbar.getByRole("button", { name: /^取消喜欢/ }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await toolbar.getByRole("button", { name: "编辑标签", exact: true }).tap();
+    menu.getByRole("menuitem", { name: "取消喜欢", exact: true }),
+  ).toBeVisible();
+  await menu.getByRole("menuitem", { name: "编辑标签", exact: true }).tap();
   const tags = page.getByRole("dialog", { name: "编辑标签", exact: true });
   await expect(
     tags.getByRole("button", { name: "收藏", exact: true }),
@@ -184,7 +198,7 @@ for (const width of [320, 390]) {
   }
 }
 
-for (const deletion of ["toolbar", "keyboard"]) {
+for (const deletion of ["menu", "keyboard"]) {
   test(`草稿${deletion}删除后撤销和重载保留收藏标签与喜欢`, async ({
     page,
   }) => {
@@ -195,24 +209,32 @@ for (const deletion of ["toolbar", "keyboard"]) {
     await uploadCanvasMedia(node, "video");
     const id = (await node.getAttribute("data-node-id"))!;
     const toolbar = page.getByRole("toolbar", {
-      name: "卡片操作：blue-hour-motion.webm",
+      name: "视频操作：blue-hour-motion.webm",
       exact: true,
     });
-    const like = toolbar.getByRole("button", {
-      name: "喜欢blue-hour-motion.webm",
-      exact: true,
-    });
-    await panCanvasToRevealAction(page, like);
-    await like.tap();
-    await toolbar.getByRole("button", { name: "编辑标签", exact: true }).tap();
+    await (
+      await openVideoActions(page, toolbar)
+    )
+      .getByRole("menuitem", { name: "喜欢", exact: true })
+      .tap();
+    await (
+      await openVideoActions(page, toolbar)
+    )
+      .getByRole("menuitem", { name: "编辑标签", exact: true })
+      .tap();
     const tags = page.getByRole("dialog", { name: "编辑标签", exact: true });
     await tags.getByRole("button", { name: "收藏", exact: true }).tap();
     await tags.getByRole("button", { name: "人物", exact: true }).tap();
     await tags.getByRole("button", { name: "关闭标签编辑", exact: true }).tap();
     await assertPreferences(page, toolbar);
-    if (deletion === "toolbar")
-      await toolbar
-        .getByRole("button", { name: "删除blue-hour-motion.webm", exact: true })
+    if (deletion === "menu")
+      await (
+        await openVideoActions(page, toolbar)
+      )
+        .getByRole("menuitem", {
+          name: "删除blue-hour-motion.webm",
+          exact: true,
+        })
         .tap();
     else {
       await node.focus();
@@ -222,7 +244,7 @@ for (const deletion of ["toolbar", "keyboard"]) {
     await page.getByTestId("infinite-canvas").focus();
     await page.keyboard.press("Control+Z");
     await expect(node).toHaveCount(1);
-    await node.locator(".video-node > span").tap();
+    await node.press("Enter");
     await assertPreferences(page, toolbar);
     await expect
       .poll(() =>
@@ -242,7 +264,7 @@ for (const deletion of ["toolbar", "keyboard"]) {
       )
       .toEqual({ exists: true, favorite: true, liked: true });
     await reopenProject(page);
-    await node.locator(".video-node > span").tap();
+    await node.press("Enter");
     await assertPreferences(page, toolbar);
   });
 }

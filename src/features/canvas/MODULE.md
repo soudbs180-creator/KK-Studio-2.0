@@ -26,7 +26,7 @@
 - FEAT-043 PARTIAL。场景 JSON、分层与 PNG。合成节点先持久化再发布，来源随项目恢复（ADR-052）。
 - `canvasPlugin` 注册 `canvas.decompose-image`，调用注入的拆层 Port。`mergeImageDecomposition` 合并已归档的图层。生产宿主装配待接。
 - Pen A/B 双输入沿用现有画布边。
-- Pen03：媒体工具栏52高；小地图使用44热区。
+- Pen03：媒体栏52高、小地图44热区、添加节点单击。
 
 ## 决策与坑（≤10 条，提炼长期有效的设计约束）
 
