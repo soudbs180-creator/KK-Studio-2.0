@@ -72,10 +72,24 @@ export function addCanvasReferences({
     existingReferences,
     limit,
   );
-  const referenceLayout = cardLayout({
-    ...source,
-    referenceOnly: true,
-  });
+  const referenceLayout = references.reduce(
+    (largest, reference) => {
+      const layout = cardLayout({
+        id: parentId,
+        title: reference.title,
+        description: "",
+        kind: reference.kind ?? "image",
+        preview: reference.preview,
+        assetId: reference.assetId,
+        referenceOnly: true,
+      });
+      return {
+        width: Math.max(largest.width, layout.width),
+        height: Math.max(largest.height, layout.height),
+      };
+    },
+    { width: 0, height: 0 },
+  );
   const targetLayout = cardSelectionLayout(source);
   const targetRect: CanvasRect = {
     x: parent.x + targetLayout.left,

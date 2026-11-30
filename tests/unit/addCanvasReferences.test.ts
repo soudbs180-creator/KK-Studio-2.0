@@ -5,6 +5,10 @@ import type {
   CanvasReference,
 } from "../../src/domain/canvasItems.ts";
 import { addCanvasReferences } from "../../src/components/canvas/addCanvasReferences.ts";
+import {
+  cardLayout,
+  cardSelectionLayout,
+} from "../../src/domain/canvasGraph.ts";
 
 test("普通上传不自动分配主体或风格，帧角色仍保留", () => {
   const source = {
@@ -75,7 +79,7 @@ test("canvas batch upload skips rejected slots and fills later valid capacity", 
     existingReferences,
     addNode: (_kind, item) => {
       const id = `added-${added.length}`;
-      added.push({ id, ...item } as CanvasCollectionItem);
+      added.push({ id, kind: _kind, ...item } as CanvasCollectionItem);
       return id;
     },
     onConnect: (id) => connections.push(id),
@@ -107,7 +111,7 @@ test("canvas reference nodes avoid the target card when the viewport is tight", 
     visibleWorldRight: 900,
     addNode: (_kind, item) => {
       const id = `added-${added.length}`;
-      added.push({ id, ...item } as CanvasCollectionItem);
+      added.push({ id, kind: _kind, ...item } as CanvasCollectionItem);
       return id;
     },
     onConnect: () => undefined,
@@ -115,8 +119,14 @@ test("canvas reference nodes avoid the target card when the viewport is tight", 
   });
 
   assert.equal(added.length, 1);
-  const referenceX = added[0]?.position.x ?? 0;
-  assert.ok(referenceX + 590 + 32 <= 200 || 200 + 590 + 32 <= referenceX);
+  const reference = added[0];
+  const referenceX = reference.position.x;
+  const target = cardSelectionLayout(source);
+  const targetLeft = 200 + target.left;
+  assert.ok(
+    referenceX + cardLayout(reference).width + 32 <= targetLeft ||
+      targetLeft + target.width + 32 <= referenceX,
+  );
 });
 
 test("canvas reference placement preserves negative visible world coordinates", () => {
@@ -134,17 +144,22 @@ test("canvas reference placement preserves negative visible world coordinates", 
     source,
     references: [{ title: "主体", slot: "主体", assetId: "asset-subject" }],
     existingReferences: [],
-    visibleWorldLeft: -984,
+    visibleWorldLeft: -1184,
     visibleWorldRight: -16,
     addNode: (_kind, item) => {
       const id = `added-${added.length}`;
-      added.push({ id, ...item } as CanvasCollectionItem);
+      added.push({ id, kind: _kind, ...item } as CanvasCollectionItem);
       return id;
     },
     onConnect: () => undefined,
     onConnectionNotice: () => undefined,
   });
 
-  // The 652px editor extends 32px left of the image node; keep a 32px card gap.
-  assert.equal(added[0]?.position.x, -500 - 32 - 590 - 32);
+  const reference = added[0];
+  const targetLeft = -500 + cardSelectionLayout(source).left;
+  assert.equal(
+    reference.position.x + cardLayout(reference).width + 32,
+    targetLeft,
+  );
+  assert.ok(reference.position.x >= -1184);
 });
