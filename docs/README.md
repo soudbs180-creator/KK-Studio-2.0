@@ -10,15 +10,13 @@
 
 ## 阅读顺序
 
-新会话或新 AI 的最小启动序列：
+新会话或任意平台 AI Agent 的极简启动序列：
 
 1. [RULES.md](../RULES.md) — 开工铁律，禁止项优先。
-2. [AGENTS.md](../AGENTS.md) — 技术边界、UI/Figma 门禁与 Git 约束。
-3. [AI_RULES.md](../AI_RULES.md) — 协作分工与事实纪律。
-4. [architecture/KK-CONTROL-FLOW-MAP.md](architecture/KK-CONTROL-FLOW-MAP.md) — **产品进度与界面控制下钻图**（打开即看当前能力通断）。
-5. 本文件的索引表 — 定位当前任务需要的专项规范。
-6. [`governance/task-ledger.json`](governance/task-ledger.json) — 认领任务前必读。
-7. [governance/PROJECT_STATE.md](governance/PROJECT_STATE.md) — 当前项目事实。
+2. [AGENTS.md](../AGENTS.md) — 全平台通用架构地图、唯一 `kk-design.pen` 门禁与单主线约束。
+3. [AI_RULES.md](../AI_RULES.md) — 人机全自动闭环分工与事实纪律。
+4. [architecture/KK-CONTROL-FLOW-MAP.md](architecture/KK-CONTROL-FLOW-MAP.md) — **产品进度与界面控制下钻图**（配合 `kk-dev-mcp` `kk_context_pack` 或 `npm run dev:context` 按需展开目标 `MODULE.md`）。
+5. [governance/PROJECT_STATE.md](governance/PROJECT_STATE.md) — 当前主线基线摘要（活跃任务查 `npm run task -- list --hot`，勿直接全量加载 [`governance/task-ledger.json`](governance/task-ledger.json)）。
 
 ## 工程文档
 
@@ -73,9 +71,9 @@ Zod 运行时安全副本升级见 [ADR-034](architecture/adr/ADR-034-zod-securi
 
 ## UI 文档
 
-Figma ↔ 本地的**分层差异审计**由 [`scripts/figma-audit/`](reference/figma-audit.md) 承载，覆盖 L1 结构 / L2 令牌 / L3 几何 / L4 像素四层；命令入口见 [DEVELOPMENT](engineering/DEVELOPMENT.md) 的设计审计小节。L1–L3 为确定性比对，L4 以有界差异判定。
+唯一设计真值文件为 [`design/kk-design.pen`](../design/kk-design.pen)（严禁新增额外 `.pen` 文件，由 `npm run pen:check` 拦截并自动校验 134 项 Pen 变量与 `tokens.css` 同步）。历史 [`scripts/figma-audit/`](reference/figma-audit.md) 仅保留迁移溯源；命令入口见 [DEVELOPMENT](engineering/DEVELOPMENT.md)。
 
-[UI_INDEX.md](UI_INDEX.md) 是 **本地 UI 规范导航入口**，登记当前 Figma 来源、七章规范映射与同步流程。Figma 是设计真值，本地文档从它派生，UI 修改遵循 [AGENTS.md](../AGENTS.md#设计与交互) 的设计先行规则。该索引的 §1 表是完整映射，新增 UI 文档须同步它。各文件分工：
+[UI_INDEX.md](UI_INDEX.md) 是 **本地 UI 规范导航入口**，登记 `design/kk-design.pen` 六大顶层画板（`00`–`05`）、规范映射与同步流程。UI 修改遵循 [AGENTS.md](../AGENTS.md) 与 [FIGMA-SYNC.md](FIGMA-SYNC.md) 的设计先行规则。该索引的 §1 表是完整映射，新增 UI 文档须同步它。各文件分工：
 
 | 文档                              | 承载内容                                               |
 | --------------------------------- | ------------------------------------------------------ |

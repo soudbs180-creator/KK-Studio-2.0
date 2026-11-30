@@ -1,5 +1,5 @@
-# KK Design — Gemini Entry
+# KK Design — Gemini / Antigravity Entry
 
-Before any write, read `RULES.md` (L0), `AGENTS.md`, `AI_RULES.md`, `docs/architecture/KK-CONTROL-FLOW-MAP.md` (product progress + control flow), `docs/FIGMA-SYNC.md` (Pen design sync spec), and the target module's `MODULE.md` (L1).
-When FEAT status or UI→gateway control flow changes, update `KK-CONTROL-FLOW-MAP.md` and run `npm run features:write`.
-UI design truth has fully migrated to Pen (`design/*.pen`); do not specify Figma. Follow the 7-step workflow in `RULES.md` and report concise Chinese results.
+Read `RULES.md` (L0), `AGENTS.md`, and `AI_RULES.md` first, then call `kk-dev-mcp` `kk_context_pack` (or run `npm run dev:context -- <query>`) and read the target `MODULE.md`.
+Canonical UI truth is strictly the single file `design/kk-design.pen` (never create extra `.pen` files or reference legacy Figma; verify with `npm run pen:check`).
+Default to `FAST` slice mode: align Desktop UI + real working button logic together, pass `npm run verify:fast`, merge cleanly back into `main`, remove temporary worktrees/branches immediately, and report concise Chinese results without dumping commands.

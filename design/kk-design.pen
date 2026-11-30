@@ -27818,7 +27818,7 @@
                           "fill": "$kk-muted",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "最多 3 档常驻中性表面（bg / surface / raised），普通态中性，主操作黑白反色。",
+                          "content": "3 档常驻主基底（bg / surface / raised）配卡片/输入专用槽（card / input），普通态中性，主操作黑白反色。",
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-help-size",
                           "fontWeight": "normal"

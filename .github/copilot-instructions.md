@@ -1,6 +1,5 @@
-# KK Design — Copilot entry
+# KK Design — GitHub Copilot Entry
 
-Before any write, read RULES.md, AGENTS.md, AI_RULES.md, docs/architecture/KK-CONTROL-FLOW-MAP.md, docs/FIGMA-SYNC.md, docs/governance/.
-When FEAT status or UI→gateway control flow changes, update KK-CONTROL-FLOW-MAP.md and run `npm run features:write`.
-UI design truth has fully migrated to Pen (`design/*.pen`); do not specify Figma.
-Follow the 7-step workflow in RULES.md: query/claim tasks via `npm run task`, edit only allowlisted files in your isolated worktree under `D:/KK Design/.worktrees/`, run gates, update `MODULE.md`, and report concise Chinese results.
+Read `RULES.md`, `AGENTS.md`, and `AI_RULES.md` first, then query slice context via `kk-dev-mcp` `kk_context_pack` (or `npm run dev:context -- <query>`) and read the target `MODULE.md`.
+Canonical UI truth is strictly the single file `design/kk-design.pen` (never create extra `.pen` files or reference legacy Figma; verify with `npm run pen:check`).
+Default to `FAST` slice mode: align Desktop UI + real working button logic together, pass `npm run verify:fast`, merge back into `main` on `D:/KK Design`, clean up temporary worktrees/branches immediately, and report concise Chinese results.

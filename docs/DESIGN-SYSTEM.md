@@ -1,22 +1,18 @@
-# KK Studio Design System
+# KK Design 设计系统规范
 
-> 设计真值来自当前 Figma Design System；本文件按其 Color Palette、Elevation & Depth、Icons & Components 章节派生，当前来源与同步流程见 [UI_INDEX](UI_INDEX.md)。设计文档更新不表示运行时已全面迁移。
+> **唯一设计真值**：[`design/kk-design.pen`](../design/kk-design.pen)（`01 · 设计系统` `U2WTOM`、`02 · 图标与品牌` `z3Eu0`、`03 · 基础组件` `board_03_components`）；同步规则与门禁见 [UI_INDEX](UI_INDEX.md) 与 [FIGMA-SYNC](FIGMA-SYNC.md)。严禁新建额外 `.pen` 文件或回退参考旧 Figma。
 
-设计裁决由 [UI_INDEX](UI_INDEX.md) 路由；[DESIGN.md](../DESIGN.md) 是派生概览与运行时投影。Google DESIGN.md 只约束交换格式，不定义本项目的颜色、组件和布局。
-
-全局概览与机器生成 token 索引见根 [DESIGN.md](../DESIGN.md)。Mobbin/getdesign 仅提供独立分析参考，不覆盖当前暗色/绿色语义；主题、组件、运行验收仍由本索引的专项文件承载。
+设计裁决由 [UI_INDEX](UI_INDEX.md) 路由；[DESIGN.md](../DESIGN.md) 是派生概览与运行时投影。
 
 ## 01 · 色彩调色板 / Color Palette
 
-语义颜色从 Figma 变量/样式映射到唯一运行时注册处 [tokens.css](../src/styles/tokens.css)。[global.css](../src/styles/global.css) 与 [ui-tokens.css](../src/styles/ui-tokens.css) 承接主题状态和旧名称映射，页面不建立第二套调色板。
+语义颜色从 `design/kk-design.pen` 内置变量映射到唯一运行时注册处 [tokens.css](../src/styles/tokens.css)，并由 `npm run pen:check` 强校验。[global.css](../src/styles/global.css) 与 [ui-tokens.css](../src/styles/ui-tokens.css) 承接主题状态和旧名称映射，页面不建立第二套调色板。
 
-Dark / Light 使用根节点 data-theme；data-accent 与原有偏好身份保持。default 的语义改为绿色，已显式选择的其他颜色保留。普通主要动作在深色主题使用浅色中性表面、浅色主题使用深色中性表面；Primary 是层级而非强调色同义词。状态色同时提供文字/图标，浅色与深色下均核验文字对比。
-
-`546:21` 定义默认绿色、蓝、黄、粉、橙、紫、白七组实际配色，默认与绿色同值；焦点随强调色切换，与选中状态分开。错误文字消费 `on-error`，危险填充消费 `error`；普通信息保持中性，不自行定义固定蓝色信息态。主题色和强调色设置独立，错误/警告/成功不随强调色改义。
+Dark / Light 使用根节点 `data-theme`；`data-accent` 支持默认绿色及蓝、黄、粉、橙、紫、白预设。普通主操作在深色主题使用浅色反色表面（`#E9E9E9` / Hover `#FAFAFA`）、浅色主题使用深色反色表面（`#252525` / Hover `#171717`）；Primary 是视觉层级而非强调色同义词。焦点环（`#B8B8B8` / `#555555`）与持续选中态（`#2A2A2A` / `#E0E0E0`）严格分离。
 
 ## 05 · 层级与深度 / Elevation & Depth
 
-`546:184` 按 Flat → Outlined → Floating → Modal 分层：普通内容无额外阴影；分隔描边 1px；菜单阴影 x/y/blur 为 0/8/24、Black 16%；模态为 0/16/48、Black 24%，遮罩示意为 background 72%。页面内容低于非模态浮层，非模态浮层低于遮罩和模态。复用现有层级角色，并验证焦点边界和关闭回焦。
+遵循 `01 (A01/A05)`：3 档常驻主基底（`bg / surface / raised`）配卡片/输入专用槽（`card / input`）；按 Flat → Outlined（1px）→ Floating（菜单阴影 `0/8/24 16%`）→ Modal（模态阴影 `0/16/48 24%`，遮罩 `72%`）分层。页面内容低于非模态浮层，非模态浮层低于遮罩和模态。
 
 ## 06 · 图标与控件 / Icons & Components
 

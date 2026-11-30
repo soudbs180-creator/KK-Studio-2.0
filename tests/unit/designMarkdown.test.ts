@@ -67,7 +67,7 @@ test("integration preserves approved runtime tokens and registered dimensions", 
   // Includes the 5-step Pen 00/01 surface luminance hierarchy & desktop redraw dimensions.
   assert.match(source, /--kk-stage-matte: var\(--kk-dark-1\);/);
   const approvedHash =
-    "ab571342345c79fb35d103bbc857e8d77c4a74e43057aef104008699d3423e1d";
+    "e2e54833e14dfdde53002d32055beb608f749c7f4be1af4d7d5287233480f54a";
   assert.equal(
     createHash("sha256").update(source.replace(/\r\n/g, "\n")).digest("hex"),
     approvedHash,

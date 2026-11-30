@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "kk-dev-mcp": {
+      "command": "node",
+      "args": ["scripts/dev-mcp/server.mjs"]
+    }
+  }
+}

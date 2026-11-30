@@ -801,9 +801,22 @@ function handleInit(root) {
   });
 }
 
+function summarizeHotTask(task) {
+  return {
+    id: task.id,
+    title: task.title,
+    status: task.status,
+    module: task.module,
+    kind: task.kind,
+    updated: task.updated,
+    lock: task.lock,
+    nextAction: task.nextAction,
+  };
+}
+
 function handleList(root, options) {
   const tasks = loadLedger(ensureCoordDir(root));
-  return tasks.filter(
+  const filtered = tasks.filter(
     (task) =>
       (!options.module || task.module === option(options, "module")) &&
       (!options.status || task.status === option(options, "status")) &&
@@ -811,6 +824,11 @@ function handleList(root, options) {
         task.owner === option(options, "agent") ||
         task.lock?.agent === option(options, "agent")),
   );
+  if (!options.hot) return filtered;
+  return filtered
+    .filter((task) => Boolean(task.lock) || task.status === "IN_PROGRESS")
+    .slice(-10)
+    .map(summarizeHotTask);
 }
 
 function handleNew(root, options) {
@@ -993,12 +1011,21 @@ function handleBlock(root, positional, options) {
   });
 }
 
+const STALE_LEASE_MS = 30 * 60 * 1000;
+
+function isStaleTaskLease(lock) {
+  const sinceMs = Date.parse(lock?.since ?? "");
+  return Number.isFinite(sinceMs) && Date.now() - sinceMs > STALE_LEASE_MS;
+}
+
 function handleRelease(root, positional, options) {
   const id = positional[0];
   const agent = option(options, "agent");
   const note = option(options, "note", false) ?? "released lock";
   return mutate(root, id, "RELEASE", agent, (_tasks, task, coord) => {
-    if (task.lock && task.lock.agent !== agent)
+    const canReclaim =
+      Boolean(options["reclaim-stale"]) && isStaleTaskLease(task.lock);
+    if (task.lock && task.lock.agent !== agent && !canReclaim)
       throw new Error("only the lock holder may release a task");
     task.lock = null;
     addLog(task, "RELEASE", agent, note, {}, coord);
@@ -1143,15 +1170,14 @@ function handleBoard(root) {
   });
 }
 
-function handleArchive(root) {
+function handleArchive(root, options = {}) {
+  const immediate = Boolean(options.immediate);
   return mutate(root, null, "ARCHIVE", "system", (tasks, _task, coord) => {
     const active = [];
     const groups = new Map();
     for (const task of tasks) {
-      if (
-        ["DONE", "OBSOLETE"].includes(task.status) &&
-        olderThanThirtyDays(closeDate(task))
-      ) {
+      const closed = ["DONE", "OBSOLETE"].includes(task.status);
+      if (closed && (immediate || olderThanThirtyDays(closeDate(task)))) {
         const month = closeDate(task).slice(0, 7);
         const records = groups.get(month) ?? [];
         records.push(task);
@@ -1213,7 +1239,7 @@ const COMMAND_HANDLERS = {
     handleReview(root, positional, options),
   close: (root, positional, options) => handleClose(root, positional, options),
   board: (root) => handleBoard(root),
-  archive: (root) => handleArchive(root),
+  archive: (root, _p, options) => handleArchive(root, options),
   snapshot: (root, _p, options) => handleSnapshot(root, options),
   doctor: (root) => handleDoctor(root),
 };

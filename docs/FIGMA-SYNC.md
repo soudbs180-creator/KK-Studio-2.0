@@ -1,24 +1,21 @@
 # Pen 设计同步与组件 Token 化规范（原 FIGMA-SYNC.md，保留文件名以兼容门禁）
 
-> **强制声明（全面转向 Pen）**：KK Design 的 UI 设计真值已全面转向 **Pen（`design/*.pen`，唯一统一主稿 `design/kk-design.pen`）**，不再使用或指定旧 Figma。任何新 UI 需求或视觉调整一律先改 Pen 设计稿再落地代码，禁止再引用或回退到旧 Figma 链接。下文中保留的 `figma.tokens.json`、`tokens.figma.css`、`design/figma-component-map.json` 等文件名仅作为工程工具链与门禁脚本兼容标识。
+> **强制声明（唯一设计源锁死）**：KK Design 的唯一合法 UI 设计真值文件为 **`design/kk-design.pen`**（严禁在仓库任何位置新建第二个 `.pen` 文件或副本，由 `npm run pen:check` 硬门禁拦截）。任何新 UI 需求或视觉调整一律以 `design/kk-design.pen` 为准，禁止再引用或回退到旧 Figma。下文中保留的 `design/figma-component-map.json` 等文件名仅作为工程门禁兼容标识。
 
-本文件是「Pen 设计稿 → 本地 Token → 组件」同步链路与组件 Token 化的**唯一规范**。根 [AGENTS.md](../AGENTS.md) 的 `D-*` 条款引用本文件；视觉数值不在本文件定义，数值真值永远在当前 Pen 设计稿（`design/*.pen`）。登记入口见 [UI_INDEX](UI_INDEX.md)。
+本文件是「`design/kk-design.pen` → 本地 Token → 组件」同步链路与组件 Token 化的**唯一规范**。根 [AGENTS.md](../AGENTS.md) 的 `D-*` 条款引用本文件；视觉数值真值永远在 `design/kk-design.pen`。登记入口见 [UI_INDEX](UI_INDEX.md)。
 
-## 1. 真值链（单向，不可反转）
+## 1. 真值链（单向，自动化门禁校验）
 
 ```text
-design/kk-design.pen · 00/01/目标03/04/05             ← 唯一设计真值
-   │ 本地 Pencil MCP 读取与原文件保存，登记节点/状态/尺寸证据
+design/kk-design.pen（00/01/02/03/04/05 六大顶层画板）   ← 唯一设计真值（修改前跑 npm run pen:backup）
+   │ npm run pen:check（校验唯一 .pen 文件与 134 变量 ↔ CSS 同步）
    ▼
 src/styles/tokens.css                                  ← Pen 语义/组件映射，运行时唯一注册处
-   │ npm run design:sync（现有，CSS → YAML）
+   │ npm run design:sync（CSS → DESIGN.md YAML）
    ▼
 DESIGN.md YAML 投影                                     ← 派生视图
    ▼
 组件 CSS / TSX                                          ← 只能 var(--kk-语义/组件)
-   │ 仅侧边浏览器同状态核验
-   ▼
-原 Pen 00 逐项标注 → 本机日常安装更新及字节回执
 ```
 
 历史 `figma:audit:pull` / `tokens:export` / `tokens:css` 与 `design/tokens/figma.tokens.json`、`src/styles/tokens.figma.css` 保留兼容用途，不能重新成为设计输入；当前 Pen 映射不得被旧快照覆盖。
@@ -79,55 +76,23 @@ Figma 源变化后，受影响条目退回 `DESIGN_PENDING`，保留旧证据的
 
 **棘轮规则**：存量记在 `config/design-token-baseline.json` 与 `config/ui-legacy-baseline.json`，只允许下降。清理后运行 `npm run tokens:tighten` / `node scripts/check-ui-standards.mjs --tighten` 收紧基线；任何人不得为了通过门禁上调基线、扩大豁免或关闭检查。合流时若上游合法新增了 token 文件结构，必须在 review 中写明原因并单独提交基线变化。
 
-## 6. 工作流
+## 6. 双档工作流（FAST 探索对齐档 vs SEAL 定稿封板档）
 
-1. 读当前 Figma 目标节点（MCP `get_design_context` / `get_variable_defs`，或 `figma:audit:pull`），记录 fileKey、nodeId、读取时间。
-2. 设计缺失或冲突 → 先在 Figma 修改并回读；不在代码中定稿。
-3. 变量有变化 → 拉快照 → `tokens:export` → `tokens:css` → `design:sync`，审查 diff。
-4. 组件迁移 → 更新映射表状态 → 只用 Tier 2/3 token 实现。
-5. `npm run typecheck && npm run lint && npm test && npm run ui:check`，UI 改动另按 [UI_SPEC](UI_SPEC.md) 做同状态浏览器验证。
+1. **备份与回读**：修改 `design/kk-design.pen` 前先执行 `npm run pen:backup`，通过 Pencil MCP 读取 `01 · 设计系统`、`03 · 基础组件` 或 `04/05` 目标节点。
+2. **Token 同步**：若 Pen 变量调整，同步更新 `src/styles/tokens.css` → 运行 `npm run pen:check && npm run design:sync`。
+3. **日常探索对齐（`FAST` 默认档）**：优先保证 **Desktop 桌面端布局与 `kk-design.pen` 对齐 + 按钮背后的真实功能逻辑 100% 接通可测**（绑定稳定 `data-kk-action` 语义锚点，禁止交付空壳假按钮），跑通 L1 门禁后即刻合入 `main`。
+4. **定稿封板精修（`SEAL` 档）**：模块交互经用户确认定型后，补齐全部六态细节、多断点窄窗适配与 `design/figma-component-map.json` 归档，运行 `npm run ui:check` 全绿收口。
 
+## 7. UI 壳与无头功能核正交契约（Headless Function + Pen UI）
 
-## 7. 双轨并行研发契约（Dual-Track UI & Function Protocol）
+为支持界面快速试错迭代且永不改坏已通功能，UI 与业务逻辑严格分层：
+- **轨道 A（Pen UI 呈现层）**：读取 `design/kk-design.pen` 节点与 `--kk-*` Token 构建纯呈现 TSX/CSS，严禁在视图组件内硬编码网络请求或持久状态。
+- **轨道 B（Headless 功能核）**：生图、对比、上传、模型路由与资产保存收敛于 `src/app` / `src/features/*` 逻辑层，通过 Props / Command 与 UI 绑定并挂接 `data-kk-action` 语义属性。
+- **上下文恢复（无状态优先）**：跨会话恢复一律直接读取 `design/kk-design.pen`、[`KK-CONTROL-FLOW-MAP`](architecture/KK-CONTROL-FLOW-MAP.md) 与目标模块 `MODULE.md`，不再读写已退役的历史 `ai-memory` 流水账。
 
-为支持多 Agent 在不同平台（Cursor / Claude / Web）无缝并行推进，且在「上下文丢失」后依然能完全基于仓库事实自主恢复，确立以下双轨并行契约：
+## 8. `design/kk-design.pen` 主稿治理铁律
 
-```mermaid
-flowchart TD
-    User["PO / 设计师 (在 Figma 推敲视觉并注明白话功能)"]
-    User --> Gate{"设计与AI绘图先行门禁<br/>(Figma Co-Design & PO Review Gate)"}
-    
-    subgraph 轨道A：视觉与呈现 [Track UI]
-        Gate -->|"Figma 视觉就绪"| UI1["读取 Figma 节点与 Tokens"]
-        UI1 --> UI2["构建纯呈现组件 TSX + CSS<br/>(绑定 data-figma-node，暴露事件 Props)"]
-        UI2 --> UI3["记录至 ui-motion.md"]
-    end
-
-    subgraph 轨道B：功能与业务 [Track Logic]
-        Gate -->|"解析按钮功能语义"| Logic1["编写业务 Hook / API 适配器"]
-        Logic1 --> Logic2["底层出图/模型调用/状态流转验证"]
-        Logic2 --> Logic3["记录至 memlog.md"]
-    end
-
-    UI3 & Logic3 --> Merge["容器层组装合流 (Container / Page)<br/>UI Props ⇄ Logic Hook"]
-    Merge --> Verify["自动化门禁 + 视觉核验 (SYNCED)"]
-```
-
-### 7.1 Figma 原生注解规约（面向 PO 与多 Agent 识别）
-用户在 Figma 选中按钮、组件或弹窗时，在右侧 **`Description`** 或 **`Dev Mode Annotation`** 中使用标准大白话注明三要素：
-- **`功能`**：点击后的业务动作（如：`触发后台出图，调用 sub2api 网关` 或 `仅本地切换侧边栏展开`）。
-- **`表现`**：交互状态（如：`按钮内转菊花 Loading，置灰不可点，错误边框变红`）。
-- **`状态`**：`READY`（已定稿可做）/ `DRAFT`（仅供视觉参考未定）/ `TODO`（代码有该功能但 Figma 待补图）。
-
-### 7.2 上下文断层防护（Context-Loss Resilience）
-任何 Agent 在上下文清空或换新平台时，**严禁凭空盲写**，按以下固定链条恢复：
-1. 查阅 [`docs/governance/ai-memory/ui-motion.md`](governance/ai-memory/ui-motion.md) 当前切片的最新交接；
-2. 查阅 [`design/figma-component-map.json`](../design/figma-component-map.json) 获取各组件的 Figma `nodeId` 与同步状态；
-3. 按照组件标注的 `data-figma-node`，通过 Figma MCP 回读最新视觉树与 Description，瞬时接续开发。
-
-## 8. Pen 主稿治理铁律（`design/kk-design.pen`）
-
-1. **画板分区**：`00` 50 FEAT 覆盖与规范总览 → `01` 设计系统 → `02` 图标与品牌库 → `03` 原子与业务组件母版 → `04` 三端页面模板 → `05` 交互流与双主题总检 → `06` 页面壳母版 → `99` 归档组件。严禁在 `04`/`05` 页面板私建 `reusable` 母版或使用 `1×1` 隐藏框藏母版。
-2. **七大命名前缀**：所有活跃母版统一命名为 `<Layer> / <Domain> / <Name>`，仅允许 `Brand`、`Vendor`、`Icon`、`Atom`、`Block`、`Shell`、`Page` 七类顶层前缀（归档板为 `Archive / ...`）；全量索引同步记录于 [`design/pen-component-index.json`](../design/pen-component-index.json)。
-3. **五阶表面明度与零裸值**：舞台底 `$kk-bg`、凹陷输入槽 `$kk-input`、侧栏面板 `$kk-surface`、内容卡片 `$kk-card`、悬浮工具条 `$kk-raised` 保持明确明度梯度；字号、字族、圆角与非品牌语义色一律消费 `$kk-*` 变量。
-4. **简约操作与审计棘轮**：单屏反色主按钮 `≤ 1`，伴随抽屉与原位修图条按需渐进显露；每次修改 `.pen` 后必须在 Pen MCP 运行 [`scripts/pen-audit/audit.js`](../scripts/pen-audit/audit.js) 对照 [`scripts/pen-audit/baseline.json`](../scripts/pen-audit/baseline.json)，违规指标只许降不许升。
+1. **唯一单文件与六大顶层画板**：全仓唯一合法 Pen 文件为 `design/kk-design.pen`，顶层固定为 6 块主画板：`00 · 对接文档` (`pwULo`) → `01 · 设计系统` (`U2WTOM`) → `02 · 统一图标与品牌库` (`z3Eu0`) → `03 · 基础组件与业务组合` (`board_03_components`) → `04 · 页面模板与响应式对照` (`board_04_pages`) → `05 · UI交互与界面状态` (`fe1ew`)（`99 · 归档组件` 位于内部归档区）。严禁新建额外 `.pen` 文件或在 `04`/`05` 页面板私建 `reusable` 母版。
+2. **命名契约**：所有活跃母版统一命名为 `<Layer> / <Domain> / <Name>`（`Token`、`Brand`、`Vendor`、`Icon`、`Atom`、`Block`、`Shell`、`Page`；归档为 `Archive / ...`），全量索引记录于 [`design/pen-component-index.json`](../design/pen-component-index.json)。
+3. **表面明度与零裸值**：遵循 `01 (A01)` 的 **3 档常驻主基底（`$kk-bg` / `$kk-surface` / `$kk-raised`）+ 卡片/输入专用槽（`$kk-card` / `$kk-input`）**，主按钮黑白反色（`$kk-button` / `$kk-button-hover` / `$kk-on-button`）；字号、字族（`Noto Sans SC` 深浅同字重）、圆角（`sm=6px` / `control=8px` / `menu=12px` / `lg=16px` / `panel=20px`）与语义色一律消费 `$kk-*` 变量并经 `npm run pen:check` 强校验。
+4. **简约操作与审计棘轮**：单屏反色主按钮 `≤ 1`；修改 `design/kk-design.pen` 后运行 [`scripts/pen-audit/audit.js`](../scripts/pen-audit/audit.js) 对照 [`scripts/pen-audit/baseline.json`](../scripts/pen-audit/baseline.json)，违规指标只降不升。

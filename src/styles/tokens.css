@@ -68,27 +68,33 @@
   --kk-dimension-360: 360px;
   --kk-dimension-736: 736px;
 
-  /* --- 1.4 圆角数值轴（Figma 治理页：4 / 8 / 10 / Full；容器档另行注册） --- */
+  /* --- 1.4 圆角数值轴（Pen 01 设计系统：4 / 6 / 8 / 10 / 12 / 16 / 20 / Full） --- */
   --kk-radius-0: 0;
   --kk-radius-xs: 4px; /* checkbox / badge / tooltip / progress */
-  --kk-radius-sm: 8px; /* button / chip / tag / 小控件 */
+  --kk-radius-sm: 6px; /* Pen kk-radius-sm = 6 */
+  --kk-radius-segment: 6px; /* Pen kk-segment-radius = 6 */
   --kk-radius-control: 8px; /* 图标按钮圆角与输入控件；文字操作按钮用 --kk-radius-full */
   --kk-radius-menu: 12px; /* 下拉、二级菜单 */
   --kk-radius-lg: 16px; /* 仅注册过的嵌套容器 */
   --kk-radius-panel: 20px; /* shell / panel exception */
   --kk-radius-card: 20px; /* card shell exception */
-  --kk-radius-full: 1000px; /* Figma radius-full；胶囊仍由实际几何裁切 */
+  --kk-radius-full: 1000px; /* Pen kk-radius-full；胶囊仍由实际几何裁切 */
 
-  /* --- 1.5 字体角色（Figma 治理页） --- */
+  /* --- 1.5 字体角色（Pen 01 设计系统） --- */
+  --kk-font-micro: 11px;
   --kk-font-caption: 12px;
+  --kk-font-subbody: 13px;
   --kk-font-body: 16px;
   --kk-font-field-label: 14px;
   --kk-font-body-strong: 16px;
   --kk-font-subtitle: 16px;
+  --kk-font-subtitle-lg: 18px;
   --kk-font-title: 20px;
   --kk-font-page-title: 24px;
   --kk-font-display: 28px;
+  --kk-font-doc-display: 40px;
   --kk-line-caption: 16px;
+  --kk-line-help: 18px;
   --kk-line-body: 24px;
   --kk-line-field-label: 20px;
   --kk-line-body-strong: 24px;
@@ -96,6 +102,7 @@
   --kk-line-title: 28px;
   --kk-line-page-title: 36px;
   --kk-line-display: 36px;
+  --kk-line-doc-display: 48px;
   /* Pen 01 uses the same role weights in light and dark. */
   --kk-font-weight-caption: 400;
   --kk-font-weight-body: 400;
@@ -140,8 +147,9 @@
   --kk-text-danger: #ff8585;
   --kk-danger: #b4233c;
   --kk-success: #79cda8;
-  --kk-warning: #e6b96a;
-  --kk-focus-ring: #dbdbdb;
+  --kk-warning: #f2ce83;
+  --kk-warning-bg: #2b2418;
+  --kk-focus-ring: #b8b8b8;
   --kk-focus-ring-subtle: rgba(255, 255, 255, 0.58);
   --kk-shadow-color: rgba(0, 0, 0, 0.5);
   --kk-shadow-color-strong: rgba(0, 0, 0, 0.7);
@@ -616,9 +624,9 @@
   --kk-button-font: var(--kk-control-font-lg);
   --kk-button-icon: var(--kk-control-icon-lg);
   --kk-button-radius: var(--kk-radius-full);
-  /* User reference: ordinary primary actions are neutral; state uses accent. */
+  /* Pen kk-button / kk-button-hover / kk-on-button: neutral primary actions. */
   --kk-button-primary-bg: #e9e9e9;
-  --kk-button-primary-hover: #f2f2f2;
+  --kk-button-primary-hover: #fafafa;
   --kk-button-primary-text: #161616;
   --kk-button-compact-h: var(--kk-control-h-md);
   --kk-button-compact-px: var(--kk-control-px-md);
@@ -1045,15 +1053,16 @@
   --kk-text-danger: #aa263b;
   --kk-danger: #aa263b;
   --kk-success: #216947;
-  --kk-warning: #8a590c;
+  --kk-warning: #704800;
+  --kk-warning-bg: #fff2d7;
   --kk-on-accent: #0a0a0a;
-  --kk-focus-ring: #252525;
+  --kk-focus-ring: #555555;
   --kk-focus-ring-subtle: rgba(0, 0, 0, 0.4);
   --kk-shadow-color: rgba(0, 0, 0, 0.12);
   --kk-shadow-color-strong: rgba(0, 0, 0, 0.2);
   --kk-overlay: rgba(237, 237, 237, 0.72);
   --kk-button-primary-bg: #252525;
-  --kk-button-primary-hover: #3c3c3c;
+  --kk-button-primary-hover: #171717;
   --kk-button-primary-text: #f2f2f2;
   --kk-like-start: #aa263b;
   --kk-like-end: #8f1f37;

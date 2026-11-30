@@ -25,10 +25,10 @@ colors:
   error: "#b4233c"
   on-error: "#ff8585"
   success: "#79cda8"
-  warning: "#e6b96a"
-  focus: "#dbdbdb"
+  warning: "#f2ce83"
+  focus: "#b8b8b8"
   button-primary: "#e9e9e9"
-  button-primary-hover: "#f2f2f2"
+  button-primary-hover: "#fafafa"
   on-button-primary: "#161616"
   light-primary: "#21a673"
   light-primary-hover: "#2fbe86"
@@ -51,10 +51,10 @@ colors:
   light-error: "#aa263b"
   light-on-error: "#aa263b"
   light-success: "#216947"
-  light-warning: "#8a590c"
-  light-focus: "#252525"
+  light-warning: "#704800"
+  light-focus: "#555555"
   light-button-primary: "#252525"
-  light-button-primary-hover: "#3c3c3c"
+  light-button-primary-hover: "#171717"
   light-on-button-primary: "#f2f2f2"
 typography:
   caption:
@@ -90,7 +90,7 @@ typography:
 rounded:
   none: 0px
   xs: 4px
-  sm: 8px
+  sm: 6px
   control: 8px
   menu: 12px
   lg: 16px
@@ -98,6 +98,7 @@ rounded:
   card: 20px
   full: 1000px
   combo: 10px
+  segment: 6px
 spacing:
   space-hair: 4px
   space-1: 4px
@@ -141,12 +142,12 @@ components:
   input:
     backgroundColor: "{colors.input}"
     textColor: "{colors.on-surface}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.control}"
     height: 32px
     typography: "{typography.body}"
   icon-button:
     textColor: "{colors.on-surface-variant}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.control}"
     height: 32px
     padding: 4px
   light-button-primary:
@@ -170,17 +171,17 @@ components:
   light-input:
     backgroundColor: "{colors.light-input}"
     textColor: "{colors.light-on-surface}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.control}"
     height: 32px
     typography: "{typography.body}"
   light-icon-button:
     textColor: "{colors.light-on-surface-variant}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.control}"
     height: 32px
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: ab571342345c79fb35d103bbc857e8d77c4a74e43057aef104008699d3423e1d
+  sha256: e2e54833e14dfdde53002d32055beb608f749c7f4be1af4d7d5287233480f54a
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -318,7 +319,10 @@ x-kk-studio:
           value: 4px
           important: false
         - property: --kk-radius-sm
-          value: 8px
+          value: 6px
+          important: false
+        - property: --kk-radius-segment
+          value: 6px
           important: false
         - property: --kk-radius-control
           value: 8px
@@ -338,8 +342,14 @@ x-kk-studio:
         - property: --kk-radius-full
           value: 1000px
           important: false
+        - property: --kk-font-micro
+          value: 11px
+          important: false
         - property: --kk-font-caption
           value: 12px
+          important: false
+        - property: --kk-font-subbody
+          value: 13px
           important: false
         - property: --kk-font-body
           value: 16px
@@ -353,6 +363,9 @@ x-kk-studio:
         - property: --kk-font-subtitle
           value: 16px
           important: false
+        - property: --kk-font-subtitle-lg
+          value: 18px
+          important: false
         - property: --kk-font-title
           value: 20px
           important: false
@@ -362,8 +375,14 @@ x-kk-studio:
         - property: --kk-font-display
           value: 28px
           important: false
+        - property: --kk-font-doc-display
+          value: 40px
+          important: false
         - property: --kk-line-caption
           value: 16px
+          important: false
+        - property: --kk-line-help
+          value: 18px
           important: false
         - property: --kk-line-body
           value: 24px
@@ -385,6 +404,9 @@ x-kk-studio:
           important: false
         - property: --kk-line-display
           value: 36px
+          important: false
+        - property: --kk-line-doc-display
+          value: 48px
           important: false
         - property: --kk-font-weight-caption
           value: "400"
@@ -491,10 +513,13 @@ x-kk-studio:
           value: "#79cda8"
           important: false
         - property: --kk-warning
-          value: "#e6b96a"
+          value: "#f2ce83"
+          important: false
+        - property: --kk-warning-bg
+          value: "#2b2418"
           important: false
         - property: --kk-focus-ring
-          value: "#dbdbdb"
+          value: "#b8b8b8"
           important: false
         - property: --kk-focus-ring-subtle
           value: rgba(255, 255, 255, 0.58)
@@ -1769,7 +1794,7 @@ x-kk-studio:
           value: "#e9e9e9"
           important: false
         - property: --kk-button-primary-hover
-          value: "#f2f2f2"
+          value: "#fafafa"
           important: false
         - property: --kk-button-primary-text
           value: "#161616"
@@ -2914,13 +2939,16 @@ x-kk-studio:
           value: "#216947"
           important: false
         - property: --kk-warning
-          value: "#8a590c"
+          value: "#704800"
+          important: false
+        - property: --kk-warning-bg
+          value: "#fff2d7"
           important: false
         - property: --kk-on-accent
           value: "#0a0a0a"
           important: false
         - property: --kk-focus-ring
-          value: "#252525"
+          value: "#555555"
           important: false
         - property: --kk-focus-ring-subtle
           value: rgba(0, 0, 0, 0.4)
@@ -2938,7 +2966,7 @@ x-kk-studio:
           value: "#252525"
           important: false
         - property: --kk-button-primary-hover
-          value: "#3c3c3c"
+          value: "#171717"
           important: false
         - property: --kk-button-primary-text
           value: "#f2f2f2"
@@ -3391,6 +3419,8 @@ x-kk-studio:
       - xs
     - - rounded
       - sm
+    - - rounded
+      - segment
     - - rounded
       - control
     - - rounded

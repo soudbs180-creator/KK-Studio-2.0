@@ -21,7 +21,7 @@
 | Skills   | 本仓库没有开发用 Skill 目录                                                                      | 不把 `src/features/skills` 当成 Cursor Skill        |
 | Agents   | 本仓库没有开发用子 Agent 配置目录                                                                | 不把 `vendor/canvas-agent` 当成开发子 Agent         |
 | Hooks    | Git：`.githooks/pre-push`。CI：`.github/workflows`。校验脚本：`scripts/governance`               | 三者不合并到同一目录；脚本存在不等于已被事件触发    |
-| MCP      | 产品服务是 `npm run agent:mcp`，实现在 `vendor/canvas-agent`；产品客户端在 `src/features/mcp`    | 仓库根没有开发工具的 MCP 客户端配置，不补一份空配置 |
+| MCP      | 产品服务是 `npm run agent:mcp`（`vendor/canvas-agent`），产品客户端在 `src/features/mcp`；研发控制面 MCP 为 `npm run dev:mcp`（`scripts/dev-mcp/server.mjs`，配置于 `.cursor/mcp.json`） | 产品运行时 MCP 与研发辅助 MCP 物理分离，严禁混用 |
 
 兼容入口只保留：`CLAUDE.md`、`GEMINI.md`、`.github/copilot-instructions.md`、`.cursor/rules/project.mdc`。
 
@@ -37,7 +37,7 @@
 | 原生与独立Mobile     | src-tauri、mobile                                               | 保留各自工程边界；Mobile只经共享契约，不导入宿主src                                                                                                         |
 | 外部改造源码         | vendor                                                          | 上游固定SHA、许可、补丁清单与同步步骤必须可追溯，详见下节                                                                                                   |
 | 运行静态素材         | public/design/figma、public/fixtures/demo                       | Figma导出/演示夹具，不能装运行截图或日志                                                                                                                    |
-| 编辑设计资产         | design                                                          | 插件源与预览工程，设计真值仍为当前Figma                                                                                                                     |
+| 编辑设计资产         | design                                                          | 唯一设计真值文件 `design/kk-design.pen` 与预览工程，禁建额外 `.pen` 文件                                                    |
 | 工程脚本/配置        | scripts/已有域目录、config                                      | 新脚本进入子目录，治理脚本scripts/governance；不批量移动已有根check脚本                                                                                     |
 | 测试/夹具            | tests/对应层、tests/fixtures                                    | 单测平铺tests/unit；大于100KiB夹具登记用途；运行产物不入库                                                                                                  |
 | 部署与工具配置       | deploy、.github、.githooks、.cursor等现有工具目录               | 不混入产品业务和凭据                                                                                                                                        |
