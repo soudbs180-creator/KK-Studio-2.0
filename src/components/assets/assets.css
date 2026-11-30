@@ -656,51 +656,61 @@
   height: var(--ui-icon-md);
 }
 
-.asset-delete-confirm {
-  position: absolute;
-  inset: var(--kk-workspace-inset);
-  z-index: var(--kk-z-modal);
-  display: flex;
-  flex-direction: column;
-  gap: var(--kk-workspace-pad);
-  max-width: var(--kk-asset-delete-confirm-width);
-  margin: auto;
-  padding: var(--kk-layout-gutter-lg);
+.modal.asset-delete-confirm {
+  width: var(--kk-asset-delete-confirm-width);
   border-radius: var(--kk-panel-radius);
   background: var(--kk-bg-elevated);
   box-shadow: var(--kk-elevation-3);
   color: var(--kk-text-primary);
 }
 
+.asset-delete-confirm-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kk-asset-delete-confirm-gap);
+  padding: var(--kk-asset-delete-confirm-inset);
+}
+
 .asset-delete-confirm h2 {
   margin: 0;
-  font-size: var(--kk-role-title-size);
-  line-height: var(--kk-role-title-line);
+  font-size: var(--kk-asset-delete-confirm-title-size);
+  line-height: var(--kk-asset-delete-confirm-title-line);
+  font-weight: var(--kk-asset-delete-confirm-title-weight);
+}
+
+.asset-delete-confirm :is(p, pre) {
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--kk-asset-delete-confirm-copy-size);
+  line-height: var(--kk-asset-delete-confirm-copy-line);
 }
 
 .asset-delete-confirm p {
-  margin: 0;
+  min-height: var(--kk-asset-delete-confirm-copy-height);
   color: var(--kk-text-secondary);
-  font-size: var(--kk-workspace-label-font);
-  line-height: var(--kk-workspace-label-line);
 }
 
 .asset-delete-confirm-summary {
-  margin: 0;
   max-height: var(--kk-asset-delete-confirm-summary-max);
   overflow: auto;
-  padding: var(--kk-workspace-row-gap);
+  padding: calc(var(--kk-asset-delete-confirm-copy-line) / 2)
+    var(--kk-workspace-row-gap);
   border-radius: var(--kk-workspace-control-radius);
   background: var(--kk-control-selected-bg);
   color: var(--kk-text-primary);
-  font: inherit;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .asset-delete-confirm-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: var(--kk-workspace-row-gap);
+}
+
+.asset-delete-confirm-actions .kk-button {
+  min-height: var(--kk-asset-delete-confirm-action-height);
 }
 
 /* Figma 732:37005: header + scrolling body + fixed actions. */

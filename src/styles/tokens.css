@@ -325,6 +325,15 @@
   --kk-asset-row-height: 72px; /* Pen ufoNk */
   --kk-asset-row-thumb: 40px; /* Pen ufoNk/nu0dr */
   --kk-asset-delete-confirm-width: 440px; /* Pen ijHrh */
+  --kk-asset-delete-confirm-inset: var(--kk-space-5);
+  --kk-asset-delete-confirm-gap: var(--kk-layout-gutter-sm);
+  --kk-asset-delete-confirm-title-size: var(--kk-font-body);
+  --kk-asset-delete-confirm-title-line: 23px;
+  --kk-asset-delete-confirm-title-weight: var(--kk-font-weight-title);
+  --kk-asset-delete-confirm-copy-size: var(--kk-font-field-label);
+  --kk-asset-delete-confirm-copy-line: calc(var(--kk-asset-delete-confirm-copy-size) * 1.5);
+  --kk-asset-delete-confirm-copy-height: var(--kk-dimension-42);
+  --kk-asset-delete-confirm-action-height: var(--kk-control-h-lg);
   --kk-asset-delete-confirm-summary-max: 160px;
   --kk-canvas-zoom-slot-width: 48px;
   --kk-canvas-view-slot-width: 116px;

@@ -181,7 +181,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: 639e8ccae9c78a0fcf622c55d5296d81e206e8f97239695e8adbba803a36575d
+  sha256: abb083674027798744fcc1845e62c0cd7709bed96c160c07b43f6ce2ff5a7b67
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -970,6 +970,33 @@ x-kk-studio:
           important: false
         - property: --kk-asset-delete-confirm-width
           value: 440px
+          important: false
+        - property: --kk-asset-delete-confirm-inset
+          value: var(--kk-space-5)
+          important: false
+        - property: --kk-asset-delete-confirm-gap
+          value: var(--kk-layout-gutter-sm)
+          important: false
+        - property: --kk-asset-delete-confirm-title-size
+          value: var(--kk-font-body)
+          important: false
+        - property: --kk-asset-delete-confirm-title-line
+          value: 23px
+          important: false
+        - property: --kk-asset-delete-confirm-title-weight
+          value: var(--kk-font-weight-title)
+          important: false
+        - property: --kk-asset-delete-confirm-copy-size
+          value: var(--kk-font-field-label)
+          important: false
+        - property: --kk-asset-delete-confirm-copy-line
+          value: calc(var(--kk-asset-delete-confirm-copy-size) * 1.5)
+          important: false
+        - property: --kk-asset-delete-confirm-copy-height
+          value: var(--kk-dimension-42)
+          important: false
+        - property: --kk-asset-delete-confirm-action-height
+          value: var(--kk-control-h-lg)
           important: false
         - property: --kk-asset-delete-confirm-summary-max
           value: 160px
