@@ -179,7 +179,7 @@ for (const kind of ["start", "chat"]) {
 
 test("画布生成提示词输入时没有底线", async ({ page }) => {
   await openWorkspace(page);
-  await page.locator(".image-preview").click();
+  await page.getByTestId("canvas-node-image").press("Enter");
   const input = page.getByRole("textbox", { name: "图片提示词", exact: true });
   await input.click();
   await input.pressSequentially("canvas typed content");

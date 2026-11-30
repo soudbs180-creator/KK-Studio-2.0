@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import {
   enclosingRect,
   type Point,
@@ -9,6 +10,33 @@ import { cardVisualBounds } from "../../domain/canvasGraph";
 
 const MAP_ASPECT_RATIO = 4 / 3;
 const MAP_CONTENT_FRACTION = 0.84;
+
+function clickNearbyMarker(event: MouseEvent<HTMLDivElement>): void {
+  const surface = event.currentTarget;
+  if (event.target !== surface) return;
+  const radius =
+    Number.parseFloat(
+      getComputedStyle(surface).getPropertyValue(
+        "--kk-canvas-minimap-hit-size",
+      ),
+    ) / 2;
+  if (!Number.isFinite(radius)) return;
+  let closest: HTMLButtonElement | undefined;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (const marker of surface.querySelectorAll<HTMLButtonElement>(
+    ".minimap-node",
+  )) {
+    const box = marker.getBoundingClientRect();
+    const dx = event.clientX - box.left - box.width / 2;
+    const dy = event.clientY - box.top - box.height / 2;
+    if (Math.abs(dx) > radius || Math.abs(dy) > radius) continue;
+    const distance = dx * dx + dy * dy;
+    if (distance >= bestDistance) continue;
+    bestDistance = distance;
+    closest = marker;
+  }
+  closest?.click();
+}
 
 interface MinimapProps {
   nodes: Record<string, Point>;
@@ -66,7 +94,11 @@ export default function CanvasMinimap({
       data-pencil-node="P6nNl"
     >
       <p className="visually-hidden">点击卡片定位并编辑</p>
-      <div className="minimap-surface" data-pencil-node="g0bI6">
+      <div
+        className="minimap-surface"
+        data-pencil-node="g0bI6"
+        onClick={clickNearbyMarker}
+      >
         {rects.length ? (
           <>
             {rects.map((rect) => (

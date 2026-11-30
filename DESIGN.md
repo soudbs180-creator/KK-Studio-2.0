@@ -181,7 +181,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: 4d8ec1d8a5cd526fe1dc30e32acf62387e5f81328a7e16272ebc7ebcba0985b3
+  sha256: 639e8ccae9c78a0fcf622c55d5296d81e206e8f97239695e8adbba803a36575d
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -1768,6 +1768,9 @@ x-kk-studio:
           important: false
         - property: --kk-canvas-minimap-width
           value: var(--kk-dimension-240)
+          important: false
+        - property: --kk-canvas-minimap-hit-size
+          value: var(--kk-hit-touch)
           important: false
         - property: --kk-canvas-minimap-gutter
           value: var(--kk-space-4)

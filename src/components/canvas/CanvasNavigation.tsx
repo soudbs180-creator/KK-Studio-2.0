@@ -201,6 +201,8 @@ export default function CanvasNavigation({
         </button>
         <button
           className="canvas-map-trigger"
+          data-kk-action="canvas-minimap"
+          data-pencil-node="I0M3ia"
           aria-label="小地图"
           title="小地图"
           aria-expanded={open === "map"}

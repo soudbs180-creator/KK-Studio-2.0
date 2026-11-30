@@ -4,7 +4,27 @@ import { openWorkspace, waitForConversationPanelSettled } from "./helpers";
 test("图片编辑器展开后仍在卡片下方，输入区不覆盖底部控件", async ({ page }) => {
   await openWorkspace(page);
   await expect(page.getByTestId("image-composer")).toHaveCount(0);
-  await page.locator(".image-preview").click();
+  const card = page.getByTestId("canvas-node-image");
+  const previewBody = card.locator(".image-preview");
+  await expect(previewBody).toHaveCSS("width", "320px");
+  await expect(previewBody).toHaveCSS("height", "180px");
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    card.getByRole("button", { name: "上传图片", exact: true }).click(),
+  ]);
+  await chooser.setFiles({
+    name: "canvas-reference.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aXfgAAAAASUVORK5CYII=",
+      "base64",
+    ),
+  });
+  const image = previewBody.getByRole("img", { name: "参考图片" });
+  await expect(image).toBeVisible();
+  await expect(previewBody).toHaveCSS("width", "520px");
+  await expect(previewBody).toHaveCSS("height", "220px");
+  await image.click();
   await page.getByRole("button", { name: "展开提示词", exact: true }).click();
   const geometry = await page.evaluate(() => {
     const bounds = (selector: string) => {
@@ -56,7 +76,7 @@ test("菜单 Escape 先收起菜单，再次 Escape 收起编辑器并保留草�
   page,
 }) => {
   await openWorkspace(page);
-  await page.locator(".image-preview").click();
+  await page.getByTestId("canvas-node-image").press("Enter");
   await page.getByLabel("图片提示词").fill("切换时保留内容");
   await page.getByRole("button", { name: "画布模型", exact: true }).click();
   await page.keyboard.press("Escape");
@@ -65,7 +85,7 @@ test("菜单 Escape 先收起菜单，再次 Escape 收起编辑器并保留草�
   await page.getByLabel("图片提示词").focus();
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("image-composer")).toHaveCount(0);
-  await page.locator(".image-preview").click();
+  await page.getByTestId("canvas-node-image").press("Enter");
   await expect(page.getByLabel("图片提示词")).toHaveValue("切换时保留内容");
   await page.getByTestId("image-composer").screenshot({
     path: test.info().outputPath("runtime/image-composer-refined.png"),
@@ -112,7 +132,7 @@ test("平板会话分栏时画布控件左移且标题和输入控件尺寸稳�
   expect(split.toolbar.right).toBeLessThanOrEqual(split.panel.left - 8);
   expect(split.canvas.right).toBeCloseTo(split.panel.left, 0);
   expect(split.sidebarToggle.height).toBe(32);
-  expect(split.sidebarToggle.top).toBe(82);
+  expect(split.sidebarToggle.top).toBe(split.canvas.top + 26);
   expect(split.navigation.top).toBe(split.canvas.top + 32);
   const headerButtons = await page
     .locator(
@@ -225,6 +245,7 @@ test("桌面会话入口使用关闭态图标并从右侧滑入，不挤动地�
     const image = document.querySelector<HTMLElement>(".chat-reopen .ui-icon");
     const imageBox = image?.getBoundingClientRect();
     return {
+      canvas: rect(".canvas"),
       navigation: rect(".canvas-top-right"),
       map: rect(".canvas-map-trigger"),
       toolbar: rect(".canvas-toolbar"),
@@ -243,7 +264,7 @@ test("桌面会话入口使用关闭态图标并从右侧滑入，不挤动地�
     };
   });
   expect(before.navigation!.x).toBeCloseTo(1559, 1);
-  expect(before.navigation!.y).toBe(84);
+  expect(before.navigation!.y).toBe(before.canvas!.y + 32);
   expect(before.map).not.toBeNull();
   expect(before.map!.width).toBe(76);
   expect(before.map!.x + before.map!.width).toBeCloseTo(
@@ -251,11 +272,20 @@ test("桌面会话入口使用关闭态图标并从右侧滑入，不挤动地�
     1,
   );
   // Pen expanded rail is 292 (previously 220): the centered toolbar moves 36.
-  expect(before.toolbar).toMatchObject({ x: 962, y: 1016 });
-  expect(before.reopen).toEqual({ x: 1848, y: 80, width: 44, height: 44 });
+  expect(before.toolbar!.x).toBe(962);
+  expect(before.toolbar!.y + before.toolbar!.height).toBeCloseTo(
+    before.canvas!.y + before.canvas!.height - 12,
+    0,
+  );
+  expect(before.reopen).toEqual({
+    x: 1848,
+    y: before.navigation!.y - 4,
+    width: 44,
+    height: 44,
+  });
   expect(before.icon).toEqual({
     x: 1856,
-    y: 88,
+    y: before.reopen!.y + 8,
     width: 28,
     height: 28,
   });
@@ -326,7 +356,9 @@ test("桌面会话入口使用关闭态图标并从右侧滑入，不挤动地�
     Math.min(...samples.map((sample) => sample.x)) + 100,
   );
   expect(samples.at(-1)!.x).toBeCloseTo(1432, 0);
-  expect(samples.every((sample) => Math.abs(sample.y - 68) < 1)).toBe(true);
+  expect(
+    samples.every((sample) => Math.abs(sample.y - before.canvas!.y - 16) < 1),
+  ).toBe(true);
   expect(samples.every((sample) => Math.abs(sample.toolbarX - 718) < 1)).toBe(
     true,
   );
@@ -336,7 +368,7 @@ test("桌面会话入口使用关闭态图标并从右侧滑入，不挤动地�
   const openPanel = await page.locator(".conversation-panel").boundingBox();
   expect(openNavigation).toMatchObject({
     x: 1123,
-    y: 84,
+    y: before.canvas!.y + 32,
     width: 281,
     height: 36,
   });
@@ -351,4 +383,33 @@ test("桌面会话入口使用关闭态图标并从右侧滑入，不挤动地�
     "animation-name",
     "conversation-panel-enter",
   );
+  const minimap = page.getByRole("button", { name: "小地图", exact: true });
+  await minimap.click();
+  await expect(page.locator(".canvas-minimap")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".canvas-minimap")).toHaveCount(0);
+  await expect(minimap).toBeFocused();
+  await minimap.click();
+  const marker = page.getByRole("button", { name: "定位 图片创建卡片" });
+  const nearby = await marker.evaluate((button) => {
+    const marker = button.getBoundingClientRect();
+    const surface = button.parentElement!;
+    const x = marker.x + marker.width / 2;
+    const y = marker.y + marker.height / 2;
+    return [
+      { x, y: marker.bottom + 3 },
+      { x, y: marker.top - 3 },
+      { x: marker.right + 3, y },
+      { x: marker.left - 3, y },
+    ].find(
+      (point) =>
+        Math.abs(point.x - x) < 22 &&
+        Math.abs(point.y - y) < 22 &&
+        document.elementFromPoint(point.x, point.y) === surface,
+    );
+  });
+  expect(nearby).toBeDefined();
+  await page.mouse.click(nearby!.x, nearby!.y);
+  await expect(page.locator(".canvas-minimap")).toHaveCount(0);
+  await expect(page.getByTestId("image-composer")).toBeVisible();
 });

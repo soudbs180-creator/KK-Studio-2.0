@@ -615,6 +615,7 @@
   --kk-canvas-nav-divider-h: var(--kk-control-h-sm);
   --kk-canvas-nav-radius: var(--kk-radius-control);
   --kk-canvas-minimap-width: var(--kk-dimension-240);
+  --kk-canvas-minimap-hit-size: var(--kk-hit-touch); /* Pencil UFzNu */
   --kk-canvas-minimap-gutter: var(--kk-space-4);
   --kk-canvas-minimap-radius: var(--kk-radius-menu);
   --kk-canvas-minimap-viewport-radius: var(--kk-radius-xs);
