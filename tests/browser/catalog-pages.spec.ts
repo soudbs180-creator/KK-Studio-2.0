@@ -850,7 +850,7 @@ test("Skill 与工作流卡片保持当前页面并反馈本地预览状态", as
   ).toBeVisible();
 });
 
-test("项目区支持筛选、排序和创建文件夹入口", async ({ page }) => {
+test("项目区支持筛选、排序和创建文件夹入口", async ({ page }, info) => {
   await page.goto("/");
   await expandSidebar(page);
   const sidebar = page.locator(".sidebar");
@@ -881,6 +881,24 @@ test("项目区支持筛选、排序和创建文件夹入口", async ({ page }) 
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await expect(page.locator(".project-library-action").first()).toBeVisible();
   await page.getByRole("button", { name: "导入项目…", exact: true }).click();
+  const importOptions = page.getByRole("group", { name: "导入方式" });
+  await page.mouse.move(0, 0);
+  for (const [mode, surface] of [
+    ["dark", "rgb(20, 20, 22)"],
+    ["light", "rgb(244, 245, 247)"],
+  ]) {
+    await page.evaluate(
+      (theme) => (document.documentElement.dataset.theme = theme),
+      mode,
+    );
+    await expect(importOptions).toHaveCSS("background-color", surface);
+    await expect(
+      importOptions.getByRole("button", { name: "上传文件" }),
+    ).toHaveCSS("background-color", surface);
+    await page.screenshot({
+      path: info.outputPath(`project-import-${mode}.png`),
+    });
+  }
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "上传文件", exact: true }).click();
   const original = Buffer.from([0, 255, 13, 10, 42]);

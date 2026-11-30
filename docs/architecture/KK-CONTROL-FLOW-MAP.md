@@ -17,7 +17,7 @@
 
 <!-- CONTROL-FLOW-PROGRESS:START -->
 
-> 本块由 `npm run features:write` 从 `docs/features/features.registry.json` 自动刷新（2026-11-29）。手改会被门禁打回。
+> 本块由 `npm run features:write` 从 `docs/features/features.registry.json` 自动刷新（2026-11-30）。手改会被门禁打回。
 
 ## 当前进度快照（打开本文件先看这里）
 
@@ -85,6 +85,7 @@
 | FEAT-052 | 本地模型商店与统一网关路由 | PARTIAL（进行中） | backend |
 
 <!-- CONTROL-FLOW-PROGRESS:END -->
+
 
 
 ## 1. 主图（控制流 + 回流）

@@ -119,6 +119,27 @@ function buildPenChunks(root) {
       content: JSON.stringify(item, null, 2),
     });
   }
+  for (const { feature, entries } of penIdx.featureAnchors ?? []) {
+    const summary = entries.map(({ design }) => design).join("\n");
+    chunks.push({
+      id: `pen-00:${feature.toLowerCase()}`,
+      domain: "pen",
+      key: feature,
+      title: `Pen 00/B2 ${feature}`,
+      file: penIdx.source,
+      summary: summary.slice(0, 200),
+      tags: [
+        feature,
+        "00",
+        "B2",
+        ...entries.flatMap(({ row, nodes }) => [
+          row,
+          ...nodes.map(({ id }) => id),
+        ]),
+      ],
+      content: summary,
+    });
+  }
   const byDomain = new Map();
   for (const c of penIdx.components ?? []) {
     if (c.layer === "Archive") continue;
@@ -208,8 +229,12 @@ export function buildDevIndex(root = process.cwd()) {
 export function loadOrBuildDevIndex(root = process.cwd()) {
   const cacheFile = path.join(root, INDEX_CACHE_REL);
   if (fs.existsSync(cacheFile)) {
-    const ageMs = Date.now() - fs.statSync(cacheFile).mtimeMs;
-    if (ageMs < 5 * 60 * 1000)
+    const cacheTime = fs.statSync(cacheFile).mtimeMs;
+    const penIndexTime =
+      fs.statSync(path.join(root, "design/pen-component-index.json"), {
+        throwIfNoEntry: false,
+      })?.mtimeMs ?? 0;
+    if (cacheTime >= penIndexTime && Date.now() - cacheTime < 5 * 60 * 1000)
       return readJsonSafe(cacheFile, null) ?? buildDevIndex(root);
   }
   return buildDevIndex(root);

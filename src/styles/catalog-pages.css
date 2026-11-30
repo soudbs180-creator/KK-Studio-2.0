@@ -810,7 +810,7 @@
   );
   padding: var(--kk-project-import-menu-padding);
   border-radius: var(--kk-project-import-menu-radius);
-  background: var(--kk-bg-card);
+  background: var(--kk-bg-surface);
   box-shadow: var(--ui-shadow);
 }
 .project-library-import-options .ui-button {

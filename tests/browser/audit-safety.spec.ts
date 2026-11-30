@@ -151,6 +151,36 @@ test("素材垃圾箱可移入与还原，永久删除在引用检查完成前�
   const dialog = panel.getByRole("dialog", { name: /将.*移入回收站/ });
   const cancel = dialog.getByRole("button", { name: "取消", exact: true });
   const confirm = dialog.getByRole("button", { name: "确认移入回收站" });
+  await page.mouse.move(0, 0);
+  for (const [mode, surface, raised, error, muted] of [
+    [
+      "dark",
+      "rgb(20, 20, 22)",
+      "rgb(37, 37, 41)",
+      "rgb(255, 133, 133)",
+      "rgb(160, 160, 160)",
+    ],
+    [
+      "light",
+      "rgb(244, 245, 247)",
+      "rgb(255, 255, 255)",
+      "rgb(170, 38, 59)",
+      "rgb(98, 98, 98)",
+    ],
+  ]) {
+    await page.evaluate(
+      (theme) => (document.documentElement.dataset.theme = theme),
+      mode,
+    );
+    await expect(dialog).toHaveCSS("background-color", surface);
+    await expect(cancel).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(cancel).toHaveCSS("color", muted);
+    await expect(confirm).toHaveCSS("background-color", raised);
+    await expect(confirm).toHaveCSS("color", error);
+    await page.screenshot({
+      path: testInfo.outputPath(`asset-confirm-${mode}.png`),
+    });
+  }
   await expect(dialog).toHaveCSS("width", "440px");
   await expect(dialog).toHaveCSS("height", "255px");
   await expect(cancel).toBeFocused();

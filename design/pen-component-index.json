@@ -1,7 +1,8 @@
 {
   "schema": "kk-studio.pen-component-index/1",
   "source": "design/kk-design.pen",
-  "updatedAt": "2026-11-30",
+  "sourceSha256": "a60fbbe3ea7b5792c6d75d47f1e5f7dd63afce2ade9a00654fa04d0023e8a3c5",
+  "updatedAt": "2026-12-01",
   "namespaces": [
     "Brand",
     "Vendor",
@@ -39,7 +40,7 @@
     }
   ],
   "uiComponentCount": 244,
-  "componentCount": 592,
+  "componentCount": 624,
   "components": [
     {
       "id": "k9VIw",
@@ -4184,6 +4185,2202 @@
       "domain": "Common",
       "name": "Tooltip · 统一反馈",
       "fullName": "Block / Common / Tooltip · 统一反馈"
+    },
+    {
+      "id": "pAMwE",
+      "layer": "Icon",
+      "domain": "puzzle · 16",
+      "name": "puzzle · 16",
+      "fullName": "Icon / puzzle · 16"
+    },
+    {
+      "id": "R8wnf",
+      "layer": "Icon",
+      "domain": "sliders-horizontal · 16",
+      "name": "sliders-horizontal · 16",
+      "fullName": "Icon / sliders-horizontal · 16"
+    },
+    {
+      "id": "mmYmK",
+      "layer": "Icon",
+      "domain": "ratio-auto · 16",
+      "name": "ratio-auto · 16",
+      "fullName": "Icon / ratio-auto · 16"
+    },
+    {
+      "id": "Q50O7e",
+      "layer": "Icon",
+      "domain": "ratio-auto · 24",
+      "name": "ratio-auto · 24",
+      "fullName": "Icon / ratio-auto · 24"
+    },
+    {
+      "id": "T4yPXL",
+      "layer": "Icon",
+      "domain": "ratio-auto · 12",
+      "name": "ratio-auto · 12",
+      "fullName": "Icon / ratio-auto · 12"
+    },
+    {
+      "id": "WMZdU",
+      "layer": "Icon",
+      "domain": "image-upscale · 16",
+      "name": "image-upscale · 16",
+      "fullName": "Icon / image-upscale · 16"
+    },
+    {
+      "id": "a5UmN",
+      "layer": "Icon",
+      "domain": "image-upscale · 24",
+      "name": "image-upscale · 24",
+      "fullName": "Icon / image-upscale · 24"
+    },
+    {
+      "id": "admCe",
+      "layer": "Icon",
+      "domain": "image-upscale · 12",
+      "name": "image-upscale · 12",
+      "fullName": "Icon / image-upscale · 12"
+    },
+    {
+      "id": "Sn0Kc",
+      "layer": "Icon",
+      "domain": "nodes-arrange · 16",
+      "name": "nodes-arrange · 16",
+      "fullName": "Icon / nodes-arrange · 16"
+    },
+    {
+      "id": "x4EGj",
+      "layer": "Icon",
+      "domain": "nodes-arrange · 24",
+      "name": "nodes-arrange · 24",
+      "fullName": "Icon / nodes-arrange · 24"
+    },
+    {
+      "id": "Xa8v0",
+      "layer": "Icon",
+      "domain": "workflow · 16",
+      "name": "workflow · 16",
+      "fullName": "Icon / workflow · 16"
+    },
+    {
+      "id": "nH2IC",
+      "layer": "Icon",
+      "domain": "workflow · 24",
+      "name": "workflow · 24",
+      "fullName": "Icon / workflow · 24"
+    },
+    {
+      "id": "NJE95",
+      "layer": "Icon",
+      "domain": "cpu · 16",
+      "name": "cpu · 16",
+      "fullName": "Icon / cpu · 16"
+    },
+    {
+      "id": "jIVTs",
+      "layer": "Icon",
+      "domain": "cpu · 24",
+      "name": "cpu · 24",
+      "fullName": "Icon / cpu · 24"
+    },
+    {
+      "id": "x7JEQ",
+      "layer": "Icon",
+      "domain": "expand · 16",
+      "name": "expand · 16",
+      "fullName": "Icon / expand · 16"
+    },
+    {
+      "id": "U8dZxo",
+      "layer": "Icon",
+      "domain": "expand · 24",
+      "name": "expand · 24",
+      "fullName": "Icon / expand · 24"
+    },
+    {
+      "id": "O8Bdb",
+      "layer": "Icon",
+      "domain": "expand · 12",
+      "name": "expand · 12",
+      "fullName": "Icon / expand · 12"
+    },
+    {
+      "id": "SZdUa",
+      "layer": "Icon",
+      "domain": "frame-capture · 16",
+      "name": "frame-capture · 16",
+      "fullName": "Icon / frame-capture · 16"
+    },
+    {
+      "id": "O22pL",
+      "layer": "Icon",
+      "domain": "frame-capture · 24",
+      "name": "frame-capture · 24",
+      "fullName": "Icon / frame-capture · 24"
+    },
+    {
+      "id": "QNRfS",
+      "layer": "Icon",
+      "domain": "audio-extract · 16",
+      "name": "audio-extract · 16",
+      "fullName": "Icon / audio-extract · 16"
+    },
+    {
+      "id": "eHUFg",
+      "layer": "Icon",
+      "domain": "audio-extract · 24",
+      "name": "audio-extract · 24",
+      "fullName": "Icon / audio-extract · 24"
+    },
+    {
+      "id": "FtoyD",
+      "layer": "Icon",
+      "domain": "layers-split · 16",
+      "name": "layers-split · 16",
+      "fullName": "Icon / layers-split · 16"
+    },
+    {
+      "id": "Oe3cu",
+      "layer": "Icon",
+      "domain": "layers-split · 24",
+      "name": "layers-split · 24",
+      "fullName": "Icon / layers-split · 24"
+    },
+    {
+      "id": "b2eUyA",
+      "layer": "Icon",
+      "domain": "layers-split · 12",
+      "name": "layers-split · 12",
+      "fullName": "Icon / layers-split · 12"
+    },
+    {
+      "id": "b6SiiB",
+      "layer": "Icon",
+      "domain": "scan-search · 16",
+      "name": "scan-search · 16",
+      "fullName": "Icon / scan-search · 16"
+    },
+    {
+      "id": "plZxZ",
+      "layer": "Icon",
+      "domain": "scan-search · 24",
+      "name": "scan-search · 24",
+      "fullName": "Icon / scan-search · 24"
+    },
+    {
+      "id": "HKLM6",
+      "layer": "Icon",
+      "domain": "refresh-cw · 16",
+      "name": "refresh-cw · 16",
+      "fullName": "Icon / refresh-cw · 16"
+    },
+    {
+      "id": "itgWQ",
+      "layer": "Icon",
+      "domain": "refresh-cw · 24",
+      "name": "refresh-cw · 24",
+      "fullName": "Icon / refresh-cw · 24"
+    },
+    {
+      "id": "gfrPZ",
+      "layer": "Icon",
+      "domain": "captions · 16",
+      "name": "captions · 16",
+      "fullName": "Icon / captions · 16"
+    },
+    {
+      "id": "l8pPZ",
+      "layer": "Icon",
+      "domain": "captions · 24",
+      "name": "captions · 24",
+      "fullName": "Icon / captions · 24"
+    },
+    {
+      "id": "LYibP",
+      "layer": "Icon",
+      "domain": "pause · 16",
+      "name": "pause · 16",
+      "fullName": "Icon / pause · 16"
+    },
+    {
+      "id": "P7BvE",
+      "layer": "Icon",
+      "domain": "pause · 24",
+      "name": "pause · 24",
+      "fullName": "Icon / pause · 24"
+    }
+  ],
+  "featureAnchors": [
+    {
+      "feature": "FEAT-001",
+      "entries": [
+        {
+          "row": "WzwHM",
+          "design": "03 母版：图片节点卡 [PwdAj]；多节点连线画布场景 [Vlujp]；画布底部工具栏 [FpWkg]",
+          "nodes": [
+            {
+              "id": "PwdAj",
+              "board": "03"
+            },
+            {
+              "id": "Vlujp",
+              "board": "03"
+            },
+            {
+              "id": "FpWkg",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "zUkxs",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]；创作工作台（多节点连线） [RaSpm]（实际落位 05）",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            },
+            {
+              "id": "RaSpm",
+              "board": "05"
+            }
+          ]
+        },
+        {
+          "row": "TWzHZ",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-002",
+      "entries": [
+        {
+          "row": "Fcjz8",
+          "design": "03 母版：图片节点卡 [PwdAj]；通用模型参数面板 [d5Zfq]；画布生成模型选择器 [QtvQf]",
+          "nodes": [
+            {
+              "id": "PwdAj",
+              "board": "03"
+            },
+            {
+              "id": "d5Zfq",
+              "board": "03"
+            },
+            {
+              "id": "QtvQf",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "k0b53A",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "Ukv2P",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-003",
+      "entries": [
+        {
+          "row": "k05Afh",
+          "design": "03 母版：15 档画幅比例组 [YMJGv]；比例选项 (56) [neo6o]",
+          "nodes": [
+            {
+              "id": "YMJGv",
+              "board": "03"
+            },
+            {
+              "id": "neo6o",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "EAqsz",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "kdQl0",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-004",
+      "entries": [
+        {
+          "row": "QHVrh",
+          "design": "03 母版：ComfyUI 原生界面入口 [La2AB]",
+          "nodes": [
+            {
+              "id": "La2AB",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "ftKet",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "Udj8b",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-005",
+      "entries": [
+        {
+          "row": "mZkUn",
+          "design": "03 母版：ComfyUI 原生界面入口 [La2AB]",
+          "nodes": [
+            {
+              "id": "La2AB",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "fDAQG",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "g7ynTB",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-006",
+      "entries": [
+        {
+          "row": "PMkIB",
+          "design": "03 母版：视频节点卡 [ZrUy7]；视频选中悬浮栏 [lvNhX]",
+          "nodes": [
+            {
+              "id": "ZrUy7",
+              "board": "03"
+            },
+            {
+              "id": "lvNhX",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "NAMpU",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "K4Kagx",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-007",
+      "entries": [
+        {
+          "row": "i2pS3",
+          "design": "03 母版：音频节点卡 [QBdP4]；音频选中悬浮栏 [KALHg]",
+          "nodes": [
+            {
+              "id": "QBdP4",
+              "board": "03"
+            },
+            {
+              "id": "KALHg",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "T9BetO",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "qT6uK",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-008",
+      "entries": [
+        {
+          "row": "ROPyY",
+          "design": "03 母版：文本创作节点卡 [xbkrQ]",
+          "nodes": [
+            {
+              "id": "xbkrQ",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "a6TVtf",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "g8UBu",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-043",
+      "entries": [
+        {
+          "row": "M9fJhX",
+          "design": "03 母版：节点右键菜单 [e65Ho]（实际落位 05）；画布空白右键菜单 [m8ksnP]（实际落位 05）；自定义悬浮栏 [WPQ1I]（实际落位 05）",
+          "nodes": [
+            {
+              "id": "e65Ho",
+              "board": "05"
+            },
+            {
+              "id": "m8ksnP",
+              "board": "05"
+            },
+            {
+              "id": "WPQ1I",
+              "board": "05"
+            }
+          ]
+        },
+        {
+          "row": "F1APu",
+          "design": "04 页面/状态：创作工作台（多节点连线） [RaSpm]（实际落位 05）；创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "RaSpm",
+              "board": "05"
+            },
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "w4GqP8",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-044",
+      "entries": [
+        {
+          "row": "Fkwkn",
+          "design": "03 母版：漫剧分镜工作流卡 [z3PRDO]",
+          "nodes": [
+            {
+              "id": "z3PRDO",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "ByBZQ",
+          "design": "04 页面/状态：创作工作台（多节点连线） [RaSpm]（实际落位 05）",
+          "nodes": [
+            {
+              "id": "RaSpm",
+              "board": "05"
+            }
+          ]
+        },
+        {
+          "row": "v8OUq",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-045",
+      "entries": [
+        {
+          "row": "Av7Zq",
+          "design": "03 母版：图像反推提示词面板 [KZjuE]",
+          "nodes": [
+            {
+              "id": "KZjuE",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "BOM8G",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "YpbPQ",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-046",
+      "entries": [
+        {
+          "row": "A00kTS",
+          "design": "03 母版：图像反推提示词面板 [KZjuE]",
+          "nodes": [
+            {
+              "id": "KZjuE",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "YQO5n",
+          "design": "04 页面/状态：—（本项暂无专属锚点）",
+          "nodes": []
+        },
+        {
+          "row": "EUUUx",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-035",
+      "entries": [
+        {
+          "row": "M50iWf",
+          "design": "03 母版：原位局部重绘蒙版 [Z9iRgt]（实际落位 05）；局部重绘选区栏 [u6sUYy]",
+          "nodes": [
+            {
+              "id": "Z9iRgt",
+              "board": "05"
+            },
+            {
+              "id": "u6sUYy",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "kuxle",
+          "design": "04 页面/状态：画布图片原位编辑 [kRUeR]（实际落位 05）；手机图片编辑 [YRto8]",
+          "nodes": [
+            {
+              "id": "kRUeR",
+              "board": "05"
+            },
+            {
+              "id": "YRto8",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "NSQH7",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-036",
+      "entries": [
+        {
+          "row": "i5CvT7",
+          "design": "03 母版：原位双图对比 [c77VI]（实际落位 05）；对比图片选择器 [F9jIt5]（实际落位 05）",
+          "nodes": [
+            {
+              "id": "c77VI",
+              "board": "05"
+            },
+            {
+              "id": "F9jIt5",
+              "board": "05"
+            }
+          ]
+        },
+        {
+          "row": "EL1lm",
+          "design": "04 页面/状态：画布图片原位编辑 [kRUeR]（实际落位 05）",
+          "nodes": [
+            {
+              "id": "kRUeR",
+              "board": "05"
+            }
+          ]
+        },
+        {
+          "row": "MebsZ",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-040",
+      "entries": [
+        {
+          "row": "cUkMs",
+          "design": "03 母版：原位扩图 [WvINu]（实际落位 05）；扩图比例与填充栏 [comp_outpaint_1i]",
+          "nodes": [
+            {
+              "id": "WvINu",
+              "board": "05"
+            },
+            {
+              "id": "comp_outpaint_1i",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "g6LNfu",
+          "design": "04 页面/状态：画布图片原位编辑 [kRUeR]（实际落位 05）",
+          "nodes": [
+            {
+              "id": "kRUeR",
+              "board": "05"
+            }
+          ]
+        },
+        {
+          "row": "rPt7a",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-041",
+      "entries": [
+        {
+          "row": "dwSOr",
+          "design": "03 母版：原位高清修复 [G8Ukj]（实际落位 05）；图片选中悬浮栏 [Hmgum]（实际落位 05）",
+          "nodes": [
+            {
+              "id": "G8Ukj",
+              "board": "05"
+            },
+            {
+              "id": "Hmgum",
+              "board": "05"
+            }
+          ]
+        },
+        {
+          "row": "liEio",
+          "design": "04 页面/状态：画布图片原位编辑 [kRUeR]（实际落位 05）",
+          "nodes": [
+            {
+              "id": "kRUeR",
+              "board": "05"
+            }
+          ]
+        },
+        {
+          "row": "VpDwD",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-042",
+      "entries": [
+        {
+          "row": "C49i0",
+          "design": "03 母版：原位图层拆分 [pQUeT]（实际落位 05）",
+          "nodes": [
+            {
+              "id": "pQUeT",
+              "board": "05"
+            }
+          ]
+        },
+        {
+          "row": "Fx9zQ",
+          "design": "04 页面/状态：画布图片原位编辑 [kRUeR]（实际落位 05）",
+          "nodes": [
+            {
+              "id": "kRUeR",
+              "board": "05"
+            }
+          ]
+        },
+        {
+          "row": "vayqT",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-009",
+      "entries": [
+        {
+          "row": "D7pmev",
+          "design": "03 母版：工作台协同对话栏 (472w) [C5yCOp]；纯文本语音输入框 [oND4o]",
+          "nodes": [
+            {
+              "id": "C5yCOp",
+              "board": "03"
+            },
+            {
+              "id": "oND4o",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "jZADA",
+          "design": "04 页面/状态：窄窗对话与输入 [p3CB8C]；手机对话新创作 [U2TkpG]",
+          "nodes": [
+            {
+              "id": "p3CB8C",
+              "board": "04"
+            },
+            {
+              "id": "U2TkpG",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "PVq3n",
+          "design": "05 UI交互：输入、引用与审批反馈 [hyD6b]",
+          "nodes": [
+            {
+              "id": "hyD6b",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-010",
+      "entries": [
+        {
+          "row": "eqmXn",
+          "design": "03 母版：语音转写草稿条 [dnGcb]；纯文本语音输入框 [oND4o]",
+          "nodes": [
+            {
+              "id": "dnGcb",
+              "board": "03"
+            },
+            {
+              "id": "oND4o",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "J843x",
+          "design": "04 页面/状态：窄窗对话与输入 [p3CB8C]；手机对话新创作 [U2TkpG]",
+          "nodes": [
+            {
+              "id": "p3CB8C",
+              "board": "04"
+            },
+            {
+              "id": "U2TkpG",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "PLPlq",
+          "design": "05 UI交互：输入、引用与审批反馈 [hyD6b]",
+          "nodes": [
+            {
+              "id": "hyD6b",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-027",
+      "entries": [
+        {
+          "row": "k6KH5",
+          "design": "03 母版：Astra 视觉调研助手卡 [amdIY]",
+          "nodes": [
+            {
+              "id": "amdIY",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "PiauN",
+          "design": "04 页面/状态：—（本项暂无专属锚点）",
+          "nodes": []
+        },
+        {
+          "row": "P4UZy",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-015",
+      "entries": [
+        {
+          "row": "H6ohj2",
+          "design": "03 母版：侧栏项目目录 [qJ119]；项目操作菜单 [X4sMGS]",
+          "nodes": [
+            {
+              "id": "qJ119",
+              "board": "03"
+            },
+            {
+              "id": "X4sMGS",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "mEOtj",
+          "design": "04 页面/状态：项目库 [pOZYF]；手机项目管理 [F0dHRm]",
+          "nodes": [
+            {
+              "id": "pOZYF",
+              "board": "04"
+            },
+            {
+              "id": "F0dHRm",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "WeI99",
+          "design": "05 UI交互：项目库统一导入菜单 [jCNji / KP8QG]；项目与素材操作状态 [WxhiN]",
+          "nodes": [
+            {
+              "id": "jCNji",
+              "board": "05"
+            },
+            {
+              "id": "KP8QG",
+              "board": "05"
+            },
+            {
+              "id": "WxhiN",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-014",
+      "entries": [
+        {
+          "row": "B3M9Y",
+          "design": "03 母版：素材详情工作区 [j7FfuS]（实际落位 04）；资产删除确认 [ijHrh]",
+          "nodes": [
+            {
+              "id": "j7FfuS",
+              "board": "04"
+            },
+            {
+              "id": "ijHrh",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "M9MSw",
+          "design": "04 页面/状态：素材与资产管理 [GAWUg]；手机素材库 [ND884]",
+          "nodes": [
+            {
+              "id": "GAWUg",
+              "board": "04"
+            },
+            {
+              "id": "ND884",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "Ocs6M",
+          "design": "05 UI交互：资产选择与删除UI状态 [YLk7X]",
+          "nodes": [
+            {
+              "id": "YLk7X",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-029",
+      "entries": [
+        {
+          "row": "UevJu",
+          "design": "03 母版：提示词详情卡 [L2tmx]",
+          "nodes": [
+            {
+              "id": "L2tmx",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "KqlO1",
+          "design": "04 页面/状态：手机创作库 [pkqQ5]；素材与资产管理 [GAWUg]",
+          "nodes": [
+            {
+              "id": "pkqQ5",
+              "board": "04"
+            },
+            {
+              "id": "GAWUg",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "O7dMK",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-039",
+      "entries": [
+        {
+          "row": "GdKQJ",
+          "design": "03 母版：标签管理面板 [OHh2i]；卡片内联标签编辑 [zh8nk]；资产标签筛选菜单 [j1r4A]",
+          "nodes": [
+            {
+              "id": "OHh2i",
+              "board": "03"
+            },
+            {
+              "id": "zh8nk",
+              "board": "03"
+            },
+            {
+              "id": "j1r4A",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "tf34p",
+          "design": "04 页面/状态：素材与资产管理 [GAWUg]；手机素材库 [ND884]",
+          "nodes": [
+            {
+              "id": "GAWUg",
+              "board": "04"
+            },
+            {
+              "id": "ND884",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "wG2xo",
+          "design": "05 UI交互：资产选择与删除UI状态 [YLk7X]",
+          "nodes": [
+            {
+              "id": "YLk7X",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "SEARCH",
+      "entries": [
+        {
+          "row": "h6s7G",
+          "design": "03 母版：搜索无结果空态 [AjVj5]",
+          "nodes": [
+            {
+              "id": "AjVj5",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "RyF50",
+          "design": "04 页面/状态：全局搜索 [tIfdJ]（实际落位 05）；手机搜索 [hj2Qz]",
+          "nodes": [
+            {
+              "id": "tIfdJ",
+              "board": "05"
+            },
+            {
+              "id": "hj2Qz",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "szviE",
+          "design": "05 UI交互：资产选择与删除UI状态 [YLk7X]",
+          "nodes": [
+            {
+              "id": "YLk7X",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-016",
+      "entries": [
+        {
+          "row": "WuYtr",
+          "design": "03 母版：任务计划与审批卡 [OOVDf]；批次输出与结果网格 [gt0uJ]（实际落位 04）；任务队列侧栏 [YOARo]",
+          "nodes": [
+            {
+              "id": "OOVDf",
+              "board": "03"
+            },
+            {
+              "id": "gt0uJ",
+              "board": "04"
+            },
+            {
+              "id": "YOARo",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "ZeTsz",
+          "design": "04 页面/状态：任务工作台（批次与审批） [j1zGwg]；手机任务队列 [zzw31]",
+          "nodes": [
+            {
+              "id": "j1zGwg",
+              "board": "04"
+            },
+            {
+              "id": "zzw31",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "PpGUT",
+          "design": "05 UI交互：任务审批与执行密度 [qjIVA]；对话内审批反馈 [hyD6b]",
+          "nodes": [
+            {
+              "id": "qjIVA",
+              "board": "05"
+            },
+            {
+              "id": "hyD6b",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-030",
+      "entries": [
+        {
+          "row": "pQMcg",
+          "design": "03 母版：任务计划与审批卡 [OOVDf]；页内计划编辑器 [tHtdj]；任务执行详情卡 [EaTKL]",
+          "nodes": [
+            {
+              "id": "OOVDf",
+              "board": "03"
+            },
+            {
+              "id": "tHtdj",
+              "board": "03"
+            },
+            {
+              "id": "EaTKL",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "L8xm5q",
+          "design": "04 页面/状态：任务工作台（批次与审批） [j1zGwg]",
+          "nodes": [
+            {
+              "id": "j1zGwg",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "ipSD6",
+          "design": "05 UI交互：审批反馈 [hyD6b]；构图预览 [M6D0t]；标准图档案草稿 [eMdJl]",
+          "nodes": [
+            {
+              "id": "hyD6b",
+              "board": "05"
+            },
+            {
+              "id": "M6D0t",
+              "board": "05"
+            },
+            {
+              "id": "eMdJl",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-031",
+      "entries": [
+        {
+          "row": "l3qAxH",
+          "design": "03 母版：Atom / Common / TaskStatusGroup / 统一任务六态徽章 [comp_tstat_1]；统一生成加载骨架卡 [yMv6D]",
+          "nodes": [
+            {
+              "id": "comp_tstat_1",
+              "board": "03"
+            },
+            {
+              "id": "yMv6D",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "RtH5y",
+          "design": "04 页面/状态：任务工作台（批次与审批） [j1zGwg]",
+          "nodes": [
+            {
+              "id": "j1zGwg",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "tV1Eo",
+          "design": "05 UI交互：输入、引用与审批反馈 [hyD6b]",
+          "nodes": [
+            {
+              "id": "hyD6b",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-047",
+      "entries": [
+        {
+          "row": "M6wSMc",
+          "design": "03 母版：编排派发与预算门卡 [K90Vg]",
+          "nodes": [
+            {
+              "id": "K90Vg",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "jkGKW",
+          "design": "04 页面/状态：任务工作台（批次与审批） [j1zGwg]",
+          "nodes": [
+            {
+              "id": "j1zGwg",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "K8pOpS",
+          "design": "05 UI交互：输入、引用与审批反馈 [hyD6b]",
+          "nodes": [
+            {
+              "id": "hyD6b",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-048",
+      "entries": [
+        {
+          "row": "csW7C",
+          "design": "03 母版：数据传输审批卡 [ZxOBs]；审批操作按钮组 [g4S421]",
+          "nodes": [
+            {
+              "id": "ZxOBs",
+              "board": "03"
+            },
+            {
+              "id": "g4S421",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "l46Yvd",
+          "design": "04 页面/状态：任务工作台（批次与审批） [j1zGwg]",
+          "nodes": [
+            {
+              "id": "j1zGwg",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "r6pvxM",
+          "design": "05 UI交互：输入、引用与审批反馈 [hyD6b]",
+          "nodes": [
+            {
+              "id": "hyD6b",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-032",
+      "entries": [
+        {
+          "row": "As8PD",
+          "design": "03 母版：模型接入总面板 (680w) [S0tP2]；API 密钥接入步骤 [j9vkPy]；CLI 原生接入步骤 [bIgHz]；本地模型接入步骤 [fLQih]；OAuth 账号接入步骤 [IjwHd]",
+          "nodes": [
+            {
+              "id": "S0tP2",
+              "board": "03"
+            },
+            {
+              "id": "j9vkPy",
+              "board": "03"
+            },
+            {
+              "id": "bIgHz",
+              "board": "03"
+            },
+            {
+              "id": "fLQih",
+              "board": "03"
+            },
+            {
+              "id": "IjwHd",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "t0V5d",
+          "design": "04 页面/状态：设置 [GPi92]；首次连接 AI 引导 [fU55f]；手机首次连接 AI [G2D65]",
+          "nodes": [
+            {
+              "id": "GPi92",
+              "board": "04"
+            },
+            {
+              "id": "fU55f",
+              "board": "04"
+            },
+            {
+              "id": "G2D65",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "Bw2yG",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-038",
+      "entries": [
+        {
+          "row": "t0MRY",
+          "design": "03 母版：模型接入总面板 (680w) [S0tP2]",
+          "nodes": [
+            {
+              "id": "S0tP2",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "c2jlq",
+          "design": "04 页面/状态：设置 [GPi92]",
+          "nodes": [
+            {
+              "id": "GPi92",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "I2B42J",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-052",
+      "entries": [
+        {
+          "row": "tin9q",
+          "design": "03 母版：本地模型接入步骤 [fLQih]",
+          "nodes": [
+            {
+              "id": "fLQih",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "QXpD0",
+          "design": "04 页面/状态：设置 [GPi92]",
+          "nodes": [
+            {
+              "id": "GPi92",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "cHzbW",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-012",
+      "entries": [
+        {
+          "row": "wln5V",
+          "design": "03 母版：扩展与 MCP 面板 [I9rjj]",
+          "nodes": [
+            {
+              "id": "I9rjj",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "zUJEO",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "f0qmh",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-017",
+      "entries": [
+        {
+          "row": "lIL82",
+          "design": "03 母版：个人资料面板 [n6gXFS]",
+          "nodes": [
+            {
+              "id": "n6gXFS",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "V1ysz",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "dk1OR",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-018",
+      "entries": [
+        {
+          "row": "g0x92",
+          "design": "03 母版：套餐与用量面板 [e2Zfw]",
+          "nodes": [
+            {
+              "id": "e2Zfw",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "BYjKJ",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "rnKxX",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-019",
+      "entries": [
+        {
+          "row": "CdA9t",
+          "design": "03 母版：数据与存储面板 [wbHh4]",
+          "nodes": [
+            {
+              "id": "wbHh4",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "ZYjGt",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "wPg7F",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-020",
+      "entries": [
+        {
+          "row": "yk54C",
+          "design": "03 母版：记忆管理面板 [zfaxe]；记忆服务与范围卡 [SyzG7]；记忆作用范围菜单 [F0fMLS]",
+          "nodes": [
+            {
+              "id": "zfaxe",
+              "board": "03"
+            },
+            {
+              "id": "SyzG7",
+              "board": "03"
+            },
+            {
+              "id": "F0fMLS",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "NsxOg",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "f5cR6",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-021",
+      "entries": [
+        {
+          "row": "URJbg",
+          "design": "03 母版：网络与代理面板 [v26Qv]；手动代理配置表单 [BpAQr]",
+          "nodes": [
+            {
+              "id": "v26Qv",
+              "board": "03"
+            },
+            {
+              "id": "BpAQr",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "z9QcQE",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "ClH1A",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-022",
+      "entries": [
+        {
+          "row": "xtrAB",
+          "design": "03 母版：设置分组侧栏 [BnwUr]；通用设置面板 (680w) [kKk2I]",
+          "nodes": [
+            {
+              "id": "BnwUr",
+              "board": "03"
+            },
+            {
+              "id": "kKk2I",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "e9TUQ",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]；手机设置首页 [G7AZI]；窄窗设置分类 [JoDyB]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            },
+            {
+              "id": "G7AZI",
+              "board": "04"
+            },
+            {
+              "id": "JoDyB",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "l0I3Cw",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-050",
+      "entries": [
+        {
+          "row": "XlRxd",
+          "design": "03 母版：设置三层作用域切换 [gpP98]；通用设置面板 (680w) [kKk2I]",
+          "nodes": [
+            {
+              "id": "gpP98",
+              "board": "03"
+            },
+            {
+              "id": "kKk2I",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "pKyPp",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]；窄窗通用设置 [V5y4V]；手机通用设置 [xdzaJ]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            },
+            {
+              "id": "V5y4V",
+              "board": "04"
+            },
+            {
+              "id": "xdzaJ",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "ewiZg",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-051",
+      "entries": [
+        {
+          "row": "h5xlrn",
+          "design": "03 母版：软件更新面板 [pQjSj]",
+          "nodes": [
+            {
+              "id": "pQjSj",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "j79hvI",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "HvInR",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-049",
+      "entries": [
+        {
+          "row": "m2BwY",
+          "design": "03 母版：—（本项暂无专属锚点）",
+          "nodes": []
+        },
+        {
+          "row": "L4TPM",
+          "design": "04 页面/状态：—（本项暂无专属锚点）",
+          "nodes": []
+        },
+        {
+          "row": "bmHy0",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-011",
+      "entries": [
+        {
+          "row": "UHXVt",
+          "design": "03 母版：扩展与技能库 (1200w) [X8uaGU]（实际落位 04）；技能模板浏览 [H4bPse]（实际落位 04）",
+          "nodes": [
+            {
+              "id": "X8uaGU",
+              "board": "04"
+            },
+            {
+              "id": "H4bPse",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "jduPF",
+          "design": "04 页面/状态：扩展 [wEMgR]；扩展 [l2VQD]",
+          "nodes": [
+            {
+              "id": "wEMgR",
+              "board": "04"
+            },
+            {
+              "id": "l2VQD",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "WBj1V",
+          "design": "05 UI交互：控件状态、导航与弹层 [ixQKB]；设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "ixQKB",
+              "board": "05"
+            },
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-013",
+      "entries": [
+        {
+          "row": "Zvpo5",
+          "design": "03 母版：插件目录 [PCz3A]（实际落位 04）",
+          "nodes": [
+            {
+              "id": "PCz3A",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "VYOEi",
+          "design": "04 页面/状态：扩展 [jomEt]",
+          "nodes": [
+            {
+              "id": "jomEt",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "uG5j4",
+          "design": "05 UI交互：控件状态、导航与弹层 [ixQKB]",
+          "nodes": [
+            {
+              "id": "ixQKB",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-024",
+      "entries": [
+        {
+          "row": "p8C6Nh",
+          "design": "03 母版：统一生成加载骨架卡 [yMv6D]；任务队列侧栏 [YOARo]",
+          "nodes": [
+            {
+              "id": "yMv6D",
+              "board": "03"
+            },
+            {
+              "id": "YOARo",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "E0GPN",
+          "design": "04 页面/状态：任务工作台（批次与审批） [j1zGwg]",
+          "nodes": [
+            {
+              "id": "j1zGwg",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "Ei6BN",
+          "design": "05 UI交互：输入、引用与审批反馈 [hyD6b]",
+          "nodes": [
+            {
+              "id": "hyD6b",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-025",
+      "entries": [
+        {
+          "row": "IBq6g",
+          "design": "03 母版：离线与本机伴随降级条 [Zxx9F]",
+          "nodes": [
+            {
+              "id": "Zxx9F",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "G4l87",
+          "design": "04 页面/状态：—（本项暂无专属锚点）",
+          "nodes": []
+        },
+        {
+          "row": "pyP9U",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-026",
+      "entries": [
+        {
+          "row": "vN1J6",
+          "design": "03 母版：项目操作菜单 [X4sMGS]",
+          "nodes": [
+            {
+              "id": "X4sMGS",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "TzQL4",
+          "design": "04 页面/状态：项目库 [pOZYF]",
+          "nodes": [
+            {
+              "id": "pOZYF",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "y0lukF",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-037",
+      "entries": [
+        {
+          "row": "bRYwN",
+          "design": "03 母版：离线与本机伴随降级条 [Zxx9F]",
+          "nodes": [
+            {
+              "id": "Zxx9F",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "k0VKDh",
+          "design": "04 页面/状态：—（本项暂无专属锚点）",
+          "nodes": []
+        },
+        {
+          "row": "hRxfV",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-023",
+      "entries": [
+        {
+          "row": "U1gfK",
+          "design": "03 母版：收起侧栏 (72w) [x4PpLL]；展开侧栏 (292w) [k0DyO]；窄屏共享底部导航（64） [Lk9QN]",
+          "nodes": [
+            {
+              "id": "x4PpLL",
+              "board": "03"
+            },
+            {
+              "id": "k0DyO",
+              "board": "03"
+            },
+            {
+              "id": "Lk9QN",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "zQL8Y",
+          "design": "04 页面/状态：首页与开始创作 [BdD4P]；网页宽屏首页 [otRJ7]",
+          "nodes": [
+            {
+              "id": "BdD4P",
+              "board": "04"
+            },
+            {
+              "id": "otRJ7",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "F3dqsd",
+          "design": "05 UI交互：控件状态、导航与弹层 [ixQKB]",
+          "nodes": [
+            {
+              "id": "ixQKB",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-028",
+      "entries": [
+        {
+          "row": "x2CWF",
+          "design": "03 母版：窄屏共享底部导航（64） [Lk9QN]；收起侧栏 (72w) [x4PpLL]",
+          "nodes": [
+            {
+              "id": "Lk9QN",
+              "board": "03"
+            },
+            {
+              "id": "x4PpLL",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "e9Eca3",
+          "design": "04 页面/状态：页面模板与响应式对照 [board_04_pages]",
+          "nodes": [
+            {
+              "id": "board_04_pages",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "kczNm",
+          "design": "05 UI交互：控件状态、导航与弹层 [ixQKB]；设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "ixQKB",
+              "board": "05"
+            },
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

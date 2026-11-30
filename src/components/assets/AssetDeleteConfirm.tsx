@@ -1,5 +1,6 @@
 import type { Asset } from "../../domain/assets";
 import Modal from "../../shared/ui/Dialog";
+import { Button } from "../ui/Button";
 
 export default function AssetDeleteConfirm({
   assets,
@@ -35,29 +36,28 @@ export default function AssetDeleteConfirm({
         <p>{description}</p>
         <pre className="asset-delete-confirm-summary">{names}</pre>
         <div className="asset-delete-confirm-actions">
-          <button
-            type="button"
-            className="kk-button kk-button--secondary"
+          <Button
+            variant="ghost"
+            heightTier="40px"
+            isPill
+            data-pencil-node="hUW4H"
             data-initial-focus
             data-kk-action="asset-delete-cancel"
             onClick={onCancel}
           >
             取消
-          </button>
-          <button
-            type="button"
-            className={
-              mode === "purge"
-                ? "kk-button kk-button--danger"
-                : "kk-button kk-button--primary"
-            }
+          </Button>
+          <Button
+            variant="danger"
+            heightTier="40px"
+            isPill
             data-kk-action={
               mode === "purge" ? "asset-purge-confirm" : "asset-trash-confirm"
             }
             onClick={onConfirm}
           >
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

@@ -912,7 +912,7 @@
     "area": "system",
     "status": "REAL",
     "card": "docs/features/feat-014-assets.md",
-    "summary": "素材导入、归档、校验、预览、集合与来源追踪；Desktop 走 Rust 原生素材存储（含完整性校验）。 既有REAL仅限已验导入/归档/预览等范围；当前未接持久垃圾箱时禁用软删除/永久删除，完整持久化仍待实现验收。",
+    "summary": "素材导入、归档、校验、预览、集合与来源追踪。Desktop 使用 Rust 原生素材仓，移入回收站与还原已跨进程核验，原件哈希一致。永久删除仍等待引用检查。",
     "entryPoints": [
       "素材面板 AssetPanel",
       "素材详情/筛选/创建主体"

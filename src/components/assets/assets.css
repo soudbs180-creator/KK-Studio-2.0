@@ -659,7 +659,7 @@
 .modal.asset-delete-confirm {
   width: var(--kk-asset-delete-confirm-width);
   border-radius: var(--kk-panel-radius);
-  background: var(--kk-bg-elevated);
+  background: var(--kk-bg-surface);
   box-shadow: var(--kk-elevation-3);
   color: var(--kk-text-primary);
 }
@@ -691,12 +691,9 @@
 }
 
 .asset-delete-confirm-summary {
+  min-height: var(--kk-asset-delete-confirm-copy-height);
   max-height: var(--kk-asset-delete-confirm-summary-max);
   overflow: auto;
-  padding: calc(var(--kk-asset-delete-confirm-copy-line) / 2)
-    var(--kk-workspace-row-gap);
-  border-radius: var(--kk-workspace-control-radius);
-  background: var(--kk-control-selected-bg);
   color: var(--kk-text-primary);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -711,6 +708,14 @@
 
 .asset-delete-confirm-actions .kk-button {
   min-height: var(--kk-asset-delete-confirm-action-height);
+}
+
+.asset-delete-confirm-actions .kk-button--ghost:not(:hover):not(:active) {
+  color: var(--kk-text-secondary);
+}
+
+.asset-delete-confirm-actions .kk-button--danger:not(:hover):not(:active) {
+  background: var(--kk-bg-elevated);
 }
 
 /* Figma 732:37005: header + scrolling body + fixed actions. */

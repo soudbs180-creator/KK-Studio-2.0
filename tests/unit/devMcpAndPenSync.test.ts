@@ -33,6 +33,12 @@ test("4D dev index builds feature, module, pen, and rule chunks and context pack
   assert.ok(featHits.length >= 1);
   assert.equal(featHits[0].id, "feat:FEAT-036");
 
+  const assetIndex = searchDevChunks(root, "FEAT-014", "pen", 3).find(
+    (result) => result.id === "pen-00:feat-014",
+  );
+  assert.match(assetIndex?.summary ?? "", /j7FfuS.*实际落位 04/);
+  assert.match(assetIndex?.summary ?? "", /ijHrh/);
+
   const pack = buildContextPack(root, "canvas FEAT-001");
   assert.equal(pack.canonicalPen, "design/kk-design.pen");
   assert.ok(pack.features.length >= 1);

@@ -156,14 +156,28 @@ export function checkPenGovernance(root = process.cwd()) {
     );
     return { ok: false, issues };
   }
-  const penDoc = JSON.parse(
-    fs.readFileSync(path.join(root, CANONICAL_PEN), "utf8"),
-  );
-  const boardIds = (penDoc.children ?? []).map((b) => b.id);
+  const penBytes = fs.readFileSync(path.join(root, CANONICAL_PEN));
+  const penDoc = JSON.parse(penBytes.toString("utf8"));
+  const boardIds = (penDoc.children ?? [])
+    .flatMap((node) => (node.type === "page" ? (node.children ?? []) : [node]))
+    .map((board) => board.id);
   for (const expected of EXPECTED_BOARDS) {
     if (!boardIds.includes(expected)) {
       issues.push(
         `${CANONICAL_PEN}: missing required top-level board ${expected}`,
+      );
+    }
+  }
+  const indexPath = path.join(root, "design/pen-component-index.json");
+  if (fs.existsSync(indexPath)) {
+    const index = JSON.parse(fs.readFileSync(indexPath, "utf8"));
+    const sourceHash = crypto
+      .createHash("sha256")
+      .update(penBytes)
+      .digest("hex");
+    if (index.featureAnchors && index.sourceSha256 !== sourceHash) {
+      issues.push(
+        "Pen 00 index is stale. Save Pencil and export the index for this source revision.",
       );
     }
   }
