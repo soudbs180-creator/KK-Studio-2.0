@@ -469,6 +469,14 @@ function mutate(root, id, action, agent, fn) {
   });
 }
 
+const BOOLEAN_FLAGS = new Set([
+  "pass",
+  "fail",
+  "hot",
+  "immediate",
+  "reclaim-stale",
+]);
+
 function parseArgs(argv) {
   const command = argv[0] ?? "";
   const positional = [];
@@ -480,7 +488,7 @@ function parseArgs(argv) {
       continue;
     }
     const key = token.slice(2);
-    if (["pass", "fail"].includes(key)) options[key] = true;
+    if (BOOLEAN_FLAGS.has(key)) options[key] = true;
     else {
       const value = argv[i + 1];
       if (value === undefined || value.startsWith("--"))

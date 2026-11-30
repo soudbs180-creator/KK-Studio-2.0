@@ -74,6 +74,15 @@ test("kk-dev-mcp exposes all 5 R&D control-plane tools over MCP protocol", async
     assert.ok(
       payload.results.some((r: { id: string }) => r.id === "rule:D-SYNC-01"),
     );
+    const pulseRes = await client.callTool({
+      name: "kk_workspace_pulse",
+      arguments: {},
+    });
+    const pulse = JSON.parse(
+      (pulseRes.content as Array<{ text: string }>)[0].text,
+    );
+    assert.equal(pulse.penSync.ok, true);
+    assert.ok(Array.isArray(pulse.hotTasks));
   } finally {
     await client.close();
     await server.close();
