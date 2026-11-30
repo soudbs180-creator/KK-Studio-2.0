@@ -7,7 +7,7 @@ import path from "node:path";
 import { chromium, expect } from "@playwright/test";
 
 const root = process.cwd();
-const executable = path.join(root, "src-tauri/target/release/kk-studio.exe");
+const executable = path.join(root, "src-tauri/target/release/kk-design.exe");
 const evidence = path.join(root, "test-results/desktop/image-compare");
 const isolated = path.join(
   root,

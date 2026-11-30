@@ -1,13 +1,357 @@
 {
   "schema": "kk-studio.figma-component-map/1",
   "fileKey": "ZiadpErDoFweCjG3uHjkM3",
-  "description": "Figma component/master <-> local implementation <-> token prefix <-> sync status. Rules: docs/FIGMA-SYNC.md §3-§4. Managed base components and icons registered for 100% tokenization.",
+  "description": "Current authority: design/kk-design.pen (00 → 01 → module 03/04/05). Historical schema/fileKey/figma fields remain for validator compatibility and traceability only. Source bindings audited; local/state/runtime acceptance pending.",
   "components": [
+    {
+      "id": "catalog-shared-page-shell",
+      "name": "项目库与扩展共享页面布局",
+      "pen": { "page": "04 · 页面模板与响应式对照", "nodeId": "Co2by" },
+      "local": {
+        "paths": [
+          "src/components/LibraryPage.tsx",
+          "src/components/SkillsPage.tsx",
+          "src/styles/pen-workspace.css",
+          "src/styles/catalog-pages.css",
+          "src/styles/tokens.css"
+        ]
+      },
+      "tokens": ["--kk-catalog", "--kk-project-action", "--kk-project-title"],
+      "status": "LOCAL_PENDING",
+      "notes": "2026-11-30原Q7wOG/vMJH8外框与Co2by/KYIPR共同布局：1440下1356×936外框、右/下留12、圆角20；40内距、64页头、24/36标题、说明间隔4、分隔16、分类44、搜索320×40。项目四项操作310×52/12间距/胶囊。旧根锚点ZxblT/X8uaGU替换为当前原稿Co2by/KYIPR。只验上述共享几何及分类/搜索/教程返回，不代表项目封面卡、技能卡、完整六态和其他页面已完成。证据：.tmp/output/2026-11-30-catalog-family/browser-observed.json。"
+    },
+    {
+      "id": "catalog-narrow-search-layout",
+      "name": "窄窗目录搜索真实高度",
+      "pen": { "page": "04 · 页面模板与响应式对照", "nodeId": "KYIPR" },
+      "local": {
+        "paths": [
+          "src/styles/pen-workspace.css",
+          "src/components/SkillPageControls.tsx",
+          "src/components/LibraryPage.tsx"
+        ]
+      },
+      "tokens": ["--kk-control-h-lg", "--kk-workspace"],
+      "status": "LOCAL_PENDING",
+      "notes": "2026-11-30按KYIPR内mYl4g搜索实例修复shared搜索flex-basis320在窄窗column布局中被解释为高度的根因。侧边浏览器390×600已确认搜索由320高恢复40高，项目及MCP分类均无页面横溢，原查询和键盘交互保留。此为跨项目/扩展的交互尺寸修复，窄窗整页/触屏和全部六态尚未验收。证据：.tmp/output/2026-11-30-catalog-family/browser-observed.json。"
+    },
+    {
+      "id": "canvas-image-media-card",
+      "name": "图片卡实际边界与媒体预览",
+      "pen": { "page": "03 · 基础组件与业务组合", "nodeId": "PwdAj" },
+      "local": {
+        "paths": [
+          "src/components/nodes/ImageCreationNode.tsx",
+          "src/components/nodes/DemoResultNode.tsx",
+          "src/components/nodes/CanvasCardHeader.tsx",
+          "src/domain/canvasGraph.ts",
+          "src/styles/canvas-media.css"
+        ]
+      },
+      "tokens": ["--kk-media-card"],
+      "status": "LOCAL_PENDING",
+      "notes": "2026-11-30按原Pen回读：本体520×220、标题与间距34、世界边界520×254；cover预览保留原图元数据与灯箱。侧边浏览器已核验实际上传图片、刷新恢复、缩放与屏幕输入分离。完整六态、逐像素整页与未接入标注仍未验收。证据：.tmp/output/2026-11-30-media-family/browser-observed.json。"
+    },
+    {
+      "id": "canvas-video-media-card",
+      "name": "视频空卡与已载入媒体卡",
+      "pen": { "page": "03 · 基础组件与业务组合", "nodeId": "ZrUy7" },
+      "local": {
+        "paths": [
+          "src/components/nodes/VideoNode.tsx",
+          "src/components/nodes/EmptyImageUploadSlot.tsx",
+          "src/domain/canvasGraph.ts",
+          "src/styles/canvas-media.css"
+        ]
+      },
+      "tokens": ["--kk-media-card", "--kk-canvas-empty"],
+      "status": "LOCAL_PENDING",
+      "notes": "2026-11-30原空态hP9yP总320×208；载入后本体460×220、世界边界460×252。侧边浏览器真实本地webm上传、5.951秒元数据、工具栏播放/暂停与刷新恢复通过；剪辑/抽帧/音频分离尚未接入，维持禁用并说明。完整六态和真实处理链未验收。证据：.tmp/output/2026-11-30-media-family/browser-observed.json。"
+    },
+    {
+      "id": "canvas-audio-media-card",
+      "name": "音频空卡、归档与播放器",
+      "pen": { "page": "03 · 基础组件与业务组合", "nodeId": "QBdP4" },
+      "local": {
+        "paths": [
+          "src/components/nodes/AudioUploadBody.tsx",
+          "src/components/nodes/CanvasAudioPlayer.tsx",
+          "src/components/nodes/PromptCreationNode.tsx",
+          "src/domain/canvasGraph.ts",
+          "src/styles/canvas-media.css"
+        ]
+      },
+      "tokens": ["--kk-media-card", "--kk-canvas-empty"],
+      "status": "LOCAL_PENDING",
+      "notes": "2026-11-30原空态B7tIbU总320×208；载入后本体320×112、世界边界320×140，内距14/波形48/控件28。侧边浏览器实际wav上传归档、8秒音轨播放与刷新恢复通过；波形为原稿装饰条，尚无真实波形分析；剪辑/配音及完整六态未验收。证据：.tmp/output/2026-11-30-media-family/browser-observed.json。"
+    },
+    {
+      "id": "canvas-text-media-card",
+      "name": "文本卡直接编辑与草稿交互",
+      "pen": { "page": "03 · 基础组件与业务组合", "nodeId": "xbkrQ" },
+      "local": {
+        "paths": [
+          "src/components/nodes/PromptCreationNode.tsx",
+          "src/components/nodes/ResultPreview.tsx",
+          "src/components/canvas/CanvasCollectionToolbar.tsx",
+          "src/app/useCanvasAgentDraft.ts",
+          "src/styles/canvas-media.css"
+        ]
+      },
+      "tokens": ["--kk-media-card", "--kk-media-toolbar"],
+      "status": "LOCAL_PENDING",
+      "notes": "2026-11-30本体280×156、世界边界280×184，内距14、字号12/行高17。侧边浏览器直接编辑与文案提示词同步、编辑按钮聚焦、复制原文、加入Agent草稿保留内容且不自动发送通过；完整六态与其他页面仍待验收。证据：.tmp/output/2026-11-30-media-family/browser-observed.json。"
+    },
+    {
+      "id": "canvas-media-selection-toolbars",
+      "name": "媒体选择工具栏与屏幕尺寸",
+      "pen": { "page": "03 · 基础组件与业务组合", "nodeId": "Hmgum" },
+      "local": {
+        "paths": [
+          "src/components/nodes/CanvasImageActions.tsx",
+          "src/components/canvas/CanvasCollectionToolbar.tsx",
+          "src/components/canvas/CanvasAgentAction.tsx",
+          "src/styles/image-selection.css",
+          "src/styles/tokens.css"
+        ]
+      },
+      "tokens": ["--kk-media-toolbar"],
+      "status": "LOCAL_PENDING",
+      "notes": "2026-11-30原VOoAb/lvNhX/KALHg/VSXbD分别484/363/275/186×52，44按钮、4内距、2间距；更多菜单224。侧边浏览器四类计算尺寸、缩放屏幕恒定、窄屏栏内横滚、播放/复制/图片及文本Agent草稿通过。图片标注、视频音频处理、A/B对比完整契约和全六态仍未验收，未接入动作不伪造执行。证据：.tmp/output/2026-11-30-media-family/browser-observed.json。"
+    },
+    {
+      "id": "canvas-media-placement",
+      "name": "媒体实际边界排布与新增显示",
+      "pen": { "page": "05 · 交互原型与迁移归档", "nodeId": "q7iTs" },
+      "local": {
+        "paths": [
+          "src/domain/canvasNodePlacement.ts",
+          "src/components/canvas/useCanvasNodeActions.ts",
+          "tests/unit/canvasNodePlacement.test.ts"
+        ]
+      },
+      "tokens": [],
+      "status": "LOCAL_PENDING",
+      "notes": "2026-11-30先在原05登记运行约束：实际卡片宽高加既有32设计间距排布，默认新增避让后必要时平移视口使卡片可见且不改缩放；右键指定落点保留、锁定卡不移动。纯域测试覆盖手动尺寸/锁定与不相交；侧边浏览器五类整理、连续添加避让及100%新增可见通过。拖拽/锁定的全部运行态仍待核验。证据：.tmp/output/2026-11-30-media-family/browser-observed.json。"
+    },
+    {
+      "id": "canvas-empty-image-slot",
+      "name": "空图片卡尺寸与卡内上传",
+      "pen": {
+        "page": "03 · 基础组件与业务组合",
+        "nodeId": "l6JR4"
+      },
+      "local": {
+        "paths": [
+          "src/components/nodes/EmptyImageUploadSlot.tsx",
+          "src/components/nodes/ImageCreationNode.tsx",
+          "src/domain/canvasGraph.ts",
+          "src/styles/canvas-media.css"
+        ]
+      },
+      "tokens": ["--kk-canvas-empty"],
+      "status": "LOCAL_PENDING",
+      "notes": "原Pen空态宽320，标题20/间距8，本体180、总高208；卡内上传、上传后隐藏；屏幕输入不计入世界边界。2026-11-30先前空图片卡59项单测与浏览器证据保留在.tmp/output/2026-11-30-empty-image-card/；本批整组媒体已覆盖视频/音频空卡并统一预览实际边界，见.tmp/output/2026-11-30-media-family/browser-observed.json。手动尺寸保留，完整六态、拖入及全部页面仍未验收。"
+    },
+    {
+      "id": "canvas-composer-screen-size",
+      "name": "画布输入框屏幕尺寸与草稿持有",
+      "pen": {
+        "page": "03 · 基础组件与业务组合",
+        "nodeId": "cmpf_1"
+      },
+      "local": {
+        "paths": [
+          "src/components/canvas/CanvasComposerShell.tsx",
+          "src/styles/canvas-composer-screen.css",
+          "src/styles/reference-composer.css"
+        ]
+      },
+      "tokens": ["--kk-canvas-screen-editor", "--kk-canvas-input"],
+      "status": "LOCAL_PENDING",
+      "notes": "同一主稿 cmpf_1/cmpf_2h、页面实例 Di8Xv 定义：宽652/358、自然高156/132、编辑最小80/56。共享输入DOM移至画布屏幕层，节点数据和草稿不转移；内容节点继续随画布缩放。缩放、响应式、草稿及焦点验证见 .tmp/output/2026-11-30-canvas-size-fix/；完整六态和整页一致性尚未验收。"
+    },
+    {
+      "id": "canvas-add-menu-compact-size",
+      "name": "画布添加菜单紧凑尺寸",
+      "pen": {
+        "page": "03 · 基础组件与业务组合",
+        "nodeId": "AJPbt"
+      },
+      "local": {
+        "paths": [
+          "src/components/canvas/AddNodeMenu.tsx",
+          "src/styles/pen-workspace.css"
+        ]
+      },
+      "tokens": ["--kk-canvas-add-menu"],
+      "status": "LOCAL_PENDING",
+      "notes": "2026-11-30 已先在原Pen组件调整宽288、行48、图标32、标题14/20、说明12/16。生产页面局部尺寸、悬停、键盘关闭与窄屏边界回归通过；全部原设计项保留。菜单功能项对应和完整六态仍待逐项落实，此记录不作整体通过结论。"
+    },
+    {
+      "id": "home-composer-default-surface",
+      "name": "首页创作输入默认表面",
+      "pen": {
+        "page": "04 · 页面模板与响应式对照",
+        "nodeId": "na0X3"
+      },
+      "local": {
+        "paths": [
+          "src/components/StartComposer.tsx",
+          "src/styles/pen-workspace.css"
+        ]
+      },
+      "tokens": ["--kk-home-composer", "--kk-composer-home-width"],
+      "status": "LOCAL_PENDING",
+      "notes": "当前Desktop na0X3与Web F1KCDE默认表面：宽760、声明内距12、间距8、raised背景、圆角20、divider内描边1及muted占位文字。CSS保留声明border1与padding calc(12-1)=11；Native DPR1.5实测描边0.666667、内距约11.6667和编辑宽736.6667，与独立BODY参考完全一致但非Pen理想12/736的精确几何；仅默认表面，152/48仍为现有兼容契约，Pen壳140/编辑80/工具44高度冲突未解决，完整六态及运行尚未验收。 2026-11-30默认高度来源补充：Root已仅将当前Desktop fcNHM/Web l1A9H的height80改为fill_container；实际Pen回读两端壳760×140、编辑736×64@y12、工具736×44@y84、底部内距12。旧152/48属于generic cmpf_5d角色历史，不作Home主稿依据；本候选拟同步Home最小高度140与编辑最小64，并保留height:auto、手机132/56及附件/多行自然增长。此处只补充默认无附件来源与待落地范围；原审计和量化历史保留，运行、非默认附件组合及完整六态仍需单独核验。",
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-30",
+        "bindingStatus": "bound-default-surface-only",
+        "scopeCoverage": "partial-default-surface-only",
+        "scope": "Default Home surface width, declared inset, gap, radius, background, inner border and placeholder color only; Native quantization deltas remain explicit",
+        "sourceNodeIds": ["na0X3", "F1KCDE"],
+        "snapshotSha256": "f74bcfd4aab45f6dab705225c31fd4d3648e62b182c569c6c3d8e905b9c9e061",
+        "missing": [
+          "Pen shell140/editor80/toolbar44 geometry conflict remains unresolved; existing152/48 compatibility is not Pen height acceptance.",
+          "Complete six states, responsive geometry, Native/Web runtime, physical touch and whole-page pixel parity remain unverified."
+        ],
+        "evidence": ".tmp/output/2026-11-30-pen-home-composer/fresh-default-before-implementation-mcp.json",
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "home-inspiration-card-footer",
+      "name": "首页页面灵感卡底栏与外壳",
+      "pen": {
+        "page": "04 · 页面模板与响应式对照",
+        "nodeId": "XtSow"
+      },
+      "local": {
+        "paths": [
+          "src/components/StartPage.tsx",
+          "src/styles/pen-workspace.css"
+        ]
+      },
+      "tokens": ["--kk-home-inspiration"],
+      "status": "LOCAL_PENDING",
+      "notes": "Desktop XtSow/jpd9J与Web UcTPM/pbEHe页面元数据卡底栏12/14、gap4、12/17字及600/400/500；surface/radius-lg/divider1内描边。仅底栏/外壳，封面176与公共kQVlO156、gallery224及公共母版归组冲突未处理；保留既有封面响应式与整卡点击。六态、字体字宽、窄屏与整卡像素须按实际运行分别核验。 2026-11-30本批已修复页面封面随宽度拉高：XtSow/UcTPM封面固定176，底栏62，1440实测299×238。原稿H7vVEz/zogas父容器224低于原子卡238，已仅修正父高238并保存原文件；公共kQVlO归属及完整六态仍未完成。证据：.tmp/output/2026-11-30-04-responsive/browser-observed.json"
+    },
+    {
+      "id": "home-category-filters",
+      "name": "首页灵感分类筛选",
+      "pen": {
+        "page": "04 · 页面模板与响应式对照",
+        "nodeId": "Avmtw"
+      },
+      "local": {
+        "paths": [
+          "src/components/StartPage.tsx",
+          "src/styles/pen-workspace.css"
+        ]
+      },
+      "tokens": ["--kk-home-category"],
+      "status": "LOCAL_PENDING",
+      "notes": "当前Desktop Avmtw与Web C0tCn；28视觉高、左右12、间距8、圆角8、12/17字、默认500/选中600，selected raised/divider。保留现有五类筛选、空态、页签及横滚；44粗指针和焦点单独实测，字体字宽、窄屏像素及完整六态仍待复核。 按01 LPrPH/ns671保留80ms/0.97/140ms视觉按压，button及44命中层稳定，整块内部视觉层承接缩放；减弱动态时不缩放。"
+    },
+    {
+      "id": "home-layout",
+      "name": "首页父容器与内容轨道",
+      "pen": {
+        "page": "04 · 页面模板与响应式对照",
+        "nodeId": "kipYb"
+      },
+      "local": {
+        "paths": [
+          "src/components/StartPage.tsx",
+          "src/styles/pen-workspace.css",
+          "src/styles/compact-shell.css"
+        ]
+      },
+      "tokens": ["--kk-home-layout"],
+      "status": "LOCAL_PENDING",
+      "notes": "当前Desktop kipYb与Web TtHDc；桌面上下40/左右56、段距24、hero间距14、壳内缩12，内容自然流。仅可达双区段/无最近区，首次引导保留自然高度；完整六态、Web外壳、字体与composer来源差异待复核。 2026-11-30本批Web外壳对齐ifoEJ：无原生顶栏、72侧栏、上下12留白；1440实测1356×976主区。首连提示使hero额外增长66，按真实业务保留，不冒充正常态318像素验收；窄窗另见home-compact-responsive。证据：.tmp/output/2026-11-30-04-responsive/browser-observed.json"
+    },
+    {
+      "id": "home-brand",
+      "name": "首页品牌标识组",
+      "pen": {
+        "page": "04 · 页面模板与响应式对照",
+        "nodeId": "cOnNm"
+      },
+      "local": {
+        "paths": [
+          "src/components/StartPage.tsx",
+          "src/styles/pen-workspace.css"
+        ]
+      },
+      "tokens": ["--kk-home-brand"],
+      "status": "LOCAL_PENDING",
+      "notes": "当前Desktop cOnNm与Web Uxhvd；40图标、6间距、32/46标题、14/20说明，单行自然高118。仅品牌内部，父容器、窄屏对应设计与全态仍待复核。"
+    },
+    {
+      "id": "home-scenario-presets",
+      "name": "首页快捷场景胶囊",
+      "pen": {
+        "page": "04 · 页面模板与响应式对照",
+        "nodeId": "n0yZ6"
+      },
+      "local": {
+        "paths": [
+          "src/components/StartQuickLaunch.tsx",
+          "src/styles/pen-workspace.css"
+        ]
+      },
+      "tokens": ["--kk-home-scenario"],
+      "status": "LOCAL_PENDING",
+      "notes": "当前Desktop n0yZ6与Web H6XDfE；32视觉高、14内距、12/17字、默认500/选中600，选中边框仍line。保留真实场景及草稿行为；coarse44命中与换行单独实测，全态仍待复核。"
+    },
+    {
+      "id": "navigation-sidebar-shell",
+      "name": "桌面侧栏导航与底部入口",
+      "pen": {
+        "page": "03 · 基础组件与业务组合",
+        "nodeId": "k0DyO"
+      },
+      "local": {
+        "paths": ["src/components/Sidebar.tsx", "src/styles/sidebar.css"]
+      },
+      "tokens": ["--kk-sidebar"],
+      "status": "LOCAL_PENDING",
+      "notes": "当前Pen k0DyO/x4PpLL、opoKL、dKNG9/D8XqoA；桌面292/72、三行44导航与搜索/账号/设置底栏。保留真实账号与项目行为；当前分支局部运行验收、全端六态和整模块仍须分别记录。"
+    },
+    {
+      "id": "home-recent-projects",
+      "name": "首页最近创作卡片",
+      "pen": {
+        "page": "04 · 页面模板与响应式对照",
+        "nodeId": "j1LNi6"
+      },
+      "local": {
+        "paths": [
+          "src/components/StartQuickLaunch.tsx",
+          "src/styles/pen-workspace.css"
+        ]
+      },
+      "tokens": ["--kk-home-recent"],
+      "status": "LOCAL_PENDING",
+      "notes": "当前Desktop j1LNi6/l100Br及Web jRi9j/cX1Km。复用真实项目预览和更新时间；设计示例自动保存文案不代表保存回执。空/少内容布局、窄屏和整模块六态仍待复核。"
+    },
     {
       "id": "product-standard-image-analysis",
       "name": "标准图档案草稿",
-      "pen": { "page": "05 · UI交互与界面状态", "nodeId": "eMdJl" },
-      "local": { "paths": ["src/components/ProductImageAnalysisForm.tsx", "src/components/ProductStandardImageField.tsx", "src/components/ProductProfileForm.tsx"] },
+      "pen": {
+        "page": "05 · UI交互与界面状态",
+        "nodeId": "eMdJl"
+      },
+      "local": {
+        "paths": [
+          "src/components/ProductImageAnalysisForm.tsx",
+          "src/components/ProductStandardImageField.tsx",
+          "src/components/ProductProfileForm.tsx"
+        ]
+      },
       "tokens": ["--kk-space", "--kk-hit"],
       "status": "SYNCED",
       "verifiedAt": "2026-11-27",
@@ -16,8 +360,16 @@
     {
       "id": "stage-visual-direction",
       "name": "视觉分工与构图预览",
-      "pen": { "page": "05 · UI交互与界面状态", "nodeId": "M6D0t" },
-      "local": { "paths": ["src/components/StageVisualDirection.tsx", "src/components/StagePlanDesignInputs.tsx"] },
+      "pen": {
+        "page": "05 · UI交互与界面状态",
+        "nodeId": "M6D0t"
+      },
+      "local": {
+        "paths": [
+          "src/components/StageVisualDirection.tsx",
+          "src/components/StagePlanDesignInputs.tsx"
+        ]
+      },
       "tokens": ["--kk-space", "--kk-hit"],
       "status": "SYNCED",
       "verifiedAt": "2026-11-27",
@@ -26,8 +378,16 @@
     {
       "id": "visual-dna-rule-management",
       "name": "视觉基因与规则管理",
-      "pen": {"page": "05 · UI交互与界面状态", "nodeId": "yTP0W"},
-      "local": {"paths": ["src/components/settings/VisualDnaSettings.tsx", "src/components/settings/VisualRulePromotion.tsx"]},
+      "pen": {
+        "page": "05 · UI交互与界面状态",
+        "nodeId": "yTP0W"
+      },
+      "local": {
+        "paths": [
+          "src/components/settings/VisualDnaSettings.tsx",
+          "src/components/settings/VisualRulePromotion.tsx"
+        ]
+      },
       "tokens": ["--kk-space", "--kk-hit"],
       "status": "SYNCED",
       "verifiedAt": "2026-11-27",
@@ -36,9 +396,17 @@
     {
       "id": "project-visual-inputs",
       "name": "产品档案与参考图用途",
-      "pen": { "page": "05 · UI交互与界面状态", "nodeId": "ZGPKi" },
+      "pen": {
+        "page": "05 · UI交互与界面状态",
+        "nodeId": "ZGPKi"
+      },
       "local": {
-        "paths": ["src/components/ProjectVisualInputs.tsx", "src/components/ProductProfileForm.tsx", "src/components/VisualReferenceEditor.tsx", "src/styles/stage-workbench.css"]
+        "paths": [
+          "src/components/ProjectVisualInputs.tsx",
+          "src/components/ProductProfileForm.tsx",
+          "src/components/VisualReferenceEditor.tsx",
+          "src/styles/stage-workbench.css"
+        ]
       },
       "tokens": ["--kk-space", "--kk-hit"],
       "status": "SYNCED",
@@ -48,9 +416,16 @@
     {
       "id": "stage-visual-directions",
       "name": "方向比选与审核依据",
-      "pen": { "page": "05 · UI交互与界面状态", "nodeId": "dQn1L" },
+      "pen": {
+        "page": "05 · UI交互与界面状态",
+        "nodeId": "dQn1L"
+      },
       "local": {
-        "paths": ["src/components/StageVisualReviews.tsx", "src/components/StageVisualReportDetails.tsx", "src/styles/stage-workbench.css"]
+        "paths": [
+          "src/components/StageVisualReviews.tsx",
+          "src/components/StageVisualReportDetails.tsx",
+          "src/styles/stage-workbench.css"
+        ]
       },
       "tokens": ["--kk-space", "--kk-hit"],
       "status": "SYNCED",
@@ -62,21 +437,44 @@
       "name": "标题页签 / Title Tabs",
       "figma": {
         "page": "03-components",
-        "nodeId": "940:24897"
+        "nodeId": "940:24897",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": ["src/styles/catalog-pages.css", "src/styles/tokens.css"]
       },
       "tokens": ["--kk-tabs", "--kk-menu-item-h"],
-      "status": "FIGMA_READY",
-      "notes": "Equal text color/weight, no fill, 24x2 indicator line, 36px height."
+      "status": "LOCAL_PENDING",
+      "notes": "页签默认/选中母件32高；旧36高说明过期。标题页签与容器选择组分开。 须核对业务页签的六态、长标题和44命中。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "Ayeju"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["Ayeju", "iQUSy"],
+        "snapshotSha256": "7c0bfc747d4c4301004333653964525ac40a51759566cea5482a4050fc765e5c",
+        "missing": ["须核对业务页签的六态、长标题和44命中。"],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "Equal text color/weight, no fill, 24x2 indicator line, 36px height."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "contained-choice-group",
       "name": "容器内选择组 / Contained Choice Group",
       "figma": {
         "page": "03-components",
-        "nodeId": "2538:48403"
+        "nodeId": "2538:48403",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": ["src/styles/model-picker.css", "src/styles/tokens.css"]
@@ -86,15 +484,39 @@
         "--kk-choice-group",
         "--kk-choice-item"
       ],
-      "status": "FIGMA_READY",
-      "notes": "Selected fill consumes Figma control/selected (1514:88998); 8px container radius."
+      "status": "LOCAL_PENDING",
+      "notes": "当前模型参数内分段组：自动/标准/高，另有媒体三段切换。仅绑定容器选择结构。 业务四渠道/两能力分段语义、响应式和六态待本地核对；不得照抄旧Figma颜色。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "Y8UXp"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["Y8UXp", "wPtzb"],
+        "snapshotSha256": "3be98684b705a23bce130470f48c9ebd529ea447bd23eaf535af573a73c6e395",
+        "missing": [
+          "业务四渠道/两能力分段语义、响应式和六态待本地核对；不得照抄旧Figma颜色。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "Selected fill consumes Figma control/selected (1514:88998); 8px container radius."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "action-button",
       "name": "操作按钮 / Action Button",
       "figma": {
         "page": "03-components",
-        "nodeId": "551:6356"
+        "nodeId": "551:6356",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -110,15 +532,48 @@
         "--kk-space-3",
         "--kk-font-caption"
       ],
-      "status": "FIGMA_READY",
-      "notes": "Pen U2WTOM B01: 32px compact uses 12px graphic with text; 40px uses 16px graphic with text. 44px touch target remains independent of graphic size."
+      "status": "LOCAL_PENDING",
+      "notes": "32/40图文按钮分别12/16图标，主操作反色/中性、胶囊/圆角独立来源。 24/16档不能靠32母件认定几何一致；loading、selected适用性、焦点及禁用待验。 本地44与40共用lg母件，但图文glyph为20/16；44高也必须单验。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "Q5NpE"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": [
+          "Q5NpE",
+          "arLXx",
+          "quL5R",
+          "R9Jozl",
+          "IQ2sd",
+          "Y9tqW",
+          "q6oZO",
+          "dh7eo"
+        ],
+        "snapshotSha256": "ac42740489d2c7c0400235c6f8fde22b0cd9ce17dba4eeffd0fda8352d8def90",
+        "missing": [
+          "24/16档不能靠32母件认定几何一致；loading、selected适用性、焦点及禁用待验。 本地44与40共用lg母件，但图文glyph为20/16；44高也必须单验。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "Pen U2WTOM B01: 32px compact uses 12px graphic with text; 40px uses 16px graphic with text. 44px touch target remains independent of graphic size."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "icon-button",
       "name": "图标按钮 / Icon Button",
       "figma": {
         "page": "03-components",
-        "nodeId": "551:7196"
+        "nodeId": "551:7196",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -128,15 +583,49 @@
         ]
       },
       "tokens": ["--kk-icon-button", "--kk-radius-control"],
-      "status": "FIGMA_READY",
-      "notes": "Pen U2WTOM B01: 32px compact uses 16px graphic; 40px and 44px standard use 20px graphic. The 44px send action explicitly uses the 28px variant."
+      "status": "DESIGN_PENDING",
+      "notes": "32按钮16图标；44触控与可见尺寸分开；发送yywSl为28图标。 CONFLICT：01通用44图标20，但USzeg实际前图标28；须先裁决Pen，禁止自行取值。 本地40/24/16与32共用sm来源，不能由32母件证明这些尺寸正确。 当前Pen来源核验不等于本地或运行验收完成。 Home默认发送背景局部对接（非运行验收）：当前Desktop FMPlG/h5h1UU与Web f05l1/WBnZy的底板为$kk-button（深E9E9E9、浅252525），复用既有primary-bg角色；原enabled/disabled静止背景都取同一角色，非六态完成。页面箭头$kk-muted与generic yywSl的$kk-on-button存在来源差别，未据页面无显式disabled推定业务状态；箭头、hover/pressed/focus/disabled语义及运行验收仍待独立核实，现有反馈保持。 Home Voice ko9Db/S1yaR及r3HigM/auyw5：idle off且非hover/active/focus-visible/disabled前景复用既有kk-control-idle-fg，暗A0/亮62；仅局部对接（运行未验），录音/权限/完整六态及原条目状态仍保留。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "UZL07"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "conflicting-design-rules",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": [
+          "UZL07",
+          "USzeg",
+          "yywSl",
+          "Xe9Cv",
+          "P46Zs",
+          "sN7e3",
+          "LKYWi",
+          "Dq8o5",
+          "q6oZO"
+        ],
+        "snapshotSha256": "082ce0ae910919b0e76d086d80849d6a879b9b1dc90a754703ea6c912802e3e7",
+        "missing": [
+          "CONFLICT：01通用44图标20，但USzeg实际前图标28；须先裁决Pen，禁止自行取值。 本地40/24/16与32共用sm来源，不能由32母件证明这些尺寸正确。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "Pen U2WTOM B01: 32px compact uses 16px graphic; 40px and 44px standard use 20px graphic. The 44px send action explicitly uses the 28px variant."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "ui-icon",
       "name": "原子图标 / Atomic Icons",
       "figma": {
         "page": "02-icons-brand",
-        "nodeId": "372:838"
+        "nodeId": "372:838",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -146,85 +635,377 @@
         ]
       },
       "tokens": ["--kk-icon-glyph", "--kk-icon-stroke", "--kk-hit-touch"],
-      "status": "FIGMA_READY",
-      "notes": "Pen z3Eu0: 133 functional icon masters. Frame/stroke pairs: 8–16/1, 18–20/1.25, 24/1.5, 28/1.75, 32/2. Page components choose a frame size independently of the 44px touch target."
+      "status": "LOCAL_PENDING",
+      "notes": "当前02功能图标族133个尺寸母件逐个回读；画框/线宽8–16/1、18–20/1.25、24/1.5、28/1.75、32/2。 此项为图标族来源；每个业务调用尺寸和父控件状态仍需验收，不能以整板代替。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "02-icons-brand",
+        "nodeId": "T9KRS"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": [
+          "T9KRS",
+          "akwBn",
+          "Y2bZVl",
+          "YBPDS",
+          "u4nQpH",
+          "WPGXM",
+          "uzCe6",
+          "q10x3",
+          "nPUqj",
+          "ZUHUG",
+          "y24rhT",
+          "gSHZ5",
+          "ZbjWb",
+          "NDbKe",
+          "ToSeM",
+          "hfqkG",
+          "hc1dV",
+          "eubC8",
+          "Ghd5z",
+          "RXFUw",
+          "c0W6V",
+          "N48kJ0",
+          "V7uIsd",
+          "kCeKG",
+          "txL4F",
+          "Te4x2",
+          "NEeGY",
+          "GsDtY",
+          "sZluD",
+          "JUoAc",
+          "yyz7v",
+          "o1jz1A",
+          "HN3F2",
+          "F5jeOT",
+          "o03Nn",
+          "lJfPG",
+          "P0gOH8",
+          "kTXis",
+          "kSpN9",
+          "eOHiF",
+          "nzXFO",
+          "d8DH6g",
+          "h3J7yN",
+          "pX1Di",
+          "H6dM65",
+          "zGbVB",
+          "T0FaCb",
+          "X6B3M",
+          "AbJvh",
+          "KERr1",
+          "Z88s4O",
+          "oR59F",
+          "Wb1MI",
+          "XXq60",
+          "fhgMT",
+          "KtIoi",
+          "IwCMc",
+          "l2ntZ",
+          "oW7OQ",
+          "YgVrM",
+          "h8fQhR",
+          "B86GG",
+          "X8O3K",
+          "D5eH5",
+          "evITN",
+          "CyPQd",
+          "lD5AU",
+          "SgZ9s",
+          "wBAfA",
+          "ORMBY",
+          "up2cp",
+          "X0hOhM",
+          "Lx4m5",
+          "a3UU4S",
+          "S20gw",
+          "olfzk",
+          "h78VZd",
+          "GFiiu",
+          "iAsb0",
+          "jNN7l",
+          "oHDGa",
+          "wfqy7",
+          "Iaiu5",
+          "n6k410",
+          "nVsBW",
+          "a1oRDn",
+          "A8Zwb",
+          "l9h3vG",
+          "tshS2",
+          "H66nZo",
+          "Urjvf",
+          "i4XfpR",
+          "d3gSdw",
+          "wL0AG",
+          "eexgb",
+          "WMaBZ",
+          "iYCHm",
+          "VuoTc",
+          "Oy8QS",
+          "W5Qds",
+          "xdeGT",
+          "jv4dv",
+          "zVAuG",
+          "gRg6b",
+          "u7r5E",
+          "NlMeH",
+          "FxM3K",
+          "Enruo",
+          "X0dIL",
+          "sDYM7",
+          "S9oS0",
+          "RGzqJ",
+          "dtGq7",
+          "zFTvY",
+          "kGc3F",
+          "dJcon",
+          "o7nPQ",
+          "nYtfw",
+          "eB5Zb",
+          "Ud5OB",
+          "XgB9S",
+          "JEi5B",
+          "WyO5F",
+          "VZLTo",
+          "rWrxr",
+          "WzHlY",
+          "Q2bKS",
+          "h5koqj",
+          "x2qrE",
+          "KnDuB",
+          "G8Htd",
+          "p5dQE",
+          "RamoK",
+          "D4NAE"
+        ],
+        "snapshotSha256": "5fc774bc90439e101e25033e561bf5d774ca1c196a5e61dfcccf2a2edd3d82f8",
+        "missing": [
+          "此项为图标族来源；每个业务调用尺寸和父控件状态仍需验收，不能以整板代替。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "Pen z3Eu0: 133 functional icon masters. Frame/stroke pairs: 8–16/1, 18–20/1.25, 24/1.5, 28/1.75, 32/2. Page components choose a frame size independently of the 44px touch target."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "text-input",
       "name": "单行输入与搜索 / Text Input & Search",
       "figma": {
         "page": "03-components",
-        "nodeId": "551:7313"
+        "nodeId": "551:7313",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": ["src/components/ui/Input.tsx", "src/styles/tokens.css"]
       },
       "tokens": ["--kk-input", "--kk-radius-control"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-06 live source: 489:2652 size32, type12/16, icon12; 21:1525 size40, type16/24, icon16. Search has separate source607:1557. Six states inherit the shared input tokens; runtime acceptance pending."
+      "status": "LOCAL_PENDING",
+      "notes": "普通输入32/40分档，搜索32/40有独立来源，多行T2uhZ独立。 本地search目前不按高度区分节点；错误/清空/IME/键盘焦点和状态适用性待验。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "y2MNiL"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": [
+          "y2MNiL",
+          "iFfQf",
+          "F4kNp",
+          "IKypk",
+          "T2uhZ",
+          "q6oZO"
+        ],
+        "snapshotSha256": "cee1a1c99bb0b197ec6f1346df286495f04cf7eb056bd19d1a0dec9d3d0a644f",
+        "missing": [
+          "本地search目前不按高度区分节点；错误/清空/IME/键盘焦点和状态适用性待验。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-06 live source: 489:2652 size32, type12/16, icon12; 21:1525 size40, type16/24, icon16. Search has separate source607:1557. Six states inherit the shared input tokens; runtime acceptance pending."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "ui-switch",
       "name": "开关切换 / Switch Toggle",
       "figma": {
         "page": "03-components",
-        "nodeId": "551:7000"
+        "nodeId": "551:7000",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": ["src/styles/tokens.css"]
       },
       "tokens": ["--kk-switch", "--kk-motion-switch"],
-      "status": "FIGMA_READY",
-      "notes": "36x20 capsule, 16px thumb, 280ms motion, accent on / dark-7 off."
+      "status": "LOCAL_PENDING",
+      "notes": "通用桌面母件40×32、轨40×24、thumb16；设置内为52×44命中、轨44×24，另有44触控母件；动效140–160ms。 旧36×20/280ms过期；设置和插件局部轨/thumb不同，分族核对，不以一个母件覆盖全部。 当前settings.css仍0.28s弹性过渡，与01的140–160ms冲突。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "RqM76"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": [
+          "RqM76",
+          "VK5ql",
+          "VzDdI",
+          "B56ewd",
+          "Ci7Gg",
+          "LPrPH"
+        ],
+        "snapshotSha256": "6c2fc88d6c4321542aa3274663f7f925114cb0ad807be468b7c29c0b9fb9896f",
+        "missing": [
+          "旧36×20/280ms过期；设置和插件局部轨/thumb不同，分族核对，不以一个母件覆盖全部。 当前settings.css仍0.28s弹性过渡，与01的140–160ms冲突。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "36x20 capsule, 16px thumb, 280ms motion, accent on / dark-7 off."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "ui-checkbox",
       "name": "复选框 / Checkbox",
       "figma": {
         "page": "03-components",
-        "nodeId": "551:7050"
+        "nodeId": "551:7050",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": ["src/styles/tokens.css"]
       },
       "tokens": ["--kk-checkbox", "--kk-motion-checkbox-draw"],
-      "status": "FIGMA_READY",
-      "notes": "16x16 square, 4px radius, 200ms check draw, accent bg."
+      "status": "DESIGN_PENDING",
+      "notes": "当前仅定位到资产专用多选勾选热区44/勾选框20，不能冒充通用16复选框。 缺通用Checkbox专用母件及业务各态；代码无公共Checkbox，仅token和原生业务复选。 当前Pen来源核验不等于本地或运行验收完成。",
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "missing-dedicated-source",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Candidate fragments only; no component binding",
+        "sourceNodeIds": ["s7PZlK"],
+        "snapshotSha256": "83c7ac2b8d1692aa6dd4aaecae8ffacdd2705bcf18b713a5b8e3fb9d992c2c4c",
+        "missing": [
+          "缺通用Checkbox专用母件及业务各态；代码无公共Checkbox，仅token和原生业务复选。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "16x16 square, 4px radius, 200ms check draw, accent bg."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "ui-dialog",
       "name": "模态弹窗外壳 / Modal Dialog Shell",
       "figma": {
         "page": "03-components",
-        "nodeId": "399:27506"
+        "nodeId": "399:27506",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": ["src/components/ui/ModalDialog.tsx", "src/styles/tokens.css"]
       },
       "tokens": ["--kk-dialog", "--kk-radius-card"],
-      "status": "FIGMA_READY",
-      "notes": "20px radius, 0 16 48 shadow, dark-1 background, overlay 72%."
+      "status": "DESIGN_PENDING",
+      "notes": "设置浮框、快捷键冲突和API表单是业务组合，未定位共享ModalDialog四尺寸专用设计。 缺通用对话框尺寸/模态边界/关闭/焦点/背景点击来源；不能套用设置壳。 当前Pen来源核验不等于本地或运行验收完成。",
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "missing-dedicated-source",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Candidate fragments only; no component binding",
+        "sourceNodeIds": ["gsYD1", "KDVbq", "j9vkPy"],
+        "snapshotSha256": "971ac2d804ca0f12c1e25da6a4b5229075d6bc105cc540bc883a6b6a5ea3c77c",
+        "missing": [
+          "缺通用对话框尺寸/模态边界/关闭/焦点/背景点击来源；不能套用设置壳。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "20px radius, 0 16 48 shadow, dark-1 background, overlay 72%."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "ui-menu",
       "name": "下拉与上下文菜单 / Dropdown Menu",
       "figma": {
         "page": "03-components",
-        "nodeId": "1228:37021"
+        "nodeId": "1228:37021",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": ["src/styles/tokens.css"]
       },
       "tokens": ["--kk-menu", "--kk-radius-menu"],
-      "status": "FIGMA_READY",
-      "notes": "12px radius, 36px item height, 16px indent, 0 8 24 shadow."
+      "status": "LOCAL_PENDING",
+      "notes": "桌面菜单项40高，触控44高；危险项和实际范围菜单分别回读。 旧36行高过期；菜单容器、打开方向、键盘和关闭后归还焦点待验。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "AvpJ7"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": [
+          "AvpJ7",
+          "iUxK0",
+          "n3aiTS",
+          "g30KZ",
+          "F0fMLS",
+          "LPrPH"
+        ],
+        "snapshotSha256": "6a1d794d7051924b14bd13f755d275344f0375798b5195e4d022eda7b6623eba",
+        "missing": [
+          "旧36行高过期；菜单容器、打开方向、键盘和关闭后归还焦点待验。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "12px radius, 36px item height, 16px indent, 0 8 24 shadow."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "credential-request-dialog",
       "name": "凭据请求弹窗 / Credential Request Dialog",
       "figma": {
         "page": "04-desktop",
-        "nodeId": "47:185"
+        "nodeId": "47:185",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -237,28 +1018,72 @@
       },
       "tokens": ["--kk-dialog", "--kk-input", "--kk-settings-action"],
       "status": "DESIGN_PENDING",
-      "notes": "PARTIAL: 47:185 is the current Settings Panel container reference only; Figma has no dedicated credential dialog/API-key node. Six-state visual parity and dedicated design acceptance remain unverified."
+      "notes": "当前有密钥显隐字段、API接入表单和连接反馈；不是凭证请求弹窗的完整来源。 缺读取原凭据loading/error、测试/取消、保存失败保草稿与成功专用组合。 当前Pen来源核验不等于本地或运行验收完成。",
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "missing-dedicated-source",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Candidate fragments only; no component binding",
+        "sourceNodeIds": ["fdYxn", "j9vkPy", "s2Lmvj"],
+        "snapshotSha256": "10f38deb62aacaa82ee62a900890194b15a2c058707e3a23e459724b1f4736cc",
+        "missing": [
+          "缺读取原凭据loading/error、测试/取消、保存失败保草稿与成功专用组合。"
+        ],
+        "previous": {
+          "status": "DESIGN_PENDING",
+          "notes": "PARTIAL: 47:185 is the current Settings Panel container reference only; Figma has no dedicated credential dialog/API-key node. Six-state visual parity and dedicated design acceptance remain unverified."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "ui-badge",
       "name": "徽标与数据标签 / Badge & Tag",
       "figma": {
         "page": "03-components",
-        "nodeId": "551:7200"
+        "nodeId": "551:7200",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": ["src/components/ui/Badge.tsx", "src/styles/tokens.css"]
       },
       "tokens": ["--kk-badge", "--kk-tag"],
-      "status": "FIGMA_READY",
-      "notes": "20px height, 4px radius, 6 semantic tag color pairs."
+      "status": "LOCAL_PENDING",
+      "notes": "通用状态标签当前24高；任务/保存入口是独立语义。 本地16/20/24与category/removable/loading逐个核验；静态徽标selected不适用，移除按钮单验。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "jh9iU"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["jh9iU", "z9RB4A"],
+        "snapshotSha256": "0c1aab3f926989ab032cf61ff921049fdb3d214b89a0e1ffbf8ccd933a8e490e",
+        "missing": [
+          "本地16/20/24与category/removable/loading逐个核验；静态徽标selected不适用，移除按钮单验。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "20px height, 4px radius, 6 semantic tag color pairs."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "asset-library-panel",
       "name": "素材库面板 / Asset Library Panel",
       "figma": {
         "page": "04-desktop",
-        "nodeId": "732:37005"
+        "nodeId": "732:37005",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -267,29 +1092,85 @@
         ]
       },
       "tokens": ["--kk-card", "--kk-space"],
-      "status": "DESIGN_PENDING",
-      "notes": "Header + scrolling body + fixed actions; 16 complete states recorded in UI_INDEX 2026-10-26."
+      "status": "LOCAL_PENDING",
+      "notes": "当前资产工作区、桌面实例和停靠抽屉均存在；网格/列表/详情、多选/两级删除在05有来源。 旧GuAqj已不存在；docked/full/search模式、筛选保留、空/错态与固定操作需同状态运行验证。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "j7FfuS"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": [
+          "j7FfuS",
+          "GAWUg",
+          "CUSuY",
+          "QdLdX",
+          "ufoNk",
+          "q4eiN",
+          "YLk7X"
+        ],
+        "snapshotSha256": "3aa4bc6085cf92e137be04851d9e83da0df25906149d0855212ef7e3a2bd462b",
+        "missing": [
+          "旧GuAqj已不存在；docked/full/search模式、筛选保留、空/错态与固定操作需同状态运行验证。"
+        ],
+        "previous": {
+          "status": "DESIGN_PENDING",
+          "notes": "Header + scrolling body + fixed actions; 16 complete states recorded in UI_INDEX 2026-10-26."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "settings-panel",
       "name": "设置面板 / Settings Panel",
       "figma": {
         "page": "04-desktop",
-        "nodeId": "47:185"
+        "nodeId": "47:185",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": ["src/components/settings/SettingsPanel.tsx"]
       },
       "tokens": ["--kk-settings"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-06: old399:27506 is unavailable; current47:184 high-fidelity context resolves panel47:185. All settings runtime/state acceptance remains scoped separately."
+      "status": "LOCAL_PENDING",
+      "notes": "当前画布内设置浮框816×752，248导航，详情独立滚动且返回工作区固定。 旧代码hgib1已不存在；CSS基础960/1120，宿主token覆盖宽816/高674；Pen壳816×752，实际运行几何、忙时锁、短屏/窄窗需核对。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "04-pages",
+        "nodeId": "gsYD1"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["gsYD1", "BnwUr"],
+        "snapshotSha256": "3ec9be2dc99d03476d5929f4b02c0c7b61a9e548c6a5c3d00f7261fd37b848b6",
+        "missing": [
+          "旧代码hgib1已不存在；CSS基础960/1120，宿主token覆盖宽816/高674；Pen壳816×752，实际运行几何、忙时锁、短屏/窄窗需核对。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-06: old399:27506 is unavailable; current47:184 high-fidelity context resolves panel47:185. All settings runtime/state acceptance remains scoped separately."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "settings-general",
       "name": "通用设置分组",
       "figma": {
         "page": "04-desktop",
-        "nodeId": "47:184"
+        "nodeId": "47:184",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -299,15 +1180,39 @@
         ]
       },
       "tokens": ["--kk-settings"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-06 read: 4457:63562/63564 groups, 214:703 disclosure, flat system/reset content. Disabled integrations keep their actual reason."
+      "status": "LOCAL_PENDING",
+      "notes": "通用680内容母件：外观语言/创作/桌面系统；偏好即时保存，设备选项不等于项目继承。 旧IqadT/N9CXVH/w1M1W/RbCQt引用需另查存活；短高分类返回、失败保选择、禁用原因待验。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "kKk2I"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["kKk2I", "t8Wxd", "Ci7Gg"],
+        "snapshotSha256": "892364033120453a47b905c17386edd2fade771268db1ebb20efd8bb5e9d5152",
+        "missing": [
+          "旧IqadT/N9CXVH/w1M1W/RbCQt引用需另查存活；短高分类返回、失败保选择、禁用原因待验。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-06 read: 4457:63562/63564 groups, 214:703 disclosure, flat system/reset content. Disabled integrations keep their actual reason."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "canvas-view-toggle",
       "name": "画布与浏览器切换",
       "figma": {
         "page": "03-components",
-        "nodeId": "563:1506"
+        "nodeId": "563:1506",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -316,15 +1221,39 @@
         ]
       },
       "tokens": ["--kk-canvas-view"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-06 read 563:1450: 116x36, inset2, gap4, selected icon-only32 and other icon+label. Disabled N/A: local view switch stays available. Browser workspace has no real caller handler and remains disabled with a reason."
+      "status": "LOCAL_PENDING",
+      "notes": "当前桌面工作台中的画布/浏览器切换实例，32控件；不是右上小地图foRa2。 本地浏览器handler可选，缺handler禁用理由必须保留；切换保草稿/选择与键盘待验。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "04-pages",
+        "nodeId": "ZgzXY"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["ZgzXY"],
+        "snapshotSha256": "5b29d69e0902344fc2db8714cbf412618a18dc1ae80c3c56b454423a19418057",
+        "missing": [
+          "本地浏览器handler可选，缺handler禁用理由必须保留；切换保草稿/选择与键盘待验。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-06 read 563:1450: 116x36, inset2, gap4, selected icon-only32 and other icon+label. Disabled N/A: local view switch stays available. Browser workspace has no real caller handler and remains disabled with a reason."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "canvas-navigation",
       "name": "画布视图与整理工具栏",
       "figma": {
         "page": "03-components",
-        "nodeId": "435:48879"
+        "nodeId": "435:48879",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -334,15 +1263,37 @@
         ]
       },
       "tokens": ["--kk-canvas-nav", "--kk-canvas-view"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-06 read: outer36, controls32, glyph16; snap uses persisted canvas preferences. Popover geometry retained, not newly accepted."
+      "status": "LOCAL_PENDING",
+      "notes": "缩放/整理/背景/连线/小地图组合与HUD小地图分别回读。 折叠、弹层、缩放、持久偏好和短屏避让待验。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "fyLo3"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["fyLo3", "foRa2"],
+        "snapshotSha256": "221f695797b6fac9d7cf44652b873ea076dfae992b6a1de58a4b37e6d57b6907",
+        "missing": ["折叠、弹层、缩放、持久偏好和短屏避让待验。"],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-06 read: outer36, controls32, glyph16; snap uses persisted canvas preferences. Popover geometry retained, not newly accepted."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "conversation-header",
       "name": "工作台对话页头",
       "figma": {
         "page": "03-components",
-        "nodeId": "2076:42222"
+        "nodeId": "2076:42222",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -351,33 +1302,141 @@
         ]
       },
       "tokens": ["--kk-conversation-header"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-06 read: row44, actual child instances32/glyph16. Description44/glyph28 is stale and conflicts with geometry. Selected/disabled N/A for history and close actions."
+      "status": "LOCAL_PENDING",
+      "notes": "会话顶栏44，历史/新建/更多/收起控件32；返回主Agent为44。 当前代码历史按钮为条数状态而非打开历史；多tab、禁用新建和关闭语义待验。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "LYmMd"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["LYmMd"],
+        "snapshotSha256": "76ee34c19f4071534c5a68f81d212c51894f52e8c25ac9dc2df3663be29e0d1d",
+        "missing": [
+          "当前代码历史按钮为条数状态而非打开历史；多tab、禁用新建和关闭语义待验。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-06 read: row44, actual child instances32/glyph16. Description44/glyph28 is stale and conflicts with geometry. Selected/disabled N/A for history and close actions."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "home-media-controls",
       "name": "首页多模态参数与数量",
       "figma": {
         "page": "03-components",
-        "nodeId": "619:3412"
+        "nodeId": "619:3412",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
           "src/components/StartComposer.tsx",
           "src/components/StartMediaControls.tsx",
-          "src/components/StartCompactTools.tsx"
+          "src/components/StartCompactTools.tsx",
+          "src/components/StartModelPicker.tsx",
+          "src/styles/tokens.css",
+          "src/styles/pen-workspace.css"
         ]
       },
-      "tokens": ["--kk-generation-count", "--kk-input"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-05/06 read: media parameters and count; conversation retains extensions/mode. No unconfigured provider or audio parameter edit is presented as ready. 2026-11-06 mobile 719:11857 uses add/model/more/send, all tools share one parent menu and draft."
+      "tokens": [
+        "--kk-generation-count",
+        "--kk-input",
+        "--kk-home-composer-tool-pad-x",
+        "--kk-home-composer-tool-stroke",
+        "--kk-home-composer-tool-gap",
+        "--kk-home-composer-tool-weight",
+        "--kk-home-composer-tool-bg",
+        "--kk-home-composer-count-w",
+        "--kk-home-composer-count-h",
+        "--kk-home-composer-count-pad-x",
+        "--kk-home-composer-count-radius",
+        "--kk-home-composer-count-font",
+        "--kk-home-composer-count-line",
+        "--kk-home-composer-count-weight",
+        "--kk-home-composer-count-bg",
+        "--kk-home-composer-count-text",
+        "--kk-home-composer-count-touch-hit"
+      ],
+      "status": "LOCAL_PENDING",
+      "notes": "已由当前Pen实际MCP与截图定位Desktop P8rRKb/m2XIE/mZetw和Web xkHXq/RWAxT/nU43F，仅默认模型/图像参数控件的局部来源绑定。候选使用声明32高、左右12、gap8、raised/line及12/16字重500；动态模型/参数文案保留业务值，不固定为设计示例。数量、音频、视频、会话、手机/紧凑菜单、完整六态及真实业务仍待逐项验收；Composer140/80/44高度冲突未解决，Native边框/内距量化须独立参考实测并保留与Pen理想几何差值。LOCAL_PENDING不代表组合参数组或完整首页已完成，当前runtimeVerified=false。 当前Pen另由新鲜MCP及resolved实例确认cn8ps/plE7w、p3pCC/MO8p2数量默认表面均48×32、内层r8/raised/透明描边、左右12及24×16文字槽、12/16/500 muted，图标禁用。仅准备>=48rem、primary pointer:fine（含fine+any-pointer:coarse混合设备）的Home直接工具栏48×32默认视觉样式；xN仍读真实outputCount，既有hover/active/open语义与菜单逻辑保留。混合设备通过居中透明::after保持44高命中区（48宽视觉已满足44），不把44透明命中误称32视觉；primary-coarse及手机More沿既有44兼容，不称Pen像素验收。旧运行fineDefault=0仅证明兼容路径；v4新视觉/命中及完整状态仍待真实验收。",
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-30",
+        "bindingStatus": "bound-default-model-image-and-fine-count-only",
+        "scopeCoverage": "partial-default-model-image-and-fine-count-only",
+        "scope": "Current Desktop/Web default model/image tools plus Home direct-toolbar count default source binding; >=48rem primary-fine including hybrid has48x32 visual and hybrid44 transparent hit; primary-coarse and phone compatibility only; v4 runtime pending",
+        "sourceNodeIds": [
+          "P8rRKb",
+          "m2XIE",
+          "mZetw",
+          "xkHXq",
+          "RWAxT",
+          "nU43F",
+          "cn8ps",
+          "plE7w",
+          "p3pCC",
+          "MO8p2"
+        ],
+        "snapshotSha256": "4091d26555eee726e8096f7dd16bc548f74b7a1cf2accdd12d8d1cbf1756b3c6",
+        "missing": [
+          "Count coarse/phone/compact design fidelity, audio/voice, video and conversation tools remain outside this partial binding; count default fine-pointer source is now bound but runtime remains pending.",
+          "Complete default/hover/active/focus/disabled/open states, real model selection/image parameters/shared draft/menu interactions and Native/Web runtime remain unverified.",
+          "Pen Composer shell140/editor80/toolbar44 height conflict remains unresolved; existing152/48 compatibility is not Pen height acceptance.",
+          "Native declared1px stroke/12px inset can produce quantized computed/layout observations; independently compare literal references and preserve actual-versus-Pen ideal deltas, not an exact-Pen geometry claim."
+        ],
+        "evidence": ".tmp/output/2026-11-30-pen-home-tools/fresh-tools-before-implementation-mcp.json",
+        "runtimeVerified": false,
+        "additionalEvidence": [
+          {
+            "path": ".tmp/output/2026-11-30-pen-home-count/fresh-count-source-mcp.json",
+            "sha256": "0ff8f1cbbc9124c687cbbece1245dae6a3108d1bca90132089968e5ceaaade58"
+          },
+          {
+            "path": ".tmp/output/2026-11-30-pen-home-count/fresh-count-resolved-mcp.json",
+            "sha256": "d34bbc686384e4bb22c80b875ca4a5e3b17ede08fa9b600399cb9392d2d6cd7a"
+          }
+        ]
+      },
+      "pen": {
+        "page": "04 · 页面模板与响应式对照",
+        "nodeId": "P8rRKb"
+      },
+      "priorSourceAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "missing-dedicated-source",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Candidate fragments only; no component binding",
+        "sourceNodeIds": ["cmpf_5d"],
+        "snapshotSha256": "c4beb1cfff7a24c03d92b30d79658eab66895c306d03a472f6b8664934a62077",
+        "missing": [
+          "当前母件未直接展示旧首页媒体参数组；本地媒体参数、同一草稿/收缩菜单及未配置状态待核对。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-05/06 read: media parameters and count; conversation retains extensions/mode. No unconfigured provider or audio parameter edit is presented as ready. 2026-11-06 mobile 719:11857 uses add/model/more/send, all tools share one parent menu and draft."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "task-entry",
       "name": "任务列表入口",
       "figma": {
         "page": "03-components",
-        "nodeId": "431:62948"
+        "nodeId": "431:62948",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -386,15 +1445,39 @@
         ]
       },
       "tokens": ["--kk-task-trigger"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-06 get_design_context9:818: visual32/glyph20, left8/gap8/right12, 44 transparent hit. Real task list/popover retained; selected/disabled N/A for this always-available local entry."
+      "status": "LOCAL_PENDING",
+      "notes": "36高任务/保存组合：32任务触发，保存反馈只读非按钮。 本地任务按钮、保存状态语义及展开队列需核对；任务九态与六徽章冲突另行处理。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "z9RB4A"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["z9RB4A", "YOARo"],
+        "snapshotSha256": "8e0585c5c7c44e40139372fe4d90a1054c1bf3484d72be7ba4c8c2dd8413070a",
+        "missing": [
+          "本地任务按钮、保存状态语义及展开队列需核对；任务九态与六徽章冲突另行处理。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-06 get_design_context9:818: visual32/glyph20, left8/gap8/right12, 44 transparent hit. Real task list/popover retained; selected/disabled N/A for this always-available local entry."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "conversation-panel",
       "name": "工作台对话面板",
       "figma": {
         "page": "03-components",
-        "nodeId": "2053:41685"
+        "nodeId": "2053:41685",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -405,15 +1488,39 @@
         ]
       },
       "tokens": ["--kk-conversation-panel"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-06 live9:818/655:141066: default472, inset top15/right16/bottom17, padding12 gap12 R16. User resize override retained; short-screen and full-state acceptance pending."
+      "status": "LOCAL_PENDING",
+      "notes": "472宽协作对话栏，消息内部滚动，直接文本语音输入和按需会话设置。 各Agent/API/Google分支、独立草稿、用户调宽、只读/失败/未配置与短屏待验。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "C5yCOp"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["C5yCOp", "LYmMd"],
+        "snapshotSha256": "24482c85a412e502393460703539bcca74a4df39f9f1e7aaa84bbc67b4f83851",
+        "missing": [
+          "各Agent/API/Google分支、独立草稿、用户调宽、只读/失败/未配置与短屏待验。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-06 live9:818/655:141066: default472, inset top15/right16/bottom17, padding12 gap12 R16. User resize override retained; short-screen and full-state acceptance pending."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "task-panel-close",
       "name": "任务页头关闭控件",
       "figma": {
         "page": "03-components",
-        "nodeId": "1164:16172"
+        "nodeId": "1164:16172",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -425,15 +1532,35 @@
         ]
       },
       "tokens": ["--kk-icon"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-06 MCP verified source437:64052 via1196:25545, close1164:16172 is32 control/glyph16. Historical Description32/20 conflict was corrected in Figma first and read back. TaskDetail reuses only this close control; independent full detail source and acceptance remain pending."
+      "status": "DESIGN_PENDING",
+      "notes": "任务队列/执行详情及通用32图标按钮存在，但未定位当前任务弹层关闭专用实例。 缺任务弹层关闭来源与列表/详情退出行为；不以对话关闭或任意IconBtn伪绑定。 当前Pen来源核验不等于本地或运行验收完成。",
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "missing-dedicated-source",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Candidate fragments only; no component binding",
+        "sourceNodeIds": ["YOARo", "EaTKL", "UZL07"],
+        "snapshotSha256": "e4fcdb7e5806c0e7c107f39991c2250fd33f767efe6cc391f3e78f21d83e969b",
+        "missing": [
+          "缺任务弹层关闭来源与列表/详情退出行为；不以对话关闭或任意IconBtn伪绑定。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-06 MCP verified source437:64052 via1196:25545, close1164:16172 is32 control/glyph16. Historical Description32/20 conflict was corrected in Figma first and read back. TaskDetail reuses only this close control; independent full detail source and acceptance remain pending."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "home-visual-assets",
       "name": "首页封面与设计字体",
       "figma": {
         "page": "04-desktop",
-        "nodeId": "9:3"
+        "nodeId": "9:3",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -443,19 +1570,44 @@
           "public/design/figma/home-inspiration-product.png",
           "public/design/figma/home-inspiration-mv.png",
           "public/fonts/source-han-sans/SourceHanSansCN-VF.otf.woff2",
-          "public/design/figma/logo-hero.svg"
+          "public/design/figma/logo-hero.svg",
+          "public/fonts/noto-sans-sc/NotoSansSC-VF.woff2"
         ]
       },
       "tokens": ["--kk-font-sans"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-06 MCP get_design_context9:3 and 949:35855/35863/35871 source948:23239: city/product/stage covers use exact assets. Existing city asset byte-identical and reused. Source Han Sans CN VF is bundled from Adobe, rather than silently falling back. Only asset/font gap addressed; complete card structure, actions and pixel parity remain pending. Current hero655:140742 uses exact64 SVG asset; previous bordered logo replaced. Runtime font and images verified via MCP/CDP; full card/whole-page pixel/state acceptance still pending."
+      "status": "LOCAL_PENDING",
+      "notes": "当前灵感卡为相机摄影图、标题/类型/复用操作；自有品牌40/24独立来源。 旧城市/产品/MV字节一致仅为历史证据；当前图片引用、主Logo、字体、卡片动作与整页像素待核验。 当前Pen来源核验不等于本地或运行验收完成。 字体局部范围：当前Pen kk-font=Noto Sans SC；采用真实Noto Sans SC 2.004-H2（100–900）独立face与Noto优先声明，SourceHan原face及资源保留回退。Native/Web实际加载与绘制仍待核验；封面、主Logo、整页像素和完整六态不据此通过。 范围仅主应用共享字体族；director独立stage、context-menu键帽Inter、代码mono与Canvas/SVG/导出各自字体未纳入本项，不宣称全部页面或导出统一。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "kQVlO"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["kQVlO", "pw_h", "X3hx5D", "JZ44z"],
+        "snapshotSha256": "bd13e937963066b82d61633652723c5fb399046636ed3c0ea3ee8898764572c3",
+        "missing": [
+          "旧城市/产品/MV字节一致仅为历史证据；当前图片引用、主Logo、字体、卡片动作与整页像素待核验。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-06 MCP get_design_context9:3 and 949:35855/35863/35871 source948:23239: city/product/stage covers use exact assets. Existing city asset byte-identical and reused. Source Han Sans CN VF is bundled from Adobe, rather than silently falling back. Only asset/font gap addressed; complete card structure, actions and pixel parity remain pending. Current hero655:140742 uses exact64 SVG asset; previous bordered logo replaced. Runtime font and images verified via MCP/CDP; full card/whole-page pixel/state acceptance still pending."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "settings-network",
       "name": "网络与代理设置",
       "figma": {
         "page": "04-desktop",
-        "nodeId": "47:926"
+        "nodeId": "47:926",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -465,15 +1617,39 @@
         ]
       },
       "tokens": ["--kk-settings", "--kk-space"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-06: guide214:703; flat groups655:143029/036/046 and command655:143044. Preserve real Companion behavior and all business text; dynamic heights are not fixed."
+      "status": "LOCAL_PENDING",
+      "notes": "当前网络/代理680内容与手动代理表单600来源；诊断/超时/失败重试独立。 旧map只列路由文件，真实NetworkSettingsPage需同步登记；Companion/诊断错误与保存状态待验。 BpAQr在Pen context标为design-fixture-not-current-runtime；现有Desktop手动代理是单proxyUrl，不能称已实现多字段测试/保存表单。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "v26Qv"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["v26Qv", "BpAQr"],
+        "snapshotSha256": "842b7df7a256a5e55df4570745a65f4c1f86489902ea907217061f2f3f8c4034",
+        "missing": [
+          "旧map只列路由文件，真实NetworkSettingsPage需同步登记；Companion/诊断错误与保存状态待验。 BpAQr在Pen context标为design-fixture-not-current-runtime；现有Desktop手动代理是单proxyUrl，不能称已实现多字段测试/保存表单。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-06: guide214:703; flat groups655:143029/036/046 and command655:143044. Preserve real Companion behavior and all business text; dynamic heights are not fixed."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "mobile-settings",
       "name": "独立手机设置",
       "figma": {
         "page": "05-mobile",
-        "nodeId": "106:5650"
+        "nodeId": "106:5650",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -487,15 +1663,40 @@
         ]
       },
       "tokens": ["--kk-bg-app", "--kk-text-primary", "--kk-control"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-06 light106:5650/dark770:97841 current context/variables: settings groups flat; theme controls idle/selected,R8,48h. Existing native JSON compiler retained; other palette roles, typography/full-page pixels and physical-device acceptance are not claimed. Advanced design-state conflict preserves current business controls."
+      "status": "DESIGN_PENDING",
+      "notes": "04手机设置首页390×962与通用390×844独立来源；不借用Desktop窄窗替代。 仅设计定位；Desktop→Web→Mobile，RN真机键盘/返回/深浅/44命中尚未验收。 AccountStorage/Access/Advanced子页设计来源尚未核对，首页/通用页不能代替。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "04-pages",
+        "nodeId": "G7AZI"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "partial-overview",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["G7AZI", "xdzaJ"],
+        "snapshotSha256": "82c5b6c4ca9242da9c82cc7fa5a7b4031639668e504366eaeaca7978b9ec6e5e",
+        "missing": [
+          "仅设计定位；Desktop→Web→Mobile，RN真机键盘/返回/深浅/44命中尚未验收。 AccountStorage/Access/Advanced子页设计来源尚未核对，首页/通用页不能代替。",
+          "AccountStorage/Access/Advanced子页尚未取得对应设计来源；当前仅手机分类首页与通用页，不代表其余子页设计就绪。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-06 light106:5650/dark770:97841 current context/variables: settings groups flat; theme controls idle/selected,R8,48h. Existing native JSON compiler retained; other palette roles, typography/full-page pixels and physical-device acceptance are not claimed. Advanced design-state conflict preserves current business controls."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "settings-inline-select",
       "name": "贴内容下拉 / Hug Dropdown",
       "figma": {
         "page": "04-desktop",
-        "nodeId": "655:142612"
+        "nodeId": "655:142612",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -505,15 +1706,39 @@
         ]
       },
       "tokens": ["--kk-select-hug"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-09 read 47:184 / 655:142612: h32, pad4, gap4, radius8, 12/16 Medium, 12px chevron, width hugs the selected label. Native select stays for value and keyboard. Hover/focus/disabled consume the shell. Selected N/A on the closed control. Active is the open platform list."
+      "status": "LOCAL_PENDING",
+      "notes": "32下拉触发器，12图标与12/16文案；仅绑定关闭触发壳。 本地保留原生select和键盘；平台展开列表不是Pen自绘列表，hover/active/focus/disabled需分别核验。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "O4QUN"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["O4QUN"],
+        "snapshotSha256": "480e9e31f26850a56d0fcd1b100b25069da01d53f2ec3b4f9a60e8c7a3af0c9f",
+        "missing": [
+          "本地保留原生select和键盘；平台展开列表不是Pen自绘列表，hover/active/focus/disabled需分别核验。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-09 read 47:184 / 655:142612: h32, pad4, gap4, radius8, 12/16 Medium, 12px chevron, width hugs the selected label. Native select stays for value and keyboard. Hover/focus/disabled consume the shell. Selected N/A on the closed control. Active is the open platform list."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "settings-stepper",
       "name": "设置步进器 / Settings Stepper",
       "figma": {
         "page": "04-desktop",
-        "nodeId": "655:142641"
+        "nodeId": "655:142641",
+        "role": "legacy-reference"
       },
       "local": {
         "paths": [
@@ -523,98 +1748,485 @@
         ]
       },
       "tokens": ["--kk-settings-stepper"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-09 read 655:142641: outer 134x32, value 16/24 Medium (dark 460), glyphs 16. Hover/active/focus/disabled on the step buttons. Selected N/A."
+      "status": "LOCAL_PENDING",
+      "notes": "当前Pen t8Wxd：外壳160×40、减/加32×32、可编辑数字高32。已按源同步内距12、间距8、普通字重和文字加减号，并修复窄窗旧通用CSS覆盖。2026-11-30本地候选Web真深浅8组及隔离Native真深浅8组通过尺寸、步进、边界禁用、键盘焦点与持久化，Pen00/CERkQ已标注。证据：.tmp/output/2026-11-29-pen-ui-items/stepper-web.json；.tmp/output/2026-11-29-stepper-native/acceptance-index.json。尚未完成六态/触控和安装交付，保留LOCAL_PENDING；不得据本项升级整个设置模块。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "t8Wxd"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["t8Wxd", "kKk2I"],
+        "snapshotSha256": "36dcb9f43eb23b51903c43a8881d3a1c12d900fad0bd482fad88978c74483872",
+        "missing": [
+          "本地134×32与当前Pen160×40不同，边界禁用、键盘数字及焦点需同步；不是缺设计，禁止沿用旧Figma尺寸。 外壳40、数字32、加减32须分开核对；当前按钮100%会跟随外高，不能只改外壳token。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-09 read 655:142641: outer 134x32, value 16/24 Medium (dark 460), glyphs 16. Hover/active/focus/disabled on the step buttons. Selected N/A."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "settings-shortcuts",
       "name": "快捷键设置页",
-      "figma": { "page": "04-desktop", "nodeId": "47:372" },
-      "local": { "paths": ["src/components/settings/ShortcutsManagementPage.tsx", "src/components/settings/settings.css"] },
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "47:372",
+        "role": "legacy-reference"
+      },
+      "local": {
+        "paths": [
+          "src/components/settings/ShortcutsManagementPage.tsx",
+          "src/components/settings/settings.css"
+        ]
+      },
       "tokens": ["--kk-settings", "--kk-space"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-10 Figma-first pass removed the duplicate usage card and made the body scrollable. Local parity is still pending."
+      "status": "LOCAL_PENDING",
+      "notes": "当前快捷键管理与冲突提示独立来源，冲突保留原绑定不自动覆盖。 搜索空态、录制/保留键/冲突、恢复确认与滚动待验。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "J3SeF"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["J3SeF", "KDVbq"],
+        "snapshotSha256": "23469dd1b4add572c04f08404644a0446feac952b66356a18bafd93169da1fc5",
+        "missing": ["搜索空态、录制/保留键/冲突、恢复确认与滚动待验。"],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-10 Figma-first pass removed the duplicate usage card and made the body scrollable. Local parity is still pending."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "settings-model-access",
       "name": "模型接入设置页",
-      "figma": { "page": "04-desktop", "nodeId": "65:735" },
-      "local": { "paths": ["src/components/settings/ModelAccessSettings.tsx", "src/components/settings/ProviderProfileFields.tsx", "src/components/settings/ProviderSettingsActions.tsx", "src/components/settings/settings.css"] },
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "65:735",
+        "role": "legacy-reference"
+      },
+      "local": {
+        "paths": [
+          "src/components/settings/ModelAccessSettings.tsx",
+          "src/components/settings/ProviderProfileFields.tsx",
+          "src/components/settings/ProviderSettingsActions.tsx",
+          "src/components/settings/settings.css"
+        ]
+      },
       "tokens": ["--kk-settings", "--kk-input", "--kk-button"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-10 Figma-first pass: 1120x700 viewport, OAuth hidden, advanced connection fields and example data removed from the first view, save/test actions retained. Local parity is still pending."
+      "status": "LOCAL_PENDING",
+      "notes": "当前连接AI提供商总览含已连接/渠道入口；API/CLI/连接状态母件分别回读。 四渠道详情、模型开关、loading/失败/取消/撤销和真实凭据持久化待验；旧OAuth隐藏说明过期。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "S0tP2"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["S0tP2", "j9vkPy", "bIgHz", "s2Lmvj"],
+        "snapshotSha256": "76629e31d16d55b233a535cc7f03b28dd8f86974d6f6f30f0f2ecb54823d99a5",
+        "missing": [
+          "四渠道详情、模型开关、loading/失败/取消/撤销和真实凭据持久化待验；旧OAuth隐藏说明过期。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-10 Figma-first pass: 1120x700 viewport, OAuth hidden, advanced connection fields and example data removed from the first view, save/test actions retained. Local parity is still pending."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "settings-gemini-cli",
       "name": "Gemini CLI 接入状态",
-      "figma": { "page": "04-desktop", "nodeId": "47:2350" },
-      "local": { "paths": ["src/components/settings/GoogleConnectionSettings.tsx", "src/components/settings/NativeCliControls.tsx", "src/components/settings/settings.css"] },
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "47:2350",
+        "role": "legacy-reference"
+      },
+      "local": {
+        "paths": [
+          "src/components/settings/GoogleConnectionSettings.tsx",
+          "src/components/settings/NativeCliControls.tsx",
+          "src/components/settings/settings.css"
+        ]
+      },
       "tokens": ["--kk-settings", "--kk-input", "--kk-button"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-10 Figma-first progressive disclosure: summary/status/bridge/actions remain visible; install/login/bridge commands move to the expanded usage state. Local parity is still pending."
+      "status": "DESIGN_PENDING",
+      "notes": "当前通用CLI接入可选择CLI工具、检查安装、路径与授权指引；无Gemini专用安装/登录/桥管理全态。 缺Gemini管理组合；代码命令常显与旧notes折叠冲突，不能由通用CLI母件裁决。 当前Pen来源核验不等于本地或运行验收完成。",
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "missing-dedicated-source",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Candidate fragments only; no component binding",
+        "sourceNodeIds": ["bIgHz"],
+        "snapshotSha256": "8cf350f26fe9c6dc46b04df5a0ac7e9212895be57ec2042f8e411c6a66264291",
+        "missing": [
+          "缺Gemini管理组合；代码命令常显与旧notes折叠冲突，不能由通用CLI母件裁决。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-10 Figma-first progressive disclosure: summary/status/bridge/actions remain visible; install/login/bridge commands move to the expanded usage state. Local parity is still pending."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "settings-memory",
       "name": "记忆管理设置页",
-      "figma": { "page": "04-desktop", "nodeId": "47:738" },
-      "local": { "paths": ["src/components/settings/MemorySettingsSection.tsx", "src/components/settings/settings.css"] },
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "47:738",
+        "role": "legacy-reference"
+      },
+      "local": {
+        "paths": [
+          "src/components/settings/MemorySettingsSection.tsx",
+          "src/components/settings/settings.css"
+        ]
+      },
       "tokens": ["--kk-settings", "--kk-space"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-10 Figma-first pass removed the duplicate usage card. Memory extraction/storage controls still require a dedicated design state before local sync."
+      "status": "LOCAL_PENDING",
+      "notes": "当前记忆面板有使用开关、作用域、列表入口、导出、共享目录与手动提炼组合。 权限拒绝、提炼失败、持久化失败保选择和身份重置仍待验，不能因一个开关通过整页。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "zfaxe"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["zfaxe", "SyzG7", "F0fMLS", "Ci7Gg"],
+        "snapshotSha256": "a4320108d7a2b186b4ae8ab3184bd98f298dce4084b4238d42c5f310d5c25256",
+        "missing": [
+          "权限拒绝、提炼失败、持久化失败保选择和身份重置仍待验，不能因一个开关通过整页。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-10 Figma-first pass removed the duplicate usage card. Memory extraction/storage controls still require a dedicated design state before local sync."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "settings-memory-review",
       "name": "记忆列表与审阅",
-      "figma": { "page": "04-desktop", "nodeId": "4750:70224" },
-      "local": { "paths": ["src/components/settings/MemoryRecordsList.tsx", "src/components/settings/settings.css"] },
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "4750:70224",
+        "role": "legacy-reference"
+      },
+      "local": {
+        "paths": [
+          "src/components/settings/MemoryRecordsList.tsx",
+          "src/components/settings/settings.css"
+        ]
+      },
       "tokens": ["--kk-settings", "--kk-input", "--kk-hit-touch"],
-      "status": "FIGMA_READY",
-      "notes": "Narrow state 4750:70264. Review, edit and restore reuse the shared action button and embedded multiline input variants."
+      "status": "DESIGN_PENDING",
+      "notes": "当前只有管理记忆入口与通用多行输入；未定位列表审阅/编辑/已删除/恢复完整设计态。 缺审阅来源、编辑保存取消、删除确认与恢复专用组合；旧窄态Figma不可替代。 当前Pen来源核验不等于本地或运行验收完成。",
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "missing-dedicated-source",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Candidate fragments only; no component binding",
+        "sourceNodeIds": ["zfaxe", "T2uhZ"],
+        "snapshotSha256": "09fba2acb4ee31afcc92ae7bc733df52e7fcf2ec62c68e38fa7dc102b07ed1e4",
+        "missing": [
+          "缺审阅来源、编辑保存取消、删除确认与恢复专用组合；旧窄态Figma不可替代。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "Narrow state 4750:70264. Review, edit and restore reuse the shared action button and embedded multiline input variants."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "settings-extensions",
       "name": "扩展与 MCP 设置页",
-      "figma": { "page": "04-desktop", "nodeId": "47:822" },
-      "local": { "paths": ["src/components/settings/ExtensionsSettings.tsx", "src/components/settings/McpSettings.tsx", "src/components/settings/InboundMcpSettings.tsx", "src/components/settings/InboundMcpTargets.tsx", "src/components/settings/SkillsSettings.tsx", "src/components/settings/settings.css"] },
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "47:822",
+        "role": "legacy-reference"
+      },
+      "local": {
+        "paths": [
+          "src/components/settings/ExtensionsSettings.tsx",
+          "src/components/settings/McpSettings.tsx",
+          "src/components/settings/InboundMcpSettings.tsx",
+          "src/components/settings/InboundMcpTargets.tsx",
+          "src/components/settings/SkillsSettings.tsx",
+          "src/components/settings/settings.css"
+        ]
+      },
       "tokens": ["--kk-settings", "--kk-tabs", "--kk-button"],
-      "status": "FIGMA_READY",
-      "notes": "Desktop inbound MCP pairing uses Pen master C3d5GZ and its available and paired states vhWl6 and vaHTf. The runtime uses the shared settings rows and secondary actions."
+      "status": "DESIGN_PENDING",
+      "notes": "当前扩展/MCP总览含Skills、插件、MCP管理入口和运行前询问开关。 旧C3d5GZ/vhWl6/vaHTf三节点均不存在；入站配对/撤销/错误与各详情页设计需补，不能用总览覆盖。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "I9rjj"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "partial-overview",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["I9rjj"],
+        "snapshotSha256": "d8b6fd76a180231bf2407875220e1b4a83072b173ee370bdbfa2d3ababeed2e9",
+        "missing": [
+          "旧C3d5GZ/vhWl6/vaHTf三节点均不存在；入站配对/撤销/错误与各详情页设计需补，不能用总览覆盖。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "Desktop inbound MCP pairing uses Pen master C3d5GZ and its available and paired states vhWl6 and vaHTf. The runtime uses the shared settings rows and secondary actions."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "settings-storage",
       "name": "数据管理设置页",
-      "figma": { "page": "04-desktop", "nodeId": "47:1051" },
-      "local": { "paths": ["src/components/settings/StorageOverview.tsx", "src/features/projects/ProjectPackageActions.tsx", "src/components/settings/settings.css"] },
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "47:1051",
+        "role": "legacy-reference"
+      },
+      "local": {
+        "paths": [
+          "src/components/settings/StorageOverview.tsx",
+          "src/features/projects/ProjectPackageActions.tsx",
+          "src/components/settings/settings.css"
+        ]
+      },
       "tokens": ["--kk-settings", "--kk-card", "--kk-button"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-10 Figma-first pass removed path/cache placeholder rows, shortened the note, and brought project backup/restore into the visible flow. Local parity is still pending."
+      "status": "LOCAL_PENDING",
+      "notes": "数据与存储680内容：保存位置、项目备份、恢复、缓存和删除入口。 本机路径/浏览器估算、展开内容、备份/恢复及失败结果待验，不能用默认页面证明真实操作。 Pen有缓存清理与删除全部项目入口，当前StorageOverview仅用量/保存位置等；备份子组件不证明这两项已实现。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "wbHh4"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["wbHh4"],
+        "snapshotSha256": "d12b15760e2cd4111552501d9316947beedbe8dc44c3d5240faa790088efdfc8",
+        "missing": [
+          "本机路径/浏览器估算、展开内容、备份/恢复及失败结果待验，不能用默认页面证明真实操作。 Pen有缓存清理与删除全部项目入口，当前StorageOverview仅用量/保存位置等；备份子组件不证明这两项已实现。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-10 Figma-first pass removed path/cache placeholder rows, shortened the note, and brought project backup/restore into the visible flow. Local parity is still pending."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "settings-updates",
       "name": "软件更新设置页",
-      "figma": { "page": "04-desktop", "nodeId": "47:594" },
-      "local": { "paths": ["src/components/settings/AppUpdatePage.tsx", "src/components/settings/settings.css"] },
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "47:594",
+        "role": "legacy-reference"
+      },
+      "local": {
+        "paths": [
+          "src/components/settings/AppUpdatePage.tsx",
+          "src/components/settings/settings.css"
+        ]
+      },
       "tokens": ["--kk-settings", "--kk-card"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-10 Figma-first pass removed disabled/unverified update controls and history placeholders. Local parity is still pending."
+      "status": "LOCAL_PENDING",
+      "notes": "软件更新母件区分检查/下载/安装，版本和发行说明，更新偏好独立。 签名updater/安装链接取决于真实能力，FEAT-051状态不因页面来源升级；错误和恢复待验。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "pQjSj"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["pQjSj"],
+        "snapshotSha256": "8eeace75b6d7cfcf6a0d5da3515a7339e60568764e46c32af2dd97dd3e01150f",
+        "missing": [
+          "签名updater/安装链接取决于真实能力，FEAT-051状态不因页面来源升级；错误和恢复待验。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-10 Figma-first pass removed disabled/unverified update controls and history placeholders. Local parity is still pending."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "settings-account",
       "name": "个人主页与用量设置页",
-      "figma": { "page": "04-desktop", "nodeId": "66:904" },
-      "local": { "paths": ["src/components/settings/ProfileUsagePage.tsx", "src/components/settings/settings.css"] },
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "66:904",
+        "role": "legacy-reference"
+      },
+      "local": {
+        "paths": [
+          "src/components/settings/ProfileUsagePage.tsx",
+          "src/components/settings/settings.css"
+        ]
+      },
       "tokens": ["--kk-settings", "--kk-card"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-10 Figma-first pass removed the unconnected cloud-account action. Local parity is still pending."
+      "status": "LOCAL_PENDING",
+      "notes": "个人资料母件与套餐/用量独立，当前默认展示未登录和前往登录；本地使用无需登录。 代码云入口受flag隐藏；需明确登录能力禁用理由，个人资料编辑/保存与真实计费分开验证。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "n6gXFS"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["n6gXFS", "e2Zfw"],
+        "snapshotSha256": "88d3d0a834b37bcd33f32e73cc24f121d2ef7c2d78cdd58ace993ff51bd43e79",
+        "missing": [
+          "代码云入口受flag隐藏；需明确登录能力禁用理由，个人资料编辑/保存与真实计费分开验证。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-10 Figma-first pass removed the unconnected cloud-account action. Local parity is still pending."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
     },
     {
       "id": "settings-security",
       "name": "安全中心设置页",
-      "figma": { "page": "04-desktop", "nodeId": "47:1214" },
-      "local": { "paths": ["src/components/settings/SecuritySettings.tsx", "src/components/settings/settings.css"] },
+      "figma": {
+        "page": "04-desktop",
+        "nodeId": "47:1214",
+        "role": "legacy-reference"
+      },
+      "local": {
+        "paths": [
+          "src/components/settings/SecuritySettings.tsx",
+          "src/components/settings/settings.css"
+        ]
+      },
       "tokens": ["--kk-settings", "--kk-card"],
-      "status": "FIGMA_READY",
-      "notes": "2026-11-10 Figma-first pass removed the duplicate usage card. Local parity is still pending."
+      "status": "LOCAL_PENDING",
+      "notes": "诊断数据、本机读取按次授权、连接凭据和扩展权限来源；不是一组虚构安全开关。 Web/Desktop事实说明、导航/权限/清除反馈与错误待核对，selected按适用性记录。 当前首项为本机数据/查看存储，Pen首项为诊断数据；内容差异不能用导航来源掩盖。 当前Pen来源核验不等于本地或运行验收完成。",
+      "pen": {
+        "page": "03-components",
+        "nodeId": "g22cg0"
+      },
+      "designAudit": {
+        "authority": "pen",
+        "source": "design/kk-design.pen",
+        "auditedAt": "2026-11-29",
+        "bindingStatus": "bound-source-only",
+        "scopeCoverage": "partial-source-audit-only",
+        "scope": "Current source node/structure readback only",
+        "sourceNodeIds": ["g22cg0"],
+        "snapshotSha256": "d3eb056c780ad17c6f7e061708d05f325b6180f9c8f5b167ae3b4113585fa8ec",
+        "missing": [
+          "Web/Desktop事实说明、导航/权限/清除反馈与错误待核对，selected按适用性记录。 当前首项为本机数据/查看存储，Pen首项为诊断数据；内容差异不能用导航来源掩盖。"
+        ],
+        "previous": {
+          "status": "FIGMA_READY",
+          "notes": "2026-11-10 Figma-first pass removed the duplicate usage card. Local parity is still pending."
+        },
+        "evidence": ".tmp/output/2026-11-29-pen-binding-migration/audit.md",
+        "runtimeVerified": false
+      }
+    },
+    {
+      "id": "home-compact-responsive",
+      "name": "窄窗网页首页组合",
+      "pen": {
+        "page": "04 · 页面模板与响应式对照",
+        "nodeId": "P3hwq"
+      },
+      "local": {
+        "paths": [
+          "src/components/StartPage.tsx",
+          "src/styles/compact-shell.css",
+          "src/styles/tokens.css"
+        ]
+      },
+      "tokens": ["--kk-compact-home", "--kk-compact-shell"],
+      "status": "LOCAL_PENDING",
+      "notes": "2026-11-30已核验局部：390×844下12外距、16内距、24段距、24/36左标题、14/20说明；无附件默认输入334×132，长草稿自然增高；灵感卡334×312=176封面+136文案。键盘卡片填入草稿而不发送，原草稿恢复。其余宽度、整页六态、真实触控与完整首页仍待验收。证据：.tmp/output/2026-11-30-04-responsive/browser-observed.json"
+    },
+    {
+      "id": "navigation-compact-shell",
+      "name": "窄窗共享四项底栏与Web宿主外壳",
+      "pen": {
+        "page": "03 · 基础组件与业务组合",
+        "nodeId": "Lk9QN"
+      },
+      "local": {
+        "paths": [
+          "src/App.tsx",
+          "src/components/Sidebar.tsx",
+          "src/components/SidebarNavigation.tsx",
+          "src/components/useSidebarLayout.ts",
+          "src/components/UiIcon.tsx",
+          "src/styles/compact-shell.css",
+          "src/styles/tokens.css"
+        ]
+      },
+      "tokens": ["--kk-compact-nav", "--kk-compact-shell"],
+      "status": "LOCAL_PENDING",
+      "notes": "2026-11-30已核验局部：小于768的网页按宽度使用首页/对话/项目库/设置四项底栏，不依赖粗指针；366×64、52命中、20图标、11/16标签。键盘导航、对话aria-current、项目与设置入口、回首页及草稿保留通过。Web不渲染Windows顶栏，原生宿主保留原窗口操作；原生桌面交互、全态与全端矩阵未验收。证据：.tmp/output/2026-11-30-04-responsive/browser-observed.json"
     }
-  ]
+  ],
+  "designSource": {
+    "kind": "pen",
+    "file": "design/kk-design.pen",
+    "entryNodes": ["pwULo", "U2WTOM"],
+    "audit": "2026-11-29"
+  }
 }

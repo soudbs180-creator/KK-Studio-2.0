@@ -26,7 +26,11 @@
     },
     {
       "path": "THIRD-PARTY-NOTICES.txt",
-      "sha256": "1ca951b1eb583ed409d65b3b8f5031963d304f6f24531c33af7762f434bec5b9"
+      "sha256": "5dc1f6887b5520b2935a0251227c01291aa0b7b56fe0455be439a65d68b89f1d"
+    },
+    {
+      "path": "noto-sans-sc/OFL.txt",
+      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9"
     }
   ],
   "packages": [

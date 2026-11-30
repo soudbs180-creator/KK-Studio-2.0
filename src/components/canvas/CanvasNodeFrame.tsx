@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import CanvasCollectionToolbar from "./CanvasCollectionToolbar";
 import CanvasCardMenu from "./CanvasCardMenu";
 import {
@@ -63,6 +63,7 @@ export default function CanvasNodeFrame({
   const layout = cardLayout(item);
   const body = cardVisualBounds(item);
   const baseLayout = cardLayout({ ...item, canvasPresentation: undefined });
+  const baseBody = cardVisualBounds({ ...item, canvasPresentation: undefined });
   const locked = item.canvasPresentation?.locked;
   const expanded = controls.selectedNode === id;
   return (
@@ -76,6 +77,7 @@ export default function CanvasNodeFrame({
       data-body-height={body.height / layout.width}
       data-node-id={id}
       data-kind={item.kind}
+      data-media-card={(!item.plugin && !item.comfyWorkflow) || undefined}
       data-card-color={item.canvasPresentation?.color}
       data-locked={locked || undefined}
       data-selected={controls.selectedIds.has(id)}
@@ -89,12 +91,15 @@ export default function CanvasNodeFrame({
           : undefined
       }
       aria-describedby="canvas-drag-help"
-      style={{
-        left: controls.nodes[id]?.x ?? 0,
-        top: controls.nodes[id]?.y ?? 0,
-        width: layout.width,
-        height: expanded ? layout.height : layout.collapsedHeight,
-      }}
+      style={
+        {
+          left: controls.nodes[id]?.x ?? 0,
+          top: controls.nodes[id]?.y ?? 0,
+          width: layout.width,
+          height: expanded ? layout.height : layout.collapsedHeight,
+          "--canvas-card-body-top": `${baseBody.y}px`,
+        } as CSSProperties
+      }
       onDragStart={(event) => event.preventDefault()}
       onPointerDown={(event) =>
         locked

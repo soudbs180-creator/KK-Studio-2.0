@@ -73,7 +73,7 @@ export function inspectDesktopRelease(projectRoot) {
       "src-tauri",
       "target",
       "release",
-      "kk-studio.build-receipt.json",
+      "kk-design.build-receipt.json",
     ),
     needsBuild: reason !== "current",
     reason,

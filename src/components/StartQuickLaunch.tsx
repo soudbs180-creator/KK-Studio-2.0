@@ -1,4 +1,5 @@
 import UiIcon from "./UiIcon";
+import { sidebarProjectItem } from "../features/projects/index.ts";
 import type {
   CreationDraft,
   CreationProject,
@@ -111,7 +112,7 @@ export function StartRecentProjects({
     <section
       className="start-recent-section"
       aria-label="继续最近创作"
-      data-pencil-node="wiF8C"
+      data-pencil-node="j1LNi6"
     >
       <div className="start-recent-header">
         <div className="start-recent-heading">
@@ -128,8 +129,19 @@ export function StartRecentProjects({
           </button>
         )}
       </div>
-      <div className="start-recent-grid" data-pencil-node="M8lowY">
+      <div className="start-recent-grid" data-pencil-node="l100Br">
         {recent.map((project) => {
+          const visual = sidebarProjectItem(project).visual;
+          const updated = new Date(project.updatedAt);
+          const updatedLabel = Number.isNaN(updated.getTime())
+            ? undefined
+            : updated.toLocaleString("zh-CN", {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+              });
           const runningCount = project.tasks.filter(
             (task) => task.status === "running" || task.status === "queued",
           ).length;
@@ -138,21 +150,48 @@ export function StartRecentProjects({
               key={project.id}
               type="button"
               className="start-recent-card"
+              data-project-id={project.id}
               onClick={() => onOpenProject(project.id)}
             >
-              <span className="start-recent-thumb" aria-hidden="true">
-                <UiIcon name="workflow" size={16} />
+              <span
+                className={`start-recent-thumb start-recent-thumb-${visual?.kind ?? "color"}`}
+                style={
+                  visual && visual.kind !== "image"
+                    ? { background: visual.color }
+                    : undefined
+                }
+                aria-hidden="true"
+              >
+                {visual?.kind === "image" ? (
+                  <img src={visual.src} alt="" />
+                ) : visual?.kind === "chat" ? (
+                  <UiIcon name="message-square" size={20} />
+                ) : null}
               </span>
               <div className="start-recent-info">
                 <strong>{project.name || "未命名项目"}</strong>
                 <small>
                   {runningCount > 0 && (
                     <em className="start-recent-live">
-                      ● 生成中 · {runningCount}
+                      <span className="start-recent-dot" aria-hidden="true" />
+                      生成中 · {runningCount}
                     </em>
                   )}
-                  {runningCount > 0 ? " · " : ""}
-                  {project.items.length} 节点 · 自动保存
+                  {runningCount > 0 && <span aria-hidden="true">·</span>}
+                  <span className="start-recent-summary">
+                    {project.items.length} 节点
+                    {updatedLabel && (
+                      <>
+                        {" · "}
+                        <time
+                          dateTime={updated.toISOString()}
+                          title={`更新于 ${updatedLabel}`}
+                        >
+                          更新于 {updatedLabel}
+                        </time>
+                      </>
+                    )}
+                  </span>
                 </small>
               </div>
               <span className="start-recent-cta" aria-hidden="true">

@@ -3,7 +3,7 @@ import type { DemoResult } from "../../domain/canvasItems";
 import type { LayeredArtboard } from "../../domain/layeredSceneModel.ts";
 import LayeredArtworkPreview from "../canvas/LayeredArtworkPreview.tsx";
 import UiIcon from "../UiIcon";
-import { aspectRatioForDimensions } from "../../domain/mediaDimensions";
+import CanvasAudioPlayer from "./CanvasAudioPlayer";
 import { useCanvasMediaContent } from "../canvas/useCanvasMediaContent";
 
 export default function ResultPreview({
@@ -17,6 +17,8 @@ export default function ResultPreview({
   onContentReadyChange,
   previewError = false,
   onPreviewError,
+  editable,
+  onTextChange,
 }: {
   result: DemoResult;
   artboard?: LayeredArtboard;
@@ -28,6 +30,8 @@ export default function ResultPreview({
   onContentReadyChange?: (ready: boolean) => void;
   previewError?: boolean;
   onPreviewError?: (failed: boolean) => void;
+  editable?: boolean;
+  onTextChange?: (text: string) => void;
 }) {
   const image = useRef<HTMLImageElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -41,7 +45,9 @@ export default function ResultPreview({
     result.kind === "video" || result.kind === "audio"
       ? result.src
       : result.poster || result.src,
-    onContentReadyChange,
+    result.kind === "audio" || result.kind === "text"
+      ? undefined
+      : onContentReadyChange,
   );
   useLayoutEffect(() => {
     const media = mediaRef.current;
@@ -62,6 +68,29 @@ export default function ResultPreview({
     onContentReadyChange?.(false);
     onPreviewError?.(true);
   };
+  if (result.kind === "audio")
+    return (
+      <CanvasAudioPlayer
+        source={result.src}
+        title={title}
+        onReady={onContentReadyChange}
+        onError={failed}
+      />
+    );
+  if (result.kind === "text")
+    return (
+      <textarea
+        className="canvas-card-text"
+        aria-label="画布文本"
+        value={result.text ?? ""}
+        readOnly={!editable}
+        maxLength={4000}
+        onPointerDown={(event) => {
+          if (editable) event.stopPropagation();
+        }}
+        onChange={(event) => onTextChange?.(event.target.value)}
+      />
+    );
   const content = (
     <>
       {result.kind === "video" ? (
@@ -74,8 +103,7 @@ export default function ResultPreview({
           onLoadedMetadata={loaded}
           onError={failed}
         />
-      ) : result.kind !== "audio" &&
-        (result.poster || result.kind === "image") ? (
+      ) : (
         <img
           ref={image}
           src={result.poster ?? result.src}
@@ -95,31 +123,10 @@ export default function ResultPreview({
           }}
           onError={failed}
         />
-      ) : result.kind === "audio" ? (
-        <>
-          <audio
-            ref={audio}
-            src={result.src}
-            hidden
-            preload="metadata"
-            onLoadedMetadata={loaded}
-            onError={failed}
-          />
-          <div className="demo-wave" aria-hidden="true">
-            {Array.from({ length: 27 }, (_, i) => (
-              <i key={i} style={{ height: `${18 + ((i * 19) % 51)}px` }} />
-            ))}
-          </div>
-        </>
-      ) : (
-        <p>{result.text}</p>
       )}
       {result.kind !== "image" && (
         <span className="demo-preview-hint">
-          <UiIcon name={result.kind === "audio" ? "audio" : "preview"} />
-          {result.kind === "video" || result.kind === "audio"
-            ? "打开播放"
-            : "打开预览"}
+          <UiIcon name="play" size={16} />
         </span>
       )}
     </>
@@ -128,12 +135,6 @@ export default function ResultPreview({
     result.kind === "image" ? (
       <div
         className="demo-result-preview is-image"
-        style={{
-          aspectRatio: aspectRatioForDimensions(
-            mediaWidth ?? 1,
-            mediaHeight ?? 1,
-          ),
-        }}
         onDoubleClick={(event) => {
           event.stopPropagation();
           if (!previewError) onPreview();

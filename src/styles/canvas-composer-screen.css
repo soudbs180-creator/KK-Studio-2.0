@@ -1,26 +1,27 @@
-/* The same node-owned editor stays in the canvas inert boundary on phones. */
+/* Pen cmpf_1 / cmpf_2h: keep the node-owned editor outside the zoomed stage. */
 .canvas-composer-screen.creation-composer {
-  position: fixed;
+  position: absolute;
   inset: auto auto
     calc(
       var(--kk-canvas-screen-editor-bottom) + env(safe-area-inset-bottom, 0px)
     )
-    50%;
+    calc(var(--canvas-usable-width, 100%) / 2);
   width: min(
     var(--kk-canvas-screen-editor-width),
-    calc(100vw - 2 * var(--kk-space-4))
+    calc(var(--canvas-usable-width, 100%) - 2 * var(--kk-workspace-gap))
   );
   height: auto;
+  min-height: var(--kk-canvas-screen-editor-min-height);
   max-height: min(
     var(--kk-canvas-screen-editor-max-height),
     var(--canvas-screen-available-height, 100dvh)
   );
   transform: translateX(-50%);
   animation-name: backdrop-enter;
-  padding: var(--kk-space-4);
+  padding: var(--kk-space-3);
   display: flex;
   flex-direction: column;
-  gap: var(--kk-space-3);
+  gap: var(--kk-canvas-empty-gap);
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: auto;
@@ -35,11 +36,13 @@
 .canvas-composer-screen.expanded:has(.reference-slots) textarea {
   position: static;
   width: 100%;
-  height: calc(4 * var(--kk-line-body));
-  min-height: calc(4 * var(--kk-line-body));
+  height: var(--kk-canvas-screen-editor-text-height);
+  min-height: var(--kk-canvas-screen-editor-text-height);
   font-size: var(--kk-font-body);
   line-height: var(--kk-line-body);
   flex-shrink: 0;
+  /* Auto-fit reads scrollHeight immediately after resetting the input height. */
+  transition: none;
 }
 .canvas-composer-screen.expanded textarea,
 .canvas-composer-screen.expanded:has(.reference-slots) textarea {

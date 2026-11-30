@@ -250,7 +250,8 @@ test("桌面会话入口使用关闭态图标并从右侧滑入，不挤动地�
     before.navigation!.x + before.navigation!.width - 2,
     1,
   );
-  expect(before.toolbar).toMatchObject({ x: 926, y: 1016 });
+  // Pen expanded rail is 292 (previously 220): the centered toolbar moves 36.
+  expect(before.toolbar).toMatchObject({ x: 962, y: 1016 });
   expect(before.reopen).toEqual({ x: 1848, y: 80, width: 44, height: 44 });
   expect(before.icon).toEqual({
     x: 1856,
@@ -326,7 +327,7 @@ test("桌面会话入口使用关闭态图标并从右侧滑入，不挤动地�
   );
   expect(samples.at(-1)!.x).toBeCloseTo(1432, 0);
   expect(samples.every((sample) => Math.abs(sample.y - 68) < 1)).toBe(true);
-  expect(samples.every((sample) => Math.abs(sample.toolbarX - 682) < 1)).toBe(
+  expect(samples.every((sample) => Math.abs(sample.toolbarX - 718) < 1)).toBe(
     true,
   );
   await expect(page.locator(".canvas-top-right")).toBeVisible();

@@ -11,7 +11,7 @@ async function openWorkspace(page: Page): Promise<void> {
   await expect(page.getByRole("region", { name: "无限画布" })).toBeVisible();
 }
 
-test("最新72px收起侧栏、40×36导航与保留的搜索入口，搜索关闭回焦", async ({
+test("Pen72px收起侧栏、44×44导航与保留的搜索入口，搜索关闭回焦", async ({
   page,
 }) => {
   await page.goto("/");
@@ -22,18 +22,38 @@ test("最新72px收起侧栏、40×36导航与保留的搜索入口，搜索关�
   await expect(sidebar).toHaveCSS("width", "72px");
   expect(await sidebar.boundingBox()).toMatchObject({ x: 0, width: 72 });
   const rows = await sidebar.locator(".primary-nav button").all();
+  expect(rows).toHaveLength(3);
   await expect
     .poll(async () => Math.round((await rows[0].boundingBox())?.height ?? -1))
-    .toBe(32);
+    .toBe(44);
   for (const row of rows) {
     const box = (await row.boundingBox())!;
-    expect(Math.round(box.width)).toBe(32);
-    expect(Math.round(box.height)).toBe(32);
+    expect(Math.round(box.x)).toBe(14);
+    expect(Math.round(box.width)).toBe(44);
+    expect(Math.round(box.height)).toBe(44);
   }
   const search = sidebar.getByRole("button", { name: "搜索", exact: true });
   const searchBox = (await search.boundingBox())!;
-  expect(Math.round(searchBox.width)).toBe(32);
-  expect(Math.round(searchBox.height)).toBe(32);
+  expect(Math.round(searchBox.width)).toBe(44);
+  expect(Math.round(searchBox.height)).toBe(44);
+  const footer = sidebar.locator(".account-row");
+  const footerBox = (await footer.boundingBox())!;
+  expect(Math.round(footerBox.height)).toBe(148);
+  expect(Math.round(footerBox.y + footerBox.height)).toBe(
+    page.viewportSize()!.height - 16,
+  );
+  const footerRows = await footer.locator("button").all();
+  expect(footerRows).toHaveLength(3);
+  for (const [index, row] of footerRows.entries()) {
+    const box = (await row.boundingBox())!;
+    expect(Math.round(box.x)).toBe(14);
+    expect(Math.round(box.y - footerBox.y)).toBe(index * 52);
+    expect(Math.round(box.width)).toBe(44);
+    expect(Math.round(box.height)).toBe(44);
+  }
+  await expect(footerRows[0]).toHaveClass(/sidebar-search/);
+  await expect(footerRows[1]).toHaveClass(/sidebar-account/);
+  await expect(footerRows[2]).toHaveClass(/sidebar-settings/);
   await search.click();
   const dialog = page.getByTestId("catalog-panel");
   await expect(dialog).toBeVisible();
@@ -67,6 +87,63 @@ test("平板侧栏展开向右扩展并推动工作区，只由开关切换", as
   await expect(
     sidebar.locator(".sidebar-toggle .sidebar-icon"),
   ).toHaveAttribute("data-icon", "panel-left-open");
+});
+
+test("窄窗展开侧栏搜索单次 Escape 关闭并回焦，快捷键保持展开", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1067, height: 912 });
+  await page.goto("/");
+  const sidebar = page.locator(".sidebar");
+  const toggle = sidebar.locator(".sidebar-toggle");
+  await toggle.click();
+  const search = sidebar.locator(".sidebar-search");
+  const panel = page.getByTestId("catalog-panel");
+  for (const origin of [search, toggle]) {
+    if (origin === search) await search.click();
+    else {
+      await toggle.focus();
+      await page.keyboard.press("Control+k");
+    }
+    await expect(panel).toBeVisible();
+    await panel.getByLabel("搜索内容").fill("回焦核验");
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
+    await expect(origin).toBeFocused();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  }
+  const account = sidebar.locator(".sidebar-account");
+  await account.click();
+  const popup = sidebar.locator(".account-popup");
+  await expect(popup).toBeVisible();
+  const menuItem = popup.getByRole("button", {
+    name: "个人主页",
+    exact: true,
+  });
+  await menuItem.focus();
+  for (const ignored of ["composing", "prevented"]) {
+    await menuItem.evaluate((element, reason) => {
+      const event = new KeyboardEvent("keydown", {
+        key: "k",
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+        isComposing: reason === "composing",
+      });
+      if (reason === "prevented") event.preventDefault();
+      element.dispatchEvent(event);
+    }, ignored);
+    await expect(menuItem).toBeFocused();
+    await expect(popup).toBeVisible();
+    await expect(panel).toHaveCount(0);
+  }
+  await page.keyboard.press("Control+k");
+  await expect(panel).toBeVisible();
+  await expect(popup).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(account).toBeFocused();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
 });
 
 test("四视口保留搜索、账号和设置命中，手机端使用固定顶栏操作", async ({
@@ -205,6 +282,81 @@ test("个人信息弹层提供可读的账户信息和可用的更新入口", as
   await expect(updateButton).toBeEnabled();
   await updateButton.click();
   await expect(page.getByRole("heading", { name: "软件更新" })).toBeVisible();
+});
+
+test("短窗目录保留可点击高度、完整菜单和独立滚动", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 480 });
+  await seedSidebarFixture(page, true);
+  await page.goto("/");
+  const sidebar = page.locator(".sidebar");
+  await sidebar.locator(".sidebar-toggle").click();
+  await expect(sidebar).toHaveCSS("width", "292px");
+  const groups = sidebar.locator(".project-groups");
+  await expect
+    .poll(() => groups.evaluate((element) => element.clientHeight))
+    .toBeGreaterThanOrEqual(44);
+  const footer = sidebar.locator(".account-row");
+  const footerBefore = (await footer.boundingBox())!;
+  const trigger = groups.getByRole("button", {
+    name: "项目显示与排序",
+    exact: true,
+  });
+  await trigger.click();
+  const menu = sidebar.getByRole("menu", { name: "项目显示与排序" });
+  await expect(menu).toBeVisible();
+  const lastMenuItem = menu.getByRole("menuitemcheckbox");
+  await lastMenuItem.scrollIntoViewIfNeeded();
+  await expect(lastMenuItem).toBeInViewport();
+  expect(
+    (await menu.boundingBox())!.y + (await menu.boundingBox())!.height,
+  ).toBeLessThanOrEqual(footerBefore.y);
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  const lastProject = groups.locator(".project-link:visible").last();
+  await lastProject.scrollIntoViewIfNeeded();
+  await expect(lastProject).toBeInViewport();
+  expect((await footer.boundingBox())!.y).toBe(footerBefore.y);
+  for (const row of await footer.locator("button").all()) {
+    expect(
+      await row.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        return element.contains(
+          document.elementFromPoint(
+            box.x + box.width / 2,
+            box.y + box.height / 2,
+          ),
+        );
+      }),
+    ).toBe(true);
+  }
+});
+
+test("短窗账号菜单保留顶部内容和滚动后的更新入口", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 500 });
+  await page.goto("/");
+  const account = page.locator(".sidebar-account");
+  await account.click();
+  const popup = page.locator(".account-popup");
+  await expect(popup).toBeVisible();
+  await popup.evaluate(async (element) => {
+    await Promise.all(
+      element.getAnimations().map((animation) => animation.finished),
+    );
+  });
+  await expect(popup.locator(".account-identity")).toBeInViewport();
+  const bounds = (await popup.boundingBox())!;
+  const topbar = (await page.locator(".topbar").boundingBox())!;
+  const trigger = (await account.boundingBox())!;
+  expect(bounds.y).toBeGreaterThanOrEqual(topbar.y + topbar.height);
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual(trigger.y - 8);
+  const update = popup.getByRole("button", { name: "查看", exact: true });
+  await update.scrollIntoViewIfNeeded();
+  await expect(update).toBeInViewport();
+  await update.click();
+  await expect(page.getByRole("heading", { name: "软件更新" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(account).toBeFocused();
 });
 
 touchTest(

@@ -54,18 +54,12 @@ export function useCanvasView({
       const point = nodes[item.id];
       if (!point) return [];
       const selected = selectedNode === item.id;
-      const image = item.kind === "image";
       const layout = selected ? cardSelectionLayout(item) : cardLayout(item);
       return [
         {
           x: point.x + (selected ? layout.left : 0),
           y: point.y,
-          width:
-            selected || item.result || ["audio", "text"].includes(item.kind)
-              ? layout.width
-              : image || selected
-                ? 590
-                : 370,
+          width: layout.width,
           height: selected
             ? layout.height + visibleComposerExtraHeight(composerExtraHeight)
             : layout.collapsedHeight,

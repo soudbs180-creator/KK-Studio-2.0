@@ -6,14 +6,14 @@ export const RELEASE_EXECUTABLE = path.join(
   "src-tauri",
   "target",
   "release",
-  "kk-studio.exe",
+  "kk-design.exe",
 );
 
 export const RELEASE_RECEIPT = path.join(
   "src-tauri",
   "target",
   "release",
-  "kk-studio.build-receipt.json",
+  "kk-design.build-receipt.json",
 );
 
 export const RELEASE_INPUTS = [

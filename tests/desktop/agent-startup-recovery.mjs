@@ -79,7 +79,7 @@ function powershell(command) {
 }
 function appProcesses() {
   const json = powershell(
-    "@(Get-CimInstance Win32_Process -Filter \"Name = 'kk-studio.exe'\" | Select-Object ProcessId,ParentProcessId,ExecutablePath,CreationDate) | ConvertTo-Json -Compress",
+    "@(Get-CimInstance Win32_Process -Filter \"Name = 'kk-design.exe'\" | Select-Object ProcessId,ParentProcessId,ExecutablePath,CreationDate) | ConvertTo-Json -Compress",
   );
   return []
     .concat(JSON.parse(json || "[]") ?? [])

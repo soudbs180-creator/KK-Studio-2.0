@@ -8,6 +8,7 @@ import type {
 } from "../../domain/canvasItems";
 import CompareImageButton from "../compare/CompareImageButton.tsx";
 import UiIcon from "../UiIcon";
+import CanvasAgentAction from "../canvas/CanvasAgentAction";
 import CanvasCardMenu, {
   type CanvasCardMenuAction,
 } from "../canvas/CanvasCardMenu.tsx";
@@ -70,10 +71,25 @@ export default function CanvasImageActions({
       : "请先上传图片或生成结果再预览。");
   const editReason =
     unavailableResult ?? (item.assetId ? undefined : "请先导入归档原件。");
-  const reference =
-    !item.result && (item.referenceOnly || item.referenceSlot === "主体");
   const closeAction = () => setAction(undefined);
   const menuActions: CanvasCardMenuAction[] = [
+    {
+      label: "预览",
+      icon: "preview",
+      pencilNode: "P7nmVR",
+      disabledReason: previewReason,
+      onSelect: onPreview,
+    },
+    ...(onLike
+      ? [
+          {
+            label: liked ? "取消喜欢" : "喜欢",
+            icon: "favorite" as const,
+            pencilNode: "IUEJU",
+            onSelect: onLike,
+          },
+        ]
+      : []),
     {
       label: "高清增强",
       icon: "image-upscale",
@@ -139,27 +155,25 @@ export default function CanvasImageActions({
         <button
           type="button"
           className="kk-button kk-button--tertiary"
-          data-pencil-node="P7nmVR"
-          aria-label={reference ? "放大查看参考图片" : `预览${item.title}`}
-          disabled={Boolean(previewReason)}
-          title={previewReason ?? "预览"}
-          aria-description={previewReason}
-          onClick={onPreview}
-        >
-          <UiIcon name="preview" size={12} />
-          预览
-        </button>
-        <button
-          type="button"
-          className="kk-button kk-button--tertiary"
           data-pencil-node="KRXNa"
           aria-description={editReason}
           disabled={Boolean(editReason)}
           title={editReason ?? "裁切"}
           onClick={() => setAction("crop")}
         >
-          <UiIcon name="crop" size={12} />
+          <UiIcon name="crop" size={16} />
           裁切
+        </button>
+        <button
+          type="button"
+          className="kk-button kk-button--tertiary"
+          data-pencil-node="nRsM6"
+          disabled={Boolean(editReason)}
+          title={editReason ?? "高清修复"}
+          onClick={() => setAction("upscale")}
+        >
+          <UiIcon name="image-upscale" size={16} />
+          高清修复
         </button>
         <button
           type="button"
@@ -170,27 +184,24 @@ export default function CanvasImageActions({
           title={editReason ?? "局部重绘"}
           onClick={() => setAction("redraw")}
         >
-          <UiIcon name="brush" size={12} />
+          <UiIcon name="brush" size={16} />
           局部重绘
         </button>
         <CompareImageButton
           item={item}
           className="kk-button kk-button--tertiary"
         />
-        {onLike && (
-          <button
-            type="button"
-            className="kk-button kk-button--tertiary like-action"
-            data-pencil-node="IUEJU"
-            aria-label={liked ? `取消喜欢${item.title}` : `喜欢${item.title}`}
-            aria-pressed={liked}
-            title={liked ? "已喜欢" : "喜欢"}
-            onClick={onLike}
-          >
-            <UiIcon name="favorite" size={12} />
-            {liked ? "已喜欢" : "喜欢"}
-          </button>
-        )}
+        <button
+          type="button"
+          className="kk-button media-toolbar-icon"
+          data-pencil-node="NHe1B"
+          aria-label="标注图片"
+          disabled
+          title="附件标注尚未接入，当前图片原件保持不变。"
+        >
+          <UiIcon name="pencil" size={16} />
+        </button>
+        <CanvasAgentAction id={item.id} kind={item.kind} pencilNode="qASdf" />
         <button
           ref={moreTrigger}
           type="button"
@@ -208,7 +219,7 @@ export default function CanvasImageActions({
             );
           }}
         >
-          <UiIcon name="ellipsis-vertical" size={12} />
+          <UiIcon name="ellipsis" size={16} />
         </button>
       </ImageSelectionToolbar>
       {showMenu && menuPoint && (
@@ -218,6 +229,7 @@ export default function CanvasImageActions({
           trigger={moreTrigger}
           onClose={() => setMenuPoint(undefined)}
           actions={menuActions}
+          pencilNode="vrZfK"
           onDelete={onDelete}
         />
       )}

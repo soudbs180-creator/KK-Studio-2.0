@@ -6,6 +6,7 @@ import SidebarIcon from "./SidebarIcon";
 import SidebarNavigation from "./SidebarNavigation";
 import BrandLogo from "./BrandLogo";
 import { useHiddenControlFocus } from "./useHiddenControlFocus";
+import { matchesShortcut } from "../features/settings/index.ts";
 import type { CreationProject } from "../features/creation/index.ts";
 import type { ProjectLibraryActions } from "../features/projects/index.ts";
 import {
@@ -24,6 +25,8 @@ export default function Sidebar({
   collapsed,
   narrow,
   phone = false,
+  compact = false,
+  workspacePanelOpen = false,
   onCollapse,
   projects,
   activeProjectId,
@@ -39,6 +42,8 @@ export default function Sidebar({
   collapsed: boolean;
   narrow: boolean;
   phone?: boolean;
+  compact?: boolean;
+  workspacePanelOpen?: boolean;
   onCollapse: () => void;
   projects: CreationProject[];
   activeProjectId: string | null;
@@ -80,6 +85,9 @@ export default function Sidebar({
       setMenu((current) => (phone || current === "projects" ? null : current));
     if (collapsed) restoreHiddenFocus();
   }, [collapsed, phone, restoreHiddenFocus]);
+  useLayoutEffect(() => {
+    if (workspacePanelOpen || compact) setMenu(null);
+  }, [workspacePanelOpen, compact]);
   function navigate(id: string): void {
     setMenu(null);
     onNavigate(id);
@@ -106,34 +114,48 @@ export default function Sidebar({
     account ? accountTrigger : projectFilterTrigger,
   );
   useDismissible(
-    narrow && !collapsed && menu === null,
+    narrow && !collapsed && menu === null && !workspacePanelOpen,
     root,
     () => {
       if (!document.querySelector("dialog[open]")) onCollapse();
     },
     toggle,
   );
+  if (compact)
+    return (
+      <SidebarNavigation
+        active={active}
+        compact
+        compactLabels
+        onNavigate={navigate}
+      />
+    );
   return (
     <aside
       ref={root}
       aria-label="工作台侧栏"
       data-pencil-node={resolveSidebarPencilNode(collapsed)}
       className={`sidebar ${collapsed ? "is-collapsed" : ""} ${narrow ? "is-narrow" : ""}`}
+      onKeyDownCapture={(event) => {
+        const popup = account ? accountPopup : projectMenu;
+        if (
+          menu !== null &&
+          !event.defaultPrevented &&
+          !event.nativeEvent.isComposing &&
+          event.target instanceof Node &&
+          popup.current?.contains(event.target) &&
+          matchesShortcut("global.search", event.nativeEvent)
+        )
+          (account ? accountTrigger : projectFilterTrigger).current?.focus({
+            preventScroll: true,
+          });
+      }}
     >
       <div className="brand" data-pencil-node="HYmm4">
         <span className="logo">
           <BrandLogo />
         </span>
         <strong>KK Design</strong>
-        <button
-          className="sidebar-search sidebar-control"
-          aria-label="搜索"
-          aria-keyshortcuts="Control+K Meta+K"
-          title="搜索（Ctrl / ⌘ + K）"
-          onClick={() => navigate("search")}
-        >
-          <SidebarIcon name="search" />
-        </button>
         <button
           ref={toggle}
           className="sidebar-toggle sidebar-control"
@@ -184,8 +206,20 @@ export default function Sidebar({
       )}
       <div className="account-row" data-pencil-node="dKNG9">
         <button
+          className="sidebar-search sidebar-control sidebar-footer-row"
+          aria-label="搜索"
+          aria-keyshortcuts="Control+K Meta+K"
+          title="搜索（Ctrl / ⌘ + K）"
+          onClick={() => navigate("search")}
+        >
+          <SidebarIcon name="search" />
+          <span className="sidebar-footer-label" aria-hidden="true">
+            搜索
+          </span>
+        </button>
+        <button
           ref={accountTrigger}
-          className="sidebar-account sidebar-control"
+          className="sidebar-account sidebar-control sidebar-footer-row"
           aria-label={`${profile.displayName}，本地登录`}
           aria-expanded={account}
           onClick={() => setMenu(account ? null : "account")}
@@ -201,11 +235,14 @@ export default function Sidebar({
           </span>
         </button>
         <button
-          className="sidebar-settings"
+          className="sidebar-settings sidebar-footer-row"
           aria-label="打开设置"
           onClick={() => navigate("settings")}
         >
           <SidebarIcon name="settings" />
+          <span className="sidebar-footer-label" aria-hidden="true">
+            设置
+          </span>
         </button>
       </div>
     </aside>

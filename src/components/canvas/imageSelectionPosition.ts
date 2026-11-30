@@ -9,7 +9,7 @@ export function getImageSelectionPosition(
   const card = element.getBoundingClientRect();
   const caption = element
     .closest("[data-canvas-node]")
-    ?.querySelector(".image-caption")
+    ?.querySelector(".canvas-card-header, .image-caption")
     ?.getBoundingClientRect();
   const upload = element
     .closest("[data-canvas-node]")
@@ -62,14 +62,16 @@ export function getImageSelectionPosition(
     // expanded composer), otherwise it would cover the composer's controls.
     nodeBox?.bottom ?? card.bottom,
   );
-  // An open composer hangs directly below its node; flipping the row into it
-  // would cover its model/parameter controls, so that space is off-limits.
-  const composer = node?.querySelector<HTMLElement>(
-    ".canvas-composer-screen, .video-composer, .image-composer",
+  // Screen-space editors live directly in the canvas, outside their node.
+  const screenComposer = canvas.querySelector<HTMLElement>(
+    ".canvas-composer-screen",
   );
+  const composer =
+    screenComposer ??
+    node?.querySelector<HTMLElement>(".video-composer, .image-composer");
   const composerBox = composer?.getBoundingClientRect();
   const flipBottom =
-    composerBox && composerBox.height > 0
+    !screenComposer && composerBox && composerBox.height > 0
       ? Math.max(anchorBottom, composerBox.bottom)
       : anchorBottom;
 
@@ -92,6 +94,20 @@ export function getImageSelectionPosition(
     Math.max(centered, minLeft),
     Math.max(minLeft, maxLeft),
   );
+
+  if (
+    screenComposer &&
+    composerBox &&
+    composerBox.height > 0 &&
+    left < composerBox.right &&
+    left + toolbarWidth > composerBox.left &&
+    top < composerBox.bottom &&
+    top + toolbarHeight > composerBox.top
+  ) {
+    const aboveEditor = composerBox.top - toolbarHeight - gap;
+    if (aboveEditor >= safeTop) top = Math.min(top, aboveEditor);
+    else if (composerBox.bottom + gap <= maxTop) top = composerBox.bottom + gap;
+  }
 
   const point = toSurfacePoint(canvas, { x: left, y: top });
   return {

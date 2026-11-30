@@ -136,7 +136,7 @@ async function uninstall() {
     .toEqual([]);
   await expect
     .poll(() =>
-      fs.stat(path.join(installDirectory, "kk-studio.exe")).catch(() => null),
+      fs.stat(path.join(installDirectory, "kk-design.exe")).catch(() => null),
     )
     .toBeNull();
   installed = false;
@@ -152,7 +152,7 @@ const available = () =>
     .catch(() => false);
 async function launch(label) {
   assert.equal(await available(), false, "Audit debug port must be free");
-  const exe = path.join(installDirectory, "kk-studio.exe");
+  const exe = path.join(installDirectory, "kk-design.exe");
   app = spawn(exe, ["--data-dir", dataRoot], {
     cwd: installDirectory,
     stdio: "ignore",

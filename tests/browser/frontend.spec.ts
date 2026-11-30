@@ -313,21 +313,21 @@ test("无限画布隐藏滚动条，卡片拖动时连接线跟随", async ({ pa
   const canvas = page.getByTestId("infinite-canvas");
   await expect(canvas).toBeVisible();
   expectApproxBox(await canvas.boundingBox(), {
-    x: 220,
+    x: 292,
     y: 52,
-    width: 1700,
+    width: 1628,
     height: 1028,
   });
   expectApproxBox(await page.locator(".image-preview").boundingBox(), {
-    // Latest Figma card geometry places the 400px image body at x=95 in the
-    // node; at this viewport the world transform resolves to x=397.
-    x: 397,
+    // The fixture persists world x=82 and an identity viewport. Sidebar292,
+    // stage x=1 and preview x=94 resolve to x=469.
+    x: 469,
     y: 218,
     width: 400,
     height: 400,
   });
   expectApproxBox(await page.locator(".task-button").boundingBox(), {
-    x: 372,
+    x: 444,
     y: 86,
     width: 96,
     height: 32,
@@ -339,32 +339,32 @@ test("无限画布隐藏滚动条，卡片拖动时连接线跟随", async ({ pa
     height: 996,
   });
   expectApproxBox(await page.getByTestId("canvas-node-video1").boundingBox(), {
-    x: 930,
+    x: 1002,
     y: 157,
     width: 370,
     height: 224,
   });
   expectApproxBox(await page.getByTestId("canvas-node-video2").boundingBox(), {
-    x: 930,
+    x: 1002,
     y: 450,
     width: 370,
     height: 224,
   });
   const videoPreviews = page.locator(".video-placeholder");
   expectApproxBox(await videoPreviews.nth(0).boundingBox(), {
-    x: 930,
+    x: 1002,
     y: 173,
     width: 370,
     height: 208,
   });
   expectApproxBox(await videoPreviews.nth(1).boundingBox(), {
-    x: 930,
+    x: 1002,
     y: 466,
     width: 370,
     height: 208,
   });
   expectApproxBox(await page.locator(".canvas-toolbar").boundingBox(), {
-    x: 682,
+    x: 718,
     y: 1016,
     width: 288,
     height: 52,
@@ -400,7 +400,7 @@ test("无限画布隐藏滚动条，卡片拖动时连接线跟随", async ({ pa
       );
     })
     .toEqual({
-      x: 271,
+      x: 343,
       y: 634,
       width: 652,
       height: 214,

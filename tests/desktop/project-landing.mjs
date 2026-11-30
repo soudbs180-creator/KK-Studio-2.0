@@ -10,7 +10,7 @@ import { chromium, expect } from "@playwright/test";
 const root = process.cwd();
 const executable =
   process.env.KK_DESKTOP_AUDIT_EXECUTABLE ??
-  path.join(root, "src-tauri/target/release/kk-studio.exe");
+  path.join(root, "src-tauri/target/release/kk-design.exe");
 const isolated = await fs.mkdtemp(
   path.join(os.tmpdir(), "kk-project-landing-"),
 );

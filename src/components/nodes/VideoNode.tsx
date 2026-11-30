@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import UiIcon from "../UiIcon";
+import CanvasCardHeader from "./CanvasCardHeader";
+import EmptyImageUploadSlot from "./EmptyImageUploadSlot";
+import { isEmptyMediaCard } from "../../domain/canvasGraph";
 import CreationComposer from "./CreationComposer";
 import VideoShotBreakdownControl from "./VideoShotBreakdownControl.tsx";
 import { useCanvasMediaContent } from "../canvas/useCanvasMediaContent";
@@ -25,7 +28,6 @@ const LOCAL_VIDEO_NOTICE =
 export default function VideoNode({
   item,
   selected,
-  hasContent,
   onContentReadyChange,
   onConfigure,
   onChange,
@@ -58,6 +60,7 @@ export default function VideoNode({
     video,
     onContentReadyChange,
   );
+  const empty = isEmptyMediaCard(item);
   useEffect(() => {
     const version = ++uploadVersion.current;
     setVideo("");
@@ -173,14 +176,21 @@ export default function VideoNode({
     nextReader.readAsDataURL(file);
   }
   return (
-    <div className="video-node" data-pencil-node="ZrUy7">
-      <span>
-        <span className="video-label-icon">
-          <UiIcon name="video" size={16} />
-        </span>
-        视频
-      </span>
-      <div className="video-placeholder">
+    <div
+      className="canvas-media-card"
+      data-kind="video"
+      data-pencil-node={empty ? "hP9yP" : "ZrUy7"}
+    >
+      <CanvasCardHeader item={item} />
+      <div
+        className="canvas-card-body video-placeholder"
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          uploadVideo(event.dataTransfer.files[0]);
+        }}
+      >
         {video ? (
           <video
             ref={videoElement}
@@ -196,12 +206,19 @@ export default function VideoNode({
               setError("无法预览此视频，请使用浏览器支持的 MP4 或 WebM。");
             }}
           />
+        ) : empty ? (
+          <EmptyImageUploadSlot
+            kind="video"
+            disabled={loading}
+            message={error}
+            onUpload={() => uploadInput.current?.click()}
+          />
         ) : (
           <span className="video-symbol">
             <UiIcon name="video" size={24} />
           </span>
         )}
-        {selected && !video && !loading && !hasContent && (
+        {!empty && !video && !loading && (
           <button
             className="video-upload"
             onClick={() => uploadInput.current?.click()}

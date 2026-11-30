@@ -151,7 +151,7 @@ export default function SkillsPage({
       data-pencil-node={
         view === "skills"
           ? tab === "mine"
-            ? "X8uaGU"
+            ? "KYIPR"
             : "H4bPse"
           : view === "plugins"
             ? "vMhYV"

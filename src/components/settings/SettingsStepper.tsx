@@ -1,6 +1,4 @@
-import UiIcon from "../UiIcon";
-
-/** Figma 655:142641: 134×32 track, 16/24 Medium value, 16px glyphs. */
+/** Pen kKk2I/t8Wxd: 160×40 shell with independent 32×32 controls. */
 export default function SettingsStepper({
   id,
   value,
@@ -22,7 +20,7 @@ export default function SettingsStepper({
 }) {
   const clamp = (next: number) => Math.max(min, Math.min(max, next));
   return (
-    <div className="settings-stepper-wrap">
+    <div className="settings-stepper-wrap" data-pen-node="t8Wxd">
       <button
         type="button"
         className="settings-stepper-btn"
@@ -30,7 +28,7 @@ export default function SettingsStepper({
         disabled={value <= min}
         onClick={() => onChange(clamp(value - step))}
       >
-        <UiIcon name="minus" size={16} />
+        <span aria-hidden="true">−</span>
       </button>
       <input
         type="number"
@@ -53,7 +51,7 @@ export default function SettingsStepper({
         disabled={value >= max}
         onClick={() => onChange(clamp(value + step))}
       >
-        <UiIcon name="plus" size={16} />
+        <span aria-hidden="true">＋</span>
       </button>
     </div>
   );

@@ -26,12 +26,13 @@
 - FEAT-043 PARTIAL。场景 JSON、分层与 PNG。合成节点先持久化再发布，来源随项目恢复（ADR-052）。
 - `canvasPlugin` 注册 `canvas.decompose-image`，调用注入的拆层 Port。`mergeImageDecomposition` 合并已归档的图层。生产宿主装配待接。
 - Pen A/B 双输入沿用现有画布边。
+- Pen03媒体卡；52高工具栏/输入在屏幕层，验收见00。
 
 ## 决策与坑（≤10 条，提炼长期有效的设计约束）
 
 1. 不另建历史、选择集或项目存储；跨插件只能走底座，不能导入其它插件私有实现。
 2. 图片导出禁执行 HTML、禁占位素材；缩放上限 1、总边界 4096；floorplan strict 且 ≤500 节点。
-3. 数字引用绑定真实素材身份；视觉值来自 Token 并遵循 Figma 同步门禁。
+3. 数字引用绑定真实素材身份；视觉值来自 Token 并遵循 Pen 同步门禁。
 4. 许可：S2 原创代码 SPDX MIT；仅核对本地 basketikun/infinite-canvas 与 Toonflow 当前 MIT LICENSE，未复制外部实现，禁止 AGPL。
 5. S2 v1 是可交换 DTO。画布图片可选的 `layeredImage` 保存原图 ID、画板及拆分回执；旧快照无需迁移。
 6. 图层数组从后到前，唯一 Background 在首位；Mask 指向之前的 Background/Vector。Frame 为容器内 [0,1] 矩形；画板为整数设计单位 ≤32768，字体同单位、行高/字距用 em。
@@ -41,4 +42,4 @@
 
 ## 参考（关联 feat-*.md、ADR、Figma 节点链接）
 
-`docs/features/feat-043-advanced-canvas.md`、`feat-001-canvas-workbench.md`；ADR-015 / ADR-026 / ADR-030；`docs/FIGMA-SYNC.md`（D-SYNC-01）；Figma 权威文件：`https://www.figma.com/design/ZiadpErDoFweCjG3uHjkM3/KK-Studio?node-id=91-2`。
+`docs/features/feat-043-advanced-canvas.md`、`feat-001-canvas-workbench.md`；ADR-015 / ADR-026 / ADR-030；`docs/FIGMA-SYNC.md`（D-SYNC-01）；唯一主稿 `design/kk-design.pen` 的03媒体母版与05交互。

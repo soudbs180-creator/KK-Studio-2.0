@@ -40,7 +40,7 @@ foreach ($hive in @([Microsoft.Win32.RegistryHive]::CurrentUser, [Microsoft.Win3
     } finally { $registry.Dispose() }
   }
 }
-foreach ($process in @(Get-Process -Name 'kk-studio' -ErrorAction SilentlyContinue)) {
+foreach ($process in @(Get-Process -Name 'kk-design', 'kk-studio' -ErrorAction SilentlyContinue)) {
   $entries += [PSCustomObject]@{kind = 'process'; pid = $process.Id}
 }
 ConvertTo-Json -InputObject @($entries) -Compress

@@ -124,7 +124,7 @@
     background: transparent;
     gap: var(--kk-space-2);
   }
-  .sidebar:not(.is-collapsed):not(.is-narrow) .account-row button:first-child {
+  .sidebar:not(.is-collapsed):not(.is-narrow) .account-row .sidebar-account {
     flex: 1;
     min-width: 0;
     height: 44px;
@@ -672,7 +672,7 @@
     height: 36px;
     padding-right: 76px;
   }
-  .sidebar .account-row button:last-child {
+  .sidebar .account-row .sidebar-settings {
     width: var(--kk-control-h-md);
     height: var(--kk-control-h-md);
   }
@@ -902,4 +902,269 @@
 .sidebar .sidebar-control,
 .sidebar .sidebar-settings {
   border-radius: var(--kk-button-radius-control);
+}
+
+/* Pen footer labels are desktop-only. Keep one search node for focus recovery. */
+.sidebar-footer-label {
+  display: none;
+}
+@media (max-width: 1200px) {
+  .sidebar.is-narrow:not(.is-collapsed) .account-row > .sidebar-search {
+    position: absolute;
+    top: calc(
+      var(--kk-sidebar-narrow-pad-top) +
+        (var(--kk-control-h-lg) - var(--kk-hit-touch)) / 2
+    );
+    right: calc(
+      var(--kk-sidebar-narrow-pad-x) + var(--kk-control-h-lg) +
+        var(--kk-sidebar-narrow-control-gap)
+    );
+    left: auto;
+    bottom: auto;
+    margin: 0;
+  }
+}
+@media (max-width: 767px) {
+  .sidebar.is-narrow:not(.is-collapsed) .account-row > .sidebar-search {
+    right: var(--kk-sidebar-narrow-pad-top);
+  }
+}
+/* Current Pen desktop shell. Narrow layout and its header actions stay intact. */
+@media (min-width: 1201px) {
+  :root,
+  :root[data-theme],
+  :root[data-accent] {
+    --sidebar-width: var(--kk-sidebar-desktop-width);
+  }
+  .app[data-responsive-surface="desktop"] .sidebar {
+    padding: var(--kk-sidebar-shell-pad-top) var(--kk-sidebar-shell-pad-x)
+      var(--kk-sidebar-shell-pad-bottom);
+    gap: var(--kk-sidebar-shell-gap);
+  }
+  .app[data-responsive-surface="desktop"] .sidebar .brand {
+    height: var(--kk-sidebar-row-h);
+    flex: 0 0 var(--kk-sidebar-row-h);
+    margin: 0;
+  }
+  .app[data-responsive-surface="desktop"] .sidebar .brand .logo {
+    display: grid;
+    place-items: center;
+    width: var(--kk-sidebar-row-h);
+    height: var(--kk-icon-glyph-lg);
+  }
+  .app[data-responsive-surface="desktop"] .sidebar.is-collapsed .brand .logo {
+    display: none;
+  }
+  .app[data-responsive-surface="desktop"]
+    .sidebar
+    .brand
+    [data-brand-logo="app"] {
+    color: var(--kk-text-secondary);
+  }
+  .app[data-responsive-surface="desktop"] .sidebar .sidebar-toggle {
+    top: calc(
+      var(--kk-sidebar-shell-pad-top) +
+        (var(--kk-sidebar-row-h) - var(--kk-control-h-md)) / 2
+    );
+    right: var(--kk-sidebar-shell-pad-x);
+    left: auto;
+    bottom: auto;
+    width: var(--kk-control-h-md);
+    height: var(--kk-control-h-md);
+  }
+  .app[data-responsive-surface="desktop"]
+    .sidebar.is-collapsed
+    .sidebar-toggle {
+    right: calc(
+      var(--kk-sidebar-shell-pad-x) +
+        (var(--kk-sidebar-row-h) - var(--kk-control-h-md)) / 2
+    );
+  }
+  .app[data-responsive-surface="desktop"] .sidebar .sidebar-toggle:hover {
+    background: var(--kk-control-surface-hover);
+  }
+  .app[data-responsive-surface="desktop"] .sidebar .sidebar-toggle:active {
+    background: var(--kk-control-surface-selected);
+  }
+  .app[data-responsive-surface="desktop"] .sidebar .primary-nav {
+    flex: 0 0 var(--kk-sidebar-stack-h);
+    width: 100%;
+    height: var(--kk-sidebar-stack-h);
+    gap: var(--kk-sidebar-row-gap);
+  }
+  .app[data-responsive-surface="desktop"] .sidebar .primary-nav button {
+    width: 100%;
+    height: var(--kk-sidebar-row-h);
+    min-height: var(--kk-sidebar-row-h);
+    padding: 0;
+    margin-left: 0;
+    gap: var(--kk-sidebar-row-gap);
+    color: var(--kk-text-primary);
+  }
+  .app[data-responsive-surface="desktop"] .sidebar .primary-nav .sidebar-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 var(--kk-sidebar-row-h);
+    width: var(--kk-sidebar-row-h);
+    height: var(--kk-sidebar-row-h);
+  }
+  .app[data-responsive-surface="desktop"] .sidebar .project-groups {
+    padding-top: 0;
+  }
+  .app[data-responsive-surface="desktop"] .sidebar .project-groups-menu {
+    max-height: calc(
+      100dvh - var(--kk-topbar-height) - var(--kk-sidebar-shell-pad-top) -
+        var(--kk-sidebar-row-h) - 2 * var(--kk-sidebar-stack-h) - 3 *
+        var(--kk-sidebar-shell-gap) - var(--kk-sidebar-shell-pad-bottom) -
+        var(--kk-menu-item-h) - var(--kk-sidebar-row-gap)
+    );
+    overflow-y: auto;
+  }
+  .app[data-responsive-surface="desktop"] .sidebar .account-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex: 0 0 var(--kk-sidebar-stack-h);
+    width: 100%;
+    height: var(--kk-sidebar-stack-h);
+    min-height: var(--kk-sidebar-stack-h);
+    margin: auto 0 0;
+    padding: 0;
+    gap: var(--kk-sidebar-row-gap);
+    background: transparent;
+  }
+  .app[data-responsive-surface="desktop"]
+    .sidebar
+    .account-row
+    .sidebar-footer-row {
+    position: relative;
+    inset: auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex: 0 0 var(--kk-sidebar-row-h);
+    width: 100%;
+    height: var(--kk-sidebar-row-h);
+    min-height: var(--kk-sidebar-row-h);
+    margin: 0;
+    padding: 0;
+    gap: var(--kk-sidebar-row-gap);
+    background: transparent;
+    color: var(--kk-text-primary);
+    font-size: var(--kk-sidebar-label-font);
+    line-height: var(--kk-sidebar-label-line);
+    font-weight: var(--kk-sidebar-label-weight);
+  }
+  .app[data-responsive-surface="desktop"]
+    .sidebar
+    .account-row
+    .sidebar-footer-row
+    > .sidebar-icon,
+  .app[data-responsive-surface="desktop"] .sidebar .sidebar-account .logo {
+    display: grid;
+    place-items: center;
+    flex: 0 0 var(--kk-sidebar-row-h);
+    width: var(--kk-sidebar-row-h);
+    height: var(--kk-sidebar-row-h);
+  }
+  .app[data-responsive-surface="desktop"]
+    .sidebar
+    .account-row
+    .sidebar-footer-row
+    > .sidebar-icon
+    > .ui-icon {
+    width: var(--kk-icon-glyph-sm);
+    height: var(--kk-icon-glyph-sm);
+  }
+  .app[data-responsive-surface="desktop"]
+    .sidebar
+    .account-row
+    .sidebar-settings {
+    font-size: var(--kk-sidebar-settings-font);
+    line-height: var(--kk-sidebar-settings-line);
+  }
+  .app[data-responsive-surface="desktop"]
+    .sidebar
+    .account-row
+    .sidebar-footer-label {
+    display: block;
+  }
+  .app[data-responsive-surface="desktop"]
+    .sidebar
+    .sidebar-footer-row
+    > .sidebar-icon,
+  .app[data-responsive-surface="desktop"] .sidebar .sidebar-account > .logo {
+    border-radius: var(--kk-sidebar-row-radius);
+  }
+  .app[data-responsive-surface="desktop"]
+    .sidebar
+    .sidebar-footer-row:hover
+    > .sidebar-icon,
+  .app[data-responsive-surface="desktop"]
+    .sidebar
+    .sidebar-account:hover
+    > .logo {
+    background: var(--kk-control-surface-hover);
+  }
+  .app[data-responsive-surface="desktop"]
+    .sidebar
+    .sidebar-footer-row:active
+    > .sidebar-icon,
+  .app[data-responsive-surface="desktop"]
+    .sidebar
+    .sidebar-account:active
+    > .logo,
+  .app[data-responsive-surface="desktop"]
+    .sidebar
+    .sidebar-account[aria-expanded="true"]
+    > .logo {
+    background: var(--kk-control-surface-selected);
+  }
+  .app[data-responsive-surface="desktop"] .sidebar.is-collapsed .primary-nav,
+  .app[data-responsive-surface="desktop"] .sidebar.is-collapsed .account-row {
+    width: var(--kk-sidebar-row-h);
+  }
+  .app[data-responsive-surface="desktop"]
+    .sidebar.is-collapsed
+    .account-row
+    .sidebar-footer-label {
+    display: none;
+  }
+  .app[data-responsive-surface="desktop"] .sidebar .account-popup {
+    bottom: calc(
+      var(--kk-sidebar-shell-pad-bottom) + 2 * var(--kk-sidebar-row-h) + 2 *
+        var(--kk-sidebar-row-gap)
+    );
+    max-height: calc(
+      100% - var(--kk-sidebar-shell-pad-bottom) - 2 * var(--kk-sidebar-row-h) -
+        3 * var(--kk-sidebar-row-gap)
+    );
+  }
+}
+
+/* Keep the directory menu outside the short directory's scroll clip. */
+@media (min-width: 1201px) and (max-height: 800px) {
+  .app[data-responsive-surface="desktop"] .sidebar .project-groups-header {
+    position: static;
+  }
+  .app[data-responsive-surface="desktop"] .sidebar .project-groups-menu {
+    top: auto;
+    right: var(--kk-sidebar-shell-pad-x);
+    bottom: calc(
+      100% - var(--kk-sidebar-shell-pad-top) - var(--kk-sidebar-row-h) -
+        var(--kk-sidebar-stack-h) - var(--kk-sidebar-shell-gap)
+    );
+    max-height: calc(
+      var(--kk-sidebar-row-h) + var(--kk-sidebar-stack-h) +
+        var(--kk-sidebar-shell-gap)
+    );
+  }
+}
+
+@media (min-width: 1201px) and (max-height: 640px) {
+  .app[data-responsive-surface="desktop"] .sidebar {
+    --kk-sidebar-shell-pad-top: var(--kk-sidebar-row-gap);
+    --kk-sidebar-shell-pad-bottom: var(--kk-sidebar-row-gap);
+    --kk-sidebar-shell-gap: var(--kk-sidebar-row-gap);
+  }
 }

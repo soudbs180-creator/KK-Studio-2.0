@@ -125,7 +125,12 @@ export default function CreationComposer(props: CreationComposerProps) {
   useLayoutEffect(() => {
     if (!selected || !element) return;
     const report = () =>
-      onExtraHeightChange(composerReportedHeight(element.offsetHeight));
+      onExtraHeightChange(
+        composerReportedHeight(
+          element.offsetHeight,
+          element.classList.contains("canvas-composer-screen"),
+        ),
+      );
     report();
     const observer = new ResizeObserver(report);
     observer.observe(element);

@@ -21,7 +21,7 @@ const output = path.resolve(
   process.env.KK_TASKHOST_EVIDENCE ??
     path.join(root, "test-results/desktop/taskhost-lifecycle", runId),
 );
-const executable = path.join(root, "src-tauri/target/release/kk-studio.exe");
+const executable = path.join(root, "src-tauri/target/release/kk-design.exe");
 const isolated = path.join(root, "src-tauri/target/taskhost-acceptance", runId);
 const dataRoot = path.join(isolated, "data");
 const profile =

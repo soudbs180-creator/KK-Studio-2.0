@@ -6,7 +6,7 @@ import { spawn } from "node:child_process";
 import { chromium, expect } from "@playwright/test";
 
 const root = process.cwd();
-const executable = path.join(root, "src-tauri/target/release/kk-studio.exe");
+const executable = path.join(root, "src-tauri/target/release/kk-design.exe");
 const evidenceDir = path.join(root, "test-results/desktop/plugin-csp");
 const isolated = path.join(
   root,

@@ -12,7 +12,7 @@ const evidence = path.join(
   repo,
   "docs/changes/2026-09-22-responsive-ui/evidence/desktop",
 );
-const exe = path.join(repo, "src-tauri/target/release/kk-studio.exe");
+const exe = path.join(repo, "src-tauri/target/release/kk-design.exe");
 const cdp = "http://127.0.0.1:9338";
 const temp = await fs.mkdtemp(path.join(os.tmpdir(), "kk-responsive-desktop-"));
 const data = path.join(temp, "data");

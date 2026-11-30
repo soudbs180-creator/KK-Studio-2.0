@@ -13,16 +13,18 @@ export function StartDiscoveryTabs({
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
     const isInsp = event.currentTarget.dataset.tab === "inspiration";
-    const toSkill =
-      event.key === "End" ||
-      (event.key !== "Home" &&
-        (isInsp ? event.key === "ArrowRight" : event.key !== "ArrowLeft"));
+    const toSkill = event.key === "End" || (event.key !== "Home" && isInsp);
     const nextTab = toSkill ? "skill" : "inspiration";
     setActiveTab(nextTab);
     document.getElementById(`start-tab-${nextTab}`)?.focus();
   }
   return (
-    <div className="start-tabs" role="tablist" aria-label="开始创作内容">
+    <div
+      className="start-tabs"
+      role="tablist"
+      aria-label="开始创作内容"
+      data-pen-node="NJBHX"
+    >
       <button
         type="button"
         role="tab"

@@ -1981,7 +1981,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "kk-studio"
+name = "kk-design"
 version = "2.1.89"
 dependencies = [
  "anyhow",

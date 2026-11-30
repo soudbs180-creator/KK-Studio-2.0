@@ -10,7 +10,7 @@
       "context": "AI-ENTRY REQUIRED: 00 A rules and B1 overview first; then 00 B2 target-module context, gaps, revision and basis; then all 01 U2WTOM standards; only then inspect/edit 02-05. Before edits expire affected review records; after edits update A2Krp in the same cycle. Module-sorted edits only; no bottom appendices. DOCFLOW contracts describe the fixed document layout; reflow and resize after content changes.\nDOCFLOW {\"direction\":\"vertical\",\"gap\":28,\"padding\":[40,40,40,40],\"align\":\"start\",\"justify\":\"start\"}",
       "clip": true,
       "width": 3600,
-      "height": 19172,
+      "height": 20952,
       "fill": "$kk-bg",
       "cornerRadius": "$kk-radius-panel",
       "stroke": "$kk-divider",
@@ -510,7 +510,7 @@
           "name": "B · 功能与设计节点对接索引",
           "context": "\nDOCFLOW {\"direction\":\"vertical\",\"gap\":16,\"padding\":[24,24,24,24],\"align\":\"start\",\"justify\":\"start\"}",
           "width": 3520,
-          "height": 17644,
+          "height": 19424,
           "fill": "$kk-surface",
           "cornerRadius": "$kk-radius-lg",
           "stroke": "$kk-divider",
@@ -565,7 +565,7 @@
                   "fill": "$kk-muted",
                   "textGrowth": "fixed-width",
                   "width": 3472,
-                  "content": "颜色是主结论，下面保留当前版本与缺口。已有界面但未完成该版本复核的仍为黄色；局部检查不能把整个模块标绿。各模块使用自己的当前修订，不强行统一成r1。",
+                  "content": "整模块验收：0/13。UI-01、03、04、07、09绿色标题为本地已验收子项，B2保留逐项证据；均已进入11/30本机日常2.1.89。黄色仍代表整模块未完成，不能由局部通过推定整页完成。",
                   "lineHeight": 1.5,
                   "fontFamily": "$kk-font",
                   "fontSize": "$kk-label-size",
@@ -887,7 +887,7 @@
                           "fill": "$kk-muted",
                           "textGrowth": "fixed-width",
                           "width": 326,
-                          "content": "复核：需归位",
+                          "content": "局部已验收 / 整模块未完成",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-label-size",
@@ -902,7 +902,7 @@
                           "fill": "$kk-muted",
                           "textGrowth": "fixed-width",
                           "width": 326,
-                          "content": "落位：已落位｜设计 r1 / 复核 —",
+                          "content": "落位：已落位｜设计 r2 / 复核 —",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-label-size",
@@ -918,7 +918,7 @@
                       "name": "UI-01 / 总览列 2",
                       "context": "\nDOCFLOW {\"direction\":\"vertical\",\"gap\":8,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"}",
                       "width": 1305,
-                      "height": 53,
+                      "height": 101,
                       "layout": "none",
                       "children": [
                         {
@@ -927,10 +927,10 @@
                           "x": 0,
                           "y": 0,
                           "name": "UI-01 / 覆盖标题",
-                          "fill": "$kk-muted",
+                          "fill": "$kk-success",
                           "textGrowth": "fixed-width",
                           "width": 1305,
-                          "content": "已存在的UI范围",
+                          "content": "本地已验收子项 · 已入日常版",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-label-size",
@@ -945,7 +945,7 @@
                           "fill": "$kk-text",
                           "textGrowth": "fixed-width",
                           "width": 1305,
-                          "content": "Desktop/Web宽屏/Web窄屏/Mobile首页4视图。",
+                          "content": "已验收：Web窄窗12外距/16内距/24段距、24/36左标题、132默认输入、334×312灵感卡。\n已验收：Web宽屏无Win顶栏、72侧栏/上下12留白、299×238卡（176封面+62底栏）。\n来源P3hwq/TtHDc；侧边浏览器390/1440实测，本机日常2.1.89已同步。",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-control-standard-size",
@@ -961,7 +961,7 @@
                       "name": "UI-01 / 总览列 3",
                       "context": "\nDOCFLOW {\"direction\":\"vertical\",\"gap\":8,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"}",
                       "width": 1305,
-                      "height": 53,
+                      "height": 77,
                       "layout": "none",
                       "children": [
                         {
@@ -988,7 +988,7 @@
                           "fill": "$kk-text",
                           "textGrowth": "fixed-width",
                           "width": 1305,
-                          "content": "灵感卡母版仍在画布媒体组；需就地迁回首页所属组，空/少内容状态待复核。",
+                          "content": "整页六态、其他宽度、真实触控及首次引导完整分支未验收。\n灵感公共母版归属与其他首页模块仍待收口；整模块未完成。",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-control-standard-size",
@@ -1325,7 +1325,7 @@
                           "fill": "$kk-muted",
                           "textGrowth": "fixed-width",
                           "width": 326,
-                          "content": "复核：待复核",
+                          "content": "局部已验收 / 整模块未完成",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-label-size",
@@ -1340,7 +1340,7 @@
                           "fill": "$kk-muted",
                           "textGrowth": "fixed-width",
                           "width": 326,
-                          "content": "落位：已落位｜设计 r1 / 复核 —",
+                          "content": "落位：已落位｜设计 r2 / 复核 —",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-label-size",
@@ -1356,7 +1356,7 @@
                       "name": "UI-03 / 总览列 2",
                       "context": "\nDOCFLOW {\"direction\":\"vertical\",\"gap\":8,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"}",
                       "width": 1305,
-                      "height": 53,
+                      "height": 101,
                       "layout": "none",
                       "children": [
                         {
@@ -1365,10 +1365,10 @@
                           "x": 0,
                           "y": 0,
                           "name": "UI-03 / 覆盖标题",
-                          "fill": "$kk-muted",
+                          "fill": "$kk-success",
                           "textGrowth": "fixed-width",
                           "width": 1305,
-                          "content": "已存在的UI范围",
+                          "content": "本地已验收子项 · 已入日常版",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-label-size",
@@ -1383,7 +1383,7 @@
                           "fill": "$kk-text",
                           "textGrowth": "fixed-width",
                           "width": 1305,
-                          "content": "桌面侧栏、共享窄屏底栏与Web无客户端顶栏规则。",
+                          "content": "已验收：Lk9QN四项底栏366×64、52命中、20图标、11/16标签；鼠标窄窗也按宽度启用。\n已验收：首页/对话/项目库/设置真实入口、键盘选中与返回，原草稿和参考素材保留。\nWeb无客户端顶栏；日常2.1.89已同步，原生桌面交互未验收。",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-control-standard-size",
@@ -1399,7 +1399,7 @@
                       "name": "UI-03 / 总览列 3",
                       "context": "\nDOCFLOW {\"direction\":\"vertical\",\"gap\":8,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"}",
                       "width": 1305,
-                      "height": 53,
+                      "height": 77,
                       "layout": "none",
                       "children": [
                         {
@@ -1426,7 +1426,7 @@
                           "fill": "$kk-text",
                           "textGrowth": "fixed-width",
                           "width": 1305,
-                          "content": "全端选中/展开/收起/返回和44触控命中仍需专项复核。",
+                          "content": "全端展开/收起、弹层、完整六态与物理触控仍待专项复核。\n本批仅Web壳与共享窄窗底栏局部验收；整模块未完成。",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-control-standard-size",
@@ -1544,7 +1544,7 @@
                           "fill": "$kk-muted",
                           "textGrowth": "fixed-width",
                           "width": 326,
-                          "content": "复核：待复核",
+                          "content": "局部已验收 / 整模块未完成",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-label-size",
@@ -1575,7 +1575,7 @@
                       "name": "UI-04 / 总览列 2",
                       "context": "\nDOCFLOW {\"direction\":\"vertical\",\"gap\":8,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"}",
                       "width": 1305,
-                      "height": 53,
+                      "height": 101,
                       "layout": "none",
                       "children": [
                         {
@@ -1584,10 +1584,10 @@
                           "x": 0,
                           "y": 0,
                           "name": "UI-04 / 覆盖标题",
-                          "fill": "$kk-muted",
+                          "fill": "$kk-success",
                           "textGrowth": "fixed-width",
                           "width": 1305,
-                          "content": "已存在的UI范围",
+                          "content": "本地已验收子项 · 已入日常版",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-label-size",
@@ -1602,7 +1602,7 @@
                           "fill": "$kk-text",
                           "textGrowth": "fixed-width",
                           "width": 1305,
-                          "content": "桌面工作台3状态；8类节点母版、菜单、生成参数、原生ComfyUI入口。",
+                          "content": "已验收：四类媒体卡/空态尺寸、52高工具栏、输入缩放隔离、真实上传/播放/编辑/刷新。\n已验收：新增避让/整理、图片与文本加入草稿不发送；已入本机日常2.1.89。\n设计覆盖：桌面工作台3状态；8类节点母版、菜单、生成参数、原生ComfyUI入口。",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-control-standard-size",
@@ -1618,7 +1618,7 @@
                       "name": "UI-04 / 总览列 3",
                       "context": "\nDOCFLOW {\"direction\":\"vertical\",\"gap\":8,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"}",
                       "width": 1305,
-                      "height": 53,
+                      "height": 77,
                       "layout": "none",
                       "children": [
                         {
@@ -1645,7 +1645,7 @@
                           "fill": "$kk-text",
                           "textGrowth": "fixed-width",
                           "width": 1305,
-                          "content": "窄屏完整画布、多媒体加载/失败/取消、分镜拉片细态未完整展示。",
+                          "content": "未完成：文件卡、图片标注、完整A/B、视频剪辑/抽帧/分离、音频剪辑/配音。\n未完成：加载/错误/取消等完整六态、窄屏完整画布、分镜拉片细态；整模块仍进行中。",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-control-standard-size",
@@ -2201,7 +2201,7 @@
                           "fill": "$kk-muted",
                           "textGrowth": "fixed-width",
                           "width": 326,
-                          "content": "复核：待复核",
+                          "content": "局部已验收 / 整模块未完成",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-label-size",
@@ -2232,7 +2232,7 @@
                       "name": "UI-07 / 总览列 2",
                       "context": "\nDOCFLOW {\"direction\":\"vertical\",\"gap\":8,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"}",
                       "width": 1305,
-                      "height": 53,
+                      "height": 101,
                       "layout": "none",
                       "children": [
                         {
@@ -2241,10 +2241,10 @@
                           "x": 0,
                           "y": 0,
                           "name": "UI-07 / 覆盖标题",
-                          "fill": "$kk-muted",
+                          "fill": "$kk-success",
                           "textGrowth": "fixed-width",
                           "width": 1305,
-                          "content": "已存在的UI范围",
+                          "content": "本地已验收子项 · 已入日常版",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-label-size",
@@ -2259,7 +2259,7 @@
                           "fill": "$kk-text",
                           "textGrowth": "fixed-width",
                           "width": 1305,
-                          "content": "桌面/窄窗项目列表及手机列表/管理，共4视图。",
+                          "content": "已验收：共同外框/40内距/64页头/分类与搜索、资源52行及390窄窗搜索高度。\n已验收：分类查询保留、Home键与教程关闭回焦；已入本机日常2.1.89。\n设计覆盖：桌面/窄窗项目列表及手机列表/管理，共4视图。",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-control-standard-size",
@@ -2275,7 +2275,7 @@
                       "name": "UI-07 / 总览列 3",
                       "context": "\nDOCFLOW {\"direction\":\"vertical\",\"gap\":8,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"}",
                       "width": 1305,
-                      "height": 53,
+                      "height": 77,
                       "layout": "none",
                       "children": [
                         {
@@ -2302,7 +2302,7 @@
                           "fill": "$kk-text",
                           "textGrowth": "fixed-width",
                           "width": 1305,
-                          "content": "项目包导入导出、冲突与分享闭环未等于项目列表已落位；启动器不在此冒充。",
+                          "content": "未完成：项目封面卡、列表/共享/回收站完整状态及跨端尺寸。\n未完成：项目包导入导出、冲突与分享闭环；整模块仍进行中。",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-control-standard-size",
@@ -2639,7 +2639,7 @@
                           "fill": "$kk-muted",
                           "textGrowth": "fixed-width",
                           "width": 326,
-                          "content": "复核：需归位 / 待补态",
+                          "content": "局部已验收 / 整模块未完成",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-label-size",
@@ -2670,7 +2670,7 @@
                       "name": "UI-09 / 总览列 2",
                       "context": "\nDOCFLOW {\"direction\":\"vertical\",\"gap\":8,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"}",
                       "width": 1305,
-                      "height": 53,
+                      "height": 101,
                       "layout": "none",
                       "children": [
                         {
@@ -2679,10 +2679,10 @@
                           "x": 0,
                           "y": 0,
                           "name": "UI-09 / 覆盖标题",
-                          "fill": "$kk-muted",
+                          "fill": "$kk-success",
                           "textGrowth": "fixed-width",
                           "width": 1305,
-                          "content": "已存在的UI范围",
+                          "content": "本地已验收子项 · 已入日常版",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-label-size",
@@ -2697,7 +2697,7 @@
                           "fill": "$kk-text",
                           "textGrowth": "fixed-width",
                           "width": 1305,
-                          "content": "5个桌面页签与窄屏/手机，共7视图；四目录和精选卡有母版。",
+                          "content": "已验收：共同外框/页头、272×44分类、搜索320×40及390窄窗搜索不再撑高。\n已验收：ArrowRight切换并聚焦插件/MCP；已入本机日常2.1.89。\n设计覆盖：5个桌面页签与窄屏/手机共7视图；四目录和精选卡有母版。",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-control-standard-size",
@@ -2713,7 +2713,7 @@
                       "name": "UI-09 / 总览列 3",
                       "context": "\nDOCFLOW {\"direction\":\"vertical\",\"gap\":8,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"}",
                       "width": 1305,
-                      "height": 53,
+                      "height": 77,
                       "layout": "none",
                       "children": [
                         {
@@ -2740,7 +2740,7 @@
                           "fill": "$kk-text",
                           "textGrowth": "fixed-width",
                           "width": 1305,
-                          "content": "精选Skill卡仍在画布组；插件管理组合母版、安装/停用/失败交互示例不足。",
+                          "content": "未完成：技能卡内部三行、模板/插件/连接器/伙伴各页及安装/停用/失败交互。\n未完成：精选卡归位、插件管理组合母版、跨端与完整六态；整模块仍进行中。",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-control-standard-size",
@@ -3428,7 +3428,7 @@
               "name": "B2 · 按模块归组的功能、锚点与母版全量目录",
               "context": "\nDOCFLOW {\"direction\":\"vertical\",\"gap\":28,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"}",
               "width": 3472,
-              "height": 15404,
+              "height": 17184,
               "layout": "none",
               "children": [
                 {
@@ -6819,9 +6819,9 @@
                   "x": 0,
                   "y": 1661,
                   "name": "UI模块 / UI-01 / 首页与开始创作",
-                  "context": "{\"uiModule\":\"UI-01\",\"designRevision\":\"r1\",\"fullReviewRevision\":null,\"review\":\"需归位\",\"basis\":[\"BdD4P\",\"CkO8I\",\"PVSH3\",\"U2WTOM\",\"cmpf_5d\",\"hyD6b\",\"kQVlO\",\"otRJ7\",\"sJSdE\"],\"baselineDigest\":\"896a0893\",\"algorithm\":\"FNV1a32 stableJSON {node,provenance}/ref-closure + GetVariables(); ignore placeholder\",\"dependencyNodeCount\":69,\"documentLayout\":{\"direction\":\"vertical\",\"gap\":16,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"},\"uiPlacement\":\"已落位\",\"trafficStatus\":\"IN_PROGRESS\",\"trafficLabel\":\"进行中\"}",
+                  "context": "{\"uiModule\":\"UI-01\",\"designRevision\":\"r2\",\"fullReviewRevision\":null,\"review\":\"首页默认高度已局部修订 / 全态待复核\",\"basis\":[\"BdD4P\",\"CkO8I\",\"PVSH3\",\"U2WTOM\",\"cmpf_5d\",\"hyD6b\",\"kQVlO\",\"otRJ7\",\"sJSdE\"],\"baselineDigest\":\"e30cc652\",\"algorithm\":\"FNV1a32 stableJSON {node,provenance}/ref-closure + GetVariables(); ignore placeholder\",\"dependencyNodeCount\":69,\"documentLayout\":{\"direction\":\"vertical\",\"gap\":16,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"},\"uiPlacement\":\"已落位\",\"trafficStatus\":\"IN_PROGRESS\",\"trafficLabel\":\"进行中\",\"previousBaseline\":{\"designRevision\":\"r1\",\"fullReviewRevision\":null,\"review\":\"需归位\",\"baselineDigest\":\"896a0893\",\"dependencyNodeCount\":69,\"expiredReviewBeforeEdit\":\"首页默认高度修订中 / 全态待复核\",\"actualRecomputedBeforeEdit\":{\"digest\":\"aa82f9e9\",\"dependencyNodeCount\":69,\"variablesDigest\":\"b5b4c6bd\",\"provenanceConvention\":\"root-to-parent excluding self\",\"evidence\":\".tmp/output/2026-11-30-pen-home-composer/height-baseline-comparison-actual.json\"},\"storedBaselineAlreadyDifferentFromActualBefore\":true},\"provenanceConvention\":\"root-to-parent excluding self\",\"legacyDigestMismatchBeforeEdit\":true}",
                   "width": 3472,
-                  "height": 326,
+                  "height": 1506,
                   "layout": "none",
                   "children": [
                     {
@@ -7086,7 +7086,7 @@
                       "fill": "$kk-muted",
                       "textGrowth": "fixed-width",
                       "width": 3472,
-                      "content": "定位已核对 r1 · 来源摘要 896a0893 / 69个依赖节点 · 全态复核 —（不是通过结论）",
+                      "content": "定位已核对 r1 · 来源摘要 896a0893 / 69个依赖节点 · 全态复核 —（不是通过结论）\n2026-11-30 G02 局部对接：精选技能 [BWhZT] 只读写阻断已接回真实反馈；Web 1920/1099/390 均验原草稿及LS字节不变、IDB未写；正常态应用与刷新持久化通过。\n源码未合入；Native与首页全态未验。收据：.tmp/output/2026-11-29-pen-ui-items/g02-runtime.json。\n2026-11-30 首页页签局部对接：[NJBHX/W8J5w/bBoNu；Web L4RLo/CML5t] → StartDiscoveryTabs；32高、横14、间距6、圆角8、12/17字号行高，默认500/选中600。\n源码未合入；Native真深浅8组、Web真深浅24组及触控模拟8组通过；尺寸/主题色/点击/方向键/Home-End/焦点/ARIA/横溢已验，全态/真机触控/整页未验。\n收据：.tmp/output/2026-11-30-home-tabs-native/acceptance-index.json；.tmp/output/2026-11-29-pen-ui-items/home-tabs-web.json。完整verify通过（旧Figma像素基线为空，1项跳过）；Pen全稿基线仍待修复。\n2026-11-30 最近创作卡片内部局部对接：[j1LNi6/l100Br/nA9aN；Web jRi9j/cX1Km] → StartQuickLaunch；82高/16圆角、84×60预览、10/14内距、13/19标题、11/16元信息、30高继续。\nNative 深浅8格及3卡真实ID/键盘/刷新/完整项目与草稿保留通过；Web 26组App、8组运行态组件、4组触控模拟通过，390下44命中不再抢首卡；正式浏览器回归2项通过。运行态组件不是Provider实跑。\n卡片使用真实图片/对话/色块与更新时间，不冒充保存回执。父容器位置/宽度及窄屏设计仍待对齐，未认定整页/全态通过，源码未合入；收据：.tmp/output/2026-11-30-pen-ui-next/recent-acceptance-index.json。\n2026-11-30 品牌与场景局部对接：[cOnNm/Uxhvd；n0yZ6/H6XDfE] → StartPage/StartScenarioBar；品牌40图标、6间距、32/46/700标题、14/20/400说明，自然118高。\n场景32视觉高、左右14、横距8、12/17文字、默认500/选中600，保持line描边；粗指针模拟44命中，跨行命中区留8。Native/Web各28细指针、8粗指针、8短窗，合240次应用/48次草稿重载通过。\n本项完整verify EXIT0及独立复核通过，41项目完整JSON数据保留；Web按可持久JSON语义核对，额外undefined键另存清单。源码未合入；收据：.tmp/output/2026-11-30-pen-home-brand-scenarios/scoped-home-brand-scenarios-acceptance-index.json。\n限定：当前Source Han与Pen Noto字体仍不同；父容器、输入框设计源冲突、分类/灵感卡、窄屏像素与硬件触控另验。整页及六态仍进行中，未提升原37条绑定状态或父任务。\n2026-11-30 首页父布局局部对接：[kipYb/TtHDc；i46Hm/uWAGT] → StartPage/pen-workspace；桌面左右56、上下40、区块间24、hero内14，直接子区块恢复自然流式布局。\n保留实际引导与操作反馈；Native/Web各9种项目及引导状态夹具通过，包含空/1/3/41项目和仅回收站。480短窗仍可滚达，弹层实际命中、Esc回焦与外点关闭通过；完整可持久项目JSON和草稿保留。\n本项类型/lint/Token/设计契约及原catalog/输入框/侧栏定向回归、独立复核通过；59份来源冻结，完整npm verify未在本项重跑。源码未合入；收据：.tmp/output/2026-11-30-pen-home-layout/scoped-home-layout-acceptance-index.json。\n限定：仅接受可达父布局及已记录运行范围；分类/灵感卡、字体身份、输入框源尺寸差异、Web外壳及窄屏像素、硬件触控另验。整页与完整六态仍进行中，原37绑定及父任务不提升。\n2026-11-30 首页分类筛选局部对接：[Avmtw/C0tCn；SHQKC/bQ0AP] → StartPage/pen-workspace；28视觉高、左右12、间距8、圆角8、12/17文字，默认500/选中600，选中raised/divider。 按01 LPrPH/ns671保留80ms/0.97/140ms视觉按压，button/44命中层稳定；横向溢出时焦点nearest滚入。\nNative/Web深浅主题、两档密度CSS契约、7种宽度和粗细指针模拟通过；五类实际点击/Enter/Space、空态返回、页签往返与刷新重置、完整焦点可见和44边缘命中通过。完整可持久项目JSON、草稿与activeProjectId保留。\n本项类型/lint/UI/Token、41项设计契约、原catalog/输入框/侧栏定向回归及独审通过；64份有界UI来源冻结，不代表整个App依赖。完整npm verify本项未重跑，源码未合入；收据：.tmp/output/2026-11-30-pen-home-categories/scoped-home-category-acceptance-index.json。\n限定：仅分类筛选及记录运行范围；字体身份/精确字宽、灵感卡与输入框源尺寸差异、Web外壳及窄屏像素、硬件触控另验。整页与完整六态仍进行中，原37绑定和父任务不提升。\n2026-11-30 首页灵感卡底栏局部对接：[Desktop XtSow/jpd9J；Web UcTPM/pbEHe] → StartPage/pen-workspace；上下12/左右14内距、间距4、文字12/17，标题600/元数据400/操作500；外壳surface、圆角16、divider内描边1，操作文字随主题取当前Pen accent值。\nNative→私有生产构建→Web，各18个宽窄/短窗/主题/密度/指针组合；4卡底栏、自然流、省略、真实Tab完整焦点与44命中核验，三张不同卡分别click/Enter/Space及刷新保留真实草稿。仅prompt/updatedAt按业务变化，其余完整草稿/41项目/active ID保持。\n本项类型/lint/UI/Token、41项设计契约、原catalog/输入框/侧栏45项定向回归及独审通过；实际有界来源与私有bundle冻结，不代表完整App。收据：.tmp/output/2026-11-30-pen-home-gallery/scoped-home-gallery-acceptance-index.json。\n限定：仅页面卡片底栏和外壳；封面比例、gallery高度/网格、素材字节、字体身份/精确字宽、公共母版归组及完整页面六态另验。本项未重跑完整npm verify，未合入或替换日常安装；原37绑定与父任务仍进行中。\n2026-11-30 共享Noto字体局部对接：当前Pen kk-font=Noto Sans SC → 主应用共享fonts/tokens及本地WOFF2，normal可变字重100–900；保留旧SourceHan fallback及资源，不改既有字号/行高。\nNative/Web各18组合、完整41项目与草稿JSON保全；冷加载双通道完整字节一致，4实际产品文字与8中英样本custom glyph通过；真实Tab、异卡动作、刷新及Native正常保存退出通过。\n55项定向回归首轮全通过、独审PASS；完整npm verify实际exit0：全量浏览器1040通过+3重试通过+3既有跳过，重试原因UNKNOWN，旧像素基线1项跳过不作Pen像素验收。收据：.tmp/output/2026-11-30-pen-font-candidate/scoped-font-acceptance-index.json。\n范围仅共享family；Inter/mono、导出及独立导演页另验，实际字体轴坐标与物理触控未证明。首页全六态/原37绑定/父任务仍进行中；本项未合入main、发布或替换日常安装。\n2026-11-30 首页创作输入表面局部对接：[Desktop na0X3；Web F1KCDE] → StartComposer/组件Token；宽760、圆角20、间距8、raised背景、divider声明1内描边、muted占位文字。\nNative→私有构建→Web，各18组合；三格真实自动增高、4附件增删、Tab焦点、菜单/Esc、合成IME guard及草稿刷新通过，完整41项目JSON保全，Native正常保存退出0。\n类型/lint/UI/Token、41项设计契约及原catalog/输入框/菜单45项定向回归通过，源代码与运行证据复核通过；冻结168份有界来源及同一私有bundle。本项未重跑完整npm verify；收据：.tmp/output/2026-11-30-pen-home-composer/scoped-home-composer-acceptance-index.json。\n限定：Native DPR1.5实测内距约11.6667/编辑宽736.6667，与独立字面描边参考一致，非Pen理想12/736精确验收。Pen140/80/44高度冲突仍UNKNOWN，保留152/48及手机132/56兼容；完整六态/37绑定/父任务仍进行中，未合入或替换日常安装。\n2026-11-30 首页模型与图片参数按钮局部对接：[Desktop m2XIE/mZetw；Web RWAxT/nU43F] → 首页既有触发器/组件Token；32高、圆角8、声明左右12含描边1、间距8、12/16/500文字、raised背景，模型外部左距归零。\nNative→私有构建→Web，各18组合；每端10个桌面格共20个默认控件样本，深色1440的悬停/真实按住/展开/Esc共10个反馈样本通过，菜单及原草稿行为保留，完整41项目JSON保全，Native正常保存退出0。\n类型/lint/UI/Token、41项设计契约和原catalog/输入框/菜单45项定向回归通过，源代码与运行证据有界复核通过；冻结168份来源与同一私有bundle。收据：.tmp/output/2026-11-30-pen-home-tools/scoped-home-tools-acceptance-index.json。\n限定：动态模型与参数文案保留业务值，原模型图标未替换；Native描边/内距按独立字面参考验量化，不称Pen理想几何精确一致。数量/品牌图标/手机设计/硬件触控/完整六态及140/80/44高度冲突另验；本项未重跑完整npm verify、未合入或替换日常安装，原37与父任务仍进行中。\n2026-11-30 首页数量按钮局部对接：[Desktop cn8ps/plE7w；Web p3pCC/MO8p2] → Home GenerationCount；48×32、r8、横12、24×16居中文字槽、12/16/500 muted、无可见描边/前后图标；混合输入另保留44高透明命中区。\nNative→私有构建→Web，各18组合，实际新默认命中10格/混合44命中10格，手机8格保留44兼容；上下扩展带真实按下等待/释放开菜单、slider焦点和Esc恢复通过；真实点击与范围键盘各选1/2/4并还原，未发送生成。\n类型/lint/UI/Token、41项设计契约与原输入框/目录/菜单45项定向回归通过；冻结172份有界来源及同一私有bundle，完整41项目JSON保全，Native正常保存退出0；收据：.tmp/output/2026-11-30-pen-home-count/scoped-home-count-acceptance-index.json。\n限定：44命中按独立字面参考实测比较，保留近边界浏览器量化差异与失败记录；非硬件触控、完整六态、数量弹层设计或真实Provider执行验收。Pen140/80/44冲突仍UNKNOWN，整页/原37绑定/父任务仍进行中；未重跑完整verify、合入或替换日常安装。\n2026-11-30 首页发送按钮默认背景局部对接：[Desktop FMPlG/h5h1UU；Web f05l1/WBnZy] → Home发送按钮；默认背景复用主操作Token，对齐Pen暗E9E9E9/亮252525；44圆形及28箭头保持原几何。\nNative→私有构建→Web，各18组合核验真实空草稿disabled与非空草稿ready，两端各3次非空草稿重载后还原；完整41项目JSON保全，Native正常保存退出0，全程未激活发送或调用Provider。\nUI/Token/设计门禁、40项设计契约及原input-contract完整9项定向回归通过；类型/lint复用未改TS来源的上一项通过基线，冻结180份有界来源及同一私有bundle；收据：.tmp/output/2026-11-30-pen-home-send/scoped-home-send-acceptance-index.json。\n限定：仅默认背景局部验收；首页箭头前景与通用反色组件存在来源差异，hover/pressed完整映射仍UNKNOWN，本次未改。非完整六态、真实发送/Provider或硬件触控验收；整页/原37绑定/父任务仍进行中，未重跑完整verify、合入或替换日常安装。\n2026-11-30 首页上传按钮默认态核对：[Desktop JQYJI；Web e1gZbK] 父层明确32×32、r8、kk-line声明1内描边、16加号与muted前景；子底板无描边不代表整个按钮无描边。既有桌面样式符合此来源，未重复改尺寸或删描边。\nNative/Web各10桌面默认采样均为32/16、透明背景、muted与line主题色；Native DPR1.5实测描边0.666667、Web为1，非Pen理想1物理像素精确结论。手机8格仅兼容记录，上传行为/弹窗/完整六态未验；证据：.tmp/output/2026-11-30-pen-home-upload/scoped-home-upload-observation.json。\n2026-11-30 首页语音按钮静止颜色局部对接：[Desktop ko9Db/S1yaR；Web r3HigM/auyw5] → Home off按钮，复用muted前景暗A0/亮62，保持32圆形和16居中mic；排除hover/active/focus-visible/disabled。\nNative→私有构建→Web，各18组合：两端各10个自然enabled-off桌面样本通过、8个手机组合自然缺席，本轮Web unsupported为0。完整41项目、active ID和草稿JSON保全，Native正常保存退出0；未激活麦克风或发送，未请求权限/录音。\nUI/Token/设计门禁、40项设计契约及原input-contract完整9项首轮回归通过；类型/lint复用未改TS的通过基线，冻结183份有界来源及同一私有bundle。收据：.tmp/output/2026-11-30-pen-home-voice/scoped-home-voice-acceptance-index.json。\n限定：页内mic路径是暗A0字面值，亮62取自独立Pen全局muted语义变量，非页内亮色像素直接证明。只接受静止前景；录音/转写/权限、完整六态及140/80/44冲突另验，整页/37绑定/父任务仍进行中；未重跑完整verify、合入或替换日常安装。\n2026-11-30 · 设计 r2 局部修订（仅 Pen 主稿，非代码或运行验收）：Desktop fcNHM / Web l1A9H 的编辑区 80 改为 fill_container；外壳140、pad12、gap8、toolbar44保持。\nROOT 实际 Get 与两端截图：编辑区自然64@y12、toolbar44@y84、底部12，默认裁剪消失；变量摘要 b5b4c6bd 未变。附件、长文本、窄端及完整六态仍待复核。\n来源摘要：旧存 896a0893；本次编辑前 aa82f9e9；编辑后 e30cc652 / 69 依赖。旧存已有漂移，历史证据保留；当前 fullReviewRevision=null / IN_PROGRESS。\n本次仅默认主稿内部高度约束已复核；旧152/48产品兼容高度尚未修改，不能当当前 Pen 高度实现通过。\n2026-11-30 本地输入框高度已落实：D:/KK Design 当前源码首页默认表面140高、文本区64高、工具栏44高；本地桌面开发版已实际运行并只读测量，证据local-visible-current-source.json / .png。\n类型检查、UI/Token门禁及41项设计契约检查通过。此处仅登记本地默认高度落地；新高度下自动增高/附件/IME等交互尚未重新验收，完整六态、37绑定及父任务仍进行中；日常安装包未替换。\n2026-11-30 14:13 · 本批Web响应式局部验收：P3hwq/Capdy按12/16/24、左标题24/36与说明14/20落地；390×844默认输入334×132、长草稿自然增高，灵感334×312（176+136），卡片Enter填草稿不发送。\nTtHDc/ifoEJ宽屏无Win顶栏，上下留12，1440下主区1356×976；页面卡299×238=176封面+62底栏。原H7vVEz/zogas父224裁剪子238已仅修正父238并保存原稿；首连提示另增hero66，未冒充正常态318整页通过。\n实际侧边浏览器加载index-D7c8H9Z4.js；41测试/目标ESLint/生产构建/规则/UI通过（25既有警告）。日常2.1.89安装字节f0e466e4a1d3a586d9930377c7e03f079ffbbea04fb1641e7bef8beb208ea5be与当前构建一致，原快捷方式及8份关键数据保持；未做原生交互/全量verify。证据.tmp/output/2026-11-30-04-responsive。整模块未完成，当前批次后正式交接。",
                       "fontFamily": "$kk-font",
                       "fontSize": "$kk-label-size",
                       "fontWeight": "normal"
@@ -7097,7 +7097,7 @@
                   "type": "frame",
                   "id": "XvGgJ",
                   "x": 0,
-                  "y": 2015,
+                  "y": 3195,
                   "name": "UI模块 / UI-02 / 首次引导与模型接入",
                   "context": "{\"uiModule\":\"UI-02\",\"designRevision\":\"r1\",\"fullReviewRevision\":null,\"review\":\"待复核\",\"basis\":[\"CbP5U\",\"G2D65\",\"GPi92\",\"IjwHd\",\"S0tP2\",\"T7I9l\",\"U2WTOM\",\"XL1Gj\",\"bIgHz\",\"fLQih\",\"fU55f\",\"fdYxn\",\"j9vkPy\",\"nBXGc\",\"s2Lmvj\",\"wQNyh\",\"xwfhh\",\"yHGkq\",\"yZAv0\"],\"baselineDigest\":\"6c3e2f0f\",\"algorithm\":\"FNV1a32 stableJSON {node,provenance}/ref-closure + GetVariables(); ignore placeholder\",\"dependencyNodeCount\":117,\"documentLayout\":{\"direction\":\"vertical\",\"gap\":16,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"},\"uiPlacement\":\"已落位\",\"trafficStatus\":\"IN_PROGRESS\",\"trafficLabel\":\"进行中\"}",
                   "width": 3472,
@@ -8499,11 +8499,11 @@
                   "type": "frame",
                   "id": "avpWo",
                   "x": 0,
-                  "y": 2939,
+                  "y": 4119,
                   "name": "UI模块 / UI-03 / 全局导航与应用壳",
-                  "context": "{\"uiModule\":\"UI-03\",\"designRevision\":\"r1\",\"fullReviewRevision\":null,\"review\":\"待复核\",\"basis\":[\"BdD4P\",\"EHtjP\",\"Gm4ZJ\",\"HYmm4\",\"Lk9QN\",\"U2WTOM\",\"XpHST\",\"Y6wKP\",\"aix0I\",\"board_04_pages\",\"bxry6\",\"c8rqhw\",\"dKNG9\",\"ixQKB\",\"k0DyO\",\"kUOfY\",\"opoKL\",\"otRJ7\",\"sJSdE\",\"vSREV\",\"wQNyh\",\"x4PpLL\"],\"baselineDigest\":\"a6f38da7\",\"algorithm\":\"FNV1a32 stableJSON {node,provenance}/ref-closure + GetVariables(); ignore placeholder\",\"dependencyNodeCount\":184,\"documentLayout\":{\"direction\":\"vertical\",\"gap\":16,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"},\"uiPlacement\":\"已落位\",\"trafficStatus\":\"IN_PROGRESS\",\"trafficLabel\":\"进行中\"}",
+                  "context": "{\"uiModule\":\"UI-03\",\"designRevision\":\"r2\",\"fullReviewRevision\":null,\"review\":\"首页引用高度已局部修订 / 全态待复核\",\"basis\":[\"BdD4P\",\"EHtjP\",\"Gm4ZJ\",\"HYmm4\",\"Lk9QN\",\"U2WTOM\",\"XpHST\",\"Y6wKP\",\"aix0I\",\"board_04_pages\",\"bxry6\",\"c8rqhw\",\"dKNG9\",\"ixQKB\",\"k0DyO\",\"kUOfY\",\"opoKL\",\"otRJ7\",\"sJSdE\",\"vSREV\",\"wQNyh\",\"x4PpLL\"],\"baselineDigest\":\"d48b17ad\",\"algorithm\":\"FNV1a32 stableJSON {node,provenance}/ref-closure + GetVariables(); ignore placeholder\",\"dependencyNodeCount\":184,\"documentLayout\":{\"direction\":\"vertical\",\"gap\":16,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"},\"uiPlacement\":\"已落位\",\"trafficStatus\":\"IN_PROGRESS\",\"trafficLabel\":\"进行中\",\"previousBaseline\":{\"designRevision\":\"r1\",\"fullReviewRevision\":null,\"review\":\"待复核\",\"baselineDigest\":\"a6f38da7\",\"dependencyNodeCount\":184,\"expiredReviewBeforeEdit\":\"首页默认高度修订中 / 全态待复核\",\"actualRecomputedBeforeEdit\":{\"digest\":\"2dea1366\",\"dependencyNodeCount\":184,\"variablesDigest\":\"b5b4c6bd\",\"provenanceConvention\":\"root-to-parent excluding self\",\"evidence\":\".tmp/output/2026-11-30-pen-home-composer/height-baseline-comparison-actual.json\"},\"storedBaselineAlreadyDifferentFromActualBefore\":true},\"provenanceConvention\":\"root-to-parent excluding self\",\"legacyDigestMismatchBeforeEdit\":true}",
                   "width": 3472,
-                  "height": 778,
+                  "height": 958,
                   "layout": "none",
                   "children": [
                     {
@@ -9675,7 +9675,7 @@
                       "fill": "$kk-muted",
                       "textGrowth": "fixed-width",
                       "width": 3472,
-                      "content": "定位已核对 r1 · 来源摘要 a6f38da7 / 184个依赖节点 · 全态复核 —（不是通过结论）",
+                      "content": "定位已核对 r1 · 来源摘要 a6f38da7 / 184个依赖节点 · 全态复核 —（不是通过结论）\n2026-11-30 · Desktop侧栏局部已落地：展开292/收起72、28/14/16留白、44导航及搜索/账号/设置底栏；真实账号与项目数据保持，短窗仅作流式适配。\nNative 32主格＋4短窗＋20菜单边界，Web生产同数；正式7spec 45通过。已修窄窗搜索Escape回焦、最小窗目录归零及菜单裁切；完整六态与整模块仍待复核。\n证据：.tmp/output/2026-11-30-pen-sidebar/scoped-sidebar-acceptance-index.json；IN_PROGRESS / fullReviewRevision=null，未合入main或发布。\n2026-11-30 · 设计 r2 局部修订（仅 Pen 主稿，非代码或运行验收）：Desktop fcNHM / Web l1A9H 的编辑区 80 改为 fill_container；外壳140、pad12、gap8、toolbar44保持。\nROOT 实际 Get 与两端截图：编辑区自然64@y12、toolbar44@y84、底部12，默认裁剪消失；变量摘要 b5b4c6bd 未变。附件、长文本、窄端及完整六态仍待复核。\n来源摘要：旧存 a6f38da7；本次编辑前 2dea1366；编辑后 d48b17ad / 184 依赖。旧存已有漂移，历史证据保留；当前 fullReviewRevision=null / IN_PROGRESS。\nUI-03 因 Home 页面引用及 board_04_pages 来源变化同步递增；不代表侧栏、全部 FEAT 或整个应用壳重新验收通过。\n2026-11-30 14:13 · Lk9QN共享四项底栏局部验收：366×64、52命中、20图标、11/16标签、6/8内距，窄窗按宽度而非触控分类；首页/对话/项目库/设置键盘可达、对话aria-current正确、返回和原草稿/参考素材保留。Web不渲染Win顶栏，宽屏72侧栏及上下12对齐ifoEJ；原生宿主窗口操作保留。\n已更新侧边浏览器及本机日常2.1.89（程序SHA f0e466e4a1d3a586d9930377c7e03f079ffbbea04fb1641e7bef8beb208ea5be），配套runtime/licenses、快捷方式和8份关键数据校验通过。原生桌面交互、全端矩阵、六态未验；整模块保持进行中。证据.tmp/output/2026-11-30-04-responsive；当前批次完成后转交CodexBranchConsolidation，不启动下一批。",
                       "fontFamily": "$kk-font",
                       "fontSize": "$kk-label-size",
                       "fontWeight": "normal"
@@ -9686,11 +9686,11 @@
                   "type": "frame",
                   "id": "semaU",
                   "x": 0,
-                  "y": 3745,
+                  "y": 5105,
                   "name": "UI模块 / UI-04 / 画布、生成与媒体节点",
-                  "context": "{\"uiModule\":\"UI-04\",\"designRevision\":\"r1\",\"fullReviewRevision\":null,\"review\":\"待复核\",\"basis\":[\"AJPbt\",\"FpWkg\",\"H4PEvk\",\"Hmgum\",\"KALHg\",\"KZjuE\",\"La2AB\",\"NHe1B\",\"PwdAj\",\"QBdP4\",\"QtvQf\",\"RaSpm\",\"TvV8I\",\"U2WTOM\",\"Vlujp\",\"WPQ1I\",\"XKFP1\",\"YMJGv\",\"YQdD7\",\"ZrUy7\",\"aix0I\",\"d5Zfq\",\"e65Ho\",\"eIBMj\",\"foRa2\",\"fyLo3\",\"l6JR4\",\"lvNhX\",\"m8ksnP\",\"neo6o\",\"q7iTs\",\"qASdf\",\"tbZIJ\",\"u1v3jd\",\"vrZfK\",\"xbkrQ\",\"z3PRDO\"],\"baselineDigest\":\"e56a06eb\",\"algorithm\":\"FNV1a32 stableJSON {node,provenance}/ref-closure + GetVariables(); ignore placeholder\",\"dependencyNodeCount\":144,\"documentLayout\":{\"direction\":\"vertical\",\"gap\":16,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"},\"uiPlacement\":\"部分落位\",\"trafficStatus\":\"IN_PROGRESS\",\"trafficLabel\":\"进行中\"}",
+                  "context": "{\"uiModule\":\"UI-04\",\"designRevision\":\"r2\",\"fullReviewRevision\":null,\"review\":\"画布输入固定屏幕尺寸修订 / 完整六态待复核\",\"basis\":[\"AJPbt\",\"FpWkg\",\"H4PEvk\",\"Hmgum\",\"KALHg\",\"KZjuE\",\"La2AB\",\"NHe1B\",\"PwdAj\",\"QBdP4\",\"QtvQf\",\"RaSpm\",\"TvV8I\",\"U2WTOM\",\"Vlujp\",\"WPQ1I\",\"XKFP1\",\"YMJGv\",\"YQdD7\",\"ZrUy7\",\"aix0I\",\"d5Zfq\",\"e65Ho\",\"eIBMj\",\"foRa2\",\"fyLo3\",\"l6JR4\",\"lvNhX\",\"m8ksnP\",\"neo6o\",\"q7iTs\",\"qASdf\",\"tbZIJ\",\"u1v3jd\",\"vrZfK\",\"xbkrQ\",\"z3PRDO\",\"cmpf_1\",\"cmpf_2h\"],\"baselineDigest\":null,\"algorithm\":\"FNV1a32 stableJSON {node,provenance}/ref-closure + GetVariables(); ignore placeholder\",\"dependencyNodeCount\":144,\"documentLayout\":{\"direction\":\"vertical\",\"gap\":16,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"},\"uiPlacement\":\"部分落位\",\"trafficStatus\":\"IN_PROGRESS\",\"trafficLabel\":\"进行中\",\"previousBaseline\":{\"designRevision\":\"r1\",\"baselineDigest\":\"e56a06eb\",\"dependencyNodeCount\":144}}",
                   "width": 3472,
-                  "height": 2589,
+                  "height": 2889,
                   "layout": "none",
                   "children": [
                     {
@@ -13953,7 +13953,7 @@
                       "fill": "$kk-muted",
                       "textGrowth": "fixed-width",
                       "width": 3472,
-                      "content": "定位已核对 r1 · 来源摘要 e56a06eb / 144个依赖节点 · 全态复核 —（不是通过结论）",
+                      "content": "定位已核对 r1 · 来源摘要 e56a06eb / 144个依赖节点 · 全态复核 —（不是通过结论）\n2026-11-30 兼容修复已完成：仍为 D:/KK Design/design/kk-design.pen 原文件，本地已登录 Pen MCP 已实际重新打开 00–05，14,193 个设计节点与 ID 保留；移除新版页容器，全部设计子树及变量逐项深比较一致。备份及结果：.tmp/output/2026-11-30-pen-format-repair/compatibility-repair.json。\n2026-11-30 添加菜单尺寸已落地：AJPbt 原组件改为宽288、行48、图标32、标题14/20与说明12/16；本地生产页面回归通过，悬停及键盘焦点不撑高行、Esc返回触发器、390×600内不越界。仅本项尺寸和上述交互通过，菜单项功能对应与完整六态仍待逐项落实；日常安装版待本轮构建更新。证据：.tmp/output/2026-11-30-canvas-size-fix/browser.log。\n2026-11-30 画布输入尺寸已落地：cmpf_1/cmpf_2h 与 Di8Xv 的共享输入移至画布屏幕层；生产页50%/100%/200%缩放中宽652、编辑最小80、字号16保持不变，内容卡片仍随缩放。390窄屏实测宽358、编辑最小56，切回桌面草稿保留、焦点可用。矮屏/多行沿原滚动逻辑；完整六态仍待核验。证据：.tmp/output/2026-11-30-canvas-size-fix/browser-final.log；日常安装版待本轮构建更新。\n2026-11-30 添加菜单命中跳位已修复：首次选择出现确认区时保持菜单外框与列表位置稳定，列表内滚动；生产页面实测双击图片、单击再确认均只创建图片，不误触相邻视频。Esc/焦点、窄屏边界及原确认流程保留。\n2026-11-30 320窄屏图片操作避让已验证：图片工具条按画布屏幕输入框位置避让；320/390宽、浅/深色、选中已上传图片时，缩放菜单和图片预览触控可用，原件与节点坐标不变。本轮10项生产浏览器回归通过，完整界面与六态仍未整体验收。\n2026-11-30 日常安装版已更新本批输入/菜单修复：2.1.89，安装主程序SHA f95434cf5322，官方构建freshness=current；配套runtime与licenses校验一致，原快捷方式保留，8份关键非锁数据文件字节未变。既有生产浏览器回归10项及菜单补充2项通过；未作桌面交互核验，全部UI仍进行中。证据：.tmp/output/2026-11-30-canvas-size-fix/local-install-update.json。\n2026-11-30 空图片卡局部已落地：l6JR4 本体320×180、含标题320×208、标题14/600、圆角16；上传按钮在卡内。侧边浏览器实测50/100/200%时卡片缩放而输入宽652/字号16不变，390×600输入358且草稿保留；键盘Tab到上传、真实本地测试图上传后空态消失、刷新草稿/原坐标保留、再双击添加只创建320空图片卡。59项单测及构建/UI/Token通过。其他媒体空卡、已载入卡旧壳、拖入与完整六态仍待逐项落实。证据：.tmp/output/2026-11-30-empty-image-card/browser-observed.json。\n2026-11-30 12:04 日常安装版已包含空图片卡修复：安装目录 kk-studio.exe 实际SHA 0bc27d443eec，官方构建freshness=current且安装字节一致；2.1.89原快捷方式未变，8份关键非锁数据文件复验字节一致。仅侧边浏览器核验共享UI，本轮未启动或控制桌面窗口；可从原快捷方式打开体验。证据：.tmp/output/2026-11-30-empty-image-card/installed-verified.json。\n2026-11-30 媒体组整改·图片：原PwdAj本体520×220、世界边界520×254，原件尺寸保留；工具栏按VOoAb为484×52，44按钮/4内距/2间距。生产侧边浏览器真实图片、刷新恢复、缩放与屏幕输入分离、加入Agent草稿及重复去重通过，不自动发送；图片标注及完整A/B、六态仍未验收。证据：.tmp/output/2026-11-30-media-family/browser-observed.json。\n2026-11-30 媒体组整改·视频：原hP9yP空态320×208→ZrUy7载入460×252，本体460×220，lvNhX工具栏363×52。侧边浏览器真实webm上传、5.951秒元数据、播放/暂停、刷新恢复通过；剪辑/抽帧/音频分离尚未接入，按原05禁用并说明，不伪造执行。完整六态仍待核验。\n2026-11-30 媒体组整改·音频：原B7tIbU空态320×208→QBdP4载入320×140，本体320×112，内距14/装饰波形48/播放控件28，KALHg工具栏275×52。侧边浏览器真实wav上传归档、8秒播放进度/结束及刷新恢复通过；剪辑/配音/真实波形分析未接入，完整六态仍待核验。\n2026-11-30 媒体组整改·文本：原xbkrQ本体280×156、世界边界280×184，内距14、12/17字，VSXbD工具栏186×52。侧边浏览器直接编辑同步文案提示词、编辑聚焦、复制一致、加入Agent草稿保留内容且不自动发送通过；完整六态和整页像素尚未验收。\n2026-11-30 媒体组整改·共享排布：原05 q7iTs先登记实际卡片边界及既有32间距，替换旧650×780卡槽；保留手动尺寸/锁定卡及指定落点。侧边浏览器五类整理、连续添加避让后平移到可见区域且100%缩放不变通过。50/200%卡片缩放而工具栏52/输入652字号16稳定；390窄屏输入358、栏内横滚且页面无横溢。67项相关单测/构建/UI Token门禁通过；文件卡与其他页面继续整改，任务未整体完成。\n2026-11-30 媒体组日常版更新：实际安装目录kk-studio.exe已包含本批整组媒体/工具栏/排布，2.1.89，SHA b5898bb8b3a5，官方freshness=current且安装字节与当前构建一致。配套4556份runtime/6份licenses校验，原快捷方式与8份关键非锁数据文件保持原字节；回退文件保留。核验仅侧边浏览器，本轮未启动或控制桌面窗口；其他页面与全部六态仍未完成。证据：.tmp/output/2026-11-30-media-family/installed-verified.json。\n2026-11-30 13:18 目录组日常版已更新：实际安装kk-studio.exe为2.1.89，SHA 7b8bde301e43，包含媒体组及本批共同布局/窄窗搜索；官方freshness=current且安装字节与当前构建一致，原快捷方式、8份关键非锁数据和其他7项随包资源保持原字节，runtime/licenses一致并保留回退文件。仅侧边浏览器核验，本轮未启动或控制桌面窗口；全部UI尚未完成。证据：.tmp/output/2026-11-30-catalog-family/installed-verified.json。",
                       "fontFamily": "$kk-font",
                       "fontSize": "$kk-label-size",
                       "fontWeight": "normal"
@@ -13964,7 +13964,7 @@
                   "type": "frame",
                   "id": "uRbcA",
                   "x": 0,
-                  "y": 6362,
+                  "y": 8022,
                   "name": "UI模块 / UI-05 / 图片查看与原位编辑",
                   "context": "{\"uiModule\":\"UI-05\",\"designRevision\":\"r1\",\"fullReviewRevision\":null,\"review\":\"待复核\",\"basis\":[\"F9jIt5\",\"G8Ukj\",\"Hmgum\",\"K3N2W3\",\"MQNsV\",\"O05cx\",\"PTZpR\",\"U0NVUO\",\"U2WTOM\",\"WvINu\",\"Y87bfG\",\"YRto8\",\"Z9iRgt\",\"aix0I\",\"c77VI\",\"comp_outpaint_1i\",\"i12ABy\",\"kRUeR\",\"kS9qv\",\"pQUeT\",\"q7iTs\",\"u6sUYy\",\"vySZd\"],\"baselineDigest\":\"02c667fd\",\"algorithm\":\"FNV1a32 stableJSON {node,provenance}/ref-closure + GetVariables(); ignore placeholder\",\"dependencyNodeCount\":135,\"documentLayout\":{\"direction\":\"vertical\",\"gap\":16,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"},\"uiPlacement\":\"已落位\",\"trafficStatus\":\"IN_PROGRESS\",\"trafficLabel\":\"进行中\"}",
                   "width": 3472,
@@ -16013,7 +16013,7 @@
                   "type": "frame",
                   "id": "MS4fP",
                   "x": 0,
-                  "y": 7688,
+                  "y": 9348,
                   "name": "UI模块 / UI-06 / 对话、输入与参考素材",
                   "context": "{\"uiModule\":\"UI-06\",\"designRevision\":\"r1\",\"fullReviewRevision\":null,\"review\":\"待复核\",\"basis\":[\"A69JRv\",\"C5yCOp\",\"LMrTs\",\"LYmMd\",\"U2TkpG\",\"U2WTOM\",\"VEpGo\",\"YMVAK\",\"Z1PxBJ\",\"aix0I\",\"amdIY\",\"an9LY\",\"c27Fq7\",\"cmpf_1\",\"cmpf_2h\",\"cmpf_3y\",\"cmpf_5d\",\"dnGcb\",\"hyD6b\",\"jwpyH\",\"kYfJ0\",\"oND4o\",\"p3CB8C\",\"rSh1J\"],\"baselineDigest\":\"3203d027\",\"algorithm\":\"FNV1a32 stableJSON {node,provenance}/ref-closure + GetVariables(); ignore placeholder\",\"dependencyNodeCount\":122,\"documentLayout\":{\"direction\":\"vertical\",\"gap\":16,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"},\"uiPlacement\":\"部分落位\",\"trafficStatus\":\"IN_PROGRESS\",\"trafficLabel\":\"进行中\"}",
                   "width": 3472,
@@ -17727,11 +17727,11 @@
                   "type": "frame",
                   "id": "N5yaS",
                   "x": 0,
-                  "y": 8786,
+                  "y": 10446,
                   "name": "UI模块 / UI-07 / 项目与项目包",
                   "context": "{\"uiModule\":\"UI-07\",\"designRevision\":\"r1\",\"fullReviewRevision\":null,\"review\":\"待复核\",\"basis\":[\"BaKkj\",\"F0dHRm\",\"Jy3B7\",\"OIcMm\",\"Qr9wD\",\"U2WTOM\",\"X4sMGS\",\"pOZYF\",\"qJ119\",\"wQNyh\"],\"baselineDigest\":\"9479e99e\",\"algorithm\":\"FNV1a32 stableJSON {node,provenance}/ref-closure + GetVariables(); ignore placeholder\",\"dependencyNodeCount\":73,\"documentLayout\":{\"direction\":\"vertical\",\"gap\":16,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"},\"uiPlacement\":\"已落位\",\"trafficStatus\":\"IN_PROGRESS\",\"trafficLabel\":\"进行中\"}",
                   "width": 3472,
-                  "height": 469,
+                  "height": 529,
                   "layout": "none",
                   "children": [
                     {
@@ -18299,7 +18299,7 @@
                       "fill": "$kk-muted",
                       "textGrowth": "fixed-width",
                       "width": 3472,
-                      "content": "定位已核对 r1 · 来源摘要 9479e99e / 73个依赖节点 · 全态复核 —（不是通过结论）",
+                      "content": "定位已核对 r1 · 来源摘要 9479e99e / 73个依赖节点 · 全态复核 —（不是通过结论）\n2026-11-30 目录组整改·项目库：按原Co2by/Q7wOG落实1356×936外框（1440视口）、右/下留12、圆角20、40内距、64页头、24/36标题、说明间隔4及16分隔节奏；分类44、搜索320×40，资源四项310×52/12间距/胶囊。侧边浏览器分类各自保留查询、Home键选择聚焦、教程Esc关闭并返回原按钮通过。项目封面卡、项目包与全部六态未验收。证据：.tmp/output/2026-11-30-catalog-family/browser-observed.json。\n2026-11-30 目录组整改·窄窗搜索：已修复宽度flex-basis320在column布局误作高度的根因；390×600项目搜索保持40高，页面无横向溢出。此为共享搜索尺寸通过，不代表窄窗整页已验收。\n2026-11-30 13:18 目录组日常版已更新：实际安装kk-studio.exe为2.1.89，SHA 7b8bde301e43，包含媒体组及本批共同布局/窄窗搜索；官方freshness=current且安装字节与当前构建一致，原快捷方式、8份关键非锁数据和其他7项随包资源保持原字节，runtime/licenses一致并保留回退文件。仅侧边浏览器核验，本轮未启动或控制桌面窗口；全部UI尚未完成。证据：.tmp/output/2026-11-30-catalog-family/installed-verified.json。",
                       "fontFamily": "$kk-font",
                       "fontSize": "$kk-label-size",
                       "fontWeight": "normal"
@@ -18310,7 +18310,7 @@
                   "type": "frame",
                   "id": "RBsMi",
                   "x": 0,
-                  "y": 9283,
+                  "y": 11003,
                   "name": "UI模块 / UI-08 / 资产、创作库与搜索",
                   "context": "{\"uiModule\":\"UI-08\",\"designRevision\":\"r1\",\"fullReviewRevision\":null,\"review\":\"待复核\",\"basis\":[\"AjVj5\",\"CUSuY\",\"CwdCG\",\"GAWUg\",\"K85fub\",\"L2tmx\",\"MRnAs\",\"ND884\",\"OHh2i\",\"QdLdX\",\"TeUuy\",\"U2WTOM\",\"UEnhN\",\"YLk7X\",\"hj2Qz\",\"ijHrh\",\"j1r4A\",\"j7FfuS\",\"klbR8\",\"pkqQ5\",\"q4eiN\",\"s7PZlK\",\"tIfdJ\",\"ufoNk\",\"zh8nk\"],\"baselineDigest\":\"33068ee1\",\"algorithm\":\"FNV1a32 stableJSON {node,provenance}/ref-closure + GetVariables(); ignore placeholder\",\"dependencyNodeCount\":145,\"documentLayout\":{\"direction\":\"vertical\",\"gap\":16,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"},\"uiPlacement\":\"已落位\",\"trafficStatus\":\"IN_PROGRESS\",\"trafficLabel\":\"进行中\"}",
                   "width": 3472,
@@ -20196,11 +20196,11 @@
                   "type": "frame",
                   "id": "F1sHcL",
                   "x": 0,
-                  "y": 10499,
+                  "y": 12219,
                   "name": "UI模块 / UI-09 / 扩展、技能与插件",
                   "context": "{\"uiModule\":\"UI-09\",\"designRevision\":\"r1\",\"fullReviewRevision\":null,\"review\":\"需归位 / 待补态\",\"basis\":[\"BWhZT\",\"H4bPse\",\"NjLIS\",\"PCz3A\",\"U2WTOM\",\"X8uaGU\",\"YTzsZ\",\"ckmFN\",\"ixQKB\",\"jomEt\",\"l2VQD\",\"mpdKB\",\"v0teW\",\"vMhYV\",\"wEMgR\",\"wQNyh\"],\"baselineDigest\":\"e4cea507\",\"algorithm\":\"FNV1a32 stableJSON {node,provenance}/ref-closure + GetVariables(); ignore placeholder\",\"dependencyNodeCount\":73,\"documentLayout\":{\"direction\":\"vertical\",\"gap\":16,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"},\"uiPlacement\":\"部分落位\",\"trafficStatus\":\"IN_PROGRESS\",\"trafficLabel\":\"进行中\"}",
                   "width": 3472,
-                  "height": 703,
+                  "height": 763,
                   "layout": "none",
                   "children": [
                     {
@@ -21181,7 +21181,7 @@
                       "fill": "$kk-muted",
                       "textGrowth": "fixed-width",
                       "width": 3472,
-                      "content": "定位已核对 r1 · 来源摘要 e4cea507 / 73个依赖节点 · 全态复核 —（不是通过结论）",
+                      "content": "定位已核对 r1 · 来源摘要 e4cea507 / 73个依赖节点 · 全态复核 —（不是通过结论）\n2026-11-30 目录组整改·扩展：采用当前KYIPR/vMJH8原稿锚点，替换失效旧根锚点；共享外框/内距/64页头/24标题/分隔对齐项目库。分类实际56/56/56/80×44、总宽272，视觉选中32，搜索320×40；侧边浏览器ArrowRight切换并聚焦插件/MCP通过。技能卡内部三行与插件/连接器/伙伴完整页面、六态仍待逐项落实。证据：.tmp/output/2026-11-30-catalog-family/browser-observed.json。\n2026-11-30 目录组整改·窄窗搜索：390×600 MCP搜索从错误320高恢复40高，工具栏从356恢复76；保留工具与服务说明及分类键盘等效，页面无横向溢出。40项Token文档测试、构建及UI Token门禁通过；卡片与全六态仍待整改。\n2026-11-30 13:18 目录组日常版已更新：实际安装kk-studio.exe为2.1.89，SHA 7b8bde301e43，包含媒体组及本批共同布局/窄窗搜索；官方freshness=current且安装字节与当前构建一致，原快捷方式、8份关键非锁数据和其他7项随包资源保持原字节，runtime/licenses一致并保留回退文件。仅侧边浏览器核验，本轮未启动或控制桌面窗口；全部UI尚未完成。证据：.tmp/output/2026-11-30-catalog-family/installed-verified.json。",
                       "fontFamily": "$kk-font",
                       "fontSize": "$kk-label-size",
                       "fontWeight": "normal"
@@ -21192,7 +21192,7 @@
                   "type": "frame",
                   "id": "h2zxWX",
                   "x": 0,
-                  "y": 11230,
+                  "y": 13010,
                   "name": "UI模块 / UI-10 / 任务、计划与审批",
                   "context": "{\"uiModule\":\"UI-10\",\"designRevision\":\"r1\",\"fullReviewRevision\":null,\"review\":\"需修正 / 待复核\",\"basis\":[\"EaTKL\",\"K90Vg\",\"MGxNe\",\"OOVDf\",\"U2WTOM\",\"YOARo\",\"ZxOBs\",\"comp_tstat_1\",\"cvFFB\",\"eP7QD\",\"g4S421\",\"gt0uJ\",\"hyD6b\",\"j1zGwg\",\"l47wi9\",\"tHtdj\",\"yMv6D\",\"zzw31\"],\"baselineDigest\":\"404e2c1b\",\"algorithm\":\"FNV1a32 stableJSON {node,provenance}/ref-closure + GetVariables(); ignore placeholder\",\"dependencyNodeCount\":119,\"documentLayout\":{\"direction\":\"vertical\",\"gap\":16,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"},\"uiPlacement\":\"部分落位\",\"trafficStatus\":\"IN_PROGRESS\",\"trafficLabel\":\"进行中\"}",
                   "width": 3472,
@@ -22942,7 +22942,7 @@
                   "type": "frame",
                   "id": "w4cuh",
                   "x": 0,
-                  "y": 12440,
+                  "y": 14220,
                   "name": "UI模块 / UI-11 / 通用、账号与系统设置",
                   "context": "{\"uiModule\":\"UI-11\",\"designRevision\":\"r1\",\"fullReviewRevision\":null,\"review\":\"待复核\",\"basis\":[\"BnwUr\",\"BpAQr\",\"CbP5U\",\"F0fMLS\",\"G7AZI\",\"GCDqf\",\"I9rjj\",\"J3SeF\",\"JoDyB\",\"KDVbq\",\"SyzG7\",\"T0onf\",\"U2WTOM\",\"V5y4V\",\"drHgD\",\"dutBI\",\"e2Zfw\",\"g22cg0\",\"gpP98\",\"kKk2I\",\"n6gXFS\",\"pQjSj\",\"qXGm9\",\"v26Qv\",\"wQNyh\",\"wbHh4\",\"xdzaJ\",\"zfaxe\"],\"baselineDigest\":\"d2524b12\",\"algorithm\":\"FNV1a32 stableJSON {node,provenance}/ref-closure + GetVariables(); ignore placeholder\",\"dependencyNodeCount\":128,\"documentLayout\":{\"direction\":\"vertical\",\"gap\":16,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"},\"uiPlacement\":\"已落位\",\"trafficStatus\":\"IN_PROGRESS\",\"trafficLabel\":\"进行中\"}",
                   "width": 3472,
@@ -24450,7 +24450,7 @@
                           "name": "覆盖边界 / 022",
                           "context": "\nDOCFLOW {\"direction\":\"vertical\",\"gap\":8,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"}",
                           "width": 1460,
-                          "height": 53,
+                          "height": 95,
                           "layout": "none",
                           "children": [
                             {
@@ -24477,7 +24477,7 @@
                               "fill": "$kk-muted",
                               "textGrowth": "fixed-width",
                               "width": 1460,
-                              "content": "仅UI资产口径；实现与运行状态另沿registry/收据核验。",
+                              "content": "2026-11-30 局部对接：撤销历史 [kKk2I/t8Wxd] → SettingsStepper；160×40，子控件32×32，内距12，间距8，普通字重。\n源码未合入；Web真深浅8组、私有桌面Native真深浅8组，尺寸/步进/边界禁用/键盘焦点/重开及刷新持久化已验；触控/全态未验。\n收据：.tmp/output/2026-11-29-pen-ui-items/stepper-web.json；.tmp/output/2026-11-29-stepper-native/acceptance-index.json。仅本项回执，整模块待复核。",
                               "lineHeight": 1.5,
                               "fontFamily": "$kk-font",
                               "fontSize": "$kk-label-size",
@@ -26098,7 +26098,7 @@
                   "type": "frame",
                   "id": "F2sAuJ",
                   "x": 0,
-                  "y": 14429,
+                  "y": 16209,
                   "name": "UI模块 / UI-12 / 离线、本机与底层反馈入口",
                   "context": "{\"uiModule\":\"UI-12\",\"designRevision\":\"r1\",\"fullReviewRevision\":null,\"review\":\"待补态\",\"basis\":[\"U2WTOM\",\"X4sMGS\",\"YOARo\",\"Zxx9F\",\"hyD6b\",\"j1zGwg\",\"pOZYF\",\"wQNyh\",\"yMv6D\"],\"baselineDigest\":\"67ca1a46\",\"algorithm\":\"FNV1a32 stableJSON {node,provenance}/ref-closure + GetVariables(); ignore placeholder\",\"dependencyNodeCount\":109,\"documentLayout\":{\"direction\":\"vertical\",\"gap\":16,\"padding\":[0,0,0,0],\"align\":\"start\",\"justify\":\"start\"},\"uiPlacement\":\"部分落位\",\"trafficStatus\":\"IN_PROGRESS\",\"trafficLabel\":\"进行中\"}",
                   "width": 3472,
@@ -27372,7 +27372,7 @@
           "type": "frame",
           "id": "U8fKP",
           "x": 40,
-          "y": 18630,
+          "y": 20410,
           "name": "C · 更新闭环、归位与交付检查",
           "context": "\nDOCFLOW {\"direction\":\"vertical\",\"gap\":16,\"padding\":[20,28,20,28],\"align\":\"start\",\"justify\":\"start\"}",
           "width": 3520,
@@ -67400,7 +67400,7 @@
                   "type": "frame",
                   "id": "Lk9QN",
                   "name": "Shell / Common / CompactNav · 窄屏共享底部导航（64）",
-                  "context": "ui-module:navigation.compact | role:source | platform:web,mobile | public:labels,icons,active,width | breakpoint:compact | runtime:unverified",
+                  "context": "ui-module:navigation.compact | role:source | platform:web,mobile | public:labels,icons,active,width | breakpoint:compact | runtime:unverified\n对接约束2026-11-30：窄窗Web与Mobile共享四项首页/对话/项目库/设置导航，64外框、52命中、20图标、11/16标签、上下6/左右8内距；根据视口重排，不按鼠标或触控能力省略目的地。",
                   "reusable": true,
                   "width": 366,
                   "height": 64,
@@ -84782,32 +84782,27 @@
                           "type": "frame",
                           "id": "AJPbt",
                           "name": "Block / Canvas / AddNodeMenu · 添加节点菜单",
-                          "context": "ui-module:ui.variant.AJPbt | role:source | platform:shared | localPath:src/components/canvas/AddNodeMenu.tsx | default:no-selection | per-row-preview:addNodeRow=hover | runtime:unverified | 工具栏打开：动效 C01 (LPrPH) | 浮层从触发器方向上移 6→0，180ms 淡入 | 关闭立即释放点击与焦点 | 减弱动态效果：无位移",
+                          "context": "ui-module:ui.variant.AJPbt | role:source | platform:shared | localPath:src/components/canvas/AddNodeMenu.tsx | default:no-selection | per-row-preview:addNodeRow=hover | runtime:unverified | 工具栏打开：动效 C01 (LPrPH) | 浮层从触发器方向上移 6→0，180ms 淡入 | 关闭立即释放点击与焦点 | 减弱动态效果：无位移 | 2026-11-30 尺寸修订：屏幕空间宽288；行48，图标底32；标题14/20、说明12/16；只在悬停/键盘焦点显说明；内距8，行间距0，标题32高。所有原项、状态及交互说明保留；本地尺寸核验中。 | 交互修订：首次选择显示确认区时，菜单外框、选项和当前指针下命中区域保持稳定，列表按需内滚动；双击创建与单击再确认必须创建原点击类型，不能跳到相邻项。Esc关闭恢复入口焦点，窗口缩小时重新限制菜单边界。",
                           "reusable": true,
                           "clip": true,
-                          "width": 360,
+                          "width": 288,
                           "fill": "$kk-card",
                           "cornerRadius": "$kk-radius-panel",
                           "stroke": "$kk-divider",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
                           "layout": "vertical",
-                          "padding": [
-                            "$kk-space-3",
-                            "$kk-space-3",
-                            "$kk-space",
-                            "$kk-space-3"
-                          ],
+                          "padding": "$kk-space",
                           "children": [
                             {
                               "type": "frame",
                               "id": "Vp6ZY",
                               "name": "菜单标题区",
                               "width": "fill_container",
-                              "height": 48,
+                              "height": 32,
                               "padding": [
                                 0,
-                                "$kk-space-3"
+                                "$kk-space"
                               ],
                               "alignItems": "center",
                               "children": [
@@ -84817,9 +84812,9 @@
                                   "name": "菜单标题 / 添加节点",
                                   "fill": "$kk-muted",
                                   "content": "添加节点",
-                                  "lineHeight": "$kk-body-line",
+                                  "lineHeight": "$kk-label-line",
                                   "fontFamily": "$kk-font",
-                                  "fontSize": "$kk-body-size",
+                                  "fontSize": "$kk-label-size",
                                   "fontWeight": "600"
                                 }
                               ]
@@ -84833,13 +84828,13 @@
                                 "addNodeRow": "idle"
                               },
                               "width": "fill_container",
-                              "height": 72,
+                              "height": 48,
                               "fill": "$kk-add-node-row-fill",
                               "cornerRadius": "$kk-radius-menu",
-                              "gap": "$kk-space-4",
+                              "gap": "$kk-space",
                               "padding": [
                                 0,
-                                "$kk-space-3"
+                                "$kk-space"
                               ],
                               "alignItems": "center",
                               "children": [
@@ -84847,8 +84842,8 @@
                                   "type": "frame",
                                   "id": "lSBDI",
                                   "name": "图标底 / 文本",
-                                  "width": 48,
-                                  "height": 48,
+                                  "width": 32,
+                                  "height": 32,
                                   "fill": "$kk-add-node-icon-fill",
                                   "cornerRadius": "$kk-radius-menu",
                                   "justifyContent": "center",
@@ -84908,9 +84903,9 @@
                                           "name": "文本",
                                           "fill": "$kk-text-strong",
                                           "content": "文本",
-                                          "lineHeight": 1.3,
+                                          "lineHeight": "$kk-label-line",
                                           "fontFamily": "$kk-font",
-                                          "fontSize": "$kk-dialog-title-size",
+                                          "fontSize": "$kk-label-size",
                                           "fontWeight": "600"
                                         }
                                       ]
@@ -84925,10 +84920,10 @@
                                       "enabled": "$kk-add-node-description",
                                       "fill": "$kk-muted",
                                       "content": "脚本、广告词、品牌文案",
-                                      "lineHeight": "$kk-label-line",
+                                      "lineHeight": "$kk-control-compact-line",
                                       "fontFamily": "$kk-font",
-                                      "fontSize": "$kk-body-size",
-                                      "fontWeight": "500"
+                                      "fontSize": "$kk-control-compact-size",
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -84943,13 +84938,13 @@
                                 "addNodeRow": "idle"
                               },
                               "width": "fill_container",
-                              "height": 72,
+                              "height": 48,
                               "fill": "$kk-add-node-row-fill",
                               "cornerRadius": "$kk-radius-menu",
-                              "gap": "$kk-space-4",
+                              "gap": "$kk-space",
                               "padding": [
                                 0,
-                                "$kk-space-3"
+                                "$kk-space"
                               ],
                               "alignItems": "center",
                               "children": [
@@ -84957,8 +84952,8 @@
                                   "type": "frame",
                                   "id": "Y79AB",
                                   "name": "图标底 / 表格",
-                                  "width": 48,
-                                  "height": 48,
+                                  "width": 32,
+                                  "height": 32,
                                   "fill": "$kk-add-node-icon-fill",
                                   "cornerRadius": "$kk-radius-menu",
                                   "justifyContent": "center",
@@ -85018,9 +85013,9 @@
                                           "name": "表格",
                                           "fill": "$kk-text-strong",
                                           "content": "表格",
-                                          "lineHeight": 1.3,
+                                          "lineHeight": "$kk-label-line",
                                           "fontFamily": "$kk-font",
-                                          "fontSize": "$kk-dialog-title-size",
+                                          "fontSize": "$kk-label-size",
                                           "fontWeight": "600"
                                         }
                                       ]
@@ -85035,10 +85030,10 @@
                                       "enabled": "$kk-add-node-description",
                                       "fill": "$kk-muted",
                                       "content": "组织结构化内容",
-                                      "lineHeight": "$kk-label-line",
+                                      "lineHeight": "$kk-control-compact-line",
                                       "fontFamily": "$kk-font",
-                                      "fontSize": "$kk-body-size",
-                                      "fontWeight": "500"
+                                      "fontSize": "$kk-control-compact-size",
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -85053,13 +85048,13 @@
                                 "addNodeRow": "idle"
                               },
                               "width": "fill_container",
-                              "height": 72,
+                              "height": 48,
                               "fill": "$kk-add-node-row-fill",
                               "cornerRadius": "$kk-radius-menu",
-                              "gap": "$kk-space-4",
+                              "gap": "$kk-space",
                               "padding": [
                                 0,
-                                "$kk-space-3"
+                                "$kk-space"
                               ],
                               "alignItems": "center",
                               "children": [
@@ -85067,8 +85062,8 @@
                                   "type": "frame",
                                   "id": "Qm1Os",
                                   "name": "图标底 / 图片",
-                                  "width": 48,
-                                  "height": 48,
+                                  "width": 32,
+                                  "height": 32,
                                   "fill": "$kk-add-node-icon-fill",
                                   "cornerRadius": "$kk-radius-menu",
                                   "justifyContent": "center",
@@ -85128,9 +85123,9 @@
                                           "name": "图片",
                                           "fill": "$kk-text-strong",
                                           "content": "图片",
-                                          "lineHeight": 1.3,
+                                          "lineHeight": "$kk-label-line",
                                           "fontFamily": "$kk-font",
-                                          "fontSize": "$kk-dialog-title-size",
+                                          "fontSize": "$kk-label-size",
                                           "fontWeight": "600"
                                         },
                                         {
@@ -85174,10 +85169,10 @@
                                       "enabled": "$kk-add-node-description",
                                       "fill": "$kk-muted",
                                       "content": "图片素材与图像创作",
-                                      "lineHeight": "$kk-label-line",
+                                      "lineHeight": "$kk-control-compact-line",
                                       "fontFamily": "$kk-font",
-                                      "fontSize": "$kk-body-size",
-                                      "fontWeight": "500"
+                                      "fontSize": "$kk-control-compact-size",
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -85192,13 +85187,13 @@
                                 "addNodeRow": "idle"
                               },
                               "width": "fill_container",
-                              "height": 72,
+                              "height": 48,
                               "fill": "$kk-add-node-row-fill",
                               "cornerRadius": "$kk-radius-menu",
-                              "gap": "$kk-space-4",
+                              "gap": "$kk-space",
                               "padding": [
                                 0,
-                                "$kk-space-3"
+                                "$kk-space"
                               ],
                               "alignItems": "center",
                               "children": [
@@ -85206,8 +85201,8 @@
                                   "type": "frame",
                                   "id": "anZy8",
                                   "name": "图标底 / 视频",
-                                  "width": 48,
-                                  "height": 48,
+                                  "width": 32,
+                                  "height": 32,
                                   "fill": "$kk-add-node-icon-fill",
                                   "cornerRadius": "$kk-radius-menu",
                                   "justifyContent": "center",
@@ -85267,9 +85262,9 @@
                                           "name": "视频",
                                           "fill": "$kk-text-strong",
                                           "content": "视频",
-                                          "lineHeight": 1.3,
+                                          "lineHeight": "$kk-label-line",
                                           "fontFamily": "$kk-font",
-                                          "fontSize": "$kk-dialog-title-size",
+                                          "fontSize": "$kk-label-size",
                                           "fontWeight": "600"
                                         },
                                         {
@@ -85313,10 +85308,10 @@
                                       "enabled": "$kk-add-node-description",
                                       "fill": "$kk-muted",
                                       "content": "视频素材与视频创作",
-                                      "lineHeight": "$kk-label-line",
+                                      "lineHeight": "$kk-control-compact-line",
                                       "fontFamily": "$kk-font",
-                                      "fontSize": "$kk-body-size",
-                                      "fontWeight": "500"
+                                      "fontSize": "$kk-control-compact-size",
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -85331,13 +85326,13 @@
                                 "addNodeRow": "idle"
                               },
                               "width": "fill_container",
-                              "height": 72,
+                              "height": 48,
                               "fill": "$kk-add-node-row-fill",
                               "cornerRadius": "$kk-radius-menu",
-                              "gap": "$kk-space-4",
+                              "gap": "$kk-space",
                               "padding": [
                                 0,
-                                "$kk-space-3"
+                                "$kk-space"
                               ],
                               "alignItems": "center",
                               "children": [
@@ -85345,8 +85340,8 @@
                                   "type": "frame",
                                   "id": "eZugq",
                                   "name": "图标底 / 音频",
-                                  "width": 48,
-                                  "height": 48,
+                                  "width": 32,
+                                  "height": 32,
                                   "fill": "$kk-add-node-icon-fill",
                                   "cornerRadius": "$kk-radius-menu",
                                   "justifyContent": "center",
@@ -85406,9 +85401,9 @@
                                           "name": "音频",
                                           "fill": "$kk-text-strong",
                                           "content": "音频",
-                                          "lineHeight": 1.3,
+                                          "lineHeight": "$kk-label-line",
                                           "fontFamily": "$kk-font",
-                                          "fontSize": "$kk-dialog-title-size",
+                                          "fontSize": "$kk-label-size",
                                           "fontWeight": "600"
                                         }
                                       ]
@@ -85423,10 +85418,10 @@
                                       "enabled": "$kk-add-node-description",
                                       "fill": "$kk-muted",
                                       "content": "音效、配音、音乐",
-                                      "lineHeight": "$kk-label-line",
+                                      "lineHeight": "$kk-control-compact-line",
                                       "fontFamily": "$kk-font",
-                                      "fontSize": "$kk-body-size",
-                                      "fontWeight": "500"
+                                      "fontSize": "$kk-control-compact-size",
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -85441,13 +85436,13 @@
                                 "addNodeRow": "idle"
                               },
                               "width": "fill_container",
-                              "height": 72,
+                              "height": 48,
                               "fill": "$kk-add-node-row-fill",
                               "cornerRadius": "$kk-radius-menu",
-                              "gap": "$kk-space-4",
+                              "gap": "$kk-space",
                               "padding": [
                                 0,
-                                "$kk-space-3"
+                                "$kk-space"
                               ],
                               "alignItems": "center",
                               "children": [
@@ -85455,8 +85450,8 @@
                                   "type": "frame",
                                   "id": "uIuEP",
                                   "name": "图标底 / 主体",
-                                  "width": 48,
-                                  "height": 48,
+                                  "width": 32,
+                                  "height": 32,
                                   "fill": "$kk-add-node-icon-fill",
                                   "cornerRadius": "$kk-radius-menu",
                                   "justifyContent": "center",
@@ -85516,9 +85511,9 @@
                                           "name": "主体",
                                           "fill": "$kk-text-strong",
                                           "content": "主体",
-                                          "lineHeight": 1.3,
+                                          "lineHeight": "$kk-label-line",
                                           "fontFamily": "$kk-font",
-                                          "fontSize": "$kk-dialog-title-size",
+                                          "fontSize": "$kk-label-size",
                                           "fontWeight": "600"
                                         }
                                       ]
@@ -85533,10 +85528,10 @@
                                       "enabled": "$kk-add-node-description",
                                       "fill": "$kk-muted",
                                       "content": "角色 / 场景 / 道具 / 风格",
-                                      "lineHeight": "$kk-label-line",
+                                      "lineHeight": "$kk-control-compact-line",
                                       "fontFamily": "$kk-font",
-                                      "fontSize": "$kk-body-size",
-                                      "fontWeight": "500"
+                                      "fontSize": "$kk-control-compact-size",
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -85547,7 +85542,7 @@
                               "id": "L2sT20",
                               "name": "分隔 / 场景工具",
                               "width": "fill_container",
-                              "height": 12,
+                              "height": 8,
                               "layout": "vertical",
                               "justifyContent": "center",
                               "children": [
@@ -85570,13 +85565,13 @@
                                 "addNodeRow": "idle"
                               },
                               "width": "fill_container",
-                              "height": 72,
+                              "height": 48,
                               "fill": "$kk-add-node-row-fill",
                               "cornerRadius": "$kk-radius-menu",
-                              "gap": "$kk-space-4",
+                              "gap": "$kk-space",
                               "padding": [
                                 0,
-                                "$kk-space-3"
+                                "$kk-space"
                               ],
                               "alignItems": "center",
                               "children": [
@@ -85584,8 +85579,8 @@
                                   "type": "frame",
                                   "id": "IdBQm",
                                   "name": "图标底 / 导演台",
-                                  "width": 48,
-                                  "height": 48,
+                                  "width": 32,
+                                  "height": 32,
                                   "fill": "$kk-add-node-icon-fill",
                                   "cornerRadius": "$kk-radius-menu",
                                   "justifyContent": "center",
@@ -85645,9 +85640,9 @@
                                           "name": "导演台",
                                           "fill": "$kk-text-strong",
                                           "content": "导演台",
-                                          "lineHeight": 1.3,
+                                          "lineHeight": "$kk-label-line",
                                           "fontFamily": "$kk-font",
-                                          "fontSize": "$kk-dialog-title-size",
+                                          "fontSize": "$kk-label-size",
                                           "fontWeight": "600"
                                         }
                                       ]
@@ -85662,10 +85657,10 @@
                                       "enabled": "$kk-add-node-description",
                                       "fill": "$kk-muted",
                                       "content": "布置三维场景并调整机位",
-                                      "lineHeight": "$kk-label-line",
+                                      "lineHeight": "$kk-control-compact-line",
                                       "fontFamily": "$kk-font",
-                                      "fontSize": "$kk-body-size",
-                                      "fontWeight": "500"
+                                      "fontSize": "$kk-control-compact-size",
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -85680,13 +85675,13 @@
                                 "addNodeRow": "idle"
                               },
                               "width": "fill_container",
-                              "height": 72,
+                              "height": 48,
                               "fill": "$kk-add-node-row-fill",
                               "cornerRadius": "$kk-radius-menu",
-                              "gap": "$kk-space-4",
+                              "gap": "$kk-space",
                               "padding": [
                                 0,
-                                "$kk-space-3"
+                                "$kk-space"
                               ],
                               "alignItems": "center",
                               "children": [
@@ -85694,8 +85689,8 @@
                                   "type": "frame",
                                   "id": "T67lA",
                                   "name": "图标底 / 预演片场",
-                                  "width": 48,
-                                  "height": 48,
+                                  "width": 32,
+                                  "height": 32,
                                   "fill": "$kk-add-node-icon-fill",
                                   "cornerRadius": "$kk-radius-menu",
                                   "justifyContent": "center",
@@ -85775,9 +85770,9 @@
                                           "name": "预演片场",
                                           "fill": "$kk-text-strong",
                                           "content": "预演片场",
-                                          "lineHeight": 1.3,
+                                          "lineHeight": "$kk-label-line",
                                           "fontFamily": "$kk-font",
-                                          "fontSize": "$kk-dialog-title-size",
+                                          "fontSize": "$kk-label-size",
                                           "fontWeight": "600"
                                         },
                                         {
@@ -85822,10 +85817,10 @@
                                       "enabled": "$kk-add-node-description",
                                       "fill": "$kk-muted",
                                       "content": "搭建场景，预演镜头",
-                                      "lineHeight": "$kk-label-line",
+                                      "lineHeight": "$kk-control-compact-line",
                                       "fontFamily": "$kk-font",
-                                      "fontSize": "$kk-body-size",
-                                      "fontWeight": "500"
+                                      "fontSize": "$kk-control-compact-size",
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -85859,13 +85854,13 @@
                                 "addNodeRow": "idle"
                               },
                               "width": "fill_container",
-                              "height": 72,
+                              "height": 48,
                               "fill": "$kk-add-node-row-fill",
                               "cornerRadius": "$kk-radius-menu",
-                              "gap": "$kk-space-4",
+                              "gap": "$kk-space",
                               "padding": [
                                 0,
-                                "$kk-space-3"
+                                "$kk-space"
                               ],
                               "alignItems": "center",
                               "children": [
@@ -85873,8 +85868,8 @@
                                   "type": "frame",
                                   "id": "uAy2Y",
                                   "name": "图标底 / 上传文件",
-                                  "width": 48,
-                                  "height": 48,
+                                  "width": 32,
+                                  "height": 32,
                                   "fill": "$kk-add-node-icon-fill",
                                   "cornerRadius": "$kk-radius-menu",
                                   "justifyContent": "center",
@@ -85934,9 +85929,9 @@
                                           "name": "上传文件",
                                           "fill": "$kk-text-strong",
                                           "content": "上传文件",
-                                          "lineHeight": 1.3,
+                                          "lineHeight": "$kk-label-line",
                                           "fontFamily": "$kk-font",
-                                          "fontSize": "$kk-dialog-title-size",
+                                          "fontSize": "$kk-label-size",
                                           "fontWeight": "600"
                                         }
                                       ]
@@ -85951,10 +85946,10 @@
                                       "enabled": "$kk-add-node-description",
                                       "fill": "$kk-muted",
                                       "content": "从本地选择文件",
-                                      "lineHeight": "$kk-label-line",
+                                      "lineHeight": "$kk-control-compact-line",
                                       "fontFamily": "$kk-font",
-                                      "fontSize": "$kk-body-size",
-                                      "fontWeight": "500"
+                                      "fontSize": "$kk-control-compact-size",
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -88969,7 +88964,7 @@
                           "type": "frame",
                           "id": "l6JR4",
                           "name": "Block / Canvas / EmptyUploadSlot · 卡片空态上传槽",
-                          "context": "图片、视频、音频、文件统一空态：卡内点击上传或拖入；系统文件选择器由卡内入口打开；成功后上传入口消失，呈现媒体；单击已载入卡片才出现媒体专属工具栏；失败仍留空态并显示原因。",
+                          "context": "图片、视频、音频、文件统一空态：卡内点击上传或拖入；系统文件选择器由卡内入口打开；成功后上传入口消失，呈现媒体；单击已载入卡片才出现媒体专属工具栏；失败仍留空态并显示原因。 尺寸落地约束2026-11-30：空图片卡宽320，标题行20与间距8，本体180、总高208；本体随画布缩放，上传按钮留在卡内；选中后输入框位于屏幕层，不计入空卡片世界坐标或适配视图边界。已有素材和手动卡片尺寸保留。",
                           "reusable": true,
                           "width": 320,
                           "layout": "vertical",
@@ -89293,7 +89288,7 @@
                           "type": "frame",
                           "id": "PwdAj",
                           "name": "Block / Canvas / ImageNode · 图片节点卡",
-                          "context": "状态：已载入且选中；上传入口已消失；单击显示图片专属工具栏，取消选中隐藏；双击进入灯箱。",
+                          "context": "状态：已载入且选中；上传入口已消失；单击显示图片专属工具栏，取消选中隐藏；双击进入灯箱。 运行坐标对接2026-11-30：母版展示的工具栏槽与输入槽用于表达选中组合；卡片世界坐标只包含标题、间距及媒体本体，不为屏幕层工具栏/输入预留空壳。媒体本体沿用原稿尺寸，用户显式调整的卡片尺寸保留；工具栏52高/按钮44高保持屏幕尺寸，输入引用cmpf_1/cmpf_2h。",
                           "reusable": true,
                           "width": 520,
                           "layout": "vertical",
@@ -90770,7 +90765,7 @@
                           "type": "frame",
                           "id": "ZrUy7",
                           "name": "Block / Canvas / VideoNode · 视频节点卡",
-                          "context": "视频已载入且选中；上传入口隐藏；只显示视频工具，固定配置与图片、音频隔离；下方输入用于视频生成，不描述为图片。",
+                          "context": "视频已载入且选中；上传入口隐藏；只显示视频工具，固定配置与图片、音频隔离；下方输入用于视频生成，不描述为图片。 运行坐标对接2026-11-30：母版展示的工具栏槽与输入槽用于表达选中组合；卡片世界坐标只包含标题、间距及媒体本体，不为屏幕层工具栏/输入预留空壳。媒体本体沿用原稿尺寸，用户显式调整的卡片尺寸保留；工具栏52高/按钮44高保持屏幕尺寸，输入引用cmpf_1/cmpf_2h。",
                           "reusable": true,
                           "width": 460,
                           "layout": "vertical",
@@ -92395,6 +92390,7 @@
                           "type": "frame",
                           "id": "QBdP4",
                           "name": "Block / Canvas / AudioNode · 音频节点卡",
+                          "context": " 运行坐标对接2026-11-30：母版展示的工具栏槽与输入槽用于表达选中组合；卡片世界坐标只包含标题、间距及媒体本体，不为屏幕层工具栏/输入预留空壳。媒体本体沿用原稿尺寸，用户显式调整的卡片尺寸保留；工具栏52高/按钮44高保持屏幕尺寸，输入引用cmpf_1/cmpf_2h。",
                           "reusable": true,
                           "width": 320,
                           "layout": "vertical",
@@ -92847,6 +92843,7 @@
                           "type": "frame",
                           "id": "xbkrQ",
                           "name": "Block / Canvas / TextNode · 文本创作节点卡",
+                          "context": " 运行坐标对接2026-11-30：母版展示的工具栏槽与输入槽用于表达选中组合；卡片世界坐标只包含标题、间距及媒体本体，不为屏幕层工具栏/输入预留空壳。媒体本体沿用原稿尺寸，用户显式调整的卡片尺寸保留；工具栏52高/按钮44高保持屏幕尺寸，输入引用cmpf_1/cmpf_2h。",
                           "reusable": true,
                           "width": 280,
                           "layout": "vertical",
@@ -110436,6 +110433,7 @@
                           "type": "frame",
                           "id": "cmpf_1",
                           "name": "Block / Chat / ComposerCanvasWide · 画布宽版输入框 (652w)",
+                          "context": "屏幕空间固定输入：桌面宽652、自然高156；位于画布可用区域底部居中，画布缩放和平移仅作用内容节点，输入字号、按钮、参考缩略图保持屏幕尺寸。矮屏独立滚动；草稿和参数沿原节点持有。localPath:src/components/canvas/CanvasComposerShell.tsx 图片操作条避让屏幕输入框：在画布HUD与输入框之间保留可点击位置，不能按旧节点内编辑框位置计算遮挡。",
                           "reusable": true,
                           "width": 652,
                           "cornerRadius": "$kk-radius-panel",
@@ -111728,7 +111726,7 @@
                           "type": "frame",
                           "id": "cmpf_2h",
                           "name": "Block / Chat / ComposerCanvasNarrow · 画布窄版输入框 (358w)",
-                          "context": "ui-module:ui.variant.hmX9E | role:source | platform:shared | version:1 | localPath:unbound",
+                          "context": "ui-module:ui.variant.hmX9E | role:source | platform:shared | version:1 | localPath:unbound | 屏幕空间固定输入：窄屏宽358、高132；缩放/平移不改变输入字号与控件尺寸 320窄屏亦须保持图片预览工具条可触达，屏幕输入框不遮挡操作条。",
                           "reusable": true,
                           "width": 358,
                           "cornerRadius": "$kk-radius-panel",
@@ -134611,7 +134609,7 @@
                                                   "name": "编辑内容",
                                                   "clip": true,
                                                   "width": "fill_container",
-                                                  "height": 80,
+                                                  "height": "fill_container",
                                                   "layout": "vertical",
                                                   "gap": 8,
                                                   "alignItems": "center",
@@ -136562,8 +136560,9 @@
                                               "type": "frame",
                                               "id": "H7vVEz",
                                               "name": "四列灵感画廊",
+                                              "context": "\n2026-11-30内部裁剪修复：原子卡封面176+底栏62=238；仅将父画廊224改为238以完整容纳原子卡，不修改子卡尺寸或内容。",
                                               "width": "fill_container",
-                                              "height": 224,
+                                              "height": 238,
                                               "gap": 16,
                                               "children": [
                                                 {
@@ -136935,7 +136934,7 @@
                           "type": "frame",
                           "id": "u7QFo",
                           "name": "页面内容实例",
-                          "context": "ui-layout:web.wide | navigation:left | no-titlebar:true",
+                          "context": "ui-layout:web.wide | navigation:left | no-titlebar:true\n对接约束2026-11-30：Web宽屏沿桌面内容与72侧栏布局，网页不额外渲染52桌面标题栏；桌面标题栏仅Native宿主。",
                           "metadata": {
                             "type": "ui-module",
                             "moduleKey": "presentation.source.ui.screen.BdD4P",
@@ -137172,7 +137171,7 @@
                                                   "name": "编辑内容",
                                                   "clip": true,
                                                   "width": "fill_container",
-                                                  "height": 80,
+                                                  "height": "fill_container",
                                                   "layout": "vertical",
                                                   "gap": 8,
                                                   "alignItems": "center",
@@ -139123,8 +139122,9 @@
                                               "type": "frame",
                                               "id": "zogas",
                                               "name": "四列灵感画廊",
+                                              "context": "\n2026-11-30内部裁剪修复：原子卡封面176+底栏62=238；仅将父画廊224改为238以完整容纳原子卡，不修改子卡尺寸或内容。",
                                               "width": "fill_container",
-                                              "height": 224,
+                                              "height": 238,
                                               "gap": 16,
                                               "children": [
                                                 {
@@ -139584,7 +139584,7 @@
                           "type": "frame",
                           "id": "P3hwq",
                           "name": "布局示例 / 电脑网页/窄窗口/首页",
-                          "context": "ui-layout:web.compact | platform:web | navigation:bottom | no-desktop-titlebar:true | shared-with:mobile | runtime:unverified",
+                          "context": "ui-layout:web.compact | platform:web | navigation:bottom | no-desktop-titlebar:true | shared-with:mobile | runtime:unverified\n对接约束2026-11-30：Web窄窗<768共享紧凑布局，12外距/16内容内距/24节奏，标题24/36左对齐；无桌面顶栏；首页输入132高后直接单列灵感，封面176/说明136。宽屏原有场景、最近项目和分类保留；运行验收另记00。",
                           "metadata": {
                             "type": "ui-module",
                             "moduleKey": "presentation.source.presentation.xeums",
@@ -153819,7 +153819,8 @@
                           "ref": "cmpf_1",
                           "name": "画布底部宽版创作输入",
                           "x": 188,
-                          "y": 664
+                          "y": 664,
+                          "context": "跟随画布可用区域底部居中，独立于内容缩放层；652宽，156默认高。输入内容和控制项随选中节点切换，草稿不重建。"
                         },
                         {
                           "type": "frame",
@@ -156261,7 +156262,7 @@
                                       "type": "frame",
                                       "id": "Co2by",
                                       "name": "项目库 / 当前公共主体引用",
-                                      "context": "ui-module:projects.desktop.body | role:source | platform:desktop | version:1 | localPath:unbound",
+                                      "context": "ui-module:projects.desktop.body | role:source | platform:desktop | version:1 | localPath:unbound\n2026-11-30运行对接：项目库与扩展KYIPR采用当前共同布局40内距、64页头、24/36标题、4说明间距、16分隔节奏、44分类行；沿用当前母版实际尺寸，不再引用失效ZxblT。窄窗按原对应模板，自然换行保留功能。",
                                       "clip": true,
                                       "width": "fill_container",
                                       "height": "fill_container",
@@ -190700,7 +190701,18 @@
                                   "context": "ui-instance:settings.general | source:kKk2I | overrides:viewport-only | scope-note:bottom | content-scroll:vertical",
                                   "width": "fill_container",
                                   "height": "fill_container",
-                                  "clip": true
+                                  "clip": true,
+                                  "descendants": {
+                                    "AJNpX": {
+                                      "textAlign": "center"
+                                    },
+                                    "X5CDu": {
+                                      "textAlign": "center"
+                                    },
+                                    "fho28": {
+                                      "textAlign": "center"
+                                    }
+                                  }
                                 }
                               ]
                             }
@@ -201222,6 +201234,7 @@
           "x": 64,
           "y": 726,
           "name": "Part B · 画布选择、工具栏、查看与编辑",
+          "context": "\n运行对接2026-11-30：新增资源使用媒体母版实际边界避让已有卡片，沿用现有参考卡32设计单位间距；右键指定落点保留。整理画布按卡片实际宽高排布，不继续预留旧650×780卡槽；锁定卡片不移动。此为运行交互约束，不改变03母版尺寸。",
           "width": 3312,
           "height": 1132,
           "fill": "$kk-surface",

@@ -1,10 +1,21 @@
-# KK Studio UI 规范索引
+# KK Design UI 规范索引
 
-本文件是本地 UI 规范的**唯一导航与 Figma 五页映射入口**。**UI 设计真值在用户指定的当前 Figma Design System 与目标页面；本地文档和运行时 tokens 均从它派生。** 开工顺序由根 [`AGENTS.md` §五](../AGENTS.md#五-figma-全面同步与组件-token-化d-) 与 [`FIGMA-SYNC.md`](./FIGMA-SYNC.md) 规定：先在 Figma 完成或回读目标设计，再按单向管线同步到本地。
+本文件是本地 UI 规范导航。**唯一设计真值是原文件 `D:/KK Design/design/kk-design.pen`**，使用本地已登录 Pencil MCP 回读与保存。按根 [`AGENTS.md`](../AGENTS.md) 和 [`FIGMA-SYNC.md`](./FIGMA-SYNC.md) 先核对 Pen，再落地源码；实际运行核验后逐项标注原00页。禁止从旧 Figma 或当前实现反推设计。
 
-## Figma 权威来源与五页结构
+| 原 Pen 页 | 节点 | 职责 |
+| --- | --- | --- |
+| 00 | `pwULo` | 同步进度及验证证据，部分完成须明确边界 |
+| 01 | `U2WTOM` | 基础规范与 Token |
+| 02 | `z3Eu0` | 图标与品牌 |
+| 03 | `board_03_components` | 组件母版、尺寸与状态 |
+| 04 | `board_04_pages` | 桌面页面与组合 |
+| 05 | `fe1ew` | 响应式及交互约束 |
 
-当前权威文件：[KK Studio · 最新 UI 全量编辑稿 · 2026-10-20 / 01 · 设计规范](https://www.figma.com/design/ZiadpErDoFweCjG3uHjkM3/KK-Studio?node-id=91-2)，文件 key 为 `ZiadpErDoFweCjG3uHjkM3`：
+当前执行顺序见[收敛任务计划](changes/2026-11-29-kvis-pen-converge/plan.md)，运行证据见[核验记录](changes/2026-11-29-kvis-pen-converge/verification.md)。`design/figma-component-map.json` 保留兼容文件名；原37条绑定未完成六态验收前保持 LOCAL_PENDING。
+
+## 历史 Figma 迁移资料
+
+以下资料仅保留迁移溯源，不作为当前设计授权：[KK Studio · 2026-10-20 / 01 · 设计规范](https://www.figma.com/design/ZiadpErDoFweCjG3uHjkM3/KK-Studio?node-id=91-2)，历史文件 key 为 `ZiadpErDoFweCjG3uHjkM3`：
 - **五页职责**：`91:2`（01 · 设计规范）、`91:4`（02 · 图标与品牌）、`91:3`（03 · 组件与交互）、`2:47`（04 · 桌面页面与交互）、`91:11`（05 · 手机页面与交互）。每次 UI 任务必须读取实际目标节点、主题/视口/状态和读取时间；仅登记文件链接不算完成设计读取。
 - **阶段校准与审计证据索引**（本索引不堆放带日期进度流水账，详情查阅对应交付包）：
   - [当前Figma本地同步与验证边界](changes/2026-11-05-figma-local-sync/verification.md)：UI-004，当前节点、源码、生产浏览器和Desktop证据分别登记。
@@ -44,23 +55,23 @@
 
 | 主题                                     | 唯一文件                                                                                                             | 说明                                                                |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| 全局设计概览与机器生成 token 投影        | [`DESIGN.md`](../DESIGN.md)                                                                                          | Figma 派生说明与专项导航；YAML 由运行时 CSS 生成，不证明 Figma 同步 |
-| Figma 同步管线与组件三层 Token 化规范    | [`FIGMA-SYNC.md`](./FIGMA-SYNC.md)                                                                                   | 单向同步链路、机械可逆命名、组件 Token 化 DoD 与棘轮门禁            |
+| 全局设计概览与机器生成 token 投影        | [`DESIGN.md`](../DESIGN.md)                                                                                          | Pen 派生说明与专项导航；YAML 由运行时 CSS 生成，不证明设计同步 |
+| Pen 同步管线与组件三层 Token 化规范    | [`FIGMA-SYNC.md`](./FIGMA-SYNC.md)                                                                                   | 单向同步链路、机械可逆命名、组件 Token 化 DoD 与棘轮门禁            |
 | 零件规则、操作约束、对齐和反馈           | [`UI_RULES.md`](./UI_RULES.md)                                                                                       | 不定义页面类型                                                      |
-| 已实现页面模板和选型映射                 | [`UI_ARCHETYPES.md`](./UI_ARCHETYPES.md)                                                                             | 五种模板是实现集合，实际结构以当前 Figma 页面为准                   |
-| 数值（尺寸/字阶/间距/圆角）索引          | [`DESIGN_TOKENS.md`](./DESIGN_TOKENS.md)                                                                             | Figma 变量/样式到运行时 token 的目标映射与未迁移差异                |
+| 已实现页面模板和选型映射                 | [`UI_ARCHETYPES.md`](./UI_ARCHETYPES.md)                                                                             | 五种模板是实现集合，实际结构以原 Pen 页面为准                   |
+| 数值（尺寸/字阶/间距/圆角）索引          | [`DESIGN_TOKENS.md`](./DESIGN_TOKENS.md)                                                                             | Pen 变量/样式到运行时 token 的目标映射与未迁移差异                |
 | 颜色、主题与基础组件                     | [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md)                                                                             | 主题与基础组件用法                                                  |
 | 运行与验证（改动后如何确认生效）         | [`UI_SPEC.md`](./UI_SPEC.md)                                                                                         | 浏览器验证与完成标准                                                |
 | 前端工程基线（技术栈、弹窗、供应商连接） | [`FRONTEND-SPEC.md`](./FRONTEND-SPEC.md)                                                                             | 只管工程约束，不管外观                                              |
 | 业务状态、事务、审查问题、验证范围       | [`changes/2026-09-29-figma-ui-governance/spec.md`](./changes/2026-09-29-figma-ui-governance/spec.md)                 | 本次治理的业务和验收基线                                            |
 | 浏览器验证证据                           | [`changes/2026-09-29-figma-ui-governance/verification.md`](./changes/2026-09-29-figma-ui-governance/verification.md) | 只记录可复现证据                                                    |
 
-### 1.2 运行层（Figma 设计的本地实现）
+### 1.2 运行层（原 Pen 设计的本地实现）
 
 | 主题                 | 唯一文件                                                                                                                       | 说明                                          |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| 运行时 token         | [`src/styles/tokens.css`](../src/styles/tokens.css)                                                                            | `--kk-*` 唯一运行时注册处，设计取值来自 Figma |
-| 组件与母版同步映射表 | [`design/figma-component-map.json`](../design/figma-component-map.json)                                                        | Figma 节点 ↔ 本地组件 ↔ Token 前缀 ↔ 五态同步状态 |
+| 运行时 token         | [`src/styles/tokens.css`](../src/styles/tokens.css)                                                                            | `--kk-*` 唯一运行时注册处，设计取值来自原 Pen |
+| 组件与母版同步映射表 | [`design/figma-component-map.json`](../design/figma-component-map.json)                                                        | Pen 节点 ↔ 本地组件 ↔ Token 前缀 ↔ 六态核验记录 |
 | 兼容别名和共享状态类 | [`src/styles/ui-tokens.css`](../src/styles/ui-tokens.css)、[`src/styles/ui-governance.css`](../src/styles/ui-governance.css)   | 不得新增第二套规则                            |
 | 运行时模板注册表     | [`src/domain/pageTemplates.ts`](../src/domain/pageTemplates.ts)、[`src/styles/archetypes.json`](../src/styles/archetypes.json) | 只有 list/grid/detail/timeline/gallery        |
 
@@ -76,20 +87,20 @@
 ## 2. 冲突裁决
 
 1. 业务状态先于界面；预校验、积分冻结、任务创建和资产写入不得被 UI 绕过。
-2. 当前用户意图 → 当前已确认 Figma Design System 与目标页面 → 本地派生规范 → tokens/共享组件/页面实现。新反馈先落实到 Figma，再向本地同步；实现、旧规范和旧截图不能反向覆盖设计。
+2. 当前用户意图 → 原 Pen 主稿目标页面/组件 → 本地派生规范 → tokens/共享组件/页面实现。新反馈先落实到原 Pen，再向本地同步；实现、旧规范和旧截图不能反向覆盖设计。
 3. 共享组件先于页面实例；断点只能改变布局位置和容器宽度，不能复制内部尺寸。
-4. 页面结构与组件选型以当前 Figma 为准；现有五种模板是本地已实现集合，不能作为拒绝新设计的依据。需要扩展时先完成 Figma 模板，再同步注册表、共享组件与本地文档。
+4. 页面结构与组件选型以当前 Pen 为准；现有模板是本地已实现集合。需要扩展时先完成原 Pen 模板，再同步注册表、共享组件与本地文档。
 5. 无法裁决时记录为“待产品确认”，不得靠局部视觉猜测闭合。
 
-先前裁决来源见 [用户规格](changes/2026-10-14-ui-consolidation/spec.md) 与 [ADR-017](architecture/adr/ADR-017-unified-ui-and-collection-compatibility.md)，保留其当时范围，视觉条目需按当前 Figma 重新核对。设计系统与页面实例矛盾时先在 Figma 消解，再更新本地；安全、数据和无障碍约束仍有效。截图文字不是新的行为授权。
+先前裁决来源见 [用户规格](changes/2026-10-14-ui-consolidation/spec.md) 与 [ADR-017](architecture/adr/ADR-017-unified-ui-and-collection-compatibility.md)，保留其当时范围，视觉条目需按当前 Pen 重新核对。设计系统与页面实例矛盾时先在原 Pen 消解，再更新本地；安全、数据和无障碍约束仍有效。截图文字不是新的行为授权。
 
 ## 3. 新功能流程
 
-`读业务契约和本地规范 → 读取当前 Figma → 在 Figma 完成目标页面/组件/状态 → 回读并登记设计来源 → 同步本地规范与 token 映射 → 共享组件/页面实现 → 同状态运行验证`
+`读业务契约和本地规范 → 用本地 Pencil MCP 读取原 Pen → 在原稿完成目标页面/组件/状态 → 回读并登记设计来源 → 同步本地规范与 token 映射 → 共享组件/页面实现 → 侧边浏览器同状态核验 → 原00标注与日常版更新`
 
-本地同步沿用 Figma 的概念、命名和规范章节组织，按 §1 的文件职责落位；视觉规则、token 值或模板与 Figma 冲突时更新派生内容并记录替代依据，不保留两套现行视觉标准。设计未定义的状态或断点先补在 Figma，不在代码中自行定稿。纯工程条目保留本地承载。
+本地同步沿用 Pen 的概念、命名和规范章节组织，按 §1 的文件职责落位；视觉规则、token 值或模板与 Pen 冲突时更新派生内容并记录替代依据。设计未定义的状态或断点先补在原 Pen，不在代码中自行定稿。纯工程条目保留本地承载。
 
-`npm run design:sync` 的现有作用仍是 **CSS → DESIGN.md YAML**，只同步运行时投影；执行前须先完成 Figma → 本地 token 的映射。它不读取或修改 Figma，`design:check` 通过也不证明设计一致。
+`npm run design:sync` 的现有作用仍是 **CSS → DESIGN.md YAML**，只同步运行时投影；执行前须先完成 Pen → 本地 token 的映射。它不读取或修改 Pen，`design:check` 通过也不证明设计一致。
 
 提交前至少执行：
 
@@ -116,7 +127,7 @@
 ## 4. 历史文件
 
 `docs/archive/`、`docs/archive/ui-history/` 和历史 changes 目录仅用于追溯。若
-历史文件与当前 Figma 冲突，按 §2 裁决，并在新变更记录中写明来源、替代范围与原因；历史证据不改写为当前同步结果。
+历史文件与当前 Pen 冲突，按 §2 裁决，并在新变更记录中写明来源、替代范围与原因；历史证据不改写为当前同步结果。
 
 1.3 表中的两份存根属于本节范畴：它们留在原路径只为让历史章节引用不失效，
 权威正文一律回到 1.1 表。

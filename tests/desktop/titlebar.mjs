@@ -8,7 +8,7 @@ import { chromium, expect } from "@playwright/test";
 const root = process.cwd();
 const executable =
   process.env.KK_TITLEBAR_EXE ??
-  path.join(root, "src-tauri/target/release/kk-studio.exe");
+  path.join(root, "src-tauri/target/release/kk-design.exe");
 const evidence = path.join(root, ".tmp/titlebar", `desktop-${Date.now()}`);
 const dataRoot = path.join(evidence, "data");
 const profile = path.join(evidence, "webview");

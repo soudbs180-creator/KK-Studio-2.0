@@ -1,143 +1,105 @@
-/* Canvas content clips beneath screen-space panels and controls. */
+/* Pen Hmgum / lvNhX / KALHg / VSXbD. This shell lives outside canvas zoom. */
 .canvas:has(.model-button[aria-expanded="true"]) .image-selection-toolbar {
   display: none;
 }
-
 .image-selection-toolbar {
   position: absolute;
-  /* Baseline stacking: the row is a direct child of .canvas while the composer
-     and nodes live inside the scaled .canvas-stage. Any positive z-index here
-     would outrank that whole stage (hiding the composer's controls), so keep it
-     at the base layer and rely on DOM order + geometric placement instead. */
   z-index: var(--kk-z-base);
   transform-origin: top left;
   display: flex;
   flex-wrap: nowrap;
-  justify-content: center;
   align-items: center;
-  gap: var(--kk-space-1);
+  gap: var(--kk-media-toolbar-gap);
   width: max-content;
-  min-height: var(--kk-control-h-md);
-  padding: 0;
+  height: var(--kk-media-toolbar-height);
+  padding: var(--kk-media-toolbar-inset);
   border: 0;
-  border-radius: 0;
-  background: transparent;
+  border-radius: var(--kk-media-toolbar-radius);
+  background: var(--kk-media-card-bg);
+  box-shadow: inset 0 0 0 var(--kk-border-width) var(--kk-media-card-border);
   color: var(--kk-text-primary);
-  box-shadow: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
 }
-
 .image-selection-toolbar > .kk-button {
-  flex: 0 0 auto;
-  min-height: var(--kk-hit-touch);
-  height: var(--kk-hit-touch);
-  padding-block: calc((var(--kk-hit-touch) - var(--kk-control-h-md)) / 2);
-  padding-inline: var(--kk-control-px-md);
-  gap: var(--kk-space-2);
-  border: 0;
-  background-clip: content-box;
-  border-radius: var(--kk-radius-full);
-  color: var(--kk-control-idle-fg);
-  font-size: var(--kk-font-toolbar);
-  line-height: var(--kk-line-toolbar);
-  font-weight: var(--kk-font-weight-toolbar);
-  text-align: center;
-}
-
-.image-selection-toolbar > .kk-button:hover:not(:disabled),
-.image-selection-toolbar > .kk-button:focus-visible {
-  background: var(--kk-control-hover-bg);
-  color: var(--kk-control-selected-fg);
-}
-
-.image-selection-toolbar > .kk-button[aria-pressed="true"],
-.image-selection-toolbar > .kk-button[aria-selected="true"] {
-  background: var(--kk-control-selected-bg);
-  color: var(--kk-control-selected-fg);
-}
-.image-selection-toolbar
-  > .kk-button.like-action[aria-pressed="true"]
-  .kk-icon-slot {
-  animation: kk-confirm-spring 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-@keyframes kk-confirm-spring {
-  0% {
-    transform: scale(1);
-  }
-  45% {
-    transform: scale(1.12);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-.image-selection-toolbar > .kk-button .kk-icon-slot {
-  width: var(--kk-icon-glyph-xs);
-  height: var(--kk-icon-glyph-xs);
-}
-
-/* Compact icon actions keep their full accessible name on aria-label/title. */
-.image-selection-toolbar .image-selection-label {
-  display: none;
-}
-
-.image-selection-toolbar > .kk-button.image-selection-compact {
-  width: var(--kk-control-h-md);
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  gap: 0;
-  padding-inline: 0;
-}
-
-/* Narrow icon buttons keep the single row clear of cards near canvas edges.
-   On small viewports a row physically cannot fit, so allow wrapping there. */
-@media (max-width: 900px) {
-  .image-selection-toolbar {
-    flex-wrap: wrap;
-  }
-}
-
-.image-selection-toolbar > .ui-icon-button {
-  flex: 0 0 auto;
-  width: var(--kk-hit-touch);
-  height: var(--kk-hit-touch);
-}
-
-.image-selection-toolbar .tag-editor-trigger {
-  width: var(--kk-hit-touch);
-  height: var(--kk-hit-touch);
+  flex: none;
+  gap: var(--kk-canvas-empty-gap);
+  min-width: 0;
   min-height: var(--kk-hit-touch);
-  padding: calc((var(--kk-hit-touch) - var(--kk-control-h-md)) / 2);
+  height: var(--kk-hit-touch);
+  padding: 0 var(--kk-canvas-empty-gap);
   border: 0;
-  background-clip: content-box;
+  border-radius: var(--kk-canvas-empty-upload-radius);
+  background: transparent;
+  color: inherit;
+  font-size: var(--kk-media-card-text-size);
+  line-height: var(--kk-media-card-text-line);
+  font-weight: var(--kk-media-toolbar-weight);
+  white-space: nowrap;
 }
-
+.image-selection-toolbar[data-pencil-node="lvNhX"] > .kk-button {
+  gap: var(--kk-media-control-gap);
+}
+.image-selection-toolbar [data-pencil-node="KRXNa"],
+.image-selection-toolbar [data-pencil-node="k3c4BD"],
+.image-selection-toolbar [data-pencil-node="gcPpJ"],
+.image-selection-toolbar [data-pencil-node="t844Im"],
+.image-selection-toolbar [data-pencil-node="zHJXU"] {
+  width: var(--kk-media-toolbar-image-short);
+}
+.image-selection-toolbar [data-pencil-node="nRsM6"],
+.image-selection-toolbar [data-pencil-node="w7qm0f"],
+.image-selection-toolbar > .compare-image-button {
+  width: var(--kk-media-toolbar-image-long);
+}
+.image-selection-toolbar [data-pencil-node="b7Wi2Z"],
+.image-selection-toolbar [data-pencil-node="BcQwO"] {
+  width: var(--kk-media-toolbar-video-short);
+}
+.image-selection-toolbar [data-pencil-node="leiks"] {
+  width: var(--kk-media-toolbar-video-long);
+}
+.image-selection-toolbar [data-pencil-node="yyzEN"] {
+  width: var(--kk-media-toolbar-audio-short);
+}
+.image-selection-toolbar > .kk-button:hover:not(:disabled) {
+  background: var(--kk-control-hover-bg);
+}
+.image-selection-toolbar > .kk-button:active:not(:disabled) {
+  background: var(--kk-control-selected-bg);
+}
+.image-selection-toolbar > .kk-button:focus-visible {
+  outline: var(--kk-border-width-focus) solid var(--ui-selected);
+  outline-offset: calc(-1 * var(--kk-border-width-focus));
+}
+.image-selection-toolbar > .kk-button[aria-pressed="true"],
+.image-selection-toolbar > .kk-button[aria-expanded="true"] {
+  background: var(--kk-control-selected-bg);
+}
+.image-selection-toolbar > .kk-button:disabled {
+  color: var(--kk-text-tertiary);
+}
+.image-selection-toolbar > .kk-button .kk-icon-slot {
+  flex: none;
+  width: var(--kk-icon-glyph-sm);
+  height: var(--kk-icon-glyph-sm);
+}
+.image-selection-toolbar > .kk-button.media-toolbar-icon,
+.image-selection-toolbar > .kk-button.image-selection-more {
+  width: var(--kk-hit-touch);
+  min-width: var(--kk-hit-touch);
+  padding: 0;
+}
 .uploaded-image,
 .demo-result-preview.is-image {
   cursor: inherit;
 }
-
-/* The selected-image controls share a surface and wrap within the canvas. */
-.image-selection-toolbar[data-pencil-node="Hmgum"] {
-  flex-wrap: wrap;
-  column-gap: 0;
-  row-gap: 0;
-  padding-inline: var(--kk-button-gap);
-  border: var(--kk-border-width) solid var(--kk-menu-border);
-  border-radius: var(--kk-menu-radius);
-  background: var(--kk-menu-bg);
-}
-
-.image-selection-toolbar[data-pencil-node="Hmgum"] > .kk-button {
-  padding-inline: var(--kk-button-gap);
-}
-
-.image-selection-toolbar > .image-selection-more {
-  min-width: var(--kk-hit-touch);
-  justify-content: center;
-  padding-inline: 0;
-}
-
-.image-selection-toolbar > .image-selection-more[aria-expanded="true"] {
-  background: var(--kk-control-selected-bg);
-  color: var(--kk-control-selected-fg);
+.canvas-card-menu--compact[data-pencil-node="TvV8I"],
+.canvas-card-menu--compact[data-pencil-node="eIBMj"],
+.canvas-card-menu--compact[data-pencil-node="vrZfK"] {
+  width: var(--kk-media-menu-width);
 }

@@ -143,7 +143,7 @@ for (const width of [390, 1099, 1920]) {
       if (surface === "home") {
         await expect(page.locator(".start-inspiration-card").first()).toHaveCSS(
           "border-radius",
-          "20px",
+          "16px",
         );
       } else if (surface === "search") {
         await expect(root.locator(".catalog-search")).toHaveCSS(

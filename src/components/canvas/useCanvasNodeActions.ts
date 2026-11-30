@@ -17,6 +17,11 @@ import { MIN_SCALE, type Point, type ViewTransform } from "./canvasModel";
 import { fitRects } from "../../domain/canvasViewport";
 import { visibleComposerExtraHeight } from "./composerLayout";
 import { shadowEventBus } from "../../features/sync/index.ts";
+import {
+  arrangeCanvasPositions,
+  freeCanvasPosition,
+} from "../../domain/canvasNodePlacement.ts";
+import { canvasOccupiedRects } from "./canvasReferences.ts";
 
 export interface AddNodeOptions {
   id?: string;
@@ -118,7 +123,7 @@ export function useCanvasNodeActions({
     };
     const parent = options.parentId ? nodes[options.parentId] : undefined;
     const source = items.find((current) => current.id === options.parentId);
-    const position =
+    const preferred =
       options.position ??
       (parent && source
         ? {
@@ -129,6 +134,16 @@ export function useCanvasNodeActions({
             x: worldCenter.x - layout.width / 2 - layout.left,
             y: worldCenter.y - layout.height / 2,
           });
+    const free = options.position
+      ? preferred
+      : freeCanvasPosition(
+          { x: preferred.x + layout.left, y: preferred.y },
+          layout,
+          canvasOccupiedRects(items, nodes),
+        );
+    const position = options.position
+      ? preferred
+      : { x: free.x - layout.left, y: free.y };
     setNodes((current) => ({ ...current, [id]: position }));
     onItemsChange((current) => [...current, item]);
     shadowEventBus.setNodeRevision(id, 1);
@@ -141,6 +156,26 @@ export function useCanvasNodeActions({
       payload: { item, position },
     });
     if (options.select !== false) {
+      if (!options.position) {
+        const left = (position.x + layout.left) * transform.scale + transform.x;
+        const top = position.y * transform.scale + transform.y;
+        if (
+          left < 16 ||
+          top < 70 ||
+          left + layout.width * transform.scale > viewport.width - 16 ||
+          top + layout.height * transform.scale > viewport.height - 120
+        ) {
+          setTransform({
+            ...transform,
+            x:
+              viewport.width / 2 -
+              (position.x + layout.left + layout.width / 2) * transform.scale,
+            y:
+              (viewport.height - 30) / 2 -
+              (position.y + layout.height / 2) * transform.scale,
+          });
+        }
+      }
       pendingFocus.current = id;
       setSelectedNode(id);
     }
@@ -198,29 +233,33 @@ export function useCanvasNodeActions({
   function arrangeNodes(): void {
     const viewport = usableViewport();
     const columns = viewport.width < 700 ? 1 : 2;
-    setNodes(
-      Object.fromEntries(
-        items.map((item, index) => [
-          item.id,
-          item.canvasPresentation?.locked
-            ? nodes[item.id]
-            : {
-                x: 30 + (index % columns) * 650 - cardLayout(item).left,
-                y: 90 + Math.floor(index / columns) * 780,
-              },
-        ]),
-      ),
+    const arranged = arrangeCanvasPositions(items, nodes, columns);
+    setNodes(arranged);
+    const rects = canvasOccupiedRects(items, arranged);
+    const fitted = fitRects(rects, {
+      x: 20,
+      y: 70,
+      width: viewport.width - 40,
+      height: viewport.height - 140,
+    });
+    setTransform(
+      fitted.scale <= 1
+        ? fitted
+        : {
+            ...fitted,
+            scale: 1,
+            x:
+              viewport.width / 2 -
+              (Math.min(...rects.map((r) => r.x)) +
+                Math.max(...rects.map((r) => r.x + r.width))) /
+                2,
+            y:
+              viewport.height / 2 -
+              (Math.min(...rects.map((r) => r.y)) +
+                Math.max(...rects.map((r) => r.y + r.height))) /
+                2,
+          },
     );
-    const scale = Math.max(
-      MIN_SCALE,
-      Math.min(
-        1,
-        (viewport.width - 40) / (columns * 650),
-        (viewport.height - 140) /
-          Math.max(1, Math.ceil(items.length / columns) * 780),
-      ),
-    );
-    setTransform({ scale, x: 10, y: 50 });
     setSelectedNode(null);
   }
   function focusNodes(ids: string[]): void {

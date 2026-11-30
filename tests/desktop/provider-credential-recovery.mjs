@@ -26,7 +26,7 @@ const output = path.resolve(
 );
 const executable = path.resolve(
   process.env.KK_CREDENTIAL_EXE ??
-    path.join(root, "src-tauri/target/release/kk-studio.exe"),
+    path.join(root, "src-tauri/target/release/kk-design.exe"),
 );
 const port = 9417;
 let baseUrl;

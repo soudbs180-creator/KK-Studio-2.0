@@ -10,7 +10,7 @@ import { chromium, expect } from "@playwright/test";
 const repo = process.cwd();
 const exe =
   process.env.KK_AGENT_TEST_EXE ||
-  path.join(repo, "src-tauri/target/release/kk-studio.exe");
+  path.join(repo, "src-tauri/target/release/kk-design.exe");
 const evidence = path.join(
   repo,
   "docs/changes/2026-09-23-agent-attachments/evidence",

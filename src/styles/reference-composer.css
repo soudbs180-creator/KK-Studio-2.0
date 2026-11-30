@@ -1,4 +1,4 @@
-/* Figma 619:3428: 652/358px inputs with a 72px shared reference row. */
+/* Pen cmpf_1 / cmpf_2h: 652/358 inputs with a fixed 72px reference row. */
 .reference-composer.creation-composer {
   top: calc(74px + var(--media-height, 400px));
   left: -32px;
@@ -314,16 +314,17 @@
   margin-top: 16px;
 }
 .reference-composer.creation-composer.canvas-composer-screen {
-  left: 50%;
   top: auto;
-  width: min(358px, calc(100vw - 32px));
-  padding: 12px;
-  gap: 8px;
-  min-height: 132px;
+  padding: var(--kk-workspace-row-gap);
+  gap: var(--kk-workspace-gap);
+  min-height: min(
+    var(--kk-canvas-screen-editor-min-height),
+    var(--canvas-screen-available-height, 100dvh)
+  );
 }
 .reference-composer.canvas-composer-screen .composer-textarea {
-  height: 56px;
-  min-height: 56px;
+  height: var(--kk-canvas-screen-editor-text-height);
+  min-height: var(--kk-canvas-screen-editor-text-height);
 }
 .reference-composer.canvas-composer-screen.expanded .composer-textarea {
   height: 200px;
@@ -336,7 +337,20 @@
   height: auto;
 }
 .reference-composer.canvas-composer-screen .model-button {
-  max-width: 140px;
+  max-width: var(--kk-model-phone-max-width);
+}
+@media (max-width: 767px) {
+  .canvas-composer-screen.creation-composer {
+    --kk-canvas-screen-editor-width: var(
+      --kk-canvas-screen-editor-narrow-width
+    );
+    --kk-canvas-screen-editor-min-height: var(
+      --kk-canvas-screen-editor-narrow-min-height
+    );
+    --kk-canvas-screen-editor-text-height: var(
+      --kk-canvas-screen-editor-narrow-text-height
+    );
+  }
 }
 @media (pointer: coarse) {
   .reference-thumb > .reference-remove {

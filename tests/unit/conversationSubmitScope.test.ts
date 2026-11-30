@@ -189,7 +189,7 @@ function appDraftHarness(project = projectFixture(), version: 2 | 3 = 3) {
     creationRef,
     callback: loaded.callback as (
       project: CreationProject,
-    ) => (draft: CreationDraft, expected?: CreationDraft) => void,
+    ) => (draft: CreationDraft, expected?: CreationDraft) => boolean,
     current: () => creationRef.current.projects[0],
     switchChat() {
       creationRef.current.projects[0] = projectChatView({
@@ -199,6 +199,72 @@ function appDraftHarness(project = projectFixture(), version: 2 | 3 = 3) {
     },
   };
 }
+
+test("canvas attachments use the live chat draft even before React renders again", async () => {
+  const project = projectFixture();
+  const chat = project.chats!.A;
+  chat.mainAgent = "codex";
+  delete chat.draft.conversationChannel;
+  project.items = ["one", "two", "after-switch"].map((id) => ({
+    id,
+    title: id,
+    description: "",
+    kind: "image",
+    assetId: id,
+  }));
+  const app = appDraftHarness(project);
+  const hookSource = await readFile(
+    new URL("../../src/app/useCanvasAgentDraft.ts", import.meta.url),
+    "utf8",
+  );
+  const lateAsset = deferred<{ mime: string; preview: string }>();
+  const image = { mime: "image/png", preview: "data:image/png;base64,YQ==" };
+  const hook = evaluate(hookSource, {
+    crypto,
+    require(name: string) {
+      if (name === "react")
+        return { useRef: (current: unknown) => ({ current }) };
+      if (name === "../features/creation/index.ts")
+        return {
+          projectChatView,
+          loadStoredAsset: (id: string) =>
+            id === "after-switch" ? lateAsset.promise : Promise.resolve(image),
+        };
+      assert.equal(name, "../features/agent/index.ts");
+      return {
+        MAX_AGENT_ATTACHMENTS: 6,
+        MAX_AGENT_IMAGE_BYTES: 8 * 1024 * 1024,
+      };
+    },
+  })
+    .useCanvasAgentDraft as typeof import("../../src/app/useCanvasAgentDraft.ts").useCanvasAgentDraft;
+  let opened = 0;
+  const add = hook({
+    project: app.current(),
+    getProject: app.current,
+    onChange: app.callback(app.current()),
+    onOpen: () => {
+      opened++;
+    },
+  });
+  const feedback = await Promise.all([add("one"), add("two")]);
+  assert.ok(feedback.every((message) => message.startsWith("已加入")));
+  const saved = app.current().chats!.A.draft;
+  assert.equal(saved.prompt, "A draft");
+  assert.deepEqual(
+    Array.from(saved.attachments, (entry) => entry.assetId),
+    [undefined, "one", "two"],
+  );
+  assert.equal(opened, 2);
+
+  const late = add("after-switch");
+  app.switchChat();
+  lateAsset.resolve(image);
+  assert.match(await late, /聊天已切换/);
+  assert.equal(app.current().chats!.B.draft.prompt, "B draft");
+  assert.equal(app.current().chats!.B.draft.attachments.length, 1);
+  assert.equal(opened, 2);
+});
 
 async function hookHarness() {
   const app = appDraftHarness();

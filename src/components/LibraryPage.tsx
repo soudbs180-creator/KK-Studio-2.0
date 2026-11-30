@@ -15,7 +15,7 @@ import { SKILLS, WORKFLOWS } from "./libraryCatalogSamples";
 type CatalogView = "projects" | "skills" | "comfyui";
 
 function catalogShellPencilNode(view: CatalogView): string | undefined {
-  return view === "projects" ? "ZxblT" : undefined;
+  return view === "projects" ? "Co2by" : undefined;
 }
 
 function catalogTabPencilNode(selected: boolean): string {

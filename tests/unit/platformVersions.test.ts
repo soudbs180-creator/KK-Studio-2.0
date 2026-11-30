@@ -36,11 +36,11 @@ function fixture(withMobile = false) {
   );
   writeFileSync(
     join(root, "src-tauri/Cargo.toml"),
-    '[package]\nname = "kk-studio"\nversion = "2.1.9"\n',
+    '[package]\nname = "kk-design"\nversion = "2.1.9"\n',
   );
   writeFileSync(
     join(root, "src-tauri/Cargo.lock"),
-    '[[package]]\nname = "example"\nversion = "9.9.9"\n\n[[package]]\nname = "kk-studio"\nversion = "2.1.9"\n',
+    '[[package]]\nname = "example"\nversion = "9.9.9"\n\n[[package]]\nname = "kk-design"\nversion = "2.1.9"\n',
   );
   writeFileSync(
     join(root, "src-tauri/tauri.conf.json"),
@@ -108,7 +108,7 @@ test("desktop bump updates only desktop metadata and leaves Web and Mobile untou
     );
     assert.match(
       readFileSync(join(root, "src-tauri/Cargo.lock"), "utf8"),
-      /name = "kk-studio"\nversion = "2\.1\.10"/,
+      /name = "kk-design"\nversion = "2\.1\.10"/,
     );
     assert.equal(
       JSON.parse(readFileSync(join(root, "src-tauri/tauri.conf.json"), "utf8"))

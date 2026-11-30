@@ -364,7 +364,7 @@ test("模型能力使用容器内选择，不继承标题下划线", async ({ pa
   ).toHaveAttribute("aria-selected", "true");
 });
 
-test("开始页标题保留横向留白，点击后仅切换细胶囊", async ({ page }) => {
+test("开始页标题按Pen组合保留留白与内描边选中态", async ({ page }) => {
   await page.goto("/");
   const tabs = page.locator(".start-tabs");
   const buttons = tabs.getByRole("tab");
@@ -380,7 +380,11 @@ test("开始页标题保留横向留白，点击后仅切换细胶囊", async ({
   expect(textBoxes[1].left - textBoxes[0].right).toBeGreaterThanOrEqual(24);
   await buttons.nth(1).click();
   await expect(buttons.nth(1)).toHaveAttribute("aria-selected", "true");
-  await expect(buttons.nth(1)).toHaveCSS("border-bottom-width", "1px");
+  await expect(buttons.nth(1)).toHaveCSS("border-bottom-width", "0px");
+  await expect(buttons.nth(1)).toHaveCSS(
+    "box-shadow",
+    "rgb(133, 133, 133) 0px 0px 0px 1px inset",
+  );
   await expect(tabs.getByTestId("sliding-pill-indicator")).toBeHidden();
 });
 

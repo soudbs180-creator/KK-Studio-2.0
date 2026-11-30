@@ -230,12 +230,14 @@ export function verifyEmbeddedFrontend(executable, html) {
   return entries;
 }
 
+const installerHooksPath = "src-tauri/windows/installer-hooks.nsh";
+
 export async function recordInstallerInputs(root) {
   // Tauri invokes this hook after it has built the release executable and just
   // before bundling. Refresh the desktop receipt here so a first build or a
   // source change is accepted only after the new executable is present.
   const release = path.join(root, "src-tauri/target/release");
-  const exe = path.join(release, "kk-studio.exe");
+  const exe = path.join(release, "kk-design.exe");
   const executable = await fs.readFile(exe);
   const frontendEntries = verifyEmbeddedFrontend(
     executable,
@@ -264,6 +266,7 @@ export async function recordInstallerInputs(root) {
     installerConfig: await fileIdentity(
       path.join(root, "src-tauri/tauri.installer.conf.json"),
     ),
+    installerHooks: await fileIdentity(path.join(root, installerHooksPath)),
     runtimeManifest: await fileIdentity(
       path.join(root, "src-tauri/agent-runtime/runtime-manifest.json"),
     ),
@@ -299,7 +302,7 @@ export async function writeInstallerReceipt({ root, installer, output }) {
       "Desktop executable is missing or older than source inputs",
     );
   }
-  const exe = path.join(root, "src-tauri/target/release/kk-studio.exe");
+  const exe = path.join(root, "src-tauri/target/release/kk-design.exe");
   const runtimeRoot = path.join(root, "src-tauri/agent-runtime");
   const runtimeManifestPath = path.join(runtimeRoot, "runtime-manifest.json");
   const runtimeManifest = JSON.parse(
@@ -332,6 +335,10 @@ export async function writeInstallerReceipt({ root, installer, output }) {
     path.join(root, "src-tauri/tauri.installer.conf.json"),
     inputSnapshot.installerConfig,
   );
+  await checkIdentity(
+    path.join(root, installerHooksPath),
+    inputSnapshot.installerHooks,
+  );
   await checkIdentity(runtimeManifestPath, inputSnapshot.runtimeManifest);
   if (
     JSON.stringify(await mediaRuntimeFiles(root)) !==
@@ -350,13 +357,14 @@ export async function writeInstallerReceipt({ root, installer, output }) {
   await assertInstallerFresh(installer, [
     inputSnapshotPath,
     path.join(root, "src-tauri/tauri.installer.conf.json"),
+    path.join(root, installerHooksPath),
     runtimeManifestPath,
     ...runtimeManifest.files.map((file) =>
       containedFile(runtimeRoot, file.path),
     ),
   ]);
   const installedFiles = [
-    { path: "kk-studio.exe", ...inputSnapshot.bundledExecutable },
+    { path: "kk-design.exe", ...inputSnapshot.bundledExecutable },
     ...inputSnapshot.mediaFiles,
     {
       path: "agent-runtime/runtime-manifest.json",

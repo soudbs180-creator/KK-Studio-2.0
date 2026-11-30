@@ -13,7 +13,7 @@ assert(
   "Set KK_COMFY_EVIDENCE_DIR to a new absolute evidence directory",
 );
 await fs.mkdir(directory, { recursive: false });
-const exe = path.join(root, "src-tauri/target/release/kk-studio.exe");
+const exe = path.join(root, "src-tauri/target/release/kk-design.exe");
 await fs.access(exe);
 const fixture = path.join(directory, "fixture-ComfyUI");
 await fs.mkdir(path.join(fixture, "comfy"), { recursive: true });

@@ -157,7 +157,7 @@ export default function StartComposer({
     <>
       <form
         className="start-composer composer-surface"
-        data-pencil-node="cmpf_5d"
+        data-pencil-node="na0X3"
         data-composer-variant={draft.kind === "text" ? "conversation" : "media"}
         onSubmit={(event) => {
           event.preventDefault();

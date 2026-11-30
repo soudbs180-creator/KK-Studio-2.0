@@ -35,6 +35,7 @@ export default function StartPage({
   recentProjects = [],
   onOpenProject,
   onOpenProjects,
+  compact = false,
 }: {
   onCreateProject: (
     input: CreateProjectInput,
@@ -55,6 +56,7 @@ export default function StartPage({
   recentProjects?: readonly CreationProject[];
   onOpenProject?: (id: string) => void;
   onOpenProjects?: () => void;
+  compact?: boolean;
 }) {
   const [localDraft, setLocalDraft] = useState(emptyDraft);
   const draft = externalDraft ?? localDraft;
@@ -67,7 +69,10 @@ export default function StartPage({
     useState<(typeof INSPIRATION_CATEGORIES)[number]>("精选");
   const { ref: chipRowRef, ...chipScroll } = useHorizontalScrollHint(activeTab);
   const filteredInspirations = INSPIRATIONS.filter(
-    (item) => selectedCategory === "精选" || item.category === selectedCategory,
+    (item) =>
+      compact ||
+      selectedCategory === "精选" ||
+      item.category === selectedCategory,
   );
   function updateDraft(
     next: CreationDraft,
@@ -88,13 +93,20 @@ export default function StartPage({
     <section
       className="start-page"
       aria-label="开始创作"
-      data-pencil-node="BdD4P"
+      data-pencil-node={compact ? "oWoKA" : "BdD4P"}
     >
       <div className="start-hero">
-        <div className="start-brand" data-pencil-node="hbrand_2y">
+        <div className="start-brand" data-pencil-node="cOnNm">
           <BrandLogo variant="hero" />
           <h1>KK Design</h1>
-          <p>属于你的多模态 Agent 创作工作台</p>
+          <p>
+            <span className="start-brand-wide-copy">
+              属于你的多模态 Agent 创作工作台
+            </span>
+            <span className="start-brand-compact-copy">
+              属于你的多模态 Agent 团队
+            </span>
+          </p>
         </div>
         <StartComposer
           draft={draft}
@@ -166,15 +178,25 @@ export default function StartPage({
                   data-key={chip}
                   aria-pressed={selectedCategory === chip}
                   key={chip}
+                  onFocus={(event) => {
+                    const button = event.currentTarget;
+                    const row = button.parentElement;
+                    if (row && row.scrollWidth > row.clientWidth) {
+                      button.scrollIntoView({
+                        block: "nearest",
+                        inline: "nearest",
+                      });
+                    }
+                  }}
                   onClick={() => setSelectedCategory(chip)}
                 >
-                  {chip}
+                  <span className="start-category-visual">{chip}</span>
                 </button>
               ))}
             </div>
           )}
         </div>
-        {activeTab === "skill" ? (
+        {!compact && activeTab === "skill" ? (
           <StartFeaturedSkills
             skills={skills}
             onOpenSkills={onOpenSkills}
@@ -193,7 +215,7 @@ export default function StartPage({
               className="start-inspiration-grid"
               data-pencil-node="H7vVEz"
               role="region"
-              aria-label={`${selectedCategory}灵感`}
+              aria-label={compact ? "创作灵感" : `${selectedCategory}灵感`}
             >
               {filteredInspirations.length === 0 ? (
                 <div className="start-inspiration-empty" role="status">
@@ -211,7 +233,7 @@ export default function StartPage({
                   <button
                     type="button"
                     className="start-inspiration-card"
-                    data-pencil-node="kQVlO"
+                    data-pencil-node="XtSow"
                     key={item.id}
                     onClick={() => {
                       updateDraft({
@@ -234,7 +256,11 @@ export default function StartPage({
                       decoding="async"
                     />
                     <div>
+                      <small className="start-inspiration-kicker">精选</small>
                       <strong>{item.title}</strong>
+                      <p className="start-inspiration-description">
+                        {item.description}
+                      </p>
                       <div className="start-inspiration-meta">
                         <p>{item.metadata}</p>
                         <span>同款创作 ›</span>

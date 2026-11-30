@@ -1,4 +1,5 @@
 import SidebarIcon from "./SidebarIcon";
+import UiIcon, { type UiIconName } from "./UiIcon";
 
 type NavItem = {
   id: string;
@@ -21,18 +22,47 @@ const ITEMS: NavItem[] = [
   { id: "skills", label: "扩展", compact: "扩展", icon: "skill" },
 ];
 
+const COMPACT_ITEMS: { id: string; label: string; icon: UiIconName }[] = [
+  { id: "landing", label: "首页", icon: "layout-grid" },
+  { id: "chat", label: "对话", icon: "message-square" },
+  { id: "projects", label: "项目库", icon: "folder" },
+  { id: "settings", label: "设置", icon: "settings" },
+];
+
 /** One navigation model for a desktop rail, tablet rail and phone tab bar. */
 export default function SidebarNavigation({
   active,
   compactLabels,
   onNavigate,
   phone = false,
+  compact = false,
 }: {
   active: string;
   compactLabels: boolean;
   onNavigate: (id: string) => void;
   phone?: boolean;
+  compact?: boolean;
 }) {
+  if (compact)
+    return (
+      <nav
+        className="compact-navigation"
+        aria-label="主导航"
+        data-pencil-node="Lk9QN"
+      >
+        {COMPACT_ITEMS.map(({ id, label, icon }) => (
+          <button
+            key={id}
+            type="button"
+            aria-current={active === id ? "page" : undefined}
+            onClick={() => onNavigate(id)}
+          >
+            <UiIcon name={icon} size={20} />
+            <span>{label}</span>
+          </button>
+        ))}
+      </nav>
+    );
   const items = ITEMS.filter((item) => phone || !item.phoneOnly);
   return (
     <nav className="primary-nav" aria-label="主导航" data-pencil-node="opoKL">

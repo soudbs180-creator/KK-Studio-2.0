@@ -6,6 +6,7 @@ import {
   selectHomeApiModel,
 } from "./helpers";
 import fs from "node:fs/promises";
+import { isEnabled } from "../../src/app/featureFlags";
 import {
   CREATION_STORAGE_KEY,
   createProject,
@@ -934,19 +935,17 @@ test("相同内容重新导入保持 AI 来源，SHA-256 去重和本地集合�
   await expect(page.locator(".asset-card")).toHaveCount(0);
 });
 
-const isFlagEnabled = (value?: string) =>
-  value !== undefined &&
-  ["1", "true", "on", "yes"].includes(value.trim().toLowerCase());
-
 test("构建注入的 KK_FF_* 开关控制 Plan/Export 页签", async ({ page }) => {
-  const plannerEnabled = isFlagEnabled(
-    process.env.KK_FF_TASK_WORKBENCH_PLANNER ??
-      process.env.VITE_KK_FF_TASK_WORKBENCH_PLANNER,
-  );
-  const exportEnabled = isFlagEnabled(
-    process.env.KK_FF_TASK_WORKBENCH_EXPORT ??
-      process.env.VITE_KK_FF_TASK_WORKBENCH_EXPORT,
-  );
+  const buildFlags = {
+    KK_FF_TASK_WORKBENCH_PLANNER:
+      process.env.VITE_KK_FF_TASK_WORKBENCH_PLANNER ??
+      process.env.KK_FF_TASK_WORKBENCH_PLANNER,
+    KK_FF_TASK_WORKBENCH_EXPORT:
+      process.env.VITE_KK_FF_TASK_WORKBENCH_EXPORT ??
+      process.env.KK_FF_TASK_WORKBENCH_EXPORT,
+  };
+  const plannerEnabled = isEnabled("taskWorkbenchPlanner", buildFlags);
+  const exportEnabled = isEnabled("taskWorkbenchExport", buildFlags);
   await page.goto("/");
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await page.getByRole("button", { name: "新建项目", exact: true }).click();

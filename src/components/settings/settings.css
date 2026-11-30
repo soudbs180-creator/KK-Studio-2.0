@@ -464,34 +464,39 @@
   opacity: var(--ui-disabled-opacity);
 }
 
-/* Figma 655:142641 stepper. One size rule: 134×32, value 16/24 Medium. */
+/* Pen kKk2I/t8Wxd: 160×40 shell, 32×32 controls, 12px inset and 8px gaps. */
 .settings-stepper-wrap {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
+  flex: 0 0 var(--kk-settings-stepper-w);
   width: var(--kk-settings-stepper-w);
   height: var(--kk-settings-stepper-h);
   background: var(--kk-bg-input);
-  border: var(--kk-border-width) solid var(--kk-border-control);
+  border: var(--kk-border-width) solid var(--kk-settings-stepper-border);
   border-radius: var(--kk-settings-stepper-radius);
   padding: 0 var(--kk-settings-stepper-pad);
   gap: var(--kk-settings-stepper-gap);
 }
 .settings-stepper-wrap:focus-within {
-  border-color: var(--kk-text-accent);
-  box-shadow: 0 0 0 var(--kk-border-width) var(--kk-text-accent);
+  border-color: var(--kk-focus-ring);
+  box-shadow: 0 0 0 var(--kk-border-width) var(--kk-focus-ring);
 }
 .settings-stepper-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 var(--kk-settings-stepper-h);
-  width: var(--kk-settings-stepper-h);
-  height: 100%;
+  flex: 0 0 var(--kk-settings-stepper-button-size);
+  width: var(--kk-settings-stepper-button-size);
+  height: var(--kk-settings-stepper-button-size);
   border: 0;
   background: transparent;
-  color: var(--settings-text);
+  color: var(--kk-settings-stepper-button-fg);
+  font-family: inherit;
+  font-size: var(--kk-settings-stepper-value-font);
+  font-weight: var(--kk-settings-stepper-value-weight);
+  line-height: var(--kk-settings-stepper-value-line);
   border-radius: var(--kk-button-radius);
   cursor: pointer;
 }
@@ -514,8 +519,11 @@
 }
 .settings-stepper-input {
   border-radius: inherit;
+  flex: 1 1 0;
+  min-width: 0;
   width: var(--kk-settings-stepper-value-w);
-  height: 100%;
+  height: var(--kk-settings-stepper-value-h);
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--settings-text);

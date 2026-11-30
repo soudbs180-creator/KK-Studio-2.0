@@ -27,7 +27,7 @@ function fixture(t: { after: (cleanup: () => void) => void }) {
     "src-tauri",
     "target",
     "release",
-    "kk-studio.exe",
+    "kk-design.exe",
   );
   fs.mkdirSync(path.dirname(source), { recursive: true });
   fs.mkdirSync(path.dirname(executable), { recursive: true });

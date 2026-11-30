@@ -1,11 +1,4 @@
-import {
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type RefObject,
-} from "react";
+import { useContext, useEffect, useRef, useState, type RefObject } from "react";
 import UiIcon from "../UiIcon";
 import {
   CanvasImageCommandContext,
@@ -30,7 +23,9 @@ import {
   useCanvasMediaContent,
   useCanvasMediaSource,
 } from "../canvas/useCanvasMediaContent";
-import { aspectRatioForDimensions } from "../../domain/mediaDimensions";
+import { isEmptyImageCard } from "../../domain/canvasGraph";
+import EmptyImageUploadSlot from "./EmptyImageUploadSlot";
+import CanvasCardHeader from "./CanvasCardHeader";
 
 export default function ImageCreationNode({
   item,
@@ -61,6 +56,7 @@ export default function ImageCreationNode({
   const { url: image, error: sourceError } = useCanvasMediaSource(item.preview);
   const [uploadError, setError] = useState("");
   const error = uploadError || sourceError;
+  const emptyCard = isEmptyImageCard(item);
   const [previewOpen, setPreviewOpen] = useState(false);
   const command = useContext(CanvasImageCommandContext);
   const openPreview = () =>
@@ -127,30 +123,12 @@ export default function ImageCreationNode({
   }
   return (
     <div
-      className="image-creation"
-      data-pencil-node="PwdAj"
-      style={
-        {
-          "--media-height": `${400 / aspectRatioForDimensions(item.mediaWidth ?? 1, item.mediaHeight ?? 1)}px`,
-        } as CSSProperties
-      }
+      className="canvas-media-card"
+      data-kind="image"
+      data-pencil-node={emptyCard ? "l6JR4" : "PwdAj"}
+      data-empty-image={emptyCard || undefined}
     >
-      <div className="image-node-header">
-        <span className="image-caption">{item.title}</span>
-        <div className="image-node-header-actions">
-          {!image && !hasContent && (
-            <button
-              type="button"
-              className="upload-image"
-              aria-label="上传图片"
-              onClick={() => uploadInput.current?.click()}
-            >
-              <UiIcon name="upload" size={16} />
-              上传图片
-            </button>
-          )}
-        </div>
-      </div>
+      <CanvasCardHeader item={item} />
       <input
         ref={uploadInput}
         hidden
@@ -184,7 +162,7 @@ export default function ImageCreationNode({
       />
       <div
         ref={preview}
-        className="image-preview"
+        className="canvas-card-body image-preview"
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();
@@ -221,10 +199,20 @@ export default function ImageCreationNode({
               openPreview();
             }}
           />
+        ) : emptyCard ? (
+          <EmptyImageUploadSlot
+            message={error}
+            onUpload={() => uploadInput.current?.click()}
+          />
         ) : (
-          <span className="image-symbol" data-pencil-node="l6JR4">
+          <button
+            type="button"
+            className="image-symbol"
+            aria-label="重新上传图片"
+            onClick={() => uploadInput.current?.click()}
+          >
             <UiIcon name="image" size={24} />
-          </span>
+          </button>
         )}
         {item.layeredImage?.sourceAssetId === item.assetId && (
           <LayeredArtworkPreview

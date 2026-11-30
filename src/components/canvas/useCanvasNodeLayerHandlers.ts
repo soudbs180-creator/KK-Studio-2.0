@@ -5,6 +5,7 @@ import type {
   DemoResult,
 } from "../../domain/canvasItems";
 import { cardLayout, type CanvasConnection } from "../../domain/canvasGraph";
+import { placeGeneratedCanvasResults } from "../../domain/canvasNodePlacement";
 import type { useCanvasControls } from "./useCanvasControls";
 import { canConnectTarget } from "./connectionRules";
 import {
@@ -113,6 +114,18 @@ export function useCanvasNodeLayerHandlers({
       const source = currentItems.current.find((item) => item.id === parentId);
       if (!parent || !source || count < 1) return;
       const right = parent.x + cardLayout(source).anchor.x + 160;
+      const positions = placeGeneratedCanvasResults(
+        { x: right, y: parent.y },
+        Array.from({ length: count }, (_, index) => ({
+          id: String(index),
+          kind: source.kind,
+          title: "",
+          description: "",
+          generationStatus: "pending",
+          generationIndex: index,
+        })),
+        canvasOccupiedRects(currentItems.current, nodes),
+      );
       const ids = Array.from({ length: count }, (_, index) => {
         const id = addNode(source.kind, {
           parentId,
@@ -122,10 +135,7 @@ export function useCanvasNodeLayerHandlers({
           generationStatus: "pending",
           generationIndex: index,
           select: false,
-          position: {
-            x: right + (index % 2) * 440,
-            y: parent.y + Math.floor(index / 2) * 430,
-          },
+          position: positions[index],
         });
         onConnect(parentId, id, "result");
         return id;
@@ -173,6 +183,11 @@ export function useCanvasNodeLayerHandlers({
       }
       if (!source || !nodes[parentId]) return;
       const right = nodes[parentId].x + cardLayout(source).anchor.x + 160;
+      const positions = placeGeneratedCanvasResults(
+        { x: right, y: nodes[parentId].y },
+        results.map((result) => ({ ...result, result })),
+        canvasOccupiedRects(currentItems.current, nodes),
+      );
       const ids = results.map((result, index) => {
         const id = addNode(result.kind, {
           parentId,
@@ -181,10 +196,7 @@ export function useCanvasNodeLayerHandlers({
           prompt: source.prompt,
           model: source.model,
           select: false,
-          position: {
-            x: right + (index % 2) * 440,
-            y: nodes[parentId].y + Math.floor(index / 2) * 430,
-          },
+          position: positions[index],
         });
         onConnect(parentId, id, "result");
         return id;

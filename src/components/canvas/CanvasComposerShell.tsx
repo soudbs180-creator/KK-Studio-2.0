@@ -26,11 +26,7 @@ const CanvasComposerShell = forwardRef<
   useLayoutEffect(() => {
     const canvas = localRef.current?.closest<HTMLElement>(".infinite-canvas");
     if (!canvas) return;
-    const phone = window.matchMedia("(max-width: 767px)");
-    const update = () => setScreenHost(phone.matches ? canvas : null);
-    update();
-    phone.addEventListener("change", update);
-    return () => phone.removeEventListener("change", update);
+    setScreenHost(canvas);
   }, []);
   useLayoutEffect(() => {
     const editor = localRef.current;
@@ -46,7 +42,9 @@ const CanvasComposerShell = forwardRef<
         hud.getBoundingClientRect().bottom,
         ...controls.map((control) => control.getBoundingClientRect().bottom),
       );
-      const bottom = innerHeight - parseFloat(getComputedStyle(editor).bottom);
+      const bottom =
+        screenHost.getBoundingClientRect().bottom -
+        parseFloat(getComputedStyle(editor).bottom);
       editor.style.setProperty(
         "--canvas-screen-available-height",
         `${Math.max(0, bottom - top - 8)}px`,

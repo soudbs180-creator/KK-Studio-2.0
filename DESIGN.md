@@ -58,32 +58,32 @@ colors:
   light-on-button-primary: "#f2f2f2"
 typography:
   caption:
-    fontFamily: '"Source Han Sans CN VF", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Inter, system-ui, sans-serif'
+    fontFamily: '"Noto Sans SC", "Source Han Sans CN VF", "PingFang SC", "Microsoft YaHei", Inter, system-ui, sans-serif'
     fontSize: 12px
     lineHeight: "1.3333333333333333"
     fontWeight: 400
   body:
-    fontFamily: '"Source Han Sans CN VF", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Inter, system-ui, sans-serif'
+    fontFamily: '"Noto Sans SC", "Source Han Sans CN VF", "PingFang SC", "Microsoft YaHei", Inter, system-ui, sans-serif'
     fontSize: 16px
     lineHeight: "1.5"
     fontWeight: 400
   body-strong:
-    fontFamily: '"Source Han Sans CN VF", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Inter, system-ui, sans-serif'
+    fontFamily: '"Noto Sans SC", "Source Han Sans CN VF", "PingFang SC", "Microsoft YaHei", Inter, system-ui, sans-serif'
     fontSize: 16px
     lineHeight: "1.5"
     fontWeight: 500
   subtitle:
-    fontFamily: '"Source Han Sans CN VF", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Inter, system-ui, sans-serif'
+    fontFamily: '"Noto Sans SC", "Source Han Sans CN VF", "PingFang SC", "Microsoft YaHei", Inter, system-ui, sans-serif'
     fontSize: 16px
     lineHeight: "1.5"
     fontWeight: 500
   title:
-    fontFamily: '"Source Han Sans CN VF", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Inter, system-ui, sans-serif'
+    fontFamily: '"Noto Sans SC", "Source Han Sans CN VF", "PingFang SC", "Microsoft YaHei", Inter, system-ui, sans-serif'
     fontSize: 20px
     lineHeight: "1.4"
     fontWeight: 700
   display:
-    fontFamily: '"Source Han Sans CN VF", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Inter, system-ui, sans-serif'
+    fontFamily: '"Noto Sans SC", "Source Han Sans CN VF", "PingFang SC", "Microsoft YaHei", Inter, system-ui, sans-serif'
     fontSize: 28px
     lineHeight: "1.2857142857142858"
     fontWeight: 700
@@ -180,7 +180,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: 5a3452b7d580ef547bca92febd3a528c728f19f848cafadd7e8559497b50e97d
+  sha256: ab571342345c79fb35d103bbc857e8d77c4a74e43057aef104008699d3423e1d
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -209,7 +209,7 @@ x-kk-studio:
           important: false
         - property: --kk-font-sans
           value: |-
-            "Source Han Sans CN VF", "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
+            "Noto Sans SC", "Source Han Sans CN VF", "PingFang SC", "Microsoft YaHei",
                 Inter, system-ui, sans-serif
           important: false
         - property: --kk-font-mono
@@ -628,6 +628,15 @@ x-kk-studio:
         - property: --kk-container-max-width
           value: 1440px
           important: false
+        - property: --kk-home-content-inset
+          value: 56px
+          important: false
+        - property: --kk-home-prompt-width
+          value: 760px
+          important: false
+        - property: --kk-home-prompt-height
+          value: 140px
+          important: false
         - property: --kk-container-pad
           value: 40px
           important: false
@@ -636,6 +645,18 @@ x-kk-studio:
           important: false
         - property: --kk-sidebar-compact-width
           value: 72px
+          important: false
+        - property: --kk-sidebar-desktop-width
+          value: 292px
+          important: false
+        - property: --kk-sidebar-desktop-pad-top
+          value: 28px
+          important: false
+        - property: --kk-sidebar-desktop-pad-x
+          value: 14px
+          important: false
+        - property: --kk-sidebar-desktop-stack-h
+          value: 148px
           important: false
         - property: --kk-panel-width
           value: 264px
@@ -757,6 +778,9 @@ x-kk-studio:
         - property: --kk-control-h-xl
           value: 44px
           important: false
+        - property: --kk-control-count-trigger-w
+          value: 48px
+          important: false
         - property: --kk-control-px-sm
           value: 12px
           important: false
@@ -783,6 +807,87 @@ x-kk-studio:
           important: false
         - property: --kk-control-inset
           value: 2px
+          important: false
+        - property: --kk-control-stepper-width
+          value: 160px
+          important: false
+        - property: --kk-control-stepper-line
+          value: "1.4285714285714286"
+          important: false
+        - property: --kk-control-tab-px
+          value: 14px
+          important: false
+        - property: --kk-control-tab-gap
+          value: 6px
+          important: false
+        - property: --kk-control-tab-line
+          value: 17px
+          important: false
+        - property: --kk-control-tab-selected-weight
+          value: var(--kk-weight-semibold)
+          important: false
+        - property: --kk-control-filter-h
+          value: 28px
+          important: false
+        - property: --kk-navigation-compact-height
+          value: 64px
+          important: false
+        - property: --kk-navigation-compact-item-height
+          value: 52px
+          important: false
+        - property: --kk-navigation-compact-reserve
+          value: 76px
+          important: false
+        - property: --kk-navigation-compact-label-size
+          value: 11px
+          important: false
+        - property: --kk-navigation-compact-border-width
+          value: 0.5px
+          important: false
+        - property: --kk-home-compact-cover-height
+          value: 176px
+          important: false
+        - property: --kk-home-compact-copy-height
+          value: 136px
+          important: false
+        - property: --kk-recent-card-height
+          value: 82px
+          important: false
+        - property: --kk-recent-card-inset
+          value: 10px
+          important: false
+        - property: --kk-recent-card-end-inset
+          value: 14px
+          important: false
+        - property: --kk-recent-thumb-width
+          value: 84px
+          important: false
+        - property: --kk-recent-thumb-height
+          value: 60px
+          important: false
+        - property: --kk-recent-copy-gap
+          value: 5px
+          important: false
+        - property: --kk-recent-title-font
+          value: 13px
+          important: false
+        - property: --kk-recent-title-line
+          value: 19px
+          important: false
+        - property: --kk-recent-meta-font
+          value: 11px
+          important: false
+        - property: --kk-recent-meta-gap
+          value: 6px
+          important: false
+        - property: --kk-recent-action-height
+          value: 30px
+          important: false
+        - property: --kk-recent-action-surface
+          value: "#1b1b1b"
+          important: false
+        - property: --kk-recent-live-foreground
+          value: "#7fd6b2"
           important: false
         - property: --kk-model-phone-max-width
           value: 140px
@@ -824,25 +929,193 @@ x-kk-studio:
           value: 76px
           important: false
         - property: --kk-canvas-add-menu-width
-          value: var(--kk-dimension-360)
+          value: 288px
           important: false
         - property: --kk-canvas-add-menu-row-height
-          value: var(--kk-dimension-72)
+          value: 48px
+          important: false
+        - property: --kk-canvas-add-menu-icon-size
+          value: 32px
+          important: false
+        - property: --kk-canvas-add-menu-header-height
+          value: 32px
+          important: false
+        - property: --kk-canvas-add-menu-title-size
+          value: var(--kk-font-field-label)
+          important: false
+        - property: --kk-canvas-add-menu-title-line
+          value: var(--kk-line-field-label)
+          important: false
+        - property: --kk-canvas-add-menu-title-weight
+          value: var(--kk-weight-semibold)
+          important: false
+        - property: --kk-canvas-add-menu-title-color
+          value: "#f5f5f5"
+          important: false
+        - property: --kk-canvas-add-menu-icon-bg
+          value: "#262626"
+          important: false
+        - property: --kk-canvas-add-menu-hover-bg
+          value: var(--kk-bg-soft)
+          important: false
+        - property: --kk-canvas-add-menu-row-radius
+          value: var(--kk-radius-menu)
+          important: false
+        - property: --kk-canvas-add-menu-description-size
+          value: var(--kk-font-caption)
+          important: false
+        - property: --kk-canvas-add-menu-description-line
+          value: var(--kk-line-caption)
+          important: false
+        - property: --kk-canvas-empty-width
+          value: 320px
+          important: false
+        - property: --kk-canvas-empty-body-height
+          value: 180px
+          important: false
+        - property: --kk-canvas-empty-body-top
+          value: 28px
+          important: false
+        - property: --kk-canvas-empty-radius
+          value: 16px
+          important: false
+        - property: --kk-canvas-empty-surface
+          value: "#141416"
+          important: false
+        - property: --kk-canvas-empty-border
+          value: "#2a2a2e"
+          important: false
+        - property: --kk-canvas-empty-gap
+          value: var(--kk-space-2)
+          important: false
+        - property: --kk-canvas-empty-content-gap
+          value: var(--kk-space-3)
+          important: false
+        - property: --kk-canvas-empty-inset
+          value: var(--kk-space-4)
+          important: false
+        - property: --kk-canvas-empty-title-size
+          value: var(--kk-font-field-label)
+          important: false
+        - property: --kk-canvas-empty-title-line
+          value: var(--kk-line-field-label)
+          important: false
+        - property: --kk-canvas-empty-title-weight
+          value: var(--kk-weight-semibold)
+          important: false
+        - property: --kk-canvas-empty-caption-size
+          value: var(--kk-font-caption)
+          important: false
+        - property: --kk-canvas-empty-caption-line
+          value: 17px
+          important: false
+        - property: --kk-canvas-empty-caption-weight
+          value: var(--kk-weight-medium)
+          important: false
+        - property: --kk-canvas-empty-upload-height
+          value: 40px
+          important: false
+        - property: --kk-canvas-empty-upload-hit
+          value: 44px
+          important: false
+        - property: --kk-canvas-empty-upload-pad
+          value: 14px
+          important: false
+        - property: --kk-canvas-empty-upload-radius
+          value: 8px
+          important: false
+        - property: --kk-canvas-media-inset
+          value: 14px
+          important: false
+        - property: --kk-canvas-media-toolbar-height
+          value: 52px
+          important: false
+        - property: --kk-canvas-media-toolbar-gap
+          value: 2px
+          important: false
+        - property: --kk-canvas-media-toolbar-inset
+          value: 4px
+          important: false
+        - property: --kk-canvas-media-toolbar-radius
+          value: 12px
+          important: false
+        - property: --kk-canvas-media-toolbar-weight
+          value: "500"
+          important: false
+        - property: --kk-canvas-media-wave-height
+          value: 48px
+          important: false
+        - property: --kk-canvas-media-wave-width
+          value: 4px
+          important: false
+        - property: --kk-canvas-media-wave-gap
+          value: 5px
+          important: false
+        - property: --kk-canvas-media-play-size
+          value: 28px
+          important: false
+        - property: --kk-canvas-media-control-gap
+          value: 6px
+          important: false
+        - property: --kk-canvas-media-menu-width
+          value: 224px
+          important: false
+        - property: --kk-canvas-media-full-radius
+          value: var(--kk-radius-full)
+          important: false
+        - property: --kk-canvas-media-image-short
+          value: 65px
+          important: false
+        - property: --kk-canvas-media-image-long
+          value: 89px
+          important: false
+        - property: --kk-canvas-media-video-short
+          value: 63px
+          important: false
+        - property: --kk-canvas-media-video-long
+          value: 87px
+          important: false
+        - property: --kk-canvas-media-audio-short
+          value: 41px
+          important: false
+        - property: --kk-canvas-input-wide-width
+          value: 652px
+          important: false
+        - property: --kk-canvas-input-narrow-width
+          value: 358px
+          important: false
+        - property: --kk-canvas-input-wide-height
+          value: 156px
+          important: false
+        - property: --kk-canvas-input-narrow-height
+          value: 132px
+          important: false
+        - property: --kk-canvas-input-wide-text-height
+          value: 80px
+          important: false
+        - property: --kk-canvas-input-narrow-text-height
+          value: 56px
           important: false
         - property: --kk-conversation-panel-default-width
           value: 472px
           important: false
         - property: --kk-project-title-size
-          value: var(--kk-font-display)
+          value: var(--kk-font-page-title)
           important: false
         - property: --kk-project-title-weight
           value: var(--kk-font-weight-display)
           important: false
+        - property: --kk-brand-hero-size
+          value: 32px
+          important: false
+        - property: --kk-brand-hero-line
+          value: 46px
+          important: false
         - property: --kk-project-library-header-height
-          value: |-
-            calc(
-                var(--kk-line-display) + var(--kk-control-h-md)
-              )
+          value: 64px
+          important: false
+        - property: --kk-project-resource-row-height
+          value: 52px
           important: false
         - property: --kk-radius-combo
           value: 10px
@@ -958,6 +1231,12 @@ x-kk-studio:
         - property: --kk-button-icon-md
           value: 16px
           important: false
+        - property: --kk-motion-ease-press
+          value: cubic-bezier(0.215, 0.61, 0.355, 1)
+          important: false
+        - property: --kk-motion-ease-spring
+          value: cubic-bezier(0.34, 1.56, 0.64, 1)
+          important: false
         - property: --kk-accent
           value: "#21a673"
           important: false
@@ -1005,6 +1284,21 @@ x-kk-studio:
           important: false
         - property: --kk-workspace-caption-font
           value: var(--kk-font-caption)
+          important: false
+        - property: --kk-catalog-page-inset
+          value: var(--kk-container-pad)
+          important: false
+        - property: --kk-catalog-section-gap
+          value: var(--kk-space-4)
+          important: false
+        - property: --kk-catalog-description-gap
+          value: var(--kk-space-1)
+          important: false
+        - property: --kk-catalog-action-width
+          value: calc(2 * var(--kk-hit-touch))
+          important: false
+        - property: --kk-project-action-height
+          value: var(--kk-project-resource-row-height)
           important: false
         - property: --kk-start-inspiration-action-text
           value: var(--kk-success)
@@ -1064,31 +1358,43 @@ x-kk-studio:
           value: var(--kk-space-2)
           important: false
         - property: --kk-settings-stepper-w
-          value: var(--kk-dimension-134)
+          value: var(--kk-control-stepper-width)
           important: false
         - property: --kk-settings-stepper-h
-          value: var(--kk-control-h-md)
+          value: var(--kk-control-h-lg)
           important: false
         - property: --kk-settings-stepper-pad
-          value: var(--kk-space-1)
+          value: var(--kk-control-px-md)
           important: false
         - property: --kk-settings-stepper-gap
-          value: var(--kk-space-hair)
+          value: var(--kk-control-gap-md)
           important: false
         - property: --kk-settings-stepper-radius
           value: var(--kk-radius-control)
           important: false
+        - property: --kk-settings-stepper-button-size
+          value: var(--kk-control-h-md)
+          important: false
+        - property: --kk-settings-stepper-border
+          value: var(--kk-border-default)
+          important: false
+        - property: --kk-settings-stepper-button-fg
+          value: var(--kk-text-secondary)
+          important: false
         - property: --kk-settings-stepper-value-w
-          value: var(--kk-dimension-52)
+          value: var(--kk-control-h-md)
+          important: false
+        - property: --kk-settings-stepper-value-h
+          value: var(--kk-control-h-md)
           important: false
         - property: --kk-settings-stepper-value-font
           value: var(--kk-font-body)
           important: false
         - property: --kk-settings-stepper-value-line
-          value: var(--kk-line-body)
+          value: var(--kk-control-stepper-line)
           important: false
         - property: --kk-settings-stepper-value-weight
-          value: var(--kk-font-weight-body-strong)
+          value: var(--kk-font-weight-body)
           important: false
         - property: --kk-settings-action-radius
           value: var(--kk-radius-control)
@@ -1127,19 +1433,43 @@ x-kk-studio:
           value: var(--kk-button-icon-sm)
           important: false
         - property: --kk-composer-frame-h
-          value: var(--kk-dimension-152)
+          value: var(--kk-home-prompt-height)
           important: false
         - property: --kk-composer-home-width
-          value: var(--kk-dimension-736)
+          value: |-
+            var(
+                --kk-home-prompt-width
+              )
           important: false
         - property: --kk-composer-home-text-height
           value: |-
             var(
-                --kk-dimension-48
+                --kk-dimension-64
               )
           important: false
         - property: --kk-composer-pad
           value: var(--kk-dimension-13)
+          important: false
+        - property: --kk-home-composer-pad
+          value: var(--kk-space-3)
+          important: false
+        - property: --kk-home-composer-gap
+          value: var(--kk-space-2)
+          important: false
+        - property: --kk-home-composer-radius
+          value: var(--kk-radius-panel)
+          important: false
+        - property: --kk-home-composer-bg
+          value: var(--kk-bg-elevated)
+          important: false
+        - property: --kk-home-composer-border
+          value: var(--kk-border-subtle)
+          important: false
+        - property: --kk-home-composer-stroke
+          value: var(--kk-border-width)
+          important: false
+        - property: --kk-home-composer-placeholder
+          value: var(--kk-text-secondary)
           important: false
         - property: --kk-canvas-bottom-toolbar-w
           value: var(--kk-dimension-288)
@@ -1212,6 +1542,54 @@ x-kk-studio:
           important: false
         - property: --kk-sidebar-section-gap
           value: var(--kk-space-5)
+          important: false
+        - property: --kk-sidebar-shell-pad-top
+          value: var(--kk-sidebar-desktop-pad-top)
+          important: false
+        - property: --kk-sidebar-shell-pad-x
+          value: var(--kk-sidebar-desktop-pad-x)
+          important: false
+        - property: --kk-sidebar-shell-pad-bottom
+          value: var(--kk-space-4)
+          important: false
+        - property: --kk-sidebar-shell-gap
+          value: var(--kk-space-4)
+          important: false
+        - property: --kk-sidebar-row-h
+          value: var(--kk-hit-touch)
+          important: false
+        - property: --kk-sidebar-row-gap
+          value: var(--kk-space-2)
+          important: false
+        - property: --kk-sidebar-stack-h
+          value: var(--kk-sidebar-desktop-stack-h)
+          important: false
+        - property: --kk-sidebar-label-font
+          value: var(--kk-font-body)
+          important: false
+        - property: --kk-sidebar-label-line
+          value: var(--kk-line-body)
+          important: false
+        - property: --kk-sidebar-label-weight
+          value: var(--kk-font-weight-body)
+          important: false
+        - property: --kk-sidebar-settings-font
+          value: var(--kk-font-field-label)
+          important: false
+        - property: --kk-sidebar-settings-line
+          value: var(--kk-line-field-label)
+          important: false
+        - property: --kk-sidebar-row-radius
+          value: var(--kk-radius-control)
+          important: false
+        - property: --kk-sidebar-narrow-pad-top
+          value: var(--kk-space-4)
+          important: false
+        - property: --kk-sidebar-narrow-pad-x
+          value: var(--kk-space-3)
+          important: false
+        - property: --kk-sidebar-narrow-control-gap
+          value: var(--kk-space-1)
           important: false
         - property: --kk-start-model-max-width
           value: var(--kk-model-phone-max-width)
@@ -1507,11 +1885,488 @@ x-kk-studio:
         - property: --kk-generation-count-weight
           value: var(--kk-font-weight-body)
           important: false
+        - property: --kk-home-composer-tool-pad-x
+          value: var(--kk-space-3)
+          important: false
+        - property: --kk-home-composer-tool-stroke
+          value: var(--kk-border-width)
+          important: false
+        - property: --kk-home-composer-tool-gap
+          value: var(--kk-space-2)
+          important: false
+        - property: --kk-home-composer-tool-weight
+          value: var(--kk-font-weight-body-strong)
+          important: false
+        - property: --kk-home-composer-tool-bg
+          value: var(--kk-bg-elevated)
+          important: false
+        - property: --kk-home-composer-count-w
+          value: var(--kk-control-count-trigger-w)
+          important: false
+        - property: --kk-home-composer-count-h
+          value: var(--kk-control-h-md)
+          important: false
+        - property: --kk-home-composer-count-touch-hit
+          value: var(--kk-hit-touch)
+          important: false
+        - property: --kk-home-composer-count-pad-x
+          value: var(--kk-space-3)
+          important: false
+        - property: --kk-home-composer-count-radius
+          value: var(--kk-radius-control)
+          important: false
+        - property: --kk-home-composer-count-font
+          value: var(--kk-font-caption)
+          important: false
+        - property: --kk-home-composer-count-line
+          value: var(--kk-line-caption)
+          important: false
+        - property: --kk-home-composer-count-weight
+          value: var(--kk-font-weight-body-strong)
+          important: false
+        - property: --kk-home-composer-count-bg
+          value: var(--kk-bg-elevated)
+          important: false
+        - property: --kk-home-composer-count-text
+          value: var(--kk-text-secondary)
+          important: false
         - property: --kk-home-tab-pad
           value: var(--kk-space-4)
           important: false
+        - property: --kk-home-tab-h
+          value: var(--kk-control-h-md)
+          important: false
+        - property: --kk-home-tab-pad-x
+          value: var(--kk-control-tab-px)
+          important: false
+        - property: --kk-home-tab-gap
+          value: var(--kk-control-tab-gap)
+          important: false
+        - property: --kk-home-tab-font
+          value: var(--kk-control-font-md)
+          important: false
+        - property: --kk-home-tab-line
+          value: var(--kk-control-tab-line)
+          important: false
+        - property: --kk-home-tab-weight
+          value: var(--kk-font-weight-body-strong)
+          important: false
+        - property: --kk-home-tab-selected-weight
+          value: var(--kk-control-tab-selected-weight)
+          important: false
+        - property: --kk-home-inspiration-hit
+          value: var(--kk-hit-touch)
+          important: false
+        - property: --kk-home-inspiration-cover-height
+          value: var(--kk-home-compact-cover-height)
+          important: false
+        - property: --kk-home-inspiration-radius
+          value: var(--kk-radius-lg)
+          important: false
+        - property: --kk-home-inspiration-bg
+          value: var(--kk-bg-surface)
+          important: false
+        - property: --kk-home-inspiration-border
+          value: var(--kk-border-subtle)
+          important: false
+        - property: --kk-home-inspiration-stroke
+          value: var(--kk-border-width)
+          important: false
+        - property: --kk-home-inspiration-pad-y
+          value: var(--kk-space-3)
+          important: false
+        - property: --kk-home-inspiration-pad-x
+          value: var(--kk-control-tab-px)
+          important: false
+        - property: --kk-home-inspiration-gap
+          value: var(--kk-control-gap-sm)
+          important: false
+        - property: --kk-home-inspiration-font
+          value: var(--kk-font-caption)
+          important: false
+        - property: --kk-home-inspiration-line
+          value: var(--kk-control-tab-line)
+          important: false
+        - property: --kk-home-inspiration-title-weight
+          value: var(--kk-control-tab-selected-weight)
+          important: false
+        - property: --kk-home-inspiration-meta-weight
+          value: var(--kk-font-weight-caption)
+          important: false
+        - property: --kk-home-inspiration-action-weight
+          value: var(--kk-font-weight-body-strong)
+          important: false
+        - property: --kk-home-inspiration-title-text
+          value: var(--kk-text-primary)
+          important: false
+        - property: --kk-home-inspiration-meta-text
+          value: var(--kk-text-secondary)
+          important: false
+        - property: --kk-home-inspiration-action-text
+          value: var(--kk-text-accent)
+          important: false
+        - property: --kk-home-category-h
+          value: var(--kk-control-filter-h)
+          important: false
+        - property: --kk-home-category-hit
+          value: var(--kk-hit-touch)
+          important: false
+        - property: --kk-home-category-pad-x
+          value: var(--kk-space-3)
+          important: false
+        - property: --kk-home-category-gap
+          value: var(--kk-control-gap-md)
+          important: false
+        - property: --kk-home-category-font
+          value: var(--kk-font-caption)
+          important: false
+        - property: --kk-home-category-line
+          value: var(--kk-control-tab-line)
+          important: false
+        - property: --kk-home-category-weight
+          value: var(--kk-font-weight-body-strong)
+          important: false
+        - property: --kk-home-category-selected-weight
+          value: var(--kk-control-tab-selected-weight)
+          important: false
+        - property: --kk-home-category-radius
+          value: var(--kk-radius-control)
+          important: false
+        - property: --kk-home-category-bg
+          value: var(--kk-control-idle-bg)
+          important: false
+        - property: --kk-home-category-text
+          value: var(--kk-text-secondary)
+          important: false
+        - property: --kk-home-category-selected-bg
+          value: var(--kk-bg-elevated)
+          important: false
+        - property: --kk-home-category-selected-text
+          value: var(--kk-text-primary)
+          important: false
+        - property: --kk-home-category-selected-border
+          value: var(--kk-border-subtle)
+          important: false
+        - property: --kk-home-category-press
+          value: var(--kk-motion-press)
+          important: false
+        - property: --kk-home-category-release
+          value: var(--kk-motion-release)
+          important: false
+        - property: --kk-home-category-press-scale
+          value: var(--kk-motion-press-scale)
+          important: false
+        - property: --kk-home-category-release-ease
+          value: var(--kk-motion-ease-spring)
+          important: false
+        - property: --kk-home-category-press-ease
+          value: var(--kk-motion-ease-press)
+          important: false
+        - property: --kk-home-category-hover
+          value: var(--kk-motion-hover)
+          important: false
+        - property: --kk-home-layout-pad-x
+          value: var(--kk-home-content-inset)
+          important: false
+        - property: --kk-home-layout-pad-y
+          value: var(--kk-space-6)
+          important: false
+        - property: --kk-home-layout-compact-pad-y
+          value: var(--kk-space-5)
+          important: false
+        - property: --kk-home-layout-short-pad-y
+          value: var(--kk-space-4)
+          important: false
+        - property: --kk-home-layout-section-gap
+          value: var(--kk-space-5)
+          important: false
+        - property: --kk-home-layout-hero-gap
+          value: var(--kk-control-tab-px)
+          important: false
+        - property: --kk-home-layout-shell-inset
+          value: var(--kk-space-3)
+          important: false
+        - property: --kk-compact-shell-inset
+          value: var(--kk-space-3)
+          important: false
+        - property: --kk-compact-shell-nav-reserve
+          value: var(--kk-navigation-compact-reserve)
+          important: false
+        - property: --kk-compact-nav-height
+          value: var(--kk-navigation-compact-height)
+          important: false
+        - property: --kk-compact-nav-item-height
+          value: var(--kk-navigation-compact-item-height)
+          important: false
+        - property: --kk-compact-nav-pad-y
+          value: var(--kk-control-tab-gap)
+          important: false
+        - property: --kk-compact-nav-pad-x
+          value: var(--kk-space-2)
+          important: false
+        - property: --kk-compact-nav-gap
+          value: var(--kk-space-1)
+          important: false
+        - property: --kk-compact-nav-radius
+          value: var(--kk-radius-full)
+          important: false
+        - property: --kk-compact-nav-icon
+          value: var(--kk-icon-glyph-md)
+          important: false
+        - property: --kk-compact-nav-label-size
+          value: var(--kk-navigation-compact-label-size)
+          important: false
+        - property: --kk-compact-nav-label-line
+          value: var(--kk-line-caption)
+          important: false
+        - property: --kk-compact-nav-bg
+          value: var(--kk-bg-surface)
+          important: false
+        - property: --kk-compact-nav-selected-bg
+          value: var(--kk-neutral-selected)
+          important: false
+        - property: --kk-compact-nav-text
+          value: var(--kk-text-secondary)
+          important: false
+        - property: --kk-compact-nav-selected-text
+          value: var(--kk-text-primary)
+          important: false
+        - property: --kk-compact-nav-border
+          value: var(--kk-border-subtle)
+          important: false
+        - property: --kk-compact-nav-border-width
+          value: var(--kk-navigation-compact-border-width)
+          important: false
+        - property: --kk-compact-home-pad
+          value: var(--kk-space-4)
+          important: false
+        - property: --kk-compact-home-gap
+          value: var(--kk-space-5)
+          important: false
+        - property: --kk-compact-home-title
+          value: var(--kk-font-page-title)
+          important: false
+        - property: --kk-compact-home-title-line
+          value: var(--kk-line-page-title)
+          important: false
+        - property: --kk-compact-home-description
+          value: var(--kk-font-field-label)
+          important: false
+        - property: --kk-compact-home-description-line
+          value: var(--kk-line-field-label)
+          important: false
+        - property: --kk-compact-home-cover-height
+          value: var(--kk-home-compact-cover-height)
+          important: false
+        - property: --kk-compact-home-copy-height
+          value: var(--kk-home-compact-copy-height)
+          important: false
+        - property: --kk-compact-home-card-gap
+          value: var(--kk-space-2)
+          important: false
+        - property: --kk-compact-home-card-title
+          value: var(--kk-font-body)
+          important: false
+        - property: --kk-compact-home-card-line
+          value: var(--kk-line-body)
+          important: false
+        - property: --kk-compact-home-card-kicker
+          value: var(--kk-font-caption)
+          important: false
+        - property: --kk-compact-home-card-kicker-line
+          value: var(--kk-line-caption)
+          important: false
+        - property: --kk-compact-home-card-radius
+          value: var(--kk-radius-lg)
+          important: false
+        - property: --kk-compact-home-card-bg
+          value: var(--kk-bg-surface)
+          important: false
+        - property: --kk-home-brand-logo
+          value: var(--kk-control-h-lg)
+          important: false
+        - property: --kk-home-brand-gap
+          value: var(--kk-control-tab-gap)
+          important: false
+        - property: --kk-home-brand-title-size
+          value: var(--kk-brand-hero-size)
+          important: false
+        - property: --kk-home-brand-title-line
+          value: var(--kk-brand-hero-line)
+          important: false
+        - property: --kk-home-brand-title-weight
+          value: var(--kk-font-weight-display)
+          important: false
+        - property: --kk-home-brand-copy-size
+          value: var(--kk-font-field-label)
+          important: false
+        - property: --kk-home-brand-copy-line
+          value: var(--kk-line-field-label)
+          important: false
+        - property: --kk-home-brand-copy-weight
+          value: var(--kk-font-weight-body)
+          important: false
+        - property: --kk-home-brand-title-color
+          value: var(--kk-text-primary)
+          important: false
+        - property: --kk-home-brand-copy-color
+          value: var(--kk-text-secondary)
+          important: false
+        - property: --kk-home-scenario-h
+          value: var(--kk-control-h-md)
+          important: false
+        - property: --kk-home-scenario-hit
+          value: var(--kk-hit-touch)
+          important: false
+        - property: --kk-home-scenario-pad-x
+          value: var(--kk-control-tab-px)
+          important: false
+        - property: --kk-home-scenario-gap
+          value: var(--kk-control-gap-md)
+          important: false
+        - property: --kk-home-scenario-font
+          value: var(--kk-font-caption)
+          important: false
+        - property: --kk-home-scenario-line
+          value: var(--kk-control-tab-line)
+          important: false
+        - property: --kk-home-scenario-weight
+          value: var(--kk-font-weight-body-strong)
+          important: false
+        - property: --kk-home-scenario-selected-weight
+          value: var(--kk-control-tab-selected-weight)
+          important: false
+        - property: --kk-home-scenario-radius
+          value: var(--kk-radius-full)
+          important: false
+        - property: --kk-home-scenario-border
+          value: var(--kk-border-default)
+          important: false
+        - property: --kk-home-scenario-bg
+          value: var(--kk-bg-surface)
+          important: false
+        - property: --kk-home-scenario-text
+          value: var(--kk-text-secondary)
+          important: false
+        - property: --kk-home-scenario-selected-bg
+          value: var(--kk-neutral-selected)
+          important: false
+        - property: --kk-home-scenario-selected-text
+          value: var(--kk-text-primary)
+          important: false
+        - property: --kk-home-tab-radius
+          value: var(--kk-radius-control)
+          important: false
+        - property: --kk-home-tab-text
+          value: var(--kk-control-idle-fg)
+          important: false
+        - property: --kk-home-tab-text-selected
+          value: var(--kk-control-selected-fg)
+          important: false
+        - property: --kk-home-tab-bg-selected
+          value: var(--kk-control-selected-bg)
+          important: false
+        - property: --kk-home-tab-border-selected
+          value: var(--kk-border-control)
+          important: false
         - property: --kk-home-chip-offset
           value: calc(var(--kk-space-5) + var(--kk-space-3))
+          important: false
+        - property: --kk-home-recent-h
+          value: var(--kk-recent-card-height)
+          important: false
+        - property: --kk-home-recent-inset
+          value: var(--kk-recent-card-inset)
+          important: false
+        - property: --kk-home-recent-end-inset
+          value: var(--kk-recent-card-end-inset)
+          important: false
+        - property: --kk-home-recent-section-gap
+          value: var(--kk-recent-card-inset)
+          important: false
+        - property: --kk-home-recent-grid-gap
+          value: var(--kk-recent-card-end-inset)
+          important: false
+        - property: --kk-home-recent-gap
+          value: var(--kk-space-3)
+          important: false
+        - property: --kk-home-recent-radius
+          value: var(--kk-radius-lg)
+          important: false
+        - property: --kk-home-recent-bg
+          value: var(--kk-bg-surface)
+          important: false
+        - property: --kk-home-recent-border
+          value: var(--kk-border-default)
+          important: false
+        - property: --kk-home-recent-thumb-w
+          value: var(--kk-recent-thumb-width)
+          important: false
+        - property: --kk-home-recent-thumb-h
+          value: var(--kk-recent-thumb-height)
+          important: false
+        - property: --kk-home-recent-thumb-radius
+          value: var(--kk-radius-control)
+          important: false
+        - property: --kk-home-recent-copy-gap
+          value: var(--kk-recent-copy-gap)
+          important: false
+        - property: --kk-home-recent-title-font
+          value: var(--kk-recent-title-font)
+          important: false
+        - property: --kk-home-recent-title-line
+          value: var(--kk-recent-title-line)
+          important: false
+        - property: --kk-home-recent-title-weight
+          value: var(--kk-weight-semibold)
+          important: false
+        - property: --kk-home-recent-meta-font
+          value: var(--kk-recent-meta-font)
+          important: false
+        - property: --kk-home-recent-meta-line
+          value: var(--kk-line-caption)
+          important: false
+        - property: --kk-home-recent-meta-gap
+          value: var(--kk-recent-meta-gap)
+          important: false
+        - property: --kk-home-recent-live-weight
+          value: var(--kk-weight-semibold)
+          important: false
+        - property: --kk-home-recent-live-color
+          value: var(--kk-recent-live-foreground)
+          important: false
+        - property: --kk-home-recent-head-h
+          value: var(--kk-space-5)
+          important: false
+        - property: --kk-home-recent-head-font
+          value: var(--kk-font-body)
+          important: false
+        - property: --kk-home-recent-head-line
+          value: var(--kk-line-body)
+          important: false
+        - property: --kk-home-recent-help-font
+          value: var(--kk-font-caption)
+          important: false
+        - property: --kk-home-recent-help-line
+          value: var(--kk-control-tab-line)
+          important: false
+        - property: --kk-home-recent-action-h
+          value: var(--kk-recent-action-height)
+          important: false
+        - property: --kk-home-recent-action-pad
+          value: var(--kk-control-px-md)
+          important: false
+        - property: --kk-home-recent-action-radius
+          value: var(--kk-radius-full)
+          important: false
+        - property: --kk-home-recent-action-weight
+          value: var(--kk-font-weight-body-strong)
+          important: false
+        - property: --kk-home-recent-action-bg
+          value: var(--kk-recent-action-surface)
+          important: false
+        - property: --kk-home-recent-all-hit
+          value: var(--kk-control-h-xl)
           important: false
         - property: --kk-tabs-text-active
           value: var(--kk-text-primary)
@@ -1663,8 +2518,110 @@ x-kk-studio:
         - property: --kk-settings-method-width
           value: 160px
           important: false
+        - property: --kk-media-card-bg
+          value: var(--kk-canvas-empty-surface)
+          important: false
+        - property: --kk-media-card-border
+          value: var(--kk-canvas-empty-border)
+          important: false
+        - property: --kk-media-card-radius
+          value: var(--kk-canvas-empty-radius)
+          important: false
+        - property: --kk-media-card-title-size
+          value: var(--kk-canvas-empty-title-size)
+          important: false
+        - property: --kk-media-card-title-line
+          value: var(--kk-canvas-empty-title-line)
+          important: false
+        - property: --kk-media-card-title-weight
+          value: var(--kk-canvas-empty-title-weight)
+          important: false
+        - property: --kk-media-card-text-size
+          value: var(--kk-canvas-empty-caption-size)
+          important: false
+        - property: --kk-media-card-text-line
+          value: var(--kk-canvas-empty-caption-line)
+          important: false
+        - property: --kk-media-card-inset
+          value: var(--kk-canvas-media-inset)
+          important: false
+        - property: --kk-media-toolbar-height
+          value: var(--kk-canvas-media-toolbar-height)
+          important: false
+        - property: --kk-media-toolbar-gap
+          value: var(--kk-canvas-media-toolbar-gap)
+          important: false
+        - property: --kk-media-toolbar-inset
+          value: var(--kk-canvas-media-toolbar-inset)
+          important: false
+        - property: --kk-media-toolbar-radius
+          value: var(--kk-canvas-media-toolbar-radius)
+          important: false
+        - property: --kk-media-toolbar-weight
+          value: var(--kk-canvas-media-toolbar-weight)
+          important: false
+        - property: --kk-media-wave-height
+          value: var(--kk-canvas-media-wave-height)
+          important: false
+        - property: --kk-media-wave-width
+          value: var(--kk-canvas-media-wave-width)
+          important: false
+        - property: --kk-media-wave-gap
+          value: var(--kk-canvas-media-wave-gap)
+          important: false
+        - property: --kk-media-play-size
+          value: var(--kk-canvas-media-play-size)
+          important: false
+        - property: --kk-media-control-gap
+          value: var(--kk-canvas-media-control-gap)
+          important: false
+        - property: --kk-media-menu-width
+          value: var(--kk-canvas-media-menu-width)
+          important: false
+        - property: --kk-media-play-radius
+          value: var(--kk-canvas-media-full-radius)
+          important: false
+        - property: --kk-media-toolbar-image-short
+          value: var(--kk-canvas-media-image-short)
+          important: false
+        - property: --kk-media-toolbar-image-long
+          value: var(--kk-canvas-media-image-long)
+          important: false
+        - property: --kk-media-toolbar-video-short
+          value: var(--kk-canvas-media-video-short)
+          important: false
+        - property: --kk-media-toolbar-video-long
+          value: var(--kk-canvas-media-video-long)
+          important: false
+        - property: --kk-media-toolbar-audio-short
+          value: var(--kk-canvas-media-audio-short)
+          important: false
         - property: --kk-canvas-screen-editor-width
-          value: 590px
+          value: var(--kk-canvas-input-wide-width)
+          important: false
+        - property: --kk-canvas-screen-editor-narrow-width
+          value: var(--kk-canvas-input-narrow-width)
+          important: false
+        - property: --kk-canvas-screen-editor-min-height
+          value: var(--kk-canvas-input-wide-height)
+          important: false
+        - property: --kk-canvas-screen-editor-narrow-min-height
+          value: |-
+            var(
+                --kk-canvas-input-narrow-height
+              )
+          important: false
+        - property: --kk-canvas-screen-editor-text-height
+          value: |-
+            var(
+                --kk-canvas-input-wide-text-height
+              )
+          important: false
+        - property: --kk-canvas-screen-editor-narrow-text-height
+          value: |-
+            var(
+                --kk-canvas-input-narrow-text-height
+              )
           important: false
         - property: --kk-canvas-screen-editor-bottom
           value: 152px
@@ -1849,6 +2806,21 @@ x-kk-studio:
     - selector: '[data-theme="light"]'
       atRules: []
       declarations:
+        - property: --kk-canvas-add-menu-title-color
+          value: var(--kk-text-primary)
+          important: false
+        - property: --kk-canvas-add-menu-icon-bg
+          value: var(--kk-neutral-selected)
+          important: false
+        - property: --kk-canvas-add-menu-hover-bg
+          value: var(--kk-neutral-selected)
+          important: false
+        - property: --kk-canvas-empty-surface
+          value: var(--kk-bg-card)
+          important: false
+        - property: --kk-canvas-empty-border
+          value: var(--kk-border-default)
+          important: false
         - property: --kk-bg-app
           value: "#ebecee"
           important: false
@@ -1881,6 +2853,12 @@ x-kk-studio:
           important: false
         - property: --kk-control-surface-idle
           value: "#f7f7f7"
+          important: false
+        - property: --kk-recent-action-surface
+          value: "#eaeaea"
+          important: false
+        - property: --kk-recent-live-foreground
+          value: "#166443"
           important: false
         - property: --kk-control-surface-hover
           value: "#f2f2f2"
@@ -2681,12 +3659,16 @@ source correction and review, never an undocumented preview-only palette.
 
 ## Typography
 
-Figma Typography (`546:134`) uses Source Han Sans CN VF with Regular 400,
-Medium 500, and Bold 700. Caption is 12/16/400, body 16/24/400, emphasized body
-and subtitle 16/24/500, title 20/28/700, display 28/36/700, and showcase heading
-40/48/700 (size/line-height/weight). Compact button text is 12/16/500.
-Map these Text Styles through the shared tokens; existing Inter and smaller body
-roles in the generated YAML remain implementation differences, not design rules.
+Current Pen `kk-font` is Noto Sans SC. This item migrates only the shared main-app
+font family; existing size, weight, and line-height roles remain unchanged.
+
+Historical reference: Figma Typography (`546:134`) recorded Source Han Sans CN VF
+with Regular 400, Medium 500, and Bold 700. Caption is 12/16/400, body
+16/24/400, emphasized body and subtitle 16/24/500, title 20/28/700, display
+28/36/700, and showcase heading 40/48/700 (size/line-height/weight). Compact
+button text is 12/16/500. These historical Text Styles are retained for comparison;
+existing Inter and smaller body roles in the generated YAML are implementation
+differences and remain unchanged here.
 Visible UI text is at least 12px; follow the readable-label contract in
 [UI_RULES](docs/UI_RULES.md).
 

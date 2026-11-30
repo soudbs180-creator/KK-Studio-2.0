@@ -433,13 +433,13 @@
   margin-top: auto;
   min-height: 41px;
 }
-.account-row button:first-child {
+.account-row .sidebar-account {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 13px;
 }
-.account-row button:last-child {
+.account-row .sidebar-settings {
   margin-left: auto;
   width: 29px;
   height: 29px;
@@ -449,8 +449,8 @@
   display: grid;
   place-items: center;
 }
-.account-row button:last-child:hover,
-.account-row button:last-child:focus-visible {
+.account-row .sidebar-settings:hover,
+.account-row .sidebar-settings:focus-visible {
   background: var(--bg-hover);
   color: var(--text-primary);
 }

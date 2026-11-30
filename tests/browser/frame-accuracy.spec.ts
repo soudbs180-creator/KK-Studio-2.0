@@ -114,17 +114,17 @@ test("latest two Figma frames retain exact shell anchors through independent col
   page,
 }) => {
   await openArrangedWorkspace(page);
-  await rect(page, ".workspace-content", [220, 52, 1700, 1028]);
-  await rect(page, ".task-button", [372, 86, 96, 32]);
+  await rect(page, ".workspace-content", [292, 52, 1628, 1028]);
+  await rect(page, ".task-button", [444, 86, 96, 32]);
   await rect(
     page,
     ".project-groups > section:last-of-type > .project-group-content > .project-entry",
     [
-      16,
+      14,
       (await page
         .locator(".project-groups > section:last-of-type > .group-heading-row")
         .evaluate((e) => e.getBoundingClientRect().bottom)) + 4,
-      188,
+      264,
       36,
     ],
   );
@@ -149,9 +149,10 @@ test("latest two Figma frames retain exact shell anchors through independent col
   await rect(page, ".workspace-content", [72, 52, 1848, 1028]);
   await rect(page, ".task-button", [224, 86, 96, 32]);
   await rect(page, ".canvas-toolbar", [852, 1016, 288, 52]);
-  await rect(page, ".sidebar-search", [20, 952, 32, 32]);
-  await rect(page, ".sidebar-settings", [20, 1032, 32, 32]);
-  await rect(page, ".sidebar-account", [20, 992, 32, 32]);
+  const viewportHeight = page.viewportSize()!.height;
+  await rect(page, ".sidebar-search", [14, viewportHeight - 164, 44, 44]);
+  await rect(page, ".sidebar-settings", [14, viewportHeight - 60, 44, 44]);
+  await rect(page, ".sidebar-account", [14, viewportHeight - 112, 44, 44]);
   await page.getByRole("button", { name: "打开对话", exact: true }).click();
   await expect(page.getByLabel("对话内容", { exact: true })).toHaveValue(
     "收纳后保留这段草稿",
@@ -159,7 +160,7 @@ test("latest two Figma frames retain exact shell anchors through independent col
   await expect(page.locator(".sidebar")).toHaveClass(/is-collapsed/);
   await rect(page, ".canvas-toolbar", [608, 1016, 288, 52]);
   await page.getByRole("button", { name: "展开侧边栏", exact: true }).click();
-  await rect(page, ".task-button", [372, 86, 96, 32]);
+  await rect(page, ".task-button", [444, 86, 96, 32]);
 });
 
 test("closing chat cannot steal focus already moved to a canvas card", async ({
@@ -187,8 +188,8 @@ test("sidebar motion keeps the task attached to the frame and toolbar stationary
   await page.getByRole("button", { name: "收起侧边栏", exact: true }).click();
   const samples = await sampleSidebarMotion(page);
   expect(samples).toHaveLength(5);
-  expect(samples.some(({ frame }) => frame > 72 && frame < 220)).toBe(true);
-  expect(samples[0].frame).toBeCloseTo(220, 1);
+  expect(samples.some(({ frame }) => frame > 72 && frame < 292)).toBe(true);
+  expect(samples[0].frame).toBeCloseTo(292, 1);
   expect(samples.at(-1)!.frame).toBeCloseTo(72, 1);
   for (const { frame, task, toolbar, usableWidth } of samples) {
     expect(Math.abs(task - frame - 152)).toBeLessThan(0.1);
@@ -201,12 +202,12 @@ test("sidebar motion keeps the task attached to the frame and toolbar stationary
   const opening = await sampleSidebarMotion(page);
   expect(opening).toHaveLength(5);
   expect(opening[0].width).toBeCloseTo(72, 1);
-  expect(opening.at(-1)!.width).toBeCloseTo(220, 1);
-  expect(opening.some((frame) => frame.width > 72 && frame.width < 220)).toBe(
+  expect(opening.at(-1)!.width).toBeCloseTo(292, 1);
+  expect(opening.some((frame) => frame.width > 72 && frame.width < 292)).toBe(
     true,
   );
   for (const frame of opening) {
-    const folderWidth = frame.width - 32;
+    const folderWidth = frame.width - 28;
     // The two trailing action slots retain their padding while the rail animates.
     expect(frame.rows).toEqual([
       [Math.max(80, folderWidth - 12), 36],
@@ -218,7 +219,7 @@ test("sidebar motion keeps the task attached to the frame and toolbar stationary
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByRole("button", { name: "收起侧边栏", exact: true }).click();
   await page.getByRole("button", { name: "展开侧边栏", exact: true }).click();
-  await rect(page, ".workspace-content", [220, 52, 1700, 1028]);
+  await rect(page, ".workspace-content", [292, 52, 1628, 1028]);
   expect(
     await page
       .locator(".sidebar")
@@ -231,7 +232,7 @@ test("项目文件夹行保留打开、设置与键盘菜单管理", async ({ pa
   const group = page.locator(".project-folder-group").first();
   const toggle = group.locator(".folder-heading-toggle");
   const row = (await group.locator(".folder-heading-row").boundingBox())!;
-  expect(row).toMatchObject({ x: 16, width: 188, height: 36 });
+  expect(row).toMatchObject({ x: 14, width: 264, height: 36 });
   await rect(
     page,
     ".project-groups > section:first-of-type > .project-folder-group > .folder-heading-row > .folder-heading-toggle",

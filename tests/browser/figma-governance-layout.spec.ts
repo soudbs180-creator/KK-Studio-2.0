@@ -40,7 +40,7 @@ test("approved composer and shell geometry stays stable at phone and desktop siz
   const sidebar = page.locator(".sidebar");
   await page.getByRole("button", { name: "展开侧边栏", exact: true }).click();
   await expect(sidebar).not.toHaveClass(/is-collapsed/);
-  await expect(sidebar).toHaveCSS("width", "220px");
+  await expect(sidebar).toHaveCSS("width", "292px");
   const toggle = page.getByRole("button", { name: "收起侧边栏", exact: true });
   await toggle.click();
   await expect(sidebar).toHaveClass(/is-collapsed/);
@@ -51,7 +51,7 @@ test("approved composer and shell geometry stays stable at phone and desktop siz
   );
   await page.getByRole("button", { name: "展开侧边栏", exact: true }).click();
   await expect(sidebar).not.toHaveClass(/is-collapsed/);
-  await expect(sidebar).toHaveCSS("width", "220px");
+  await expect(sidebar).toHaveCSS("width", "292px");
   await expect(sidebar.locator(".sidebar-icon-toggle svg")).toHaveCSS(
     "width",
     "16px",

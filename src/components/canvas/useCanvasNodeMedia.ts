@@ -31,7 +31,11 @@ export default function useCanvasNodeMedia(item: CanvasCollectionItem) {
         item.plugin.metadata.content.trim(),
       )
     : item.kind === "text"
-      ? Boolean(item.result?.kind === "text" && item.result.text?.trim())
+      ? Boolean(
+          item.result?.kind === "text"
+            ? item.result.text?.trim()
+            : item.prompt?.trim(),
+        )
       : Boolean(
           mediaSource &&
           mediaContent.source === mediaSource &&

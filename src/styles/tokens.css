@@ -4,7 +4,7 @@
  * 三层架构：Tier 1 原始层 → Tier 2 语义层 → Tier 3 组件层
  * 规则：高层只能引用低层，禁止反向引用；业务代码只允许消费 Tier 2 / Tier 3。
  *
- * 现行来源：Figma 四页治理基线（见 docs/UI_INDEX.md）；Ardot 是历史颜色来源。
+ * 现行来源：Pen 00/01 与主稿（见 docs/UI_INDEX.md）；Figma、Ardot 为历史来源。
  * 配套文档：docs/DESIGN_TOKENS.md
  * 变更需记录设计裁决并验证实际运行；历史 tokens-ardot-legacy.json 不覆盖当前 CSS。
  *
@@ -27,7 +27,7 @@
 
   /* --- 1.2 字族 / 字重 / 字距 --- */
   --kk-font-sans:
-    "Source Han Sans CN VF", "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
+    "Noto Sans SC", "Source Han Sans CN VF", "PingFang SC", "Microsoft YaHei",
     Inter, system-ui, sans-serif;
   --kk-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --kk-weight-regular: 400;
@@ -196,9 +196,19 @@
   --kk-layout-gutter-lg: 48px; /* 大分区之间 */
   --kk-layout-gutter-xl: 64px; /* 页面级分割 */
   --kk-container-max-width: 1440px;
+  /* Pen kipYb / TtHDc: shared Home content rail inset. */
+  --kk-home-content-inset: 56px;
+  /* Pen na0X3 / F1KCDE: Home default input surface. */
+  --kk-home-prompt-width: 760px;
+  --kk-home-prompt-height: 140px;
   --kk-container-pad: 40px; /* desktop，响应式见文末 */
   --kk-sidebar-width: 220px;
   --kk-sidebar-compact-width: 72px;
+  /* Pen k0DyO/x4PpLL desktop; retain default tablet width220. */
+  --kk-sidebar-desktop-width: 292px;
+  --kk-sidebar-desktop-pad-top: 28px;
+  --kk-sidebar-desktop-pad-x: 14px;
+  --kk-sidebar-desktop-stack-h: 148px;
   --kk-panel-width: 264px;
   --kk-toolbar-height: 52px;
   --kk-topbar-height: 52px;
@@ -245,6 +255,8 @@
   --kk-control-h-md: 32px;
   --kk-control-h-lg: 40px;
   --kk-control-h-xl: 44px;
+  /* Pen cn8ps/plE7w and p3pCC/MO8p2: compact quantity trigger. */
+  --kk-control-count-trigger-w: 48px;
   --kk-control-px-sm: 12px;
   --kk-control-px-md: 12px;
   --kk-control-px-lg: 16px;
@@ -254,6 +266,38 @@
   --kk-control-gap-lg: 8px;
   --kk-control-gap-xl: 8px;
   --kk-control-inset: 2px;
+  /* Pen kKk2I/t8Wxd: desktop numeric control, independently sized children. */
+  --kk-control-stepper-width: 160px;
+  --kk-control-stepper-line: 1.4285714285714286;
+  /* Pen NJBHX / L4RLo: home discovery tab composition. */
+  --kk-control-tab-px: 14px;
+  --kk-control-tab-gap: 6px;
+  --kk-control-tab-line: 17px;
+  --kk-control-tab-selected-weight: var(--kk-weight-semibold);
+  /* Pen Avmtw / C0tCn: home inspiration category filters. */
+  --kk-control-filter-h: 28px;
+  /* Pen 04 P3hwq/Capdy and 03 Lk9QN: shared compact viewport. */
+  --kk-navigation-compact-height: 64px;
+  --kk-navigation-compact-item-height: 52px;
+  --kk-navigation-compact-reserve: 76px;
+  --kk-navigation-compact-label-size: 11px;
+  --kk-navigation-compact-border-width: 0.5px;
+  --kk-home-compact-cover-height: 176px;
+  --kk-home-compact-copy-height: 136px;
+  /* Pen j1LNi6 / jRi9j: recent creation cards. */
+  --kk-recent-card-height: 82px;
+  --kk-recent-card-inset: 10px;
+  --kk-recent-card-end-inset: 14px;
+  --kk-recent-thumb-width: 84px;
+  --kk-recent-thumb-height: 60px;
+  --kk-recent-copy-gap: 5px;
+  --kk-recent-title-font: 13px;
+  --kk-recent-title-line: 19px;
+  --kk-recent-meta-font: 11px;
+  --kk-recent-meta-gap: 6px;
+  --kk-recent-action-height: 30px;
+  --kk-recent-action-surface: #1b1b1b;
+  --kk-recent-live-foreground: #7fd6b2;
   --kk-model-phone-max-width: 140px;
   --kk-search-page-width: 900px;
   --kk-search-page-height: 696px;
@@ -267,14 +311,73 @@
   --kk-canvas-zoom-slot-width: 48px;
   --kk-canvas-view-slot-width: 116px;
   --kk-canvas-minimap-slot-width: 76px;
-  --kk-canvas-add-menu-width: var(--kk-dimension-360); /* Pen AJPbt */
-  --kk-canvas-add-menu-row-height: var(--kk-dimension-72); /* Pen AJPbt rows */
+  --kk-canvas-add-menu-width: 288px; /* Pen AJPbt */
+  --kk-canvas-add-menu-row-height: 48px; /* Pen AJPbt rows */
+  --kk-canvas-add-menu-icon-size: 32px;
+  --kk-canvas-add-menu-header-height: 32px;
+  --kk-canvas-add-menu-title-size: var(--kk-font-field-label);
+  --kk-canvas-add-menu-title-line: var(--kk-line-field-label);
+  --kk-canvas-add-menu-title-weight: var(--kk-weight-semibold);
+  --kk-canvas-add-menu-title-color: #f5f5f5;
+  --kk-canvas-add-menu-icon-bg: #262626;
+  --kk-canvas-add-menu-hover-bg: var(--kk-bg-soft);
+  --kk-canvas-add-menu-row-radius: var(--kk-radius-menu);
+  --kk-canvas-add-menu-description-size: var(--kk-font-caption);
+  --kk-canvas-add-menu-description-line: var(--kk-line-caption);
+  --kk-canvas-empty-width: 320px; /* Pen l6JR4 */
+  --kk-canvas-empty-body-height: 180px;
+  --kk-canvas-empty-body-top: 28px;
+  --kk-canvas-empty-radius: 16px;
+  --kk-canvas-empty-surface: #141416;
+  --kk-canvas-empty-border: #2a2a2e;
+  --kk-canvas-empty-gap: var(--kk-space-2);
+  --kk-canvas-empty-content-gap: var(--kk-space-3);
+  --kk-canvas-empty-inset: var(--kk-space-4);
+  --kk-canvas-empty-title-size: var(--kk-font-field-label);
+  --kk-canvas-empty-title-line: var(--kk-line-field-label);
+  --kk-canvas-empty-title-weight: var(--kk-weight-semibold);
+  --kk-canvas-empty-caption-size: var(--kk-font-caption);
+  --kk-canvas-empty-caption-line: 17px;
+  --kk-canvas-empty-caption-weight: var(--kk-weight-medium);
+  --kk-canvas-empty-upload-height: 40px;
+  --kk-canvas-empty-upload-hit: 44px;
+  --kk-canvas-empty-upload-pad: 14px;
+  --kk-canvas-empty-upload-radius: 8px;
+  /* Original Pen media bodies and selection controls (03). */
+  --kk-canvas-media-inset: 14px;
+  --kk-canvas-media-toolbar-height: 52px;
+  --kk-canvas-media-toolbar-gap: 2px;
+  --kk-canvas-media-toolbar-inset: 4px;
+  --kk-canvas-media-toolbar-radius: 12px;
+  --kk-canvas-media-toolbar-weight: 500;
+  --kk-canvas-media-wave-height: 48px;
+  --kk-canvas-media-wave-width: 4px;
+  --kk-canvas-media-wave-gap: 5px;
+  --kk-canvas-media-play-size: 28px;
+  --kk-canvas-media-control-gap: 6px;
+  --kk-canvas-media-menu-width: 224px;
+  --kk-canvas-media-full-radius: var(--kk-radius-full);
+  --kk-canvas-media-image-short: 65px;
+  --kk-canvas-media-image-long: 89px;
+  --kk-canvas-media-video-short: 63px;
+  --kk-canvas-media-video-long: 87px;
+  --kk-canvas-media-audio-short: 41px;
+  /* Pen cmpf_1 / cmpf_2h: canvas editor dimensions in screen space. */
+  --kk-canvas-input-wide-width: 652px;
+  --kk-canvas-input-narrow-width: 358px;
+  --kk-canvas-input-wide-height: 156px;
+  --kk-canvas-input-narrow-height: 132px;
+  --kk-canvas-input-wide-text-height: 80px;
+  --kk-canvas-input-narrow-text-height: 56px;
   --kk-conversation-panel-default-width: 472px; /* Pen H4PEvk / jiKJ6 */
-  --kk-project-title-size: var(--kk-font-display);
+  --kk-project-title-size: var(--kk-font-page-title);
   --kk-project-title-weight: var(--kk-font-weight-display);
-  --kk-project-library-header-height: calc(
-    var(--kk-line-display) + var(--kk-control-h-md)
-  );
+  /* Current Pen cOnNm/Uxhvd hero typography. */
+  --kk-brand-hero-size: 32px;
+  --kk-brand-hero-line: 46px;
+  /* Pen Co2by / KYIPR shared page header, excluding divider spacing. */
+  --kk-project-library-header-height: 64px;
+  --kk-project-resource-row-height: 52px;
   --kk-radius-combo: 10px;
   --kk-control-font-sm: 12px;
   --kk-control-font-md: 12px;
@@ -315,6 +418,10 @@
   --kk-button-icon-sm: 12px;
   --kk-button-icon-md: 16px;
 
+  /* Pen LPrPH press/release: register the existing motion.css easing curves. */
+  --kk-motion-ease-press: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --kk-motion-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
   /* --- 2.7 强调色：Default --- */
   --kk-accent: #21a673;
   --kk-accent-hover: #2fbe86;
@@ -337,6 +444,11 @@
   --kk-workspace-label-line: var(--kk-line-field-label);
   --kk-workspace-body-weight: var(--kk-font-weight-body);
   --kk-workspace-caption-font: var(--kk-font-caption);
+  --kk-catalog-page-inset: var(--kk-container-pad);
+  --kk-catalog-section-gap: var(--kk-space-4);
+  --kk-catalog-description-gap: var(--kk-space-1);
+  --kk-catalog-action-width: calc(2 * var(--kk-hit-touch));
+  --kk-project-action-height: var(--kk-project-resource-row-height);
   --kk-start-inspiration-action-text: var(--kk-success);
   --kk-pen-settings-content-top: calc(
     var(--kk-control-h-xl) + var(--kk-space-6)
@@ -361,15 +473,19 @@
   --kk-settings-nav-pad-top: var(--kk-space-3);
   --kk-settings-nav-pad-x: var(--kk-space-5);
   --kk-settings-nav-pad-bottom: var(--kk-space-2);
-  --kk-settings-stepper-w: var(--kk-dimension-134);
-  --kk-settings-stepper-h: var(--kk-control-h-md);
-  --kk-settings-stepper-pad: var(--kk-space-1);
-  --kk-settings-stepper-gap: var(--kk-space-hair);
+  --kk-settings-stepper-w: var(--kk-control-stepper-width);
+  --kk-settings-stepper-h: var(--kk-control-h-lg);
+  --kk-settings-stepper-pad: var(--kk-control-px-md);
+  --kk-settings-stepper-gap: var(--kk-control-gap-md);
   --kk-settings-stepper-radius: var(--kk-radius-control);
-  --kk-settings-stepper-value-w: var(--kk-dimension-52);
+  --kk-settings-stepper-button-size: var(--kk-control-h-md);
+  --kk-settings-stepper-border: var(--kk-border-default);
+  --kk-settings-stepper-button-fg: var(--kk-text-secondary);
+  --kk-settings-stepper-value-w: var(--kk-control-h-md);
+  --kk-settings-stepper-value-h: var(--kk-control-h-md);
   --kk-settings-stepper-value-font: var(--kk-font-body);
-  --kk-settings-stepper-value-line: var(--kk-line-body);
-  --kk-settings-stepper-value-weight: var(--kk-font-weight-body-strong);
+  --kk-settings-stepper-value-line: var(--kk-control-stepper-line);
+  --kk-settings-stepper-value-weight: var(--kk-font-weight-body);
   --kk-settings-action-radius: var(--kk-radius-control);
   --kk-settings-action-bg: var(--kk-control-surface-idle);
   --kk-settings-action-fg: var(--kk-text-secondary);
@@ -382,12 +498,22 @@
   --kk-select-hug-weight: var(--kk-font-weight-body-strong);
   --kk-select-hug-radius: var(--kk-radius-control);
   --kk-select-hug-icon: var(--kk-button-icon-sm);
-  --kk-composer-frame-h: var(--kk-dimension-152); /* Pen cmpf_5d */
-  --kk-composer-home-width: var(--kk-dimension-736); /* Pen cmpf_5d */
+  --kk-composer-frame-h: var(--kk-home-prompt-height); /* Pen na0X3 / F1KCDE */
+  --kk-composer-home-width: var(
+    --kk-home-prompt-width
+  ); /* Pen na0X3 / F1KCDE */
   --kk-composer-home-text-height: var(
-    --kk-dimension-48
-  ); /* Pen cmpf_5d/G5FgE */
+    --kk-dimension-64
+  ); /* Pen fcNHM / l1A9H fill_container default */
   --kk-composer-pad: var(--kk-dimension-13);
+  /* Pen na0X3 / F1KCDE: default surface; preserve natural input growth. */
+  --kk-home-composer-pad: var(--kk-space-3);
+  --kk-home-composer-gap: var(--kk-space-2);
+  --kk-home-composer-radius: var(--kk-radius-panel);
+  --kk-home-composer-bg: var(--kk-bg-elevated);
+  --kk-home-composer-border: var(--kk-border-subtle);
+  --kk-home-composer-stroke: var(--kk-border-width);
+  --kk-home-composer-placeholder: var(--kk-text-secondary);
   --kk-canvas-bottom-toolbar-w: var(--kk-dimension-288);
   --kk-canvas-compare-radius: var(--kk-radius-lg);
   --kk-generation-skeleton-radius: var(--kk-radius-lg);
@@ -413,6 +539,22 @@
   --kk-task-trigger-font: var(--kk-font-caption);
   --kk-task-trigger-line: var(--kk-line-caption);
   --kk-sidebar-section-gap: var(--kk-space-5);
+  --kk-sidebar-shell-pad-top: var(--kk-sidebar-desktop-pad-top);
+  --kk-sidebar-shell-pad-x: var(--kk-sidebar-desktop-pad-x);
+  --kk-sidebar-shell-pad-bottom: var(--kk-space-4);
+  --kk-sidebar-shell-gap: var(--kk-space-4);
+  --kk-sidebar-row-h: var(--kk-hit-touch);
+  --kk-sidebar-row-gap: var(--kk-space-2);
+  --kk-sidebar-stack-h: var(--kk-sidebar-desktop-stack-h);
+  --kk-sidebar-label-font: var(--kk-font-body);
+  --kk-sidebar-label-line: var(--kk-line-body);
+  --kk-sidebar-label-weight: var(--kk-font-weight-body);
+  --kk-sidebar-settings-font: var(--kk-font-field-label);
+  --kk-sidebar-settings-line: var(--kk-line-field-label);
+  --kk-sidebar-row-radius: var(--kk-radius-control);
+  --kk-sidebar-narrow-pad-top: var(--kk-space-4);
+  --kk-sidebar-narrow-pad-x: var(--kk-space-3);
+  --kk-sidebar-narrow-control-gap: var(--kk-space-1);
   --kk-start-model-max-width: var(--kk-model-phone-max-width);
   --kk-canvas-view-h: var(--kk-menu-item-h);
   --kk-canvas-view-w: var(--kk-canvas-view-slot-width);
@@ -523,8 +665,170 @@
   --kk-generation-count-font: var(--kk-font-caption);
   --kk-generation-count-line: var(--kk-line-caption);
   --kk-generation-count-weight: var(--kk-font-weight-body);
+  /* Pen m2XIE/mZetw and RWAxT/nU43F: Home default model/image tools. */
+  --kk-home-composer-tool-pad-x: var(--kk-space-3);
+  --kk-home-composer-tool-stroke: var(--kk-border-width);
+  --kk-home-composer-tool-gap: var(--kk-space-2);
+  --kk-home-composer-tool-weight: var(--kk-font-weight-body-strong);
+  --kk-home-composer-tool-bg: var(--kk-bg-elevated);
+  /* Home direct-toolbar count only; shared GenerationCount stays unchanged. */
+  --kk-home-composer-count-w: var(--kk-control-count-trigger-w);
+  --kk-home-composer-count-h: var(--kk-control-h-md);
+  --kk-home-composer-count-touch-hit: var(--kk-hit-touch);
+  --kk-home-composer-count-pad-x: var(--kk-space-3);
+  --kk-home-composer-count-radius: var(--kk-radius-control);
+  --kk-home-composer-count-font: var(--kk-font-caption);
+  --kk-home-composer-count-line: var(--kk-line-caption);
+  --kk-home-composer-count-weight: var(--kk-font-weight-body-strong);
+  --kk-home-composer-count-bg: var(--kk-bg-elevated);
+  --kk-home-composer-count-text: var(--kk-text-secondary);
   --kk-home-tab-pad: var(--kk-space-4);
+  --kk-home-tab-h: var(--kk-control-h-md);
+  --kk-home-tab-pad-x: var(--kk-control-tab-px);
+  --kk-home-tab-gap: var(--kk-control-tab-gap);
+  --kk-home-tab-font: var(--kk-control-font-md);
+  --kk-home-tab-line: var(--kk-control-tab-line);
+  --kk-home-tab-weight: var(--kk-font-weight-body-strong);
+  --kk-home-tab-selected-weight: var(--kk-control-tab-selected-weight);
+  /* Pen XtSow / UcTPM: page inspiration footer and shared frame. */
+  --kk-home-inspiration-hit: var(--kk-hit-touch);
+  --kk-home-inspiration-cover-height: var(--kk-home-compact-cover-height);
+  --kk-home-inspiration-radius: var(--kk-radius-lg);
+  --kk-home-inspiration-bg: var(--kk-bg-surface);
+  --kk-home-inspiration-border: var(--kk-border-subtle);
+  --kk-home-inspiration-stroke: var(--kk-border-width);
+  --kk-home-inspiration-pad-y: var(--kk-space-3);
+  --kk-home-inspiration-pad-x: var(--kk-control-tab-px);
+  --kk-home-inspiration-gap: var(--kk-control-gap-sm);
+  --kk-home-inspiration-font: var(--kk-font-caption);
+  --kk-home-inspiration-line: var(--kk-control-tab-line);
+  --kk-home-inspiration-title-weight: var(--kk-control-tab-selected-weight);
+  --kk-home-inspiration-meta-weight: var(--kk-font-weight-caption);
+  --kk-home-inspiration-action-weight: var(--kk-font-weight-body-strong);
+  --kk-home-inspiration-title-text: var(--kk-text-primary);
+  --kk-home-inspiration-meta-text: var(--kk-text-secondary);
+  --kk-home-inspiration-action-text: var(--kk-text-accent);
+  --kk-home-category-h: var(--kk-control-filter-h);
+  --kk-home-category-hit: var(--kk-hit-touch);
+  --kk-home-category-pad-x: var(--kk-space-3);
+  --kk-home-category-gap: var(--kk-control-gap-md);
+  --kk-home-category-font: var(--kk-font-caption);
+  --kk-home-category-line: var(--kk-control-tab-line);
+  --kk-home-category-weight: var(--kk-font-weight-body-strong);
+  --kk-home-category-selected-weight: var(--kk-control-tab-selected-weight);
+  --kk-home-category-radius: var(--kk-radius-control);
+  --kk-home-category-bg: var(--kk-control-idle-bg);
+  --kk-home-category-text: var(--kk-text-secondary);
+  --kk-home-category-selected-bg: var(--kk-bg-elevated);
+  --kk-home-category-selected-text: var(--kk-text-primary);
+  --kk-home-category-selected-border: var(--kk-border-subtle);
+  --kk-home-category-press: var(--kk-motion-press);
+  --kk-home-category-release: var(--kk-motion-release);
+  --kk-home-category-press-scale: var(--kk-motion-press-scale);
+  --kk-home-category-release-ease: var(--kk-motion-ease-spring);
+  --kk-home-category-press-ease: var(--kk-motion-ease-press);
+  --kk-home-category-hover: var(--kk-motion-hover);
+  --kk-home-layout-pad-x: var(--kk-home-content-inset);
+  --kk-home-layout-pad-y: var(--kk-space-6);
+  --kk-home-layout-compact-pad-y: var(--kk-space-5);
+  --kk-home-layout-short-pad-y: var(--kk-space-4);
+  --kk-home-layout-section-gap: var(--kk-space-5);
+  --kk-home-layout-hero-gap: var(--kk-control-tab-px);
+  --kk-home-layout-shell-inset: var(--kk-space-3);
+  --kk-compact-shell-inset: var(--kk-space-3);
+  --kk-compact-shell-nav-reserve: var(--kk-navigation-compact-reserve);
+  --kk-compact-nav-height: var(--kk-navigation-compact-height);
+  --kk-compact-nav-item-height: var(--kk-navigation-compact-item-height);
+  --kk-compact-nav-pad-y: var(--kk-control-tab-gap);
+  --kk-compact-nav-pad-x: var(--kk-space-2);
+  --kk-compact-nav-gap: var(--kk-space-1);
+  --kk-compact-nav-radius: var(--kk-radius-full);
+  --kk-compact-nav-icon: var(--kk-icon-glyph-md);
+  --kk-compact-nav-label-size: var(--kk-navigation-compact-label-size);
+  --kk-compact-nav-label-line: var(--kk-line-caption);
+  --kk-compact-nav-bg: var(--kk-bg-surface);
+  --kk-compact-nav-selected-bg: var(--kk-neutral-selected);
+  --kk-compact-nav-text: var(--kk-text-secondary);
+  --kk-compact-nav-selected-text: var(--kk-text-primary);
+  --kk-compact-nav-border: var(--kk-border-subtle);
+  --kk-compact-nav-border-width: var(--kk-navigation-compact-border-width);
+  --kk-compact-home-pad: var(--kk-space-4);
+  --kk-compact-home-gap: var(--kk-space-5);
+  --kk-compact-home-title: var(--kk-font-page-title);
+  --kk-compact-home-title-line: var(--kk-line-page-title);
+  --kk-compact-home-description: var(--kk-font-field-label);
+  --kk-compact-home-description-line: var(--kk-line-field-label);
+  --kk-compact-home-cover-height: var(--kk-home-compact-cover-height);
+  --kk-compact-home-copy-height: var(--kk-home-compact-copy-height);
+  --kk-compact-home-card-gap: var(--kk-space-2);
+  --kk-compact-home-card-title: var(--kk-font-body);
+  --kk-compact-home-card-line: var(--kk-line-body);
+  --kk-compact-home-card-kicker: var(--kk-font-caption);
+  --kk-compact-home-card-kicker-line: var(--kk-line-caption);
+  --kk-compact-home-card-radius: var(--kk-radius-lg);
+  --kk-compact-home-card-bg: var(--kk-bg-surface);
+  --kk-home-brand-logo: var(--kk-control-h-lg);
+  --kk-home-brand-gap: var(--kk-control-tab-gap);
+  --kk-home-brand-title-size: var(--kk-brand-hero-size);
+  --kk-home-brand-title-line: var(--kk-brand-hero-line);
+  --kk-home-brand-title-weight: var(--kk-font-weight-display);
+  --kk-home-brand-copy-size: var(--kk-font-field-label);
+  --kk-home-brand-copy-line: var(--kk-line-field-label);
+  --kk-home-brand-copy-weight: var(--kk-font-weight-body);
+  --kk-home-brand-title-color: var(--kk-text-primary);
+  --kk-home-brand-copy-color: var(--kk-text-secondary);
+  --kk-home-scenario-h: var(--kk-control-h-md);
+  --kk-home-scenario-hit: var(--kk-hit-touch);
+  --kk-home-scenario-pad-x: var(--kk-control-tab-px);
+  --kk-home-scenario-gap: var(--kk-control-gap-md);
+  --kk-home-scenario-font: var(--kk-font-caption);
+  --kk-home-scenario-line: var(--kk-control-tab-line);
+  --kk-home-scenario-weight: var(--kk-font-weight-body-strong);
+  --kk-home-scenario-selected-weight: var(--kk-control-tab-selected-weight);
+  --kk-home-scenario-radius: var(--kk-radius-full);
+  --kk-home-scenario-border: var(--kk-border-default);
+  --kk-home-scenario-bg: var(--kk-bg-surface);
+  --kk-home-scenario-text: var(--kk-text-secondary);
+  --kk-home-scenario-selected-bg: var(--kk-neutral-selected);
+  --kk-home-scenario-selected-text: var(--kk-text-primary);
+  --kk-home-tab-radius: var(--kk-radius-control);
+  --kk-home-tab-text: var(--kk-control-idle-fg);
+  --kk-home-tab-text-selected: var(--kk-control-selected-fg);
+  --kk-home-tab-bg-selected: var(--kk-control-selected-bg);
+  --kk-home-tab-border-selected: var(--kk-border-control);
   --kk-home-chip-offset: calc(var(--kk-space-5) + var(--kk-space-3));
+  --kk-home-recent-h: var(--kk-recent-card-height);
+  --kk-home-recent-inset: var(--kk-recent-card-inset);
+  --kk-home-recent-end-inset: var(--kk-recent-card-end-inset);
+  --kk-home-recent-section-gap: var(--kk-recent-card-inset);
+  --kk-home-recent-grid-gap: var(--kk-recent-card-end-inset);
+  --kk-home-recent-gap: var(--kk-space-3);
+  --kk-home-recent-radius: var(--kk-radius-lg);
+  --kk-home-recent-bg: var(--kk-bg-surface);
+  --kk-home-recent-border: var(--kk-border-default);
+  --kk-home-recent-thumb-w: var(--kk-recent-thumb-width);
+  --kk-home-recent-thumb-h: var(--kk-recent-thumb-height);
+  --kk-home-recent-thumb-radius: var(--kk-radius-control);
+  --kk-home-recent-copy-gap: var(--kk-recent-copy-gap);
+  --kk-home-recent-title-font: var(--kk-recent-title-font);
+  --kk-home-recent-title-line: var(--kk-recent-title-line);
+  --kk-home-recent-title-weight: var(--kk-weight-semibold);
+  --kk-home-recent-meta-font: var(--kk-recent-meta-font);
+  --kk-home-recent-meta-line: var(--kk-line-caption);
+  --kk-home-recent-meta-gap: var(--kk-recent-meta-gap);
+  --kk-home-recent-live-weight: var(--kk-weight-semibold);
+  --kk-home-recent-live-color: var(--kk-recent-live-foreground);
+  --kk-home-recent-head-h: var(--kk-space-5);
+  --kk-home-recent-head-font: var(--kk-font-body);
+  --kk-home-recent-head-line: var(--kk-line-body);
+  --kk-home-recent-help-font: var(--kk-font-caption);
+  --kk-home-recent-help-line: var(--kk-control-tab-line);
+  --kk-home-recent-action-h: var(--kk-recent-action-height);
+  --kk-home-recent-action-pad: var(--kk-control-px-md);
+  --kk-home-recent-action-radius: var(--kk-radius-full);
+  --kk-home-recent-action-weight: var(--kk-font-weight-body-strong);
+  --kk-home-recent-action-bg: var(--kk-recent-action-surface);
+  --kk-home-recent-all-hit: var(--kk-control-h-xl);
   --kk-tabs-text-active: var(--kk-text-primary);
   --kk-tabs-indicator-w: var(--kk-space-5);
   --kk-tabs-indicator-h: var(--kk-border-width-focus);
@@ -592,8 +896,45 @@
   --kk-settings-height: 680px;
   --kk-settings-nav-width: 248px;
   --kk-settings-method-width: 160px;
-  /* Screen editor shell sits above the phone canvas toolbar, below panels. */
-  --kk-canvas-screen-editor-width: 590px;
+  /* Pen cmpf_1 / cmpf_2h: screen-space controls, independent of canvas zoom. */
+  --kk-media-card-bg: var(--kk-canvas-empty-surface);
+  --kk-media-card-border: var(--kk-canvas-empty-border);
+  --kk-media-card-radius: var(--kk-canvas-empty-radius);
+  --kk-media-card-title-size: var(--kk-canvas-empty-title-size);
+  --kk-media-card-title-line: var(--kk-canvas-empty-title-line);
+  --kk-media-card-title-weight: var(--kk-canvas-empty-title-weight);
+  --kk-media-card-text-size: var(--kk-canvas-empty-caption-size);
+  --kk-media-card-text-line: var(--kk-canvas-empty-caption-line);
+  --kk-media-card-inset: var(--kk-canvas-media-inset);
+  --kk-media-toolbar-height: var(--kk-canvas-media-toolbar-height);
+  --kk-media-toolbar-gap: var(--kk-canvas-media-toolbar-gap);
+  --kk-media-toolbar-inset: var(--kk-canvas-media-toolbar-inset);
+  --kk-media-toolbar-radius: var(--kk-canvas-media-toolbar-radius);
+  --kk-media-toolbar-weight: var(--kk-canvas-media-toolbar-weight);
+  --kk-media-wave-height: var(--kk-canvas-media-wave-height);
+  --kk-media-wave-width: var(--kk-canvas-media-wave-width);
+  --kk-media-wave-gap: var(--kk-canvas-media-wave-gap);
+  --kk-media-play-size: var(--kk-canvas-media-play-size);
+  --kk-media-control-gap: var(--kk-canvas-media-control-gap);
+  --kk-media-menu-width: var(--kk-canvas-media-menu-width);
+  --kk-media-play-radius: var(--kk-canvas-media-full-radius);
+  --kk-media-toolbar-image-short: var(--kk-canvas-media-image-short);
+  --kk-media-toolbar-image-long: var(--kk-canvas-media-image-long);
+  --kk-media-toolbar-video-short: var(--kk-canvas-media-video-short);
+  --kk-media-toolbar-video-long: var(--kk-canvas-media-video-long);
+  --kk-media-toolbar-audio-short: var(--kk-canvas-media-audio-short);
+  --kk-canvas-screen-editor-width: var(--kk-canvas-input-wide-width);
+  --kk-canvas-screen-editor-narrow-width: var(--kk-canvas-input-narrow-width);
+  --kk-canvas-screen-editor-min-height: var(--kk-canvas-input-wide-height);
+  --kk-canvas-screen-editor-narrow-min-height: var(
+    --kk-canvas-input-narrow-height
+  );
+  --kk-canvas-screen-editor-text-height: var(
+    --kk-canvas-input-wide-text-height
+  );
+  --kk-canvas-screen-editor-narrow-text-height: var(
+    --kk-canvas-input-narrow-text-height
+  );
   --kk-canvas-screen-editor-bottom: 152px;
   --kk-canvas-screen-editor-max-height: min(45dvh, calc(100dvh - 232px));
   --kk-collection-panel-width: 360px;
@@ -666,6 +1007,11 @@
  * 主题切换：Light
  * ========================================================================== */
 [data-theme="light"] {
+  --kk-canvas-add-menu-title-color: var(--kk-text-primary);
+  --kk-canvas-add-menu-icon-bg: var(--kk-neutral-selected);
+  --kk-canvas-add-menu-hover-bg: var(--kk-neutral-selected);
+  --kk-canvas-empty-surface: var(--kk-bg-card);
+  --kk-canvas-empty-border: var(--kk-border-default);
   --kk-bg-app: #ebecee;
   --kk-bg-card: #ffffff;
   --kk-bg-elevated: #ffffff;
@@ -677,6 +1023,8 @@
   --kk-bg-input: #eef0f3;
   --kk-neutral-selected: #e0e0e0;
   --kk-control-surface-idle: #f7f7f7;
+  --kk-recent-action-surface: #eaeaea;
+  --kk-recent-live-foreground: #166443;
   --kk-control-surface-hover: #f2f2f2;
   --kk-control-surface-selected: #ededed;
   --kk-choice-selected-bg: #ededed;

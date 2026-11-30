@@ -13,11 +13,11 @@ function readText(projectRoot, relativePath) {
 function versionInRustFile(source, fileKind) {
   const pattern =
     fileKind === "manifest"
-      ? /(^\[package\]\r?\nname = "kk-studio"\r?\nversion = ")([^"]+)(")/m
-      : /(^\[\[package\]\]\r?\nname = "kk-studio"\r?\nversion = ")([^"]+)(")/m;
+      ? /(^\[package\]\r?\nname = "kk-design"\r?\nversion = ")([^"]+)(")/m
+      : /(^\[\[package\]\]\r?\nname = "kk-design"\r?\nversion = ")([^"]+)(")/m;
   const match = source.match(pattern);
   if (!match)
-    throw new Error(`Cannot locate kk-studio version in Cargo ${fileKind}`);
+    throw new Error(`Cannot locate kk-design version in Cargo ${fileKind}`);
   return { pattern, version: match[2] };
 }
 

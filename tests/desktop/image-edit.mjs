@@ -13,7 +13,7 @@ import {
 } from "./image-edit-credential.mjs";
 
 const root = process.cwd(),
-  executable = path.join(root, "src-tauri/target/release/kk-studio.exe");
+  executable = path.join(root, "src-tauri/target/release/kk-design.exe");
 const evidence = path.join(
   root,
   ".tmp/image-edit/desktop",

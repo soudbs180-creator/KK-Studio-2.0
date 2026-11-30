@@ -788,19 +788,19 @@
 .project-library-actions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 224px), 1fr));
-  gap: var(--ui-space-4);
+  gap: var(--kk-workspace-row-gap);
   margin-bottom: 28px;
 }
 .project-library-action {
-  min-height: var(--kk-toolbar-height);
+  min-height: var(--kk-project-action-height);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--kk-workspace-row-gap);
+  gap: var(--kk-workspace-gap);
   min-width: 0;
-  padding: var(--ui-space-3) var(--kk-workspace-inset);
+  padding: 0 var(--kk-workspace-inset);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--kk-radius-card);
+  border-radius: var(--kk-button-radius);
   background: var(--bg-card);
   color: var(--text-secondary);
   text-align: left;
@@ -1226,7 +1226,7 @@
   font-size: var(--kk-font-body);
 }
 .catalog-page-projects .catalog-page-header {
-  align-items: center;
+  align-items: flex-start;
 }
 .catalog-page-projects
   .catalog-page-actions
@@ -1241,8 +1241,8 @@
   .catalog-page-actions
   > .project-library-tutorial[data-height-tier="32px"] {
   border-color: var(--kk-border-default);
-  font-size: var(--kk-font-body);
-  line-height: var(--kk-line-body);
+  font-size: var(--kk-workspace-caption-font);
+  line-height: var(--kk-role-action-compact-line);
 }
 .catalog-page-projects .catalog-page-search:has(input:disabled) {
   cursor: not-allowed;

@@ -25,7 +25,7 @@ export default function CompareImageButton({
       onPointerDown={(event) => event.stopPropagation()}
       onClick={() => comparison.toggle(item.id)}
     >
-      <UiIcon name="image" size={12} />
+      <UiIcon name="image-compare" size={16} />
       {selected ? "移出对比" : "加入对比"}
     </button>
   );

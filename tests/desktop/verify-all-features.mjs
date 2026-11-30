@@ -5,7 +5,7 @@ import path from "node:path";
 import { chromium, expect } from "@playwright/test";
 
 const root = process.cwd();
-const executable = path.join(root, "src-tauri/target/release/kk-studio.exe");
+const executable = path.join(root, "src-tauri/target/release/kk-design.exe");
 const evidenceDir = path.join(root, "test-results/desktop/verification");
 const dataRoot = path.join(evidenceDir, "isolated-data");
 const profileDir = path.join(evidenceDir, "webview-profile");

@@ -26,7 +26,7 @@ const profile = path.join(isolated, "profile");
 const output =
   process.env.KK_IMAGE_SELECTION_EVIDENCE ??
   path.join(root, ".tmp/desktop/image-selection", id);
-const executable = path.join(root, "src-tauri/target/release/kk-studio.exe");
+const executable = path.join(root, "src-tauri/target/release/kk-design.exe");
 const cdp = "http://127.0.0.1:9350";
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const report = {

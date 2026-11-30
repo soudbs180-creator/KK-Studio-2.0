@@ -11,7 +11,7 @@ import { emptySnapshot } from "../../src/features/creation/model.ts";
 import { stageProject } from "../fixtures/stage-project.ts";
 
 const root = process.cwd();
-const executable = path.join(root, "src-tauri/target/release/kk-studio.exe");
+const executable = path.join(root, "src-tauri/target/release/kk-design.exe");
 const evidence = path.join(
   root,
   ".tmp/output/desktop-stage-workbench",
@@ -82,7 +82,7 @@ function ownedProcesses() {
     [
       "-NoProfile",
       "-Command",
-      `ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Process -Filter "Name='kk-studio.exe'" | Where-Object { $_.ExecutablePath -eq $env:KK_STAGE_EXE -and $_.CommandLine.Contains($env:KK_STAGE_DATA) } | Select-Object ProcessId,ExecutablePath,CommandLine)`,
+      `ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Process -Filter "Name='kk-design.exe'" | Where-Object { $_.ExecutablePath -eq $env:KK_STAGE_EXE -and $_.CommandLine.Contains($env:KK_STAGE_DATA) } | Select-Object ProcessId,ExecutablePath,CommandLine)`,
     ],
     {
       encoding: "utf8",

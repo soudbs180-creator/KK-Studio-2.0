@@ -18,6 +18,7 @@ export default function CanvasCardMenu({
   onClose,
   onDelete,
   actions = [],
+  pencilNode,
 }: {
   title: string;
   point: { x: number; y: number };
@@ -25,6 +26,7 @@ export default function CanvasCardMenu({
   onClose: () => void;
   onDelete?: () => void;
   actions?: CanvasCardMenuAction[];
+  pencilNode?: string;
 }) {
   const compact = actions.length > 0;
   const menu = useRef<HTMLDivElement>(null);
@@ -61,6 +63,7 @@ export default function CanvasCardMenu({
           : "canvas-context-menu"
       }
       role="menu"
+      data-pencil-node={pencilNode}
       aria-label={`卡片菜单：${title}`}
       style={{
         left: position.x,

@@ -133,11 +133,14 @@ import "./styles/desktop-titlebar.css";
 import { useActiveProjectConversation } from "./app/useActiveProjectConversation.ts";
 import "./styles/workflow-tools.css";
 import "./styles/pen-workspace.css";
+import "./styles/canvas-media.css";
+import "./styles/compact-shell.css";
 import { useStoryboardWorkflow } from "./app/useStoryboardWorkflow.ts";
 import StoryboardWorkflowPanel from "./components/workflows/StoryboardWorkflowPanel.tsx";
 import { useAppAgentBridge } from "./app/useAppAgentBridge.ts";
 import { Button } from "./components/ui/Button.tsx";
 import { useAppAgentState } from "./app/useAppAgentState.ts";
+import { useCanvasAgentDraft } from "./app/useCanvasAgentDraft.ts";
 import { useAppSettings } from "./app/useAppSettings.ts";
 import { useAppSkills } from "./app/useAppSkills.ts";
 import { useAppTaskCoordination } from "./app/useAppTaskCoordination.ts";
@@ -384,6 +387,26 @@ export default function App() {
         ) === true,
   });
   const latestProjectTask = activeProject?.tasks.at(-1);
+  const addCanvasToAgent = useCanvasAgentDraft({
+    project: activeProject,
+    getProject: () =>
+      creationRef.current.projects.find(
+        (project) => project.id === creationRef.current.activeProjectId,
+      ),
+    blocked: conversationDisabledReason,
+    onChange: handleProjectDraftChange,
+    onOpen: () => {
+      setChat(true);
+      setMobileChat(true);
+      requestAnimationFrame(() =>
+        document
+          .querySelector<HTMLTextAreaElement>(
+            '.conversation-panel textarea[aria-label="对话内容"]',
+          )
+          ?.focus(),
+      );
+    },
+  });
   const storyboardWorkflow = useStoryboardWorkflow({
     creationRef,
     updateProject,
@@ -427,6 +450,8 @@ export default function App() {
     commitCreation(next, changes);
   }
   function applySkillToHome(record: SkillRecord): string {
+    const blocked = persistence.getWriteBlockReason();
+    if (blocked) return blocked;
     const draft = creationRef.current.homeDraft;
     try {
       updateHomeDraft({
@@ -776,12 +801,13 @@ export default function App() {
   function handleProjectDraftChange(
     draft: CreationDraft,
     expected?: CreationDraft,
-  ): void {
-    if (!activeProject) return;
+  ): boolean {
+    if (!activeProject) return false;
     const projectId = activeProject.id;
     const chatId = activeProject.activeChatId;
     const legacy = activeProject.chats === undefined && chatId === undefined;
     const legacyDraft = activeProject.composerDraft;
+    let applied: CreationDraft | ChatItemDraft | undefined;
     updateProject(projectId, (project) => {
       if (legacy) {
         if (
@@ -792,9 +818,11 @@ export default function App() {
             JSON.stringify(expected ?? legacyDraft)
         )
           return project;
+        const composerDraft = { ...draft, updatedAt: Date.now() };
+        applied = composerDraft;
         return {
           ...project,
-          composerDraft: { ...draft, updatedAt: Date.now() },
+          composerDraft,
           updatedAt: Date.now(),
         };
       }
@@ -821,11 +849,20 @@ export default function App() {
         composerDraft: { ...draft, updatedAt: Date.now() },
         updatedAt: Date.now(),
       }));
+      applied = updated.chats?.[chatId]?.draft;
       return projectChatView({
         ...updated,
         activeChatId: project.activeChatId,
       });
     });
+    const saved = creationRef.current.projects.find(
+      ({ id }) => id === projectId,
+    );
+    return (
+      applied !== undefined &&
+      (chatId ? saved?.chats?.[chatId]?.draft : saved?.composerDraft) ===
+        applied
+    );
   }
 
   function handleProjectModelChange(
@@ -1248,34 +1285,40 @@ export default function App() {
           className="app"
           data-design-surface="desktop"
           data-responsive-surface={sidebar.surface}
+          data-compact-layout={sidebar.compact}
+          data-host={isTauri() ? "desktop" : "web"}
           data-runtime-entry="src/main.tsx"
           data-runtime-mode={import.meta.env.MODE}
           data-ui-source="pen-final"
         >
-          <TopBar
-            onOpen={open}
-            onToggleSidebar={sidebar.toggle}
-            onToggleChat={() => open("chat")}
-            newWindowDisabledReason="此桌面只使用一个工作台。"
-            newChatDisabledReason="多聊天隔离尚未完成，暂不可新建聊天。"
-            newTempChatDisabledReason="临时聊天的历史与记忆隔离尚未完成，暂不可用。"
-          />
+          {isTauri() && (
+            <TopBar
+              onOpen={open}
+              onToggleSidebar={sidebar.toggle}
+              onToggleChat={() => open("chat")}
+              newWindowDisabledReason="此桌面只使用一个工作台。"
+              newChatDisabledReason="多聊天隔离尚未完成，暂不可新建聊天。"
+              newTempChatDisabledReason="临时聊天的历史与记忆隔离尚未完成，暂不可用。"
+            />
+          )}
           <div className="app-body">
             {sidebar.narrow && !sidebar.collapsed && (
               <div className="sidebar-scrim" aria-hidden="true" />
             )}
             <Sidebar
               active={
-                modal === "assets"
-                  ? "assets"
-                  : modal === "tasks"
-                    ? "tasks"
-                    : sidebar.surface === "phone" &&
-                        active === "workspace" &&
-                        mobileChat &&
-                        chat
-                      ? "chat"
-                      : active
+                modal === "settings"
+                  ? "settings"
+                  : modal === "assets"
+                    ? "assets"
+                    : modal === "tasks"
+                      ? "tasks"
+                      : sidebar.compact &&
+                          active === "workspace" &&
+                          mobileChat &&
+                          chat
+                        ? "chat"
+                        : active
               }
               onNavigate={open}
               onOpenLocalProject={() => void openLocalWorkspace()}
@@ -1283,6 +1326,8 @@ export default function App() {
               collapsed={sidebar.collapsed}
               narrow={sidebar.narrow}
               phone={sidebar.surface === "phone"}
+              compact={sidebar.compact}
+              workspacePanelOpen={workspacePanel}
               onCollapse={sidebar.toggle}
               projects={creation.projects}
               activeProjectId={creation.activeProjectId}
@@ -1302,6 +1347,7 @@ export default function App() {
               />
               {active === "landing" && (
                 <StartPage
+                  compact={sidebar.compact}
                   onCreateProject={handleCreateProject}
                   draft={creation.homeDraft}
                   onDraftChange={updateHomeDraft}
@@ -1331,6 +1377,7 @@ export default function App() {
                       createTag,
                       customTags: activeProject?.customTags ?? [],
                       favoriteIds,
+                      addToAgent: addCanvasToAgent,
                       updateItem: (id, patch) =>
                         updateCanvasItems((current) =>
                           current.map((item) =>

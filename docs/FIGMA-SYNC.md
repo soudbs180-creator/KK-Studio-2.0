@@ -7,27 +7,26 @@
 ## 1. 真值链（单向，不可反转）
 
 ```text
-Figma 01 页 Variables / Text Styles / Effect Styles   ← 唯一设计真值
-   │ npm run figma:audit:pull（FIGMA_TOKEN 只从环境读取）
+design/kk-design.pen · 00/01/目标03/04/05             ← 唯一设计真值
+   │ 本地 Pencil MCP 读取与原文件保存，登记节点/状态/尺寸证据
    ▼
-docs/reference/figma-snapshots/<source>--<label>.json  ← 原始快照（只读证据）
-   │ npm run tokens:export -- --snapshot <快照>
-   ▼
-design/tokens/figma.tokens.json                         ← DTCG 规范化快照（入库、可 diff）
-   │ npm run tokens:css（生成，不手改）
-   ▼
-src/styles/tokens.figma.css → src/styles/tokens.css     ← 运行时唯一注册处（--kk-*）
+src/styles/tokens.css                                  ← Pen 语义/组件映射，运行时唯一注册处
    │ npm run design:sync（现有，CSS → YAML）
    ▼
 DESIGN.md YAML 投影                                     ← 派生视图
    ▼
 组件 CSS / TSX                                          ← 只能 var(--kk-语义/组件)
+   │ 仅侧边浏览器同状态核验
+   ▼
+原 Pen 00 逐项标注 → 本机日常安装更新及字节回执
 ```
 
-- **D-SYNC-01**：方向只能自上而下。禁止先改 CSS/组件再回填 Figma 当依据；禁止手改生成文件（`figma.tokens.json`、`tokens.figma.css`、`DESIGN.md` YAML）。
+历史 `figma:audit:pull` / `tokens:export` / `tokens:css` 与 `design/tokens/figma.tokens.json`、`src/styles/tokens.figma.css` 保留兼容用途，不能重新成为设计输入；当前 Pen 映射不得被旧快照覆盖。
+
+- **D-SYNC-01**：方向只能自上而下。禁止先改 CSS/组件再回填 Pen 当依据；禁止手改生成文件（`figma.tokens.json`、`tokens.figma.css`、`DESIGN.md` YAML）。
 - **D-SYNC-02**：同一个值只能有一个注册处。`src/styles/tokens.json`（Ardot 历史来源）已退役，不得恢复为任何运行时或工具输入。
-- **D-SYNC-03**：Figma 读取失败（无权限、节点失效、桌面端未选中图层）时记录缺口与 `BLOCKED` 原因，暂停依赖该设计的本地 UI 修改；不得套用旧本地值并宣称已同步。
-- **D-SYNC-04**：首个真实快照被采纳前，`tokens.css` 仍为人工映射区；采纳后，Figma 已覆盖的变量必须迁入生成区，人工区只保留 Figma 未覆盖的纯工程 token（必须标注 `/* eng-only: 原因 */`）。
+- **D-SYNC-03**：本地 Pencil MCP 无法读取原主稿时记录缺口与 `BLOCKED` 原因，暂停依赖该设计的本地 UI 修改；不得套用旧本地值并宣称已同步。
+- **D-SYNC-04**：当前 `tokens.css` 按原 Pen 人工映射，新增值必须记录原稿节点。未来采用生成映射前先登记工具和快照来源；禁止把历史 Figma 快照当作当前 Pen 的生成结果。
 
 ## 2. 三层 Token 模型
 

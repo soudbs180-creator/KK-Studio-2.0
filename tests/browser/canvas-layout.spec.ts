@@ -1,6 +1,117 @@
 import { expect, test } from "@playwright/test";
 import { openWorkspace, showCanvasNavigation } from "./helpers";
 
+test("Pen 画布输入保持屏幕尺寸，缩放与响应式切换不丢草稿", async ({ page }) => {
+  await openWorkspace(page);
+  await showCanvasNavigation(page);
+  await page.getByTestId("canvas-node-image").click();
+  const composer = page.getByTestId("image-composer");
+  const input = composer.getByRole("textbox", { name: "图片提示词" });
+  await expect(composer).toHaveClass(/canvas-composer-screen/);
+  await expect(
+    page.locator(".canvas-stage .canvas-composer-screen"),
+  ).toHaveCount(0);
+  await input.fill("保留在原图片节点的缩放草稿");
+  const cardWidths: number[] = [];
+  for (const zoom of ["50%", "100%", "200%"]) {
+    await page.locator(".canvas-zoom-trigger").click();
+    await page.getByRole("menuitemradio", { name: zoom, exact: true }).click();
+    await expect(composer).toHaveCSS("width", "652px");
+    await expect(input).toHaveCSS("height", "80px");
+    await expect(input).toHaveCSS("font-size", "16px");
+    await expect(input).toHaveValue("保留在原图片节点的缩放草稿");
+    cardWidths.push(
+      (await page.getByTestId("canvas-node-image").boundingBox())!.width,
+    );
+  }
+  expect(cardWidths[1] / cardWidths[0]).toBeCloseTo(2, 1);
+  expect(cardWidths[2] / cardWidths[1]).toBeCloseTo(2, 1);
+  await input.click();
+  await expect(input).toBeFocused();
+  await page.setViewportSize({ width: 390, height: 900 });
+  await expect(composer).toHaveCSS("width", "358px");
+  await expect(input).toHaveCSS("height", "56px");
+  await expect(input).toHaveValue("保留在原图片节点的缩放草稿");
+  const narrowBox = (await composer.boundingBox())!;
+  expect(narrowBox.x).toBeGreaterThanOrEqual(0);
+  expect(narrowBox.x + narrowBox.width).toBeLessThanOrEqual(390);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await expect(composer).toHaveCSS("width", "652px");
+  await expect(input).toHaveValue("保留在原图片节点的缩放草稿");
+});
+
+test("Pen 添加菜单使用紧凑尺寸，悬停与键盘关闭不改变行高", async ({ page }) => {
+  await openWorkspace(page);
+  const trigger = page.getByRole("button", { name: "添加资源", exact: true });
+  await trigger.click();
+  const menu = page.getByRole("menu", { name: "添加节点", exact: true });
+  const textRow = menu.getByRole("menuitem", { name: "文本", exact: true });
+  await expect(menu).toHaveCSS("width", "288px");
+  await expect(textRow).toBeFocused();
+  await expect(textRow).toHaveCSS("height", "48px");
+  await expect(textRow.locator("strong")).toHaveCSS("font-size", "14px");
+  await expect(textRow.locator("strong")).toHaveCSS("font-weight", "600");
+  await expect(textRow).toHaveCSS("border-radius", "12px");
+  await expect(textRow.locator(".add-node-icon-box svg")).toHaveCSS(
+    "width",
+    "28px",
+  );
+  await expect(textRow.locator("small")).toHaveCSS("font-size", "12px");
+  await expect(textRow.locator(".add-node-icon-box")).toHaveCSS(
+    "width",
+    "32px",
+  );
+  await menu.getByRole("menuitem", { name: "图片", exact: true }).hover();
+  await expect(textRow).toHaveCSS("height", "48px");
+  await menu.press("ArrowDown");
+  await expect(
+    menu.getByRole("menuitem", { name: "表格", exact: true }),
+  ).toBeFocused();
+  await menu.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await page.setViewportSize({ width: 390, height: 600 });
+  await trigger.click();
+  await expect(menu).toHaveCSS("width", "288px");
+  const box = (await menu.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(600);
+});
+
+test("添加菜单双击与选择确认始终创建原点击类型", async ({ page }) => {
+  await openWorkspace(page);
+  const trigger = page.getByRole("button", { name: "添加资源", exact: true });
+  await trigger.click();
+  const menu = page.getByRole("menu", { name: "添加节点", exact: true });
+  const imageRow = menu.getByRole("menuitem", { name: "图片", exact: true });
+  await imageRow.dblclick();
+  await expect(page.getByTestId(/^canvas-node-added-image-/)).toHaveCount(1);
+  await expect(page.getByTestId(/^canvas-node-added-video-/)).toHaveCount(0);
+  await trigger.click();
+  await expect
+    .poll(() =>
+      menu.evaluate(
+        (el) =>
+          el
+            .getAnimations()
+            .filter((animation) => animation.playState === "running").length,
+      ),
+    )
+    .toBe(0);
+  const before = (await imageRow.boundingBox())!;
+  await imageRow.click();
+  await expect(
+    menu.getByRole("button", { name: "添加图片", exact: true }),
+  ).toBeVisible();
+  const after = (await imageRow.boundingBox())!;
+  expect(after.y).toBeCloseTo(before.y, 1);
+  await menu.getByRole("button", { name: "添加图片", exact: true }).click();
+  await expect(page.getByTestId(/^canvas-node-added-image-/)).toHaveCount(2);
+  await expect(page.getByTestId(/^canvas-node-added-video-/)).toHaveCount(0);
+});
+
 test("桌面底栏保持最新Frame锚点，窄屏适配且控件不互相覆盖", async ({
   page,
 }) => {

@@ -1,6 +1,5 @@
 import type { CanvasCollectionItem } from "./canvasItems.ts";
 import type { Point, ViewportRect } from "./canvasViewport.ts";
-import { aspectRatioForDimensions } from "./mediaDimensions.ts";
 
 export interface CanvasConnection {
   id: string;
@@ -21,14 +20,30 @@ export const INITIAL_CONNECTIONS: CanvasConnection[] = [
   { id: "connector-video2", source: "image", target: "video2" },
 ];
 
-function resultCardHeight(item: CanvasCollectionItem): number {
-  const ratio = aspectRatioForDimensions(
-    item.mediaWidth ?? 1,
-    item.mediaHeight ?? 1,
+export function isEmptyMediaCard(item: CanvasCollectionItem): boolean {
+  return (
+    item.kind !== "text" &&
+    !item.preview &&
+    !item.assetId &&
+    !item.result &&
+    !item.plugin &&
+    !item.comfyWorkflow &&
+    !(item.generationStatus && item.generationIndex !== undefined)
   );
-  // The 380px result body has a 1px border and no inner padding.
-  return 2 + 378 / ratio;
 }
+
+export function isEmptyImageCard(item: CanvasCollectionItem): boolean {
+  return item.kind === "image" && isEmptyMediaCard(item);
+}
+
+/** Original Pen 03 media bodies; toolbar/editor belong to screen coordinates. */
+export const CANVAS_MEDIA_METRICS = {
+  empty: { width: 320, height: 180, top: 28, source: "l6JR4" },
+  image: { width: 520, height: 220, top: 34, source: "PwdAj" },
+  video: { width: 460, height: 220, top: 32, source: "ZrUy7" },
+  audio: { width: 320, height: 112, top: 28, source: "QBdP4" },
+  text: { width: 280, height: 156, top: 28, source: "xbkrQ" },
+} as const;
 
 /** Visible card body, excluding labels, upload buttons and the optional composer. */
 export function cardVisualBounds(item: CanvasCollectionItem): {
@@ -65,34 +80,9 @@ export function cardVisualBounds(item: CanvasCollectionItem): {
       width: item.plugin.width ?? 380,
       height: item.plugin.height ?? 300,
     };
-  if (item.kind === "image" && item.result) {
-    return {
-      x: 0,
-      y: 0,
-      width: 380,
-      height: resultCardHeight(item),
-    };
-  }
-  if (
-    item.result ||
-    (item.generationStatus && item.generationIndex !== undefined) ||
-    item.kind === "audio" ||
-    item.kind === "text"
-  )
-    return { x: 0, y: 0, width: 380, height: 380 };
-  /* Keep the label/upload slot outside this visual bound so connection
-     endpoints land on the 400px Figma card rather than its controls. */
-  if (item.kind === "image")
-    return {
-      x: 94,
-      y: 58,
-      width: 400,
-      height:
-        400 /
-        aspectRatioForDimensions(item.mediaWidth ?? 1, item.mediaHeight ?? 1),
-    };
-  /* Both Figma video modules use a 16px label slot before the 208px body. */
-  return { x: 0, y: 16, width: 370, height: 208 };
+  const metrics =
+    CANVAS_MEDIA_METRICS[isEmptyMediaCard(item) ? "empty" : item.kind];
+  return { x: 0, y: metrics.top, width: metrics.width, height: metrics.height };
 }
 
 export function cardLayout(item: CanvasCollectionItem): {
@@ -137,102 +127,20 @@ export function cardLayout(item: CanvasCollectionItem): {
       collapsedHeight: visual.height,
       anchor,
     };
-  if (item.referenceOnly)
-    return {
-      width: 590,
-      height: visual.y + visual.height,
-      left: 0,
-      collapsedHeight: visual.y + visual.height,
-      anchor,
-    };
-  if (
-    item.result ||
-    (item.generationStatus && item.generationIndex !== undefined)
-  ) {
-    const hasReferenceComposer = Boolean(
-      item.result &&
-      !item.referenceOnly &&
-      (item.kind === "image" || item.kind === "video"),
-    );
-    return {
-      width: hasReferenceComposer ? 652 : 380,
-      height: hasReferenceComposer ? visual.height + 172 : visual.height,
-      left: hasReferenceComposer ? (visual.width - 652) / 2 : 0,
-      collapsedHeight: visual.height,
-      anchor,
-    };
-  }
-  if (item.kind === "audio" || item.kind === "text")
-    return {
-      width: 590,
-      height: 627,
-      left: -105,
-      collapsedHeight: 380,
-      anchor,
-    };
-  if (item.kind === "image")
-    return {
-      width: 590,
-      height: visual.y + visual.height,
-      left: 0,
-      collapsedHeight: visual.y + visual.height,
-      anchor,
-    };
   return {
-    width: 370,
-    height: 224,
+    width: visual.width,
+    height: visual.y + visual.height,
     left: 0,
-    collapsedHeight: 224,
+    collapsedHeight: visual.y + visual.height,
     anchor,
   };
 }
 
-/** Bounds used to reveal a selected node, including its optional editor. */
+/** Screen-space editors never enlarge a selected node's world-space bounds. */
 export function cardSelectionLayout(
   item: CanvasCollectionItem,
 ): ReturnType<typeof cardLayout> {
-  if (item.canvasPresentation?.width || item.canvasPresentation?.height) {
-    const baseItem = { ...item, canvasPresentation: undefined },
-      base = cardLayout(baseItem),
-      selection = cardSelectionLayout(baseItem);
-    const sx = (item.canvasPresentation.width ?? base.width) / base.width,
-      sy = (item.canvasPresentation.height ?? base.height) / base.height;
-    return {
-      width: selection.width * sx,
-      height: selection.height * sy,
-      collapsedHeight: selection.collapsedHeight * sy,
-      left: selection.left * sx,
-      anchor: { x: selection.anchor.x * sx, y: selection.anchor.y * sy },
-    };
-  }
-  const layout = cardLayout(item);
-  if (
-    item.kind === "image" &&
-    !item.comfyWorkflow &&
-    !item.plugin &&
-    !item.referenceOnly &&
-    !item.result &&
-    !(item.generationStatus && item.generationIndex !== undefined)
-  ) {
-    const visual = cardVisualBounds(item);
-    return {
-      ...layout,
-      width: 652,
-      height: visual.y + visual.height + 172,
-      left: visual.x + (visual.width - 652) / 2,
-    };
-  }
-  if (
-    item.kind === "video" &&
-    !item.plugin &&
-    !item.referenceOnly &&
-    !item.result &&
-    !(item.generationStatus && item.generationIndex !== undefined)
-  ) {
-    // Reserve the shared 652×156 editor plus its 16px media gap.
-    return { ...layout, width: 652, height: 396, left: -141 };
-  }
-  return layout;
+  return cardLayout(item);
 }
 
 function connectionBend(start: Point, end: Point): number {

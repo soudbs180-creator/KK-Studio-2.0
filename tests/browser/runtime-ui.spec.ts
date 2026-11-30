@@ -21,7 +21,7 @@ test("latest Figma shell is loaded by the real production page", async ({
   );
   await expect(page.locator(".sidebar")).toHaveCSS("width", "72px");
   await expandSidebar(page);
-  await expect(page.locator(".sidebar")).toHaveCSS("width", "220px");
+  await expect(page.locator(".sidebar")).toHaveCSS("width", "292px");
   await expect(page.locator(".sidebar")).toHaveCSS(
     "background-color",
     "rgb(20, 20, 22)",
@@ -56,9 +56,9 @@ test("latest Figma shell is loaded by the real production page", async ({
     ),
   );
   const figma: Record<string, number[]> = {
-    ".workspace-content": [220, 52, 1700, 1028],
+    ".workspace-content": [292, 52, 1628, 1028],
     ".conversation-panel": [1432, 68, 472, 996],
-    ".canvas-toolbar": [682, 1016, 288, 52],
+    ".canvas-toolbar": [718, 1016, 288, 52],
   };
   for (const [selector, expected] of Object.entries(figma))
     expected.forEach((value, index) =>

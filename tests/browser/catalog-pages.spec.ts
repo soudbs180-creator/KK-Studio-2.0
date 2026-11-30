@@ -1,6 +1,81 @@
-import { selectHomeConversation } from "./helpers";
+import { selectHomeConversation, touchTest } from "./helpers";
 import { expect, test } from "@playwright/test";
 import { expandSidebar, openSettingsSection } from "./helpers";
+import { seedSidebarFixture } from "./sidebar-fixture";
+import {
+  CREATION_STORAGE_KEY,
+  type CreationSnapshot,
+} from "../../src/features/creation/model";
+
+test("最近创作沿用项目内容、更新时间和真实 ID，刷新不改项目", async ({
+  page,
+}) => {
+  const read = () =>
+    page.evaluate(
+      (key) =>
+        JSON.parse(localStorage.getItem(key) || "{}") as CreationSnapshot,
+      CREATION_STORAGE_KEY,
+    );
+  await seedSidebarFixture(page, true);
+  // Resolve the shared fixture's image dimensions before taking the baseline.
+  await page.locator(".project-link").filter({ hasText: "KK工作流" }).click();
+  await expect
+    .poll(async () => {
+      const project = (await read()).projects.find(
+        (p) => p.name === "KK工作流",
+      );
+      return [project?.items[0].mediaWidth, project?.items[0].mediaHeight];
+    })
+    .toEqual([1672, 941]);
+  await page.getByRole("button", { name: "项目库", exact: true }).click();
+  await page.getByRole("button", { name: "新建项目", exact: true }).click();
+  await page.getByRole("button", { name: "开始创作", exact: true }).click();
+  const cards = page.locator(".start-recent-card");
+  await expect(cards).toHaveCount(3);
+  await expect.poll(async () => (await read()).projects.length).toBe(3);
+  const before = await read();
+  const active = before.projects
+    .filter((project) => project.trashedAt === undefined)
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+  await expect(page.locator(".start-recent-all")).toContainText("全部项目 (3)");
+  await expect(page.locator(".start-recent-thumb-image img")).toHaveAttribute(
+    "src",
+    "/fixtures/demo/blue-hour.png",
+  );
+  await expect(page.locator(".start-recent-thumb-chat .ui-icon")).toHaveCount(
+    1,
+  );
+  await expect(page.locator(".start-recent-thumb-color")).toHaveCount(1);
+  for (const [index, project] of active.entries()) {
+    const card = cards.nth(index);
+    await expect(card).toHaveAttribute("data-project-id", project.id);
+    await expect(card.locator(".start-recent-summary")).toContainText(
+      `${project.items.length} 节点`,
+    );
+    await expect(card.locator("time")).toHaveAttribute(
+      "datetime",
+      new Date(project.updatedAt).toISOString(),
+    );
+  }
+  await expect(page.locator(".start-recent-section")).not.toContainText(
+    "自动保存",
+  );
+  const image = active.find((project) => project.name === "KK工作流")!;
+  await page
+    .locator(`.start-recent-card[data-project-id="${image.id}"]`)
+    .focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("region", { name: "无限画布" })).toBeVisible();
+  await expect(page.locator(".canvas-node")).toHaveCount(image.items.length);
+  await expect.poll(async () => (await read()).activeProjectId).toBe(image.id);
+  await page.reload();
+  await page.getByRole("button", { name: "开始创作", exact: true }).click();
+  await expect(cards).toHaveCount(3);
+  const after = await read();
+  expect(
+    after.projects.map((p) => [p.id, p.updatedAt, p.items.length]),
+  ).toEqual(before.projects.map((p) => [p.id, p.updatedAt, p.items.length]));
+});
 
 test("新对话的三个起步操作依次追加到当前草稿", async ({ page }) => {
   await page.goto("/");
@@ -24,9 +99,122 @@ test("新对话的三个起步操作依次追加到当前草稿", async ({ page 
   ).toHaveCount(0);
 });
 
+test("Pen首页品牌和场景跨断点保持字号、内距与选中行为", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const brand = page.locator(".start-brand");
+  const pills = page
+    .getByRole("group", { name: "高频创作场景预设" })
+    .getByRole("button");
+  await expect(brand).toHaveAttribute("data-pencil-node", "cOnNm");
+  await expect(pills).toHaveCount(5);
+  for (const width of [1440, 1099, 1088, 1087, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(brand).toHaveCSS("gap", "6px");
+    await expect(brand.locator('[data-brand-logo="hero"]')).toHaveCSS(
+      "height",
+      "40px",
+    );
+    await expect(brand.locator("h1")).toHaveCSS("font-size", "32px");
+    await expect(brand.locator("h1")).toHaveCSS("line-height", "46px");
+    await expect(brand.locator("h1")).toHaveCSS("font-weight", "700");
+    await expect(brand.locator("p")).toHaveCSS("font-size", "14px");
+    await expect(brand.locator("p")).toHaveCSS("line-height", "20px");
+    expect((await brand.boundingBox())!.height).toBe(118);
+    for (const density of ["comfortable", "compact"]) {
+      // Exercise the CSS density contract; the app has no density settings UI.
+      await page.evaluate((value) => {
+        document.documentElement.dataset.density = value;
+      }, density);
+      for (const pill of await pills.all()) {
+        await expect(pill).toHaveCSS("height", "32px");
+        await expect(pill).toHaveCSS("padding-left", "14px");
+        await expect(pill).toHaveCSS("padding-right", "14px");
+        await expect(pill).toHaveCSS("font-size", "12px");
+        await expect(pill).toHaveCSS("line-height", "17px");
+        expect(
+          await pill.evaluate((element) => {
+            const rect = element.getBoundingClientRect();
+            const first = element.firstElementChild!.getBoundingClientRect();
+            const last = element.lastElementChild!.getBoundingClientRect();
+            return [first.left - rect.left, rect.right - last.right];
+          }),
+        ).toEqual([14, 14]);
+      }
+    }
+  }
+  await pills.nth(0).click();
+  await expect(pills.nth(0)).toHaveAttribute("aria-pressed", "true");
+  await expect(pills.nth(0)).toHaveCSS("font-weight", "600");
+  await expect(pills.nth(1)).toHaveCSS("font-weight", "500");
+  await page.mouse.move(0, 0);
+  const stroke = await pills
+    .nth(1)
+    .evaluate((element) => getComputedStyle(element).boxShadow);
+  expect(stroke).toContain("1px inset");
+  await expect(pills.nth(0)).toHaveCSS("box-shadow", stroke);
+  await expect(page.getByLabel("创作提示词", { exact: true })).toHaveValue(
+    /雨夜霓虹街巷连续追逐分镜/,
+  );
+  await page.keyboard.press("Tab");
+  await expect(pills.nth(1)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(pills.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("创作提示词", { exact: true })).toHaveValue(
+    /奢华暗调香水商业主视觉/,
+  );
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (key) =>
+          JSON.parse(localStorage.getItem(key) || "{}").homeDraft?.prompt,
+        CREATION_STORAGE_KEY,
+      ),
+    )
+    .toContain("奢华暗调香水商业主视觉");
+  await page.reload();
+  await expect(page.getByLabel("创作提示词", { exact: true })).toHaveValue(
+    /奢华暗调香水商业主视觉/,
+  );
+});
+
+touchTest.describe("场景触控", () => {
+  touchTest.use({ deviceScaleFactor: 1.5 });
+  touchTest(
+    "场景胶囊保留32视觉高度与44触控命中，换行不侵入相邻项",
+    async ({ page }) => {
+      for (const width of [700, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/");
+        const pills = page.locator(".start-scenario-pill");
+        for (const pill of await pills.all()) {
+          await pill.scrollIntoViewIfNeeded();
+          expect((await pill.boundingBox())!.height).toBe(32);
+          expect(
+            await pill.evaluate((element) => {
+              const rect = element.getBoundingClientRect();
+              const x = rect.x + rect.width / 2;
+              const y = rect.y + rect.height / 2;
+              return [-21.5, -21, 0, 21, 21.5].every((offset) =>
+                element.contains(document.elementFromPoint(x, y + offset)),
+              );
+            }),
+          ).toBe(true);
+        }
+        await pills.nth(4).click();
+        await expect(pills.nth(4)).toHaveAttribute("aria-pressed", "true");
+        await expect(
+          page.getByLabel("创作提示词", { exact: true }),
+        ).toHaveValue(/二次元机能风女主角设定套图/);
+      }
+    },
+  );
+});
+
 test("开始创作首页、目录页和项目行操作保持真实状态", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("region", { name: "开始创作" })).toBeVisible();
+  await expect(page.locator(".start-recent-section")).toHaveCount(0);
   await expect(page.getByRole("region", { name: "无限画布" })).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "开始创作", exact: true }),
@@ -376,6 +564,18 @@ test("首页发现 tabs 与 panel 语义关联并支持方向键切换", async (
   await skill.press("ArrowLeft");
   await expect(inspiration).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#start-panel-inspiration")).toBeVisible();
+  await inspiration.press("ArrowLeft");
+  await expect(skill).toHaveAttribute("aria-selected", "true");
+  await expect(skill).toBeFocused();
+  await skill.press("ArrowRight");
+  await expect(inspiration).toHaveAttribute("aria-selected", "true");
+  await expect(inspiration).toBeFocused();
+  await inspiration.press("End");
+  await expect(skill).toHaveAttribute("aria-selected", "true");
+  await expect(skill).toBeFocused();
+  await skill.press("Home");
+  await expect(inspiration).toHaveAttribute("aria-selected", "true");
+  await expect(inspiration).toBeFocused();
 });
 
 test("首页灵感卡片悬停和焦点状态保持可见层级", async ({ page }) => {
@@ -425,18 +625,18 @@ test("首页工具栏的操作项保持在各自分组边界内", async ({ page 
   );
 });
 
-test("桌面首页输入框匹配 Pen 主稿尺寸", async ({ page }) => {
+test("桌面首页输入框默认宽高对齐当前 Pen，保留自然增长", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const composer = page.locator('[data-pencil-node="cmpf_5d"]');
+  const composer = page.locator('.start-composer[data-pencil-node="na0X3"]');
   await expect(composer).toBeVisible();
   expect(await composer.boundingBox()).toMatchObject({
-    width: 736,
-    height: 152,
+    width: 760,
+    height: 140,
   });
   await expect(composer.getByRole("textbox", { name: "创作提示词" })).toHaveCSS(
     "height",
-    "48px",
+    "64px",
   );
 });
 

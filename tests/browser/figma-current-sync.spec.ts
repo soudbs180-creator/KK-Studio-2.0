@@ -178,15 +178,14 @@ for (const width of [390, 1099, 1920]) {
   });
 }
 
-test("Figma首页三封面和设计字体实际加载", async ({ page }, info) => {
+test("Pen首页四封面和Noto字体实际加载", async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   expect(
     await page.evaluate(() =>
       Array.from(document.fonts).some(
-        (font) =>
-          font.family === "Source Han Sans CN VF" && font.status === "loaded",
+        (font) => font.family === "Noto Sans SC" && font.status === "loaded",
       ),
     ),
   ).toBe(true);

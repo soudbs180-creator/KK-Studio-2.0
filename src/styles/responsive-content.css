@@ -194,7 +194,8 @@
   }
   .settings-panel
     input:not([type="checkbox"]):not([type="file"]):not([type="radio"]):not(
-      .kk-input__field
+      .kk-input__field,
+      .settings-stepper-input
     ),
   .settings-panel select {
     min-height: var(--kk-control-h-lg);
@@ -358,6 +359,9 @@
   }
   .settings-row-control {
     max-width: 46%;
+  }
+  .settings-row-control:has(.settings-stepper-wrap) {
+    max-width: none;
   }
   .settings-row-control .settings-select {
     max-width: 100%;

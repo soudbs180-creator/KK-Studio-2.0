@@ -7,7 +7,7 @@ import {
   type DemoResult,
   type NodeEditingProps,
 } from "../../domain/canvasItems";
-import UiIcon from "../UiIcon";
+import CanvasCardHeader from "./CanvasCardHeader";
 import DemoMediaPreview from "./DemoMediaPreview";
 import CreationComposer from "./CreationComposer";
 import {
@@ -60,7 +60,6 @@ export default function DemoResultNode(props: {
     item.kind === "image"
       ? result?.poster || result?.src || item.preview
       : undefined;
-  const imageResult = item.kind === "image" && Boolean(imageSource);
   const restoredImage = useRef<HTMLImageElement>(null);
   const reportContentReady = useCanvasMediaContent(
     restoredImage,
@@ -90,112 +89,111 @@ export default function DemoResultNode(props: {
     <>
       <article
         ref={card}
-        className="demo-result-node"
+        className="canvas-media-card"
         data-kind={item.kind}
+        data-pencil-node={
+          { image: "PwdAj", video: "ZrUy7", audio: "QBdP4", text: "xbkrQ" }[
+            item.kind
+          ]
+        }
         data-source={result?.source}
         data-generation-state={item.generationStatus}
       >
-        <header className={imageResult ? "image-card-caption" : undefined}>
-          <span className="demo-type">
-            <UiIcon name={item.kind} />
-            {CANVAS_KIND_LABELS[item.kind]}
-          </span>
-          <span className="demo-badge">
-            {previewError
-              ? "预览不可用"
-              : activeGeneration
-                ? activeTask?.status === "queued"
-                  ? "等待生成"
-                  : "正在生成"
-                : unresolved
-                  ? "结果未恢复"
-                  : result
-                    ? result.source === "provider"
-                      ? "已生成"
-                      : result.source === "local"
-                        ? "本地素材"
-                        : "示范素材"
-                    : "前端草稿"}
-          </span>
-        </header>
-        <h3 className={imageResult ? "image-card-name" : undefined}>
-          {item.title}
-        </h3>
-        {hasResultContent && result ? (
-          <>
-            <ResultPreview
-              artboard={
-                item.layeredImage?.sourceAssetId === item.assetId
-                  ? item.layeredImage?.artboard
-                  : undefined
-              }
-              result={result}
-              title={item.title}
-              onPreview={openPreview}
-              mediaWidth={item.mediaWidth}
-              mediaHeight={item.mediaHeight}
-              onContentReadyChange={editing?.onContentReadyChange}
-              previewError={previewError}
-              onPreviewError={setPreviewError}
-              onDimensions={(mediaWidth, mediaHeight) =>
-                onChange({ mediaWidth, mediaHeight })
-              }
-            />
-            {!imageResult && (
-              <p className="demo-description">{result.description}</p>
-            )}
-          </>
-        ) : imageSource ? (
-          <div className="demo-result-preview is-image">
-            <img
-              ref={restoredImage}
-              src={imageSource}
-              alt={item.title}
-              draggable={false}
-              onLoad={(event) => {
-                if (reportContentReady()) setPreviewError(false);
-                const { naturalWidth: w, naturalHeight: h } =
-                  event.currentTarget;
-                if (
-                  w > 1 &&
-                  h > 1 &&
-                  (item.mediaWidth !== w || item.mediaHeight !== h)
-                )
-                  onChange({ mediaWidth: w, mediaHeight: h });
-              }}
-              onError={() => {
-                editing?.onContentReadyChange?.(false);
-                setPreviewError(true);
-              }}
-            />
-            <p role="status">
-              {previewError
-                ? "原件预览不可用，请到任务记录核对并恢复原件。"
-                : activeGeneration
-                  ? "图片任务处理中，当前原件预览已保留。"
-                  : "图片结果尚未恢复，已保留当前原件预览。"}
-            </p>
-          </div>
-        ) : activeGeneration ? (
-          <div className="demo-result-pending" role="status">
-            <span className="demo-pending-spinner" aria-hidden="true" />
-            <strong>
-              {activeTask?.status === "queued" ? "等待生成" : "正在生成"}
-            </strong>
-            <p>
-              {editing?.generationActive
-                ? "正在等待生成结果，可在来源卡片停止等待。"
-                : `${CANVAS_KIND_LABELS[item.kind]}任务尚未结束，请在任务记录查看进度。`}
-            </p>
-          </div>
-        ) : (
-          <div className="demo-result-pending" role="status">
-            <strong>{CANVAS_KIND_LABELS[item.kind]}结果尚未恢复</strong>
-            <p>
-              此卡片没有可用结果。请到任务记录核对状态，或返回来源卡片恢复。
-            </p>
-          </div>
-        )}
+        <CanvasCardHeader item={item}>
+          {previewError
+            ? "预览不可用"
+            : activeGeneration
+              ? activeTask?.status === "queued"
+                ? "等待生成"
+                : "正在生成"
+              : unresolved
+                ? "结果未恢复"
+                : result
+                  ? result.source === "provider"
+                    ? "已生成"
+                    : result.source === "local"
+                      ? "本地素材"
+                      : "示范素材"
+                  : "前端草稿"}
+        </CanvasCardHeader>
+        <div className="canvas-card-body">
+          {hasResultContent && result ? (
+            <>
+              <ResultPreview
+                artboard={
+                  item.layeredImage?.sourceAssetId === item.assetId
+                    ? item.layeredImage?.artboard
+                    : undefined
+                }
+                result={result}
+                title={item.title}
+                onPreview={openPreview}
+                mediaWidth={item.mediaWidth}
+                mediaHeight={item.mediaHeight}
+                onContentReadyChange={editing?.onContentReadyChange}
+                previewError={previewError}
+                editable={editing?.selected}
+                onTextChange={(text) =>
+                  onChange({ result: { ...result, text } })
+                }
+                onPreviewError={setPreviewError}
+                onDimensions={(mediaWidth, mediaHeight) =>
+                  onChange({ mediaWidth, mediaHeight })
+                }
+              />
+            </>
+          ) : imageSource ? (
+            <div className="demo-result-preview is-image">
+              <img
+                ref={restoredImage}
+                src={imageSource}
+                alt={item.title}
+                draggable={false}
+                onLoad={(event) => {
+                  if (reportContentReady()) setPreviewError(false);
+                  const { naturalWidth: w, naturalHeight: h } =
+                    event.currentTarget;
+                  if (
+                    w > 1 &&
+                    h > 1 &&
+                    (item.mediaWidth !== w || item.mediaHeight !== h)
+                  )
+                    onChange({ mediaWidth: w, mediaHeight: h });
+                }}
+                onError={() => {
+                  editing?.onContentReadyChange?.(false);
+                  setPreviewError(true);
+                }}
+              />
+              <p role="status">
+                {previewError
+                  ? "原件预览不可用，请到任务记录核对并恢复原件。"
+                  : activeGeneration
+                    ? "图片任务处理中，当前原件预览已保留。"
+                    : "图片结果尚未恢复，已保留当前原件预览。"}
+              </p>
+            </div>
+          ) : activeGeneration ? (
+            <div className="demo-result-pending" role="status">
+              <span className="demo-pending-spinner" aria-hidden="true" />
+              <strong>
+                {activeTask?.status === "queued" ? "等待生成" : "正在生成"}
+              </strong>
+              <p>
+                {editing?.generationActive
+                  ? "正在等待生成结果，可在来源卡片停止等待。"
+                  : `${CANVAS_KIND_LABELS[item.kind]}任务尚未结束，请在任务记录查看进度。`}
+              </p>
+            </div>
+          ) : (
+            <div className="demo-result-pending" role="status">
+              <strong>{CANVAS_KIND_LABELS[item.kind]}结果尚未恢复</strong>
+              <p>
+                此卡片没有可用结果。请到任务记录核对状态，或返回来源卡片恢复。
+              </p>
+            </div>
+          )}
+        </div>
         {open && result && (
           <DemoMediaPreview
             source={item}
