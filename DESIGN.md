@@ -181,7 +181,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: e348e94fd54a98a0757a10811dfcc4d40882f321aff3df008948e3ec25793ec9
+  sha256: 65cea1d31b4178ecd59512e5cc798c6ed6821493404becb67ddf885b37d2a0a8
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -2607,7 +2607,19 @@ x-kk-studio:
           value: 1480px
           important: false
         - property: --kk-task-workbench-height
-          value: 760px
+          value: 792px
+          important: false
+        - property: --kk-task-workbench-header-height
+          value: var(--kk-dimension-52)
+          important: false
+        - property: --kk-task-workbench-header-inset
+          value: var(--kk-layout-gutter-sm)
+          important: false
+        - property: --kk-task-workbench-title-size
+          value: var(--kk-font-body)
+          important: false
+        - property: --kk-task-workbench-title-line
+          value: var(--kk-line-body)
           important: false
         - property: --kk-task-queue-width
           value: 220px

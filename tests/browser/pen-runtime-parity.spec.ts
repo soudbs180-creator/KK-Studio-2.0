@@ -221,6 +221,12 @@ test("画布批次和工作台共享筛选任务，未知输出不提供重试",
   await panel.getByRole("button", { name: "关闭任务详情" }).click();
   await panel.getByRole("button", { name: "打开任务工作台" }).click();
   const workbench = page.getByTestId("task-workbench");
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await expect(workbench).toHaveCSS("height", "792px");
+  await expect(workbench.locator(".task-workbench-header")).toHaveCSS(
+    "height",
+    "52px",
+  );
   await expect(workbench.getByRole("searchbox")).toHaveValue("needs-receipt");
   await expect(
     workbench.getByRole("combobox", { name: "任务状态" }),

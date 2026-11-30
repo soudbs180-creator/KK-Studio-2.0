@@ -924,7 +924,11 @@
   --kk-toolbar-h: var(--kk-toolbar-height);
   /* Registered task workbench shell; selection cards are content, not standard buttons. */
   --kk-task-workbench-width: 1480px;
-  --kk-task-workbench-height: 760px;
+  --kk-task-workbench-height: 792px; /* Pencil Zbjui */
+  --kk-task-workbench-header-height: var(--kk-dimension-52); /* Pencil l9BMu */
+  --kk-task-workbench-header-inset: var(--kk-layout-gutter-sm);
+  --kk-task-workbench-title-size: var(--kk-font-body);
+  --kk-task-workbench-title-line: var(--kk-line-body);
   --kk-task-queue-width: 220px;
   /* Readable task popover from the 2026-10-10 UI review; shared HUD shell. */
   --kk-task-popover-width: 412px;

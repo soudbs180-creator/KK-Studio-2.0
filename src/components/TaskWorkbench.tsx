@@ -96,7 +96,7 @@ export default function TaskWorkbench({
       data-testid="task-workbench"
       data-pencil-node="Zbjui"
     >
-      <header className="task-workbench-header" data-pencil-node="ecq9a">
+      <header className="task-workbench-header" data-pencil-node="l9BMu">
         <div>
           <h2>任务工作台</h2>
           {project && <p>{project.name}</p>}
@@ -105,6 +105,7 @@ export default function TaskWorkbench({
           type="button"
           className="task-workbench-close kk-button kk-button--tertiary"
           aria-label="关闭任务工作台"
+          data-kk-action="tasks.close-workbench"
           onClick={onClose}
         >
           <UiIcon name="close" size={16} />

@@ -18,6 +18,7 @@
 ## 测试与证据
 
 - 浏览器：`task-workbench`、`task-intent`
+- Pen `Zbjui/l9BMu`：桌面完整工作台为 1480 × 792，标题栏 52 高。窄窗仍由视口限制，关闭后焦点返回画布任务入口。
 - 单测：`generationQueue`、`deliveryPolicy`
 
 ## 当前能力
