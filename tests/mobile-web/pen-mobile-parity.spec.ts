@@ -299,7 +299,7 @@ test("Pen 手机画布任务三档保留筛选，批次明细保持真实输出�
   await savedSnapshot(page, parseSnapshot(JSON.stringify(snapshot)));
   await page.goto("/mobile/canvas/pen-mobile-project");
   await button(page, "任务列表").tap();
-  let sheet = page.getByRole("dialog");
+  const sheet = page.getByRole("dialog");
   await expect(
     sheet.getByRole("button", { name: "展开批次列表" }),
   ).toBeVisible();
