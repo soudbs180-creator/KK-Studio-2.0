@@ -395,6 +395,12 @@
   /* Pen Co2by / KYIPR shared page header, excluding divider spacing. */
   --kk-project-library-header-height: 64px;
   --kk-project-resource-row-height: 52px;
+  --kk-project-import-menu-width: 21.25rem; /* Pencil KP8QG */
+  --kk-project-import-menu-inset: var(--kk-space-4);
+  --kk-project-import-menu-padding: var(--kk-space-3);
+  --kk-project-import-menu-gap: var(--kk-space-2);
+  --kk-project-import-menu-row-inset: var(--kk-space-4);
+  --kk-project-import-menu-radius: var(--kk-radius-menu);
   --kk-project-library-folder-height: 54px;
   --kk-project-library-cover-height: 156px;
   --kk-project-library-section-gap: 18px;

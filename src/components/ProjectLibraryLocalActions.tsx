@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import UiIcon from "./UiIcon";
 import { useDismissible } from "./useDismissible";
 import type { ProjectLibraryActions } from "../features/projects/index.ts";
@@ -22,6 +22,7 @@ export default function ProjectLibraryLocalActions({
   ) => void;
 }) {
   const [importOpen, setImportOpen] = useState(false);
+  const importOptionsId = useId();
   const importArea = useRef<HTMLDivElement>(null);
   const importTrigger = useRef<HTMLButtonElement>(null);
   useDismissible(
@@ -57,6 +58,7 @@ export default function ProjectLibraryLocalActions({
           data-kk-action="projects.import"
           ref={importTrigger}
           aria-expanded={importOpen}
+          aria-controls={importOpen ? importOptionsId : undefined}
           onClick={() => setImportOpen((open) => !open)}
         >
           <UiIcon name="upload" size={24} />
@@ -67,6 +69,7 @@ export default function ProjectLibraryLocalActions({
         </button>
         {importOpen && (
           <div
+            id={importOptionsId}
             className="project-library-import-options"
             role="group"
             aria-label="导入方式"
@@ -74,25 +77,31 @@ export default function ProjectLibraryLocalActions({
             <button
               type="button"
               className="ui-button"
-              disabled={uploading}
-              onClick={() => choose(onUpload)}
-            >
-              上传文件
-            </button>
-            <button
-              type="button"
-              className="ui-button"
+              data-kk-action="projects.open-local"
               disabled={nativeDisabled}
               onClick={() => choose(() => onOpenLocalWorkspace?.("directory"))}
             >
+              <UiIcon name="folder-open" size={24} />
               打开本地项目
             </button>
             <button
               type="button"
               className="ui-button"
+              data-kk-action="projects.upload"
+              disabled={uploading}
+              onClick={() => choose(onUpload)}
+            >
+              <UiIcon name="upload" size={24} />
+              上传文件
+            </button>
+            <button
+              type="button"
+              className="ui-button"
+              data-kk-action="projects.import-minimax"
               disabled={nativeDisabled}
               onClick={() => choose(() => onOpenLocalWorkspace?.("archive"))}
             >
+              <UiIcon name="package" size={24} />
               导入 MiniMax 导出包
             </button>
             {!onOpenLocalWorkspace && (

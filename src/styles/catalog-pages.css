@@ -803,21 +803,28 @@
   z-index: var(--kk-z-floating-panel);
   inset: 100% 0 auto auto;
   display: grid;
-  gap: var(--kk-workspace-small-gap);
-  width: min(16rem, calc(100vw - 2rem));
-  padding: var(--kk-workspace-gap);
-  border: var(--kk-border-width) solid var(--kk-border-default);
-  border-radius: var(--kk-workspace-control-radius);
-  background: var(--kk-bg-surface);
+  gap: var(--kk-project-import-menu-gap);
+  width: min(
+    var(--kk-project-import-menu-width),
+    calc(100vw - var(--kk-project-import-menu-inset) * 2)
+  );
+  padding: var(--kk-project-import-menu-padding);
+  border-radius: var(--kk-project-import-menu-radius);
+  background: var(--kk-bg-card);
   box-shadow: var(--ui-shadow);
 }
 .project-library-import-options .ui-button {
-  min-height: var(--kk-control-h-lg);
+  min-height: var(--kk-control-h-xl);
+  padding-inline: var(--kk-project-import-menu-row-inset);
+  gap: var(--kk-project-import-menu-gap);
   justify-content: flex-start;
   text-align: left;
 }
+.project-library-import-options .ui-button:not(:hover):not(:active) {
+  background: var(--kk-bg-surface);
+}
 .project-library-import-options small {
-  padding: var(--kk-workspace-gap);
+  padding: var(--kk-project-import-menu-gap) var(--kk-project-import-menu-row-inset);
   color: var(--kk-text-secondary);
   font-size: var(--kk-workspace-caption-font);
 }

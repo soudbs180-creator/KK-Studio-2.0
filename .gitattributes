@@ -9,3 +9,5 @@ src-tauri/gen/schemas/windows-schema.json text eol=lf
 # Keep canonical Pencil design source and runtime token registry LF-exact across all checkouts.
 design/kk-design.pen text eol=lf
 src/styles/tokens.css text eol=lf
+# Keep the rules byte budget stable across Windows checkouts.
+AGENTS.md text eol=lf

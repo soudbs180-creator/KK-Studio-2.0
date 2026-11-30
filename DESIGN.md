@@ -181,7 +181,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: 11299430902dbbb5f9f02e6d0debea3e627cc925d7a67c991fdf313ce4e236b6
+  sha256: e348e94fd54a98a0757a10811dfcc4d40882f321aff3df008948e3ec25793ec9
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -1169,6 +1169,24 @@ x-kk-studio:
         - property: --kk-project-resource-row-height
           value: 52px
           important: false
+        - property: --kk-project-import-menu-width
+          value: 21.25rem
+          important: false
+        - property: --kk-project-import-menu-inset
+          value: var(--kk-space-4)
+          important: false
+        - property: --kk-project-import-menu-padding
+          value: var(--kk-space-3)
+          important: false
+        - property: --kk-project-import-menu-gap
+          value: var(--kk-space-2)
+          important: false
+        - property: --kk-project-import-menu-row-inset
+          value: var(--kk-space-4)
+          important: false
+        - property: --kk-project-import-menu-radius
+          value: var(--kk-radius-menu)
+          important: false
         - property: --kk-project-library-folder-height
           value: 54px
           important: false
@@ -1714,6 +1732,12 @@ x-kk-studio:
           important: false
         - property: --kk-canvas-view-weight
           value: var(--kk-font-weight-body-strong)
+          important: false
+        - property: --kk-canvas-comparison-overlay
+          value: color-mix(in srgb, var(--kk-bg-app) 55%, transparent)
+          important: false
+        - property: --kk-canvas-comparison-overlay-text
+          value: var(--kk-text-primary)
           important: false
         - property: --kk-canvas-nav-control
           value: var(--kk-control-h-md)
@@ -2580,7 +2604,7 @@ x-kk-studio:
           value: var(--kk-toolbar-height)
           important: false
         - property: --kk-task-workbench-width
-          value: 1100px
+          value: 1480px
           important: false
         - property: --kk-task-workbench-height
           value: 760px
