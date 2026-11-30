@@ -233,6 +233,7 @@ export default function AgentComposer({
         onSelect={(id) => void addCanvasImage(id)}
       />
       {cloneElement(composer, {
+        variant: "agent",
         input,
         onInputChange: update,
         onAttachmentRoleChange: (id, role) =>

@@ -17,6 +17,7 @@ import type { ModelSelection } from "../features/models/index.ts";
 import type { SkillRecord } from "../features/skills/index.ts";
 
 export default function ConversationComposer({
+  variant = "direct",
   input,
   onInputChange,
   onAttachmentRoleChange,
@@ -47,6 +48,7 @@ export default function ConversationComposer({
   onVoiceStatus,
   voiceSessionKey,
 }: {
+  variant?: "direct" | "agent";
   input: string;
   onInputChange: (value: string) => void;
   onAttachmentRoleChange?: (id: string, slot: CanvasReferenceSlot) => void;
@@ -101,7 +103,8 @@ export default function ConversationComposer({
     <form
       ref={formRef}
       className="chat-composer composer-surface"
-      data-pencil-node="cmpf_3y"
+      data-chat-composer={variant}
+      data-pencil-node={variant === "agent" ? "cmpf_3z" : "Qq6DS"}
       onSubmit={async (e) => {
         e.preventDefault();
         if (
@@ -149,6 +152,7 @@ export default function ConversationComposer({
         }}
       />
       <ConversationActions
+        pencilNode={variant === "agent" ? "cmpf_45" : "mRXlS"}
         actionsRef={actionsRef}
         fileInput={fileInput}
         onAddFiles={onAddFiles}

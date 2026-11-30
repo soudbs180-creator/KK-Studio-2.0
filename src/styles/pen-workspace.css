@@ -952,20 +952,6 @@ body:has(.workspace-panel-host:not([hidden], [data-docked="true"]))
       var(--kk-workspace-pad) + var(--kk-border-width-focus)
     );
   }
-  .conversation-panel .agent-composer-region .chat-composer {
-    width: 100%;
-    max-width: none;
-    min-height: var(--kk-canvas-browser-switch-w);
-    height: auto;
-    margin: 0;
-    padding: calc(var(--kk-workspace-row-gap) - var(--kk-border-width));
-    border: var(--kk-border-width) solid var(--kk-border-default);
-    border-radius: var(--kk-conversation-panel-radius);
-    background-color: var(--kk-bg-input);
-  }
-  .conversation-panel .agent-composer-region .chat-composer .composer-toolbar {
-    margin-top: var(--kk-workspace-row-gap);
-  }
 }
 
 @media (min-width: 58rem) {

@@ -9,6 +9,7 @@ import type { SkillRecord } from "../features/skills/index.ts";
 import AgentActionButton, { type AgentActionState } from "./AgentActionButton";
 
 export default function ConversationActions({
+  pencilNode,
   actionsRef,
   fileInput,
   onAddFiles,
@@ -47,6 +48,7 @@ export default function ConversationActions({
   onAgentPause,
   onAgentResume,
 }: {
+  pencilNode: string;
   actionsRef: RefObject<HTMLDivElement>;
   fileInput: RefObject<HTMLInputElement>;
   onAddFiles: (files: FileList | null) => void;
@@ -100,7 +102,7 @@ export default function ConversationActions({
     <div
       className="composer-toolbar"
       ref={actionsRef}
-      data-pencil-node="cmpf_3y"
+      data-pencil-node={pencilNode}
     >
       <button
         type="button"

@@ -126,10 +126,22 @@ for (const width of [390, 1099, 1920]) {
     });
     const composer = await chat(page);
     await sameRow(composer, "codex");
+    if (width === 1920) {
+      await expect(composer).toHaveAttribute("data-pencil-node", "cmpf_3z");
+      await expect(composer).toHaveCSS("width", "440px");
+      await expect(composer).toHaveCSS("height", "140px");
+      await expect(composer.getByRole("textbox")).toHaveCSS("height", "64px");
+    }
     await openConversationOptions(page);
     await page.getByLabel("执行方式").selectOption("direct");
     await expect(composer.locator(".chat-model-name")).toHaveText(longModel);
     await sameRow(composer, "direct-long-name");
+    if (width === 1920) {
+      await expect(composer).toHaveAttribute("data-pencil-node", "Qq6DS");
+      await expect(composer).toHaveCSS("width", "440px");
+      await expect(composer).toHaveCSS("height", "132px");
+      await expect(composer.getByRole("textbox")).toHaveCSS("height", "56px");
+    }
     await page.screenshot({
       path: test.info().outputPath(`toolbar-${width}.png`),
     });

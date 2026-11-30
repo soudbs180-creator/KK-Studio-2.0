@@ -53,6 +53,7 @@
   --kk-dimension-19: 19px;
   /* 2026-11-09 Figma ZiadpErDoFweCjG3uHjkM3 frames that are not on the 4px scale. */
   --kk-dimension-13: 13px; /* home composer inset, 712:77477 */
+  --kk-dimension-56: 56px; /* Pencil Gf1t4 */
   --kk-dimension-52: 52px; /* settings stepper value track, 655:142643 */
   --kk-dimension-134: 134px; /* settings stepper, 655:142641 */
   --kk-dimension-152: 152px; /* read-protection toast height, 655:141126 */
@@ -629,6 +630,11 @@
   --kk-conversation-panel-inset: var(--kk-space-4);
   --kk-conversation-panel-padding: var(--kk-space-4); /* Pen WQFOz pad 16 */
   --kk-conversation-panel-gap: var(--kk-space-3);
+  --kk-chat-composer-padding: var(--kk-space-3);
+  --kk-chat-composer-gap: var(--kk-space-2);
+  --kk-chat-composer-radius: var(--kk-radius-menu);
+  --kk-chat-composer-direct-text-height: var(--kk-dimension-56);
+  --kk-chat-composer-agent-text-height: var(--kk-dimension-64);
   --kk-conversation-panel-radius: var(--kk-radius-lg);
 
   --kk-button-h-xs: var(--kk-space-4);

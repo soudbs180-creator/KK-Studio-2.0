@@ -181,7 +181,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: 65cea1d31b4178ecd59512e5cc798c6ed6821493404becb67ddf885b37d2a0a8
+  sha256: 4d8ec1d8a5cd526fe1dc30e32acf62387e5f81328a7e16272ebc7ebcba0985b3
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -269,6 +269,9 @@ x-kk-studio:
           important: false
         - property: --kk-dimension-13
           value: 13px
+          important: false
+        - property: --kk-dimension-56
+          value: 56px
           important: false
         - property: --kk-dimension-52
           value: 52px
@@ -1810,6 +1813,21 @@ x-kk-studio:
           important: false
         - property: --kk-conversation-panel-gap
           value: var(--kk-space-3)
+          important: false
+        - property: --kk-chat-composer-padding
+          value: var(--kk-space-3)
+          important: false
+        - property: --kk-chat-composer-gap
+          value: var(--kk-space-2)
+          important: false
+        - property: --kk-chat-composer-radius
+          value: var(--kk-radius-menu)
+          important: false
+        - property: --kk-chat-composer-direct-text-height
+          value: var(--kk-dimension-56)
+          important: false
+        - property: --kk-chat-composer-agent-text-height
+          value: var(--kk-dimension-64)
           important: false
         - property: --kk-conversation-panel-radius
           value: var(--kk-radius-lg)

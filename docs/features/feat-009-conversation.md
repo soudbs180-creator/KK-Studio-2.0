@@ -27,6 +27,8 @@
 
 ## 测试与证据
 
+- 桌面对话输入表面对应 Pencil Qq6DS（直连 132 高）与 cmpf_3z（Agent 140 高）。两者按侧栏内容宽度排布，附件与窄窗换行按内容增高。
+
 - tests/browser/creation-flow.spec.ts、tests/browser/unified-image-command.spec.ts。
 - T4 的统一图片入口验证；[本轮勘误](../changes/2026-09-21-text-and-rule-audit/verification.md)。
 
