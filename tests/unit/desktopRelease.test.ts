@@ -448,6 +448,7 @@ test("contract source and manifests invalidate desktop releases without hashing 
   const contracts = path.join(root, "packages", "creation-contracts");
   fs.mkdirSync(contracts, { recursive: true });
   for (const [name, initial, changed] of [
+    ["MODULE.md", "# Contracts", "# Updated public interfaces"],
     [
       "capability.ts",
       "export type Capability = string",
@@ -481,6 +482,24 @@ test("contract source and manifests invalidate desktop releases without hashing 
   assert.notEqual(fingerprintDesktopInputs(root), before);
   fs.rmSync(added);
   assert.equal(fingerprintDesktopInputs(root), before);
+});
+
+test("desktop receipts expire when a bundled catalog changes", (t) => {
+  const { root } = fixture(t);
+  for (const name of [
+    "local-model-packages.json",
+    "modules.json",
+    "oss-attributions.json",
+  ]) {
+    const input = path.join(root, "config", name);
+    fs.writeFileSync(input, "{}");
+    writeDesktopReleaseReceipt(root);
+    assert.equal(inspectDesktopRelease(root).reason, "current");
+    const originalTime = fs.statSync(input);
+    fs.writeFileSync(input, '{"updated":true}');
+    fs.utimesSync(input, originalTime.atime, originalTime.mtime);
+    assert.equal(inspectDesktopRelease(root).reason, "unverified", name);
+  }
 });
 
 test("desktop release identity rejects linked contract sources", (t) => {

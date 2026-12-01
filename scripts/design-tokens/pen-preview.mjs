@@ -1,23 +1,12 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { fingerprintInputs } from "../windows/desktop-release-identity.mjs";
+import {
+  fingerprintInputs,
+  RENDERER_INPUTS,
+} from "../windows/desktop-release-identity.mjs";
 import { CANONICAL_PEN } from "./pen-sync.mjs";
 
-const UI_INPUTS = [
-  "src",
-  "public",
-  "packages/creation-contracts",
-  "config/platform-versions.json",
-  "index.html",
-  "package.json",
-  "package-lock.json",
-  "scripts/build-presentation.mjs",
-  "scripts/design-tokens/pen-preview.mjs",
-  "scripts/windows/desktop-release-identity.mjs",
-  "tsconfig.json",
-  "vite.config.ts",
-];
 const PEN_META = "kk-pen-sha256";
 const SOURCE_META = "kk-ui-source-sha256";
 
@@ -62,7 +51,7 @@ export function inspectPenPreview(root, outDir = "dist") {
   return {
     ...result,
     status:
-      result.builtSourceSha256 === fingerprintInputs(root, UI_INPUTS)
+      result.builtSourceSha256 === fingerprintInputs(root, RENDERER_INPUTS)
         ? "inputs-current"
         : "source-changed",
   };
@@ -84,7 +73,7 @@ export function penPreviewFreshness() {
       if (!isBuild) return;
       builtPenSha256 = savedPenSha(root);
       if (!builtPenSha256) this.error(`Missing ${CANONICAL_PEN}`);
-      builtSourceSha256 = fingerprintInputs(root, UI_INPUTS);
+      builtSourceSha256 = fingerprintInputs(root, RENDERER_INPUTS);
     },
     transformIndexHtml() {
       if (!isBuild) return;
@@ -99,7 +88,7 @@ export function penPreviewFreshness() {
     generateBundle() {
       if (
         builtPenSha256 !== savedPenSha(root) ||
-        builtSourceSha256 !== fingerprintInputs(root, UI_INPUTS)
+        builtSourceSha256 !== fingerprintInputs(root, RENDERER_INPUTS)
       ) {
         this.error(
           "Pen or UI sources changed during the build. Run npm run build again.",

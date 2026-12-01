@@ -52,6 +52,21 @@ test("preview serves only a build of the saved Pen and current UI inputs", async
   assert.match(original, /name="kk-pen-sha256" content="[0-9a-f]{64}"/);
   assert.match(original, /name="kk-ui-source-sha256" content="[0-9a-f]{64}"/);
 
+  for (const relative of [
+    "config/local-model-packages.json",
+    "config/modules.json",
+    "config/oss-attributions.json",
+    "packages/creation-contracts/MODULE.md",
+  ]) {
+    const input = path.join(root, relative);
+    fs.mkdirSync(path.dirname(input), { recursive: true });
+    fs.writeFileSync(input, relative.endsWith(".json") ? "{}" : "# Contracts");
+    assert.equal(status(), "source-changed", relative);
+    assert.equal((await load()).status, 409);
+    await buildCandidate();
+    assert.equal(status(), "inputs-current", relative);
+  }
+
   const originalStyleTime = fs.statSync(style);
   fs.writeFileSync(style, "body { margin: 2px; }");
   fs.utimesSync(style, originalStyleTime.atime, originalStyleTime.mtime);

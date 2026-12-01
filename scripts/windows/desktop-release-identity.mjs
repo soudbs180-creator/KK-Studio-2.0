@@ -17,11 +17,10 @@ export const RELEASE_RECEIPT = path.join(
   "kk-design.build-receipt.json",
 );
 
-export const RELEASE_INPUTS = [
+export const RENDERER_INPUTS = [
   "src",
   path.join("packages", "creation-contracts"),
   "public",
-  "dist",
   "index.html",
   "package.json",
   "package-lock.json",
@@ -29,9 +28,19 @@ export const RELEASE_INPUTS = [
   "tsconfig.app.json",
   "tsconfig.node.json",
   "vite.config.ts",
-  path.join("design", "kk-design.pen"),
+  path.join("scripts", "build-presentation.mjs"),
   path.join("scripts", "design-tokens", "pen-preview.mjs"),
+  path.join("scripts", "windows", "desktop-release-identity.mjs"),
+  path.join("config", "local-model-packages.json"),
+  path.join("config", "modules.json"),
+  path.join("config", "oss-attributions.json"),
   path.join("config", "platform-versions.json"),
+];
+
+export const RELEASE_INPUTS = [
+  ...RENDERER_INPUTS,
+  "dist",
+  path.join("design", "kk-design.pen"),
   path.join("vendor", "canvas-agent", "src"),
   path.join("vendor", "canvas-agent", "agent-instructions.md"),
   path.join("vendor", "canvas-agent", "package.json"),
@@ -202,6 +211,7 @@ function appendInputEntries(projectRoot, relativePath, entries) {
       ![
         "package.json",
         "package-lock.json",
+        "MODULE.md",
         "plugin-manifest.schema.json",
         "tsconfig.json",
       ].includes(entry)
