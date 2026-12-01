@@ -1,4 +1,9 @@
 // Public contract entry for feature: creation
+export {
+  archiveRequirementSheet,
+  isRequirementSheet,
+  prepareRequirementInput,
+} from "./requirementSheet.ts";
 export { clearAssetPreviews, loadAssetPreview } from "./assetPreview.ts";
 export { openNativeCanvasPdf } from "./nativeAssetAdapter.ts";
 export {

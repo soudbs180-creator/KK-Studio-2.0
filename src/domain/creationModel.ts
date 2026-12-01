@@ -1648,16 +1648,27 @@ export function createProject(input: CreateProjectInput): CreationProject {
     updatedAt: now,
     generationStatus: codex ? undefined : "pending",
   };
+  const items: CanvasCollectionItem[] = [
+    item,
+    ...(input.requirementSheets ?? []).map((sheet) => ({
+      id: id + "-" + sheet.assetId,
+      kind: "file" as const,
+      title: sheet.name,
+      assetId: sheet.assetId,
+      description: "需求表原件",
+      updatedAt: now,
+    })),
+  ];
   return {
     id,
-    canvas: createProjectCanvas([item]),
+    canvas: createProjectCanvas(items),
     name: input.prompt.trim().replace(/\s+/g, " ").slice(0, 32) || "未命名项目",
     nameSource: "auto",
     kind: input.kind,
     prompt: input.prompt,
     model: input.model,
     attachments: input.attachments.map((attachment) => ({ ...attachment })),
-    items: [item],
+    items,
     messages: [
       {
         id: `${id}-message`,

@@ -9,6 +9,8 @@
 
 ## 0. Agent 读写契约（必遵守）
 
+首页创建项目时，CSV 需求表从本地原件读取，按行列进入本次任务提示词。产品图沿参考图链提交，项目画布的文件卡保留需求表原件。首张主图的 SVG 构图、生成与成品归档仍待联合验收。
+
 1. **必读**：涉及产品进度、能力是否可用、或改 FEAT/界面/网关链路时，先读本文件（再读目标 `MODULE.md`）。
 2. **必更 registry**：能力状态变更只改 `docs/features/features.registry.json` + 对应 `feat-*.md`（既有门禁）。
 3. **必刷快照**：改完 registry 后执行 `npm run features:write`（同时刷新功能看板与本文件进度块）；`features:check` / `lint` / `verify` 会拦过期快照。
@@ -85,6 +87,7 @@
 | FEAT-052 | 本地模型商店与统一网关路由 | PARTIAL（进行中） | backend |
 
 <!-- CONTROL-FLOW-PROGRESS:END -->
+
 
 
 

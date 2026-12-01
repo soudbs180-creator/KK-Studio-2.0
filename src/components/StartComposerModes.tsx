@@ -6,6 +6,7 @@ import {
   getGenerationUiState,
 } from "../domain/uiGovernance";
 import type { CreationDraft } from "../features/creation/index.ts";
+import { isRequirementSheet } from "../features/creation/index.ts";
 import UiIcon from "./UiIcon";
 
 export function StartModePicker({
@@ -130,7 +131,9 @@ export function homeGenerationGate({
   const serviceReady =
     usesCodex || Boolean(selection.connectionId) || modelConfigured;
   const uiState = getGenerationUiState({
-    prompt: draft.prompt,
+    prompt:
+      draft.prompt.trim() ||
+      (draft.attachments.some(isRequirementSheet) ? "需求表" : ""),
     inputValid: !readingFiles,
     modelConfigured: serviceReady,
     quotaAvailable: true,
@@ -146,12 +149,12 @@ export function homeGenerationGate({
     countReason,
     submitDisabled:
       submitting ||
-      (usesCodex && Boolean(attachmentError)) ||
+      Boolean(attachmentError) ||
       Boolean(privacyReason) ||
       Boolean(countReason) ||
       !canSubmitGeneration(uiState),
     disabledReason:
-      (usesCodex ? attachmentError : undefined) ??
+      attachmentError ??
       privacyReason ??
       countReason ??
       getDisabledReason(uiState),

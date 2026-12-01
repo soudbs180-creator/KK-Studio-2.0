@@ -144,6 +144,8 @@ export interface CreationDraft {
 }
 
 export interface CreateProjectInput {
+  /** Local document originals used to prepare this project's brief. */
+  requirementSheets?: { name: string; assetId: string }[];
   media?: CreationMedia;
   imageCapability?: import("./imageCapability.ts").ImageCapabilitySpec;
   modelSelection?: ModelSelection;

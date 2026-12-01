@@ -128,6 +128,103 @@ function activeDraft(project: CreationProject) {
   return project.chats![project.activeChatId!].draft;
 }
 
+test("首页需求表超出任务输入上限时保留草稿，移除后可重试", async ({ page }) => {
+  const agent = await startAgentServer("idle");
+  try {
+    await seed(page, agent.url);
+    await page.goto("/");
+    const prompt = "按真实文案生成";
+    await page.getByLabel("创作提示词").fill(prompt);
+    await page.locator(".start-composer input[type=file]").setInputFiles({
+      name: "长表.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("文案\r\n" + "A".repeat(4000)),
+    });
+    const remove = page.getByRole("button", { name: "移除素材 长表.csv" });
+    await expect(remove).toBeVisible();
+    const submit = page.getByRole("button", {
+      name: "开始创建项目",
+      exact: true,
+    });
+    await submit.click();
+    await expect(page.getByText(/提示词与需求表合计超过/)).toBeVisible();
+    expect(agent.turns).toHaveLength(0);
+    expect((await snapshot(page)).projects).toHaveLength(0);
+    await expect(page.getByLabel("创作提示词")).toHaveValue(prompt);
+    await remove.click();
+    await submit.click();
+    await expect.poll(() => agent.turns.length).toBe(1);
+    expect(agent.turns[0].prompt).not.toContain("长表.csv");
+  } finally {
+    await agent.close();
+  }
+});
+
+test("首页从重开的 CSV 需求表与产品图提交，项目保留原件", async ({ page }) => {
+  const agent = await startAgentServer("idle");
+  try {
+    await seed(page, agent.url);
+    await page.goto("/");
+    const csv =
+      '\uFEFF型号,市场文案,尺寸\r\n0007,"Quiet, even at night",1600×1600\r\n';
+    await page.locator(".start-composer input[type=file]").setInputFiles([
+      { name: "功能需求.csv", mimeType: "text/csv", buffer: Buffer.from(csv) },
+      {
+        name: "产品.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(pixel, "base64"),
+      },
+    ]);
+    await expect
+      .poll(async () => (await snapshot(page)).homeDraft.attachments.length)
+      .toBe(2);
+    await page.reload();
+    await expect(
+      page.getByRole("button", { name: "移除素材 功能需求.csv" }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "开始创建项目", exact: true })
+      .click();
+    await expect.poll(() => agent.turns.length).toBe(1);
+    expect(agent.turns[0].prompt).toContain(
+      '["0007","Quiet, even at night","1600×1600"]',
+    );
+    expect(agent.turns[0].attachments).toMatchObject([
+      { name: "产品.png", dataUrl: "data:image/png;base64," + pixel },
+    ]);
+    const saved = (await snapshot(page)).projects[0];
+    const fileCard = saved.items.find((item) => item.kind === "file");
+    expect(fileCard).toMatchObject({
+      title: "功能需求.csv",
+      assetId: expect.stringMatching(/^asset-/),
+    });
+    expect(
+      await page.evaluate(async (id) => {
+        const db = await new Promise<IDBDatabase>((resolve, reject) => {
+          const request = indexedDB.open("kk-studio-assets");
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        try {
+          const blob = await new Promise<Blob>((resolve, reject) => {
+            const request = db
+              .transaction("blobs")
+              .objectStore("blobs")
+              .get(id!);
+            request.onsuccess = () => resolve(request.result.blob);
+            request.onerror = () => reject(request.error);
+          });
+          return Array.from(new Uint8Array(await blob.arrayBuffer()));
+        } finally {
+          db.close();
+        }
+      }, fileCard?.assetId),
+    ).toEqual([...Buffer.from(csv)]);
+  } finally {
+    await agent.close();
+  }
+});
+
 async function attachHomeRuntime(page: Page) {
   await test.info().attach("home-recovery-runtime", {
     body: JSON.stringify(

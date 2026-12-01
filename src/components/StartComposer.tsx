@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import UiIcon from "./UiIcon";
 import { Button } from "./ui";
 import type { CreationDraft } from "../features/creation/index.ts";
+import { useStartProjectSubmission } from "./useStartProjectSubmission";
 import {
   homeModelSelection,
   homeDraftForSelection,
@@ -58,8 +59,11 @@ export default function StartComposer({
   const selection = homeModelSelection(draft);
   const usesCodex = selection.source !== "api";
   const model = selection.model;
-  const submittingRef = useRef(false);
-  const [submitting, setSubmitting] = useState(false);
+  const { submitting, submitDraft } = useStartProjectSubmission(
+    draft,
+    onSubmit,
+    setStatus,
+  );
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
   const [phone, setPhone] = useState(
     () =>
@@ -81,16 +85,13 @@ export default function StartComposer({
   }
   const { fileInput, addFiles, readingFiles } = useConversationAttachments({
     draftKey: "home",
+    allowRequirementSheets: true,
     attachments: draft.attachments,
     onChange: (attachments) => commit({ attachments }),
     onStatus: setStatus,
-    ...(usesCodex
-      ? {
-          maxAttachments: 6,
-          strictBatch: true,
-          onImportState: setAttachmentError,
-        }
-      : {}),
+    maxAttachments: usesCodex ? 6 : 4,
+    strictBatch: true,
+    onImportState: setAttachmentError,
   });
   const { uiState, countReason, submitDisabled, disabledReason } =
     homeGenerationGate({
@@ -102,17 +103,6 @@ export default function StartComposer({
       submitting,
       attachmentError,
     });
-  async function submitDraft(input: CreationDraft): Promise<void> {
-    if (submittingRef.current) return;
-    submittingRef.current = true;
-    setSubmitting(true);
-    try {
-      await onSubmit(input);
-    } finally {
-      submittingRef.current = false;
-      setSubmitting(false);
-    }
-  }
   function submit(): void {
     if (submitDisabled) {
       setStatus(disabledReason ?? "当前无法提交，请检查创作设置。");
@@ -202,7 +192,7 @@ export default function StartComposer({
             <input
               ref={fileInput}
               type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif"
+              accept="image/png,image/jpeg,image/webp,image/gif,.csv"
               multiple
               hidden
               onChange={(event) => {

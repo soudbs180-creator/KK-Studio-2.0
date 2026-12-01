@@ -17,6 +17,7 @@ export default function useConversationAttachments({
   onStatus,
   maxAttachments = 4,
   strictBatch = false,
+  allowRequirementSheets = false,
   onImportState,
 }: {
   /** Prevent a FileReader callback from committing into a different project. */
@@ -26,6 +27,7 @@ export default function useConversationAttachments({
   onStatus: (status: string) => void;
   maxAttachments?: number;
   strictBatch?: boolean;
+  allowRequirementSheets?: boolean;
   onImportState?: (error: string | null) => void;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
@@ -78,12 +80,13 @@ export default function useConversationAttachments({
       const batch = Array.from(files);
       const invalid = batch.find(
         (file) =>
-          !ACCEPTED_IMAGE_TYPES.includes(file.type) ||
+          (!ACCEPTED_IMAGE_TYPES.includes(file.type) &&
+            !(allowRequirementSheets && /\.csv$/i.test(file.name))) ||
           !file.size ||
           file.size > 8 * 1024 * 1024,
       );
       const error = invalid
-        ? `${invalid.name} 格式或大小无效，本批图片未添加。仅支持 8 MiB 以内的 PNG、JPEG、WebP、GIF。`
+        ? `${invalid.name} 格式或大小无效，本批图片未添加。仅支持 8 MiB 以内的 PNG、JPEG、WebP、GIF。${allowRequirementSheets ? "也可添加 CSV 需求表。" : ""}`
         : batch.length > remaining
           ? `最多添加 ${maxAttachments} 张参考图片，本批图片未添加。`
           : null;
@@ -101,7 +104,11 @@ export default function useConversationAttachments({
       pendingRef.current += batch.length;
       setReadingFiles(pendingRef.current);
       onStatus("正在读取参考素材…");
-      void readAttachmentBatch(batch, readersRef.current)
+      void readAttachmentBatch(
+        batch,
+        readersRef.current,
+        allowRequirementSheets,
+      )
         .then((added) => {
           if (!isCurrent()) return;
           const all = [...attachmentRef.current, ...added];

@@ -1,4 +1,6 @@
 import type { CreationAttachment } from "../features/creation/index.ts";
+import { isRequirementSheet } from "../features/creation/index.ts";
+import UiIcon from "./UiIcon";
 
 export default function StartAttachmentList({
   attachments,
@@ -17,7 +19,11 @@ export default function StartAttachmentList({
           data-pencil-node="an9LY"
           title={attachment.name}
         >
-          <img src={attachment.dataUrl} alt="" />
+          {isRequirementSheet(attachment) ? (
+            <UiIcon name="file-text" size={20} />
+          ) : (
+            <img src={attachment.dataUrl} alt="" />
+          )}
           <button
             type="button"
             aria-label={`移除素材 ${attachment.name}`}

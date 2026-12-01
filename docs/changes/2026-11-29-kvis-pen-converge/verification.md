@@ -1,5 +1,11 @@
 parent: TASK-KVIS-PEN-CONVERGE-20261129
 
+## 2026-12-01 · 首页 CSV 需求表与产品图输入
+
+- 首页可同时选择 UTF-8 CSV 和产品图片。生成请求只接收所选表格的行列文本与参考图片，项目文件卡保留 CSV 原件。需求超出首页已有的 4,000 字上限时，草稿保留，无请求发出。三个浏览器回归使用测试 Agent，核对前导零、英文引号内的逗号、草稿重开、图片请求与 CSV 字节。[浏览器回归](../../../.tmp/output/kk-design-acceptance/20261201-requirements-input/browser-final.log)
+- 经正常启动器在隔离 Windows 桌面运行，界面加载的 JS 和当次构建哈希一致。用合成的 CSV 和 PNG 实际导入，等到原生快照写入再重载，两项草稿引用均恢复，从原生仓读回的原件逐字节一致。[原生回执](../../../.tmp/output/kk-design-acceptance/20261201-requirements-input/native-receipt.json) · [重开草稿](../../../.tmp/output/kk-design-acceptance/20261201-requirements-input/native-draft.png)
+- 全量回归先发现四个既有文件未通过格式检查，随后发现 Windows 测试收集从四个套件错误加载了设置组件。测试数据读取已移到模型和存储契约，收集从 0 恢复到 173 个文件、1,076 个测试。Excel 工作簿、可编辑 SVG 到成品归档、实服生图与全局运行验收仍待验证。[收集结果](../../../.tmp/output/kk-design-acceptance/20261201-requirements-input/browser-list-after.log)
+
 ## 2026-12-01 · 工程基线与签名入口版本核验
 
 - 本机 `main@c98e6d8e` 比实时 GitHub `main@1a981c14` 领先 195 个提交，远端独有 0 个。采样时 101 个已跟踪改动、5 个未跟踪文件已另存本地并逐文件复核哈希。35 个远端分支与 14 个开放 PR 已按提交和路径对照，#87 的提交已在本机历史中，#83 与 #81 均有部分不同于本机的内容。[完整基线](../../../.tmp/output/kk-design-acceptance/20261201-engineering-baseline-114052/baseline.md)

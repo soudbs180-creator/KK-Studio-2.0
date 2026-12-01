@@ -635,6 +635,7 @@ export default function App() {
         return "页面或项目已切换，当前未提交；首页草稿仍保留。";
       const created = createProject({
         prompt: input.prompt.trim(),
+        requirementSheets: input.requirementSheets,
         model: "",
         modelSelection: selection,
         kind: "image",
