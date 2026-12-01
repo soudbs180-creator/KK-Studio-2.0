@@ -886,7 +886,7 @@
   padding: 0;
 }
 
-.start-composer .image-params > .ui-icon {
+.start-composer .image-params:not([data-compact-trigger]) > .ui-icon {
   display: none;
 }
 

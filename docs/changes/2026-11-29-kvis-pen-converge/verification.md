@@ -4,7 +4,7 @@ parent: TASK-KVIS-PEN-CONVERGE-20261129
 
 - 依据同主题的 `JoDyB` 和 `V5y4V`，底栏「设置」先进入分类。390×844 的设置外框为 `x12/y12`、366×744，通用设置的独立滚动区为 `x12/y68`、366×688。语言与主题为 334 宽的单列控件。
 - 实测搜索、返回分类、切换主题、四种模型接入入口和 API 返回保留草稿。进行中的凭据事务使用隔离测试数据验证。正式渠道连接与完整设置状态仍待复验。设置分类保留返回工作区入口。
-- 通过项已回写 Pen 00 的 FEAT-022。Web 开发版 2.1.41 在本地端口 1462，构建与保存稿均为 SHA-256 `5d9ee32f98eaabe9412d626f6afeed2380f633f30839fac7cf25b6814ab0f5ad`，构建入口 `index-My_anp81.js`。 [设置分类对照](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-settings/categories-comparison.png) · [通用设置对照](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-settings/general-comparison.png) · [开发版回执](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-settings/preview-identity.json) · [浏览器回归](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-settings/combined-browser.log)
+- 通过项已回写 Pen 00 的 FEAT-022。Web 开发版 2.1.41 在本地端口 1462，构建与保存稿均为 SHA-256 `5d9ee32f98eaabe9412d626f6afeed2380f633f30839fac7cf25b6814ab0f5ad`，构建入口 `index-DWIDapp_.js`。同一构建确认首页图片参数图标可见。 [设置分类对照](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-settings/categories-comparison.png) · [通用设置对照](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-settings/general-comparison.png) · [开发版回执](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-settings/preview-identity.json) · [浏览器回归](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-settings/combined-browser.log)
 
 ## 2026-12-01 · 窄网页首页与独立对话输入
 

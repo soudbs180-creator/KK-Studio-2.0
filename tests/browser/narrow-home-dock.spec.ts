@@ -34,6 +34,7 @@ test("CkO8I 窄网页首页输入独立停靠，正文滚动时保持可用", as
     name: "图片参数",
     exact: true,
   });
+  await expect(parameters.locator(".ui-icon")).toBeVisible();
   await parameters.click();
   await expect(page.getByRole("dialog", { name: "图片参数" })).toBeInViewport({
     ratio: 1,
