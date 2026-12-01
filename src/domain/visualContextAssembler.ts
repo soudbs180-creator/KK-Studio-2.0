@@ -1,4 +1,5 @@
 import {
+  type CreativeContextMode,
   type ProductIdentityDigest,
   type VisualDnaCategory,
   type VisualDnaProfile,
@@ -15,6 +16,7 @@ export interface VisualContextQuery {
   readonly ephemeralRules?: readonly VisualDnaRule[];
   readonly minConfidence?: number;
   readonly maxSummaryChars?: number;
+  readonly creativeMode?: CreativeContextMode;
 }
 
 export interface AssembledVisualContext {
@@ -50,9 +52,13 @@ export function resolveEffectiveVisualDnaRules(
 ): VisualDnaRule[] {
   const minConf = query.minConfidence ?? 0.5;
   const categoryFilter = query.categories ? new Set(query.categories) : null;
-  const persisted = profile.rules.filter(
-    (rule) => rule.scope !== "task_ephemeral",
-  );
+  const persisted = profile.rules.filter((rule) => {
+    if (rule.scope === "task_ephemeral") return false;
+    if (query.creativeMode === "fresh_creative") {
+      return rule.scope === "system_safety";
+    }
+    return true;
+  });
   const transient = (query.ephemeralRules ?? []).filter(
     (rule) => rule.scope === "task_ephemeral",
   );

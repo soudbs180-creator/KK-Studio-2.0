@@ -12,7 +12,7 @@
 
 - 画布：`canvasGraph.ts`、`canvasItems.ts`、`canvasOperations.ts`、`canvasOperationReducer.ts`、`canvasHistory.ts`、`canvasViewport.ts`。
 - 创作/快照：`creationTypes.ts`、`creationSnapshotCodec.ts`、`creationRecovery.ts`、`stagePlan.ts`、`superagent/engine.ts`。
-- KVIS：`visualPlanCompiler.ts`、`visualReviewEngine.ts`、`visualEvolution.ts`、`visualContextAssembler.ts`、`visualSkillCatalog.ts`、`visualSkillOperators.ts`、`visualDirectionPlanning.ts`。
+- KVIS 与上下文：`visualPlanCompiler.ts`、`visualReviewEngine.ts`、`visualEvolution.ts`、`visualContextAssembler.ts`、`contextFirewall.ts`、`visualSkillCatalog.ts`、`visualSkillOperators.ts`、`visualDirectionPlanning.ts`。
 - 连接与配置：`providerConnections.ts`（`connectionState` / `verificationStatus` / `isConnectionReady`）、`configTools.ts`（`configToolNames`、`ConfigToolName`、`configConnectionFields`、`assertConfigPayloadSafe`、`parseConfigToolInput`、`safeConfigToolResult`）。
 - 网关/路由/隐私：`gatewayTranslate.ts`（`toWireBody` / `fromWireEvent` / `CanonicalRequest`）、`routingGroups.ts`（`rankAccounts` / `routeIntent`）、`privacyMask.ts`（`PrivacyMask`）、`gatewayCooldown.ts`。
 - 浏览器契约：`browserContracts.ts`、`browserSession.ts`、`browserProviderCatalog.ts`。
