@@ -1,5 +1,14 @@
 parent: TASK-KVIS-PEN-CONVERGE-20261129
 
+## 2026-12-01 · 工程基线与签名入口版本核验
+
+- 本机 `main@c98e6d8e` 比实时 GitHub `main@1a981c14` 领先 195 个提交，远端独有 0 个。采样时 101 个已跟踪改动、5 个未跟踪文件已另存本地并逐文件复核哈希。35 个远端分支与 14 个开放 PR 已按提交和路径对照，#87 的提交已在本机历史中，#83 与 #81 均有部分不同于本机的内容。[完整基线](../../../.tmp/output/kk-design-acceptance/20261201-engineering-baseline-114052/baseline.md)
+- 本机配置的开发版为 2.1.43，正式版登记为 2.1.42。远端 main 配置为 Desktop 2.1.43、Web/Mobile 2.1.42；公开可见的最新 Release 为 2.1.40，草稿状态未知。Windows 已安装程序和本地 NSIS 包均为 2.1.89。通过正式开发启动入口在隔离桌面启动，测得原生版本 2.1.43，实际加载的 JS 与本机 dist 一致。签名安装、升级及首张商业主图仍待验。[原生运行证据](../../../.tmp/output/kk-design-acceptance/20261201-engineering-baseline-114052/native-runtime.json)
+- Windows 签名工作流改由操作者显式填写目标版本，继续用触发提交内的 `config/platform-versions.json` 校验。本地执行工作流的 PowerShell 前置步骤，2.1.43 与正确提交通过，旧版本、空版本及错误提交均被拒绝。此次未触发远端签名或发布。[前置校验记录](../../../.tmp/output/kk-design-acceptance/20261201-engineering-baseline-114052/signing-preflight.json)
+
+- 首页提交回归原先在等待发送事件时挂起。保留首次失败证据后查明隔离测试缺少 `isTauri`，提交已提前结束。补入 Desktop 环境并让测试同时观察发送事件与提交返回；52 项提交回归通过。随后全量 `npm test` 共 3480 项、3460 通过、20 跳过、0 失败；`verify:fast` 通过，`ui:check` 为 0 错误、25 警告。[修复前的明确错误](../../../.tmp/output/kk-design-acceptance/20261201-engineering-baseline-114052/home-before-fixture.log) · [全量测试](../../../.tmp/output/kk-design-acceptance/20261201-engineering-baseline-114052/npm-test-after.log)
+- 在同一原生开发版进入「开始创作」，本地文件输入实际只列出 PNG、JPEG、WebP、GIF。需求表直接导入仍有缺口。50 张功能卡中 22 项登记了至少一个现存的运行凭据文件，其余 28 项没有登记；尚未逐项完成当前候选的运行验收。[原生文件输入](../../../.tmp/output/kk-design-acceptance/20261201-engineering-baseline-114052/desktop-attachment-entry.json) · [功能卡回查](../../../.tmp/output/kk-design-acceptance/20261201-engineering-baseline-114052/registry-crosscheck.json)
+
 ## 2026-12-01 · 窄网页设置分类和通用详情
 
 - 依据同主题的 `JoDyB` 和 `V5y4V`，底栏「设置」先进入分类。390×844 的设置外框为 `x12/y12`、366×744，通用设置的独立滚动区为 `x12/y68`、366×688。语言与主题为 334 宽的单列控件。

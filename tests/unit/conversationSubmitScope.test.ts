@@ -1003,6 +1003,7 @@ function appHomeSubmissionHarness(accepted: boolean) {
       homeCodexStarting,
       saveStateRef: { current: "saved" },
       homeModelSelection: () => ({ source: "codex", model: "", kind: "image" }),
+      isTauri: () => true,
       isAutoRouting,
       resolvePickerAutoSelection,
       readProviderConnections,
@@ -1047,7 +1048,15 @@ function appHomeSubmissionHarness(accepted: boolean) {
   ) => Promise<string | undefined>;
   return {
     creationRef,
-    entered,
+    waitForSend: (submission: Promise<string | undefined>) =>
+      Promise.race([
+        entered.promise,
+        submission.then((message) =>
+          assert.fail(
+            `Home submission finished before sending: ${message ?? "no error returned"}`,
+          ),
+        ),
+      ]),
     release,
     calls,
     submitLock,
@@ -1073,7 +1082,7 @@ for (const outcome of [
   test(`App first HOME acceptance preserves the frozen chat source after ${outcome}`, async () => {
     const h = appHomeSubmissionHarness(outcome !== "failure");
     const pending = h.submit();
-    await h.entered.promise;
+    await h.waitForSend(pending);
     const project = h.creationRef.current.projects[0];
     const originChatId = project.activeChatId!;
     const originalA = structuredClone(project.chats![originChatId]);
@@ -1150,7 +1159,10 @@ for (const outcome of [
         ? []
         : before.projects[0].chats![originChatId].draft.attachments,
     );
-    assert.deepEqual(saved.chats![originChatId].messages, originalA.messages);
+    assert.deepEqual(
+      structuredClone(saved.chats![originChatId].messages),
+      originalA.messages,
+    );
     if (outcome !== "unchanged") {
       assert.equal(draftA.model, "next preferred model");
       assert.equal(h.creationRef.current.homeDraft.prompt, "next HOME draft");
@@ -1344,7 +1356,7 @@ test("App selecting a chat immediately projects its draft, execution channel and
 test("App home creation explicitly requests a new Agent conversation for the new project", async () => {
   const h = appHomeSubmissionHarness(true);
   const pending = h.submit();
-  await h.entered.promise;
+  await h.waitForSend(pending);
   h.release.resolve();
   await pending;
   assert.deepEqual(h.connectFresh, [true]);
