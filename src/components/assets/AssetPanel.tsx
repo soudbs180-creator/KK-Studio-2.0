@@ -29,6 +29,7 @@ export type { AssetPanelProps } from "./AssetPanel.types.ts";
 
 export default function AssetPanel({
   search,
+  onSaveReview,
   docked,
   onExpand,
   onDock,
@@ -117,9 +118,8 @@ export default function AssetPanel({
     openDetail,
     closeDetail,
   );
-  const { picked } = selection;
   const visibleDetail =
-    detail && (docked || picked.some(({ id }) => id === detail.id))
+    detail && (docked || selection.picked.some(({ id }) => id === detail.id))
       ? detail
       : null;
   const resourcePacks = Array.from(
@@ -202,7 +202,7 @@ export default function AssetPanel({
         {!docked && selection.multi && (
           <AssetMultiActions
             resultCount={items.length}
-            selectedCount={picked.length}
+            selectedCount={selection.picked.length}
             onSelectAll={selection.selectAll}
             onClear={selection.deselectAll}
             onDone={selection.endMulti}
@@ -212,6 +212,8 @@ export default function AssetPanel({
           detail={
             visibleDetail && (
               <AssetDetail
+                reviewProject={project}
+                saveReview={tab === "trash" ? undefined : onSaveReview}
                 detail={visibleDetail}
                 assets={source}
                 loading={detailLoading}
@@ -270,7 +272,7 @@ export default function AssetPanel({
           docked
             ? undefined
             : {
-                selected: picked,
+                selected: selection.picked,
                 trash: tab === "trash",
                 disabledReason,
                 permanentDisabledReason,

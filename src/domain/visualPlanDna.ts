@@ -27,6 +27,7 @@ export function bindVisualDnaToPlan(
     productId: product?.productId,
     brandId: product?.brandId,
     taskId: plan.planId,
+    creativeMode: project.composerDraft?.creativeContextMode,
     maxSummaryChars: 800,
   });
   const available = Math.min(12, 32 - preferences.length);

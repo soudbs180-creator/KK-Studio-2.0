@@ -1,5 +1,6 @@
 export {
   VISUAL_CAPTION_PORT,
+  commercialVisualTools,
   visualAestheticDistillCapability,
   visualBrandAdaptationCapability,
   visualCaptionCapability,

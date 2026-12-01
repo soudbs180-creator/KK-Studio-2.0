@@ -3,6 +3,10 @@ import type { CreationProject } from "../../domain/creationTypes.ts";
 import type { AssetArchiveState } from "../../features/creation/index.ts";
 
 export interface AssetPanelProps {
+  onSaveReview?: (
+    review: import("../../domain/assets.ts").AssetReview,
+    expected?: string,
+  ) => Promise<{ savedId: string; message: string }>;
   search?: {
     detail?: Asset;
     filter?: Pick<AssetFilter, "query" | "type" | "tag">;

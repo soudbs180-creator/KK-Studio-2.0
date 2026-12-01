@@ -27,6 +27,7 @@ export default function StartComposer({
   onDraftChange,
   setStatus,
   onSubmit,
+  compileCommercialSheet,
   onOpenModel,
   onOpenSkills,
   onOpenExtension,
@@ -42,6 +43,7 @@ export default function StartComposer({
   ) => void;
   setStatus: (status: string) => void;
   onSubmit: (input: CreationDraft) => void | Promise<void>;
+  compileCommercialSheet?: import("../features/creation/index.ts").CompileCommercialSheet;
   onOpenModel: () => void;
   onOpenSkills: () => void;
   onOpenExtension: (id: string) => void;
@@ -63,6 +65,7 @@ export default function StartComposer({
     draft,
     onSubmit,
     setStatus,
+    compileCommercialSheet,
   );
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
   const [phone, setPhone] = useState(

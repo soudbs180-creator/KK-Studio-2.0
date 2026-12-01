@@ -166,6 +166,11 @@ export function distillKnowledgeFromEvaluatedAsset(input: {
   const assetRef = assetStoreRecordRefSchema.parse(input.assetRef);
   const evaluation = assetEvaluationRecordSchema.parse(input.evaluation);
   const analysis = referenceAestheticAnalysisSchema.parse(input.analysis);
+  if (
+    evaluation.assetId !== assetRef.assetId ||
+    analysis.assetId !== assetRef.assetId
+  )
+    throw new Error("评价、分析与素材原件身份不一致。");
   const nowIso = input.nowIso ?? "2026-12-01T00:00:00.000Z";
   const layer = input.targetLayer ?? "style_method";
   const derivedSvgGuide = compileDistilledCompositionSvg(analysis);

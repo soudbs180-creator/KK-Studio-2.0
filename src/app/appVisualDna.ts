@@ -1,5 +1,8 @@
 import { isTauri } from "@tauri-apps/api/core";
-import type { VisualPlan } from "../../packages/creation-contracts/index.ts";
+import {
+  createInitialVisualDnaProfile,
+  type VisualPlan,
+} from "../../packages/creation-contracts/index.ts";
 import type { CreationProject } from "../domain/creationTypes.ts";
 import { bindVisualDnaToPlan } from "../domain/visualPlanDna.ts";
 import { createVisualDnaStore } from "../features/memory/index.ts";
@@ -11,6 +14,8 @@ export async function snapshotDesktopVisualRules(
   project: CreationProject,
 ) {
   if (!isTauri() || plan.projectId !== project.id) return plan;
+  if (project.composerDraft?.creativeContextMode === "fresh_creative")
+    return bindVisualDnaToPlan(plan, createInitialVisualDnaProfile(), project);
   const previous = project.stagePlans?.find(({ id }) => id === plan.planId)
     ?.visual?.proposal;
   if (previous) {

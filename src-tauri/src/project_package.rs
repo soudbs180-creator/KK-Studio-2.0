@@ -323,6 +323,9 @@ fn collect_references(snapshot: &Value, ids: &mut BTreeSet<String>) -> Result<()
             }
         }
         let inputs = &project["visualInputs"];
+        for review in inputs["assetReviews"].as_array().into_iter().flatten() {
+            optional_id(&review["evaluation"], "assetId", ids)?;
+        }
         for profile in inputs["profiles"].as_array().into_iter().flatten() {
             optional_id(profile, "canonicalAssetId", ids)?;
             let sku_views = profile["skus"]

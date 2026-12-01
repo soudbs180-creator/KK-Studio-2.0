@@ -6,6 +6,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
+import { isCanvasDocumentMime } from "../../../packages/creation-contracts/documentAssets.ts";
 import type { Asset } from "../../domain/assets";
 import { listStoredAssets } from "./assetRepository";
 import { clearAssetPreviews, loadAssetPreview } from "./assetPreview";
@@ -54,8 +55,7 @@ export function useAssetArchive(
               .filter(
                 (asset) =>
                   !existing.has(asset.assetId) &&
-                  asset.mime !== "application/pdf" &&
-                  asset.mime !== "text/plain",
+                  !isCanvasDocumentMime(asset.mime),
               )
               .map((asset, index) => ({
                 id: asset.assetId,

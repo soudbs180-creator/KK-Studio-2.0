@@ -1,6 +1,9 @@
 // Public contract entry for feature: creation
 export {
   archiveRequirementSheet,
+  readSheetRows,
+  formatRequirementRows,
+  type CompileCommercialSheet,
   isRequirementSheet,
   isRequirementSheetName,
   parseRequirementSheetStructured,

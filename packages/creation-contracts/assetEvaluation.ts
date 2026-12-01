@@ -90,7 +90,15 @@ export const assetEvaluationRecordSchema = z.strictObject({
   evaluationId: safeId,
   assetId: safeId,
   overallRating: z.enum(ASSET_OVERALL_RATINGS),
-  dimensions: z.array(assetDimensionRatingSchema).max(8).default([]),
+  dimensions: z
+    .array(assetDimensionRatingSchema)
+    .max(8)
+    .refine(
+      (values) =>
+        new Set(values.map((value) => value.dimension)).size === values.length,
+      "评价维度重复",
+    )
+    .default([]),
   confirmedByUser: z.boolean(),
   failureReasons: z.array(safeText(240)).max(16).default([]),
   evaluatedAt: safeText(64),

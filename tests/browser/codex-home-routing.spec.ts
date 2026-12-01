@@ -1,3 +1,4 @@
+import { csvToWorkbook, saveWorkbook } from "ooxml-core/xlsx/load";
 import { chooseCliTool } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 import { startAgentServer } from "../helpers/agentServer";
@@ -160,71 +161,101 @@ test("首页需求表超出任务输入上限时保留草稿，移除后可重�
   }
 });
 
-test("首页从重开的 CSV 需求表与产品图提交，项目保留原件", async ({ page }) => {
-  const agent = await startAgentServer("idle");
-  try {
-    await seed(page, agent.url);
-    await page.goto("/");
-    const csv =
-      '\uFEFF型号,市场文案,尺寸\r\n0007,"Quiet, even at night",1600×1600\r\n';
-    await page.locator(".start-composer input[type=file]").setInputFiles([
-      { name: "功能需求.csv", mimeType: "text/csv", buffer: Buffer.from(csv) },
-      {
-        name: "产品.png",
-        mimeType: "image/png",
-        buffer: Buffer.from(pixel, "base64"),
-      },
-    ]);
-    await expect
-      .poll(async () => (await snapshot(page)).homeDraft.attachments.length)
-      .toBe(2);
-    await page.reload();
-    await expect(page.getByText("功能需求.csv", { exact: true })).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "移除素材 功能需求.csv" }),
-    ).toBeVisible();
-    await page
-      .getByRole("button", { name: "开始创建项目", exact: true })
-      .click();
-    await expect.poll(() => agent.turns.length).toBe(1);
-    expect(agent.turns[0].prompt).toContain(
-      '["0007","Quiet, even at night","1600×1600"]',
-    );
-    expect(agent.turns[0].attachments).toMatchObject([
-      { name: "产品.png", dataUrl: "data:image/png;base64," + pixel },
-    ]);
-    const saved = (await snapshot(page)).projects[0];
-    const fileCard = saved.items.find((item) => item.kind === "file");
-    expect(fileCard).toMatchObject({
-      title: "功能需求.csv",
-      assetId: expect.stringMatching(/^asset-/),
-    });
-    expect(
-      await page.evaluate(async (id) => {
-        const db = await new Promise<IDBDatabase>((resolve, reject) => {
-          const request = indexedDB.open("kk-studio-assets");
-          request.onsuccess = () => resolve(request.result);
-          request.onerror = () => reject(request.error);
-        });
-        try {
-          const blob = await new Promise<Blob>((resolve, reject) => {
-            const request = db
-              .transaction("blobs")
-              .objectStore("blobs")
-              .get(id!);
-            request.onsuccess = () => resolve(request.result.blob);
+for (const ext of ["csv", "xlsx"] as const) {
+  test(`首页从重开的 ${ext} 需求表与产品图提交，项目保留原件`, async ({
+    page,
+  }) => {
+    const agent = await startAgentServer("idle");
+    try {
+      await seed(page, agent.url);
+      await page.goto("/");
+      const csv =
+        '\uFEFF型号,市场文案,尺寸\r\n0007,"Quiet, even at night",1600×1600\r\n';
+      const bytes =
+        ext === "csv"
+          ? Buffer.from(csv)
+          : Buffer.from(
+              await saveWorkbook(
+                csvToWorkbook(csv.replace(/^\uFEFF/, ""), {
+                  sheetName: "Brief",
+                }),
+                "xlsx",
+              ),
+            );
+      const name = "功能需求." + ext;
+      await page.locator(".start-composer input[type=file]").setInputFiles([
+        {
+          name,
+          mimeType:
+            ext === "csv"
+              ? "text/csv"
+              : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          buffer: bytes,
+        },
+        {
+          name: "产品.png",
+          mimeType: "image/png",
+          buffer: Buffer.from(pixel, "base64"),
+        },
+      ]);
+      await expect
+        .poll(async () => (await snapshot(page)).homeDraft.attachments.length)
+        .toBe(2);
+      await page.reload();
+      await expect(page.getByText(name, { exact: true })).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "移除素材 " + name }),
+      ).toBeVisible();
+      await page
+        .getByRole("button", { name: "开始创建项目", exact: true })
+        .click();
+      await expect.poll(() => agent.turns.length).toBe(1);
+      expect(agent.turns[0].prompt).toContain("Quiet, even at night");
+      if (ext === "csv") expect(agent.turns[0].prompt).toContain('["0007",');
+      expect(agent.turns[0].attachments).toMatchObject([
+        { name: "产品.png", dataUrl: "data:image/png;base64," + pixel },
+      ]);
+      const saved = (await snapshot(page)).projects[0];
+      expect(saved.items).toContainEqual(
+        expect.objectContaining({
+          title: "首图构图示意",
+          assetId: expect.stringMatching(/^asset-/),
+          referenceOnly: true,
+        }),
+      );
+      expect(agent.turns[0].prompt).toContain("未知视角禁编造锁");
+      const fileCard = saved.items.find((item) => item.kind === "file");
+      expect(fileCard).toMatchObject({
+        title: name,
+        assetId: expect.stringMatching(/^asset-/),
+      });
+      expect(
+        await page.evaluate(async (id) => {
+          const db = await new Promise<IDBDatabase>((resolve, reject) => {
+            const request = indexedDB.open("kk-studio-assets");
+            request.onsuccess = () => resolve(request.result);
             request.onerror = () => reject(request.error);
           });
-          return Array.from(new Uint8Array(await blob.arrayBuffer()));
-        } finally {
-          db.close();
-        }
-      }, fileCard?.assetId),
-    ).toEqual([...Buffer.from(csv)]);
-  } finally {
-    await agent.close();
-  }
-});
+          try {
+            const blob = await new Promise<Blob>((resolve, reject) => {
+              const request = db
+                .transaction("blobs")
+                .objectStore("blobs")
+                .get(id!);
+              request.onsuccess = () => resolve(request.result.blob);
+              request.onerror = () => reject(request.error);
+            });
+            return Array.from(new Uint8Array(await blob.arrayBuffer()));
+          } finally {
+            db.close();
+          }
+        }, fileCard?.assetId),
+      ).toEqual([...bytes]);
+    } finally {
+      await agent.close();
+    }
+  });
+}
 
 async function attachHomeRuntime(page: Page) {
   await test.info().attach("home-recovery-runtime", {

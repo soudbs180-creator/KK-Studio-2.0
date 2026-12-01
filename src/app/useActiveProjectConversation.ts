@@ -1,4 +1,8 @@
 import {
+  createCleanCreativeBranch,
+  needsCleanCreativeBranch,
+} from "../domain/creativeBranch.ts";
+import {
   snapshotWriteBlockReason,
   type ChatItem,
   type CreationDraft,
@@ -94,6 +98,25 @@ export function useActiveProjectConversation(
   );
   return {
     ...projection,
+    cleanBranch:
+      creation.version === 3 &&
+      activeProject &&
+      recovery &&
+      needsCleanCreativeBranch(activeProject)
+        ? async () => {
+            const current = recovery.getProject();
+            if (
+              current?.id !== activeProject.id ||
+              current.activeChatId !== activeProject.activeChatId ||
+              recovery.isBusy() ||
+              rewinding.current ||
+              projection.conversationDisabledReason
+            )
+              throw new Error("请等待当前对话保存或执行完成。");
+            recovery.updateProject(current.id, createCleanCreativeBranch);
+            await recovery.flush();
+          }
+        : undefined,
     rewindBusy,
     rewindMessage: recovery ? (id: string) => rewind(id) : undefined,
     rewindAgentMessage: recovery ? (id: string) => rewind(id, true) : undefined,

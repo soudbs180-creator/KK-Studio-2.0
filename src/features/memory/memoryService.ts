@@ -237,7 +237,24 @@ export class MemoryService {
     query: string,
     scope?: Pick<ScopedMemoryQueryOptions, "projectId" | "sessionId">,
   ): Promise<string> {
-    return formatInjectionBlock(await this.selectRecords(query, scope));
+    const selected = await this.selectRecords(query, scope);
+    return formatInjectionBlock(
+      selected.filter((record) => !record.id.startsWith("aesthetic:")),
+    );
+  }
+
+  async readProjectAestheticMethods(projectId: string) {
+    if (!this.isEnabled()) return [];
+    const revision = this.mutationVersion;
+    const store = await this.load("project:" + projectId);
+    if (!this.isEnabled() || revision !== this.mutationVersion) return [];
+    return store.records.filter(
+      (record) =>
+        record.active &&
+        record.source === "manual_user" &&
+        record.id.startsWith("aesthetic:") &&
+        record.sourceProjectId === projectId,
+    );
   }
 
   /** Compact scoped entries for Agent consumers, subject to the injection limits. */
@@ -422,6 +439,50 @@ export class MemoryService {
       expectedFingerprint,
       assertCurrent,
     );
+  }
+
+  async syncAssetMethods(
+    projectId: string,
+    assetId: string,
+    evaluationId: string,
+    methods: readonly { dimension: string; content: string }[],
+    current: () => boolean,
+  ) {
+    if (!/^asset-[a-f0-9]{24}$/.test(assetId)) throw Error("素材标识无效。");
+    const prefix = "aesthetic:" + assetId + ":";
+    const storage = this.scopedStorage("project:" + projectId);
+    return this.enqueueMutation(async () => {
+      const previous = await storage.read();
+      const records = previous.records.filter(
+        (record) => !record.id.startsWith(prefix),
+      );
+      const timestamp = this.now().toISOString();
+      for (const method of methods) {
+        if (
+          method.dimension === "product_structure" ||
+          containsSensitiveCredential(method.content)
+        )
+          throw Error("审美记忆内容无效。");
+        records.push({
+          id: prefix + method.dimension,
+          content: method.content,
+          confidence: 1,
+          memoryType: "user_preference",
+          source: "manual_user",
+          provenance: "manual_event",
+          active: true,
+          fingerprint: await fingerprintFor(method.content),
+          sourceProjectId: projectId,
+          sourceTurnId: evaluationId,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        });
+      }
+      if (!this.isEnabled() || !current())
+        throw Error("评价或记忆设置已变化，请重新同步。");
+      await storage.write({ ...previous, records }, previous);
+      this.mutationVersion++;
+    });
   }
 
   async addManualRecord(

@@ -423,7 +423,9 @@ export function assembleGuardedCreativeContext(
 
   const sections = [
     `[当前目标] ${goalSafe.cleanText}`,
-    dirSafe?.cleanText ? `[用户明确新方向] ${dirSafe.cleanText}` : "",
+    dirSafe?.cleanText && dirSafe.cleanText !== goalSafe.cleanText
+      ? `[用户明确新方向] ${dirSafe.cleanText}`
+      : "",
     assembledDna.compactProductBlock
       ? `[产品身份事实]\n${assembledDna.compactProductBlock}`
       : "",
@@ -515,10 +517,7 @@ export function buildCleanCreativeBranchSeed(input: {
   readonly productCount: number;
   readonly referenceAssetIds: readonly string[];
 } {
-  const productLines = input.productFacts.map(
-    (p) =>
-      `${p.productId}@v${p.revision} (${p.selectedSku.colorName}): ${p.silhouetteSummary}`,
-  );
+  const productLines = input.productFacts.map((p) => JSON.stringify(p));
   const blocks = [
     `[原始需求] ${input.originalRequirements.trim()}`,
     input.confirmedDecisions.length > 0
@@ -591,6 +590,10 @@ export class VisualAnalysisDedupeCache<T = unknown> {
       ...structuredClone(entry),
       cacheKey: key,
     };
+    if (!this.entries.has(key) && this.entries.size >= 128) {
+      const oldest = this.entries.keys().next().value;
+      if (oldest !== undefined) this.entries.delete(oldest);
+    }
     this.entries.set(key, stored);
     return stored;
   }

@@ -110,8 +110,8 @@ type ColumnKey =
 
 const HEADER_RULES: ReadonlyArray<[RegExp, ColumnKey]> = [
   [/页面类型|图片类型|类型|page\s*type|type/i, "pageType"],
-  [/主标题|标题|headline|title/i, "headline"],
   [/副标题|子文案|subhead|subtitle/i, "subhead"],
+  [/主标题|标题|headline|title/i, "headline"],
   [/名称|主题|画面名称|shot/i, "title"],
   [/卖点|核心卖点|selling\s*points?|benefits?/i, "sellingPoints"],
   [/参数|产品参数|规格|specs?|parameters?/i, "mandatorySpecs"],
@@ -237,7 +237,7 @@ export function buildGuardedProductIdentityBrief(input: {
     (angle) =>
       angle !== "canonical" && angle !== "in_use" && !confirmed.includes(angle),
   );
-  const singleImageMode = confirmed.length <= 1;
+  const singleImageMode = new Set(input.referenceAssetIds).size === 1;
   const hardAcceptanceConstraints = [
     `产品名称与品类锁定：${input.productName}（${input.category}）`,
     ...input.mandatorySpecs.map((spec) => `强制参数核验：${spec}`),

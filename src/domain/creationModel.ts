@@ -852,6 +852,19 @@ function normalizeCanvasItem(
       ? 4_000
       : 7_500;
   return {
+    commercialSlices: z
+      .array(
+        z.object({
+          title: z.string().min(1).max(160),
+          y: z.number().int().nonnegative(),
+          width: z.number().int().positive(),
+          height: z.number().int().positive(),
+        }),
+      )
+      .min(2)
+      .max(12)
+      .optional()
+      .parse(value.commercialSlices),
     blueprint:
       value.blueprint === undefined
         ? undefined
@@ -1629,6 +1642,25 @@ function creationItemParameters(input: CreateProjectInput, codex: boolean) {
   };
 }
 
+export function commercialGuideNodes(
+  prefix: string,
+  guides: NonNullable<CreateProjectInput["commercialGuides"]>,
+): CanvasCollectionItem[] {
+  return guides.map((guide, index) => ({
+    id: prefix + "-commercial-guide-" + index,
+    kind: "image",
+    title: guide.title,
+    description: guide.prompt,
+    prompt: guide.prompt,
+    referenceOnly: true,
+    commercialSlices: guide.slices,
+    assetId: guide.assetId,
+    mediaWidth: guide.width,
+    mediaHeight: guide.height,
+    updatedAt: Date.now(),
+  }));
+}
+
 export function createProject(input: CreateProjectInput): CreationProject {
   const selection = normalizeModelSelection(input.modelSelection);
   const codex = selection && selection.source !== "api";
@@ -1650,6 +1682,7 @@ export function createProject(input: CreateProjectInput): CreationProject {
   };
   const items: CanvasCollectionItem[] = [
     item,
+    ...commercialGuideNodes(id, input.commercialGuides ?? []),
     ...(input.requirementSheets ?? []).map((sheet) => ({
       id: id + "-" + sheet.assetId,
       kind: "file" as const,

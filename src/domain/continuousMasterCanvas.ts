@@ -170,6 +170,14 @@ export interface MasterCanvasDeliverablePackage {
   readonly platformBoundaryNotice: string;
 }
 
+function xmlAttribute(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
 function buildModuleSvgGuide(
   mod: MasterModuleInput,
   index: number,
@@ -188,7 +196,7 @@ function buildModuleSvgGuide(
   const subjY = Math.round((mod.height - subjH) / 2);
   const horizonY = Math.round(mod.height * horizonYRatio);
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${mod.width} ${mod.height}" width="${mod.width}" height="${mod.height}" data-module-id="${mod.moduleId}" data-slice-index="${index}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${mod.width} ${mod.height}" width="${mod.width}" height="${mod.height}" data-module-id="${xmlAttribute(mod.moduleId)}" data-slice-index="${index}">`,
     `  <rect x="0" y="0" width="${mod.width}" height="${mod.height}" fill="${paletteHex}" fill-opacity="0.16" />`,
     `  <line x1="0" y1="${horizonY}" x2="${mod.width}" y2="${horizonY}" stroke="#7fd6b2" stroke-dasharray="6 4" stroke-width="2" />`,
     `  <rect x="${subjX}" y="${subjY}" width="${subjW}" height="${subjH}" rx="10" fill="#21a673" fill-opacity="0.18" stroke="#21a673" stroke-width="2" />`,
@@ -352,10 +360,10 @@ export function planContinuousMasterCanvas(
   });
 
   const masterSvgGuide = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${totalHeight}" width="${totalWidth}" height="${totalHeight}" data-master-canvas="${input.canvasId}" data-continuity="${input.continuityMode}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${totalHeight}" width="${totalWidth}" height="${totalHeight}" data-master-canvas="${xmlAttribute(input.canvasId)}" data-continuity="${input.continuityMode}">`,
     ...hydratedSlices.map(
       (s) =>
-        `  <g id="slice-${s.moduleId}" transform="translate(0,${s.y})">\n    <rect width="${s.width}" height="${s.height}" fill="none" stroke="#3e3e44" stroke-width="2" />\n  </g>`,
+        `  <g id="slice-${xmlAttribute(s.moduleId)}" transform="translate(0,${s.y})">${s.svgGuide}\n    <rect width="${s.width}" height="${s.height}" fill="none" stroke="#3e3e44" stroke-width="2" />\n  </g>`,
     ),
     `</svg>`,
   ].join("\n");

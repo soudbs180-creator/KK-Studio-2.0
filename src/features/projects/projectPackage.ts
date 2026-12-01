@@ -276,6 +276,10 @@ function collectAttachment(
 
 function collectProject(ids: Set<string>, project: CreationProject): void {
   for (const ref of project.projectAssetRefs ?? []) ids.add(ref.id);
+  for (const review of project.visualInputs?.assetReviews ?? []) {
+    checkAssetId(review.evaluation.assetId);
+    ids.add(review.evaluation.assetId);
+  }
   for (const profile of project.visualInputs?.profiles ?? []) {
     for (const id of [
       profile.canonicalAssetId,

@@ -4,6 +4,7 @@ import {
   type NativeAgentToolName,
 } from "../../domain/nativeAgentTools.ts";
 /** Codex 会话、具名 SSE 与 KK 画布桥的应用级 store。 */
+import { sanitizeExternalContextPayload } from "../../domain/contextFirewall.ts";
 import { memoryService } from "../memory/index.ts";
 import {
   isConfigToolName,
@@ -116,6 +117,14 @@ export interface AgentOpResult {
   tasks?: Array<{ taskId: string; nodeId: string; status: string }>;
 }
 export interface AgentBridge {
+  getCreativeMode?(): import("../../../packages/creation-contracts/index.ts").CreativeContextMode;
+  guardCreativeInstruction?(
+    mode: import("../../../packages/creation-contracts/index.ts").CreativeContextMode,
+    instruction: string,
+    direction: string,
+    assetIds: string[],
+    traceId: string,
+  ): Promise<string>;
   importAttachmentNodes?(
     input: ReturnType<typeof attachmentNodeBatch.parse>,
     read: (id: string) => Promise<Blob>,
@@ -1634,6 +1643,9 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
     if (preconditionError) return { ok: false, error: preconditionError };
     const conversation = state.conversation!;
     const memoryScope = currentChatScope();
+    const creativeMode = input?.isTemporary
+      ? "fresh_creative"
+      : (bridge?.getCreativeMode?.() ?? "smart");
     const selectedAttachments = (input?.attachments ?? []).map((item) => ({
       ...item,
     }));
@@ -1674,7 +1686,7 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
     const abort = () => turnController.abort();
     const memory =
       input?.memoryMode !== "none" &&
-      !input?.isTemporary &&
+      creativeMode !== "fresh_creative" &&
       memoryService.isEnabled()
         ? {
             text: text.trim(),
@@ -1725,7 +1737,7 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
       await activeApi.postState(bridge?.getSnapshot() ?? null);
       assertTurnActive(version, signal);
       const memoryInjection =
-        input?.memoryMode === "none" || input?.isTemporary
+        input?.memoryMode === "none" || creativeMode !== "smart"
           ? ""
           : await memoryService.buildInjection(text.trim(), {
               projectId: memoryScope?.projectId,
@@ -1734,6 +1746,18 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
                 : undefined,
             });
       assertTurnActive(version, signal);
+      if (bridge?.guardCreativeInstruction && input?.memoryMode !== "none") {
+        userInstruction = await bridge.guardCreativeInstruction(
+          creativeMode,
+          userInstruction,
+          text.trim(),
+          selectedAttachments.flatMap((item) =>
+            item.assetId ? [item.assetId] : [],
+          ),
+          messageId,
+        );
+        assertTurnActive(version, signal);
+      }
       const requestedModel = input?.selection
         ? codexReasoningModel(input.selection)
         : (input?.model ?? readAgentModel());
@@ -1759,7 +1783,12 @@ export function createAgentConnection(options: AgentConnectionOptions = {}) {
       const response = await activeApi.postTurn({
         prompt:
           KK_INSTRUCTIONS +
-          (memoryInjection ? "\n\n" + memoryInjection + "\n" : "") +
+          (memoryInjection
+            ? "\n\n" +
+              sanitizeExternalContextPayload("memory", memoryInjection)
+                .cleanText +
+              "\n"
+            : "") +
           "\n用户指令：\n" +
           userInstruction +
           (canvasReferences.length

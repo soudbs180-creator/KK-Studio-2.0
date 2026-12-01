@@ -1,5 +1,6 @@
 import {
   CANVAS_DOCUMENT_ACCEPT,
+  XLSX_MIME,
   isLocalDocumentMetadata,
   MAX_DOCUMENT_BYTES,
   mergeAssetOrigins,
@@ -331,14 +332,19 @@ export async function storeCanvasFile(file: File): Promise<string> {
   // Enforce the portable item title limit before committing any bytes.
   const extension = file.name.toLowerCase().match(/\.[^.]+$/)?.[0];
   if (!extension || !CANVAS_DOCUMENT_ACCEPT.split(",").includes(extension))
-    throw new Error("请选择 PDF、TXT、MD 或 CSV 文件。");
+    throw new Error("请选择 PDF、TXT、MD、CSV 或 XLSX 文件。");
   if (file.name.length > 160) throw new Error("文件名不能超过 160 个字符。");
   if (!file.size || file.size > MAX_DOCUMENT_BYTES)
     throw new Error("请选择非空且不超过 32 MiB 的文件。");
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const mime = extension === ".pdf" ? "application/pdf" : "text/plain";
+  const mime =
+    extension === ".xlsx"
+      ? XLSX_MIME
+      : extension === ".pdf"
+        ? "application/pdf"
+        : "text/plain";
   if (!isDocumentOriginal(mime, bytes))
-    throw new Error("无法读取文件，请选择有效的 PDF 或 UTF-8 文本。");
+    throw new Error("无法读取文件，请检查文件格式与扩展名是否一致。");
   const blob = file.slice(0, file.size, mime);
   const asset = await persistAsset(blob, bytes, {
     source: blob,

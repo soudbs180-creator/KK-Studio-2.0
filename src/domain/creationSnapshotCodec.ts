@@ -1,3 +1,4 @@
+import { CREATIVE_CONTEXT_MODES } from "../../packages/creation-contracts/creativeContextMode.ts";
 import {
   creationMediaSchema,
   mediaSubmissionReceiptSchema,
@@ -43,6 +44,15 @@ const attachment = z
 
 const draft = z
   .object({
+    requirementSheets: z
+      .array(
+        z.object({
+          name: z.string().min(1),
+          assetId: id.regex(/^asset-[a-f0-9]{24}$/),
+        }),
+      )
+      .optional(),
+    creativeContextMode: z.enum(CREATIVE_CONTEXT_MODES).optional(),
     prompt: z.string().optional(),
     text: z.string().optional(),
     model: z.string().optional(),

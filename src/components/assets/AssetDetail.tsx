@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import UiIcon from "../UiIcon";
 import type { Asset } from "../../domain/assets";
+import { AssetEvaluationEditor } from "./AssetEvaluationEditor.tsx";
+import type { AssetPanelProps } from "./AssetPanel.types.ts";
 import AssetProvenanceDetail from "./AssetProvenanceDetail";
 
 export default function AssetDetail({
@@ -13,6 +15,8 @@ export default function AssetDetail({
   inCollection,
   onToggleCollection,
   backIcon,
+  reviewProject,
+  saveReview,
 }: {
   detail: Asset;
   assets: Asset[];
@@ -23,10 +27,13 @@ export default function AssetDetail({
   inCollection: boolean;
   onToggleCollection: () => void;
   backIcon: ReactNode;
+  reviewProject?: AssetPanelProps["project"];
+  saveReview?: AssetPanelProps["onSaveReview"];
 }) {
   const [decodeError, setDecodeError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => setDecodeError(false), [detail.id, detail.src]);
+  const originalId = detail.storedAssetId ?? detail.id;
   const mediaProps = { src: detail.src, onError: () => setDecodeError(true) };
   return (
     <aside
@@ -82,6 +89,18 @@ export default function AssetDetail({
           </button>
         </p>
       )}
+      {reviewProject &&
+        saveReview &&
+        /^asset-[a-f0-9]{24}$/.test(originalId) && (
+          <AssetEvaluationEditor
+            key={reviewProject.id + originalId}
+            assetId={originalId}
+            previous={reviewProject.visualInputs?.assetReviews?.find(
+              (r) => r.evaluation.assetId === originalId,
+            )}
+            save={saveReview}
+          />
+        )}
       <AssetProvenanceDetail
         asset={detail}
         childIds={assets

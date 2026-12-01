@@ -1,5 +1,46 @@
 import { z } from "zod";
 
+import {
+  assetEvaluationRecordSchema,
+  referenceAestheticAnalysisSchema,
+  type KnowledgeStoreRule,
+} from "../../packages/creation-contracts/index.ts";
+import { canLearnPositiveKnowledge } from "./assetKnowledgeDistiller.ts";
+
+export const assetReviewSchema = z
+  .strictObject({
+    evaluation: assetEvaluationRecordSchema,
+    analysis: referenceAestheticAnalysisSchema.optional(),
+  })
+  .refine(
+    (review) =>
+      !review.analysis || review.analysis.assetId === review.evaluation.assetId,
+    "分析与评价原件不一致",
+  );
+export type AssetReview = z.infer<typeof assetReviewSchema>;
+export function confirmedAestheticMethods(
+  review: AssetReview,
+  distilled: KnowledgeStoreRule[],
+) {
+  if (!canLearnPositiveKnowledge(review.evaluation).allowed) return [];
+  return review.evaluation.dimensions.flatMap((dim) => {
+    if (dim.dimension === "product_structure" || dim.rating !== "exemplar")
+      return [];
+    const statement =
+      dim.note ||
+      distilled.find(
+        (rule) =>
+          rule.kind === "positive_method" &&
+          !rule.revoked &&
+          rule.sourceAssetId === review.evaluation.assetId &&
+          rule.coveredDimensions.includes(dim.dimension),
+      )?.methodStatement;
+    return statement
+      ? [{ dimension: dim.dimension, content: statement.slice(0, 200) }]
+      : [];
+  });
+}
+
 export const DEFAULT_ASSET_TAGS = [
   "道具",
   "音色",

@@ -266,6 +266,14 @@ const productIdentityGuardInput = z.strictObject({
   mandatorySpecs: z.array(z.string().trim().min(1).max(200)).max(32),
   referenceAssetIds: z.array(z.string().trim().min(1).max(120)).max(16),
 });
+export const commercialVisualTools = [
+  [visualRequirementSheetParseCapability, requirementSheetParseInput],
+  [visualProductIdentityGuardCapability, productIdentityGuardInput],
+  [visualContinuousAplusPlanCapability, continuousMasterCanvasInputSchema],
+  [visualAestheticDistillCapability, aestheticDistillInput],
+  [visualGuideCapability, visualPlanSchema],
+] as const;
+
 const structuredObjectOutput = z.custom<Record<string, unknown>>((v) =>
   Boolean(v && typeof v === "object" && !Array.isArray(v)),
 );

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { compileCommercialSheet } from "./commercialSheet.ts";
 import { createAppControlPlane } from "./appControlPlane.ts";
 import { snapshotDesktopVisualRules } from "./appVisualDna.ts";
 import {
@@ -158,6 +159,20 @@ export function useAppAgentBridge({
             throw Error("项目资料已修改，请重新读取。");
           return { ...project, projectRecords: next };
         });
+        await persistence.flush();
+      },
+      async saveCommercialSlices(project, nodes) {
+        if (!isProjectWritable() || getProject() !== project)
+          throw Error("画布已变化，请重新读取。");
+        if (nodes.length) {
+          const items = [...project.items, ...nodes];
+          updateProject(project.id, (current) => ({
+            ...current,
+            items,
+            updatedAt: Date.now(),
+          }));
+          replaceCanvasItems(items);
+        }
         await persistence.flush();
       },
       async saveVisualGuide(project, item) {
@@ -612,6 +627,14 @@ export function useAppAgentBridge({
     });
   }
   return {
+    compileCommercialSheet: async (
+      ...args: Parameters<
+        import("../features/creation/index.ts").CompileCommercialSheet
+      >
+    ) => {
+      await controlPlane.ready;
+      return compileCommercialSheet(controlPlane.host, ...args);
+    },
     async runRecordAction(name: string, input: Record<string, unknown>) {
       if (!/^kk_(?:document|composition)_/.test(name))
         throw Error("未知项目资料操作。");

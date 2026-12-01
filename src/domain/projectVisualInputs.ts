@@ -1,3 +1,4 @@
+import { assetReviewSchema } from "./assets.ts";
 import { z } from "zod";
 import {
   confirmedVisualReferencesSchema,
@@ -13,6 +14,7 @@ import { buildProductStructureOntology } from "./visualPlanCompiler.ts";
 
 export const projectVisualInputsSchema = z
   .strictObject({
+    assetReviews: z.array(assetReviewSchema).max(2000).optional(),
     profiles: z.array(productIdentitySchema).max(256),
     referencesByChat: z.record(
       z.string().min(1).max(160),
@@ -217,10 +219,26 @@ export function createConfirmedVisualDraft(
     revision: profile.revision,
     strictIdentityLock: false,
   };
+  return createVisualLayoutDraft(
+    project.id,
+    goal,
+    modelId,
+    binding,
+    captureInputs(project, binding),
+  );
+}
+
+export function createVisualLayoutDraft(
+  projectId: string,
+  goal: string,
+  modelId?: string,
+  binding?: ProductBinding,
+  confirmedInputs?: VisualPlan["assetBindings"]["confirmedInputs"],
+): VisualPlan {
   return visualPlanSchema.parse({
     schemaVersion: 1,
     planId: `visual-inputs-${crypto.randomUUID()}`,
-    projectId: project.id,
+    projectId,
     revision: 1,
     createdAt: new Date().toISOString(),
     collaborationMode: "assist",
@@ -233,7 +251,7 @@ export function createConfirmedVisualDraft(
     },
     assetBindings: {
       products: binding ? [binding] : [],
-      confirmedInputs: captureInputs(project, binding),
+      confirmedInputs,
     },
     visualDirection: {
       headlineConcept: goal,
@@ -262,8 +280,8 @@ export function createConfirmedVisualDraft(
     hardConstraints: [
       {
         id: "reference-use",
-        category: profile ? "component_structure" : "copy_layer_policy",
-        rule: profile
+        category: binding ? "component_structure" : "copy_layer_policy",
+        rule: binding
           ? "按已确认档案核对零件名称、数量及位置。"
           : "保留独立文字层，禁止烤入参考品牌及文案。",
       },
@@ -283,7 +301,7 @@ export function createConfirmedVisualDraft(
     },
     reviewStandards: {
       requiredHardCheckCategories: [
-        profile ? "component_count_and_topology" : "requirement_fulfillment",
+        binding ? "component_count_and_topology" : "requirement_fulfillment",
       ],
       minSoftAestheticScore: 0.7,
       requireUnmaskedPixelZeroDiff: false,

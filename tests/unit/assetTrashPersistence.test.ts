@@ -53,7 +53,8 @@ function loadComponent<T>(
       if (name === "react" && reactOverride) {
         return { ...createRequire(file)(name), ...reactOverride };
       }
-      if (!name.startsWith(".")) return createRequire(file)(name);
+      if (!name.startsWith(".") || name.endsWith(".ts"))
+        return createRequire(file)(name);
       const extension = existsSync(new URL(`${name}.tsx`, file))
         ? ".tsx"
         : ".ts";

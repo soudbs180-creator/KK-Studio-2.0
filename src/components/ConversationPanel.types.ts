@@ -19,6 +19,7 @@ export interface ConversationPanelProps {
   modelOptions?: string[];
   onSend?: ConversationSend;
   onDeleteMessage?: (messageId: string) => void;
+  onCleanBranch?: () => Promise<void>;
   onRewindMessage?: (messageId: string) => Promise<void>;
   rewindBusy?: boolean;
   composerDraft?: CreationDraft;

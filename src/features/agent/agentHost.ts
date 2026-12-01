@@ -1,3 +1,4 @@
+import { guardAgentInstruction } from "./agentCreativeContext.ts";
 import type { z } from "zod";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { attachmentNodeBatch } from "../../domain/nativeAgentTools.ts";
@@ -367,6 +368,21 @@ export function createAgentHost(options: AgentHostOptions) {
       return result as unknown as Record<string, unknown>;
     },
     getChatScope,
+    getCreativeMode: () =>
+      activeChat(options.getProject())?.draft.creativeContextMode ??
+      options.getProject()?.composerDraft.creativeContextMode ??
+      ("smart" as const),
+    async guardCreativeInstruction(
+      ...args: Parameters<
+        NonNullable<
+          import("./agentConnection.ts").AgentBridge["guardCreativeInstruction"]
+        >
+      >
+    ) {
+      const project = options.getProject();
+      if (!project) throw new Error("当前项目已关闭。");
+      return guardAgentInstruction(project, ...args);
+    },
     getExecutionAdapter: () => activeChat(options.getProject())?.mainAgent,
     getExecutionBlockReason,
     getModelAllowlist,

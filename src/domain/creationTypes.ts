@@ -27,6 +27,7 @@ export type {
 } from "../../packages/creation-contracts/index.ts";
 
 export interface ChatItemDraft {
+  creativeContextMode?: CreationDraft["creativeContextMode"];
   text?: string;
   prompt?: string;
   attachments?: CreationAttachment[];

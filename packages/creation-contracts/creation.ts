@@ -124,6 +124,8 @@ export interface CreationTask {
 export type ReasoningEffort = "low" | "medium" | "high";
 
 export interface CreationDraft {
+  requirementSheets?: { name: string; assetId: string }[];
+  creativeContextMode?: import("./creativeContextMode.ts").CreativeContextMode;
   media?: CreationMedia;
   /** Declared provider pixel dimensions; omission uses the provider default. */
   imageSize?: string;
@@ -143,7 +145,17 @@ export interface CreationDraft {
   updatedAt: number;
 }
 
+export interface CommercialGuide {
+  slices?: { title: string; y: number; width: number; height: number }[];
+  title: string;
+  assetId: string;
+  width: number;
+  height: number;
+  prompt: string;
+}
+
 export interface CreateProjectInput {
+  commercialGuides?: CommercialGuide[];
   /** Local document originals used to prepare this project's brief. */
   requirementSheets?: { name: string; assetId: string }[];
   media?: CreationMedia;

@@ -6,7 +6,8 @@ import useConversationAttachments from "./useConversationAttachments";
 import type { CreationDraft } from "../features/creation/index.ts";
 import type { ConversationPanelProps } from "./ConversationPanel.types";
 import ConversationMessageFeed from "./ConversationMessageFeed";
-import ConversationChannelRow from "./ConversationChannelRow";
+import { conversationGenerationState } from "./conversationGenerationState.ts";
+import ConversationCreativeSettings from "./ConversationCreativeSettings.tsx";
 import ConversationTaskApproval from "./ConversationTaskApproval";
 import ConversationHeader from "./ConversationHeader";
 import ConversationComposerRegion from "./ConversationComposerRegion";
@@ -15,11 +16,7 @@ import ChatImageLightbox from "./chat/ChatImageLightbox.tsx";
 import useConversationSubmit from "./useConversationSubmit";
 import { useAgentDraftState } from "../features/agent/index.ts";
 import useConversationSelection from "./useConversationSelection";
-import {
-  canSubmitGeneration,
-  getDisabledReason,
-  getGenerationUiState,
-} from "../domain/uiGovernance";
+import { canSubmitGeneration, getDisabledReason } from "../domain/uiGovernance";
 export default function ConversationPanel({
   overlay = false,
   onClose,
@@ -35,6 +32,7 @@ export default function ConversationPanel({
   onSend,
   onDeleteMessage,
   onRewindMessage,
+  onCleanBranch,
   rewindBusy = false,
   skills = [],
   onApplySkill,
@@ -62,10 +60,7 @@ export default function ConversationPanel({
   const agentBusy = Boolean(agent?.sending || agent?.connecting);
   const blocked = Boolean(executionDisabledReason);
   const locked = [blocked, submitting, agentBusy, rewindBusy].some(Boolean);
-  const draftKey = JSON.stringify([
-    project?.id ?? "workspace",
-    project?.activeChatId ?? null,
-  ]);
+  const draftKey = JSON.stringify([project?.id, project?.activeChatId]);
   useEffect(() => setSubmitting(false), [draftKey]);
   const { channel, agentSelection, agentModel, changeChannel, selectModel } =
     useConversationSelection({
@@ -105,19 +100,15 @@ export default function ConversationPanel({
       onChange: (attachments) => updateDraft({ attachments }),
       onStatus: setStatus,
     });
-  const canReference =
-    onDraftChange && composerDraft && !executionDisabledReason;
-  const handleSetReference = canReference ? setReference : undefined;
+  const handleSetReference =
+    onDraftChange && composerDraft && !blocked ? setReference : undefined;
   const title =
     project?.name && project.name !== "未命名项目" ? project.name : "新对话";
-  const directState = getGenerationUiState({
-    prompt: input,
-    inputValid: !readingFiles,
+  const directState = conversationGenerationState(
+    input,
+    readingFiles,
     modelConfigured,
-    quotaAvailable: true,
-    online: typeof navigator === "undefined" ? true : navigator.onLine,
-    serviceConfigured: modelConfigured,
-  });
+  );
   const directDisabledReason = getDisabledReason(directState);
   const submitMessage = useConversationSubmit({
     draftKey,
@@ -172,10 +163,18 @@ export default function ConversationPanel({
         agentMenuRef={setAgentMenu}
         settings={
           agent ? (
-            <ConversationChannelRow
-              value={channel}
-              disabled={blocked || agentBusy}
-              onChange={changeChannel}
+            <ConversationCreativeSettings
+              channel={channel}
+              locked={locked}
+              onChannel={changeChannel}
+              mode={composerDraft?.creativeContextMode}
+              onMode={
+                onDraftChange && composerDraft
+                  ? (mode) => updateDraft({ creativeContextMode: mode })
+                  : undefined
+              }
+              branch={onCleanBranch}
+              onStatus={setStatus}
             />
           ) : undefined
         }

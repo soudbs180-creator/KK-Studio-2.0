@@ -1,5 +1,6 @@
 import { canvasPorts } from "./app/taskPorts.ts";
 import { analyzeAppProductImage } from "./app/appProductImageAnalysis.ts";
+import { saveAppAssetReview } from "./app/appAssetReview.ts";
 import { snapshotDesktopVisualRules } from "./app/appVisualDna.ts";
 import { prepareDirectedVisualDraft } from "./domain/visualDirectionPlanning.ts";
 import { storyboardAssets } from "./features/workflows/index.ts";
@@ -83,6 +84,7 @@ import { getOrCreateGlobalBridge } from "./features/extensions/index.ts";
 import { CanvasMessageOrigin } from "./components/chat/CanvasMessageOrigin";
 import ImageLightbox from "./components/image-edit/ImageLightbox.tsx";
 import CreationStorageNotice from "./components/CreationStorageNotice";
+import { commercialGuideNodes } from "./domain/creationModel.ts";
 import { createProjectCanvas } from "./domain/projectCanvas";
 import { writeDesignCard } from "./domain/designCompositionWriteback.ts";
 import {
@@ -398,6 +400,7 @@ export default function App() {
     conversationDraft,
     rewindMessage,
     rewindAgentMessage,
+    cleanBranch,
     rewindBusy,
   } = useActiveProjectConversation(creation, saveState, activeProject, {
     getProject: () =>
@@ -423,6 +426,13 @@ export default function App() {
         (project) => project.id === creationRef.current.activeProjectId,
       ),
     blocked: conversationDisabledReason,
+    compile: (...args) => compileCommercialSheet(...args),
+    addGuides: (prefix, guides) =>
+      updateCanvasItems((items) => {
+        const nodes = commercialGuideNodes(prefix, guides);
+        const ids = new Set(items.map((node) => node.id));
+        return [...items, ...nodes.filter((node) => !ids.has(node.id))];
+      }),
     onChange: handleProjectDraftChange,
     onOpen: () => {
       setChat(true);
@@ -544,6 +554,7 @@ export default function App() {
 
   const {
     runRecordAction,
+    compileCommercialSheet,
     visionCaption,
     agentViewRef,
     stageOrchestrator,
@@ -594,6 +605,7 @@ export default function App() {
       const created = createProject({
         prompt: input.prompt.trim(),
         requirementSheets: input.requirementSheets,
+        commercialGuides: input.commercialGuides,
         model: "",
         modelSelection: selection,
         kind: "image",
@@ -1331,6 +1343,7 @@ export default function App() {
                   compact={sidebar.compact}
                   desktop={sidebar.surface === "desktop"}
                   onCreateProject={handleCreateProject}
+                  compileCommercialSheet={compileCommercialSheet}
                   draft={creation.homeDraft}
                   onDraftChange={updateHomeDraft}
                   onOpenModel={() => open("settings/providers")}
@@ -1659,6 +1672,7 @@ export default function App() {
                       onOpen={open}
                       project={activeProject}
                       readOnlyMessages={selectedChat?.messages}
+                      onCleanBranch={cleanBranch}
                       onRewindMessage={rewindMessage}
                       rewindBusy={rewindBusy}
                       executionDisabledReason={conversationDisabledReason}
@@ -1950,6 +1964,25 @@ export default function App() {
                     }
                     project={activeProject}
                     projects={creation.projects}
+                    onSaveReview={
+                      activeProject && !conversationDisabledReason
+                        ? (review, expected) =>
+                            saveAppAssetReview(
+                              review,
+                              expected,
+                              () =>
+                                creationRef.current.projects.find(
+                                  (p) =>
+                                    p.id === activeProject.id &&
+                                    p.id ===
+                                      creationRef.current.activeProjectId,
+                                ),
+                              updateProject,
+                              persistence.flush,
+                              () => !persistence.getWriteBlockReason(),
+                            )
+                        : undefined
+                    }
                     libraryAssets={assets}
                     onOpenStoryboard={() => setModal("storyboard")}
                     onClose={() => setModal("")}

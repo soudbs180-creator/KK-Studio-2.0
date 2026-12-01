@@ -201,6 +201,11 @@ export async function checkMcpMounts() {
       "kk_canvas_decompose_image",
       "kk_archive_grid_split",
       "kk_vision_caption",
+      "kk_visual_requirement_sheet_parse",
+      "kk_visual_product_identity_guard",
+      "kk_visual_continuous_aplus_plan",
+      "kk_visual_svg_composition_control",
+      "kk_visual_aesthetic_distill",
       "kk_agent_grade_references",
       "kk_creation_task_status",
     ])
@@ -225,6 +230,16 @@ export async function checkMcpMounts() {
       current().includes("kk_canvas_decompose_image"),
       "Recoverable execution errors keep the tool mounted",
     );
+    const parsedSheet = await plane.projection.invoke(
+      "kk_visual_requirement_sheet_parse",
+      {
+        rows: [
+          ["页面类型", "产品参数"],
+          ["首图", "35W"],
+        ],
+      },
+    );
+    assert.deepEqual(parsedSheet.mandatoryProductSpecs, ["35W"]);
     canvasVisible = false;
     plane.refresh();
     assert.ok(!current().includes("kk_canvas_decompose_image"));

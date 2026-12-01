@@ -24,6 +24,7 @@ import {
 
 export default function StartPage({
   onCreateProject,
+  compileCommercialSheet,
   onOpenModel,
   onOpenSkills,
   onOpenExtension,
@@ -43,6 +44,7 @@ export default function StartPage({
   onCreateProject: (
     input: CreateProjectInput,
   ) => string | undefined | Promise<string | undefined>;
+  compileCommercialSheet?: import("../features/creation/index.ts").CompileCommercialSheet;
   onOpenModel: () => void;
   onOpenSkills: () => void;
   onOpenExtension: (id: string) => void;
@@ -83,21 +85,17 @@ export default function StartPage({
     if (onDraftChange) onDraftChange(next, changes);
     else setLocalDraft(next);
   }
-  async function create(input: CreationDraft): Promise<void> {
-    try {
-      const error = await onCreateProject(input);
-      if (error) setStatus(error);
-    } catch {
-      setStatus("无法开始创作，草稿仍保留，请重试。");
-    }
-  }
   const composer = (
     <StartComposer
       docked={dockComposer}
       draft={draft}
       onDraftChange={updateDraft}
       setStatus={setStatus}
-      onSubmit={create}
+      onSubmit={async (input) => {
+        const error = await onCreateProject(input);
+        if (error) setStatus(error);
+      }}
+      compileCommercialSheet={compileCommercialSheet}
       onOpenModel={onOpenModel}
       onOpenSkills={onOpenSkills}
       onOpenExtension={onOpenExtension}

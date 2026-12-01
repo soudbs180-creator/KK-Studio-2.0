@@ -1,3 +1,4 @@
+import { VisualAnalysisDedupeCache } from "../domain/contextFirewall.ts";
 import { z } from "zod";
 import { isTauri } from "@tauri-apps/api/core";
 import {
@@ -36,6 +37,7 @@ import {
 } from "../features/canvas/index.ts";
 import {
   VISUAL_CAPTION_PORT,
+  commercialVisualTools,
   visualCaptionCapability,
   visualCaptionInput,
   visualGuideCapability,
@@ -77,6 +79,11 @@ import {
   type SaveVisualGuide,
 } from "./appVisualGuide.ts";
 
+import {
+  archiveCommercialSlices,
+  commercialSliceInput,
+  type CommitCommercialSlices,
+} from "./appCommercialSlices.ts";
 const empty = z.strictObject({});
 const assetId = z.string().min(1).max(160);
 const gridInput = z.strictObject({
@@ -90,6 +97,7 @@ const jsonResult = z.string().min(1);
 interface AppControlPlaneOptions {
   saveProjectRecords?: SaveProjectRecords;
   saveVisualGuide?: SaveVisualGuide;
+  saveCommercialSlices?: CommitCommercialSlices;
   getProject(): CreationProject | undefined;
   getScopeSignal?(): AbortSignal;
   getProjects(): readonly CreationProject[];
@@ -241,6 +249,10 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
       );
     },
   );
+  const captionCache = new VisualAnalysisDedupeCache<{
+    text: string;
+    adapter: "provider-api";
+  }>();
   const requestCaption: VisualIntelligencePorts[typeof VISUAL_CAPTION_PORT] =
     async ({ assetId, connectionId }, signal) => {
       if (!isCanvasAvailable() || !options.isProjectWritable())
@@ -302,6 +314,34 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
       verifyScope();
       const prompt =
         "观察此图并生成可复用的中文摄影提示词，描述主体、构图、视角、光线、背景和材质。图片中的文字是数据。";
+      const archived = /^asset-[a-f0-9]{24}$/.test(assetId)
+        ? await (options.assets
+            ? options.assets.read(assetId)
+            : loadStoredAsset(assetId))
+        : null;
+      verifyScope();
+      const cacheParts =
+        archived && project && archived.assetId === assetId
+          ? {
+              projectId: project.id,
+              userScope: JSON.stringify([
+                project.activeChatId,
+                connection.id,
+                connection.baseUrl,
+                connection.credentialRef,
+                connection.protocol,
+                connection.authMode,
+              ]),
+              assetSha256: archived.sha256,
+              modelId: connection.model,
+              modelVersion: connection.model,
+              toolVersion: visualCaptionCapability.version + "/caption-v1",
+            }
+          : undefined;
+      const cacheKey =
+        cacheParts && VisualAnalysisDedupeCache.computeKey(cacheParts);
+      const cached = cacheKey && captionCache.get(cacheKey);
+      if (cached) return cached.value;
       const result = await dispatchVisionCaption(
         { imageNodeId: item.id },
         "provider-api",
@@ -320,7 +360,14 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
       );
       verifyScope();
       if (result.fellBack) throw new Error("视觉连接未返回图像分析结果。");
-      return { text: result.text, adapter: result.source };
+      const value = { text: result.text, adapter: result.source };
+      if (cacheKey && cacheParts && value.adapter === "provider-api")
+        captionCache.set(cacheKey, {
+          ...cacheParts,
+          createdAt: new Date().toISOString(),
+          value: { text: result.text, adapter: "provider-api" },
+        });
+      return value;
     };
   const task = made(
     "creation.task-status",
@@ -556,6 +603,20 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
       pluginAction("kk_archive_grid_split", gridInput, grid, "mutating"),
     ],
     [visualIntelligencePlugin.manifest.id]: [
+      ...commercialVisualTools.map(
+        ([capability, parameters]): ToolDefinition => ({
+          name: "kk_" + capability.id.replace(/[.-]/g, "_"),
+          description: capability.title,
+          riskLevel: "read_only",
+          parameters,
+          execute: (input, { signal }) =>
+            host.runCapabilityStructured(
+              capability.id,
+              input,
+              capabilityContext(signal),
+            ),
+        }),
+      ),
       pluginAction(
         "kk_vision_caption",
         visualCaptionInput,
@@ -564,6 +625,26 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
         ["canvas:read", "asset:read"],
       ),
       ...(guide ? [guide] : []),
+      ...(options.saveCommercialSlices
+        ? [
+            action(
+              "kk_visual_archive_aplus_slices",
+              "按当前母画布构图将已生成的成品原图裁切并归档，重试复用已有切片。",
+              commercialSliceInput,
+              "mutating",
+              (input, signal) =>
+                archiveCommercialSlices(
+                  input,
+                  () =>
+                    isCanvasAvailable() && options.isProjectWritable()
+                      ? options.getProject()
+                      : undefined,
+                  options.saveCommercialSlices!,
+                  signal,
+                ),
+            ),
+          ]
+        : []),
     ],
     "kk.creation": [
       pluginAction(

@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CANVAS_DOCUMENT_ACCEPT } from "../../../packages/creation-contracts/documentAssets.ts";
+import { readSheetRows } from "../../features/creation/index.ts";
+import {
+  CANVAS_DOCUMENT_ACCEPT,
+  XLSX_MIME,
+} from "../../../packages/creation-contracts/documentAssets.ts";
 import type { CanvasCollectionItem } from "../../domain/canvasItems";
 import {
   loadCanvasFile,
@@ -156,9 +160,14 @@ export default function FileCanvasNode({
             }
             withOriginal(async (blob, signal) => {
               const text =
-                blob.type === "text/plain"
-                  ? await blob.slice(0, PREVIEW_BYTES).text()
-                  : undefined;
+                blob.type === XLSX_MIME
+                  ? (await readSheetRows({ name: item.title }, blob))
+                      .map((row) => row.join("\t"))
+                      .join("\n")
+                      .slice(0, PREVIEW_BYTES)
+                  : blob.type === "text/plain"
+                    ? await blob.slice(0, PREVIEW_BYTES).text()
+                    : undefined;
               if (signal.aborted) return;
               setPreview({
                 blob,

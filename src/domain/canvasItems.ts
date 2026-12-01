@@ -114,6 +114,7 @@ export interface PluginItemPayload {
 }
 
 export interface CanvasCollectionItem {
+  commercialSlices?: import("../../packages/creation-contracts/creation.ts").CommercialGuide["slices"];
   blueprint?: import("./blueprintNode.ts").BlueprintNode;
   comments?: Array<{ id: string; text: string; resolved: boolean }>;
   canvasPresentation?: CanvasPresentation;
