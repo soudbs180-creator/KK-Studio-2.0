@@ -40,8 +40,10 @@ test("F01-T1-01: actual stylesheet owns both dark and light surface values", () 
   assert.match(css, /--kk-bg-surface:\s*#f4f5f7/u);
 });
 test("F01-T1-02: actual focus tokens retain light and dark contrasts", () => {
-  assert.match(css, /--kk-focus-ring:\s*#dbdbdb/u);
-  assert.match(css, /--kk-focus-ring:\s*#252525/u);
+  assert.match(css, /--kk-focus-ring:\s*#b8b8b8/u);
+  assert.match(css, /--kk-focus-ring:\s*#555555/u);
+  assert.ok(calculateContrastRatio("#141416", "#b8b8b8") >= 4.5);
+  assert.ok(calculateContrastRatio("#f4f5f7", "#555555") >= 4.5);
 });
 test("F01-T1-03: every production data category has paired text and background tokens", () => {
   for (const category of ["character", "scene", "costume", "prop", "custom"]) {
