@@ -12,7 +12,7 @@
 
 - 画布：`canvasGraph.ts`、`canvasItems.ts`、`canvasOperations.ts`、`canvasOperationReducer.ts`、`canvasHistory.ts`、`canvasViewport.ts`。
 - 创作/快照：`creationTypes.ts`、`creationSnapshotCodec.ts`、`creationRecovery.ts`、`stagePlan.ts`、`superagent/engine.ts`。
-- KVIS 与商业母画布：`visualPlanCompiler.ts`、`visualReviewEngine.ts`、`visualEvolution.ts`、`visualContextAssembler.ts`、`contextFirewall.ts`、`assetKnowledgeDistiller.ts`、`commercialRequirementParser.ts`、`continuousMasterCanvas.ts`、`visualSkillCatalog.ts`、`visualSkillOperators.ts`。
+- KVIS 与商业母画布：`visualPlanCompiler.ts`、`visualReviewEngine.ts`、`visualEvolution.ts`、`visualContextAssembler.ts`、`contextFirewall.ts`、`assetKnowledgeDistiller.ts`、`commercialRequirementParser.ts`、`continuousMasterCanvas.ts`、`capabilityEvolutionGate.ts`、`visualSkillCatalog.ts`、`visualSkillOperators.ts`。
 - 连接/配置：`providerConnections.ts`、`configTools.ts`（`configToolNames`/`assertConfigPayloadSafe`/`safeConfigToolResult`）。
 - 网关/路由：`gatewayTranslate.ts`、`routingGroups.ts`、`privacyMask.ts`、`gatewayCooldown.ts`。
 - 浏览器契约：`browserContracts.ts`、`browserSession.ts`、`browserProviderCatalog.ts`。
