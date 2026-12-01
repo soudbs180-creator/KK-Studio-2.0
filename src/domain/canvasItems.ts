@@ -10,6 +10,12 @@ export type { CanvasReference } from "../../packages/creation-contracts/index.ts
 export type CanvasItemKind = "image" | "video" | "audio" | "text";
 export type CanvasNodeKind = CanvasItemKind | "file";
 
+export const MAX_RESULT_TEXT_BYTES = 32 * 1024;
+
+export function fitsResultTextLimit(text: string): boolean {
+  return new TextEncoder().encode(text).length <= MAX_RESULT_TEXT_BYTES;
+}
+
 export const IMAGE_COMPARE_NODE = "kk-canvas:image-compare";
 
 export function canvasComparisonImage(

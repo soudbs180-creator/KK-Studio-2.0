@@ -10,6 +10,11 @@ import { createServer } from "node:http";
 const endpoint = "http://127.0.0.1:19432/v1/chat/completions";
 const delta = (text: string) =>
   `data: ${JSON.stringify({ choices: [{ delta: { content: text } }] })}\n\n`;
+function resultText(page: Page) {
+  return page
+    .locator('[data-source="provider"][data-kind="text"]')
+    .getByRole("textbox", { name: "画布文本" });
+}
 async function setup(
   page: Page,
   configured = true,
@@ -38,16 +43,19 @@ async function setup(
   const source = page
     .locator('.canvas-node[data-node-id^="added-text-"]')
     .first();
-  await source.getByLabel("文案提示词").fill("给这件产品写一句中文介绍");
-  return source;
+  const editor = page
+    .getByTestId("infinite-canvas")
+    .getByTestId("text-composer");
+  await editor.getByLabel("文案提示词").fill("给这件产品写一句中文介绍");
+  return { source, editor };
 }
 
 test("文本节点只用真实连接，缺配置明确禁用并保留草稿", async ({ page }) => {
-  const source = await setup(page, false);
-  await expect(source.getByRole("button", { name: "生成文案" })).toBeDisabled();
-  await expect(source).toContainText("请先在设置中配置文本模型连接");
+  const { editor } = await setup(page, false);
+  await expect(editor.getByRole("button", { name: "生成文案" })).toBeDisabled();
+  await expect(editor).toContainText("请先在设置中配置文本模型连接");
   await expect(
-    page.locator('.demo-result-node[data-source="demo"][data-kind="text"]'),
+    page.locator('[data-source="demo"][data-kind="text"]'),
   ).toHaveCount(0);
 });
 
@@ -58,9 +66,9 @@ test("文本节点选模忽略旧的图像生成筛选", async ({ page }) => {
       JSON.stringify({ capability: "image", pins: {} }),
     );
   });
-  const source = await setup(page);
-  await source.getByRole("button", { name: "画布模型", exact: true }).click();
-  const menu = source.getByRole("menu", { name: "选择模型" });
+  const { editor } = await setup(page);
+  await editor.getByRole("button", { name: "画布模型", exact: true }).click();
+  const menu = editor.getByRole("menu", { name: "选择模型" });
   await expect(menu.getByText("文本", { exact: true })).toBeVisible();
   await expect(
     menu.getByRole("menuitemradio", { name: /^gpt-text-test/ }),
@@ -89,12 +97,10 @@ test("文本请求经真实产品链生成中文、保存并在刷新后恢复",
         "data: [DONE]\n\n",
     });
   });
-  const source = await setup(page);
-  await source.getByRole("button", { name: "生成文案" }).click();
-  const result = page.locator(
-    '.demo-result-node[data-source="provider"][data-kind="text"]',
-  );
-  await expect(result).toContainText("你好，这是实际协议返回的文案。");
+  const { editor } = await setup(page);
+  await editor.getByRole("button", { name: "生成文案" }).click();
+  const result = resultText(page);
+  await expect(result).toHaveValue("你好，这是实际协议返回的文案。");
   await expect(page.locator(".project-save-state")).toContainText("已保存");
   expect(requests).toBe(1);
   await page.keyboard.press("Escape");
@@ -114,7 +120,7 @@ test("文本请求经真实产品链生成中文、保存并在刷新后恢复",
   await page.reload();
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await page.locator(".project-library-card").first().click();
-  await expect(result).toContainText("你好，这是实际协议返回的文案。");
+  await expect(result).toHaveValue("你好，这是实际协议返回的文案。");
   expect(requests).toBe(1);
 });
 
@@ -127,31 +133,37 @@ test("长文案可编辑保存并刷新恢复，不覆盖提示词或截断正�
       body: delta(original) + "data: [DONE]\n\n",
     }),
   );
-  const source = await setup(page);
-  await expect(source.getByLabel("文案提示词")).toHaveAttribute(
+  const { editor } = await setup(page);
+  await expect(editor.getByLabel("文案提示词")).toHaveAttribute(
     "maxlength",
     "4000",
   );
-  await source.getByRole("button", { name: "生成文案" }).click();
-  const result = page.locator(
-    '.demo-result-node[data-source="provider"][data-kind="text"]',
-  );
-  await expect(result).toContainText(original);
+  await editor.getByRole("button", { name: "生成文案" }).click();
+  const result = resultText(page);
+  await expect(result).toHaveValue(original);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "画布缩放" }).click();
   await page.getByRole("menuitem", { name: "适应视图" }).click();
-  await result.getByRole("button", { name: /预览文案结果/ }).click();
-  await page.getByLabel("编辑文案").fill(edited);
-  await page.getByRole("button", { name: "保存文案到卡片" }).click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "文案已更新" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "关闭素材预览" }).click();
+  await page.getByRole("group", { name: /^文案结果 1，/ }).press("Enter");
+  await expect(result).toBeEditable();
+  await result.fill("字".repeat(11000));
+  await expect(result).toHaveValue(original);
+  await expect
+    .poll(() =>
+      result.evaluate((el) => (el as HTMLTextAreaElement).validationMessage),
+    )
+    .toContain("32 KiB");
+  await result.fill(edited);
+  await expect(result).toHaveValue(edited);
   await expect(page.locator(".project-save-state")).toContainText("已保存");
   await page.reload();
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await page.locator(".project-library-card").first().click();
-  await expect(result).toContainText(edited);
+  await expect(result).toHaveValue(edited);
+  await page.getByRole("group", { name: /^新文案卡片，/ }).press("Enter");
+  await expect(editor.getByLabel("文案提示词")).toHaveValue(
+    "给这件产品写一句中文介绍",
+  );
 });
 
 test("文本排队期间删除来源节点，异步检查完成后也不得发送", async ({ page }) => {
@@ -160,7 +172,7 @@ test("文本排队期间删除来源节点，异步检查完成后也不得发�
     requests++;
     return route.abort();
   });
-  const source = await setup(page);
+  const { source, editor } = await setup(page);
   await page.evaluate(() => {
     const original = crypto.subtle.digest.bind(crypto.subtle);
     let release!: () => void;
@@ -174,7 +186,7 @@ test("文本排队期间删除来源节点，异步检查完成后也不得发�
       return original(...args);
     };
   });
-  await source.getByRole("button", { name: "生成文案" }).click();
+  await editor.getByRole("button", { name: "生成文案" }).click();
   await expect
     .poll(() =>
       page.evaluate(
@@ -183,7 +195,7 @@ test("文本排队期间删除来源节点，异步检查完成后也不得发�
       ),
     )
     .toBe(true);
-  await source.locator("h3").click();
+  await source.focus();
   await page.keyboard.press("Delete");
   await expect(source).toHaveCount(0);
   await page.evaluate(() =>
@@ -204,13 +216,11 @@ for (const [label, body] of [
       requests++;
       await route.fulfill({ contentType: "text/event-stream", body });
     });
-    const source = await setup(page);
-    await source.getByRole("button", { name: "生成文案" }).click();
-    await expect(source).toContainText("受理状态不明");
+    const { editor } = await setup(page);
+    await editor.getByRole("button", { name: "生成文案" }).click();
+    await expect(editor).toContainText("受理状态不明");
     await expect(
-      page.locator(
-        '.demo-result-node[data-source="provider"][data-kind="text"]',
-      ),
+      page.locator('[data-source="provider"][data-kind="text"]'),
     ).toHaveCount(0);
     expect(requests).toBe(1);
   });
@@ -220,14 +230,14 @@ test("文本 HTTP 拒绝可以修正后重试，失败正文不会泄漏", async
   await page.route(endpoint, (route) =>
     route.fulfill({ status: 400, body: "private-provider-error" }),
   );
-  const source = await setup(page);
-  await source.getByRole("button", { name: "生成文案" }).click();
-  await expect(source).toContainText("HTTP 400");
+  const { editor } = await setup(page);
+  await editor.getByRole("button", { name: "生成文案" }).click();
+  await expect(editor).toContainText("HTTP 400");
   await expect(page.locator("body")).not.toContainText(
     "private-provider-error",
   );
   await expect(
-    page.locator('.demo-result-node[data-source="provider"][data-kind="text"]'),
+    page.locator('[data-source="provider"][data-kind="text"]'),
   ).toHaveCount(0);
 });
 
@@ -237,11 +247,11 @@ test("文本离线时保留输入且不发送请求", async ({ page, context }) 
     requests++;
     return route.abort();
   });
-  const source = await setup(page);
+  const { editor } = await setup(page);
   await context.setOffline(true);
-  await source.getByRole("button", { name: "生成文案" }).click();
-  await expect(source).toContainText("当前离线");
-  await expect(source.getByLabel("文案提示词")).toHaveValue(
+  await editor.getByRole("button", { name: "生成文案" }).click();
+  await expect(editor).toContainText("当前离线");
+  await expect(editor.getByLabel("文案提示词")).toHaveValue(
     "给这件产品写一句中文介绍",
   );
   expect(requests).toBe(0);
@@ -263,15 +273,15 @@ test("文本受理后取消保持 unknown，迟到内容不发布成功结果", 
       })
       .catch(() => undefined);
   });
-  const source = await setup(page);
-  await source.getByRole("button", { name: "生成文案" }).click();
+  const { editor } = await setup(page);
+  await editor.getByRole("button", { name: "生成文案" }).click();
   await expect.poll(() => started).toBe(true);
-  await source.getByRole("button", { name: "取消文案生成" }).click();
+  await editor.getByRole("button", { name: "取消文案生成" }).click();
   release();
-  await expect(source).toContainText("受理状态不明");
-  await expect(source.getByRole("button", { name: "生成文案" })).toBeDisabled();
+  await expect(editor).toContainText("受理状态不明");
+  await expect(editor.getByRole("button", { name: "生成文案" })).toBeDisabled();
   await expect(
-    page.locator('.demo-result-node[data-source="provider"][data-kind="text"]'),
+    page.locator('[data-source="provider"][data-kind="text"]'),
   ).toHaveCount(0);
 });
 
@@ -303,29 +313,25 @@ test("本机真实 HTTP SSE 在完成前显示流式草稿，完整结束后才�
     const address = server.address();
     if (!address || typeof address === "string")
       throw new Error("fixture server missing port");
-    const source = await setup(
+    const { source, editor } = await setup(
       page,
       true,
       `http://127.0.0.1:${address.port}/v1`,
     );
-    await source.getByRole("button", { name: "生成文案" }).click();
-    await expect(source.locator(".prompt-creation-placeholder")).toContainText(
+    await editor.getByRole("button", { name: "生成文案" }).click();
+    await expect(source.getByRole("textbox", { name: "画布文本" })).toHaveValue(
       "第一段中文正在流式生成",
     );
     await expect(
-      page.locator(
-        '.demo-result-node[data-source="provider"][data-kind="text"]',
-      ),
+      page.locator('[data-source="provider"][data-kind="text"]'),
     ).toHaveCount(0);
     await expect(
-      source.getByRole("button", { name: "取消文案生成" }),
+      editor.getByRole("button", { name: "取消文案生成" }),
     ).toBeEnabled();
     finish();
-    await expect(
-      page.locator(
-        '.demo-result-node[data-source="provider"][data-kind="text"]',
-      ),
-    ).toContainText("第一段中文正在流式生成，完整结束。");
+    await expect(resultText(page)).toHaveValue(
+      "第一段中文正在流式生成，完整结束。",
+    );
   } finally {
     finish();
     server.closeAllConnections();

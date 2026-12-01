@@ -34,7 +34,7 @@
 2. `TaskCostReceipt` 的 `kind: estimate | actual`、`source: provider | fixture`；fixture 不投影成账单，估算非实际扣费。
 3. `rejectSecrets` 是快照/导入硬红线；凭据只存 `credentialRef`。
 4. ADR-022：快照 v3 不可降级；旧聊天资料 READ_ONLY，渠道权威冲突须显式阻断。
-5. 归档失败保留原任务，不自动重发付费工作；恢复不重发已受理请求。
+5. 结果文案按 UTF-8 限 32 KiB，提示词限 4000 字符。归档失败保留原任务，不自动重发付费工作；恢复不重发已受理请求。
 6. `withProviderStoreLock` 保护并发写；连接状态须经 `markProviderConnection*`。
 7. 同端点不同账号沿固定 `providerConnectionId` 核对 endpoint / credentialRef；缺 ID 只接受唯一完整绑定。
 8. `PROVIDER_CONNECTIONS_STORAGE_KEY` / `CREATION_STORAGE_KEY` 是既有数据，改名等于丢数据。

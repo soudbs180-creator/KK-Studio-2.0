@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import type { DemoResult } from "../../domain/canvasItems";
+import { fitsResultTextLimit, type DemoResult } from "../../domain/canvasItems";
 import type { LayeredArtboard } from "../../domain/layeredSceneModel.ts";
 import LayeredArtworkPreview from "../canvas/LayeredArtworkPreview.tsx";
 import UiIcon from "../UiIcon";
@@ -84,11 +84,21 @@ export default function ResultPreview({
         aria-label="画布文本"
         value={result.text ?? ""}
         readOnly={!editable}
-        maxLength={4000}
         onPointerDown={(event) => {
           if (editable) event.stopPropagation();
         }}
-        onChange={(event) => onTextChange?.(event.target.value)}
+        onChange={(event) => {
+          const field = event.currentTarget;
+          if (!fitsResultTextLimit(field.value)) {
+            field.setCustomValidity(
+              "文案超过 32 KiB 保存上限，请缩短内容后再保存。",
+            );
+            field.reportValidity();
+            return;
+          }
+          field.setCustomValidity("");
+          onTextChange?.(field.value);
+        }}
       />
     );
   const content = (

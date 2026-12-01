@@ -1,3 +1,4 @@
+import { fitsResultTextLimit } from "../../domain/canvasItems.ts";
 import type { CanvasCollectionItem } from "../../domain/canvasItems.ts";
 import type { CreationTask } from "./model.ts";
 
@@ -8,7 +9,7 @@ export function textTaskResult(
   index: number,
   text: string,
 ): CanvasCollectionItem {
-  if (!text.trim() || new TextEncoder().encode(text).length > 32768)
+  if (!text.trim() || !fitsResultTextLimit(text))
     throw new Error("文本结果为空或超出限制，无法完成任务。");
   const id = `${projectId}-${task.id}-result-${index + 1}`;
   return {

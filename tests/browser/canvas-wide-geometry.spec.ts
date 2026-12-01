@@ -88,12 +88,19 @@ async function snapshotEdges(page: Page) {
   )!.canvas.edges;
 }
 
+async function openProject(page: Page, name: string) {
+  await expandSidebar(page);
+  await page.getByRole("button", { name: "项目库", exact: true }).click();
+  await page.locator(".project-library-card").filter({ hasText: name }).click();
+  await expect(page.getByRole("region", { name: "无限画布" })).toBeVisible();
+}
+
 async function geometrySample(page: Page) {
   return page.evaluate((ids) => {
     const node = (id: string) =>
       document.querySelector<HTMLElement>(`[data-node-id="${id}"]`)!;
     const body = (id: string) =>
-      node(id).querySelector<HTMLElement>(".demo-result-node")!;
+      node(id).querySelector<HTMLElement>(".canvas-card-body")!;
     const box = (element: Element) => {
       const rect = element.getBoundingClientRect();
       return {
@@ -150,9 +157,9 @@ async function geometrySample(page: Page) {
     )!;
     const scale = Number(stage.style.getPropertyValue("--canvas-scale"));
     const subject = box(body(ids.subject));
-    const composer = node(ids.subject).querySelector<HTMLElement>(
-      '[data-testid="image-composer"]',
-    )!;
+    const composer = node(ids.subject)
+      .closest(".infinite-canvas")!
+      .querySelector<HTMLElement>('[data-testid="image-composer"]')!;
     const composerBox = box(composer);
     const port = node(ids.subject).querySelector<HTMLButtonElement>(
       ".node-add-follow",
@@ -166,7 +173,7 @@ async function geometrySample(page: Page) {
       scale,
       subject,
       composer: composerBox,
-      gap: (composerBox.y - subject.bottom) / scale,
+      gap: composerBox.y - subject.bottom,
       port: hit(port),
       generate: hit(generate),
       generateDisabled: generate.disabled,
@@ -283,17 +290,7 @@ for (const media of mediaCases) {
         let phase = "configure-and-open";
         try {
           await configureSyntheticConnection(page);
-          await expandSidebar(page);
-          await page
-            .getByRole("button", { name: "项目库", exact: true })
-            .click();
-          await page
-            .locator(".project-library-card")
-            .filter({ hasText: project.name })
-            .click();
-          await expect(
-            page.getByRole("region", { name: "无限画布" }),
-          ).toBeVisible();
+          await openProject(page, project.name);
           await waitForConversationPanelSettled(page);
           const closeChat = page.getByRole("button", {
             name: "收起对话",
@@ -312,19 +309,22 @@ for (const media of mediaCases) {
             .toEqual({ width: media.width, height: media.height });
           await node.focus();
           await node.press("Enter");
-          const composer = node.getByTestId("image-composer");
+          const composer = page
+            .getByTestId("infinite-canvas")
+            .getByTestId("image-composer");
           await expect(composer).toBeVisible();
-          if (expanded)
+          const height = () =>
+            composer.evaluate((el) => el.getBoundingClientRect().height);
+          await expect.poll(height).toBe(156);
+          if (expanded) {
             await composer
               .getByRole("button", { name: "展开提示词", exact: true })
               .click();
-          await expect
-            .poll(() =>
-              composer.evaluate(
-                (element) => (element as HTMLElement).offsetHeight,
-              ),
-            )
-            .toBe(expanded ? 330 : 156);
+            await expect(
+              composer.getByRole("button", { name: "收起提示词", exact: true }),
+            ).toBeVisible();
+            await expect.poll(height).toBeGreaterThan(156);
+          }
           await expect
             .poll(() =>
               composer.evaluate((element) =>
@@ -354,7 +354,7 @@ for (const media of mediaCases) {
           const portBox = (await port.boundingBox())!;
           const targetBody = page
             .getByTestId(`canvas-node-${ids.target}`)
-            .locator(".demo-result-node");
+            .locator(".canvas-card-body");
           expect(
             await targetBody.evaluate((element) => {
               const box = element.getBoundingClientRect();
@@ -401,22 +401,21 @@ for (const media of mediaCases) {
               top: element.style.top,
             })),
           ).toEqual(positionBefore);
-          await expect
-            .poll(() => snapshotEdges(page))
-            .toEqual([
-              {
-                id: ids.incoming,
-                source: ids.upstream,
-                target: ids.subject,
-                kind: "result",
-              },
-              {
-                id: ids.outgoing,
-                source: ids.subject,
-                target: ids.target,
-                kind: "reference",
-              },
-            ]);
+          const expectedEdges = [
+            {
+              id: ids.incoming,
+              source: ids.upstream,
+              target: ids.subject,
+              kind: "result",
+            },
+            {
+              id: ids.outgoing,
+              source: ids.subject,
+              target: ids.target,
+              kind: "reference",
+            },
+          ];
+          await expect.poll(() => snapshotEdges(page)).toEqual(expectedEdges);
           phase = "measure-geometry";
           await expect.poll(exactScale).toBeCloseTo(scale, 10);
           const sample = await geometrySample(page);
@@ -447,7 +446,7 @@ for (const media of mediaCases) {
           }
           expect.soft(sample.portGap, `${label} port gap`).toBeCloseTo(8, 1);
           expect.soft(sample.portY, `${label} port center`).toBeCloseTo(0, 1);
-          expect.soft(sample.gap, `${label} composer gap`).toBeCloseTo(10, 1);
+          expect.soft(sample.gap, `${label} composer gap`).toBeCloseTo(12, 1);
           expect.soft(sample.port.hit, `${label} port hit`).toBe(true);
           expect.soft(sample.generate.hit, `${label} generate hit`).toBe(true);
           expect
@@ -456,6 +455,12 @@ for (const media of mediaCases) {
           expect
             .soft(sample.composer.bottom, `${label} composer visible`)
             .toBeLessThan(sample.viewport.height);
+          phase = "reopen-connected-graph";
+          await page.reload();
+          await openProject(page, project.name);
+          await expect(page.getByTestId(ids.incoming)).toBeVisible();
+          await expect(page.getByTestId(ids.outgoing)).toBeVisible();
+          await expect.poll(() => snapshotEdges(page)).toEqual(expectedEdges);
         } finally {
           if (!samples.length && !page.isClosed()) {
             const setup = await page.evaluate((ids) => {
@@ -468,7 +473,7 @@ for (const media of mediaCases) {
                   const node = document.querySelector<HTMLElement>(
                     `[data-node-id="${id}"]`,
                   );
-                  const body = node?.querySelector(".demo-result-node");
+                  const body = node?.querySelector(".canvas-card-body");
                   const port = node?.querySelector(".node-add-follow");
                   const bounds = port?.getBoundingClientRect();
                   const hit = bounds

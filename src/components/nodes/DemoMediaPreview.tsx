@@ -1,3 +1,7 @@
+import {
+  fitsResultTextLimit,
+  MAX_RESULT_TEXT_BYTES,
+} from "../../domain/canvasItems";
 import { useEffect, useState } from "react";
 import type {
   DemoResult,
@@ -67,7 +71,7 @@ export default function DemoMediaPreview({
       <textarea
         aria-label="编辑文案"
         value={text}
-        maxLength={32768}
+        maxLength={MAX_RESULT_TEXT_BYTES}
         onChange={(event) => setText(event.target.value)}
       />
     );
@@ -144,7 +148,7 @@ export default function DemoMediaPreview({
             <button
               className="ui-button"
               onClick={() => {
-                if (new TextEncoder().encode(text).length > 32768) {
+                if (!fitsResultTextLimit(text)) {
                   setFeedback("文案超过 32 KiB 保存上限，请缩短内容后再保存。");
                   return;
                 }
