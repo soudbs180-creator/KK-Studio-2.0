@@ -653,6 +653,7 @@ test("desktop launch accepts node_modules aligned with the lockfile", (t) => {
 
 for (const input of [
   "dist/index.css",
+  "design/kk-design.pen",
   "vendor/canvas-agent/src/index.ts",
   "vendor/canvas-agent/agent-instructions.md",
   "scripts/agent/desktop-entry.mjs",

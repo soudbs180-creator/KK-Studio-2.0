@@ -2,6 +2,7 @@ import { realpathSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, searchForWorkspaceRoot } from "vite";
 import react from "@vitejs/plugin-react";
+import { penPreviewFreshness } from "./scripts/design-tokens/pen-preview.mjs";
 
 // vite preview serves dist, where process.env is empty. Snapshot the build
 // shell's KK_FF_* overrides into the bundle so feature flags stay switchable.
@@ -20,6 +21,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    penPreviewFreshness(),
     {
       name: "exclude-legacy-design-source",
       writeBundle({ dir }) {

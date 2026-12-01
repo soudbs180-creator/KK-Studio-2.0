@@ -4,6 +4,7 @@ import cp from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { checkPenGovernance } from "../design-tokens/pen-sync.mjs";
+import { inspectPenPreview } from "../design-tokens/pen-preview.mjs";
 import { runCommand as runTaskCommand } from "../governance/kk-task.mjs";
 
 function execGit(root, args) {
@@ -59,6 +60,7 @@ export function getWorkspacePulse(root = process.cwd()) {
       ok: pen.ok,
       canonicalFile: "design/kk-design.pen",
       issueCount: pen.issues.length,
+      webPreview: inspectPenPreview(root),
     },
     hotTasks,
     installedDesktop: inspectInstalledDesktop(),

@@ -28,6 +28,8 @@ export const RELEASE_INPUTS = [
   "tsconfig.app.json",
   "tsconfig.node.json",
   "vite.config.ts",
+  path.join("design", "kk-design.pen"),
+  path.join("scripts", "design-tokens", "pen-preview.mjs"),
   path.join("config", "platform-versions.json"),
   path.join("vendor", "canvas-agent", "src"),
   path.join("vendor", "canvas-agent", "agent-instructions.md"),
@@ -138,12 +140,16 @@ function appendInputEntries(projectRoot, relativePath, entries) {
   }
 }
 
-export function fingerprintDesktopInputs(projectRoot) {
+export function fingerprintInputs(projectRoot, inputs) {
   const entries = [];
-  for (const relativePath of RELEASE_INPUTS) {
+  for (const relativePath of inputs) {
     appendInputEntries(projectRoot, relativePath, entries);
   }
   return sha256(entries.join("\n"));
+}
+
+export function fingerprintDesktopInputs(projectRoot) {
+  return fingerprintInputs(projectRoot, RELEASE_INPUTS);
 }
 
 export function hashDesktopExecutable(projectRoot) {

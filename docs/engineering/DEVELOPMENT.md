@@ -69,7 +69,9 @@ GitHub Actions 统一固定到 commit SHA 并附版本注释；新增 action 时
 
 启动前检查端口/进程所属 worktree。端口被占用不能自动换端口或误杀另一任务；协调串行运行，并记录无法运行的原因。Playwright 会启动自己的 1423 preview，按当前配置避免手动占用该端口。
 
-记录 `data-runtime-mode`、`data-runtime-entry`、当前 route、源码 import 链、样式加载顺序、computed style、视口及同状态截图。功能、Figma 视觉、工程补充状态和 Desktop 专属能力分别验收。源码影响产物后必须重建实际加载的 dist/release；原来的快捷方式可能仍指向另一份 EXE。
+记录 `data-runtime-mode`、`data-runtime-entry`、当前 route、源码 import 链、样式加载顺序、computed style、视口及同状态截图。功能、Pen 视觉、工程补充状态和 Desktop 专属能力分别验收。源码影响产物后必须重建实际加载的 dist/release；原来的快捷方式可能仍指向另一份 EXE。
+
+保存 `design/kk-design.pen` 后，`npm run dev:pulse` 的 `penSync.webPreview` 可立即发现过期产物。预览会拦截缺少指纹、Pen 已变更或本地 UI 源码已变更的旧构建。核对目标页面后执行 `npm run build` 并刷新。构建 HTML 记录 `kk-pen-sha256` 和 `kk-ui-source-sha256`，用于和实际加载的入口包一起核验。指纹一致只证明构建输入一致。布局以当前 Pen 页面实例为准，检查实际入口并移除已被替换的旧组件与样式，再在同平台、视口、主题和数据下逐项对照并操作主要控件。
 
 使用隔离的测试项目、数据目录和浏览器/WebView profile 验证失败、损坏和恢复；未经授权不得对真实用户数据注入破坏。
 
