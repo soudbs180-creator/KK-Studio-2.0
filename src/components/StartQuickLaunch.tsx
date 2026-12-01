@@ -86,7 +86,6 @@ export function StartScenarioBar({
       className="start-scenario-row"
       role="group"
       aria-label="高频创作场景预设"
-      data-pencil-node="n0yZ6"
     >
       {SCENARIO_PRESETS.map((preset) => {
         const selected = activePresetId === preset.id;

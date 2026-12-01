@@ -181,7 +181,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: 1cd3a3adf3a9ed37e663f5be85f80f4f2d2167d83bc1701717954753f4b3e2ea
+  sha256: 37114484c655518ebe5d1677ab7ef466570e184555757e11d83c4c7349ba0faf
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -1639,6 +1639,12 @@ x-kk-studio:
           important: false
         - property: --kk-select-hug-icon
           value: var(--kk-button-icon-sm)
+          important: false
+        - property: --kk-home-desktop-prompt-height
+          value: |-
+            calc(
+                var(--kk-home-prompt-height) + var(--kk-space-4)
+              )
           important: false
         - property: --kk-composer-frame-h
           value: var(--kk-home-prompt-height)

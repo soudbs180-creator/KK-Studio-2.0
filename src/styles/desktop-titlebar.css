@@ -143,3 +143,11 @@
     color: var(--kk-text-secondary);
   }
 }
+
+@media (any-pointer: coarse) {
+  .app .desktop-titlebar .top-menu > button,
+  .app .desktop-titlebar .window-controls > button {
+    min-width: var(--kk-hit-touch);
+    min-height: var(--kk-hit-touch);
+  }
+}

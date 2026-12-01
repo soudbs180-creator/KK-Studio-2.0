@@ -2,6 +2,7 @@ import { expect, test, type Locator } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 import {
   openOfficialApi,
+  openSettingsSection,
   expandProviderAdvanced,
   openWorkspace,
 } from "./helpers";
@@ -210,7 +211,7 @@ for (const width of [390, 768, 1920]) {
   }, testInfo) => {
     await page.setViewportSize({ width, height: width === 1920 ? 1080 : 844 });
     await page.goto("/");
-    await page.getByRole("button", { name: "打开设置", exact: true }).click();
+    await openSettingsSection(page, "通用设置");
     const select = page.getByLabel("强调色", { exact: true });
     await select.selectOption("pink");
     const box = (await select.boundingBox())!;
@@ -227,7 +228,7 @@ for (const width of [390, 768, 1920]) {
     });
     await page.getByRole("button", { name: "返回工作区", exact: true }).click();
     await expect(
-      page.getByRole("button", { name: "打开设置", exact: true }),
+      page.getByRole("button", { name: /^(打开设置|设置)$/ }),
     ).toBeFocused();
   });
 }
@@ -287,7 +288,7 @@ for (const theme of ["dark", "light"]) {
       .click();
     await page
       .getByRole("region", { name: "设置" })
-      .getByRole("button", { name: "配置 MCP 连接", exact: true })
+      .getByRole("button", { name: "管理插件", exact: true })
       .click();
     const uninstall = page
       .getByRole("button", { name: "卸载", exact: true })

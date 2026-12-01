@@ -1,15 +1,16 @@
+import { workbenchStageActions } from "./app/workbenchStageActions.ts";
+import { createWorkbenchVisualInputs } from "./app/workbenchVisualInputs.ts";
+import { useWorkbenchDialogs } from "./app/useWorkbenchDialogs.ts";
+import { useLocalProjectWorkspaces } from "./app/useLocalProjectWorkspaces.ts";
 import { canvasPorts } from "./app/taskPorts.ts";
-import { analyzeAppProductImage } from "./app/appProductImageAnalysis.ts";
 import { saveAppAssetReview } from "./app/appAssetReview.ts";
-import { snapshotDesktopVisualRules } from "./app/appVisualDna.ts";
-import { prepareDirectedVisualDraft } from "./domain/visualDirectionPlanning.ts";
 import { storyboardAssets } from "./features/workflows/index.ts";
 import { useEffect, useRef, useState, type SetStateAction } from "react";
 import {
   DEFAULT_TASK_OVERVIEW,
   type TaskOverview,
 } from "./components/taskOverview";
-import { invoke, isTauri } from "@tauri-apps/api/core";
+import { isTauri } from "@tauri-apps/api/core";
 import "./runtime/appInfo";
 import {
   DesktopUpdateContext,
@@ -21,13 +22,13 @@ import { effectiveTags, splitCollectionTags } from "./domain/collectionTags";
 import { normalizeTags, workspaceAssets, type Asset } from "./domain/assets";
 import Sidebar from "./components/Sidebar";
 import { useProjectLibrary } from "./features/projects/index.ts";
-import { isConnectionReady } from "./domain/providerConnections.ts";
 import {
   enabledModelsForConnection,
   isAutoRouting,
   resolvePickerAutoSelection,
   type ModelSelection,
 } from "./features/models/index.ts";
+import { isConnectionReady } from "./domain/providerConnections.ts";
 import { homeModelSelection } from "./domain/modelSelection";
 import { useSidebarLayout } from "./components/useSidebarLayout";
 import Canvas from "./components/Canvas";
@@ -88,13 +89,6 @@ import { commercialGuideNodes } from "./domain/creationModel.ts";
 import { createProjectCanvas } from "./domain/projectCanvas";
 import { writeDesignCard } from "./domain/designCompositionWriteback.ts";
 import {
-  createConfirmedVisualDraft,
-  projectVisualReferences,
-  saveProjectProduct,
-  saveProjectVisualReferences,
-} from "./domain/projectVisualInputs.ts";
-import { loadStoredAsset } from "./features/creation/index.ts";
-import {
   readAssetTrash,
   restoreAssetFromTrash,
   softDeleteAssetToTrash,
@@ -109,42 +103,10 @@ import {
   removeCanvasItems,
   type CanvasCollectionItem,
 } from "./domain/canvasItems";
-import { readCurrentSettings } from "./domain/settings";
 import { useTaskWakeLock } from "./app/useTaskWakeLock";
 import { useLocalWorkflows } from "./features/comfyui/index.ts";
-import "./components/assets/assets.css";
-import "./components/settings/plugin-manager.css";
-import "./components/settings/settings.css";
-import "./styles/shortcuts.css";
-import "./styles/workspace.css";
-import "./styles/sidebar.css";
-import "./styles/account-popup.css";
-import "./styles/catalog-pages.css";
-import "./styles/extensions.css";
-import "./styles/conversation-panel.css";
-import "./styles/model-picker.css";
-import "./styles/design-surface.css";
-import "./styles/interaction.css";
-import "./styles/motion.css";
-import "./styles/catalog.css";
-import "./styles/task-workbench.css";
-import "./styles/stage-workbench.css";
-import "./styles/feature-parity.css";
-import "./styles/responsive.css";
-import "./styles/responsive-content.css";
-import "./styles/composer.css";
-import "./styles/tokenized-composer.css";
-import "./styles/page-templates.css";
-import "./styles/canvas-compare.css";
-import "./styles/image-edit.css";
-import "./styles/image-selection.css";
-import "./styles/canvas-composer-screen.css";
-import "./styles/desktop-titlebar.css";
+import "./app/workbenchStyles.ts";
 import { useActiveProjectConversation } from "./app/useActiveProjectConversation.ts";
-import "./styles/workflow-tools.css";
-import "./styles/pen-workspace.css";
-import "./styles/canvas-media.css";
-import "./styles/compact-shell.css";
 import { useStoryboardWorkflow } from "./app/useStoryboardWorkflow.ts";
 import StoryboardWorkflowPanel from "./components/workflows/StoryboardWorkflowPanel.tsx";
 import { useAppAgentBridge } from "./app/useAppAgentBridge.ts";
@@ -169,18 +131,6 @@ const SkillsPage = shellPanels[ROUTES.skills.load];
 const ShortcutsPanel = shellPanels[ROUTES.shortcuts.load];
 const InfoPanel = shellPanels[ROUTES.help.load];
 const TaskWorkbench = shellPanels[ROUTES.tasks.load];
-
-function visualDraftModels() {
-  const counts = new Map<string, number>();
-  for (const connection of readProviderConnections()) {
-    if (!isConnectionReady(connection)) continue;
-    for (const model of enabledModelsForConnection(connection)) {
-      if (model.kind === "image")
-        counts.set(model.id, (counts.get(model.id) ?? 0) + 1);
-    }
-  }
-  return [...counts].filter(([, count]) => count === 1).map(([id]) => id);
-}
 
 function validateHomeCodexPreconditions(
   input: CreateProjectInput,
@@ -216,7 +166,8 @@ export default function App() {
     if (active === "workspace") setWorkspaceVisited(true);
   }, [active]);
   const [recordsProjectId, setRecordsProjectId] = useState("");
-  const [modal, setModalValue] = useState("");
+  const { modal, setModal, setModalValue, closeRequest, askCloseAction } =
+    useWorkbenchDialogs(canNavigateWorkspace);
   const [panelHost, setPanelHost] = useState<HTMLDivElement | null>(null);
   const [assetSearch, setAssetSearch] =
     useState<
@@ -229,9 +180,6 @@ export default function App() {
     taskDetailOpen ||
     ["settings", "assets", "search", "prompts"].includes(modal);
   const Panel = workspacePanel ? WorkspacePanel : Modal;
-  function setModal(next: string): void {
-    if (canNavigateWorkspace()) setModalValue(next);
-  }
   const [likesOpen, setLikesOpen] = useState(false);
   const [tagsOpen, setTagsOpen] = useState(false);
   const [activeCollection, setActiveCollection] = useState<"likes" | "tags">(
@@ -256,22 +204,6 @@ export default function App() {
     readAssetTrash(),
   );
   const workflows = useLocalWorkflows();
-  type CloseAction = "minimize" | "exit" | "cancel";
-  const [closeRequest, setCloseRequest] = useState<{
-    finish: (action: CloseAction) => void;
-  } | null>(null);
-  function askCloseAction() {
-    if (readCurrentSettings().keepRunningOnClose)
-      return Promise.resolve<CloseAction>("minimize");
-    return new Promise<CloseAction>((resolve) =>
-      setCloseRequest({
-        finish: (action) => {
-          setCloseRequest(null);
-          resolve(action);
-        },
-      }),
-    );
-  }
   const persistence = useCreationStorage(
     recoverInterruptedTasks,
     reconcileNativeTasks,
@@ -338,25 +270,6 @@ export default function App() {
       ),
     };
     commitCreation(next);
-  }
-
-  function readVisualInputProject(projectId: string, chatId?: string) {
-    const current = creationRef.current;
-    const project = current.projects.find(({ id }) => id === projectId);
-    if (
-      !project ||
-      current.activeProjectId !== projectId ||
-      !chatId ||
-      project.activeChatId !== chatId
-    )
-      throw new Error("画布对话已切换，请重新打开设计输入。");
-    return projectChatView(project);
-  }
-
-  async function assertArchivedImages(ids: string[]) {
-    const images = await Promise.all([...new Set(ids)].map(loadStoredAsset));
-    if (images.some((image) => !image?.mime.startsWith("image/")))
-      throw new Error("参考原图缺失，请重新归档图片。");
   }
 
   const {
@@ -1056,52 +969,12 @@ export default function App() {
     await persistence.flush();
     if (next.activeProjectId) openSavedProject(next.activeProjectId);
   }
-  const [localWorkspaces, setLocalWorkspaces] = useState<
-    Array<{ name: string; path: string; updatedAt?: number; cover?: string }>
-  >([]);
-  const [localWorkspacesBusy, setLocalWorkspacesBusy] = useState(false);
-  const [localWorkspacesError, setLocalWorkspacesError] = useState("");
-  useEffect(() => {
-    if (!isTauri()) return;
-    let alive = true;
-    invoke<
-      Array<{ name: string; path: string; updatedAt?: number; cover?: string }>
-    >("minimax_workspaces")
-      .then((rows) => {
-        if (alive) setLocalWorkspaces(rows);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, []);
-  async function openLocalWorkspace(
-    mode: "directory" | "archive" | "known" = "directory",
-    knownPath?: string,
-  ): Promise<void> {
-    if (!canNavigateWorkspace()) return;
-    if (!isTauri() || localWorkspacesBusy) return;
-    setLocalWorkspacesBusy(true);
-    setLocalWorkspacesError("");
-    try {
-      const canvases = await invoke<MiniMaxCanvas[]>("minimax_open", {
-        mode,
-        knownPath: knownPath ?? null,
-        date: new Date().toISOString(),
-      });
-      if (!canvases.length) {
-        setLocalWorkspacesError("所选目录中没有可打开的项目。");
-        return;
-      }
-      await continueMiniMax(canvases[0], canvases);
-    } catch (error) {
-      setLocalWorkspacesError(
-        error instanceof Error ? error.message : String(error),
-      );
-    } finally {
-      setLocalWorkspacesBusy(false);
-    }
-  }
+  const {
+    localWorkspaces,
+    localWorkspacesBusy,
+    localWorkspacesError,
+    openLocalWorkspace,
+  } = useLocalProjectWorkspaces(continueMiniMax, canNavigateWorkspace);
   useTaskWakeLock(
     agentState.sending ||
       creation.projects.some((project) =>
@@ -2033,173 +1906,22 @@ export default function App() {
                     onOverviewChange={updateTaskOverview}
                     onQueryTask={!isTauri() ? queryTask : undefined}
                     visualInputActions={
-                      activeProject && {
-                        models: visualDraftModels(),
-                        analyzeProduct(assetId, signal) {
-                          return analyzeAppProductImage(
-                            assetId,
-                            () =>
-                              readVisualInputProject(
-                                activeProject.id,
-                                activeProject.activeChatId,
-                              ),
-                            signal,
-                          );
-                        },
-                        async saveProduct(profile) {
-                          await assertArchivedImages([
-                            profile.canonicalAssetId,
-                          ]);
-                          readVisualInputProject(
-                            activeProject.id,
-                            activeProject.activeChatId,
-                          );
-                          updateProject(activeProject.id, (project) => ({
-                            ...project,
-                            visualInputs: saveProjectProduct(project, profile),
-                            updatedAt: Date.now(),
-                          }));
-                          await persistence.flush();
-                        },
-                        async saveReferences(refs, previous) {
-                          await assertArchivedImages(
-                            refs.map(({ assetId }) => assetId),
-                          );
-                          const project = readVisualInputProject(
-                            activeProject.id,
-                            activeProject.activeChatId,
-                          );
-                          if (
-                            !sameJson(
-                              projectVisualReferences(project),
-                              previous,
-                            )
-                          )
-                            throw new Error("参考图用途已变化，请重新确认。");
-                          updateProject(project.id, (current) => ({
-                            ...current,
-                            visualInputs: saveProjectVisualReferences(
-                              current,
-                              refs,
-                            ),
-                            updatedAt: Date.now(),
-                          }));
-                          await persistence.flush();
-                        },
-                        async createDraft(goal, productId, modelId) {
-                          const project = readVisualInputProject(
-                            activeProject.id,
-                            activeProject.activeChatId,
-                          );
-                          const draft = createConfirmedVisualDraft(
-                            project,
-                            goal,
-                            productId,
-                            modelId,
-                          );
-                          await assertArchivedImages(
-                            draft.assetBindings.confirmedInputs!.references.map(
-                              ({ assetId }) => assetId,
-                            ),
-                          );
-                          const withRules = await snapshotDesktopVisualRules(
-                            draft,
-                            project,
-                          );
-                          readVisualInputProject(
-                            project.id,
-                            project.activeChatId,
-                          );
-                          const saved = stageOrchestrator.proposeVisualPlan(
-                            prepareDirectedVisualDraft(withRules, project),
-                            null,
-                          );
-                          await persistence.flush();
-                          return saved.id;
-                        },
-                      }
+                      activeProject &&
+                      createWorkbenchVisualInputs(
+                        activeProject,
+                        creationRef,
+                        updateProject,
+                        persistence.flush,
+                        stageOrchestrator,
+                      )
                     }
-                    stageWriteDisabledReason={
-                      saveState === "saved" || saveState === "saving"
-                        ? undefined
-                        : "项目尚未保存成功，阶段操作暂不可用；请先处理项目恢复提示。"
-                    }
-                    onStageDecision={async (projectId, input) => {
-                      if (
-                        input.gate === "plan" &&
-                        input.decision === "approve"
-                      ) {
-                        await stageExecution.execute(projectId, input, input);
-                        return;
-                      }
-                      stageOrchestrator.decideStage(input, projectId);
-                      await persistence.flush();
-                    }}
-                    onExecuteStage={(
-                      projectId,
-                      planId,
-                      stageIndex,
-                      expectedRevision,
-                    ) =>
-                      stageExecution.execute(projectId, {
-                        planId,
-                        stageIndex,
-                        expectedRevision,
-                      })
-                    }
-                    onCancelStage={(projectId) =>
-                      stageExecution.cancel(projectId)
-                    }
-                    onRetryStage={async (
-                      projectId,
-                      planId,
-                      stageIndex,
-                      revision,
-                    ) => {
-                      if (
-                        stageOrchestrator.getPlan(planId)?.visual
-                          ?.takenOverAt !== undefined
-                      ) {
-                        await stageExecution.replan(
-                          projectId,
-                          planId,
-                          revision,
-                        );
-                        return;
-                      }
-                      const review = retryVisualReview(
-                        projectId,
-                        planId,
-                        stageIndex,
-                        revision,
-                      );
-                      if (review) {
-                        await review;
-                        return;
-                      }
-                      stageOrchestrator.retryStage(
-                        planId,
-                        stageIndex,
-                        revision,
-                        projectId,
-                      );
-                      await persistence.flush();
-                    }}
-                    onRequestPlanApproval={async (
-                      projectId,
-                      planId,
-                      stageIndex,
-                      revision,
-                    ) => {
-                      stageOrchestrator.requestStageApproval(
-                        planId,
-                        stageIndex,
-                        "plan",
-                        revision,
-                        projectId,
-                      );
-                      await persistence.flush();
-                    }}
+                    {...workbenchStageActions(
+                      saveState,
+                      stageExecution,
+                      stageOrchestrator,
+                      retryVisualReview,
+                      persistence.flush,
+                    )}
                     onCommentsChange={(reviewComments) => {
                       if (activeProject)
                         updateProject(activeProject.id, (project) => ({

@@ -637,6 +637,11 @@
   box-shadow: inset 0 calc(-1 * var(--kk-focus-width-subtle))
     var(--kk-focus-ring-subtle);
 }
+@media (any-pointer: coarse) {
+  .app[data-host="desktop"] .workspace-panel .settings-nav-item {
+    min-block-size: var(--kk-hit-touch);
+  }
+}
 @media (pointer: coarse) {
   .settings-panel .settings-provider-network {
     --ui-input-height: var(--kk-hit-touch);

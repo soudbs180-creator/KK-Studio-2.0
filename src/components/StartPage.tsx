@@ -3,6 +3,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { StartDiscoveryTabs } from "./StartDiscoveryTabs.tsx";
 import { StartFeaturedSkills } from "./StartFeaturedSkills.tsx";
 import FirstRunModelAccess from "./settings/FirstRunModelAccess.tsx";
+import StartProjectEntry from "./StartProjectEntry.tsx";
 import StartComposer from "./StartComposer";
 import StartUpdates from "./StartUpdates.tsx";
 import { useHorizontalScrollHint } from "./useHorizontalScrollHint";
@@ -17,11 +18,11 @@ import { INSPIRATIONS, INSPIRATION_CATEGORIES } from "./startInspirations.ts";
 import {
   StartBrand,
   StartRecentProjects,
-  StartScenarioBar,
   applyScenarioToDraft,
   chipScrollAriaLabel,
 } from "./StartQuickLaunch.tsx";
 
+type DiscoveryTab = "inspiration" | "skill";
 export default function StartPage({
   onCreateProject,
   compileCommercialSheet,
@@ -66,21 +67,17 @@ export default function StartPage({
 }) {
   const [localDraft, setLocalDraft] = useState(emptyDraft);
   const draft = externalDraft ?? localDraft;
-  const [activeTab, setActiveTab] = useState<"inspiration" | "skill">(
-    "inspiration",
-  );
+  const [activeTab, setActiveTab] = useState<DiscoveryTab>("inspiration");
   const [status, setStatus] = useState("");
   const [activePresetId, setActivePresetId] = useState("");
   const [selectedCategory, setSelectedCategory] =
     useState<(typeof INSPIRATION_CATEGORIES)[number]>("精选");
   const { ref: chipRowRef, ...chipScroll } = useHorizontalScrollHint(activeTab);
   const dockComposer = compact && !isTauri();
-  const filteredInspirations = INSPIRATIONS.filter(
-    (item) =>
-      compact ||
-      selectedCategory === "精选" ||
-      item.category === selectedCategory,
-  );
+  const filteredInspirations =
+    compact || selectedCategory === "精选"
+      ? INSPIRATIONS
+      : INSPIRATIONS.filter((item) => item.category === selectedCategory);
   function updateDraft(next: CreationDraft, changes?: Partial<CreationDraft>) {
     if (onDraftChange) onDraftChange(next, changes);
     else setLocalDraft(next);
@@ -132,7 +129,11 @@ export default function StartPage({
       <div className="start-hero">
         <StartBrand />
         {!dockComposer && composer}
-        <StartScenarioBar
+        <StartProjectEntry
+          nativeDesktop={desktop && isTauri()}
+          projects={recentProjects}
+          onOpenProject={onOpenProject}
+          onOpenProjects={onOpenProjects}
           activePresetId={activePresetId}
           onSelectPreset={(preset) => {
             setActivePresetId(preset.id);
@@ -146,6 +147,11 @@ export default function StartPage({
         />
         {!dockComposer && feedback}
       </div>
+      <StartRecentProjects
+        projects={recentProjects}
+        onOpenProject={onOpenProject}
+        onOpenAllProjects={onOpenProjects}
+      />
       {desktop && (
         <StartUpdates
           draft={draft}
@@ -153,11 +159,6 @@ export default function StartPage({
           onOpen={onOpenExtension}
         />
       )}
-      <StartRecentProjects
-        projects={recentProjects}
-        onOpenProject={onOpenProject}
-        onOpenAllProjects={onOpenProjects}
-      />
       <div className="start-discovery" data-pencil-node="m057pM">
         <div className="start-discovery-header" data-pencil-node="P48e8K">
           <StartDiscoveryTabs

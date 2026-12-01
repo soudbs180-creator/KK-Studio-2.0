@@ -1859,3 +1859,32 @@
     min-height: var(--kk-hit-touch);
   }
 }
+
+.app[data-host="desktop"] .start-page .start-composer {
+  min-height: var(--kk-home-desktop-prompt-height);
+}
+.start-project-entry {
+  position: relative;
+  width: var(--kk-composer-home-width);
+  max-width: 100%;
+  margin-inline: auto;
+  text-align: start;
+}
+.start-project-options {
+  position: absolute;
+  z-index: var(--kk-z-popover);
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  max-width: 100%;
+  display: grid;
+  gap: var(--kk-select-hug-gap);
+  padding: var(--kk-home-composer-gap);
+  background: var(--kk-bg-elevated);
+  border: var(--kk-border-width) solid var(--kk-border-default);
+  border-radius: var(--kk-menu-radius);
+}
+.start-project-options > button {
+  text-align: start;
+  padding-inline: var(--kk-home-composer-tool-pad-x);
+  min-height: var(--kk-hit-touch);
+}
