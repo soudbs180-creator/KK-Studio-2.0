@@ -4,9 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       desktop_version:
-        description: Expected desktop version on the default branch
+        description: Enter the expected desktop version from config/platform-versions.json on the default branch
         required: true
-        default: "2.1.89"
         type: string
 
 permissions:
