@@ -330,9 +330,6 @@
   height: var(--kk-canvas-screen-editor-text-height);
   min-height: var(--kk-canvas-screen-editor-text-height);
 }
-.reference-composer.canvas-composer-screen.expanded .composer-textarea {
-  height: 200px;
-}
 .reference-composer.canvas-composer-screen > .creation-composer-actions {
   position: absolute;
 }

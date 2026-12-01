@@ -57,16 +57,23 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-const appSource = await readFile(
-  new URL("../../src/App.tsx", import.meta.url),
-  "utf8",
-);
-const appAst = ts.createSourceFile(
-  "App.tsx",
-  appSource,
-  ts.ScriptTarget.Latest,
-  true,
-  ts.ScriptKind.TSX,
+const actionModules = [
+  "../../src/app/useWorkbenchProject.ts",
+  "../../src/app/workbenchConversationActions.ts",
+  "../../src/app/workbenchHomeSubmission.ts",
+  "../../src/app/workbenchNavigation.ts",
+  "../../src/app/workbenchCanvasBindings.ts",
+];
+const actionTrees = await Promise.all(
+  actionModules.map(async (file) =>
+    ts.createSourceFile(
+      file,
+      await readFile(new URL(file, import.meta.url), "utf8"),
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TS,
+    ),
+  ),
 );
 const conversationSource = await readFile(
   new URL("../../src/app/useActiveProjectConversation.ts", import.meta.url),
@@ -86,7 +93,7 @@ function appFunction(name: string): string {
       result = node.getText(node.getSourceFile());
     ts.forEachChild(node, visit);
   }
-  visit(appAst);
+  actionTrees.forEach(visit);
   visit(conversationAst);
   assert.ok(result, `Missing production App function ${name}`);
   return result;
@@ -103,7 +110,7 @@ function appInitializer(name: string): string {
       result = node.initializer?.getText(node.getSourceFile());
     ts.forEachChild(node, visit);
   }
-  visit(appAst);
+  actionTrees.forEach(visit);
   visit(conversationAst);
   assert.ok(result, `Missing production App initializer ${name}`);
   return result;
@@ -1379,16 +1386,13 @@ test("App preview deletion preserves the Comfy output dismissal in the original 
   ] as canvasItems.CanvasCollectionItem[];
   let callback: ts.Node | undefined;
   function visit(node: ts.Node) {
-    if (
-      ts.isPropertyAssignment(node) &&
-      node.name.getText(appAst) === "deleteItem"
-    )
+    if (ts.isPropertyAssignment(node) && node.name.getText() === "deleteItem")
       callback = node.initializer;
     ts.forEachChild(node, visit);
   }
-  visit(appAst);
+  actionTrees.forEach(visit);
   assert(callback);
-  const loaded = evaluate(`export const remove = ${callback.getText(appAst)}`, {
+  const loaded = evaluate(`export const remove = ${callback.getText()}`, {
     removeCanvasItems: (canvasItems as Record<string, unknown>)
       .removeCanvasItems,
     updateCanvasItems(update: (value: typeof items) => typeof items) {

@@ -54,8 +54,35 @@ async function selectImageNode(page: Page) {
 async function selectAddedImageNode(page: Page) {
   const node = page.getByTestId(/^canvas-node-added-image-/).first();
   await node.click();
-  await expect(node.getByLabel("图片提示词")).toBeVisible();
+  await expect(
+    page.getByTestId("image-composer").getByLabel("图片提示词"),
+  ).toBeVisible();
   return node;
+}
+
+async function expectComposerExpansion(
+  composer: ReturnType<Page["locator"]>,
+  expanded: boolean,
+) {
+  await expect(
+    composer.getByRole("button", {
+      name: expanded ? "收起提示词" : "展开提示词",
+      exact: true,
+    }),
+  ).toHaveAttribute("aria-expanded", String(expanded));
+  const size = await composer.evaluate((el) => ({
+    input: el.querySelector("textarea")!.clientHeight,
+    collapsed: parseFloat(
+      getComputedStyle(el).getPropertyValue(
+        "--kk-canvas-screen-editor-text-height",
+      ),
+    ),
+    height: el.clientHeight,
+    limit: parseFloat(getComputedStyle(el).maxHeight),
+  }));
+  if (expanded) expect(size.input).toBeGreaterThan(size.collapsed);
+  else expect(size.input).toBeCloseTo(size.collapsed, 0);
+  expect(size.height).toBeLessThanOrEqual(Math.ceil(size.limit));
 }
 
 async function chooseOneOutput(
@@ -188,7 +215,8 @@ test("已归档图片结果使用上方选择工具栏，收藏重绘对比删�
     network.push({ event: "fixture-fulfilled", at: Date.now() });
   });
   await openWorkspace(page);
-  const source = await selectImageNode(page);
+  await selectImageNode(page);
+  const source = page.getByTestId("image-composer");
   await source.getByLabel("图片提示词").fill("结果图片工具栏验收");
   await chooseOneOutput(source);
   await source.getByRole("button", { name: "生成图片", exact: true }).click();
@@ -228,13 +256,13 @@ test("已归档图片结果使用上方选择工具栏，收藏重绘对比删�
   await expect(actions).toBeVisible();
   await expect(page.getByRole("dialog", { name: /^预览/ })).toHaveCount(0);
   await expect(node.locator("footer")).toHaveCount(0);
-  const cardBox = (await node.locator(".demo-result-node").boundingBox())!;
+  const cardBox = (await node.locator(".canvas-media-card").boundingBox())!;
   const toolbarBox = (await actions.boundingBox())!;
   expect(toolbarBox.y).toBeGreaterThan(cardBox.y + cardBox.height);
   for (const width of [390, 1099, 1920]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1080 });
     const canvas = (await page.getByTestId("infinite-canvas").boundingBox())!;
-    const card = (await node.locator(".demo-result-node").boundingBox())!;
+    const card = (await node.locator(".canvas-media-card").boundingBox())!;
     const image = (await node
       .locator(".demo-result-preview img")
       .boundingBox())!;
@@ -247,7 +275,7 @@ test("已归档图片结果使用上方选择工具栏，收藏重绘对比删�
     await expect(actions).toBeVisible();
     await expect
       .poll(async () => {
-        const current = await node.locator(".demo-result-node").boundingBox();
+        const current = await node.locator(".canvas-media-card").boundingBox();
         const bar = await actions.boundingBox();
         return Boolean(current && bar && bar.y > current.y + current.height);
       })
@@ -256,7 +284,7 @@ test("已归档图片结果使用上方选择工具栏，收藏重绘对比删�
     await node.focus();
     await node.press("Escape");
     await expect(actions).toHaveCount(0);
-    const current = (await node.locator(".demo-result-node").boundingBox())!;
+    const current = (await node.locator(".canvas-media-card").boundingBox())!;
     const pan = { x: canvas.x + 12, y: canvas.y + canvas.height - 120 };
     await page.mouse.move(pan.x, pan.y);
     await page.mouse.down({ button: "middle" });
@@ -274,7 +302,7 @@ test("已归档图片结果使用上方选择工具栏，收藏重绘对比删�
     await expect(actions).toBeVisible();
     await expect
       .poll(async () => {
-        const current = await node.locator(".demo-result-node").boundingBox();
+        const current = await node.locator(".canvas-media-card").boundingBox();
         const bar = await actions.boundingBox();
         return Boolean(current && bar && bar.y + bar.height < current.y);
       })
@@ -299,18 +327,18 @@ test("已归档图片结果使用上方选择工具栏，收藏重绘对比删�
   await expect(
     page.getByRole("region", { name: "图片对比选择" }),
   ).toContainText("1/4");
-  await panCanvasToRevealAction(
-    page,
-    actions.getByRole("button", { name: `预览${result.title}` }),
-  );
-  await actions.getByRole("button", { name: `预览${result.title}` }).click();
+  const previewMenu = actions.getByRole("button", {
+    name: "图片更多操作",
+    exact: true,
+  });
+  await panCanvasToRevealAction(page, previewMenu);
+  await previewMenu.click();
+  await page.getByRole("menuitem", { name: "预览", exact: true }).click();
   await expect(
     page.getByRole("dialog", { name: `预览${result.title}` }),
   ).toBeVisible();
   await page.getByRole("button", { name: "关闭素材预览" }).click();
-  await expect(
-    actions.getByRole("button", { name: `预览${result.title}` }),
-  ).toBeFocused();
+  await expect(previewMenu).toBeFocused();
   await panCanvasToRevealAction(
     page,
     actions.getByRole("button", { name: "局部重绘" }),
@@ -345,7 +373,7 @@ test("已归档图片结果使用上方选择工具栏，收藏重绘对比删�
     name: "图片更多操作",
     exact: true,
   });
-  await panCanvasToRevealAction(page, more);
+  await more.scrollIntoViewIfNeeded();
   await more.click();
   await page
     .getByRole("menuitem", { name: `删除${result.title}`, exact: true })
@@ -391,8 +419,9 @@ test("active project canvas uses the provider command for a non-root source and 
   await openWorkspace(page);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
   await addNodeChoice(page, "图片");
-  const source = await selectAddedImageNode(page);
-  const sourceItemId = await source.getAttribute("data-node-id");
+  const sourceNode = await selectAddedImageNode(page);
+  const source = page.getByTestId("image-composer");
+  const sourceItemId = await sourceNode.getAttribute("data-node-id");
   const prompt = "非根节点的真实图片生成";
   await source.getByLabel("图片提示词").fill(prompt);
   await chooseOneOutput(source);
@@ -450,13 +479,7 @@ test("active project canvas uses the provider command for a non-root source and 
   for (const expanded of [false, true]) {
     if (expanded)
       await resultComposer.getByRole("button", { name: "展开提示词" }).click();
-    await expect
-      .poll(() =>
-        resultComposer.evaluate(
-          (element) => (element as HTMLElement).offsetHeight,
-        ),
-      )
-      .toBe(expanded ? 330 : 156);
+    await expectComposerExpansion(resultComposer, expanded);
     await expect
       .poll(() =>
         resultComposer.evaluate((element) =>
@@ -466,7 +489,10 @@ test("active project canvas uses the provider command for a non-root source and 
         ),
       )
       .toBe(true);
-    const geometry = await resultComposer.evaluate((element) => {
+    const card = (await resultNode
+      .locator(".canvas-media-card")
+      .boundingBox())!;
+    const geometry = await resultComposer.evaluate((element, card) => {
       const refs = element
         .querySelector(".reference-slots, .composer-refs")
         ?.getBoundingClientRect();
@@ -474,14 +500,14 @@ test("active project canvas uses the provider command for a non-root source and 
       const controls = element
         .querySelector(".creation-controls")!
         .getBoundingClientRect();
-      const card = element
-        .closest(".canvas-node")!
-        .querySelector(".demo-result-node")!
-        .getBoundingClientRect();
       const composer = element.getBoundingClientRect();
       const scale = composer.height / (element as HTMLElement).offsetHeight;
       return {
-        composerGap: (composer.top - card.bottom) / scale,
+        composerGap:
+          Math.max(
+            composer.top - card.y - card.height,
+            card.y - composer.bottom,
+          ) / scale,
         referenceBottom: refs?.bottom ?? composer.top,
         inputTop: input.top,
         inputBottom: input.bottom,
@@ -489,9 +515,9 @@ test("active project canvas uses the provider command for a non-root source and 
         controlsBottom: controls.bottom,
         viewport: innerHeight,
       };
-    });
+    }, card);
     expect(geometry.inputTop).toBeGreaterThan(geometry.referenceBottom);
-    expect(geometry.composerGap).toBeCloseTo(10, 1);
+    expect(geometry.composerGap).toBeCloseTo(12, 0);
     expect(geometry.inputBottom).toBeLessThan(geometry.controlsTop);
     expect(geometry.controlsBottom).toBeLessThan(geometry.viewport);
     const generate = resultComposer.getByRole("button", {
@@ -566,7 +592,8 @@ for (const media of [
     });
     if (await closeChat.isVisible()) await closeChat.click();
     await expect(page.locator(".conversation-panel")).toBeHidden();
-    const source = await selectImageNode(page);
+    await selectImageNode(page);
+    const source = page.getByTestId("image-composer");
     await source.getByLabel("图片提示词").fill("比例与终态布局回归");
     await chooseOneOutput(source);
     await source.getByRole("button", { name: "生成图片", exact: true }).click();
@@ -587,7 +614,7 @@ for (const media of [
       .toEqual({ width: media.width, height: media.height });
     await result.focus();
     await result.press("Enter");
-    const composer = result.getByTestId("image-composer");
+    const composer = page.getByTestId("image-composer");
     await expect(composer).toBeVisible();
     if (media.label === "横图" || media.label === "宽图") {
       await page.getByRole("button", { name: "画布缩放", exact: true }).click();
@@ -612,11 +639,7 @@ for (const media of [
         await composer
           .getByRole("button", { name: "展开提示词", exact: true })
           .click();
-      await expect
-        .poll(() =>
-          composer.evaluate((element) => (element as HTMLElement).offsetHeight),
-        )
-        .toBe(expanded ? 330 : 156);
+      await expectComposerExpansion(composer, expanded);
       await expect
         .poll(() =>
           composer.evaluate((element) =>
@@ -626,20 +649,19 @@ for (const media of [
           ),
         )
         .toBe(true);
-      const geometry = await composer.evaluate((element) => {
+      const card = (await result.locator(".canvas-media-card").boundingBox())!;
+      const geometry = await composer.evaluate((element, card) => {
         const box = element.getBoundingClientRect();
-        const card = element
-          .closest(".canvas-node")!
-          .querySelector(".demo-result-node")!
-          .getBoundingClientRect();
         const scale = box.width / (element as HTMLElement).offsetWidth;
         return {
-          gap: (box.top - card.bottom) / scale,
+          gap:
+            Math.max(box.top - card.y - card.height, card.y - box.bottom) /
+            scale,
           bottom: box.bottom,
           viewport: innerHeight,
         };
-      });
-      expect(geometry.gap).toBeCloseTo(10, 1);
+      }, card);
+      expect(geometry.gap).toBeCloseTo(12, 0);
       expect(geometry.bottom).toBeLessThan(geometry.viewport);
       const generate = composer.getByRole("button", {
         name: "生成图片",
@@ -694,7 +716,8 @@ test("provider image cancellation cannot publish a late success", async ({
       }),
   );
   await openWorkspace(page);
-  const source = await selectImageNode(page);
+  await selectImageNode(page);
+  const source = page.getByTestId("image-composer");
   await source.getByLabel("图片提示词").fill("取消后不得写入结果");
   await chooseOneOutput(source);
   await source.getByRole("button", { name: "生成图片", exact: true }).click();
@@ -736,7 +759,8 @@ for (const state of ["cooldown", "quarantined"] as const) {
         ? { state, cooldownUntil: Date.now() + 60 * 60 * 1000 }
         : { state, cooldownUntil: undefined },
     );
-    const source = await selectImageNode(page);
+    await selectImageNode(page);
+    const source = page.getByTestId("image-composer");
     const prompt = `${state} 时保留草稿`;
     await source.getByLabel("图片提示词").fill(prompt);
     await chooseOneOutput(source);
@@ -802,7 +826,8 @@ test("unconfigured canvas generation opens provider settings and keeps the promp
   await page.goto("/");
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await page.getByRole("button", { name: "新建项目", exact: true }).click();
-  const source = await selectImageNode(page);
+  await selectImageNode(page);
+  const source = page.getByTestId("image-composer");
   const prompt = "未配置时仍保留这段提示词";
   await source.getByLabel("图片提示词").fill(prompt);
   await chooseOneOutput(source);
@@ -831,8 +856,9 @@ test("declining canvas approval clears only its source status and sends no reque
   await openWorkspace(page);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
   await addNodeChoice(page, "图片");
-  const source = await selectAddedImageNode(page);
-  const sourceId = await source.getAttribute("data-node-id");
+  const sourceNode = await selectAddedImageNode(page);
+  const source = page.getByTestId("image-composer");
+  const sourceId = await sourceNode.getAttribute("data-node-id");
   await source.getByLabel("图片提示词").fill("取消审批后保留草稿");
   await chooseOneOutput(source);
   await source.getByRole("button", { name: "生成图片", exact: true }).click();

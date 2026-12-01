@@ -38,7 +38,10 @@ function visit(node: ts.Node) {
 visit(ast);
 assert.ok(callback, "real App Agent onSend callback exists");
 assert.match(
-  await readFile(new URL("../../src/App.tsx", import.meta.url), "utf8"),
+  await readFile(
+    new URL("../../src/app/workbenchChatBindings.ts", import.meta.url),
+    "utf8",
+  ),
   /projectAgentPorts\(activeProject\)/,
 );
 function harness() {

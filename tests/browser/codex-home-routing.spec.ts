@@ -451,7 +451,7 @@ test("首页默认账号生图不被旧 image-test 接管，保存后只发一�
     });
     agent.emit("agent_event", { type: "turn.completed", status: "completed" });
     await expect(
-      page.locator('.demo-result-node[data-source="provider"]'),
+      page.locator('.canvas-media-card[data-source="provider"]'),
     ).toHaveCount(1);
     await expect
       .poll(
@@ -482,7 +482,7 @@ test("首页默认账号生图不被旧 image-test 接管，保存后只发一�
       page.getByRole("button", { name: "移除素材 reference.png", exact: true }),
     ).toBeVisible();
     await expect(
-      page.locator('.demo-result-node[data-source="provider"]'),
+      page.locator('.canvas-media-card[data-source="provider"]'),
     ).toHaveCount(1);
     expect(
       (await snapshot(page)).projects[0].items.find((item) => item.assetId)
@@ -733,7 +733,7 @@ test("首页失败后手动重试按实际turn来源归档连线且重载不重�
     agent.emit("codex_state", { busy: false });
     agent.emit("agent_event", { type: "turn.completed", status: "completed" });
     await expect(
-      page.locator('.demo-result-node[data-source="provider"]'),
+      page.locator('.canvas-media-card[data-source="provider"]'),
     ).toHaveCount(1);
     await expect
       .poll(
@@ -762,7 +762,7 @@ test("首页失败后手动重试按实际turn来源归档连线且重载不重�
     await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
     await expect(page.locator(".chat-agent-banner")).toContainText("已连接");
     await expect(
-      page.locator('.demo-result-node[data-source="provider"]'),
+      page.locator('.canvas-media-card[data-source="provider"]'),
     ).toHaveCount(1);
     const restored = (await snapshot(page)).projects[0];
     expect(restored.items.filter((item) => item.assetId)).toHaveLength(1);
@@ -850,9 +850,12 @@ test("首页账号生图不把图片意图写入旧项目的普通 Codex 聊天"
     await page.getByLabel("对话内容").fill("普通聊天只解释颜色");
     await page.getByRole("button", { name: "发送消息", exact: true }).click();
     await expect.poll(() => agent.turns.length).toBe(2);
-    expect(String(agent.turns[1].prompt).split("用户指令：\n").at(-1)).toBe(
-      "普通聊天只解释颜色",
-    );
+    const instruction = String(agent.turns[1].prompt)
+      .split("用户指令：\n")
+      .at(-1)!;
+    expect(instruction.split("\n")[0]).toBe("[当前目标] 普通聊天只解释颜色");
+    expect(instruction).not.toContain("imagegen/image_generation");
+    expect(instruction).not.toContain("新项目账号生图");
     const old = (await snapshot(page)).projects.find(
       (project) => project.name === "旧 API 独立项目",
     )!;

@@ -50,9 +50,20 @@
   /* Auto-fit reads scrollHeight immediately after resetting the input height. */
   transition: none;
 }
-.canvas-composer-screen.expanded textarea,
-.canvas-composer-screen.expanded:has(.reference-slots) textarea {
-  height: calc(8 * var(--kk-line-body));
+.reference-composer.canvas-composer-screen.expanded .composer-textarea {
+  /* Keep room for the controls when the selected card is close to a viewport edge. */
+  min-height: clamp(
+    var(--kk-canvas-screen-editor-text-height),
+    calc(
+      min(
+          var(--canvas-screen-available-height, 100dvh),
+          var(--kk-canvas-screen-editor-max-height)
+        ) -
+        var(--kk-canvas-screen-editor-min-height) +
+        var(--kk-canvas-screen-editor-text-height)
+    ),
+    calc(8 * var(--kk-line-body))
+  );
 }
 .canvas-composer-screen .creation-controls {
   position: static;

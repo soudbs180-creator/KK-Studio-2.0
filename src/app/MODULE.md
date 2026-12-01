@@ -13,7 +13,7 @@
 - `src/app/featureFlags.ts`：`FEATURE_FLAG_IDS`、`FeatureFlagId`、`featureFlagEnvKey`、`readFeatureFlagDefaults`、`isEnabled`、`listFeatureFlags`。
 - `src/app/headlessApp.ts`：`createHeadlessApp` 装配内核插件与 MCP。
 - `src/app/taskPorts.ts`：`canvasPorts(items, flush)`、`submitPorts(homeModelConfig)`、`AppTaskCoordinationParams`。
-- 壳层控制器包含 `useAppAgentBridge`、`useAppTaskCoordination`、`useActiveProjectConversation`、`useWorkbenchDialogs`、`useLocalProjectWorkspaces`、`workbenchVisualInputs` 和 `workbenchStageActions`。
+- `useWorkbenchController` 组装项目、对话、首页提交、收藏和导航。画布与弹窗通过类型化接口调用。
 - `src/runtime/`：`canvasCommandRuntime.tsx`（`CanvasImageCommandContext` / `useCanvasImageGeneration`）、`canvasOperationsRuntime.tsx`（`CanvasOperationsContext` / `useCanvasOperationsRuntime`）、`confirmAction`、`logger.ts`（`createLogger` / `sanitizeLogValue`）、`storage-contract.ts`（`BROWSER_STORAGE_KEYS` / `DESKTOP_DATA_DIRECTORIES` / `CREDENTIAL_SERVICE`）、`appInfo.ts`（`appVersion` / `appPlatform`）。
 - `src/shared/ui/`：`Dialog.tsx` 默认导出 `Modal`、`focusDialogControl`。
 
