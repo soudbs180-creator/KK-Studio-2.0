@@ -162,7 +162,7 @@ test("不同聊天保留各自草稿附件，同聊天切执行器保留当前�
   await page.getByRole("tab", { name: "API 原聊天", exact: true }).click();
   await expect(input).toHaveValue("API未发送草稿");
   await expect(
-    page.locator(".chat-composer .start-attachment-chip"),
+    page.locator(".chat-composer").getByRole("button", { name: /^移除素材 / }),
   ).toHaveCount(0);
 });
 

@@ -87,7 +87,9 @@ test("模型精确版本、参数选择和模糊搜索保留实际厂商 ID", as
       buffer: Buffer.from(pixel, "base64"),
     })),
   );
-  await expect(composer.locator(".start-attachment-chip")).toHaveCount(4);
+  await expect(
+    composer.getByRole("button", { name: /^移除素材 / }),
+  ).toHaveCount(4);
   for (const [width, height] of [
     [390, 844],
     [834, 1112],
@@ -160,8 +162,11 @@ test("模型精确版本、参数选择和模糊搜索保留实际厂商 ID", as
         ),
     });
   }
-  while (await composer.locator(".start-attachment-chip button").count())
-    await composer.locator(".start-attachment-chip button").first().click();
+  while (await composer.getByRole("button", { name: /^移除素材 / }).count())
+    await composer
+      .getByRole("button", { name: /^移除素材 / })
+      .first()
+      .click();
   await page.setViewportSize({ width: 1920, height: 1080 });
   await panel.getByLabel("型号参数").selectOption("aurora-1-2k-high");
   await panel.getByLabel("对话内容").fill("蓝色产品图");

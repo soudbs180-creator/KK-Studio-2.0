@@ -179,6 +179,7 @@ test("首页从重开的 CSV 需求表与产品图提交，项目保留原件", 
       .poll(async () => (await snapshot(page)).homeDraft.attachments.length)
       .toBe(2);
     await page.reload();
+    await expect(page.getByText("功能需求.csv", { exact: true })).toBeVisible();
     await expect(
       page.getByRole("button", { name: "移除素材 功能需求.csv" }),
     ).toBeVisible();

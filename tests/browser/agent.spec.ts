@@ -731,7 +731,7 @@ test("Agent 图片批次失败阻止发送，重新选择可恢复；切走再�
   );
   await expect(page.getByRole("alert")).toContainText("本批图片未添加");
   await expect(
-    page.locator(".chat-composer .start-attachment-chip"),
+    page.locator(".chat-composer").getByRole("button", { name: /^移除素材 / }),
   ).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "发送消息", exact: true }),
@@ -745,7 +745,7 @@ test("Agent 图片批次失败阻止发送，重新选择可恢复；切走再�
   ]);
   await expect(page.getByRole("alert")).toContainText("格式或大小无效");
   await expect(
-    page.locator(".chat-composer .start-attachment-chip"),
+    page.locator(".chat-composer").getByRole("button", { name: /^移除素材 / }),
   ).toHaveCount(0);
   await page.evaluate(() => {
     const original = FileReader.prototype.readAsDataURL;
@@ -762,7 +762,7 @@ test("Agent 图片批次失败阻止发送，重新选择可恢复；切走再�
   await input.setInputFiles([file, { ...file, name: "read-fail.png" }]);
   await expect(page.getByRole("alert")).toContainText("本批图片未添加");
   await expect(
-    page.locator(".chat-composer .start-attachment-chip"),
+    page.locator(".chat-composer").getByRole("button", { name: /^移除素材 / }),
   ).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "发送消息", exact: true }),
@@ -819,12 +819,12 @@ test("Agent 图片批次失败阻止发送，重新选择可恢复；切走再�
   // Wait for the real read/digest continuation to settle via the next successful read.
   await selectCanvasReference(page);
   await expect(
-    page.locator(".chat-composer .start-attachment-chip"),
+    page.locator(".chat-composer").getByRole("button", { name: /^移除素材 / }),
   ).toHaveCount(1);
   await expect(page.getByLabel("对话内容")).toHaveValue("分析参考图片");
   await page.getByRole("button", { name: /移除素材 reference/ }).click();
   await expect(
-    page.locator(".chat-composer .start-attachment-chip"),
+    page.locator(".chat-composer").getByRole("button", { name: /^移除素材 / }),
   ).toHaveCount(0);
   await input.setInputFiles(
     Array.from({ length: 6 }, (_, index) => ({
@@ -834,7 +834,7 @@ test("Agent 图片批次失败阻止发送，重新选择可恢复；切走再�
     })),
   );
   await expect(
-    page.locator(".chat-composer .start-attachment-chip"),
+    page.locator(".chat-composer").getByRole("button", { name: /^移除素材 / }),
   ).toHaveCount(6);
   await selectCanvasReference(page);
   await expect(page.getByRole("alert")).toContainText("本次画布图片未添加");
@@ -877,7 +877,7 @@ test("Agent 画布引用接受恰好 8 MiB 的合法原件", async ({ page }) =>
   );
   await expect(referencePicker).toBeFocused();
   await expect(
-    page.locator(".chat-composer .start-attachment-chip"),
+    page.locator(".chat-composer").getByRole("button", { name: /^移除素材 / }),
   ).toHaveCount(0);
   await selectCanvasReference(page);
   await expect(
@@ -910,7 +910,9 @@ test("画布引用发送真实原件；原件丢失和损坏图片均保留草�
     await expect(source.locator(".uploaded-image")).toBeVisible();
     await selectCanvasReference(page);
     await expect(
-      page.locator(".chat-composer .start-attachment-chip"),
+      page
+        .locator(".chat-composer")
+        .getByRole("button", { name: /^移除素材 / }),
     ).toHaveCount(1);
     await openConversationOptions(page);
     await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
@@ -933,7 +935,9 @@ test("画布引用发送真实原件；原件丢失和损坏图片均保留草�
     await expect(page.getByLabel("引用画布图片")).toBeEnabled();
     await selectCanvasReference(page);
     await expect(
-      page.locator(".chat-composer .start-attachment-chip"),
+      page
+        .locator(".chat-composer")
+        .getByRole("button", { name: /^移除素材 / }),
     ).toHaveCount(1);
     await page.evaluate(
       () =>
@@ -955,7 +959,9 @@ test("画布引用发送真实原件；原件丢失和损坏图片均保留草�
     await page.getByRole("button", { name: "发送消息", exact: true }).click();
     await expect(page.getByRole("alert")).toContainText("原件缺失");
     await expect(
-      page.locator(".chat-composer .start-attachment-chip"),
+      page
+        .locator(".chat-composer")
+        .getByRole("button", { name: /^移除素材 / }),
     ).toHaveCount(1);
     expect(agent.received.turns.length).toBe(1);
     await page.locator(".chat-composer .start-attachment-row button").click();

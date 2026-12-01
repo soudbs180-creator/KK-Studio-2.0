@@ -29,7 +29,11 @@ export function useStartProjectSubmission(
     try {
       if (input.attachments.some(isRequirementSheet)) {
         const prepared = await prepareRequirementInput(input);
-        if (!original || liveDraft.current !== original) return;
+        if (!liveDraft.current) return;
+        if (liveDraft.current !== original) {
+          setStatus("读取需求表期间草稿已更新，请提交当前草稿。");
+          return;
+        }
         await onSubmit(prepared);
       } else await onSubmit(input);
     } catch (error) {

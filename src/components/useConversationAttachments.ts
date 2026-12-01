@@ -76,8 +76,10 @@ export default function useConversationAttachments({
       0,
       maxAttachments - attachmentRef.current.length - pendingRef.current,
     );
-    if (strictBatch) {
-      const batch = Array.from(files);
+    const batch = Array.from(files);
+    const includesSheet =
+      allowRequirementSheets && batch.some((file) => /\.csv$/i.test(file.name));
+    if (strictBatch || includesSheet) {
       const invalid = batch.find(
         (file) =>
           (!ACCEPTED_IMAGE_TYPES.includes(file.type) &&
@@ -85,12 +87,15 @@ export default function useConversationAttachments({
           !file.size ||
           file.size > 8 * 1024 * 1024,
       );
-      const error = invalid
-        ? `${invalid.name} 格式或大小无效，本批图片未添加。仅支持 8 MiB 以内的 PNG、JPEG、WebP、GIF。${allowRequirementSheets ? "也可添加 CSV 需求表。" : ""}`
-        : batch.length > remaining
-          ? `最多添加 ${maxAttachments} 张参考图片，本批图片未添加。`
-          : null;
-      if (error) {
+      if (invalid || batch.length > remaining) {
+        const kind = includesSheet ? "素材" : "图片";
+        const allowed = includesSheet
+          ? "请选择 CSV 需求表或 8 MiB 以内的参考图。"
+          : "仅支持 8 MiB 以内的 PNG、JPEG、WebP、GIF。";
+        const count = includesSheet ? "份素材" : "张参考图片";
+        const error = invalid
+          ? `${invalid.name} 格式或大小无效，本批${kind}未添加。${allowed}`
+          : `最多添加 ${maxAttachments} ${count}，本批${kind}未添加。`;
         onStatus(error);
         onImportState?.(error);
         return;
@@ -142,7 +147,7 @@ export default function useConversationAttachments({
         });
       return;
     }
-    const accepted = Array.from(files).filter((file) => {
+    const accepted = batch.filter((file) => {
       const valid = ACCEPTED_IMAGE_TYPES.includes(file.type);
       if (!valid) onStatus(`${file.name} 格式不受支持。`);
       if (file.size > 8 * 1024 * 1024)
@@ -207,7 +212,10 @@ export default function useConversationAttachments({
           }
           attachmentRef.current = next;
           callbacks.current.onChange(next);
-          if (pendingRef.current <= 1) callbacks.current.onStatus("");
+          if (pendingRef.current <= 1) {
+            callbacks.current.onImportState?.(null);
+            callbacks.current.onStatus("");
+          }
         } catch {
           if (isCurrent())
             callbacks.current.onStatus(`${file.name} 本地归档失败，请重试。`);

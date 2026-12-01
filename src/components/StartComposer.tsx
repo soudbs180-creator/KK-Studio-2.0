@@ -90,7 +90,7 @@ export default function StartComposer({
     onChange: (attachments) => commit({ attachments }),
     onStatus: setStatus,
     maxAttachments: usesCodex ? 6 : 4,
-    strictBatch: true,
+    strictBatch: usesCodex,
     onImportState: setAttachmentError,
   });
   const { uiState, countReason, submitDisabled, disabledReason } =

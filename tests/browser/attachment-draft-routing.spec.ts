@@ -111,6 +111,45 @@ async function releaseReads(page: Page) {
   );
 }
 
+test("API 普通图片按原规则添加，需求表批次失败时保留原草稿", async ({
+  page,
+}) => {
+  await selectHomeApiModel(page, "attachment-image-test");
+  const files = page.locator('.start-composer input[type="file"]');
+  const photo = {
+    name: "可用.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(pixel, "base64"),
+  };
+  const invalid = {
+    name: "不支持.bin",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from("x"),
+  };
+  await files.setInputFiles([photo, invalid]);
+  await expect(
+    page.getByRole("button", { name: "移除素材 可用.png" }),
+  ).toBeVisible();
+  await page.getByLabel("创作提示词").fill("按本次需求制作");
+  await files.setInputFiles([
+    {
+      name: "需求.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("型号,0007"),
+    },
+    invalid,
+  ]);
+  await expect(
+    page.getByRole("button", { name: "开始创建项目", exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "移除素材 需求.csv" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "移除素材 可用.png" }),
+  ).toBeVisible();
+});
+
 for (const source of ["codex", "api"] as const) {
   test(`${source} 附件读取期间编辑并切换来源保留当前草稿，合法图片完整添加`, async ({
     page,
@@ -150,7 +189,9 @@ for (const source of ["codex", "api"] as const) {
       source === "codex" ? "attachment-image-test" : "Codex 内置生图",
     );
     await expect(
-      page.locator(".start-composer .start-attachment-chip"),
+      page
+        .locator(".start-composer")
+        .getByRole("button", { name: /^移除素材 / }),
     ).toHaveCount(1);
   });
 }
@@ -186,7 +227,7 @@ test("读取中切至较小上限的 API 来源明确拒绝超限整批，不截
     "最多添加 4 张参考图片，本批图片未添加",
   );
   await expect(
-    page.locator(".start-composer .start-attachment-chip"),
+    page.locator(".start-composer").getByRole("button", { name: /^移除素材 / }),
   ).toHaveCount(0);
   await expect(page.getByLabel("创作提示词")).toHaveValue("API 新草稿");
   await expect(

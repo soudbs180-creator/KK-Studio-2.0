@@ -771,21 +771,31 @@ test("disconnected Agent preserves the canonical draft and cannot submit to imag
       "base64",
     ),
   });
-  await expect(panel.locator(".start-attachment-chip")).toContainText(
-    "offline-reference.png",
-  );
+  await expect(
+    panel.getByRole("button", {
+      name: "移除素材 offline-reference.png",
+      exact: true,
+    }),
+  ).toBeVisible();
   await panel.getByLabel("对话内容").fill("读取当前画布");
   await panel.getByRole("button", { name: "发送消息" }).click();
   await expect(panel.getByRole("alert")).toContainText("连接");
-  await expect(panel.locator(".start-attachment-chip")).toHaveCount(1);
+  await expect(panel.getByRole("button", { name: /^移除素材 / })).toHaveCount(
+    1,
+  );
   await openConversationOptions(page);
   await panel.getByLabel("执行方式").selectOption("direct");
   await expect(panel.getByLabel("对话内容")).toHaveValue("读取当前画布");
-  await expect(panel.locator(".start-attachment-chip")).toHaveCount(1);
+  await expect(panel.getByRole("button", { name: /^移除素材 / })).toHaveCount(
+    1,
+  );
   await openConversationOptions(page);
   await panel.getByLabel("执行方式").selectOption("codex");
   await expect(panel.getByLabel("对话内容")).toHaveValue("读取当前画布");
-  await expect(panel.locator(".start-attachment-chip")).toContainText(
-    "offline-reference.png",
-  );
+  await expect(
+    panel.getByRole("button", {
+      name: "移除素材 offline-reference.png",
+      exact: true,
+    }),
+  ).toBeVisible();
 });

@@ -154,7 +154,7 @@ test("growing the home input keeps the discovery section below the entire form",
       buffer: pngFixtures[i],
     })),
   );
-  await expect(page.locator(".start-attachment-chip")).toHaveCount(4);
+  await expect(page.getByRole("button", { name: /^移除素材 / })).toHaveCount(4);
   const hero = (await page.locator(".start-hero").boundingBox())!;
   const discovery = (await page.locator(".start-discovery").boundingBox())!;
   expect(discovery.y).toBeGreaterThanOrEqual(hero.y + hero.height + 24);
@@ -276,7 +276,9 @@ for (const [width, height] of [
       );
       // This lookup deliberately includes the home list before the flow correction.
       const region = page.getByLabel("已添加的参考素材", { exact: true });
-      await expect(region.locator(".start-attachment-chip")).toHaveCount(4);
+      await expect(
+        region.getByRole("button", { name: /^移除素材 / }),
+      ).toHaveCount(4);
       await page.screenshot({
         path: test
           .info()
@@ -290,7 +292,9 @@ for (const [width, height] of [
           exact: true,
         })
         .click();
-      await expect(region.locator(".start-attachment-chip")).toHaveCount(3);
+      await expect(
+        region.getByRole("button", { name: /^移除素材 / }),
+      ).toHaveCount(3);
       await expect(form.locator("textarea")).toHaveValue(
         "保留多行草稿\n".repeat(5),
       );

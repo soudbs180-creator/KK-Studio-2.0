@@ -20,7 +20,10 @@ export default function StartAttachmentList({
           title={attachment.name}
         >
           {isRequirementSheet(attachment) ? (
-            <UiIcon name="file-text" size={20} />
+            <span className="start-sheet-preview">
+              <UiIcon name="file-text" size={20} />
+              <span>{attachment.name}</span>
+            </span>
           ) : (
             <img src={attachment.dataUrl} alt="" />
           )}
