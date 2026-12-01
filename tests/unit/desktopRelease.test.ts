@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import test from "node:test";
 import {
   inspectDesktopDependencies,
@@ -249,6 +249,52 @@ test("current desktop release launches without another rebuild", (t) => {
   });
   assert.equal(launched, executable);
   assert.equal(result.rebuilt, false);
+});
+
+test("desktop receipts expire when only the displayed Git provenance changes", (t) => {
+  const { root } = fixture(t);
+  const git = (...args: string[]) =>
+    execFileSync(
+      "git",
+      [
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        ...args,
+      ],
+      { cwd: root, windowsHide: true },
+    );
+  git("init", "-q");
+  fs.writeFileSync(
+    path.join(root, ".gitignore"),
+    "node_modules/\nsrc-tauri/target/\n",
+  );
+  git("add", ".");
+  git("commit", "-qm", "fixture");
+  writeDesktopReleaseReceipt(root);
+  assert.equal(inspectDesktopRelease(root).reason, "current");
+
+  const inputs = fingerprintDesktopInputs(root);
+  git("commit", "--allow-empty", "-qm", "metadata only");
+  assert.equal(fingerprintDesktopInputs(root), inputs);
+  assert.equal(inspectDesktopRelease(root).reason, "unverified");
+
+  writeDesktopReleaseReceipt(root);
+  fs.writeFileSync(path.join(root, "readme.txt"), "local edit");
+  assert.equal(inspectDesktopRelease(root).reason, "unverified");
+
+  assert.throws(
+    () =>
+      runDesktopRelease(root, {
+        buildRelease: () => {
+          git("add", "readme.txt");
+          git("commit", "-qm", "concurrent metadata change");
+        },
+        launchRelease: () => assert.fail("unverified build must not launch"),
+      }),
+    /provenance changed during the build/,
+  );
 });
 
 test("desktop launch rebuilds when input content changes without a newer mtime", (t) => {

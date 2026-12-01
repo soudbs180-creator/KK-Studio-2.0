@@ -8,6 +8,7 @@ import {
   fingerprintDesktopInputs,
   hashDesktopExecutable,
   readDesktopReleaseReceipt,
+  resolveGitBuildProvenance,
   writeDesktopReleaseReceipt,
 } from "./desktop-release-identity.mjs";
 
@@ -30,6 +31,12 @@ function findNewestFile(candidatePath, current) {
     );
 }
 
+function matchesProvenance(record, current) {
+  return Object.entries(current).every(
+    ([key, value]) => (record[key] ?? null) === value,
+  );
+}
+
 export function inspectDesktopRelease(projectRoot) {
   const releaseExePath = path.join(projectRoot, RELEASE_EXECUTABLE);
   const releaseMtimeMs = fs.existsSync(releaseExePath)
@@ -46,10 +53,12 @@ export function inspectDesktopRelease(projectRoot) {
   const configuredDesktopVersion = readJson(
     path.join(projectRoot, "config", "platform-versions.json"),
   )?.desktop;
+  const provenance = resolveGitBuildProvenance(projectRoot);
   const reason =
     releaseMtimeMs === null
       ? "missing"
       : !receipt ||
+          !matchesProvenance(receipt, provenance) ||
           receipt.inputSha256 !== inputSha256 ||
           receipt.executableSha256 !== executableSha256 ||
           (configuredDesktopVersion &&
@@ -59,6 +68,7 @@ export function inspectDesktopRelease(projectRoot) {
 
   return {
     releaseExePath,
+    provenance,
     releaseMtimeMs,
     newestInputPath: newestInput.path,
     newestInputMtimeMs:
@@ -213,6 +223,9 @@ export function ensureDesktopRelease(
   assertDesktopDependencyPreparationSafe(projectRoot);
   buildRelease(projectRoot);
   const afterBuild = inspectDesktopRelease(projectRoot);
+  if (!matchesProvenance(before.provenance, afterBuild.provenance)) {
+    throw new Error("Desktop build provenance changed during the build.");
+  }
   const replaced =
     beforeRelease.releaseMtimeMs === null ||
     afterBuild.releaseMtimeMs > beforeRelease.releaseMtimeMs ||
