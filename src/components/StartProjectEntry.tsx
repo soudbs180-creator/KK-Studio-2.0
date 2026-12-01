@@ -31,7 +31,7 @@ export default function StartProjectEntry({
       <button
         type="button"
         ref={trigger}
-        className="start-scenario-pill"
+        className="start-project-trigger"
         data-kk-action="home.select-project"
         data-pencil-node="k9oa4h"
         aria-expanded={open}

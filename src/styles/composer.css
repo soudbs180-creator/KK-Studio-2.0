@@ -1867,10 +1867,40 @@
 }
 .start-project-entry {
   position: relative;
+  box-sizing: border-box;
   width: var(--kk-composer-home-width);
   max-width: 100%;
   margin-inline: auto;
+  padding-inline: var(--kk-control-px-md);
+  background: var(--kk-surface);
+  border-radius: var(--kk-workspace-control-radius);
   text-align: start;
+}
+.start-project-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--kk-control-gap-md);
+  min-height: var(--kk-control-h-lg);
+  padding: 0;
+  border: 0;
+  border-radius: var(--kk-workspace-control-radius);
+  background: var(--kk-control-idle-bg);
+  color: var(--kk-text-secondary);
+  font-size: var(--kk-select-hug-font);
+  font-weight: var(--kk-workspace-body-weight);
+}
+.start-project-trigger:hover,
+.start-project-trigger[aria-expanded="true"] {
+  background: var(--kk-control-hover-bg);
+  color: var(--kk-text-primary);
+}
+.start-project-trigger:focus-visible {
+  outline: var(--kk-border-width-focus) solid var(--kk-focus-ring);
+}
+@media (pointer: coarse) {
+  .start-project-trigger {
+    min-height: var(--kk-hit-touch);
+  }
 }
 .start-project-options {
   position: absolute;

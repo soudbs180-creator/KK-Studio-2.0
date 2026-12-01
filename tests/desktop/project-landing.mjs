@@ -1,4 +1,5 @@
 import { addNodeChoice } from "../support/addNodeChoice.mjs";
+import { checkHomeProjectEntry } from "../helpers/homeProjectEntry.ts";
 import assert from "node:assert/strict";
 import { spawn, execFile } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -135,6 +136,7 @@ async function answerNative(answer) {
 }
 try {
   await launch();
+  await checkHomeProjectEntry(page);
   await expect(page.locator(".sidebar .project-entry")).toHaveCount(0);
   for (const width of [390, 1099, 1920]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1080 });
