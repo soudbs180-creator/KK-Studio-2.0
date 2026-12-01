@@ -3,16 +3,19 @@ import { resolve } from "node:path";
 import { defineConfig, searchForWorkspaceRoot } from "vite";
 import react from "@vitejs/plugin-react";
 import { penPreviewFreshness } from "./scripts/design-tokens/pen-preview.mjs";
+import { resolveBuildIdentity } from "./scripts/windows/desktop-release-identity.mjs";
 
 // vite preview serves dist, where process.env is empty. Snapshot the build
 // shell's KK_FF_* overrides into the bundle so feature flags stay switchable.
 const buildFeatureFlagEnv = Object.fromEntries(
   Object.entries(process.env).filter(([key]) => key.startsWith("KK_FF_")),
 );
+const buildIdentity = resolveBuildIdentity(process.cwd());
 
 export default defineConfig({
   define: {
     __KK_FF_BUILD_ENV__: JSON.stringify(buildFeatureFlagEnv),
+    __KK_BUILD_IDENTITY__: JSON.stringify(buildIdentity),
   },
   // Settings load this dependency lazily; prebundle it before the first dialog opens.
   optimizeDeps: {

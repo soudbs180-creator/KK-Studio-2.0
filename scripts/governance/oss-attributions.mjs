@@ -28,7 +28,10 @@ export const REQUIRED_FIELDS = Object.freeze([
   "note",
 ]);
 
-const DENIED_LICENSE_FAMILY = /AGPL|LGPL|GPL/i;
+const DENIED_LICENSE_FAMILY =
+  /AGPL|LGPL|GPL|GNU\s+(?:AFFERO\s+|LESSER\s+|LIBRARY\s+)?GENERAL\s+PUBLIC\s+LICENSE/i;
+const PERMISSIVE_LICENSE_TEXT =
+  /Permission is hereby granted, free of charge|MIT License|Apache License,\s*Version 2\.0|BSD (?:2|3)-Clause|ISC License/i;
 const CODE_FILE = /\.(?:ts|tsx|js|jsx|mjs|cjs|mts|cts)$/i;
 
 /** SPDX 许可是否属于传染性家族；白名单之外的写法同样按家族前缀拦截。 */
@@ -260,6 +263,89 @@ export function listOssDirs(root, vendoredRoot = DEFAULT_VENDORED_ROOT) {
     .sort((a, b) => a.localeCompare(b, "en"));
 }
 
+function findLicenseFile(dirPath) {
+  for (const name of ["LICENSE", "LICENSE.md", "LICENSE.txt"]) {
+    const candidate = path.join(dirPath, name);
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
+function checkSingleVendorDir(root, relDir, ledger) {
+  const issues = [];
+  const policy = ledger.policy;
+  const fullDir = path.join(root, relDir);
+  if (!fs.existsSync(fullDir)) {
+    return [`${relDir}: declared vendor directory is missing`];
+  }
+  const pkgPath = path.join(fullDir, "package.json");
+  if (!fs.existsSync(pkgPath)) {
+    issues.push(`${relDir}: missing package.json in vendor directory`);
+  } else {
+    try {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+      if (typeof pkg.license === "string" && pkg.license.trim()) {
+        if (isDeniedLicense(pkg.license, policy)) {
+          issues.push(
+            `${relDir}: denied license ${pkg.license} in package.json`,
+          );
+        } else if (!isAllowedLicense(pkg.license, policy)) {
+          issues.push(
+            `${relDir}: license ${pkg.license} is outside policy.allowedLicenses`,
+          );
+        }
+      }
+    } catch (error) {
+      issues.push(`${relDir}: invalid package.json (${error.message})`);
+    }
+  }
+  const licenseFile = findLicenseFile(fullDir);
+  if (!licenseFile) {
+    issues.push(`${relDir}: missing LICENSE file in vendor directory`);
+  } else {
+    const text = fs.readFileSync(licenseFile, "utf8");
+    if (DENIED_LICENSE_FAMILY.test(text)) {
+      issues.push(`${relDir}: LICENSE contains denied copyleft terms`);
+    } else if (!PERMISSIVE_LICENSE_TEXT.test(text)) {
+      issues.push(`${relDir}: LICENSE lacks recognized permissive terms`);
+    }
+  }
+  const attributed = (ledger.attributions ?? []).some(
+    (record) =>
+      Array.isArray(record.usedInModules) &&
+      record.usedInModules.includes(relDir) &&
+      !isDeniedLicense(record.license, policy) &&
+      isAllowedLicense(record.license, policy),
+  );
+  if (!attributed) {
+    issues.push(
+      `${relDir}: missing permissive attribution record citing ${relDir} in ${ATTRIBUTIONS_FILE}`,
+    );
+  }
+  return issues;
+}
+
+/** 校验 policy.vendorDirectories 下各第三方隔离目录的许可文本、package.json 与台账署名。 */
+export function checkVendorDirectories(root, ledger) {
+  const vendorDirs = ledger?.policy?.vendorDirectories;
+  if (!Array.isArray(vendorDirs) || vendorDirs.length === 0) return [];
+  const issues = [];
+  for (const relDir of vendorDirs) {
+    if (typeof relDir !== "string" || !relDir.trim()) {
+      issues.push(
+        `${ATTRIBUTIONS_FILE}: vendorDirectories entries must be strings`,
+      );
+      continue;
+    }
+    issues.push(...checkSingleVendorDir(root, normalizeRel(relDir), ledger));
+  }
+  return issues;
+}
+
+function normalizeRel(value) {
+  return value.replaceAll("\\", "/").replace(/\/+$/, "");
+}
+
 /** 供 scripts/check-governance.mjs 与独立 CLI 共用的只读检查。 */
 export function checkOssAttributions(root = process.cwd(), options = {}) {
   const file = path.join(root, ATTRIBUTIONS_FILE);
@@ -283,7 +369,10 @@ export function checkOssAttributions(root = process.cwd(), options = {}) {
       ? ledger.policy.vendoredRoot
       : DEFAULT_VENDORED_ROOT);
   const dirs = listOssDirs(root, vendoredRoot);
-  const issues = evaluateOssAttributions(dirs, ledger, { vendoredRoot });
+  const issues = [
+    ...evaluateOssAttributions(dirs, ledger, { vendoredRoot }),
+    ...checkVendorDirectories(root, ledger),
+  ];
   const base = path.join(root, vendoredRoot);
   if (fs.existsSync(base)) {
     for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
@@ -293,7 +382,10 @@ export function checkOssAttributions(root = process.cwd(), options = {}) {
         );
     }
   }
-  return { scanned: dirs.length, issues };
+  const vendorCount = Array.isArray(ledger?.policy?.vendorDirectories)
+    ? ledger.policy.vendorDirectories.length
+    : 0;
+  return { scanned: dirs.length + vendorCount, issues };
 }
 
 function parseRoot(args) {

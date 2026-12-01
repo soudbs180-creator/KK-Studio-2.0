@@ -1,7 +1,12 @@
 import BrandLogo from "./BrandLogo";
 import UiIcon from "./UiIcon";
 import type { RefObject } from "react";
-import { appChannelLabel, appPlatform, appVersion } from "../runtime/appInfo";
+import {
+  appChannelLabel,
+  appPlatform,
+  appVersion,
+  formatBuildIdentityText,
+} from "../runtime/appInfo";
 import { isFeatureEntryEnabled } from "../app/featureFlags.ts";
 import type { AccountProfile } from "../features/account/index.ts";
 
@@ -95,7 +100,7 @@ export default function AccountPopup({
       <div className="account-popup-row account-version-row">
         <div className="account-popup-row-label">
           <UiIcon name="circle-arrow-up" size={16} />
-          <span>
+          <span title={`构建身份 ${formatBuildIdentityText()}`}>
             {appPlatform()} · v{appVersion} {appChannelLabel}
           </span>
         </div>

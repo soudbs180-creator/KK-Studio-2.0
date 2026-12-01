@@ -28,7 +28,12 @@
       "LGPL-3.0-only"
     ],
     "integrationTypes": ["vendored", "adapter", "inspired"],
-    "isolatableIntegrationTypes": ["vendored", "adapter"]
+    "isolatableIntegrationTypes": ["vendored", "adapter"],
+    "vendorDirectories": [
+      "vendor/canvas-agent",
+      "vendor/canvas-plugins",
+      "vendor/canvas-proxy"
+    ]
   },
   "attributions": [
     {
@@ -48,6 +53,7 @@
       "integrationType": "inspired",
       "usedInModules": [
         "vendor/canvas-agent",
+        "vendor/canvas-plugins",
         "vendor/canvas-proxy",
         "docs/changes/2026-09-23-agent-attachments/reuse-assessment.md",
         "docs/changes/2026-11-11-plugin-mcp-projection-a2/spec.md"

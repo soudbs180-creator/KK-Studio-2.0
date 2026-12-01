@@ -8,6 +8,7 @@ import {
   appPlatform,
   appVersion,
   desktopPackageVersion,
+  formatBuildIdentityText,
   releasedAppVersion,
 } from "../../runtime/appInfo";
 import { SettingRow, SettingsToggle } from "./SettingsControls";
@@ -146,6 +147,7 @@ export default function AppUpdatePage() {
           <button
             type="button"
             className="settings-action secondary"
+            data-kk-action="settings.toggle-build-identity"
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
           >
@@ -154,7 +156,8 @@ export default function AppUpdatePage() {
         </SettingRow>
         {expanded && (
           <p className="settings-field-help" role="status">
-            KK Design {appVersion}（{appChannelLabel}）· {appPlatform()}
+            KK Design {appVersion}（{appChannelLabel}）· {appPlatform()} ·
+            构建身份 {formatBuildIdentityText()}
           </p>
         )}
         <SettingRow

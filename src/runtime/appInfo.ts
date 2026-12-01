@@ -22,6 +22,37 @@ export const releaseRepository =
   import.meta.env?.VITE_KK_RELEASE_REPOSITORY ||
   "soudbs180-creator/KK-Studio-2.0";
 export const windowsInstallerUrl = `https://github.com/${releaseRepository}/releases/latest/download/${windowsInstallerFilename}`;
+export interface AppBuildIdentity {
+  readonly branch: string;
+  readonly commitSha: string;
+  readonly shortSha: string;
+  readonly dirty: boolean;
+  readonly penShortSha: string;
+  readonly builtAt: string;
+}
+
+const FALLBACK_BUILD_IDENTITY: AppBuildIdentity = {
+  branch: "unknown",
+  commitSha: "",
+  shortSha: "dev",
+  dirty: false,
+  penShortSha: "",
+  builtAt: "",
+};
+
+export const appBuildIdentity: AppBuildIdentity =
+  typeof __KK_BUILD_IDENTITY__ === "object" && __KK_BUILD_IDENTITY__ !== null
+    ? __KK_BUILD_IDENTITY__
+    : FALLBACK_BUILD_IDENTITY;
+
+export function formatBuildIdentityText(
+  identity: AppBuildIdentity = appBuildIdentity,
+): string {
+  const dirtySuffix = identity.dirty ? "+dirty" : "";
+  const penPart = identity.penShortSha ? ` · pen:${identity.penShortSha}` : "";
+  return `${identity.branch}@${identity.shortSha}${dirtySuffix}${penPart}`;
+}
+
 export function appPlatform() {
   return isTauri() ? "桌面客户端" : "浏览器版";
 }
