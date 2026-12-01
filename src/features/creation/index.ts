@@ -2,6 +2,8 @@
 export {
   archiveRequirementSheet,
   isRequirementSheet,
+  isRequirementSheetName,
+  parseRequirementSheetStructured,
   prepareRequirementInput,
 } from "./requirementSheet.ts";
 export { clearAssetPreviews, loadAssetPreview } from "./assetPreview.ts";

@@ -1,8 +1,13 @@
 import { z } from "zod";
 import {
+  assetEvaluationRecordSchema,
+  assetStoreRecordRefSchema,
   capabilityManifestSchema,
   kernelPluginManifestSchema,
+  KNOWLEDGE_RULE_LAYERS,
+  PRODUCT_VIEW_ANGLES,
   productIdentitySchema,
+  referenceAestheticAnalysisSchema,
   visualPlanSchema,
 } from "../../../packages/creation-contracts/index.ts";
 
@@ -11,6 +16,15 @@ const visualPromptStyleSchema = z.enum([
   "structured_clauses",
 ]);
 import { compileVisualPlanToSvgGuide } from "../../domain/visualPlanCompiler.ts";
+import { distillKnowledgeFromEvaluatedAsset } from "../../domain/assetKnowledgeDistiller.ts";
+import {
+  buildGuardedProductIdentityBrief,
+  parseCommercialRequirementRows,
+} from "../../domain/commercialRequirementParser.ts";
+import {
+  continuousMasterCanvasInputSchema,
+  planContinuousMasterCanvas,
+} from "../../domain/continuousMasterCanvas.ts";
 import {
   adaptBrandVisuals,
   adaptPromptForModelFamily,
@@ -165,6 +179,34 @@ export const visualReversePromptFormatCapability = localCapability(
   "docs/features/feat-045-reverse-prompt-flow.md",
 );
 
+export const visualAestheticDistillCapability = localCapability(
+  "visual.aesthetic-distill",
+  "基于资产评价与18维审美解析蒸馏可迁移设计知识",
+  "visual.aesthetic-distill.input",
+  "visual.aesthetic-distill.output",
+);
+
+export const visualRequirementSheetParseCapability = localCapability(
+  "visual.requirement-sheet-parse",
+  "解析商业需求表并规划整套视觉叙事顺序",
+  "visual.requirement-sheet-parse.input",
+  "visual.requirement-sheet-parse.output",
+);
+
+export const visualProductIdentityGuardCapability = localCapability(
+  "visual.product-identity-guard",
+  "锁定产品身份与单图未知视角防编造约束",
+  "visual.product-identity-guard.input",
+  "visual.product-identity-guard.output",
+);
+
+export const visualContinuousAplusPlanCapability = localCapability(
+  "visual.continuous-aplus-plan",
+  "规划连续A+全局设计母画布与模块切片输出",
+  "visual.continuous-aplus-plan.input",
+  "visual.continuous-aplus-plan.output",
+);
+
 const promptOptimizeInput = z.strictObject({
   plan: visualPlanSchema,
   style: visualPromptStyleSchema.default("natural_concise"),
@@ -203,6 +245,30 @@ const reverseFormatInput = z.strictObject({
   rawCaption: z.string().min(1).max(4000),
   style: visualPromptStyleSchema.default("natural_concise"),
 });
+const aestheticDistillInput = z.strictObject({
+  assetRef: assetStoreRecordRefSchema,
+  evaluation: assetEvaluationRecordSchema,
+  analysis: referenceAestheticAnalysisSchema,
+  targetLayer: z.enum(KNOWLEDGE_RULE_LAYERS).optional(),
+  nowIso: z.string().min(1).max(64).optional(),
+});
+const requirementSheetParseInput = z.strictObject({
+  rows: z
+    .array(z.array(z.string().max(1000)).max(64))
+    .min(1)
+    .max(500),
+  sheetName: z.string().trim().min(1).max(160).default("requirements"),
+});
+const productIdentityGuardInput = z.strictObject({
+  productName: z.string().trim().min(1).max(160),
+  category: z.string().trim().min(1).max(80),
+  confirmedViews: z.array(z.enum(PRODUCT_VIEW_ANGLES)).max(10),
+  mandatorySpecs: z.array(z.string().trim().min(1).max(200)).max(32),
+  referenceAssetIds: z.array(z.string().trim().min(1).max(120)).max(16),
+});
+const structuredObjectOutput = z.custom<Record<string, unknown>>((v) =>
+  Boolean(v && typeof v === "object" && !Array.isArray(v)),
+);
 
 export const visualIntelligenceCapabilitySchemas = new Map<
   string,
@@ -230,6 +296,17 @@ export const visualIntelligenceCapabilitySchemas = new Map<
   [visualProductStructureCapability.output, z.string().min(1)],
   [visualReversePromptFormatCapability.input, reverseFormatInput],
   [visualReversePromptFormatCapability.output, z.string().min(1)],
+  [visualAestheticDistillCapability.input, aestheticDistillInput],
+  [visualAestheticDistillCapability.output, structuredObjectOutput],
+  [visualRequirementSheetParseCapability.input, requirementSheetParseInput],
+  [visualRequirementSheetParseCapability.output, structuredObjectOutput],
+  [visualProductIdentityGuardCapability.input, productIdentityGuardInput],
+  [visualProductIdentityGuardCapability.output, structuredObjectOutput],
+  [
+    visualContinuousAplusPlanCapability.input,
+    continuousMasterCanvasInputSchema,
+  ],
+  [visualContinuousAplusPlanCapability.output, structuredObjectOutput],
 ]);
 
 const manifest = kernelPluginManifestSchema.parse({
@@ -250,6 +327,10 @@ const manifest = kernelPluginManifestSchema.parse({
     visualBrandAdaptationCapability,
     visualProductStructureCapability,
     visualReversePromptFormatCapability,
+    visualAestheticDistillCapability,
+    visualRequirementSheetParseCapability,
+    visualProductIdentityGuardCapability,
+    visualContinuousAplusPlanCapability,
   ],
   requires: [VISUAL_CAPTION_PORT],
   events: { publishes: [], subscribes: [] },
@@ -343,6 +424,26 @@ const factory: PluginFactory<Record<never, never>, VisualIntelligencePorts> = (
       signal?.throwIfAborted();
       const parsed = reverseFormatInput.parse(input);
       return formatReversePromptDescription(parsed.rawCaption, parsed.style);
+    },
+    [visualAestheticDistillCapability.id]: async (input, { signal }) => {
+      signal?.throwIfAborted();
+      const parsed = aestheticDistillInput.parse(input);
+      return distillKnowledgeFromEvaluatedAsset(parsed);
+    },
+    [visualRequirementSheetParseCapability.id]: async (input, { signal }) => {
+      signal?.throwIfAborted();
+      const parsed = requirementSheetParseInput.parse(input);
+      return parseCommercialRequirementRows(parsed.rows, parsed.sheetName);
+    },
+    [visualProductIdentityGuardCapability.id]: async (input, { signal }) => {
+      signal?.throwIfAborted();
+      const parsed = productIdentityGuardInput.parse(input);
+      return buildGuardedProductIdentityBrief(parsed);
+    },
+    [visualContinuousAplusPlanCapability.id]: async (input, { signal }) => {
+      signal?.throwIfAborted();
+      const parsed = continuousMasterCanvasInputSchema.parse(input);
+      return planContinuousMasterCanvas(parsed);
     },
   },
 });

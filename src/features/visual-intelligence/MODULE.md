@@ -8,7 +8,7 @@
 
 - `visualIntelligencePlugin`、`visualIntelligenceCapabilitySchemas`、`VISUAL_CAPTION_PORT`。
 - `vision.caption` 保持原能力名和输入输出，宿主负责原图身份、发送审批、连接及对话绑定。
-- 本地确定性视觉能力：`visual.svg-composition-control`、`visual.prompt-optimize`、`visual.multi-size-adapt`、`visual.multi-model-prompt-adapt`、`visual.poster-typography`、`visual.ecommerce-hero-detail`、`visual.lighting-material-plan`、`visual.brand-adaptation`、`visual.product-structure-analyze`、`visual.reference-reverse-prompt`。
+- 本地确定性视觉能力：`visual.svg-composition-control`、`visual.prompt-optimize`、`visual.multi-size-adapt`、`visual.multi-model-prompt-adapt`、`visual.poster-typography`、`visual.ecommerce-hero-detail`、`visual.lighting-material-plan`、`visual.brand-adaptation`、`visual.product-structure-analyze`、`visual.reference-reverse-prompt`、`visual.aesthetic-distill`、`visual.requirement-sheet-parse`、`visual.product-identity-guard`、`visual.continuous-aplus-plan`。
 
 ## 依赖
 

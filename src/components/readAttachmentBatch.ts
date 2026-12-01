@@ -1,6 +1,7 @@
 import type { CreationAttachment } from "../features/creation/index.ts";
 import {
   archiveRequirementSheet,
+  isRequirementSheetName,
   storeGeneratedAsset,
 } from "../features/creation/index.ts";
 
@@ -12,7 +13,7 @@ export async function readAttachmentBatch(
 ): Promise<CreationAttachment[]> {
   const results = await Promise.allSettled(
     files.map((file) =>
-      allowRequirementSheets && /\.csv$/i.test(file.name)
+      allowRequirementSheets && isRequirementSheetName(file.name)
         ? archiveRequirementSheet(file)
         : new Promise<CreationAttachment>((resolve, reject) => {
             const reader = new FileReader();

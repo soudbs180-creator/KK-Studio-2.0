@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { CreationAttachment } from "../features/creation/index.ts";
-import { storeGeneratedAsset } from "../features/creation/index.ts";
+import {
+  isRequirementSheetName,
+  storeGeneratedAsset,
+} from "../features/creation/index.ts";
 import { readAttachmentBatch } from "./readAttachmentBatch";
 
 export const ACCEPTED_IMAGE_TYPES = [
@@ -78,19 +81,20 @@ export default function useConversationAttachments({
     );
     const batch = Array.from(files);
     const includesSheet =
-      allowRequirementSheets && batch.some((file) => /\.csv$/i.test(file.name));
+      allowRequirementSheets &&
+      batch.some((file) => isRequirementSheetName(file.name));
     if (strictBatch || includesSheet) {
       const invalid = batch.find(
         (file) =>
           (!ACCEPTED_IMAGE_TYPES.includes(file.type) &&
-            !(allowRequirementSheets && /\.csv$/i.test(file.name))) ||
+            !(allowRequirementSheets && isRequirementSheetName(file.name))) ||
           !file.size ||
           file.size > 8 * 1024 * 1024,
       );
       if (invalid || batch.length > remaining) {
         const kind = includesSheet ? "素材" : "图片";
         const allowed = includesSheet
-          ? "请选择 CSV 需求表或 8 MiB 以内的参考图。"
+          ? "请选择 CSV/XLSX 需求表或 8 MiB 以内的参考图。"
           : "仅支持 8 MiB 以内的 PNG、JPEG、WebP、GIF。";
         const count = includesSheet ? "份素材" : "张参考图片";
         const error = invalid

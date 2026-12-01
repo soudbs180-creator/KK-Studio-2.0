@@ -8,7 +8,7 @@
 
 ## 对外接口
 
-首页 CSV 需求表由 `prepareRequirementInput` 读取原件，文件卡保留来源，图片单独提交。
+首页 CSV/XLSX 需求表由 `prepareRequirementInput` 与 `parseRequirementSheetStructured` 读取原件，文件卡保留来源，图片单独提交。
 
 - 任务宿主：`submitNativeTask` / `cancelNativeTask` / `getNativeTask` / `reconcileNativeTasks` / `usesNativeTaskHost`、`executeNativeFlow`。
 - 提交：`prepareImageTask` / `appendImageTask` / `validateImageTaskInput`、`generateImage(s)`、`generateText` / `textTaskResult`、`requestAudioGeneration`、`canStartQueueItem` / `selectConnection`。
@@ -25,8 +25,8 @@
 ## 当前状态
 
 - Web 批次共享连接冷却，分段回写；成本回执入任务流（拒冲突报价）。
-- FEAT-031 九态 PARTIAL。Desktop `j1zGwg` 点任务卡在画布内打开 `plYPI`，保留对话和重试选中。
-- FEAT-002/003/015/016 多为 PARTIAL，FEAT-014 REAL；快照 v3 与旧聊天 READ_ONLY 边界已固定。
+- FEAT-031 九态 PARTIAL；Desktop `j1zGwg` 点任务卡在画布内打开 `plYPI`。
+- FEAT-002/003/015/016 多为 PARTIAL，FEAT-014 REAL；快照 v3 与旧聊天 READ_ONLY。
 
 ## 决策与坑
 

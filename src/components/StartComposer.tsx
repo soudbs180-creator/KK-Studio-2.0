@@ -193,7 +193,7 @@ export default function StartComposer({
             <input
               ref={fileInput}
               type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif,.csv"
+              accept="image/png,image/jpeg,image/webp,image/gif,.csv,.xlsx"
               multiple
               hidden
               onChange={(event) => {
