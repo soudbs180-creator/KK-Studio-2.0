@@ -1066,7 +1066,49 @@ fn draft_fields(value: &Value) -> Result<(), String> {
     attachments(value)
 }
 
+fn commercial_item(value: &Value) -> Result<(), String> {
+    if value.get("commercialSlices").is_some() {
+        let slices = array(value, "commercialSlices")?;
+        if !(2..=12).contains(&slices.len()) {
+            return Err(invalid("commercialSlices"));
+        }
+        for slice in slices {
+            let fields = &["title", "y", "width", "height"];
+            shape(slice, "commercialSlices", fields, fields)?;
+            text(slice, "title", 1, 160)?;
+            number(slice, "y", 0.0, 10_000_000.0, true)?;
+            for field in ["width", "height"] {
+                number(slice, field, 1.0, 10_000_000.0, true)?;
+            }
+        }
+    }
+    if value.get("commercialProductAssetIds").is_some() {
+        let refs = array(value, "commercialProductAssetIds")?;
+        if !(1..=16).contains(&refs.len())
+            || refs.iter().any(|id| {
+                !id.as_str()
+                    .is_some_and(|id| super::asset_validation::asset_id(id).is_ok())
+            })
+        {
+            return Err(invalid("commercialProductAssetIds"));
+        }
+    }
+    if let Some(delivery) = value.get("commercialDelivery") {
+        let fields = &["guideAssetId", "status"];
+        shape(delivery, "commercialDelivery", fields, fields)?;
+        if !delivery["guideAssetId"]
+            .as_str()
+            .is_some_and(|id| super::asset_validation::asset_id(id).is_ok())
+        {
+            return Err(invalid("guideAssetId"));
+        }
+        enumeration(delivery, "status", &["archived", "failed"])?;
+    }
+    Ok(())
+}
+
 fn item(value: &Value) -> Result<(), String> {
+    commercial_item(value)?;
     shape(
         value,
         "items",
@@ -1074,6 +1116,9 @@ fn item(value: &Value) -> Result<(), String> {
             "id",
             "parameters",
             "canvasPresentation",
+            "commercialSlices",
+            "commercialProductAssetIds",
+            "commercialDelivery",
             "blueprint",
             "node_rev",
             "comments",

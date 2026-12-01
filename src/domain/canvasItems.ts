@@ -114,6 +114,8 @@ export interface PluginItemPayload {
 }
 
 export interface CanvasCollectionItem {
+  commercialProductAssetIds?: string[];
+  commercialDelivery?: { guideAssetId: string; status: "archived" | "failed" };
   commercialSlices?: import("../../packages/creation-contracts/creation.ts").CommercialGuide["slices"];
   blueprint?: import("./blueprintNode.ts").BlueprintNode;
   comments?: Array<{ id: string; text: string; resolved: boolean }>;

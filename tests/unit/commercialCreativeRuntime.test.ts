@@ -1,10 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createAppControlPlane } from "../../src/app/appControlPlane.ts";
+import { matchingMasterSize } from "../../src/features/creation/commercialMaster.ts";
+import { pendingCommercialDeliveries } from "../../src/app/useCommercialMasterDelivery.ts";
+import { publishCommercialSlices } from "../../src/app/appCommercialSlices.ts";
 import { compileCommercialSheet } from "../../src/app/commercialSheet.ts";
 import {
   createProject,
   projectChatView,
+  createTask,
+  normalizeCreationSnapshot,
+  emptySnapshot,
 } from "../../src/domain/creationModel.ts";
 import { confirmedAestheticMethods } from "../../src/domain/assets.ts";
 import { createCleanCreativeBranch } from "../../src/domain/creativeBranch.ts";
@@ -88,6 +94,10 @@ test("home commercial planner compiles the actual mounted capabilities and prese
         ?.commercialSlices?.map((n) => n.y),
       [0, 600],
     );
+    assert.deepEqual(
+      project.items.find((n) => n.commercialSlices)?.commercialProductAssetIds,
+      [product],
+    );
     assert.equal(project.items.at(-1)?.assetId, sheet);
     assert.equal(project.items[0].referenceOnly, undefined);
   } finally {
@@ -164,4 +174,85 @@ test("confirmed composition alone crosses the project memory boundary and re-rat
     () => true,
   );
   assert.equal((await memory.readProjectAestheticMethods("p")).length, 0);
+});
+
+test("commercial delivery binds each successful provider output to its own guide and survives restart or deletion of a delivered slice", () => {
+  const guide = {
+    title: "母图",
+    assetId: sheet,
+    width: 1024,
+    height: 1024,
+    prompt: "蓝杯",
+    productAssetIds: [product],
+    slices: [
+      { title: "上", y: 0, width: 1024, height: 512 },
+      { title: "下", y: 512, width: 1024, height: 512 },
+    ],
+  };
+  assert.equal(
+    matchingMasterSize(guide, ["1024x1536", "512x512", "1024x1024"]),
+    "1024x1024",
+  );
+  assert.throws(() => matchingMasterSize(guide, ["1024x1536"]), /比例/);
+  const project = createProject({
+    prompt: "母图",
+    kind: "image",
+    model: "image",
+    attachments: [image],
+    commercialGuides: [guide],
+  });
+  const source = project.items.find((n) => n.commercialSlices)!;
+  const task = {
+    ...createTask(project),
+    sourceItemId: source.id,
+    status: "succeeded" as const,
+  };
+  const masterId = "asset-" + "3".repeat(24);
+  task.outputs = [
+    {
+      index: 0,
+      status: "succeeded",
+      assetId: masterId,
+      model: task.model,
+      createdAt: task.createdAt,
+    },
+  ];
+  project.tasks = [task];
+  assert.deepEqual(pendingCommercialDeliveries(project), []);
+  project.items.push({
+    id: project.id + "-" + task.id + "-result-1",
+    kind: "image",
+    assetId: masterId,
+    title: "结果",
+    description: "供应商",
+  });
+  const [job] = pendingCommercialDeliveries(project);
+  const node = {
+    id: "test-slice",
+    title: "上",
+    kind: "image" as const,
+    description: "",
+    parentAssetId: masterId,
+    assetId: "asset-" + "4".repeat(24),
+  };
+  const failed = publishCommercialSlices(project, [], job, "比例不符");
+  assert.match(failed.items.at(-1)!.description, /比例不符/);
+  assert.deepEqual(pendingCommercialDeliveries(failed), []);
+  const delivered = publishCommercialSlices(failed, [node], job);
+  assert.ok(
+    delivered.canvas.edges.some(
+      (e) => e.source === job.masterId && e.target === node.id,
+    ),
+  );
+  assert.equal(publishCommercialSlices(delivered, [], job), delivered);
+  const saved = normalizeCreationSnapshot({
+    ...emptySnapshot(),
+    version: 3,
+    projects: [delivered],
+    activeProjectId: project.id,
+  });
+  assert.ok(saved);
+  const restored = saved.projects[0];
+  restored.items = restored.items.filter((n) => n.id !== node.id);
+  assert.deepEqual(pendingCommercialDeliveries(restored), []);
 });

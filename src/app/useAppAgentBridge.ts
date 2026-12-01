@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { publishCommercialSlices } from "./appCommercialSlices.ts";
 import { compileCommercialSheet } from "./commercialSheet.ts";
 import { createAppControlPlane } from "./appControlPlane.ts";
 import { snapshotDesktopVisualRules } from "./appVisualDna.ts";
@@ -161,17 +162,18 @@ export function useAppAgentBridge({
         });
         await persistence.flush();
       },
-      async saveCommercialSlices(project, nodes) {
+      async saveCommercialSlices(project, nodes, binding) {
         if (!isProjectWritable() || getProject() !== project)
           throw Error("画布已变化，请重新读取。");
-        if (nodes.length) {
-          const items = [...project.items, ...nodes];
+        const next = publishCommercialSlices(project, nodes, binding);
+        if (next !== project) {
           updateProject(project.id, (current) => ({
             ...current,
-            items,
-            updatedAt: Date.now(),
+            items: next.items,
+            canvas: next.canvas,
+            updatedAt: next.updatedAt,
           }));
-          replaceCanvasItems(items);
+          replaceCanvasItems(next.items);
         }
         await persistence.flush();
       },

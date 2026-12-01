@@ -28,6 +28,7 @@ async function archiveGuide({
   title,
   prompt,
   slices,
+  productAssetIds,
 }: Guide): Promise<CommercialGuide> {
   const size = calculateAdaptiveResize(width, height, 2048);
   const root = new DOMParser().parseFromString(
@@ -46,7 +47,15 @@ async function archiveGuide({
     isAiGenerated: false,
     tags: ["KVIS 构图示意"],
   });
-  return { title, width, height, prompt, slices, assetId: asset.assetId };
+  return {
+    title,
+    width,
+    height,
+    prompt,
+    slices,
+    productAssetIds,
+    assetId: asset.assetId,
+  };
 }
 
 export async function compileCommercialSheet(
@@ -215,7 +224,12 @@ export async function compileCommercialSheet(
           width,
           height,
         })),
-        prompt: master.sharedVisualSystem.continuityRules.join("。"),
+        productAssetIds: referenceAssetIds,
+        prompt: [
+          ...identity.hardAcceptanceConstraints,
+          ...master.sharedVisualSystem.continuityRules,
+          ...master.modules.map((mod) => mod.imagePrompt),
+        ].join("\n"),
       },
       ...master.modules.map((mod) => ({
         title: mod.title + " · 切片构图",
@@ -243,7 +257,7 @@ export async function compileCommercialSheet(
               master.totalWidth +
               "×" +
               master.totalHeight +
-              "。成品归档后按对应母画布构图使用 kk_visual_archive_aplus_slices 裁切。",
+              "。使用对应母画布构图节点提交供应商生成，成品回写后自动裁切归档。",
           ]
         : []),
     ].join("\n"),

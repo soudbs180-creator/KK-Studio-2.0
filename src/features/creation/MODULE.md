@@ -4,11 +4,11 @@
 
 ## 定位
 
-最大功能切片：生成任务提交与原生任务宿主、快照/聊天迁移、素材归档、供应商连接与凭据、成本回执、统一任务态。
+生成任务提交与原生任务宿主、快照/聊天迁移、素材归档、供应商连接与凭据、成本回执、统一任务态。
 
 ## 对外接口
 
-首页 CSV/XLSX 需求表由 `prepareRequirementInput` 与 `parseRequirementSheetStructured` 读取原件，文件卡保留来源，图片单独提交。
+`prepareRequirementInput` 读取 CSV/XLSX 原件。连续 A+ 绑定母图构图，成功回执触发切片，重开复用归档。
 
 - 任务宿主：`submitNativeTask` / `cancelNativeTask` / `getNativeTask` / `reconcileNativeTasks` / `usesNativeTaskHost`、`executeNativeFlow`。
 - 提交：`prepareImageTask` / `appendImageTask` / `validateImageTaskInput`、`generateImage(s)`、`generateText` / `textTaskResult`、`requestAudioGeneration`、`canStartQueueItem` / `selectConnection`。

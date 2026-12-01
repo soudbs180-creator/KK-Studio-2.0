@@ -1,4 +1,5 @@
 import type { CreationProject } from "../features/creation/index.ts";
+import { useCommercialMasterDelivery } from "./useCommercialMasterDelivery.ts";
 import { useLayerSplitDelivery } from "./useLayerSplitDelivery.ts";
 import {
   isReplacement,
@@ -32,6 +33,7 @@ export function useAppTaskCoordination(params: AppTaskCoordinationParams) {
   } = params;
 
   useLayerSplitDelivery(params);
+  useCommercialMasterDelivery(params);
 
   const execution = useTaskExecution({
     creationRef,

@@ -1,3 +1,8 @@
+import {
+  masterGuideFromNode,
+  commercialProductReferences,
+  prepareCommercialMasterInput,
+} from "./commercialMaster.ts";
 import { captureCanvasMedia } from "./mediaTaskInput.ts";
 import { compileOpticsPrompt } from "../../domain/cameraOptics.ts";
 import React, { useRef, type SetStateAction } from "react";
@@ -214,10 +219,20 @@ export function createSubmissionLogic(
       if (consistencyCheck) return consistencyCheck;
 
       const base = current ?? createProject(input);
+      const guide = input.commercialGuides?.find(
+        (entry) => entry.slices?.length,
+      );
       const rootSourceId =
         request.origin === "canvas"
           ? request.input.sourceItemId
-          : (rootItemId(base) ?? undefined);
+          : guide
+            ? base.items.find(
+                (entry) =>
+                  entry.commercialSlices && entry.assetId === guide.assetId,
+              )?.id
+            : (rootItemId(base) ?? undefined);
+      if (guide && !rootSourceId)
+        throw Error("对应的母图构图已移除，请重新选择。");
 
       const { nextProject, appendedTaskId } = appendTaskSeries({
         base,
@@ -656,6 +671,23 @@ async function resolveCommandInput(
   const source = original!.items.find((item) => item.id === sourceItemId)!;
   if (source.kind === "file") throw new Error("文件节点不执行媒体生成任务。");
 
+  const master =
+    !request.input.imageEdit && !request.input.imageCapability
+      ? masterGuideFromNode(source)
+      : undefined;
+  if (master) {
+    return {
+      kind: "image",
+      prompt: request.input.prompt || master.prompt,
+      model: request.input.model,
+      outputCount: request.input.count,
+      privacyMode: original!.composerDraft.privacyMode,
+      providerConnectionId:
+        request.input.providerConnectionId ?? source.providerConnectionId,
+      attachments: await commercialProductReferences(master),
+      commercialGuides: [master],
+    };
+  }
   const attachments = request.input.imageCapability
     ? []
     : source.kind === "text"
@@ -720,10 +752,23 @@ async function prepareEditPlan(params: EditPlanParams): Promise<{
     prepareTask = prepareImageTask,
   } = params;
 
+  const hasMaster = input.commercialGuides?.some(
+    (guide) => guide.slices?.length,
+  );
   const connection = await prepareTask(
-    { ...input, prompt: effectivePrompt },
+    {
+      ...input,
+      prompt: effectivePrompt,
+      imageSize: hasMaster ? undefined : input.imageSize,
+    },
     original,
   );
+
+  if (hasMaster) {
+    const prepared = await prepareCommercialMasterInput(input, connection);
+    await prepareTask(prepared, original);
+    return { connection, editInputs: [prepared] };
+  }
 
   const editSource =
     request.origin === "canvas"

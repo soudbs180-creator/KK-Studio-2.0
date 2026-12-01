@@ -146,6 +146,7 @@ export interface CreationDraft {
 }
 
 export interface CommercialGuide {
+  productAssetIds?: string[];
   slices?: { title: string; y: number; width: number; height: number }[];
   title: string;
   assetId: string;

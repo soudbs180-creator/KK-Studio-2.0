@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { cropImage, decodeImage } from "../features/image-edit/index.ts";
 import {
+  appendImageTaskResults,
   loadStoredAsset,
   storeGeneratedAsset,
   type CreationProject,
@@ -11,9 +12,58 @@ export const commercialSliceInput = z.strictObject({
   guideNodeId: z.string().min(1).max(160),
   masterAssetId: z.string().regex(/^asset-[a-f0-9]{24}$/),
 });
+interface CommercialMasterBinding {
+  guideId: string;
+  guideAssetId: string;
+  masterId: string;
+  masterAssetId: string;
+}
+
+export function publishCommercialSlices(
+  project: CreationProject,
+  nodes: CanvasCollectionItem[],
+  binding: CommercialMasterBinding,
+  error?: string,
+): CreationProject {
+  const guide = project.items.find(
+    (n) => n.id === binding.guideId && n.assetId === binding.guideAssetId,
+  );
+  const master = project.items.find(
+    (n) => n.id === binding.masterId && n.assetId === binding.masterAssetId,
+  );
+  if (!guide || !master) return project;
+  if (
+    !nodes.length &&
+    master.commercialDelivery?.status === "archived" &&
+    master.commercialDelivery.guideAssetId === binding.guideAssetId
+  )
+    return project;
+  const result = appendImageTaskResults(project, nodes, master.id);
+  return {
+    ...result,
+    updatedAt: Date.now(),
+    items: result.items.map((n) =>
+      n.id === master.id
+        ? {
+            ...n,
+            title: "连续 A+ 成品母图",
+            commercialDelivery: {
+              guideAssetId: binding.guideAssetId,
+              status: error ? "failed" : "archived",
+            },
+            description: error
+              ? "母图已保留，自动切片失败：" + error
+              : "连续 A+ 成品母图与切片已归档。",
+          }
+        : n,
+    ),
+  };
+}
+
 export type CommitCommercialSlices = (
   project: CreationProject,
   nodes: CanvasCollectionItem[],
+  binding: CommercialMasterBinding,
 ) => Promise<void>;
 export async function archiveCommercialSlices(
   args: z.infer<typeof commercialSliceInput>,
@@ -28,7 +78,8 @@ export async function archiveCommercialSlices(
   );
   if (
     !origin ||
-    !guide?.commercialSlices ||
+    !guide?.assetId ||
+    !guide.commercialSlices ||
     !guide.mediaWidth ||
     !guide.mediaHeight ||
     !master ||
@@ -108,7 +159,12 @@ export async function archiveCommercialSlices(
       throw Error("同一位置的切片已编辑，请保留现有结果。");
     return !previous;
   });
-  await commit(live, additions);
+  await commit(live, additions, {
+    guideId: guide.id,
+    guideAssetId: guide.assetId,
+    masterId: master.id,
+    masterAssetId: args.masterAssetId,
+  });
   return {
     masterAssetId: master.assetId,
     slices: nodes.map((node) => ({ nodeId: node.id, assetId: node.assetId })),

@@ -852,6 +852,19 @@ function normalizeCanvasItem(
       ? 4_000
       : 7_500;
   return {
+    commercialProductAssetIds: z
+      .array(z.string().regex(/^asset-[a-f0-9]{24}$/))
+      .min(1)
+      .max(16)
+      .optional()
+      .parse(value.commercialProductAssetIds),
+    commercialDelivery: z
+      .object({
+        guideAssetId: z.string().regex(/^asset-[a-f0-9]{24}$/),
+        status: z.enum(["archived", "failed"]),
+      })
+      .optional()
+      .parse(value.commercialDelivery),
     commercialSlices: z
       .array(
         z.object({
@@ -1654,6 +1667,7 @@ export function commercialGuideNodes(
     prompt: guide.prompt,
     referenceOnly: true,
     commercialSlices: guide.slices,
+    commercialProductAssetIds: guide.productAssetIds,
     assetId: guide.assetId,
     mediaWidth: guide.width,
     mediaHeight: guide.height,

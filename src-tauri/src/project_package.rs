@@ -460,6 +460,16 @@ fn collect_references(snapshot: &Value, ids: &mut BTreeSet<String>) -> Result<()
             .ok_or_else(|| failure("corrupt", "节点集合无效"))?
         {
             let id = optional_id(item, "assetId", ids)?;
+            if let Some(refs) = item["commercialProductAssetIds"].as_array() {
+                for reference in refs {
+                    let id = reference
+                        .as_str()
+                        .ok_or_else(|| failure("corrupt", "产品参考素材无效"))?;
+                    asset_id(id)?;
+                    ids.insert(id.to_string());
+                }
+            }
+            optional_id(&item["commercialDelivery"], "guideAssetId", ids)?;
             if let Some(sources) = item["designComposition"]["sourceAssets"].as_array() {
                 for source in sources {
                     let asset = source
@@ -1183,6 +1193,25 @@ mod tests {
                 .map(str::to_string)
                 .into()
         );
+    }
+
+    #[test]
+    fn commercial_master_package_keeps_product_and_guide_references() {
+        let master = "asset-000000000000000000000001";
+        let product = "asset-000000000000000000000002";
+        let guide = "asset-000000000000000000000003";
+        let mut value = snapshot(master);
+        value["projects"][0]["tasks"] = json!([]);
+        let item = &mut value["projects"][0]["items"][0];
+        item["commercialProductAssetIds"] = json!([product]);
+        item["commercialSlices"] = json!([
+            {"title":"top","y":0,"width":1024,"height":512},
+            {"title":"bottom","y":512,"width":1024,"height":512}
+        ]);
+        item["commercialDelivery"] = json!({"guideAssetId":guide,"status":"archived"});
+        let mut ids = BTreeSet::new();
+        collect_references(&value, &mut ids).unwrap();
+        assert_eq!(ids, [master, product, guide].map(str::to_string).into());
     }
 
     #[test]
