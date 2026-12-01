@@ -4,14 +4,14 @@
 
 ## 定位（≤3 行）
 
-插件与能力底座内核。承载 `PluginHost` 插件装配/热替换/事件隔离与 `CapabilityRegistry` 能力分发、内置图片能力（蒙版/扩图/超分/拆层/宫格/视觉描述）及外部软件桥。
+插件与能力底座内核：承载 `PluginHost`、`CapabilityRegistry`、内置图片能力与外部软件桥。
 
 ## 对外接口（index.ts 导出的核心符号与职责）
 
-- `PluginHost`、`PluginContext`、`PluginFactory`、`PluginStatus`、`PluginState`、`PluginInstance`、`PluginSlotRenderer`：`registerPlugin`、`unregisterPlugin`、`replacePlugin`、`list`、`subscribe`、`publish`、`runCapability`、`runMcpTool`、`renderSlot`。
-- `CapabilityRegistry`、`CapabilityRegistryError`、`createImageCapabilityRegistry`；能力声明与执行器：`inpaint`/`outpaint`/`upscale`/`layerSplit`/`gridSplit`/`visionCaption`。
-- 注入 Port：`registerVisionCaptionExecutor`（qwen-vl/provider-api 真实多模态链）、`registerGridSplitPlanner`（image-edit 公开入口）、`dispatchVisionCaption`。
-- `UniversalExternalAppBridge` 及其 profile/action 类型；`candidatePaths` 支持宿主注入真实安装候选。
+- `PluginHost`：`registerPlugin`、`unregisterPlugin`、`replacePlugin`、`list`、`subscribe`、`publish`、`runCapability`、`runCapabilityStructured`、`resolveCapability`、`runMcpTool`、`renderSlot`。
+- `CapabilityRegistry`、`CapabilityRegistryError`、`createImageCapabilityRegistry`：支持 `run`（任务 ID）与 `runStructured`（结构化输出）；内置 `inpaint`/`outpaint`/`upscale`/`layerSplit`/`gridSplit`/`visionCaption`。
+- 能力组合器：`checkCapabilityCompositionCompatibility`、`autoInsertConverterSteps`、`executeCapabilityComposition`（统一支持 `1/1+1/1+1+1/N` 串联/并行/条件/自动转换/局部重试）。
+- Port 与桥接：`registerVisionCaptionExecutor`、`registerGridSplitPlanner`、`dispatchVisionCaption`、`UniversalExternalAppBridge`。
 
 ## 依赖（仅列消费的契约、Port、事件或能力）
 

@@ -100,3 +100,13 @@ export type {
   ExternalBridgeProbeOptions,
   SoftwareInstallationProfile,
 } from "./externalBridge.ts";
+
+export {
+  checkCapabilityCompositionCompatibility,
+  autoInsertConverterSteps,
+  executeCapabilityComposition,
+  type CapabilityConversionRule,
+  type CapabilityComposerTarget,
+  type CapabilityCompositionExecutionOptions,
+  type CapabilityCompositionResult,
+} from "./capabilityComposer.ts";

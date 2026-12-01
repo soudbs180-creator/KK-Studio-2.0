@@ -180,3 +180,170 @@ export const capabilityTaskReferenceSchema = z.strictObject({
   projectId: z.string().min(1),
   taskId: capabilityTaskIdSchema,
 });
+
+const safeKey = z
+  .string()
+  .trim()
+  .min(1)
+  .max(120)
+  .regex(/^[A-Za-z0-9._:-]+$/);
+const safeAssetIdList = z.array(safeKey).max(64);
+
+export const capabilityAssetBundleSchema = z.strictObject({
+  images: safeAssetIdList.default([]),
+  documents: safeAssetIdList.default([]),
+  sheets: safeAssetIdList.default([]),
+  videos: safeAssetIdList.default([]),
+  svgs: safeAssetIdList.default([]),
+  models3d: safeAssetIdList.default([]),
+  audio: safeAssetIdList.default([]),
+});
+export type CapabilityAssetBundle = z.infer<typeof capabilityAssetBundleSchema>;
+
+export const capabilityInputSourceSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("literal"), value: z.unknown() }),
+  z.strictObject({ kind: z.literal("initial"), key: safeKey }),
+  z.strictObject({
+    kind: z.literal("step_output"),
+    stepId: safeKey,
+    field: safeKey.optional(),
+  }),
+  z.strictObject({
+    kind: z.literal("asset_bundle"),
+    bundle: capabilityAssetBundleSchema,
+  }),
+]);
+export type CapabilityInputSource = z.infer<typeof capabilityInputSourceSchema>;
+
+export const capabilityStepConditionSchema = z.strictObject({
+  stepId: safeKey,
+  field: safeKey.optional(),
+  equals: z.unknown(),
+});
+export type CapabilityStepCondition = z.infer<
+  typeof capabilityStepConditionSchema
+>;
+
+export const capabilityCompositionStepSchema = z.strictObject({
+  stepId: safeKey,
+  capabilityId: capabilityIdSchema,
+  versionRange: versionRange.optional(),
+  dependsOn: z.array(safeKey).max(32).default([]),
+  condition: capabilityStepConditionSchema.optional(),
+  directInput: capabilityInputSourceSchema.optional(),
+  inputBindings: z.record(safeKey, capabilityInputSourceSchema).default({}),
+  allowPartialRetry: z.boolean().default(true),
+});
+export type CapabilityCompositionStep = z.infer<
+  typeof capabilityCompositionStepSchema
+>;
+
+function hasCompositionCycle(
+  steps: readonly CapabilityCompositionStep[],
+): boolean {
+  const indegree = new Map(steps.map((s) => [s.stepId, 0]));
+  const adj = new Map(steps.map((s) => [s.stepId, [] as string[]]));
+  for (const step of steps) {
+    for (const dep of step.dependsOn) {
+      if (dep === step.stepId || !indegree.has(dep)) return true;
+      indegree.set(step.stepId, (indegree.get(step.stepId) ?? 0) + 1);
+      adj.get(dep)!.push(step.stepId);
+    }
+  }
+  const queue = [...indegree.entries()]
+    .filter(([, deg]) => deg === 0)
+    .map(([id]) => id);
+  let visited = 0;
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    visited += 1;
+    for (const next of adj.get(current) ?? []) {
+      const deg = (indegree.get(next) ?? 1) - 1;
+      indegree.set(next, deg);
+      if (deg === 0) queue.push(next);
+    }
+  }
+  return visited !== steps.length;
+}
+
+function collectStepRefs(step: CapabilityCompositionStep): string[] {
+  const refs = [...step.dependsOn];
+  if (step.condition) refs.push(step.condition.stepId);
+  if (step.directInput?.kind === "step_output") {
+    refs.push(step.directInput.stepId);
+  }
+  for (const src of Object.values(step.inputBindings)) {
+    if (src.kind === "step_output") refs.push(src.stepId);
+  }
+  return refs;
+}
+
+export const capabilityCompositionSpecSchema = z
+  .strictObject({
+    id: safeKey,
+    title: label,
+    mode: z.enum(["single", "pair", "chain", "workflow"]),
+    steps: z.array(capabilityCompositionStepSchema).min(1).max(64),
+  })
+  .superRefine((spec, ctx) => {
+    const ids = new Set<string>();
+    for (let i = 0; i < spec.steps.length; i += 1) {
+      const step = spec.steps[i];
+      if (ids.has(step.stepId)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["steps", i, "stepId"],
+          message: `Duplicate composition stepId: ${step.stepId}`,
+        });
+      }
+      ids.add(step.stepId);
+    }
+    for (let i = 0; i < spec.steps.length; i += 1) {
+      for (const ref of collectStepRefs(spec.steps[i])) {
+        if (!ids.has(ref)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["steps", i],
+            message: `Unknown referenced stepId: ${ref}`,
+          });
+        }
+      }
+    }
+    if (hasCompositionCycle(spec.steps)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["steps"],
+        message: "Capability composition contains a dependency cycle",
+      });
+    }
+  });
+export type CapabilityCompositionSpec = z.infer<
+  typeof capabilityCompositionSpecSchema
+>;
+
+export const capabilityCompatibilityIssueSchema = z.strictObject({
+  stepId: safeKey,
+  code: z.enum([
+    "capability_unavailable",
+    "schema_mismatch",
+    "missing_permission",
+    "missing_upstream_dependency",
+  ]),
+  message: label,
+  upstreamStepId: safeKey.optional(),
+  fromSchema: z.string().max(256).optional(),
+  toSchema: z.string().max(256).optional(),
+  suggestedConverterCapabilityId: capabilityIdSchema.optional(),
+});
+export type CapabilityCompatibilityIssue = z.infer<
+  typeof capabilityCompatibilityIssueSchema
+>;
+
+export const capabilityCompatibilityReportSchema = z.strictObject({
+  compatible: z.boolean(),
+  requiredPermissions: z.array(permissionSchema),
+  issues: z.array(capabilityCompatibilityIssueSchema),
+});
+export type CapabilityCompatibilityReport = z.infer<
+  typeof capabilityCompatibilityReportSchema
+>;

@@ -118,11 +118,52 @@ export class CapabilityRegistry {
   ): CapabilityResolution {
     return this.resolveEntry(id, constraints, new Set(), new Map());
   }
+  getManifest(
+    id: string,
+    versionRange = "*",
+  ): BusinessCapabilityManifest | undefined {
+    const manifest = [...this.entries.values()]
+      .map((entry) => entry.manifest)
+      .filter(
+        (entry) =>
+          entry.id === id &&
+          capabilityVersionMatches(entry.version, versionRange),
+      )
+      .sort((a, b) => compareCapabilityVersions(b.version, a.version))[0];
+    return manifest ? structuredClone(manifest) : undefined;
+  }
+  hasSchema(name: string): boolean {
+    return this.schemas.has(name);
+  }
+  hasSameSchema(leftName: string, rightName: string): boolean {
+    if (leftName === rightName) return true;
+    const left = this.schemas.get(leftName);
+    const right = this.schemas.get(rightName);
+    return Boolean(left && right && left === right);
+  }
   async run(
     id: string,
     input: unknown,
     context: CapabilityExecutionContext,
   ): Promise<string> {
+    const taskId = await this.executeResolved(id, input, context);
+    if (typeof taskId !== "string" || !taskId)
+      fail("invalid_output", "能力输出不是任务ID。");
+    return taskId;
+  }
+  async runStructured<T = unknown>(
+    id: string,
+    input: unknown,
+    context: CapabilityExecutionContext,
+  ): Promise<T> {
+    const output = await this.executeResolved(id, input, context);
+    return output as T;
+  }
+  private async executeResolved(
+    id: string,
+    input: unknown,
+    context: CapabilityExecutionContext,
+  ): Promise<unknown> {
     const resolution = this.resolve(id, context);
     if (
       resolution.permissions.some(
@@ -146,10 +187,7 @@ export class CapabilityRegistry {
       context,
       resolution.adapter,
     );
-    const taskId = this.parse(resolution.manifest.output, output, "输出");
-    if (typeof taskId !== "string" || !taskId)
-      fail("invalid_output", "能力输出不是任务ID。");
-    return taskId;
+    return this.parse(resolution.manifest.output, output, "输出");
   }
   private parse(schema: string, value: unknown, label: string): unknown {
     try {

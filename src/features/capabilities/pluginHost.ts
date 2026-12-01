@@ -94,6 +94,28 @@ export class PluginHost<Events extends object, Ports extends object> {
   ): Promise<string> {
     return this.registry.run(id, input, context);
   }
+  runCapabilityStructured<T = unknown>(
+    id: string,
+    input: unknown,
+    context: CapabilityExecutionContext,
+  ): Promise<T> {
+    return this.registry.runStructured<T>(id, input, context);
+  }
+  resolveCapability(
+    id: string,
+    constraints: Parameters<CapabilityRegistry["resolve"]>[1],
+  ) {
+    return this.registry.resolve(id, constraints);
+  }
+  listCapabilities() {
+    return this.registry.list();
+  }
+  hasCapabilitySchema(name: string): boolean {
+    return this.registry.hasSchema(name);
+  }
+  hasSameCapabilitySchema(leftName: string, rightName: string): boolean {
+    return this.registry.hasSameSchema(leftName, rightName);
+  }
   runMcpTool(
     name: string,
     input: unknown,
