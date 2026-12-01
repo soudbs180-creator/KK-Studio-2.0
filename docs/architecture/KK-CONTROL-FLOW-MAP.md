@@ -25,9 +25,9 @@
 
 | 状态 | 含义 | 数量 |
 | --- | --- | ---: |
-| REAL | 完整/已通 | 9 |
+| REAL | 完整/已通 | 10 |
 | PARTIAL | 进行中 | 37 |
-| PROTOTYPE | 原型/勿当真 | 3 |
+| PROTOTYPE | 原型/勿当真 | 2 |
 | PLANNED | 仅计划 | 1 |
 | **合计** | | **50** |
 
@@ -45,7 +45,7 @@
 | FEAT-008 | 文本创作节点 | PARTIAL（进行中） | creation |
 | FEAT-009 | 对话与模型聊天 | PARTIAL（进行中） | creation |
 | FEAT-010 | 语音输入 | PARTIAL（进行中） | creation |
-| FEAT-011 | 本地技能 Skills | PARTIAL（进行中） | intelligence |
+| FEAT-011 | 本地技能 Skills | REAL（完整/已通） | intelligence |
 | FEAT-012 | MCP 客户端 | PARTIAL（进行中） | intelligence |
 | FEAT-013 | 连接器目录 | PARTIAL（进行中） | intelligence |
 | FEAT-014 | 素材库与资产管理 | REAL（完整/已通） | system |
@@ -83,10 +83,11 @@
 | FEAT-048 | 配置代理工具 kk_config_* | PARTIAL（进行中） | platform |
 | FEAT-049 | 功能开关体系 | PARTIAL（进行中） | system |
 | FEAT-050 | 设置三层导航 | PARTIAL（进行中） | system |
-| FEAT-051 | 软件更新页 | PROTOTYPE（原型/勿当真） | system |
+| FEAT-051 | 软件更新页 | PARTIAL（进行中） | system |
 | FEAT-052 | 本地模型商店与统一网关路由 | PARTIAL（进行中） | backend |
 
 <!-- CONTROL-FLOW-PROGRESS:END -->
+
 
 
 
@@ -122,7 +123,8 @@ flowchart TB
   ST -.->|只配置网关/渠道/Key<br/>不直接控画布| GW
   TK -.->|只观察/操作任务| EXE
   ST -.->|配置代理工具 048| ST
-  HOME -->|软件更新 051 / ComfyUI 工作流 005| ST
+  HOME -->|上新速递入口| ST
+  ST -.->|051 公开记录已接，签名升级待验| UPDATE["软件更新"]
 
   subgraph CARDS["② 画布上的功能卡片"]
     subgraph LOCAL["不经网关 · 本地算完回画布"]
@@ -173,7 +175,7 @@ flowchart TB
   subgraph CHPATH["②b 对话侧能力"]
     C1["对话聊天 009 · 进行中"]
     C2["Agent编排 030 · 进行中"]
-    C3["Skills 011 · 进行中"]
+    C3["本地 Skills 011 · 完整"]
     C4["MCP 012 · 进行中"]
     C5["连接器 013 · 进行中"]
     C6["提示词库 029 · 进行中"]
@@ -186,7 +188,7 @@ flowchart TB
     C13["KVIS 产品档案 / 蒙版保真 / 独立审核 · 进行中"]
     C14["KVIS 15项动态视觉技能 / 多尺寸与多模型适配 · 进行中"]
     C1 --> C2
-    C2 -.-> C3
+    C2 -->|本地指令到草稿| C3
     C2 -.-> C4
     C2 -.-> C5
     C1 -.-> C6
@@ -270,7 +272,7 @@ flowchart TB
 | Mobile       | FEAT-028 Mobile 适配                 | 进行中/弱 | 另一端界面，主链仍 Desktop→Web              |
 | 视觉反推     | FEAT-046 vision.caption              | 原型      | 未当真；勿当完整能力                        |
 | Agent 调度门 | FEAT-047 调度注册表与预算门          | 原型      | 未当真                                      |
-| 软件更新页   | FEAT-051                             | 原型      | 未当真                                      |
+| 软件更新页 | FEAT-051 | 进行中 | 可查公开记录，签名安装与回退待验 |
 | Astra        | FEAT-027                             | 仅计划    | 无线 = 未做                                 |
 
 ## 3. 界面控制速查

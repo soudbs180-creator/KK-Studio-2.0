@@ -13,7 +13,7 @@
 | PROTOTYPE | 只有 UI、本地 fixture 或固定演示素材，无真实后端；界面必须显式标注 Prototype |
 | PLANNED | 只有计划/设计，无实现或无 UI |
 
-当前共 **50** 个功能：REAL（真实可用）9、PARTIAL（部分可用）37、PROTOTYPE（仅演示/UI）3、PLANNED（仅计划）1。
+当前共 **50** 个功能：REAL（真实可用）10、PARTIAL（部分可用）37、PROTOTYPE（仅演示/UI）2、PLANNED（仅计划）1。
 
 ## 如何新增一个功能（任何 AI 照此执行）
 
@@ -56,7 +56,7 @@
 
 | ID | 功能 | 状态 | 卡片 | 关联任务 |
 | --- | --- | --- | --- | --- |
-| FEAT-011 | 本地技能 Skills | PARTIAL（部分可用） | [卡片](feat-011-skills.md) | TASK-CAP-001, TASK-DS-002, TASK-MOD-P4-SKILLS |
+| FEAT-011 | 本地技能 Skills | REAL（真实可用） | [卡片](feat-011-skills.md) | TASK-CAP-001, TASK-DS-002, TASK-MOD-P4-SKILLS |
 | FEAT-012 | MCP 客户端 | PARTIAL（部分可用） | [卡片](feat-012-mcp.md) | TASK-CAP-001, BACKEND-MCP-AUTO, TASK-AGENT-001, TASK-AGENT-003, TASK-MINIMAX-001, TASK-MCP-PROTO-001, TASK-MCP-REGISTRY-001, TASK-MCP-REGISTRY-002, TASK-CANVAS-SYNC-20261014, TASK-222-ACTIONS-20261014, TASK-223-ACTIONS-20261014 |
 | FEAT-013 | 连接器目录 | PARTIAL（部分可用） | [卡片](feat-013-connectors.md) | TASK-CAP-001, TASK-MINIMAX-001, TASK-UI-005, PLUGIN-DESKTOP-001, TASK-PLUGIN-DEV-001, TASK-PLUGIN-RECOVERY-001, TASK-PLUGIN-MARKDOWN-001, TASK-DESKTOP-FLUSH-001, TASK-MOD-P4-PLUGINS, TASK-MOD-P5 |
 | FEAT-030 | Agent 编排与画布交付契约 | PARTIAL（部分可用） | [卡片](feat-030-agent-orchestration.md) | TASK-ORCH-001, TASK-ORCH-002, TASK-ORCH-003, TASK-CANVAS-001, TASK-UI-CLASSIFY-20261013, TASK-KK-UNIFIED-20261015, TASK-MOD-P3B, TASK-MOD-P3E, TASK-MOD-P4-AGENT, TASK-MOD-P4-REMAINING, TASK-E2E-WIRING-20261104 |
@@ -90,7 +90,7 @@
 | FEAT-026 | Windows 启动器与分享包 | PARTIAL（部分可用） | [卡片](feat-026-launcher.md) | T7, TASK-DESKTOP-INSTALLER-001, TASK-LAUNCH-001, TASK-PROTOCOL-CLI-20261014, TASK-222-ACTIONS-20261014, TASK-223-ACTIONS-20261014, TASK-KK-UNIFIED-20261015 |
 | FEAT-049 | 功能开关体系 | PARTIAL（部分可用） | [卡片](feat-049-feature-flags.md) | TASK-FEAT-049-20261109 |
 | FEAT-050 | 设置三层导航 | PARTIAL（部分可用） | [卡片](feat-050-settings-three-tier.md) | TASK-FEAT-050-20261109 |
-| FEAT-051 | 软件更新页 | PROTOTYPE（仅演示/UI） | [卡片](feat-051-app-update.md) | TASK-FEAT-051-20261109 |
+| FEAT-051 | 软件更新页 | PARTIAL（部分可用） | [卡片](feat-051-app-update.md) | TASK-FEAT-051-20261109 |
 
 ## 后端服务
 

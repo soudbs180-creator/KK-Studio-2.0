@@ -736,9 +736,9 @@
     "id": "FEAT-011",
     "title": "本地技能 Skills",
     "area": "intelligence",
-    "status": "PARTIAL",
+    "status": "REAL",
     "card": "docs/features/feat-011-skills.md",
-    "summary": "本地技能的模板、CRUD、编辑器与 prompt 触发真实可用（localStorage）；联网目录/官方安装/下载统计为 Prototype。",
+    "summary": "本地 Skill 可导入、编辑、启停、导出并应用到草稿。Web 重载与隔离 Desktop 重启已核验，应用成功反馈等待项目保存。联网市场另行验收。",
     "entryPoints": [
       "侧栏扩展页 SkillsPage",
       "技能编辑器 SkillEditor",
@@ -748,19 +748,21 @@
       "src/features/skills/skillRegistry.ts",
       "src/components/SkillsPage.tsx",
       "src/components/SkillEditor.tsx",
-      "src/components/SkillCollection.tsx"
+      "src/components/SkillCollection.tsx",
+      "src/app/skillDraftSave.ts"
     ],
     "tests": [
       "tests/unit/skillRegistry.test.ts",
       "tests/browser/design-system-pages.spec.ts",
-      "tests/browser/capability-extensions.spec.ts"
+      "tests/browser/capability-extensions.spec.ts",
+      "tests/browser/local-skill-lifecycle.spec.ts"
     ],
     "tasks": [
       "TASK-CAP-001",
       "TASK-DS-002",
       "TASK-MOD-P4-SKILLS"
     ],
-    "updated": "2026-10-13",
+    "updated": "2026-12-01",
     "platforms": [
       "web",
       "desktop"
@@ -773,6 +775,14 @@
       {
         "platform": "desktop",
         "path": "docs/changes/2026-09-22-design-system-pages/verification.md"
+      },
+      {
+        "platform": "web",
+        "path": "docs/changes/2026-11-29-kvis-pen-converge/verification.md"
+      },
+      {
+        "platform": "desktop",
+        "path": "docs/changes/2026-11-29-kvis-pen-converge/verification.md"
       }
     ]
   },
@@ -2352,14 +2362,18 @@
     "id": "FEAT-051",
     "title": "软件更新页",
     "area": "system",
-    "status": "PROTOTYPE",
+    "status": "PARTIAL",
     "card": "docs/features/feat-051-app-update.md",
-    "summary": "src/components/settings/AppUpdatePage.tsx 提供前端更新页（11-09 ph1-ss1 已把假控件隐藏，app-update-honesty 浏览器回归覆盖）；Cargo.toml / tauri.conf.json 尚未配置 updater，Tauri 自动更新整体能力仍属 PLANNED。账本 42 项原先没有「更新」独立条目，本条按前端页登记 PROTOTYPE，自动更新差距在卡片列明。",
+    "summary": "设置页读取构建身份与公开发布记录，校验资产名和版本后提供安装包入口。Tauri updater 已接入，由签名公钥控制启用。签名升级与回退待正式通道验证。",
     "entryPoints": [
-      "设置 → 软件更新（受 KK_SHOW_UNFINISHED_UPDATE_SETTINGS 控制）"
+      "设置 → 软件更新",
+      "首页 → 上新速递"
     ],
     "code": [
-      "src/components/settings/AppUpdatePage.tsx"
+      "src/components/settings/AppUpdatePage.tsx",
+      "src/runtime/desktopUpdate.ts",
+      "src-tauri/src/desktop_update.rs",
+      "src/components/settings/releaseConnection.ts"
     ],
     "tests": [
       "tests/browser/app-update-honesty.spec.ts"
@@ -2367,7 +2381,21 @@
     "tasks": [
       "TASK-FEAT-051-20261109"
     ],
-    "updated": "2026-11-09"
+    "updated": "2026-12-01",
+    "platforms": [
+      "web",
+      "desktop"
+    ],
+    "runtimeEvidence": [
+      {
+        "platform": "web",
+        "path": "docs/changes/2026-11-29-kvis-pen-converge/verification.md"
+      },
+      {
+        "platform": "desktop",
+        "path": "docs/changes/2026-11-29-kvis-pen-converge/verification.md"
+      }
+    ]
   },
   {
     "id": "FEAT-052",

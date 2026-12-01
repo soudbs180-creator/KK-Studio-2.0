@@ -72,7 +72,7 @@ export default function ConversationComposerRegion({
   onSelectModel: (option: string, selection?: ModelSelection) => void;
   onOpen: (id: string) => void;
   skills: SkillRecord[];
-  onApplySkill?: (record: SkillRecord) => string;
+  onApplySkill?: (record: SkillRecord) => string | Promise<string>;
   approvalMode: "auto" | "ask";
   onSelectMode: (value: "auto" | "ask") => void;
   voiceEnabled: boolean;

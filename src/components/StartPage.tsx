@@ -58,7 +58,7 @@ export default function StartPage({
   saveState?: "saved" | "saving" | "error";
   onRetrySave?: () => void;
   skills?: SkillRecord[];
-  onApplySkill?: (record: SkillRecord) => string;
+  onApplySkill?: (record: SkillRecord) => string | Promise<string>;
   recentProjects?: readonly CreationProject[];
   onOpenProject?: (id: string) => void;
   onOpenProjects?: () => void;

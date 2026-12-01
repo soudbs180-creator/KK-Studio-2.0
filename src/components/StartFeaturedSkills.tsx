@@ -8,7 +8,7 @@ export function StartFeaturedSkills({
 }: {
   skills: readonly SkillRecord[];
   onOpenSkills: () => void;
-  onApplySkill?: (record: SkillRecord) => string;
+  onApplySkill?: (record: SkillRecord) => string | Promise<string>;
   onFeedback: (message: string) => void;
 }) {
   const featured = skills
@@ -41,8 +41,8 @@ export function StartFeaturedSkills({
               className="start-featured-skill-card"
               data-pencil-node="BWhZT"
               disabled={!onApplySkill}
-              onClick={() => {
-                const message = onApplySkill?.(record);
+              onClick={async () => {
+                const message = await onApplySkill?.(record);
                 if (message) onFeedback(message);
               }}
             >

@@ -38,7 +38,7 @@ export default function SkillsPage({
   defaultView = "skills",
 }: {
   registry?: SkillRegistry;
-  onApply?: (record: SkillRecord) => string | void;
+  onApply?: (record: SkillRecord) => string | Promise<string> | void;
   onOpenMcp?: () => void;
   onOpenPlugins?: () => void;
   defaultView?: ExtensionView | "connectors";

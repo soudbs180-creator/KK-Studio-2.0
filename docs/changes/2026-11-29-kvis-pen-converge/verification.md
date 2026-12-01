@@ -203,3 +203,13 @@ Web删除原生Windows顶栏，宽屏外壳按ifoEJ上下12留白、72侧栏；1
 - **Pen 主稿回读核验**：经 Pencil MCP 实时核对 `D:\KK Design\design\kk-design.pen`（LF SHA-256 `0057fcffa03dd560bf5d1095f04ae4474125ce366736ec1fbc119ab0b23f5734`）的 `BdD4P`、`P48e8K`、`n0yZ6`、`BWhZT` 及 `05` 板上 KVIS 节点（`ZGPKi`、`eMdJl`、`M6D0t`、`dQn1L`、`yTP0W`），未新建任何重复 `.pen` 文件。
 - **静态与单测门禁**：TypeScript `tsc --noEmit` 0 错误；`ui:check` / `tokens:check` / `design:check` 0 违规；KVIS 全量契约、动态技能选择器、可执行算子、双端 `VisualDNA` 存储回退及多工作树归并单测通过。
 - **浏览器与桌面端同步**：运行生产构建、Playwright 页面回归与 Tauri 桌面打包，将桌面端主二进制与构建回执统一为 `kk-design.exe` / `kk-design.build-receipt.json`，同步更新主目录 `D:\KK Design` 与本机安装入口。
+
+## 2026-12-01 单主线 Desktop 与功能复验
+
+基线 `d8a25afa1513`。创作接线 `0b94a4c6a8ea`，壳层和 Desktop 对照 `c65bd90cd472`。Pen SHA-256 前缀 `e6f60f1fa196`。开发版 2.1.43。Windows 私有桌面、隔离数据目录与 WebView2 配置，使用本次构建的前端和测试素材。
+
+- B1：首页 CSV/XLSX 重开并比较原件字节。合成两色成品母图分成两张 48×16 PNG，重试新增 0 张。外部模型的创意质量待验。
+- B2：1440×1000 下，顶栏 1440×52，通用设置 816×752，供应商设置 816×784，与 Pen `bxry6`、`gsYD1`、`bZnbY` 对应。实点首页项目选择、画布、主题与菜单，核对默认、悬停、禁用、展开、收起、选中和触屏 44 像素命中区。浏览器 27 项通过。
+- FEAT-011：同一 SKILL.md 在 Web 和 Tauri 中真实导入，停用后不能应用，编辑后导出内容与原始 ID 均匹配，应用后重载保留原始草稿和新增指令，Tauri 进程重启后仍保留。用例 `tests/browser/local-skill-lifecycle.spec.ts` 与共享步骤 `tests/helpers/localSkillLifecycle.ts`。验收范围为本地技能。
+- FEAT-051：Desktop 原生接口报告更新公钥未配置，设置页发出真实请求，正式发布服务返回 HTTP 200 与 v2.1.40。页面报告该条目无匹配的 Windows 安装包。浏览器用受控响应验证错误处理与旧包过滤。签名升级、回退待正式通道验证。
+- FEAT-002/009/012/020/030/031/045：任务回执、上下文隔离、MCP、记忆、编排和反推工具已有局部证据。测试使用受控服务或纯本地路径，当前证据不足以确认真实供应商费用、在线视觉推理或生产级多阶段交付。

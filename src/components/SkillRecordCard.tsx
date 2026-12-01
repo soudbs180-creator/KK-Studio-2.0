@@ -16,7 +16,7 @@ export default function SkillRecordCard({
   record: SkillRecord;
   cover?: string;
   registry: SkillRegistry;
-  onApply?: (record: SkillRecord) => string | void;
+  onApply?: (record: SkillRecord) => string | Promise<string> | void;
   onEdit: (record: SkillRecord) => void;
   onExport: (record: SkillRecord) => void;
   onStatus: (message: string) => void;
@@ -154,8 +154,8 @@ export default function SkillRecordCard({
             type="button"
             className="ui-button skill-card-apply"
             data-kk-action="skills.apply"
-            onClick={() => {
-              const message = onApply?.(record);
+            onClick={async () => {
+              const message = await onApply?.(record);
               if (message) onStatus(message);
             }}
             disabled={!record.installed || !record.enabled || !onApply}

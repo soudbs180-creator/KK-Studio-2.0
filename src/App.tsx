@@ -1,3 +1,4 @@
+import { confirmSkillDraftSave } from "./app/skillDraftSave.ts";
 import { workbenchStageActions } from "./app/workbenchStageActions.ts";
 import { createWorkbenchVisualInputs } from "./app/workbenchVisualInputs.ts";
 import { useWorkbenchDialogs } from "./app/useWorkbenchDialogs.ts";
@@ -401,7 +402,7 @@ export default function App() {
     };
     commitCreation(next, changes);
   }
-  function applySkillToHome(record: SkillRecord): string {
+  async function applySkillToHome(record: SkillRecord): Promise<string> {
     const blocked = persistence.getWriteBlockReason();
     if (blocked) return blocked;
     const draft = creationRef.current.homeDraft;
@@ -411,13 +412,15 @@ export default function App() {
         prompt: applySkillInstructions(draft.prompt, record),
         updatedAt: Date.now(),
       });
-      return "Skill 已应用到首页草稿。";
     } catch (error) {
       console.warn("[App] Failed to apply skill to home draft:", error);
       return "应用失败：Skill 指令与当前草稿合计超过 4000 字，原草稿未改变。";
     }
+    return confirmSkillDraftSave(persistence.flush, "首页");
   }
-  function applySkillToProject(record: SkillRecord): string {
+  async function applySkillToProject(record: SkillRecord): Promise<string> {
+    const blocked = persistence.getWriteBlockReason();
+    if (blocked) return blocked;
     const project = creationRef.current.projects.find(
       (item) => item.id === creationRef.current.activeProjectId,
     );
@@ -432,11 +435,11 @@ export default function App() {
         },
         updatedAt: Date.now(),
       }));
-      return "Skill 已应用到项目草稿。";
     } catch (error) {
       console.warn("[App] Failed to apply skill to project draft:", error);
       return "应用失败：Skill 指令与当前项目草稿合计超过 4000 字，原草稿未改变。";
     }
+    return confirmSkillDraftSave(persistence.flush, "项目");
   }
   function updateCanvasItems(
     action: SetStateAction<CanvasCollectionItem[]>,

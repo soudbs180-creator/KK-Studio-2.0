@@ -26,7 +26,7 @@ export interface ConversationPanelProps {
   onDraftChange?: (draft: CreationDraft, expected?: CreationDraft) => void;
   voiceEnabled?: boolean;
   skills?: SkillRecord[];
-  onApplySkill?: (record: SkillRecord) => string;
+  onApplySkill?: (record: SkillRecord) => string | Promise<string>;
   agent?: AgentConversationProps;
   onSelectChat?: (chatId: string) => void;
   onCreateChat?: (isTemporary?: boolean) => void;

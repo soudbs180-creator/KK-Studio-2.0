@@ -16,7 +16,7 @@ export default function StartComposerExtensions({
   onCloseMenus: () => void;
   onOpenSkills: () => void;
   skills: SkillRecord[];
-  onApplySkill?: (record: SkillRecord) => string;
+  onApplySkill?: (record: SkillRecord) => string | Promise<string>;
   onStatus: (message: string) => void;
 }) {
   return (
@@ -36,8 +36,8 @@ export default function StartComposerExtensions({
         <StartResourcePopover
           kind="skill"
           skills={skills}
-          onApplySkill={(record) => {
-            const message = onApplySkill?.(record);
+          onApplySkill={async (record) => {
+            const message = await onApplySkill?.(record);
             onCloseMenus();
             onStatus(message ?? "当前草稿不可用，未应用技能。");
           }}

@@ -30,7 +30,7 @@ export default function SkillCollection({
   gallery?: boolean;
   onTopic?: (category: string) => void;
   registry: SkillRegistry;
-  onApply?: (record: SkillRecord) => string | void;
+  onApply?: (record: SkillRecord) => string | Promise<string> | void;
   onEdit: (record: SkillRecord) => void;
   onExport: (record: SkillRecord) => void;
   onStatus: (message: string) => void;

@@ -1861,7 +1861,9 @@
 }
 
 .app[data-host="desktop"] .start-page .start-composer {
-  min-height: var(--kk-home-desktop-prompt-height);
+  min-height: var(
+    --kk-canvas-input-wide-height
+  ); /* Pen na0X3 uses the shared wide input height. */
 }
 .start-project-entry {
   position: relative;

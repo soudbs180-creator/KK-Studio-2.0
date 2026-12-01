@@ -569,9 +569,6 @@
   --kk-select-hug-weight: var(--kk-font-weight-body-strong);
   --kk-select-hug-radius: var(--kk-radius-control);
   --kk-select-hug-icon: var(--kk-button-icon-sm);
-  --kk-home-desktop-prompt-height: calc(
-    var(--kk-home-prompt-height) + var(--kk-space-4)
-  ); /* Pen na0X3 */
   --kk-composer-frame-h: var(--kk-home-prompt-height); /* Pen na0X3 / F1KCDE */
   --kk-composer-home-width: var(
     --kk-home-prompt-width

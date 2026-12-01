@@ -76,10 +76,6 @@ export default function AppUpdatePage() {
       if (!version) throw new Error("版本号格式异常");
       if (request.current !== controller) return;
       const order = compare(version, desktopPackageVersion);
-      if (isTauri() && order <= 0) {
-        setResult("当前已是最新版本，无需更新。");
-        return;
-      }
       const file = release.assets.find((asset: { name?: string } | null) => {
         if (typeof asset?.name !== "string") return false;
         const match =

@@ -79,7 +79,9 @@ test("未接入 updater 时旧偏好不能伪造检查或安装成功", async ({
   }
 });
 
-test("本地桌面版本不低于公开发布时，无需更新且不提供旧包", async ({ page }) => {
+test("缺少对应安装包的公开记录不宣称桌面已经最新，也不提供旧包", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   const settings = page.getByRole("region", { name: "设置", exact: true });
@@ -101,9 +103,7 @@ test("本地桌面版本不低于公开发布时，无需更新且不提供旧�
   for (const version of ["v2.1.40", `v${versions.desktop}`]) {
     tag = version;
     await check.click();
-    await expect(update.getByRole("status")).toHaveText(
-      "当前已是最新版本，无需更新。",
-    );
+    await expect(update.getByRole("status")).toContainText("未提供 KK Design");
     await expect(download).toHaveCount(0);
   }
   tag = "v99.0.0";
@@ -126,6 +126,7 @@ test("画布中的更新浮框保持动作与说明同行并返回原画布", as
   const canvas = page.getByRole("region", { name: "无限画布" });
   await expect(canvas).toBeVisible();
   await expect(page.locator(".conversation-panel")).toBeVisible();
+  await page.evaluate(() => Object.assign(window, { isTauri: true }));
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   const settings = page.getByRole("region", { name: "设置", exact: true });
   await settings.getByRole("button", { name: "软件更新", exact: true }).click();
@@ -164,7 +165,7 @@ test("画布中的更新浮框保持动作与说明同行并返回原画布", as
 });
 
 test("签名更新偏好在下次启动生效，下载后仍等待明确安装", async ({ page }) => {
-  await page.addInitScript(() => {
+  await page.addInitScript((packageVersion: string) => {
     const key = "kk-studio-next:desktop-update:v1";
     if (!localStorage.getItem(key)) {
       localStorage.setItem(
@@ -192,7 +193,7 @@ test("签名更新偏好在下次启动生效，下载后仍等待明确安装",
             return {
               rid: 42,
               version: "99.0.0",
-              currentVersion: versions.desktop,
+              currentVersion: packageVersion,
               rawJson: {},
             };
           if (command === "plugin:updater|download") return 43;
@@ -202,7 +203,7 @@ test("签名更新偏好在下次启动生效，下载后仍等待明确安装",
         },
       },
     });
-  });
+  }, versions.desktop);
   const open = async () => {
     await page.getByRole("button", { name: "打开设置", exact: true }).click();
     const settings = page.getByRole("region", { name: "设置", exact: true });

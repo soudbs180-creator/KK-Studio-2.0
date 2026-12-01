@@ -104,7 +104,7 @@ export default function ConversationComposer({
   onSelectModel: (model: string, selection?: ModelSelection) => void;
   onOpen: (id: string) => void;
   skills?: SkillRecord[];
-  onApplySkill?: (record: SkillRecord) => string;
+  onApplySkill?: (record: SkillRecord) => string | Promise<string>;
   approvalMode: "auto" | "ask";
   onSelectMode: (value: "auto" | "ask") => void;
   voiceEnabled: boolean;
@@ -235,8 +235,8 @@ export default function ConversationComposer({
         modeMenuRef={modeMenuRef}
         modeMenuOpen={modeMenuOpen}
         skills={skills}
-        onApplySkill={(record) => {
-          const message = onApplySkill?.(record);
+        onApplySkill={async (record) => {
+          const message = await onApplySkill?.(record);
           closeMenus();
           onStatus(message ?? "当前草稿不可用，未应用 Skill。");
         }}

@@ -1,39 +1,31 @@
 # 软件更新页（FEAT-051）
 
-- 状态：PROTOTYPE
+- 状态：PARTIAL
 - 领域：system
-- 最近更新：2026-11-09
+- 最近更新：2026-12-01
 - 关联任务：TASK-FEAT-051-20261109
 
 ## 用户可见入口
 
-- 设置 → 软件更新；该分区受 `KK_SHOW_UNFINISHED_UPDATE_SETTINGS` 控制，默认隐藏。
-- 11-09 `ph1-ss1` 已把页内假控件隐藏，避免把未接通的更新能力展示为可用。
+设置 → 软件更新。首页上新速递也可打开此页。
 
 ## 代码位置
 
-- 前端：`src/components/settings/AppUpdatePage.tsx`
-- 桌面 Rust：无 updater 配置（`Cargo.toml` / `tauri.conf.json` 未配置 updater）
-- 服务端：无更新服务器 / 签名公钥 / 发布端点
-- 数据/存储：无本地版本清单或更新包缓存。
+前端由 `src/components/settings/AppUpdatePage.tsx` 展示版本、来源与公开安装包。`src/runtime/desktopUpdate.ts` 管理下载、确认和安装前保存。`src-tauri/src/desktop_update.rs` 按构建内的公钥检查原生更新能力。
 
 ## 测试与证据
 
-- 浏览器：`tests/browser/app-update-honesty.spec.ts`（覆盖未完成控件的诚实展示）
-- 盘点依据：容器级只读报告 `output/feature-map-20261109/feature-map.md`「账本与代码不一致」B 节。
-- 无真实更新链路运行证据，不登记 runtimeEvidence。
+`tests/browser/app-update-honesty.spec.ts` 覆盖公开条目、版本、旧包、网络失败和签名更新接口的模拟回执。隔离 Desktop 从正式 GitHub 发布接口读回 HTTP 200 和 v2.1.40，该条目没有匹配的 Windows 安装包。[验收记录](../changes/2026-11-29-kvis-pen-converge/verification.md)
 
 ## 当前能力
 
-- 前端更新页骨架存在，并对未完成状态做了诚实标注，假控件默认隐藏。
+公开条目与对应安装包分别校验。开发构建的签名公钥为空，实测原生开关为关闭。应用按公开条目报告版本和包的可用性。
 
 ## 差距与后端化
 
-- 「UI 已显示但后端未接」：全部更新操作。Tauri 自动更新整体能力仍为 PLANNED，缺 updater 配置、签名密钥、发布端点与 Desktop 端到端验证。
-- 账本 42 项原先没有「更新」独立条目，本条按前端页登记 PROTOTYPE；自动更新的 PLANNED 口径写在本节，不另建条目。
-- 变成 REAL 还缺：updater 接入、真实更新包与签名、回滚路径、Web/Desktop 同态运行证据与 DONE/PASS 任务。
-- 外部依赖与阻断条件：正式发布通道与签名密钥，属于生产发布动作，需按人工确认红线单独授权。
+正式签名包、已配置公钥的端到端下载更新、安装重启和回退尚无本轮实测收据。
 
 ## 变更记录
 
-- 2026-11-09：按账本与代码不一致盘点 B 节补登，状态 PROTOTYPE。
+- 2026-12-01：从 PROTOTYPE 调整为 PARTIAL。无匹配安装包时展示实际发布记录。
+- 2026-11-09：按当时的更新页原型登记。

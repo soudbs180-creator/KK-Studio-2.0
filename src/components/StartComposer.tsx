@@ -50,7 +50,7 @@ export default function StartComposer({
   docked?: boolean;
   modelConfigured?: boolean;
   skills?: SkillRecord[];
-  onApplySkill?: (record: SkillRecord) => string;
+  onApplySkill?: (record: SkillRecord) => string | Promise<string>;
 }) {
   const [pendingSubmit, setPendingSubmit] = useState<CreationDraft | null>(
     null,

@@ -29,7 +29,7 @@ export interface StartMediaControlsProps {
   onChange: (patch: Partial<CreationDraft>) => void;
   onSelectModel: (selection: ModelSelection) => void;
   skills: SkillRecord[];
-  onApplySkill?: (record: SkillRecord) => string;
+  onApplySkill?: (record: SkillRecord) => string | Promise<string>;
   onOpen: (id: string) => void;
   onStatus: (message: string) => void;
 }
@@ -91,8 +91,8 @@ export default function StartMediaControls(props: StartMediaControlsProps) {
         {menus.skillMenuOpen && (
           <ComposerExtensionsMenu
             skills={props.skills}
-            onApplySkill={(record) => {
-              const message = props.onApplySkill?.(record);
+            onApplySkill={async (record) => {
+              const message = await props.onApplySkill?.(record);
               menus.closeMenus();
               props.onStatus(message ?? "当前草稿不可用，未应用技能。");
             }}

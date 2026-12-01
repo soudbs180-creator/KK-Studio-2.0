@@ -1,8 +1,8 @@
 # 本地技能 Skills（FEAT-011）
 
-- 状态：PARTIAL
+- 状态：REAL
 - 领域：intelligence
-- 最近更新：2026-09-22
+- 最近更新：2026-12-01
 - 关联任务：TASK-CAP-001、TASK-DS-002
 
 ## 用户可见入口
@@ -38,3 +38,5 @@
 本轮入口分类：侧栏「扩展」→ Skill，MCP 与协作伙伴并列；创建/导入/编辑/启停/应用职责保持本地操作，见[分类修复](../changes/2026-10-13-capability-ui/spec.md)。
 
 2026-10-29 skills公开入口进行中；[TASK-MOD-P4-SKILLS验证](../changes/2026-10-29-p4-skills/verification.md)。既有产品成熟度不因架构重构自动升级。
+
+- 2026-12-01：本地技能按声明的 Web 和 Desktop 两端验收。导入 SKILL.md 后启停、编辑、导出的文本与应用到草稿的文本一致。Web 刷新、隔离 Desktop 重启后均保留草稿。项目写入成功后才显示已应用。联网市场与第三方服务仍单列。[验收记录](../changes/2026-11-29-kvis-pen-converge/verification.md)
