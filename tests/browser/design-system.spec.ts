@@ -283,11 +283,11 @@ for (const theme of ["dark", "light"]) {
     await page.getByRole("button", { name: "打开设置", exact: true }).click();
     await page
       .getByRole("region", { name: "设置" })
-      .getByRole("button", { name: "扩展与 MCP", exact: true })
+      .getByRole("button", { name: "扩展与工具", exact: true })
       .click();
     await page
       .getByRole("region", { name: "设置" })
-      .getByRole("button", { name: "管理服务", exact: true })
+      .getByRole("button", { name: "配置 MCP 连接", exact: true })
       .click();
     const uninstall = page
       .getByRole("button", { name: "卸载", exact: true })

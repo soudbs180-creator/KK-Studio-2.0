@@ -6,6 +6,7 @@ export type ToolbarIconName =
   | "select"
   | "collapse"
   | "favorite"
+  | "tag"
   | "assets"
   | "help"
   | "arrange"
@@ -24,6 +25,7 @@ const TOOLBAR_ICON_TO_UI: Record<
   select: { name: "mouse-pointer-2", size: 28 },
   collapse: { name: "chevron-down", size: 8 },
   favorite: { name: "heart", size: 28 },
+  tag: { name: "tag", size: 28 },
   assets: { name: "layers", size: 28 },
   help: { name: "circle-help", size: 28 },
   arrange: { name: "nodes-arrange", size: 28 },

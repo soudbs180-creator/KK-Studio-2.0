@@ -3,24 +3,10 @@ import { useRef, type RefObject } from "react";
 import { Button } from "./ui";
 import { SlidingPillIndicator } from "./ui/SlidingPillIndicator";
 
-export type ExtensionView = "skills" | "plugins" | "connectors" | "partners";
+export type ExtensionView = "skills" | "plugins";
 const VIEWS = [
-  {
-    id: "skills",
-    label: "技能",
-    description: "把常用方法整理成可复用的指令。",
-  },
-  { id: "plugins", label: "插件", description: "管理已安装插件。" },
-  {
-    id: "connectors",
-    label: "MCP",
-    description: "连接工具，让 AI 使用外部能力。",
-  },
-  {
-    id: "partners",
-    label: "协作伙伴",
-    description: "按任务选择擅长该工作的 AI 角色。",
-  },
+  { id: "skills", label: "技能" },
+  { id: "plugins", label: "插件" },
 ] as const;
 
 export default function SkillPageControls({
@@ -35,8 +21,11 @@ export default function SkillPageControls({
   onQuery,
   onCreate,
   onImport,
+  showGallery,
+  showPluginConnections,
+  onShowGallery,
   onOpenMcp,
-  onOpenModels,
+  onOpenPlugins,
 }: {
   view: ExtensionView;
   query: string;
@@ -49,73 +38,38 @@ export default function SkillPageControls({
   onQuery: (query: string) => void;
   onCreate: () => void;
   onImport: (file: File) => void;
+  showGallery: boolean;
+  showPluginConnections: boolean;
+  onShowGallery: (show: boolean) => void;
   onOpenMcp?: () => void;
-  onOpenModels?: () => void;
+  onOpenPlugins?: () => void;
 }) {
   const active = VIEWS.find((item) => item.id === view)!;
   const titleTabs = useRef<HTMLDivElement>(null);
   return (
     <>
-      <header className="catalog-page-header">
-        <div>
-          <h1>扩展</h1>
-          <p>
-            {view === "skills"
-              ? "管理技能、插件与 MCP，按需加入创作。"
-              : active.description}
-          </p>
-        </div>
-        <div className="catalog-page-actions">
-          {view === "skills" && (
-            <>
-              <Button
-                heightTier="32px"
-                variant="primary"
-                isPill
-                onClick={onCreate}
-              >
-                新建技能
-              </Button>
-              <Button
-                heightTier="32px"
-                isPill
-                onClick={() => fileInput.current?.click()}
-              >
-                导入
-              </Button>
-            </>
-          )}
-          {view === "connectors" && (
+      {showPluginConnections ? (
+        <header className="catalog-page-header">
+          <div>
+            <h1>插件连接与权限</h1>
+            <p>管理工具服务、连接状态与授权范围。</p>
+          </div>
+          <div className="catalog-page-actions">
             <Button
               heightTier="32px"
               variant="primary"
               isPill
+              data-kk-action="extensions.open-mcp-settings"
               onClick={onOpenMcp}
               disabled={!onOpenMcp}
-              title={!onOpenMcp ? "请从设置 › 扩展 › MCP 配置工具" : undefined}
             >
-              配置 MCP
+              连接设置
             </Button>
-          )}
-          {view === "partners" && onOpenModels && (
-            <Button heightTier="32px" isPill onClick={onOpenModels}>
-              模型接入
-            </Button>
-          )}
-          <input
-            ref={fileInput}
-            hidden
-            type="file"
-            accept=".json,.md,.txt"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) onImport(file);
-              event.currentTarget.value = "";
-            }}
-          />
-        </div>
-      </header>
-      <div className="catalog-page-rule" data-pencil-node="c2K1B" />
+          </div>
+        </header>
+      ) : (
+        <h1 className="visually-hidden">扩展</h1>
+      )}
       <div className="extensions-filter-bar" data-pencil-node="Z20jW1">
         <div
           className="catalog-page-tabs catalog-page-top-tabs"
@@ -132,6 +86,7 @@ export default function SkillPageControls({
               tabIndex={view === item.id ? 0 : -1}
               aria-controls="extensions-catalog-panel"
               id={`extensions-catalog-tab-${item.id}`}
+              data-kk-action={`extensions.view-${item.id}`}
               onClick={() => onView(item.id)}
               onKeyDown={(event) => {
                 const next =
@@ -162,11 +117,32 @@ export default function SkillPageControls({
             variant="pill"
           />
         </div>
-        {view !== "plugins" && (
+        <div className="extensions-library-toolbar">
+          {!showPluginConnections && (
+            <div
+              className="extensions-library-scopes"
+              role="group"
+              aria-label={`${active.label}目录视图`}
+            >
+              <button
+                type="button"
+                aria-pressed={showGallery}
+                data-kk-action={`extensions.browse-${view}`}
+                onClick={() => onShowGallery(true)}
+              >
+                {active.label}广场
+              </button>
+              <button
+                type="button"
+                aria-pressed={!showGallery}
+                data-kk-action={`extensions.my-${view}`}
+                onClick={() => onShowGallery(false)}
+              >
+                我的{active.label}
+              </button>
+            </div>
+          )}
           <div className="catalog-page-toolbar">
-            {view === "connectors" && (
-              <span className="extension-boundary">工具与服务</span>
-            )}
             {view === "skills" && (
               <details className="skill-filters">
                 <summary>{category === "全部" ? "筛选" : category}</summary>
@@ -192,32 +168,75 @@ export default function SkillPageControls({
             <label className="catalog-page-search">
               <UiIcon name="search" size={16} />
               <input
-                aria-label={`搜索 ${active.label}`}
+                aria-label={
+                  view === "skills"
+                    ? "搜索 技能"
+                    : showPluginConnections
+                      ? "搜索插件连接"
+                      : "搜索插件"
+                }
                 value={query}
                 onChange={(event) => onQuery(event.target.value)}
                 placeholder={
                   view === "skills"
                     ? "搜索技能名称或用途"
-                    : `搜索 ${active.label}`
+                    : showPluginConnections
+                      ? "搜索插件连接"
+                      : "搜索插件"
                 }
               />
             </label>
+            {view === "skills" && (
+              <>
+                <Button
+                  heightTier="32px"
+                  isPill
+                  data-kk-action="extensions.import-skill"
+                  onClick={() => fileInput.current?.click()}
+                >
+                  导入技能
+                </Button>
+                <Button
+                  heightTier="32px"
+                  variant="primary"
+                  isPill
+                  data-kk-action="extensions.create-skill"
+                  onClick={onCreate}
+                >
+                  新建技能
+                </Button>
+                <input
+                  ref={fileInput}
+                  hidden
+                  type="file"
+                  accept=".json,.md,.txt"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) onImport(file);
+                    event.currentTarget.value = "";
+                  }}
+                />
+              </>
+            )}
+            {view === "plugins" && !showPluginConnections && (
+              <Button
+                heightTier="32px"
+                variant="primary"
+                isPill
+                data-kk-action="extensions.open-plugin-settings"
+                onClick={onOpenPlugins}
+                disabled={!onOpenPlugins}
+              >
+                自定义插件
+              </Button>
+            )}
           </div>
-        )}
+        </div>
       </div>
       {status && (
         <p className="catalog-page-status" role="status">
           {status}
         </p>
-      )}
-      {view === "connectors" && (
-        <details className="extension-help">
-          <summary>使用说明</summary>
-          <p>
-            MCP
-            用于连接工具。请在设置中配置受信任的服务；目录中的桌面连接器安装尚未接入。
-          </p>
-        </details>
       )}
     </>
   );

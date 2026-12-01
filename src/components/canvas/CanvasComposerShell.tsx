@@ -8,6 +8,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { screenBody, toSurfacePoint } from "./canvasSurface";
+import { imageToolbarAnchorTop } from "./imageSelectionPosition";
 
 /** Reparent only the editor DOM; its node-owned draft and actions stay shared. */
 const CanvasComposerShell = forwardRef<
@@ -95,13 +96,26 @@ const CanvasComposerShell = forwardRef<
       const halfWidth = editor.offsetWidth / 2;
       const minCenter = inset + halfWidth;
       const maxCenter = Math.max(minCenter, usableWidth - inset - halfWidth);
-      const below = local(0, card.bottom).y + gap;
       const aboveEnd = local(0, card.top).y - gap;
-      const belowRoom = bottom - below;
-      const aboveRoom = aboveEnd - top;
       const minHeight = parseFloat(
         style.getPropertyValue("--kk-canvas-screen-editor-min-height"),
       );
+      const bodyEnd = local(0, card.bottom).y;
+      const toolbarHeight = parseFloat(
+        style.getPropertyValue("--kk-media-toolbar-height"),
+      );
+      const flippedToolbarEnd =
+        local(0, anchor.getBoundingClientRect().bottom).y + toolbarHeight + gap;
+      const needsToolbarRoom =
+        anchor.hasAttribute("data-image-ready") &&
+        screenHost.closest('.app[data-host="desktop"]') &&
+        local(0, imageToolbarAnchorTop(anchor)).y - toolbarHeight - gap < top &&
+        flippedToolbarEnd + gap + minHeight <= bottom;
+      const below =
+        (needsToolbarRoom ? Math.max(bodyEnd, flippedToolbarEnd) : bodyEnd) +
+        gap;
+      const belowRoom = bottom - below;
+      const aboveRoom = aboveEnd - top;
       const placeAbove = belowRoom < minHeight && aboveRoom > belowRoom;
       const room = placeAbove ? aboveRoom : belowRoom;
       // Excess feedback can scroll within the free space next to the card.

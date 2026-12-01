@@ -126,7 +126,7 @@
 .canvas-toolbar > .toolbar-save:hover {
   color: var(--text-primary);
 }
-.canvas-toolbar > .toolbar-save .toolbar-icon-favorite {
+.canvas-toolbar > .toolbar-save :is(.toolbar-icon-favorite, .toolbar-icon-tag) {
   width: var(--ui-control-h-toolbar);
   height: var(--ui-control-h-toolbar);
 }
@@ -271,13 +271,17 @@
   background-color: var(--kk-control-idle-bg);
   transition: background-color var(--kk-motion-hover) ease-out;
 }
-.canvas .canvas-toolbar > .toolbar-add::before {
+.app[data-host="web"] .canvas .canvas-toolbar > .toolbar-add::before {
   background-color: var(--kk-button-primary-bg);
 }
-.canvas
+.app[data-host="web"]
+  .canvas
   .canvas-toolbar
   > .toolbar-add:is(:hover, [aria-expanded="true"])::before {
   background-color: var(--kk-button-primary-hover);
+}
+.app[data-host="desktop"] .canvas .canvas-toolbar > .toolbar-add::before {
+  background-color: var(--kk-control-hover-bg);
 }
 .canvas .canvas-toolbar > .toolbar-toggle {
   flex-basis: 24px;

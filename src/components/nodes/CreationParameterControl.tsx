@@ -1,6 +1,7 @@
 import UiIcon from "../UiIcon";
 import CreationParameters from "./CreationParameters";
 import ImageModelParameters from "./ImageModelParameters";
+import DirectorConsole from "./DirectorConsole.tsx";
 import type { CanvasParameters } from "../../domain/canvasItems";
 import type { ModelSelection } from "../../domain/modelSelection";
 export default function CreationParameterControl({
@@ -14,9 +15,11 @@ export default function CreationParameterControl({
   selection,
   disabled = false,
   iconOnly = false,
+  showOptics = false,
 }: {
   disabled?: boolean;
   iconOnly?: boolean;
+  showOptics?: boolean;
   kind: "image" | "video";
   model: string;
   selection?: ModelSelection;
@@ -89,6 +92,16 @@ export default function CreationParameterControl({
               })
             }
           />
+          {showOptics && (
+            <details>
+              <summary>镜头与导演台</summary>
+              <DirectorConsole
+                embedded
+                value={parameters.optics}
+                onChange={(optics) => onChange({ optics })}
+              />
+            </details>
+          )}
         </div>
       )}
       {open && !disabled && video && (

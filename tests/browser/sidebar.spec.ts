@@ -22,7 +22,7 @@ test("Pen72px收起侧栏、44×44导航与保留的搜索入口，搜索关闭�
   await expect(sidebar).toHaveCSS("width", "72px");
   expect(await sidebar.boundingBox()).toMatchObject({ x: 0, width: 72 });
   const rows = await sidebar.locator(".primary-nav button").all();
-  expect(rows).toHaveLength(3);
+  expect(rows).toHaveLength(4);
   await expect
     .poll(async () => Math.round((await rows[0].boundingBox())?.height ?? -1))
     .toBe(44);
@@ -39,8 +39,9 @@ test("Pen72px收起侧栏、44×44导航与保留的搜索入口，搜索关闭�
   const footer = sidebar.locator(".account-row");
   const footerBox = (await footer.boundingBox())!;
   expect(Math.round(footerBox.height)).toBe(148);
+  const railBox = (await sidebar.boundingBox())!;
   expect(Math.round(footerBox.y + footerBox.height)).toBe(
-    page.viewportSize()!.height - 16,
+    Math.round(railBox.y + railBox.height) - 16,
   );
   const footerRows = await footer.locator("button").all();
   expect(footerRows).toHaveLength(3);
@@ -64,6 +65,15 @@ test("Pen72px收起侧栏、44×44导航与保留的搜索入口，搜索关闭�
   await expect(dialog).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(search).toBeFocused();
+  const assetsNav = sidebar.locator(".primary-nav").getByRole("button", {
+    name: "资产库",
+    exact: true,
+  });
+  await assetsNav.click();
+  await expect(assetsNav).toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("asset-panel")).toBeVisible();
+  await page.getByRole("button", { name: "关闭资产管理", exact: true }).click();
+  await expect(page.getByTestId("asset-panel")).toHaveCount(0);
 });
 
 test("平板侧栏展开向右扩展并推动工作区，只由开关切换", async ({ page }) => {

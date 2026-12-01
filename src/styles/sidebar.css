@@ -1011,9 +1011,9 @@
     background: var(--kk-control-surface-selected);
   }
   .app[data-responsive-surface="desktop"] .sidebar .primary-nav {
-    flex: 0 0 var(--kk-sidebar-stack-h);
+    flex: 0 0 var(--kk-sidebar-nav-stack-h);
     width: 100%;
-    height: var(--kk-sidebar-stack-h);
+    height: var(--kk-sidebar-nav-stack-h);
     gap: var(--kk-sidebar-row-gap);
   }
   .app[data-responsive-surface="desktop"] .sidebar .primary-nav button {
@@ -1038,9 +1038,10 @@
   .app[data-responsive-surface="desktop"] .sidebar .project-groups-menu {
     max-height: calc(
       100dvh - var(--kk-topbar-height) - var(--kk-sidebar-shell-pad-top) -
-        var(--kk-sidebar-row-h) - 2 * var(--kk-sidebar-stack-h) - 3 *
-        var(--kk-sidebar-shell-gap) - var(--kk-sidebar-shell-pad-bottom) -
-        var(--kk-menu-item-h) - var(--kk-sidebar-row-gap)
+        var(--kk-sidebar-row-h) - var(--kk-sidebar-nav-stack-h) -
+        var(--kk-sidebar-stack-h) - 3 * var(--kk-sidebar-shell-gap) -
+        var(--kk-sidebar-shell-pad-bottom) - var(--kk-menu-item-h) -
+        var(--kk-sidebar-row-gap)
     );
     overflow-y: auto;
   }
@@ -1176,10 +1177,10 @@
     right: var(--kk-sidebar-shell-pad-x);
     bottom: calc(
       100% - var(--kk-sidebar-shell-pad-top) - var(--kk-sidebar-row-h) -
-        var(--kk-sidebar-stack-h) - var(--kk-sidebar-shell-gap)
+        var(--kk-sidebar-nav-stack-h) - var(--kk-sidebar-shell-gap)
     );
     max-height: calc(
-      var(--kk-sidebar-row-h) + var(--kk-sidebar-stack-h) +
+      var(--kk-sidebar-row-h) + var(--kk-sidebar-nav-stack-h) +
         var(--kk-sidebar-shell-gap)
     );
   }
@@ -1190,5 +1191,16 @@
     --kk-sidebar-shell-pad-top: var(--kk-sidebar-row-gap);
     --kk-sidebar-shell-pad-bottom: var(--kk-sidebar-row-gap);
     --kk-sidebar-shell-gap: var(--kk-sidebar-row-gap);
+  }
+  .app[data-responsive-surface="desktop"] .sidebar:not(.is-collapsed) {
+    --kk-sidebar-nav-stack-h: calc(
+      2 * var(--kk-sidebar-row-h) + var(--kk-sidebar-row-gap)
+    );
+  }
+  .app[data-responsive-surface="desktop"]
+    .sidebar:not(.is-collapsed)
+    .primary-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

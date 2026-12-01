@@ -7,6 +7,51 @@ import {
   type CreationSnapshot,
 } from "../../src/features/creation/model";
 
+test("桌面首页上新入口打开真实页面并保留创作草稿", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  const updates = page.getByRole("region", { name: "上新速递" });
+  await expect(updates).toBeVisible({ timeout: 3000 });
+  await expect(updates.locator("img")).toHaveCount(3);
+  await expect
+    .poll(() =>
+      updates
+        .locator("img")
+        .evaluateAll((images) =>
+          images.every((image) => (image as HTMLImageElement).naturalWidth > 0),
+        ),
+    )
+    .toBe(true);
+  await page.screenshot({ path: info.outputPath("desktop-home.png") });
+  const prompt = page.getByRole("textbox", { name: "创作提示词" });
+  await prompt.fill("保留这段草稿");
+  const settings = page.getByRole("region", { name: "设置", exact: true });
+
+  await updates.getByRole("button", { name: /查看全部更新/ }).click();
+  await expect(
+    settings.getByRole("region", { name: "软件更新" }),
+  ).toBeVisible();
+  await settings.getByRole("button", { name: "返回工作区" }).click();
+
+  await updates.getByRole("button", { name: /工作流精选/ }).click();
+  const workflows = settings.getByText(/^ComfyUI 工作流 ·/);
+  await expect(workflows).toBeVisible();
+  await workflows.click();
+  await expect(settings.getByText("暂无已保存工作流。")).toBeVisible();
+  await settings.getByRole("button", { name: "返回工作区" }).click();
+
+  await updates.getByRole("button", { name: /视频创作/ }).click();
+  await expect(prompt).toBeFocused();
+  await expect(prompt).toHaveValue("保留这段草稿");
+  await expect(page.getByRole("button", { name: "视频参数" })).toBeVisible();
+  await updates.getByRole("button", { name: /图片创作/ }).click();
+  await expect(prompt).toBeFocused();
+  await expect(prompt).toHaveValue("保留这段草稿");
+  await expect(page.getByRole("button", { name: "视频参数" })).toHaveCount(0);
+  await page.getByRole("button", { name: /自适应 · 1K · 最小/ }).click();
+  await expect(page.getByRole("dialog", { name: "图片参数" })).toBeVisible();
+});
+
 test("最近创作沿用项目内容、更新时间和真实 ID，刷新不改项目", async ({
   page,
 }) => {
@@ -770,7 +815,7 @@ test("开始创作页的扩展入口打开插件设置分类而不是 Skill 页�
   await expect(page.getByRole("region", { name: "设置" })).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "设置分类" }).getByRole("button", {
-      name: "扩展与 MCP",
+      name: "扩展与工具",
       exact: true,
     }),
   ).toHaveAttribute("aria-current", "page");
@@ -779,10 +824,12 @@ test("开始创作页的扩展入口打开插件设置分类而不是 Skill 页�
       .getByRole("navigation", { name: "设置分类" })
       .locator('[aria-current="page"]'),
   ).toHaveCount(1);
-  await expect(page.getByRole("tab", { name: /MCP/ })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
+  await expect(
+    page.getByRole("heading", { name: "已安装插件", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "MCP 服务", exact: true }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("region", { name: "扩展", exact: true }),
   ).toHaveCount(0);
@@ -811,7 +858,7 @@ test("开始创作页的扩展入口打开插件设置分类而不是 Skill 页�
   await expect(page.getByRole("region", { name: "设置" })).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "设置分类" }).getByRole("button", {
-      name: "扩展与 MCP",
+      name: "扩展与工具",
       exact: true,
     }),
   ).toHaveAttribute("aria-current", "page");
@@ -820,10 +867,12 @@ test("开始创作页的扩展入口打开插件设置分类而不是 Skill 页�
       .getByRole("navigation", { name: "设置分类" })
       .locator('[aria-current="page"]'),
   ).toHaveCount(1);
-  await expect(page.getByRole("tab", { name: /MCP/ })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
+  await expect(
+    page.getByRole("heading", { name: "已安装插件", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "MCP 服务", exact: true }),
+  ).toHaveCount(0);
 });
 
 test("开始创作与工作台的模型入口都定位到模型接入设置", async ({ page }) => {

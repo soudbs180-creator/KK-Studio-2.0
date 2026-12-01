@@ -181,7 +181,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: a5a47f0c0f221baaa20c1628aaa3fe19db24e416b96d6cdb331d597f88ae85f9
+  sha256: 1cd3a3adf3a9ed37e663f5be85f80f4f2d2167d83bc1701717954753f4b3e2ea
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -306,6 +306,9 @@ x-kk-studio:
         - property: --kk-dimension-816
           value: 51rem
           important: false
+        - property: --kk-dimension-700
+          value: 700px
+          important: false
         - property: --kk-dimension-42
           value: 42px
           important: false
@@ -317,6 +320,12 @@ x-kk-studio:
           important: false
         - property: --kk-dimension-72
           value: 72px
+          important: false
+        - property: --kk-dimension-96
+          value: 96px
+          important: false
+        - property: --kk-dimension-132
+          value: 132px
           important: false
         - property: --kk-dimension-240
           value: 15rem
@@ -967,6 +976,36 @@ x-kk-studio:
           important: false
         - property: --kk-settings-general-shell-width
           value: 816px
+          important: false
+        - property: --kk-settings-desktop-shell-height
+          value: 752px
+          important: false
+        - property: --kk-settings-desktop-provider-height
+          value: 784px
+          important: false
+        - property: --kk-settings-desktop-top
+          value: 48px
+          important: false
+        - property: --kk-settings-desktop-left
+          value: 20px
+          important: false
+        - property: --kk-settings-desktop-provider-top
+          value: 78px
+          important: false
+        - property: --kk-settings-desktop-provider-nav
+          value: 224px
+          important: false
+        - property: --kk-extensions-settings-gap
+          value: 32px
+          important: false
+        - property: --kk-extensions-layout-gap
+          value: 20px
+          important: false
+        - property: --kk-extensions-library-tab-width
+          value: 116px
+          important: false
+        - property: --kk-extensions-plugin-card-min-height
+          value: 151px
           important: false
         - property: --kk-asset-manager-width
           value: 900px
@@ -1745,6 +1784,12 @@ x-kk-studio:
         - property: --kk-sidebar-stack-h
           value: var(--kk-sidebar-desktop-stack-h)
           important: false
+        - property: --kk-sidebar-nav-stack-h
+          value: |-
+            calc(
+                4 * var(--kk-sidebar-row-h) + 3 * var(--kk-sidebar-row-gap)
+              )
+          important: false
         - property: --kk-sidebar-label-font
           value: var(--kk-font-body)
           important: false
@@ -2314,6 +2359,27 @@ x-kk-studio:
         - property: --kk-home-layout-shell-inset
           value: var(--kk-space-3)
           important: false
+        - property: --kk-home-update-height
+          value: var(--kk-dimension-96)
+          important: false
+        - property: --kk-home-update-cover
+          value: var(--kk-dimension-132)
+          important: false
+        - property: --kk-home-update-title-weight
+          value: var(--kk-weight-semibold)
+          important: false
+        - property: --kk-home-update-font
+          value: var(--kk-font-caption)
+          important: false
+        - property: --kk-home-update-gap
+          value: var(--kk-space-4)
+          important: false
+        - property: --kk-home-update-copy-gap
+          value: var(--kk-space-2)
+          important: false
+        - property: --kk-home-update-radius
+          value: var(--kk-radius-lg)
+          important: false
         - property: --kk-home-titlebar-inset
           value: var(--kk-layout-gutter-sm)
           important: false
@@ -2730,6 +2796,15 @@ x-kk-studio:
           important: false
         - property: --kk-task-workbench-height
           value: 792px
+          important: false
+        - property: --kk-task-detail-width
+          value: var(--kk-dimension-816)
+          important: false
+        - property: --kk-task-detail-height
+          value: var(--kk-dimension-700)
+          important: false
+        - property: --kk-task-detail-top
+          value: var(--kk-dimension-48)
           important: false
         - property: --kk-task-workbench-header-height
           value: var(--kk-dimension-52)

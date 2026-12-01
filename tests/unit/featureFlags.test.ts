@@ -18,10 +18,11 @@ test("feature flags default: local account/credits on, unfinished/cloud off", ()
   assert.equal(defaults.skillsOnlineCatalog, false);
   assert.equal(defaults.connectorRemote, false);
   assert.equal(defaults.taskWorkbenchPlanner, true);
+  assert.equal(defaults.kvisVisualInputs, false);
   assert.equal(defaults.taskWorkbenchExport, false);
   assert.equal(defaults.taskWorkbenchShare, false);
   assert.equal(defaults.platformQuotaMode, false);
-  assert.equal(FEATURE_FLAG_IDS.length, 11);
+  assert.equal(FEATURE_FLAG_IDS.length, 12);
 });
 
 test("isEnabled reads defaults when env is empty", () => {

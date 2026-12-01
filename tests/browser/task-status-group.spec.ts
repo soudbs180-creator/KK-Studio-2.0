@@ -22,7 +22,7 @@ test("任务工作台暴露 Pen 九态徽章组锚点", async ({ page }) => {
 
   const workbench = page.getByTestId("task-workbench");
   await expect(workbench).toBeVisible();
-  await expect(workbench).toHaveAttribute("data-pencil-node", "j1zGwg");
+  await expect(workbench).toHaveAttribute("data-pencil-node", "plYPI");
   await expect(workbench.locator('[data-pencil-node="YOARo"]')).toBeVisible();
   await expect(workbench.locator('[data-pencil-node="Zbjui"]')).toBeVisible();
 

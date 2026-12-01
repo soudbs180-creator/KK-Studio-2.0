@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
-import Modal from "./Modal";
+import { useState } from "react";
 import UiIcon, { type UiIconName } from "./UiIcon";
+import { Button } from "./ui";
 
 type Connector = {
   id: string;
@@ -100,58 +100,104 @@ const CONNECTORS: Connector[] = [
 export default function ConnectorCatalog({
   query,
   onOpenMcp,
-  onStatus,
+  browse,
+  onOpenConnections,
 }: {
   query: string;
   onOpenMcp?: () => void;
-  onStatus: (message: string) => void;
+  browse: boolean;
+  onOpenConnections: () => void;
 }) {
-  const [selected, setSelected] = useState<Connector | null>(null);
-  const visible = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    return CONNECTORS.filter(
-      (item) =>
-        (SHOW_UNFINISHED || !REMOTE_CONNECTOR_IDS.has(item.id)) &&
-        (!normalized ||
-          `${item.name}${item.category}${item.description}`
-            .toLowerCase()
-            .includes(normalized)),
-    );
-  }, [query]);
+  const [category, setCategory] = useState("全部");
+  const available = CONNECTORS.filter(
+    (item) => SHOW_UNFINISHED || !REMOTE_CONNECTOR_IDS.has(item.id),
+  );
+  const categories = [
+    "全部",
+    ...new Set(available.map((item) => item.category)),
+  ];
+  const normalized = query.trim().toLowerCase();
+  const visible = available.filter(
+    (item) =>
+      (!browse || category === "全部" || item.category === category) &&
+      `${item.name}${item.category}${item.description}`
+        .toLowerCase()
+        .includes(normalized),
+  );
+  const cards =
+    browse && category === "全部" && !normalized
+      ? visible.slice(0, 3)
+      : visible;
   return (
-    <div className="connector-catalog-surface" data-pencil-node="PCz3A">
-      <div className="connector-catalog-head">
-        <div>
-          <h2 className="catalog-section-title">连接器目录</h2>
-          <p className="connector-catalog-subtitle">
-            接入 MCP
-            工具与桌面创作软件，在设置中授权受信任服务后即可在对话与画布中调用。
-          </p>
+    <div
+      className="extension-plugin-library"
+      data-pencil-node={browse ? "M5oRm8" : undefined}
+    >
+      <h2 className="catalog-section-title">
+        {browse ? "浏览插件" : "插件工具服务"}
+      </h2>
+      {browse && (
+        <div
+          className="extensions-category-filters"
+          role="group"
+          aria-label="插件用途"
+        >
+          {categories.map((item) => (
+            <Button
+              key={item}
+              heightTier="32px"
+              variant="ghost"
+              aria-pressed={item === category}
+              data-kk-action="extensions.filter-plugins"
+              onClick={() => setCategory(item)}
+            >
+              {item}
+            </Button>
+          ))}
         </div>
-      </div>
-      <div className="catalog-card-grid connector-card-grid">
-        {visible.map((connector) => (
-          <article className="catalog-card connector-card" key={connector.id}>
-            <div className="connector-icon-badge" aria-hidden="true">
-              <UiIcon name={connector.icon} size={18} />
-            </div>
+      )}
+      <div
+        className={`catalog-card-grid ${browse ? "extension-plugin-grid" : "connector-card-grid extension-connection-grid"}`}
+      >
+        {cards.map((connector) => (
+          <article
+            className="catalog-card extension-plugin-card"
+            key={connector.id}
+          >
             <div className="catalog-card-body">
               <div className="connector-title-row">
+                {!browse && <UiIcon name={connector.icon} size={16} />}
                 <strong>{connector.name}</strong>
-                <small>{connector.category}</small>
+                {browse ? (
+                  <Button
+                    heightTier="44px"
+                    variant="ghost"
+                    prefixIcon="plus"
+                    aria-label={`配置 ${connector.name}`}
+                    title={connector.requirement}
+                    disabled={!onOpenMcp}
+                    data-kk-action="extensions.connect-in-settings"
+                    onClick={onOpenMcp}
+                  />
+                ) : (
+                  <small className="connector-status-tag">需手动配置</small>
+                )}
               </div>
               <p>{connector.description}</p>
             </div>
-            <div className="catalog-page-actions connector-card-actions">
-              <span className="connector-status-tag">未配置</span>
+            {browse ? (
+              <small className="connector-status-tag">需手动配置</small>
+            ) : (
               <button
                 type="button"
                 className="ui-button"
-                onClick={() => setSelected(connector)}
+                data-kk-action="extensions.connect-in-settings"
+                onClick={onOpenMcp}
+                disabled={!onOpenMcp}
               >
-                添加连接器
+                前往设置连接
               </button>
-            </div>
+            )}
           </article>
         ))}
       </div>
@@ -161,57 +207,15 @@ export default function ConnectorCatalog({
           <p>可以清空搜索后浏览全部目录。</p>
         </div>
       )}
-      {selected && (
-        <Modal
-          className="connector-detail"
-          title={`连接 ${selected.name}`}
-          onClose={() => setSelected(null)}
+      {browse && (
+        <Button
+          heightTier="32px"
+          variant="ghost"
+          data-kk-action="extensions.open-plugin-connections"
+          onClick={onOpenConnections}
         >
-          <div className="connector-detail-header">
-            <div>
-              <h2>连接 {selected.name}</h2>
-              <p>需要本机安装对应应用</p>
-            </div>
-            <button
-              type="button"
-              className="ui-button"
-              onClick={() => setSelected(null)}
-            >
-              关闭
-            </button>
-          </div>
-          <div className="connector-detail-body">
-            <h3>准备 {selected.name}</h3>
-            <p>{selected.requirement}</p>
-            <p>
-              连接器需要本机安装对应应用；请在「扩展与
-              MCP」设置中手动添加受信任的连接，KK Design 不会自动安装桌面插件。
-            </p>
-          </div>
-          <div className="settings-action-group">
-            <button
-              type="button"
-              className="primary-button"
-              onClick={() => {
-                setSelected(null);
-                if (onOpenMcp) onOpenMcp();
-                else onStatus("请打开设置中的 MCP 页面添加受信任的连接器。");
-              }}
-            >
-              打开 MCP 设置
-            </button>
-            {SHOW_UNFINISHED && (
-              <button
-                type="button"
-                className="ui-button"
-                disabled
-                title="桌面连接器安装服务尚未接入"
-              >
-                安装连接器（未接入）
-              </button>
-            )}
-          </div>
-        </Modal>
+          查看插件连接
+        </Button>
       )}
     </div>
   );

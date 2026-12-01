@@ -2,9 +2,9 @@ import { useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { StartDiscoveryTabs } from "./StartDiscoveryTabs.tsx";
 import { StartFeaturedSkills } from "./StartFeaturedSkills.tsx";
-import BrandLogo from "./BrandLogo";
 import FirstRunModelAccess from "./settings/FirstRunModelAccess.tsx";
 import StartComposer from "./StartComposer";
+import StartUpdates from "./StartUpdates.tsx";
 import { useHorizontalScrollHint } from "./useHorizontalScrollHint";
 import {
   emptyDraft,
@@ -15,6 +15,7 @@ import {
 import type { SkillRecord } from "../features/skills/index.ts";
 import { INSPIRATIONS, INSPIRATION_CATEGORIES } from "./startInspirations.ts";
 import {
+  StartBrand,
   StartRecentProjects,
   StartScenarioBar,
   applyScenarioToDraft,
@@ -37,6 +38,7 @@ export default function StartPage({
   onOpenProject,
   onOpenProjects,
   compact = false,
+  desktop = false,
 }: {
   onCreateProject: (
     input: CreateProjectInput,
@@ -58,6 +60,7 @@ export default function StartPage({
   onOpenProject?: (id: string) => void;
   onOpenProjects?: () => void;
   compact?: boolean;
+  desktop?: boolean;
 }) {
   const [localDraft, setLocalDraft] = useState(emptyDraft);
   const draft = externalDraft ?? localDraft;
@@ -76,10 +79,7 @@ export default function StartPage({
       selectedCategory === "精选" ||
       item.category === selectedCategory,
   );
-  function updateDraft(
-    next: CreationDraft,
-    changes?: Partial<CreationDraft>,
-  ): void {
+  function updateDraft(next: CreationDraft, changes?: Partial<CreationDraft>) {
     if (onDraftChange) onDraftChange(next, changes);
     else setLocalDraft(next);
   }
@@ -132,18 +132,7 @@ export default function StartPage({
       data-pencil-node={compact ? "oWoKA" : "BdD4P"}
     >
       <div className="start-hero">
-        <div className="start-brand" data-pencil-node="cOnNm">
-          <BrandLogo variant="hero" />
-          <h1>KK Design</h1>
-          <p>
-            <span className="start-brand-wide-copy">
-              属于你的多模态 Agent 创作工作台
-            </span>
-            <span className="start-brand-compact-copy">
-              属于你的多模态 Agent 团队
-            </span>
-          </p>
-        </div>
+        <StartBrand />
         {!dockComposer && composer}
         <StartScenarioBar
           activePresetId={activePresetId}
@@ -159,6 +148,13 @@ export default function StartPage({
         />
         {!dockComposer && feedback}
       </div>
+      {desktop && (
+        <StartUpdates
+          draft={draft}
+          onChange={updateDraft}
+          onOpen={onOpenExtension}
+        />
+      )}
       <StartRecentProjects
         projects={recentProjects}
         onOpenProject={onOpenProject}
@@ -286,7 +282,8 @@ export default function StartPage({
       </div>
     </section>
   );
-  return dockComposer ? (
+  if (!dockComposer) return content;
+  return (
     <section
       className="start-compact-home"
       aria-label="开始创作"
@@ -298,7 +295,5 @@ export default function StartPage({
         {feedback}
       </div>
     </section>
-  ) : (
-    content
   );
 }

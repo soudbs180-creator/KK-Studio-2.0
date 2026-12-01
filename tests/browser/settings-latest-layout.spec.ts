@@ -146,11 +146,18 @@ for (const width of [390, 801, 1099, 1920]) {
     await page.getByRole("button", { name: "打开设置", exact: true }).click();
     await openSection(page, "模型接入");
     const content = page.locator(".settings-content");
-    const row = content.locator(".saved-connection-row");
+    const row = content.locator(
+      ".saved-connections-list .saved-connection-row",
+    );
     await expect(row.locator("strong")).toHaveText(providerName);
     await expect(row.locator("strong")).toHaveAttribute("title", providerName);
     const actionBounds = await row.evaluate((el) => {
-      const [configure, more] = el.querySelectorAll("button");
+      const configure = el.querySelector(
+        '[data-kk-action="settings.providers.configure"]',
+      )!;
+      const more = el.querySelector(
+        '[data-kk-action="settings.providers.more"]',
+      )!;
       const name = el.querySelector("strong")!.getBoundingClientRect();
       return {
         labelGap: configure.getBoundingClientRect().left - name.right,
@@ -177,8 +184,10 @@ for (const width of [390, 801, 1099, 1920]) {
     expect(
       await content.evaluate((el) => el.scrollWidth - el.clientWidth),
     ).toBeLessThanOrEqual(1);
-    await openSection(page, "扩展与 MCP");
-    await page.getByRole("button", { name: "管理服务", exact: true }).click();
+    await openSection(page, "扩展与工具");
+    await page
+      .getByRole("button", { name: "配置 MCP 连接", exact: true })
+      .click();
     const server = page.locator(".settings-mcp-server");
     await expect(server.locator("strong").first()).toHaveAttribute(
       "title",
@@ -225,7 +234,7 @@ for (const width of [779, 800, 801, 1099]) {
     expect(
       await content.evaluate((el) => el.scrollWidth - el.clientWidth),
     ).toBeLessThanOrEqual(1);
-    await openSection(page, "扩展与 MCP");
+    await openSection(page, "扩展与工具");
     const extensions = page.locator(".pen-settings-group").filter({
       has: page.getByRole("heading", { name: "扩展管理", exact: true }),
     });

@@ -7,6 +7,7 @@ type NavItem = {
   compact: string;
   icon: string;
   phoneOnly?: boolean;
+  railOnly?: boolean;
 };
 
 const ITEMS: NavItem[] = [
@@ -19,6 +20,13 @@ const ITEMS: NavItem[] = [
     phoneOnly: true,
   },
   { id: "projects", label: "项目库", compact: "项目", icon: "archive" },
+  {
+    id: "assets",
+    label: "资产库",
+    compact: "资产",
+    icon: "assets",
+    railOnly: true,
+  },
   { id: "skills", label: "扩展", compact: "扩展", icon: "skill" },
 ];
 
@@ -36,12 +44,14 @@ export default function SidebarNavigation({
   onNavigate,
   phone = false,
   compact = false,
+  workspaceRail = false,
 }: {
   active: string;
   compactLabels: boolean;
   onNavigate: (id: string) => void;
   phone?: boolean;
   compact?: boolean;
+  workspaceRail?: boolean;
 }) {
   if (compact)
     return (
@@ -63,7 +73,11 @@ export default function SidebarNavigation({
         ))}
       </nav>
     );
-  const items = ITEMS.filter((item) => phone || !item.phoneOnly);
+  const items = ITEMS.filter(
+    (item) =>
+      (phone ? !item.railOnly : !item.phoneOnly) &&
+      (!workspaceRail || item.id !== "assets"),
+  );
   return (
     <nav className="primary-nav" aria-label="主导航" data-pencil-node="opoKL">
       {items.map(({ id, label, compact, icon }) => (

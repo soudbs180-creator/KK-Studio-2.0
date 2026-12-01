@@ -64,7 +64,17 @@ test("连接与供应商在连接读回后列出 API 与账号并可管理主 Ag
   await settings.screenshot({
     path: info.outputPath("connections-and-providers.png"),
   });
-  const add = overview.getByRole("button", { name: "添加供应商", exact: true });
+  const add = overview.getByRole("button", { name: "添加连接", exact: true });
+  await overview.getByRole("button", { name: "模型管理", exact: true }).click();
+  await expect(
+    settings.getByRole("heading", { name: "模型管理", exact: true }),
+  ).toBeVisible();
+  await expect(
+    settings.getByRole("combobox", { name: "连接", exact: true }),
+  ).toHaveValue("saved-account-1");
+  await settings
+    .getByRole("button", { name: "返回模型接入", exact: true })
+    .click();
   await expect(add).toHaveCSS("border-radius", "8px");
   await expect(add).toHaveCSS("height", "40px");
   await expect(settings.getByRole("tab", { name: "官方直连 API" })).toHaveCount(

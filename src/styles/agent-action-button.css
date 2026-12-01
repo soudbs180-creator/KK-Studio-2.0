@@ -55,27 +55,46 @@
 }
 
 /* --- State 1: idle --- */
-.agent-action-button[data-state="idle"]:not(:disabled) {
+.agent-action-button[data-state="idle"]:not(
+    :disabled,
+    [aria-disabled="true"],
+    [data-recording]
+  ) {
   background: var(--kk-button-primary-bg);
   color: var(--kk-button-primary-text);
   border-color: transparent;
 }
 
-.agent-action-button[data-state="idle"]:not(:disabled):hover {
+.agent-action-button[data-state="idle"]:not(
+    :disabled,
+    [aria-disabled="true"],
+    [data-recording]
+  ):hover {
   background: var(--kk-button-primary-hover);
   transform: scale(1.04);
 }
 
-.agent-action-button[data-state="idle"]:not(:disabled):active {
+.agent-action-button[data-state="idle"]:not(
+    :disabled,
+    [aria-disabled="true"],
+    [data-recording]
+  ):active {
   transform: scale(0.96);
 }
 
-.agent-action-button[data-state="idle"]:disabled {
+.agent-action-button[data-state="idle"]:is(
+    :disabled,
+    [aria-disabled="true"]
+  ):not([data-recording]) {
   background: var(--kk-bg-soft);
   color: var(--kk-text-secondary);
   border-color: transparent;
   opacity: var(--ui-disabled-opacity, 0.45);
   cursor: not-allowed;
+}
+.agent-action-button[data-recording] {
+  background: var(--kk-bg-soft);
+  color: var(--kk-text-primary);
 }
 
 /* --- State 2: executing --- */

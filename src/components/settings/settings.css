@@ -40,6 +40,93 @@
     var(--kk-settings-nav-pad-bottom);
   border-right: var(--kk-border-width) solid var(--kk-border-subtle);
 }
+
+@media (min-width: 75.0625rem) {
+  .app[data-host="desktop"]
+    .workspace-panel-host[data-workspace="true"]
+    > .workspace-panel[data-view="settings"]
+    > .settings-panel {
+    --settings-desktop-top: var(--kk-settings-desktop-top);
+    --settings-desktop-height: var(--kk-settings-desktop-shell-height);
+    place-self: start;
+    margin-inline-start: var(--kk-settings-desktop-left);
+    margin-block-start: var(--settings-desktop-top);
+    width: min(
+      var(--kk-settings-general-shell-width),
+      calc(100% - 2 * var(--kk-workspace-pad))
+    );
+    height: min(
+      var(--settings-desktop-height),
+      calc(100% - var(--settings-desktop-top) - var(--kk-workspace-pad))
+    );
+  }
+
+  .app[data-host="desktop"]
+    .workspace-panel-host[data-workspace="true"]
+    > .workspace-panel[data-view="settings"]
+    > .settings-panel[data-section="providers"] {
+    --settings-desktop-top: var(--kk-settings-desktop-provider-top);
+    --settings-desktop-height: var(--kk-settings-desktop-provider-height);
+    grid-template-columns: var(--kk-settings-desktop-provider-nav) minmax(
+        0,
+        1fr
+      );
+  }
+}
+
+.settings-panel .model-access-entry .provider-agent-card,
+.settings-panel .model-access-saved .provider-agent-card {
+  border: var(--kk-border-width) solid var(--kk-border-subtle);
+  border-radius: var(--kk-card-radius);
+  background: var(--kk-bg-card);
+}
+
+.settings-panel .provider-agent-card :is(h3, p) {
+  margin: 0;
+}
+
+.settings-panel .saved-connections-heading {
+  flex-wrap: wrap;
+}
+.settings-panel .saved-connections-list .saved-connection-name {
+  min-inline-size: 0;
+}
+.settings-panel .saved-connections-list .saved-connection-name > strong {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.extensions-settings-overview {
+  display: grid;
+  gap: var(--kk-extensions-settings-gap);
+}
+.extensions-settings-overview > .settings-section-intro {
+  margin: 0;
+}
+.extensions-settings-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: var(--kk-hit-touch);
+}
+.extensions-settings-heading > h2 {
+  margin: 0;
+}
+.extensions-settings-overview .pen-settings-group > .settings-row {
+  border: 0;
+}
+.extensions-settings-overview .settings-toggle:disabled {
+  opacity: 1;
+}
+.extensions-settings-overview .settings-action {
+  min-height: var(--kk-hit-touch);
+  border: var(--kk-border-width) solid var(--kk-border-subtle);
+  border-radius: var(--kk-button-radius-control);
+}
+.extensions-settings-overview .settings-action:not(:hover) {
+  background: transparent;
+}
 .settings-sidebar h1 {
   flex: 0 0 auto;
   margin: 0;
@@ -748,70 +835,6 @@
   .settings-info-hint[data-open="false"] .settings-info-hint-tooltip {
     display: none;
   }
-}
-/* 插件（MCP）· 技能（Skill）· 伙伴（智能体）页内分段切换 */
-.settings-extensions {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  width: 100%;
-}
-.settings-ext-tabs {
-  display: inline-flex;
-  max-width: 100%;
-  overflow-x: auto;
-  align-self: flex-start;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--settings-border);
-  border-radius: 10px;
-  background: var(--bg-input);
-}
-.settings-ext-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 14px;
-  border-radius: var(--ui-radius-control);
-  color: var(--settings-muted);
-  font-size: var(--kk-font-body);
-  line-height: 18px;
-  white-space: nowrap;
-}
-@media (max-width: 767px) {
-  .settings-ext-tabs {
-    max-width: 100%;
-  }
-  .settings-ext-tab {
-    height: var(--kk-control-h-lg);
-    padding: 0 8px;
-  }
-  .settings-ext-tab-hint {
-    display: none;
-  }
-}
-.settings-ext-tab.is-active {
-  background: var(--settings-selected);
-  color: var(--settings-text);
-  box-shadow: inset 0 calc(-1 * var(--kk-border-width-focus))
-    var(--kk-text-accent);
-}
-.settings-ext-tab:hover:not(.is-active) {
-  color: var(--settings-text);
-}
-.settings-ext-tab-hint {
-  color: var(--text-tertiary);
-  font-size: var(--kk-font-caption);
-  line-height: var(--kk-line-caption);
-}
-.settings-ext-tab > img {
-  width: var(--kk-icon-glyph-sm);
-  height: var(--kk-icon-glyph-sm);
-  flex: 0 0 var(--kk-icon-glyph-sm);
-}
-.settings-ext-tab.is-active .settings-ext-tab-hint {
-  color: var(--settings-muted);
 }
 /* API Key 显示/隐藏 */
 .settings-key-input {

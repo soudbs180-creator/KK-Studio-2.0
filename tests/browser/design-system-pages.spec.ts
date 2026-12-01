@@ -125,12 +125,12 @@ for (const width of [390, 1920]) {
         "网络与代理",
         "记忆管理",
         "模型接入",
-        "扩展与 MCP",
+        "扩展与工具",
         "安全与隐私",
       ]) {
         const compactLabels: Record<string, string> = {
           快捷键管理: "快捷键",
-          "扩展与 MCP": "扩展与工具",
+          扩展与工具: "扩展与工具",
         };
         await selectSettingsSection(
           page,
@@ -203,9 +203,9 @@ for (const width of [390, 1920]) {
               }),
           );
         expect(fieldErrors, `${theme}/${section} shared fields`).toEqual([]);
-        if (section === "扩展与 MCP") {
+        if (section === "扩展与工具") {
           await dialog
-            .getByRole("button", { name: "管理服务", exact: true })
+            .getByRole("button", { name: "配置 MCP 连接", exact: true })
             .click();
           await expect(
             dialog.locator(".settings-nav").locator('[aria-current="page"]'),
@@ -214,11 +214,13 @@ for (const width of [390, 1920]) {
             "border-radius",
             "20px",
           );
-          await dialog.getByRole("tab", { name: /Skill/ }).click();
-          await expect(dialog.getByRole("tabpanel")).toContainText("Skill");
-          await dialog.getByRole("tab", { name: /伙伴/ }).click();
-          await expect(dialog.getByRole("tabpanel")).toContainText("策划伙伴");
-          await dialog.getByRole("tab", { name: /MCP/ }).click();
+          await dialog.getByRole("button", { name: "返回扩展管理" }).click();
+          await dialog.getByRole("button", { name: "管理技能" }).click();
+          await expect(
+            dialog.getByRole("tab", { name: "协作伙伴" }),
+          ).toHaveCount(0);
+          await dialog.getByRole("button", { name: "返回扩展管理" }).click();
+          await dialog.getByRole("button", { name: "管理插件" }).click();
           const pluginRow = dialog.locator(".plugin-manager-row").first();
           if (await pluginRow.count()) {
             await expect(pluginRow).toHaveCSS("border-radius", "20px");

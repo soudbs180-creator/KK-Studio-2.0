@@ -72,7 +72,6 @@ import {
 import {
   updateProjectChatView,
   agentConnection,
-  appendToActiveAgentDraft,
   desktopAgentLifecycle,
   clearSentPendingDraft,
   configureAgentProxy,
@@ -208,10 +207,8 @@ export default function App() {
   const activePageRef = useRef(active);
   activePageRef.current = active;
   const [extensionView, setExtensionView] = useState<
-    "skills" | "connectors" | "partners"
+    "skills" | "plugins" | "connectors"
   >("skills");
-  const [partnerProjectId, setPartnerProjectId] = useState<string | null>(null);
-  const [partnerChatId, setPartnerChatId] = useState<string | null>(null);
   const [workspaceVisited, setWorkspaceVisited] = useState(false);
   useEffect(() => {
     if (active === "workspace") setWorkspaceVisited(true);
@@ -224,9 +221,11 @@ export default function App() {
       import("./components/assets/AssetPanel.types").AssetPanelProps["search"]
     >();
   const [assetDock, setAssetDock] = useState(false);
-  const workspacePanel = ["settings", "assets", "search", "prompts"].includes(
-    modal,
-  );
+  const taskDetailOpen = modal === "task-detail";
+  const taskWorkbenchOpen = modal === "tasks" || taskDetailOpen;
+  const workspacePanel =
+    taskDetailOpen ||
+    ["settings", "assets", "search", "prompts"].includes(modal);
   const Panel = workspacePanel ? WorkspacePanel : Modal;
   function setModal(next: string): void {
     if (canNavigateWorkspace()) setModalValue(next);
@@ -301,6 +300,11 @@ export default function App() {
     taskView?.scope === taskScope ? taskView.overview : DEFAULT_TASK_OVERVIEW;
   function updateTaskOverview(overview: TaskOverview) {
     setTaskView({ scope: taskScope, overview });
+  }
+  function retrySelectedTask(taskId: string, outputIndex?: number) {
+    if (!activeProject) return;
+    updateTaskOverview({ ...taskOverview, taskId });
+    retryTask(activeProject.id, taskId, outputIndex);
   }
   const [canvasItems, setCanvasItems] = useState<CanvasCollectionItem[]>(
     () => activeProject?.items ?? BASE_CANVAS_ITEMS,
@@ -490,52 +494,6 @@ export default function App() {
       return "应用失败：Skill 指令与当前草稿合计超过 4000 字，原草稿未改变。";
     }
   }
-  function applyPartnerToHome(instructions: string): string {
-    const blocked = persistence.getWriteBlockReason();
-    if (blocked) return blocked;
-    const project = partnerProjectId
-      ? creationRef.current.projects.find(
-          (item) => item.id === partnerProjectId,
-        )
-      : undefined;
-    if (partnerProjectId && !project) return "原项目已不可用，未修改草稿。";
-    if (project && creationRef.current.activeProjectId !== project.id)
-      return "原项目已不是当前项目，未修改草稿。";
-    if (project && (project.activeChatId ?? null) !== partnerChatId)
-      return "聊天已切换，未把角色应用到其他聊天。";
-    if (project) {
-      // The active composer acknowledges its source; inactive Agent drafts
-      // cannot receive instructions or redirect them into the API draft.
-      for (const draftKey of [
-        JSON.stringify([project.id, project.activeChatId ?? null]),
-      ]) {
-        const result = appendToActiveAgentDraft(draftKey, instructions);
-        if (result.handled) {
-          if (result.applied) setActive("workspace");
-          return result.message;
-        }
-      }
-    }
-    const draft = project?.composerDraft ?? creationRef.current.homeDraft;
-    const prompt = [draft.prompt.trim(), instructions]
-      .filter(Boolean)
-      .join("\n\n");
-    if (prompt.length > 4000)
-      return "应用失败：角色说明与草稿合计超过 4000 字，原草稿未改变。";
-    if (project)
-      updateProject(project.id, (current) => ({
-        ...current,
-        composerDraft: {
-          ...current.composerDraft,
-          prompt,
-          updatedAt: Date.now(),
-        },
-        updatedAt: Date.now(),
-      }));
-    else updateHomeDraft({ ...draft, prompt, updatedAt: Date.now() });
-    setActive(project ? "workspace" : "landing");
-    return "协作角色已加入草稿，请选择本次任务的模型。";
-  }
   function applySkillToProject(record: SkillRecord): string {
     const project = creationRef.current.projects.find(
       (item) => item.id === creationRef.current.activeProjectId,
@@ -646,6 +604,7 @@ export default function App() {
       // Keep an unsent Agent draft in the project if connection or send fails.
       const project = updateProjectChatView(created, () => ({
         ...created,
+        ...(isTauri() ? { messages: [] } : {}),
         composerDraft: {
           ...created.composerDraft,
           prompt: input.prompt.trim(),
@@ -1139,21 +1098,16 @@ export default function App() {
   );
   useAppSettings(setSettingsSection, setModal);
   function openSkillsView(requestedView: string | undefined): void {
-    setPartnerChatId(
-      active === "workspace"
-        ? (creationRef.current.projects.find(
-            (project) => project.id === creationRef.current.activeProjectId,
-          )?.activeChatId ?? null)
-        : null,
-    );
-    setPartnerProjectId(
-      active === "workspace" ? creationRef.current.activeProjectId : null,
-    );
+    if (requestedView === "partners") {
+      setSettingsSection("extensions");
+      setModal("settings");
+      return;
+    }
     setExtensionView(
-      requestedView === "partners"
-        ? "partners"
-        : requestedView === "connectors"
-          ? "connectors"
+      requestedView === "connectors"
+        ? "connectors"
+        : requestedView === "plugins"
+          ? "plugins"
           : "skills",
     );
     setActive("skills");
@@ -1335,9 +1289,9 @@ export default function App() {
               active={
                 modal === "settings"
                   ? "settings"
-                  : modal === "assets"
+                  : modal === "assets" && !assetDock
                     ? "assets"
-                    : modal === "tasks"
+                    : taskWorkbenchOpen
                       ? "tasks"
                       : sidebar.compact &&
                           active === "workspace" &&
@@ -1354,6 +1308,7 @@ export default function App() {
               phone={sidebar.surface === "phone"}
               compact={sidebar.compact}
               workspacePanelOpen={workspacePanel}
+              workspaceRail={isTauri() && active === "workspace"}
               onCollapse={sidebar.toggle}
               projects={creation.projects}
               activeProjectId={creation.activeProjectId}
@@ -1374,6 +1329,7 @@ export default function App() {
               {active === "landing" && (
                 <StartPage
                   compact={sidebar.compact}
+                  desktop={sidebar.surface === "desktop"}
                   onCreateProject={handleCreateProject}
                   draft={creation.homeDraft}
                   onDraftChange={updateHomeDraft}
@@ -1656,7 +1612,13 @@ export default function App() {
                           setModalValue("assets");
                         } else open(view);
                       }}
-                      onOpenTasks={() => setModal("tasks")}
+                      onOpenTasks={(placement) =>
+                        setModal(
+                          placement === "canvas" && !sidebar.narrow
+                            ? "task-detail"
+                            : "tasks",
+                        )
+                      }
                       taskOverview={taskOverview}
                       onTaskOverviewChange={updateTaskOverview}
                       tasks={activeProject?.tasks}
@@ -1808,8 +1770,7 @@ export default function App() {
                     registry={skillRegistry}
                     onApply={applySkillToHome}
                     onOpenMcp={() => open("settings/mcp")}
-                    onOpenModels={() => open("settings/providers")}
-                    onApplyPartner={applyPartnerToHome}
+                    onOpenPlugins={() => open("settings/plugins")}
                     defaultView={extensionView}
                   />
                 </DeferredPanelBoundary>
@@ -1895,7 +1856,9 @@ export default function App() {
             <Panel
               host={panelHost}
               view={modal === "assets" && assetDock ? "assetDock" : modal}
-              title={resolveShellRoute(modal).route.title}
+              title={
+                resolveShellRoute(taskDetailOpen ? "tasks" : modal).route.title
+              }
               modeless={modal === "assets" && active === "workspace"}
               className={
                 modal === "assets" && active === "workspace"
@@ -2030,7 +1993,7 @@ export default function App() {
                       }
                     }}
                   />
-                ) : modal === "tasks" ? (
+                ) : taskWorkbenchOpen ? (
                   <TaskWorkbench
                     project={activeProject}
                     overview={taskOverview}
@@ -2218,13 +2181,8 @@ export default function App() {
                     onPauseTask={pauseTask}
                     canPauseTask={canPauseTask}
                     onResumeTask={resumeTask}
-                    onRetryTask={(taskId) => {
-                      if (activeProject) retryTask(activeProject.id, taskId);
-                    }}
-                    onRetryOutput={(taskId, index) => {
-                      if (activeProject)
-                        retryTask(activeProject.id, taskId, index);
-                    }}
+                    onRetryTask={retrySelectedTask}
+                    onRetryOutput={retrySelectedTask}
                   />
                 ) : (
                   <InfoPanel

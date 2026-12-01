@@ -101,5 +101,4 @@ export default function SettingsSidebar({
 
 const compactLabels: Partial<Record<SettingsSection, string>> = {
   shortcuts: "快捷键",
-  extensions: "扩展与工具",
 };

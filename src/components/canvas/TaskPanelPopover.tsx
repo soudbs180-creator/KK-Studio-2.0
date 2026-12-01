@@ -5,6 +5,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
+import { isTauri } from "@tauri-apps/api/core";
 import TaskDetail from "./TaskDetail";
 import UiIcon from "../UiIcon";
 import { TASK_FILTERS, type TaskOverview } from "../taskOverview";
@@ -48,13 +49,14 @@ export function TaskPanelPopover({
   selectedTask: PrototypeTask | null;
   tasks?: readonly CreationTask[];
   setSelectedTask: Dispatch<SetStateAction<PrototypeTask | null>>;
-  onOpenTasks?: () => void;
+  onOpenTasks?: (placement?: "canvas") => void;
   onCancelTask?: (taskId: string) => void;
   onRetryTask?: (taskId: string) => void;
   onDismiss: () => void;
 }) {
   const detailTrigger = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLElement>(null);
+  const openInWorkbench = !demo && isTauri() ? onOpenTasks : undefined;
   const { filter, query } = overview;
   const [page, setPage] = useState(1);
   useLayoutEffect(() => {
@@ -98,7 +100,9 @@ export function TaskPanelPopover({
       ref={panelRef}
       className={expanded ? "task-panel is-expanded" : "task-panel"}
       aria-label="任务列表"
-      data-pencil-node={expanded ? "k9VIw" : "YOARo"}
+      data-pencil-node={
+        openInWorkbench ? "j1zGwg" : expanded ? "k9VIw" : "YOARo"
+      }
       data-name="Runtime / Tasks"
     >
       <div className="task-panel-heading" data-name="标题">
@@ -165,10 +169,18 @@ export function TaskPanelPopover({
                     ? "查看正在生成中的演示任务"
                     : `查看演示任务 ${task.date}`
               }
-              aria-expanded={selectedTask?.id === task.id}
+              aria-expanded={
+                openInWorkbench ? undefined : selectedTask?.id === task.id
+              }
+              data-kk-action="tasks.open-detail"
               onClick={(event) => {
-                detailTrigger.current = event.currentTarget;
                 onOverviewChange?.({ ...overview, taskId: task.id });
+                if (task.task && openInWorkbench) {
+                  onDismiss();
+                  openInWorkbench("canvas");
+                  return;
+                }
+                detailTrigger.current = event.currentTarget;
                 setSelectedTask(selectedTask?.id === task.id ? null : task);
               }}
               title={

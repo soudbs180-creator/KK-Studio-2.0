@@ -84,9 +84,9 @@ for (const width of [390, 1099, 1920]) {
           .click();
         root = page.locator(".shortcuts-panel");
       } else if (surface === "plugin-settings") {
-        await openSettingsSection(page, "扩展与 MCP");
+        await openSettingsSection(page, "扩展与工具");
         await page
-          .getByRole("button", { name: "管理服务", exact: true })
+          .getByRole("button", { name: "配置 MCP 连接", exact: true })
           .click();
         await page.getByRole("tab", { name: /^MCP/ }).click();
         root = page.getByRole("region", { name: "设置", exact: true });

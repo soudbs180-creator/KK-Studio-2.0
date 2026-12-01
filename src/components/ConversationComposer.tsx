@@ -1,3 +1,4 @@
+import { isTauri } from "@tauri-apps/api/core";
 import { ExtensionSlot } from "../features/extensions/index.ts";
 import {
   useState,
@@ -114,6 +115,7 @@ export default function ConversationComposer({
   const actionsRef = useRef<HTMLDivElement>(null);
   const modeMenuRef = useRef<HTMLDivElement>(null);
   const compactChat = useCompactChatComposer();
+  const desktopComposer = isTauri() && !compactChat;
   const {
     addMenuOpen,
     modelMenuOpen,
@@ -134,6 +136,7 @@ export default function ConversationComposer({
       ref={formRef}
       className="chat-composer composer-surface"
       data-chat-composer={variant}
+      data-desktop-composer={desktopComposer || undefined}
       data-pencil-node={
         compactChat ? "c27Fq7" : variant === "agent" ? "cmpf_3z" : "Qq6DS"
       }
@@ -185,12 +188,13 @@ export default function ConversationComposer({
         }}
       />
       <ConversationActions
+        desktopComposer={desktopComposer}
         pencilNode={variant === "agent" ? "cmpf_45" : "mRXlS"}
         actionsRef={actionsRef}
         fileInput={fileInput}
         onAddFiles={onAddFiles}
         attachmentMenu={
-          variant === "agent" || referenceReplacement
+          desktopComposer || variant === "agent" || referenceReplacement
             ? {
                 open: addMenuOpen,
                 toggle: () => toggleMenu("add"),

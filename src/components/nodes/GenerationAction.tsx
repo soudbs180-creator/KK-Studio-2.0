@@ -1,5 +1,7 @@
 import BrandLogo from "../BrandLogo";
 import UiIcon from "../UiIcon";
+import AgentActionButton from "../AgentActionButton";
+import { useSpeechInput } from "../../features/speech/index.ts";
 
 type Generation = {
   phase: "idle" | "loading" | "success" | "error" | "cancelled" | "offline";
@@ -15,12 +17,51 @@ export function GenerationAction({
   generation,
   label,
   onRun,
+  voiceDraft,
 }: {
   generation: Generation;
   label: string;
   onRun: () => void;
+  voiceDraft?: { prompt: string; update: (prompt: string) => void };
 }) {
   const loading = generation.phase === "loading";
+  const voice = useSpeechInput({
+    value: voiceDraft?.prompt ?? "",
+    onChange: (prompt) => voiceDraft?.update(prompt),
+    enabled: Boolean(voiceDraft && !loading && !generation.queryOnly),
+    maxLength: 4000,
+  });
+  if (voiceDraft) {
+    return (
+      <AgentActionButton
+        className="canvas-image-send"
+        state={loading ? "executing" : "idle"}
+        hasDraft={
+          !loading && Boolean(voiceDraft.prompt.trim() || generation.queryOnly)
+        }
+        disabled={!generation.available}
+        title={generation.available ? undefined : generation.message}
+        aria-label={
+          loading
+            ? `取消${label}生成`
+            : generation.queryOnly
+              ? `查询${label}任务`
+              : `生成${label}`
+        }
+        holdToRecord={
+          voice.supported && !generation.queryOnly
+            ? {
+                start: voice.start,
+                stop: voice.stop,
+                recording: voice.state !== "off",
+              }
+            : undefined
+        }
+        onSend={onRun}
+        onPause={generation.cancel}
+      />
+    );
+  }
   return (
     <button
       className="generate-button"

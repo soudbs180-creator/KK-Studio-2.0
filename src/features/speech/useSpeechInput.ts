@@ -115,6 +115,8 @@ export function useSpeechInput({
 }): {
   supported: boolean;
   state: SpeechInputState;
+  start: () => void;
+  stop: () => void;
   toggle: () => void;
 } {
   const constructor = recognitionConstructor();
@@ -333,6 +335,8 @@ export function useSpeechInput({
   return {
     supported: Boolean(constructor),
     state,
+    start: begin,
+    stop,
     toggle,
   };
 }

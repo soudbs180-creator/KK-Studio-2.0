@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { isTauri } from "@tauri-apps/api/core";
 import UiIcon from "../UiIcon";
 import TaskPanel from "./TaskPanel";
 import type { TaskOverview } from "../taskOverview";
@@ -27,7 +28,7 @@ export default function CanvasHud({
   chatOpen: boolean;
   onChat: () => void;
   onConfigure: () => void;
-  onOpenTasks?: () => void;
+  onOpenTasks?: (placement?: "canvas") => void;
   taskOverview?: TaskOverview;
   onTaskOverviewChange?: (overview: TaskOverview) => void;
   tasks?: CreationTask[];
@@ -38,6 +39,7 @@ export default function CanvasHud({
   children: ReactNode;
 }) {
   const viewMode = controlledViewMode ?? "canvas";
+  const native = isTauri();
 
   return (
     <div
@@ -87,8 +89,10 @@ export default function CanvasHud({
           tasks={tasks}
           onCancelTask={onCancelTask}
           onRetryTask={onRetryTask}
+          compactBadge={native}
+          projectStatus={native ? projectStatus : undefined}
         />
-        <div className="canvas-hud-actions">{projectStatus}</div>
+        {!native && <div className="canvas-hud-actions">{projectStatus}</div>}
       </div>
       <div className="canvas-hud-right">
         {children}

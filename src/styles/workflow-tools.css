@@ -200,18 +200,23 @@
   margin: 0 0 12px;
 }
 .director-console {
-  position: absolute;
-  z-index: 6;
-  bottom: 48px;
-  left: 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 12px;
-  width: 320px;
   max-height: min(70vh, 640px);
   overflow: auto;
   background: var(--kk-bg-card, var(--bg-card));
+}
+.director-console:not([data-embedded]) {
+  position: absolute;
+  z-index: 6;
+  bottom: 48px;
+  left: 0;
+  width: 320px;
+}
+.director-console[data-embedded] {
+  width: 100%;
 }
 .director-stage {
   position: fixed;
@@ -225,7 +230,7 @@
   padding: 16px;
   background: color-mix(in srgb, var(--ui-canvas-bg) 46%, transparent);
 }
-.director-stage .director-console {
+.director-stage .director-console:not([data-embedded]) {
   position: relative;
   bottom: auto;
   left: auto;

@@ -70,6 +70,8 @@ export default function TaskWorkbench({
   const [visualInputsOpen, setVisualInputsOpen] = useState(false);
   const [preferredPlanId, setPreferredPlanId] = useState("");
   const allTasks = project?.tasks ?? [];
+  const comments = project?.reviewComments ?? [];
+  const reviewQueue = comments.filter((entry) => entry.reviewTaskId);
   const tasks = allTasks.filter(
     (task) =>
       matchesTaskFilter(task.status, overview.filter) &&
@@ -77,9 +79,9 @@ export default function TaskWorkbench({
   );
   const selected =
     tasks.find((task) => task.id === overview.taskId) ?? tasks.at(-1);
-  const outputs = selected ? outputsFor(selected) : [];
   const tabs = useMemo(() => visibleWorkbenchTabs(), []);
   const activeTab = resolveWorkbenchTab(tab);
+  const kvisEnabled = isFeatureEntryEnabled("tasks/visual-inputs");
   const gates = useMemo(
     () =>
       selected
@@ -95,7 +97,7 @@ export default function TaskWorkbench({
     <section
       className="task-workbench"
       data-testid="task-workbench"
-      data-pencil-node="j1zGwg"
+      data-pencil-node="plYPI"
     >
       <header className="task-workbench-header" data-pencil-node="l9BMu">
         <div>
@@ -188,37 +190,33 @@ export default function TaskWorkbench({
               配置模型连接
             </Button>
           )}
-          {(project?.reviewComments ?? []).some(
-            (entry) => entry.reviewTaskId,
-          ) && (
+          {reviewQueue.length > 0 && (
             <div className="task-review-queue">
               <h3>审核返工</h3>
-              {project?.reviewComments
-                ?.filter((entry) => entry.reviewTaskId)
-                .map((entry) => (
-                  <button
-                    type="button"
-                    key={entry.id}
-                    onClick={() => {
-                      onOverviewChange({
-                        taskId: entry.sourceTaskId,
-                        filter: "全部",
-                        query: "",
-                      });
-                      setTab(
-                        isFeatureEntryEnabled("tasks/export")
-                          ? "export"
-                          : "review",
-                      );
-                    }}
-                  >
-                    <strong>
-                      {entry.status === "done" ? "已完成" : "待处理"} ·{" "}
-                      {entry.assignee}
-                    </strong>
-                    <span>{entry.content}</span>
-                  </button>
-                ))}
+              {reviewQueue.map((entry) => (
+                <button
+                  type="button"
+                  key={entry.id}
+                  onClick={() => {
+                    onOverviewChange({
+                      taskId: entry.sourceTaskId,
+                      filter: "全部",
+                      query: "",
+                    });
+                    setTab(
+                      isFeatureEntryEnabled("tasks/export")
+                        ? "export"
+                        : "review",
+                    );
+                  }}
+                >
+                  <strong>
+                    {entry.status === "done" ? "已完成" : "待处理"} ·{" "}
+                    {entry.assignee}
+                  </strong>
+                  <span>{entry.content}</span>
+                </button>
+              ))}
             </div>
           )}
         </aside>
@@ -243,24 +241,27 @@ export default function TaskWorkbench({
               ))}
             </div>
           </nav>
-          {activeTab === "plan" && project && visualInputActions && (
-            <div className="visual-inputs-entry">
-              <Button
-                type="button"
-                variant="secondary"
-                heightTier="40px"
-                disabled={Boolean(stageWriteDisabledReason)}
-                onClick={() => setVisualInputsOpen(true)}
-              >
-                产品档案与参考图
-              </Button>
-            </div>
-          )}
+          {activeTab === "plan" &&
+            kvisEnabled &&
+            project &&
+            visualInputActions && (
+              <div className="visual-inputs-entry">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  heightTier="40px"
+                  disabled={Boolean(stageWriteDisabledReason)}
+                  onClick={() => setVisualInputsOpen(true)}
+                >
+                  产品档案与参考图
+                </Button>
+              </div>
+            )}
           <TaskWorkbenchContent
             key={preferredPlanId}
             preferredPlanId={preferredPlanId}
             selected={selected}
-            outputs={outputs}
+            outputs={selected ? outputsFor(selected) : []}
             tab={activeTab}
             onPauseTask={onPauseTask}
             canPauseTask={canPauseTask}
@@ -270,7 +271,7 @@ export default function TaskWorkbench({
             onRetryOutput={onRetryOutput}
             onQueryTask={onQueryTask}
             gates={gates}
-            comments={project?.reviewComments ?? []}
+            comments={comments}
             onCommentsChange={onCommentsChange}
             project={project}
             onStageDecision={onStageDecision}
@@ -282,7 +283,7 @@ export default function TaskWorkbench({
           />
         </div>
       </div>
-      {visualInputsOpen && project && visualInputActions && (
+      {kvisEnabled && visualInputsOpen && project && visualInputActions && (
         <ProjectVisualInputs
           key={`${project.id}:${project.activeChatId}`}
           project={project}

@@ -13,6 +13,7 @@ import {
 } from "../../features/image-edit/index.ts";
 import ImageEditor from "./ImageEditor.tsx";
 import MobileImageEditor from "./MobileImageEditor.tsx";
+import ImageLightboxNavigation from "./ImageLightboxNavigation.tsx";
 import { imageDownloadFilename } from "./imageDownloadFilename.ts";
 function RelatedThumbnail({ item }: { item: CanvasCollectionItem }) {
   const { url } = useAssetMediaSource(item.preview ?? item.result?.src);
@@ -117,6 +118,7 @@ export default function ImageLightbox({
       sourceId={source.id}
       style={height}
       title={editing ? "局部重绘" : `预览${title}`}
+      dismissOnCanvasBackground={!editing && !compact}
       onClose={() => (editing ? setEditing(false) : onClose())}
       onKeyDown={
         editing || !browseRelated
@@ -192,37 +194,11 @@ export default function ImageLightbox({
                 />
               </div>
               {browseRelated && (
-                <nav
-                  className="image-lightbox-navigation"
-                  aria-label="图片浏览"
-                  data-pencil-node="rEetx"
-                >
-                  <button
-                    type="button"
-                    className="ui-button"
-                    aria-label="上一张图片"
-                    aria-disabled={currentRelatedIndex === 0}
-                    data-pencil-node="oMscA"
-                    onClick={() => switchImage(-1)}
-                  >
-                    上一张
-                  </button>
-                  <span aria-live="polite" data-pencil-node="a3xRS">
-                    {currentRelatedIndex + 1} / {allRelated.length}
-                  </span>
-                  <button
-                    type="button"
-                    className="ui-button"
-                    aria-label="下一张图片"
-                    aria-disabled={
-                      currentRelatedIndex === allRelated.length - 1
-                    }
-                    data-pencil-node="mjYnh"
-                    onClick={() => switchImage(1)}
-                  >
-                    下一张
-                  </button>
-                </nav>
+                <ImageLightboxNavigation
+                  index={currentRelatedIndex}
+                  count={allRelated.length}
+                  onSwitch={switchImage}
+                />
               )}
               <footer>
                 <div className="image-lightbox-info">

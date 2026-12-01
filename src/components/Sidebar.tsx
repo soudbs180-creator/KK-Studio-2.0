@@ -27,6 +27,7 @@ export default function Sidebar({
   phone = false,
   compact = false,
   workspacePanelOpen = false,
+  workspaceRail = false,
   onCollapse,
   projects,
   activeProjectId,
@@ -44,6 +45,7 @@ export default function Sidebar({
   phone?: boolean;
   compact?: boolean;
   workspacePanelOpen?: boolean;
+  workspaceRail?: boolean;
   onCollapse: () => void;
   projects: CreationProject[];
   activeProjectId: string | null;
@@ -172,6 +174,7 @@ export default function Sidebar({
         compactLabels={phone && collapsed}
         onNavigate={navigate}
         phone={phone}
+        workspaceRail={workspaceRail && collapsed}
       />
       <SidebarProjectGroups
         collapsed={collapsed}

@@ -1,200 +1,143 @@
-import { useContext, useState } from "react";
-import UiIcon, { type UiIconName } from "../UiIcon";
-import { SettingsNavigationContext } from "./SettingsNavigationContext";
+import { useContext } from "react";
 import type { SkillRegistry } from "../../features/skills/index.ts";
-import { SettingRow } from "./SettingsControls";
+import UiIcon from "../UiIcon";
+import { SettingsNavigationContext } from "./SettingsNavigationContext";
+import type { ExtensionsDetail } from "./SettingsSectionData";
+import { SettingRow, SettingsToggle } from "./SettingsControls";
 import McpSettings from "./McpSettings";
-import InboundMcpSettings from "./InboundMcpSettings.tsx";
+import InboundMcpSettings from "./InboundMcpSettings";
 import PluginManagerSettings from "./PluginManagerSettings";
 import SkillsSettings from "./SkillsSettings";
-import { PartnerRoles as PartnerRoles } from "../../features/partners/index.ts";
 
-export type ExtensionsTab = "plugins" | "skills" | "partners";
-
-const EXTENSION_TABS: {
-  id: ExtensionsTab;
-  label: string;
-  icon: UiIconName;
-}[] = [
-  { id: "skills", label: "Skill", icon: "book-open" },
-  { id: "plugins", label: "MCP", icon: "cable" },
-  { id: "partners", label: "协作伙伴", icon: "user-round" },
-];
-
-/**
- * Extensions describe instructions, tools and specialist roles, not model connections.
- * Skill/MCP 深链接共享同一组件，页内分段控件支持键盘切换。
- */
 export default function ExtensionsSettings({
   registry,
   onFeedback,
-  defaultTab,
+  detail,
+  onDetailChange,
 }: {
   registry: SkillRegistry;
   onFeedback: (message: string) => void;
-  defaultTab?: ExtensionsTab;
+  detail?: ExtensionsDetail;
+  onDetailChange: (detail?: ExtensionsDetail) => void;
 }) {
-  const [tab, setTab] = useState<ExtensionsTab | "canvas" | undefined>(
-    defaultTab,
-  );
   const { busy } = useContext(SettingsNavigationContext);
 
-  if (!tab)
+  if (!detail)
     return (
-      <div className="pen-settings-groups" data-pencil-node="I9rjj">
+      <div className="extensions-settings-overview" data-pencil-node="I9rjj">
+        <header className="extensions-settings-heading">
+          <h2 className="settings-page-title" id="settings-section-title">
+            扩展与工具
+          </h2>
+          <button
+            type="button"
+            className="settings-info-hint-trigger"
+            aria-label="配置 MCP 连接"
+            data-pencil-node="azFyg"
+            data-kk-action="settings.extensions.mcp"
+            onClick={() => onDetailChange("mcp")}
+          >
+            <UiIcon name="link" size={18} />
+          </button>
+        </header>
+        <p className="settings-section-intro">
+          只连接你信任的扩展，授权范围在连接前确认。
+        </p>
         <section className="pen-settings-group">
           <h3>扩展管理</h3>
           <SettingRow
             id="extensions-skills"
-            title="Skills"
+            title="技能"
             description="管理指令与能力包。"
           >
             <button
               type="button"
               className="settings-action secondary"
-              onClick={() => setTab("skills")}
+              data-kk-action="settings.extensions.skills"
+              onClick={() => onDetailChange("skills")}
             >
-              管理 Skills
+              管理技能
             </button>
           </SettingRow>
           <SettingRow
             id="extensions-plugins"
             title="插件"
-            description="查看已安装插件与授权范围。"
+            description="管理已添加服务、连接设置与工具权限。"
           >
             <button
               type="button"
               className="settings-action secondary"
-              onClick={() => setTab("canvas")}
+              data-kk-action="settings.extensions.plugins"
+              onClick={() => onDetailChange("plugins")}
             >
               管理插件
-            </button>
-          </SettingRow>
-          <SettingRow
-            id="extensions-mcp"
-            title="MCP 服务"
-            description="填写服务配置后手动测试连接。"
-          >
-            <button
-              type="button"
-              className="settings-action secondary"
-              onClick={() => setTab("plugins")}
-            >
-              管理服务
             </button>
           </SettingRow>
         </section>
         <section className="pen-settings-group">
           <h3>权限</h3>
           <SettingRow
-            id="extensions-grants"
-            title="插件权限"
-            description="按插件查看授权范围。"
+            id="extensions-confirm"
+            title="运行前询问"
+            description="敏感操作始终需要明确授权。"
           >
-            <button
-              type="button"
-              className="settings-action secondary"
-              onClick={() => setTab("canvas")}
-            >
-              查看权限
-            </button>
+            <SettingsToggle
+              id="extensions-confirm"
+              checked
+              disabledReason="工具调用始终需要确认。"
+            />
           </SettingRow>
         </section>
       </div>
     );
 
-  const back = (
-    <button
-      type="button"
-      className="settings-action secondary shortcut-back"
-      disabled={busy}
-      onClick={() => setTab(undefined)}
-    >
-      返回扩展管理
-    </button>
-  );
-  if (tab === "canvas")
-    return (
-      <div className="settings-detail-stack">
-        {back}
-        <PluginManagerSettings onFeedback={onFeedback} />
-      </div>
-    );
-
   return (
-    <div className="settings-extensions">
-      {back}
-      <div
-        className="settings-ext-tabs"
-        role="tablist"
-        aria-label="Skill、MCP 与协作伙伴"
+    <div className="settings-detail-stack">
+      <h2 className="settings-page-title" id="settings-section-title">
+        扩展与工具
+      </h2>
+      <button
+        type="button"
+        className="settings-action secondary shortcut-back"
+        data-kk-action="settings.extensions.back"
+        disabled={busy}
+        onClick={() => onDetailChange(undefined)}
       >
-        {EXTENSION_TABS.map((item, index) => {
-          return (
+        返回扩展管理
+      </button>
+      {detail === "skills" && (
+        <>
+          <h3 className="settings-detail-label">技能管理</h3>
+          <SkillsSettings registry={registry} />
+        </>
+      )}
+      {detail === "plugins" && (
+        <>
+          <SettingRow
+            id="extensions-mcp"
+            title="MCP 连接与权限"
+            description="管理工具服务、连接状态与授权范围。"
+          >
             <button
-              key={item.id}
               type="button"
-              role="tab"
-              id={`settings-ext-tab-${item.id}`}
-              aria-controls="settings-ext-panel"
-              aria-selected={tab === item.id}
-              tabIndex={tab === item.id ? 0 : -1}
-              className={`settings-ext-tab${tab === item.id ? " is-active" : ""}`}
+              className="settings-action secondary"
+              data-kk-action="settings.plugins.mcp"
               disabled={busy}
-              title={busy ? "扩展操作进行中，完成后可切换" : undefined}
-              onClick={() => {
-                if (!busy) setTab(item.id);
-              }}
-              onKeyDown={(event) => {
-                if (busy) return;
-                const count = EXTENSION_TABS.length;
-                const next =
-                  event.key === "Home"
-                    ? 0
-                    : event.key === "End"
-                      ? count - 1
-                      : event.key === "ArrowRight"
-                        ? (index + 1) % count
-                        : event.key === "ArrowLeft"
-                          ? (index + count - 1) % count
-                          : -1;
-                if (next < 0) return;
-                event.preventDefault();
-                event.stopPropagation();
-                setTab(EXTENSION_TABS[next].id);
-                const buttons =
-                  event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
-                    "[role='tab']",
-                  );
-                buttons?.item(next)?.focus();
-              }}
+              onClick={() => onDetailChange("mcp")}
             >
-              <UiIcon name={item.icon} size={16} />
-              <span>{item.label}</span>
+              连接设置
             </button>
-          );
-        })}
-      </div>
-
-      <div
-        id="settings-ext-panel"
-        role="tabpanel"
-        aria-labelledby={`settings-ext-tab-${tab}`}
-      >
-        {tab === "plugins" && (
-          <div className="settings-detail-stack">
-            <McpSettings onFeedback={onFeedback} />
-            <InboundMcpSettings />
-            <h3 className="settings-detail-label">画布插件</h3>
-            <p className="settings-network-activity">
-              在画布「添加节点 › 插件」中使用已启用插件；下方管理画布扩展。
-            </p>
-            <PluginManagerSettings onFeedback={onFeedback} />
-          </div>
-        )}
-        {tab === "skills" && <SkillsSettings registry={registry} />}
-        {tab === "partners" && <PartnerRoles onStatus={onFeedback} />}
-      </div>
+          </SettingRow>
+          <PluginManagerSettings onFeedback={onFeedback} />
+        </>
+      )}
+      {detail === "mcp" && (
+        <>
+          <h3 className="settings-detail-label">MCP 服务</h3>
+          <McpSettings onFeedback={onFeedback} />
+          <InboundMcpSettings />
+        </>
+      )}
     </div>
   );
 }

@@ -7,11 +7,16 @@
   min-height: 156px;
   padding: 12px;
   border: 0;
-  box-shadow: inset 0 0 0 1px var(--border-default);
   border-radius: var(--kk-radius-panel);
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+.reference-composer.creation-composer:not([data-desktop-image-composer]) {
+  box-shadow: inset 0 0 0 1px var(--border-default);
+}
+.reference-composer.creation-composer[data-desktop-image-composer] {
+  background: var(--kk-bg-input);
 }
 .reference-composer.video-composer {
   top: 240px;

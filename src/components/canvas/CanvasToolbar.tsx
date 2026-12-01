@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { isTauri } from "@tauri-apps/api/core";
 import ToolbarIcon from "./ToolbarIcon";
 import type { CanvasTool } from "./useCanvasPointer";
 import { useDismissible } from "../useDismissible";
@@ -207,7 +208,7 @@ export default function CanvasToolbar({
         aria-expanded={popup === "save"}
         onClick={(event) => toggle("save", event.currentTarget)}
       >
-        <ToolbarIcon name="favorite" />
+        <ToolbarIcon name={isTauri() ? "tag" : "favorite"} />
       </button>
       {popup === "save" && (
         <div className="canvas-save-menu" role="menu" aria-label="喜欢与标签">

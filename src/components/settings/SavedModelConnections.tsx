@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   isProviderGenerationVerified,
   type ProviderConnection,
@@ -6,10 +6,7 @@ import {
 import { providerChannel } from "../../domain/modelChannels";
 import { Badge, Button } from "../ui";
 import UiIcon from "../UiIcon";
-import {
-  ApiBillingReadings,
-  CodexUsageReadings,
-} from "./ProviderUsageReadings";
+import { ApiBillingReadings } from "./ProviderUsageReadings";
 import { canReadProviderBilling } from "../../integrations/providers/providerBilling.ts";
 import {
   catalogForConnection,
@@ -45,14 +42,14 @@ function connectionStatus(connection: ProviderConnection) {
 export default function SavedModelConnections({
   connections,
   active,
-  showCodexUsage,
+  agentCard,
   onAdd,
   onConfigure,
   onModels,
 }: {
   connections: readonly ProviderConnection[];
   active: boolean;
-  showCodexUsage: boolean;
+  agentCard: ReactNode;
   onAdd: () => void;
   onConfigure: (connection: ProviderConnection) => void;
   onModels: (id?: string) => void;
@@ -68,20 +65,29 @@ export default function SavedModelConnections({
         >
           连接与供应商
         </h2>
-        <Button heightTier="40px" variant="primary" onClick={onAdd}>
-          添加供应商
+        <Button
+          heightTier="40px"
+          data-kk-action="settings.providers.models"
+          onClick={() => onModels()}
+        >
+          模型管理
+        </Button>
+        <Button
+          heightTier="40px"
+          variant="primary"
+          data-kk-action="settings.providers.add"
+          onClick={onAdd}
+        >
+          添加连接
         </Button>
       </div>
+      <p>主 Agent 与供应商连接分开管理。</p>
+      {agentCard}
       <div className="saved-connections-heading">
         <h3 id="saved-provider-list-title">
           供应商{" "}
-          <span className="saved-provider-count">
-            {connections.length + Number(showCodexUsage)}
-          </span>
+          <span className="saved-provider-count">{connections.length}</span>
         </h3>
-        <Button heightTier="40px" onClick={() => onModels()}>
-          查看模型
-        </Button>
       </div>
       <ul
         className="saved-connections-list"
@@ -116,7 +122,9 @@ export default function SavedModelConnections({
                 </span>
                 <div className="saved-connection-label">
                   <div className="saved-connection-name">
-                    <strong>{connection.displayName}</strong>
+                    <strong title={connection.displayName}>
+                      {connection.displayName}
+                    </strong>
                     <Badge variant="neutral">{CHANNEL_LABELS[channel]}</Badge>
                   </div>
                   <small>
@@ -139,6 +147,7 @@ export default function SavedModelConnections({
                 </div>
                 <Button
                   heightTier="40px"
+                  data-kk-action="settings.providers.configure"
                   onClick={() => onConfigure(connection)}
                 >
                   配置
@@ -147,6 +156,7 @@ export default function SavedModelConnections({
                   heightTier="40px"
                   variant="ghost"
                   prefixIcon="ellipsis"
+                  data-kk-action="settings.providers.more"
                   aria-label={`更多操作：${connection.displayName}`}
                   aria-expanded={expanded === connection.id}
                   onClick={() =>
@@ -158,7 +168,10 @@ export default function SavedModelConnections({
               </div>
               {expanded === connection.id && (
                 <div className="saved-connection-more">
-                  <Button onClick={() => onModels(connection.id)}>
+                  <Button
+                    data-kk-action="settings.providers.connection-models"
+                    onClick={() => onModels(connection.id)}
+                  >
                     查看此连接的模型
                   </Button>
                 </div>
@@ -166,22 +179,6 @@ export default function SavedModelConnections({
             </li>
           );
         })}
-        {showCodexUsage && (
-          <li data-channel="codex-account">
-            <div className="saved-connection-row">
-              <span className="provider-row-icon" aria-hidden="true">
-                <UiIcon name="user-round" size={20} />
-              </span>
-              <div className="saved-connection-label">
-                <div className="saved-connection-name">
-                  <strong>当前 Codex 账号</strong>
-                  <Badge variant="neutral">登录账号</Badge>
-                </div>
-                <CodexUsageReadings />
-              </div>
-            </div>
-          </li>
-        )}
       </ul>
     </section>
   );

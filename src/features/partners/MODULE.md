@@ -4,7 +4,7 @@
 
 ## 定位
 
-定义多阶段创作编排中的人类协作伙伴角色（策划、提示词、参考、审核等）元数据与指令模板，并提供设置/扩展页的角色展示组件。
+定义多阶段创作编排中的人类协作伙伴角色（策划、提示词、参考、审核等）元数据与指令模板，并保留归档的角色展示组件。
 
 ## 对外接口
 
@@ -18,7 +18,8 @@
 
 ## 当前状态
 
-- 2026-11-05：隶属 FEAT-030（`PARTIAL`），已接入 `SkillsPage.tsx` 与 `ExtensionsSettings.tsx`。
+- 2026-12-01：按 `kk-design.pen` `99 · 归档`（`YTzsZ`）撤下扩展与设置界面的「协作伙伴」分类，保留角色数据与指令模板。
+- 2026-11-05：隶属 FEAT-030（`PARTIAL`），已接入 `ExtensionsSettings.tsx`。
 - 2026-11-11：模块独立记忆卡初始化，内部仅 3 个文件，边界清晰稳定。
 
 ## 决策与坑
@@ -29,4 +30,3 @@
 ## 参考
 
 - 功能卡：`docs/features/feat-030-agent-orchestration.md`
-- 消费方：`src/components/SkillsPage.tsx`、`src/components/settings/ExtensionsSettings.tsx`

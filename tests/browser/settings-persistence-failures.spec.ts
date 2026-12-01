@@ -92,9 +92,9 @@ test("插件停用保存失败保留运行态和原记录，重试成功后重�
       ),
     )
     .toBe(1);
-  await openSettingsSection(page, "扩展与 MCP");
+  await openSettingsSection(page, "扩展与工具");
   const dialog = page.getByRole("region", { name: "设置", exact: true });
-  await dialog.getByRole("button", { name: "管理服务", exact: true }).tap();
+  await dialog.getByRole("button", { name: "管理插件", exact: true }).tap();
   const before = await page.evaluate(() =>
     localStorage.getItem("canvas-plugins"),
   );
@@ -135,8 +135,8 @@ test("插件停用保存失败保留运行态和原记录，重试成功后重�
     ),
   ).toBe(0);
   await page.reload();
-  await openSettingsSection(page, "扩展与 MCP");
-  await dialog.getByRole("button", { name: "管理服务", exact: true }).tap();
+  await openSettingsSection(page, "扩展与工具");
+  await dialog.getByRole("button", { name: "管理插件", exact: true }).tap();
   await expect(
     dialog.getByRole("switch", { name: "启用 Persist fixture", exact: true }),
   ).toHaveAttribute("aria-checked", "false");
@@ -147,9 +147,9 @@ test("损坏插件记录不导致设置崩溃，也不被随包插件覆盖", as
     localStorage.setItem("canvas-plugins", "[null]"),
   );
   await page.goto("/");
-  await openSettingsSection(page, "扩展与 MCP");
+  await openSettingsSection(page, "扩展与工具");
   const dialog = page.getByRole("region", { name: "设置", exact: true });
-  await dialog.getByRole("button", { name: "管理服务", exact: true }).tap();
+  await dialog.getByRole("button", { name: "管理插件", exact: true }).tap();
   await expect(dialog.getByRole("alert")).toContainText("原记录保留");
   expect(
     await page.evaluate(() => localStorage.getItem("canvas-plugins")),

@@ -244111,7 +244111,7 @@
                       "type": "frame",
                       "id": "pq1ir",
                       "name": "配置助手与添加服务 / 可见交互对照",
-                      "context": "验收：S2十三个面板标题末尾链接均打开同一受控输入框并绑定各自范围；S3标题无链接；先服务商，自定义才显示AI/手动两卡，目录服务商直接密钥表单。取消保留非敏感草稿；密钥不进入提示词。实际点击/AI/保存/测试未实现验证。",
+                      "context": "设计交互：统一添加连接入口 RLd83；账号摘要 ee2p7 首屏展示主Agent身份/连接/额度；下方保留API自定义分流、表单和配置助手对照。M8cau 明确点击结果、返回与门禁；状态示例不是当前真实账号数据，运行未验证。",
                       "width": "fill_container",
                       "layout": "vertical",
                       "gap": 20,
@@ -244127,7 +244127,7 @@
                           "id": "A3iU2q",
                           "name": "配置助手与添加服务 / 标题",
                           "fill": "$kk-text",
-                          "content": "配置助手与添加服务 · 可见交互对照",
+                          "content": "连接与账号 · 点击链路、状态与表单对照",
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-section-title-size",
                           "fontWeight": "600"
@@ -244139,7 +244139,7 @@
                           "fill": "$kk-muted",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "上排为添加服务三种状态，下排为两种配置助手入口。",
+                          "content": "先核对点击规则与三种账号状态，再看 API 分流与配置助手样例；不是三个互不关联的新建入口。",
                           "lineHeight": 1.5,
                           "fontFamily": "$kk-font",
                           "fontSize": "$kk-help-size",
@@ -245029,8 +245029,129 @@
                               "id": "jGPGL",
                               "name": "三种账号首屏状态对照",
                               "width": "fill_container",
-                              "height": "fit_content(0)",
-                              "gap": "$kk-space-5"
+                              "gap": "$kk-space-5",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "u0ZISs",
+                                  "name": "01 · 未连接，不能推断“未登录”",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": "$kk-space-3",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "xtpyi",
+                                      "name": "01 · 未连接，不能推断“未登录”标题",
+                                      "fill": "$kk-text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "01 · 未连接，不能推断“未登录”",
+                                      "lineHeight": "$kk-section-title-line",
+                                      "fontFamily": "$kk-font",
+                                      "fontSize": "$kk-page-title-size",
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "id": "RMPN1",
+                                      "type": "ref",
+                                      "ref": "xwfhh",
+                                      "name": "账号首页示例 / 01 · 未连接，不能推断“未登录”",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "V2Ohmy/K5Uyt": {
+                                          "enabled": false
+                                        },
+                                        "V2Ohmy/T38bOh": {
+                                          "content": "本机 Codex · 身份待读取"
+                                        },
+                                        "V2Ohmy/RGBPG": {
+                                          "content": "主 Agent：未连接 · 登录状态待读取"
+                                        },
+                                        "V2Ohmy/VYewX": {
+                                          "content": "额度：连接主 Agent 后读取",
+                                          "fill": "$kk-muted"
+                                        },
+                                        "V2Ohmy/lY9Bc": {
+                                          "content": "先进入连接管理；添加供应商 API 不会自动登录主 Agent。"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "zo1GP",
+                                  "name": "02 · 已连接，额度未知不是零",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": "$kk-space-3",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "CXeFl",
+                                      "name": "02 · 已连接，额度未知不是零标题",
+                                      "fill": "$kk-text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "02 · 已连接，额度未知不是零",
+                                      "lineHeight": "$kk-section-title-line",
+                                      "fontFamily": "$kk-font",
+                                      "fontSize": "$kk-page-title-size",
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "id": "LraZF",
+                                      "type": "ref",
+                                      "ref": "xwfhh",
+                                      "name": "账号首页示例 / 02 · 已连接，额度未知不是零",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "V2Ohmy/RGBPG": {
+                                          "content": "主 Agent：已连接"
+                                        },
+                                        "V2Ohmy/VYewX": {
+                                          "content": "额度：暂时无法读取",
+                                          "fill": "$kk-muted"
+                                        },
+                                        "V2Ohmy/lY9Bc": {
+                                          "content": "额度读取失败不改变登录状态，可点击“刷新额度”重试。"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "V5N1j",
+                                  "name": "03 · 已连接，但额度已经耗尽",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": "$kk-space-3",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "OgPPS",
+                                      "name": "03 · 已连接，但额度已经耗尽标题",
+                                      "fill": "$kk-text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "03 · 已连接，但额度已经耗尽",
+                                      "lineHeight": "$kk-section-title-line",
+                                      "fontFamily": "$kk-font",
+                                      "fontSize": "$kk-page-title-size",
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "id": "pJHnD",
+                                      "type": "ref",
+                                      "ref": "xwfhh",
+                                      "name": "账号首页示例 / 03 · 已连接，但额度已经耗尽",
+                                      "width": "fill_container"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },

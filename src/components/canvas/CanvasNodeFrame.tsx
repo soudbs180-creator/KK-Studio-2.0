@@ -77,6 +77,7 @@ export default function CanvasNodeFrame({
       data-body-height={body.height / layout.width}
       data-node-id={id}
       data-kind={item.kind}
+      data-image-ready={(item.kind === "image" && hasContent) || undefined}
       data-media-card={(!item.plugin && !item.comfyWorkflow) || undefined}
       data-card-color={item.canvasPresentation?.color}
       data-locked={locked || undefined}

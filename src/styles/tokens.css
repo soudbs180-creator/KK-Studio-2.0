@@ -65,10 +65,13 @@
   --kk-dimension-64: 4rem; /* Pencil fKree */
   --kk-dimension-432: 27rem; /* Pencil desktop preview */
   --kk-dimension-816: 51rem; /* Pencil zi6T6 */
+  --kk-dimension-700: 700px; /* Pencil bSz37 */
   --kk-dimension-42: 42px;
   --kk-dimension-48: 48px;
   --kk-dimension-68: 68px;
   --kk-dimension-72: 72px;
+  --kk-dimension-96: 96px; /* Pen zR4RG */
+  --kk-dimension-132: 132px; /* Pen rUJCR */
   --kk-dimension-240: 15rem; /* Pencil P6nNl */
   --kk-dimension-360: 360px;
   --kk-dimension-736: 736px;
@@ -325,6 +328,16 @@
   --kk-extensions-page-width: 1200px;
   --kk-settings-general-shell-height: 674px;
   --kk-settings-general-shell-width: 816px; /* Pen hgib1 */
+  --kk-settings-desktop-shell-height: 752px; /* Pen gsYD1 */
+  --kk-settings-desktop-provider-height: 784px; /* Pen bZnbY */
+  --kk-settings-desktop-top: 48px;
+  --kk-settings-desktop-left: 20px;
+  --kk-settings-desktop-provider-top: 78px;
+  --kk-settings-desktop-provider-nav: 224px;
+  --kk-extensions-settings-gap: 32px; /* Pen I9rjj */
+  --kk-extensions-layout-gap: 20px;
+  --kk-extensions-library-tab-width: 116px;
+  --kk-extensions-plugin-card-min-height: 151px;
   --kk-asset-manager-width: 900px; /* Pen j7FfuS */
   --kk-asset-manager-height: 696px; /* Pen j7FfuS */
   --kk-asset-card-cover-w: 140px; /* Pen QdLdX/PMu2B */
@@ -609,6 +622,9 @@
   --kk-sidebar-project-title-line: var(--kk-line-body);
   --kk-sidebar-row-gap: var(--kk-space-2);
   --kk-sidebar-stack-h: var(--kk-sidebar-desktop-stack-h);
+  --kk-sidebar-nav-stack-h: calc(
+    4 * var(--kk-sidebar-row-h) + 3 * var(--kk-sidebar-row-gap)
+  );
   --kk-sidebar-label-font: var(--kk-font-body);
   --kk-sidebar-label-line: var(--kk-line-body);
   --kk-sidebar-label-weight: var(--kk-font-weight-body);
@@ -816,6 +832,13 @@
   --kk-home-layout-section-gap: var(--kk-space-5);
   --kk-home-layout-hero-gap: var(--kk-control-tab-px);
   --kk-home-layout-shell-inset: var(--kk-space-3);
+  --kk-home-update-height: var(--kk-dimension-96);
+  --kk-home-update-cover: var(--kk-dimension-132);
+  --kk-home-update-title-weight: var(--kk-weight-semibold);
+  --kk-home-update-font: var(--kk-font-caption);
+  --kk-home-update-gap: var(--kk-space-4);
+  --kk-home-update-copy-gap: var(--kk-space-2);
+  --kk-home-update-radius: var(--kk-radius-lg);
   --kk-home-titlebar-inset: var(--kk-layout-gutter-sm);
   --kk-home-titlebar-brand-width: var(--kk-dimension-68);
   --kk-home-titlebar-brand-gap: var(--kk-control-h-md);
@@ -970,6 +993,9 @@
   /* Registered task workbench shell; selection cards are content, not standard buttons. */
   --kk-task-workbench-width: 1480px;
   --kk-task-workbench-height: 792px; /* Pencil Zbjui */
+  --kk-task-detail-width: var(--kk-dimension-816);
+  --kk-task-detail-height: var(--kk-dimension-700);
+  --kk-task-detail-top: var(--kk-dimension-48);
   --kk-task-workbench-header-height: var(--kk-dimension-52); /* Pencil l9BMu */
   --kk-task-workbench-header-inset: var(--kk-layout-gutter-sm);
   --kk-task-status-group-gap: var(--kk-space-2);

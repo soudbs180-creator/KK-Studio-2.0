@@ -75,9 +75,10 @@ export const SETTINGS_SECTIONS: SettingsSectionItem[] = [
   },
   {
     id: "extensions",
-    label: "扩展与 MCP",
+    label: "扩展与工具",
     icon: "mcp",
-    description: "只连接你信任的扩展，授权范围在连接前确认。",
+    description:
+      "只连接你信任的扩展，授权范围在连接前确认。可管理技能、插件和 MCP。",
   },
   {
     id: "network",
@@ -177,10 +178,12 @@ export function getVisibleSettingsNavGroups(
     .filter((group) => group.items.length > 0);
 }
 
+export type ExtensionsDetail = "plugins" | "mcp" | "skills";
+
 export interface ResolvedSettingsRoute {
   section: SettingsSection;
   generalDetail?: "updates" | "advanced";
-  extensionsTab?: "plugins" | "skills" | "partners";
+  extensionsDetail?: ExtensionsDetail;
   modelMethod?: ModelAccessChannel;
   unavailableNotice?: string;
 }
@@ -217,10 +220,10 @@ const STATIC_ROUTE_TARGETS: Record<string, ResolvedSettingsRoute> = {
   local: { section: "providers", modelMethod: "local" },
   partners: { section: "providers" },
   codex: { section: "providers" },
-  mcp: { section: "extensions", extensionsTab: "plugins" },
-  plugins: { section: "extensions", extensionsTab: "plugins" },
-  skill: { section: "extensions", extensionsTab: "skills" },
-  skills: { section: "extensions", extensionsTab: "skills" },
+  mcp: { section: "extensions", extensionsDetail: "mcp" },
+  plugins: { section: "extensions", extensionsDetail: "plugins" },
+  skill: { section: "extensions", extensionsDetail: "skills" },
+  skills: { section: "extensions", extensionsDetail: "skills" },
 };
 
 function resolveGatedAccountOrUsage(

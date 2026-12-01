@@ -194,6 +194,7 @@ export const FEATURE_ENTRIES = {
   skillsOnlineCatalog: { enabled: false, entry: null },
   connectorRemote: { enabled: false, entry: null },
   taskWorkbenchPlanner: { enabled: true, entry: "tasks/plan" },
+  kvisVisualInputs: { enabled: false, entry: "tasks/visual-inputs" },
   taskWorkbenchExport: { enabled: false, entry: "tasks/export" },
   taskWorkbenchShare: { enabled: false, entry: "tasks/export/share" },
   platformQuotaMode: { enabled: false, entry: null },

@@ -111,7 +111,9 @@
 .canvas-hud .task-list-wrapper:has(.task-panel) {
   z-index: var(--kk-z-dropdown);
 }
-.canvas-hud .task-button {
+.canvas-hud
+  :where(.task-list-wrapper:not([data-compact-badge]))
+  > .task-button {
   width: 93px;
   min-width: 93px;
   height: 30px;
@@ -202,12 +204,14 @@
   gap: 0;
   border-radius: 8px;
 }
-.canvas-hud .task-list-wrapper {
+.canvas-hud .task-list-wrapper:not(:where([data-compact-badge])) {
   /* Centering a 30px task capsule in the 31.109px Figma HUD row yields a
      fractional 0.0545px drift in Chromium; cancel that subpixel remainder. */
   margin-top: -0.07px;
 }
-.canvas-hud .task-button {
+.canvas-hud
+  :where(.task-list-wrapper:not([data-compact-badge]))
+  > .task-button {
   /* Chromium rounds layout coordinates to 1/64px; this keeps the source
      y=67px edge exact after centering beside the 31.109px nav capsule. */
   transform: translateY(-0.015625px);
@@ -547,15 +551,35 @@
   max-width: 160px;
   flex-shrink: 1;
 }
+.canvas .task-list-wrapper[data-compact-badge] {
+  display: flex;
+  align-items: center;
+  gap: var(--kk-workspace-gap);
+  padding: calc(var(--kk-workspace-small-gap) / 2);
+  border-radius: var(--kk-task-trigger-radius);
+  background: var(--kk-raised);
+}
 .canvas .canvas-hud .project-task-status {
   height: var(--kk-control-h-md);
-  padding: 0 12px;
   align-items: center;
   flex-wrap: nowrap;
   overflow: hidden;
-  border: 1px solid var(--kk-border-default);
   border-radius: var(--kk-task-trigger-radius);
+}
+.canvas .canvas-hud .project-task-status:not(:where([data-compact-badge] *)) {
+  padding: 0 12px;
+  border: 1px solid var(--kk-border-default);
   background: var(--kk-bg-input);
+}
+.canvas .task-list-wrapper[data-compact-badge] .project-task-status {
+  padding-inline: var(--kk-workspace-gap);
+  font-size: var(--kk-task-trigger-font);
+  border: 0;
+  background: transparent;
+}
+.canvas .task-list-wrapper[data-compact-badge] .project-save-state {
+  min-width: calc(var(--kk-task-trigger-h) + var(--kk-workspace-pad));
+  text-align: center;
 }
 .canvas .canvas-hud .project-task-status > * {
   overflow: hidden;
@@ -591,12 +615,9 @@
 .canvas .canvas-hud .task-button {
   position: relative;
   border: 0;
-  box-shadow: inset 0 0 0 var(--kk-border-width) var(--kk-border-default);
-  width: auto;
   min-width: 0;
   height: var(--kk-task-trigger-h);
   min-height: var(--kk-task-trigger-h);
-  padding-inline: var(--kk-workspace-row-gap);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -604,6 +625,19 @@
   border-radius: var(--kk-task-trigger-radius);
   font-size: var(--kk-task-trigger-font);
   line-height: var(--kk-task-trigger-line);
+}
+.canvas
+  .canvas-hud
+  .task-list-wrapper:not([data-compact-badge])
+  > .task-button {
+  width: auto;
+  padding-inline: var(--kk-workspace-row-gap);
+  box-shadow: inset 0 0 0 var(--kk-border-width) var(--kk-border-default);
+}
+.canvas .canvas-hud .task-list-wrapper[data-compact-badge] > .task-button {
+  width: var(--kk-task-trigger-h);
+  padding-inline: 0;
+  background: transparent;
 }
 .canvas .canvas-hud .task-button .ui-icon {
   width: var(--kk-task-trigger-icon);
@@ -633,7 +667,10 @@
   height: 28px;
 }
 @container canvas-hud (max-width: 760px) {
-  .canvas .canvas-hud .task-button {
+  .canvas
+    .canvas-hud
+    .task-list-wrapper:not([data-compact-badge])
+    > .task-button {
     width: 44px;
     min-width: 44px;
   }

@@ -167,6 +167,12 @@ export default function PluginManagerSettings({
                 {record.enabled ? " · 已启用" : " · 已停用"}
               </span>
               {record.description && <p>{record.description}</p>}
+              {record.manifest && (
+                <p>
+                  授权范围：
+                  {record.grantedPermissions?.join("、") || "未授予额外权限"}
+                </p>
+              )}
             </div>
             <div className="plugin-manager-actions">
               <button

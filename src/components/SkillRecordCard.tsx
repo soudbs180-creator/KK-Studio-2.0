@@ -6,6 +6,7 @@ import type { SkillRecord, SkillRegistry } from "../features/skills/index.ts";
 
 export default function SkillRecordCard({
   record,
+  cover,
   registry,
   onApply,
   onEdit,
@@ -13,6 +14,7 @@ export default function SkillRecordCard({
   onStatus,
 }: {
   record: SkillRecord;
+  cover?: string;
   registry: SkillRegistry;
   onApply?: (record: SkillRecord) => string | void;
   onEdit: (record: SkillRecord) => void;
@@ -29,6 +31,15 @@ export default function SkillRecordCard({
   useDismissible(menuOpen, menu, closeMenu, trigger);
   return (
     <article className="catalog-card skill-record-row" data-pencil-node="RhDiZ">
+      {cover && (
+        <div className="skill-gallery-cover">
+          <img
+            src={`/design/pen/skill-cover-${cover}-1x.png`}
+            srcSet={`/design/pen/skill-cover-${cover}-2x.png 2x`}
+            alt=""
+          />
+        </div>
+      )}
       <div className="skill-card-head">
         <div className="skill-card-title-group">
           <strong>{record.manifest.name}</strong>

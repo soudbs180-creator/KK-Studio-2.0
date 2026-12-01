@@ -3,6 +3,7 @@ import type { SettingsPreferences } from "../../domain/settings";
 import {
   SETTINGS_SECTIONS,
   getSettingsTier,
+  type ExtensionsDetail,
   type SettingsSection,
 } from "./SettingsSectionData";
 import ConnectionSettings from "./ConnectionSettings";
@@ -14,7 +15,7 @@ import PlansSettings from "./PlansSettings";
 import StorageOverview from "./StorageOverview";
 import PreferencesBackup from "./PreferencesBackup";
 import type { SkillRegistry } from "../../features/skills/index.ts";
-import ExtensionsSettings, { type ExtensionsTab } from "./ExtensionsSettings";
+import ExtensionsSettings from "./ExtensionsSettings";
 import ShortcutsPanel from "../ShortcutsPanel";
 import type { LocalWorkflowAccess } from "./LocalWorkflowSettings";
 import SettingsScopeBar from "./SettingsScopeBar";
@@ -33,7 +34,8 @@ interface SettingsSectionsProps {
   projects: readonly CreationProject[];
   activeProject?: CreationProject;
   registry: SkillRegistry;
-  extensionsTab?: ExtensionsTab;
+  extensionsDetail?: ExtensionsDetail;
+  onExtensionsDetailChange: (detail?: ExtensionsDetail) => void;
   initialModelMethod?: ModelAccessChannel;
   workflows: LocalWorkflowAccess;
 }
@@ -50,26 +52,28 @@ export default function SettingsSections({
   projects,
   activeProject,
   registry,
-  extensionsTab,
+  extensionsDetail,
+  onExtensionsDetailChange,
   initialModelMethod,
   workflows,
 }: SettingsSectionsProps) {
   const item = SETTINGS_SECTIONS.find((entry) => entry.id === section);
+  const usesStandardTitle = section !== "providers" && section !== "extensions";
   return (
     <div hidden={!active} data-settings-tier={getSettingsTier(section)}>
-      {active && section !== "providers" && (
+      {active && usesStandardTitle && (
         <div className="settings-page-title-row">
           <h2 className="settings-page-title" id="settings-section-title">
             {item?.label}
           </h2>
         </div>
       )}
-      {active && section !== "providers" && item?.description && (
+      {active && usesStandardTitle && item?.description && (
         <p className="settings-section-intro settings-page-description">
           {item.description}
         </p>
       )}
-      {active && section !== "providers" && (
+      {active && usesStandardTitle && (
         <SettingsScopeBar
           section={section}
           projectName={activeProject?.name}
@@ -81,7 +85,8 @@ export default function SettingsSections({
           <ExtensionsSettings
             registry={registry}
             onFeedback={onFeedback}
-            defaultTab={extensionsTab}
+            detail={extensionsDetail}
+            onDetailChange={onExtensionsDetailChange}
           />
         ) : (
           <ConnectionSettings

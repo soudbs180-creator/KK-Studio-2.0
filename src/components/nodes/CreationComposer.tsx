@@ -2,6 +2,7 @@ import {
   DirectorControlAnchor,
   useNodeDirectorBridge,
 } from "./DirectorConsole.tsx";
+import { isTauri } from "@tauri-apps/api/core";
 import { useMenuDismiss } from "./useCreationMenuDismiss.ts";
 import type { ModelSelection } from "../../features/models/index.ts";
 import {
@@ -30,20 +31,11 @@ import CanvasComposerShell from "../canvas/CanvasComposerShell";
 import "../../styles/reference-composer.css";
 import { useCanvasImageGeneration } from "../../features/creation/index.ts";
 import { composerReportedHeight } from "../canvas/composerLayout";
-import TokenizedComposerInput from "../composer/TokenizedComposerInput.tsx";
-import { useCanvasOperations } from "../../runtime/canvasCommandRuntime.tsx";
-function defaultCanvasParameters(video: boolean): CanvasParameters {
-  return {
-    ratio: video ? "16:9" : "1:1",
-    quality: video ? "720p" : "1K",
-    duration: video ? "4" : "7",
-    count: video ? "1" : "8",
-    soundEnabled: false,
-  };
-}
-function resolveMaxGenerationCount(usesCodex: boolean, max?: number): number {
-  return usesCodex ? 4 : Math.min(8, max ?? 8);
-}
+import CanvasComposerInput from "./CanvasComposerInput.tsx";
+import {
+  defaultCanvasParameters,
+  resolveMaxGenerationCount,
+} from "./nodeComposerParameters";
 interface CreationComposerProps {
   nodeId?: string;
   footer?: ReactNode;
@@ -87,13 +79,13 @@ export default function CreationComposer(props: CreationComposerProps) {
     onParametersChange,
   } = props;
   const video = kind === "video";
-  const canvasOperations = useCanvasOperations();
+  const desktopImage = !video && isTauri();
   const label = video ? "视频" : "图片";
   const [prompt, setPrompt] = useState("");
   const [model, setModel] = useState(modelCapabilities(kind)[0].id);
   const [menu, setMenu] = useState("");
   const [localParameters, setLocalParameters] = useState<CanvasParameters>(() =>
-    defaultCanvasParameters(video),
+    defaultCanvasParameters(video, desktopImage),
   );
   const activeParams = parameters ?? localParameters;
   useNodeDirectorBridge(
@@ -142,11 +134,16 @@ export default function CreationComposer(props: CreationComposerProps) {
   useMenuDismiss(ref, menu, setMenu);
   if (!selected) return null;
   const currentPrompt = props.prompt ?? prompt;
+  const changePrompt = (value: string) => {
+    setPrompt(value);
+    onPromptChange(value);
+  };
   return (
     <CanvasComposerShell
       ref={attach}
       className={`creation-composer reference-composer ${video ? "video-composer" : ""} ${expanded ? "expanded" : ""}`}
       data-testid={`${kind}-composer`}
+      data-desktop-image-composer={desktopImage || undefined}
       onPointerDown={(e) => e.stopPropagation()}
       onWheel={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
@@ -161,10 +158,12 @@ export default function CreationComposer(props: CreationComposerProps) {
         setMenu("");
       }}
     >
-      <ComposerActions
-        expanded={expanded}
-        onToggleExpanded={() => setExpanded(!expanded)}
-      />
+      {!desktopImage && (
+        <ComposerActions
+          expanded={expanded}
+          onToggleExpanded={() => setExpanded(!expanded)}
+        />
+      )}
       <ReferenceStrip
         video={video}
         disabled={busy}
@@ -175,40 +174,17 @@ export default function CreationComposer(props: CreationComposerProps) {
         onRemove={onRemoveReference}
         onSwapVideoFrames={video ? onSwapReferenceFrames : undefined}
       />
-      <TokenizedComposerInput
+      <CanvasComposerInput
         disabled={busy}
         ariaLabel={`${label}提示词`}
         maxLength={video ? 7500 : 4000}
         value={currentPrompt}
-        onChange={(value) => {
-          setPrompt(value);
-          onPromptChange(value);
-        }}
-        referenceEntries={references
-          .filter((ref) => ref.assetId)
-          .map((ref) => ({
-            id: ref.assetId!,
-            assetId: ref.assetId,
-            name: ref.title,
-            slot: ref.slot,
-          }))}
-        onReferenceSlotChange={(assetId, referenceSlot) => {
-          const state = canvasOperations?.getState();
-          const reference = references.find((ref) => ref.assetId === assetId);
-          const edge = state?.canvas.edges.find(
-            (edge) => edge.id === reference?.id,
-          );
-          if (edge)
-            void canvasOperations?.executeOperation({
-              op: "update_card",
-              payload: { id: edge.source, patch: { referenceSlot } },
-            });
-        }}
-        onRemoveReference={(assetId) => {
-          const ref = references.find((ref) => ref.assetId === assetId);
-          if (ref?.id) onRemoveReference?.(ref.id);
-        }}
-        placeholder="描述你想要生成的内容"
+        onChange={changePrompt}
+        references={references}
+        onRemoveReference={onRemoveReference}
+        placeholder={
+          desktopImage ? "描述要生成的图片内容" : "描述你想要生成的内容"
+        }
       />
       <div className="creation-controls">
         <button
@@ -241,13 +217,15 @@ export default function CreationComposer(props: CreationComposerProps) {
           }}
           onConfigure={onConfigure}
         />
-        <DirectorControlAnchor
-          busy={busy}
-          open={menu === "director"}
-          value={activeParams.optics}
-          onToggle={() => setMenu(menu === "director" ? "" : "director")}
-          onChange={(optics) => updateParameters({ optics })}
-        />
+        {!desktopImage && (
+          <DirectorControlAnchor
+            busy={busy}
+            open={menu === "director"}
+            value={activeParams.optics}
+            onToggle={() => setMenu(menu === "director" ? "" : "director")}
+            onChange={(optics) => updateParameters({ optics })}
+          />
+        )}
         <CreationParameterControl
           disabled={busy}
           kind={kind}
@@ -257,14 +235,17 @@ export default function CreationComposer(props: CreationComposerProps) {
           onToggle={() => setMenu(menu === "params" ? "" : "params")}
           onChange={updateParameters}
           onModelChange={onModelChange}
+          showOptics={desktopImage}
         />
-        <span className="control-spacer" />
-        <CreationSoundButton
-          video={video}
-          soundEnabled={soundEnabled}
-          disabled={busy}
-          onToggle={() => updateParameters({ soundEnabled: !soundEnabled })}
-        />
+        {!desktopImage && <span className="control-spacer" />}
+        {!desktopImage && (
+          <CreationSoundButton
+            video={video}
+            soundEnabled={soundEnabled}
+            disabled={busy}
+            onToggle={() => updateParameters({ soundEnabled: !soundEnabled })}
+          />
+        )}
         <GenerationCount
           disabled={busy}
           maxCount={resolveMaxGenerationCount(
@@ -276,9 +257,15 @@ export default function CreationComposer(props: CreationComposerProps) {
           onToggle={() => setMenu(menu === "count" ? "" : "count")}
           onChange={(count) => updateParameters({ count })}
         />
+        {desktopImage && <span className="control-spacer" />}
         <GenerationAction
           generation={generation}
           label={label}
+          voiceDraft={
+            desktopImage
+              ? { prompt: currentPrompt, update: changePrompt }
+              : undefined
+          }
           onRun={() => {
             setMenu("");
             const copies = Number(count);

@@ -942,6 +942,9 @@
 /* Pencil Qq6DS and cmpf_3z, with extra rows growing for references or wrapped actions. */
 .conversation-panel .chat-composer {
   --chat-composer-text-height: var(--kk-chat-composer-direct-text-height);
+  --chat-composer-background: var(--kk-bg-elevated);
+  --chat-composer-border: var(--kk-border-control);
+  --chat-composer-corner: var(--kk-chat-composer-radius);
   view-transition-name: composer-box;
   box-sizing: border-box;
   width: 100%;
@@ -950,14 +953,28 @@
   margin: 0;
   padding: calc(var(--kk-chat-composer-padding) - var(--kk-border-width));
   gap: var(--kk-chat-composer-gap);
-  border: var(--kk-border-width) solid var(--kk-border-control);
-  border-radius: var(--kk-chat-composer-radius);
-  background: var(--kk-bg-elevated);
+  border: var(--kk-border-width) solid var(--chat-composer-border);
+  border-radius: var(--chat-composer-corner);
+  background: var(--chat-composer-background);
 }
 
 .conversation-panel:not(:has(.agent-conversation-start))
-  .chat-composer[data-chat-composer="agent"] {
+  .chat-composer[data-chat-composer="agent"]:not([data-desktop-composer]) {
   --chat-composer-text-height: var(--kk-chat-composer-agent-text-height);
+}
+
+.conversation-panel .chat-composer[data-desktop-composer] {
+  --chat-composer-background: var(--kk-bg-input);
+  --chat-composer-border: transparent;
+  --chat-composer-corner: var(--kk-panel-radius);
+}
+
+.conversation-composer-notice {
+  margin: var(--kk-space-2) 0 0;
+  color: var(--kk-text-secondary);
+  font-size: var(--kk-canvas-view-font);
+  line-height: var(--kk-canvas-view-line);
+  text-align: center;
 }
 
 .conversation-panel .chat-composer .composer-textarea {

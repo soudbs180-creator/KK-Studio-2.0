@@ -91,10 +91,12 @@ export default function DirectorConsole({
   value,
   onChange,
   onCapture,
+  embedded = false,
 }: {
   value?: CameraOptics;
   onChange: (value?: CameraOptics) => void;
   onCapture?: (value: CameraOptics) => void;
+  embedded?: boolean;
 }) {
   const optics = base(value);
   const projectId = useContext(CanvasImageCommandContext)?.projectId;
@@ -120,7 +122,8 @@ export default function DirectorConsole({
   return (
     <div
       className="director-console"
-      role="dialog"
+      data-embedded={embedded || undefined}
+      role={embedded ? "region" : "dialog"}
       aria-label="镜头与导演控制台"
     >
       <p className="director-title">导演机位与光学</p>

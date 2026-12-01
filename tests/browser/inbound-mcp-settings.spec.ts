@@ -69,8 +69,10 @@ for (const width of [320, 390]) {
           },
         });
       });
-      await openSettingsSection(page, "扩展与 MCP");
-      await page.getByRole("button", { name: "管理服务", exact: true }).click();
+      await openSettingsSection(page, "扩展与工具");
+      await page
+        .getByRole("button", { name: "配置 MCP 连接", exact: true })
+        .click();
       const section = page.getByRole("region", {
         name: "入站 MCP",
         exact: true,

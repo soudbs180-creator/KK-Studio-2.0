@@ -26,7 +26,7 @@
 - FEAT-043 PARTIAL。场景 JSON、分层与 PNG。合成节点先持久化再发布，来源随项目恢复（ADR-052）。
 - `canvasPlugin` 注册 `canvas.decompose-image`，调用注入的拆层 Port。`mergeImageDecomposition` 合并已归档的图层。生产宿主装配待接。
 - Pen A/B 双输入沿用现有画布边。
-- Pen：先验 04 整页。首图预留输入，上传保中心。窄窗同屏、触控44。
+- Pen `H4PEvk` 同状态验整页；Desktop `z9RB4A` 合并任务与保存，图片操作栏避开输入。
 - `file` 节点复用素材仓与项目包。
 
 ## 决策与坑（≤10 条，提炼长期有效的设计约束）

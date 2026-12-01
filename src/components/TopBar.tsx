@@ -127,8 +127,12 @@ export default function TopBar({
     窗口: [
       { text: "展开 / 收起侧边栏", action: onToggleSidebar },
       { text: "展开 / 收起对话", action: onToggleChat },
+      { text: "任务工作台", action: () => onOpen("tasks") },
     ],
-    帮助: [{ text: "使用说明", action: () => onOpen("help") }],
+    帮助: [
+      { text: "使用说明", action: () => onOpen("help") },
+      { text: "快捷按键", action: () => onOpen("shortcuts") },
+    ],
   };
   return (
     <header

@@ -158,6 +158,7 @@ export default function StartComposer({
         }}
       >
         <ComposerTextarea
+          id="start-creation-prompt"
           aria-label="创作提示词"
           value={draft.prompt}
           onChange={(event) => {

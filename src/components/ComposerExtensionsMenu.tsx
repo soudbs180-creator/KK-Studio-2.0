@@ -11,13 +11,12 @@ export default function ComposerExtensionsMenu({
   onApplySkill?: (record: SkillRecord) => void;
   onOpen: (id: string) => void;
 }) {
-  const [section, setSection] = useState<"skill" | "plugin" | "agent">("skill");
+  const [section, setSection] = useState<"skill" | "plugin">("skill");
   const instanceId = useId().replace(/:/g, "");
   const sectionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const sections = [
     ["skill", "Skill"],
     ["plugin", "MCP"],
-    ["agent", "协作伙伴"],
   ] as const;
   const available = skills.filter(
     (record) => record.installed && record.enabled,
@@ -116,18 +115,6 @@ export default function ComposerExtensionsMenu({
               onClick={() => onOpen("settings/mcp")}
             >
               管理 MCP 工具
-            </button>
-          </>
-        )}
-        {section === "agent" && (
-          <>
-            <p>选择策划、生成或审查等任务角色，在模型菜单选择执行模型。</p>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => onOpen("skills/partners")}
-            >
-              选择协作角色
             </button>
           </>
         )}

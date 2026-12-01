@@ -53,12 +53,16 @@ export interface AgentActionButtonProps {
   onResume: () => void;
   className?: string;
   "aria-label"?: string;
+  holdToRecord?: { start: () => void; stop: () => void; recording: boolean };
 }
 
 // ---------------------------------------------------------------------------
 // Mock Harness 1: Component Rendering Harness
 // ---------------------------------------------------------------------------
-async function createActionComponentHarness() {
+async function createActionComponentHarness(timers?: {
+  setTimeout: (callback: () => void) => number;
+  clearTimeout: (id: number) => void;
+}) {
   const componentPath = new URL(
     "../../src/components/AgentActionButton.tsx",
     import.meta.url,
@@ -108,6 +112,7 @@ async function createActionComponentHarness() {
 
   runInNewContext(compiled.outputText, {
     exports,
+    window: timers,
     require: (name: string) => {
       if (name in modules) return modules[name];
       if (name.endsWith(".css")) return {};
@@ -121,6 +126,51 @@ async function createActionComponentHarness() {
     return { tree, html };
   };
 }
+
+test("holding the send control records once and releasing never sends the draft", async () => {
+  let pending: (() => void) | undefined;
+  const render = await createActionComponentHarness({
+    setTimeout: (callback) => {
+      pending = callback;
+      return 1;
+    },
+    clearTimeout: () => {
+      pending = undefined;
+    },
+  });
+  const actions: string[] = [];
+  const { tree } = render({
+    state: "idle",
+    hasDraft: true,
+    onSend: () => actions.push("send"),
+    onPause: () => {},
+    onResume: () => {},
+    holdToRecord: {
+      recording: false,
+      start: () => actions.push("start"),
+      stop: () => actions.push("stop"),
+    },
+  });
+  const button = tree.props as {
+    onPointerDown: (event: { button: number; isPrimary: boolean }) => void;
+    onPointerUp: () => void;
+    onPointerLeave: () => void;
+    onClick: (event: { detail: number; preventDefault: () => void }) => void;
+  };
+  const press = { button: 0, isPrimary: true };
+  const click = { detail: 1, preventDefault: () => {} };
+  button.onPointerDown(press);
+  assert.ok(pending);
+  pending();
+  button.onPointerUp();
+  button.onPointerLeave();
+  button.onClick(click);
+  assert.deepEqual(actions, ["start", "stop"]);
+  button.onPointerDown(press);
+  button.onPointerUp();
+  button.onClick(click);
+  assert.deepEqual(actions, ["start", "stop", "send"]);
+});
 
 // Helper to find clickable button element in tree
 function findButton(

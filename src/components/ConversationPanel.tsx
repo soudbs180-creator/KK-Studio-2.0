@@ -207,6 +207,7 @@ export default function ConversationPanel({
       />
       <ConversationComposerRegion
         key={draftKey}
+        showUsageNotice={!overlay}
         agent={agent}
         draftKey={draftKey}
         draftState={agentDraftState}

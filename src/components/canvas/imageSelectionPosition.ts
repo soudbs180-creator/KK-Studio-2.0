@@ -1,5 +1,17 @@
 import { surfaceScale, toSurfacePoint } from "./canvasSurface";
 
+export function imageToolbarAnchorTop(element: HTMLElement) {
+  const node = element.closest("[data-canvas-node]");
+  const caption = node?.querySelector(".canvas-card-header, .image-caption");
+  const upload = node?.querySelector(".upload-image")?.getBoundingClientRect();
+  const top = element.getBoundingClientRect().top;
+  return Math.min(
+    top,
+    caption?.getBoundingClientRect().top ?? top,
+    upload?.height ? upload.top : top,
+  );
+}
+
 /** Keep screen-sized actions centered on their card within the canvas. */
 export function getImageSelectionPosition(
   element: HTMLElement,
@@ -57,12 +69,8 @@ export function getImageSelectionPosition(
   );
   const safeTop = obstructionBottom + gap;
 
-  const anchorTop = Math.min(
-    card.top,
-    caption?.top ?? card.top,
-    upload?.height ? upload.top : card.top,
-  );
   const node = element.closest<HTMLElement>("[data-canvas-node]");
+  const anchorTop = imageToolbarAnchorTop(element);
   const nodeBox = node?.getBoundingClientRect();
   const anchorBottom = Math.max(
     card.bottom,

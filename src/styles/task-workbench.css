@@ -15,6 +15,17 @@
   background: var(--bg-surface);
   color: var(--text-primary);
 }
+.workspace-panel-host:has(> .workspace-panel[data-view="task-detail"]) {
+  background: transparent;
+}
+.workspace-panel[data-view="task-detail"] {
+  padding: var(--kk-task-detail-top) var(--kk-task-workbench-header-inset)
+    var(--kk-task-workbench-header-inset);
+}
+.workspace-panel[data-view="task-detail"] .task-workbench {
+  width: min(var(--kk-task-detail-width), 100%);
+  height: min(var(--kk-task-detail-height), 100%);
+}
 .generation-privacy-notice {
   max-width: 900px;
   margin: 12px auto 0;

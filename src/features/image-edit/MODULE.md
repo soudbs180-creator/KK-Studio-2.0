@@ -21,7 +21,7 @@
 ## 当前状态
 
 - 手机页复用桌面编辑器，320/390 裁剪/回退/副本已验；真实回图待验。
-- 2026-12-01 UI-05：灯箱 `PTZpR` + 对比 `c77VI`/`o1nBa`；冒烟 `ui-05-lightbox-compare.spec.ts`。
+- UI-05：灯箱 `PTZpR`/`pr_4p` 支持空白退出，保留画布视图、选中和重绘草稿；回归 `ui-05-lightbox-compare.spec.ts`。
 - 2026-11-03：扩图/高清/图层拆分 Desktop ComfyUI `REAL`；局部重绘（FEAT-035）`PARTIAL`。
 - 2026-11：`gridSplit`/`archiveGridSplit`/`GridSplitPlannerPort` 落地；模块卡待统一 `PluginManifest`。
 

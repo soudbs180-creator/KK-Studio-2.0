@@ -1,4 +1,5 @@
 import ReferenceReplacementAction from "./ReferenceReplacementAction.tsx";
+import { isTauri } from "@tauri-apps/api/core";
 import { useState, type RefObject } from "react";
 import type { CreationDraft } from "../features/creation/index.ts";
 import type { ModelSelection } from "../features/models/index.ts";
@@ -9,6 +10,7 @@ import AgentComposer from "./AgentComposer";
 import ConversationComposer from "./ConversationComposer";
 
 export default function ConversationComposerRegion({
+  showUsageNotice,
   agent,
   draftKey,
   draftState,
@@ -43,6 +45,7 @@ export default function ConversationComposerRegion({
   onVoiceStatus,
   voiceSessionKey,
 }: {
+  showUsageNotice: boolean;
   agent?: AgentConversationProps;
   draftKey: string;
   draftState: AgentDraftState;
@@ -153,6 +156,11 @@ export default function ConversationComposerRegion({
           />
         }
       />
+      {isTauri() && showUsageNotice && (
+        <p className="conversation-composer-notice" data-pencil-node="cmpf_5c">
+          请合法使用，避免侵权。AI 可能出错，请核查重要信息。
+        </p>
+      )}
     </>
   );
 }

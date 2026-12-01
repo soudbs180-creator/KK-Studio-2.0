@@ -46,77 +46,60 @@ test("窄屏设置分类逐行展示，并保留触屏命中区", async ({ page 
   );
 });
 
-test("Skill、MCP、协作伙伴标签可用方向键切换并显示对应内容", async ({
-  page,
-}) => {
+test("扩展管理按钮均可用键盘打开对应详情", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
-  await page
-    .getByRole("navigation", { name: "设置分类" })
-    .getByRole("button", { name: "扩展与 MCP", exact: true })
-    .click();
-  await page.getByRole("button", { name: "管理 Skills", exact: true }).click();
-  const tabs = page.getByRole("tablist", { name: "Skill、MCP 与协作伙伴" });
-  const skills = tabs.getByRole("tab", { name: /Skill/ });
-  const partners = tabs.getByRole("tab", { name: /伙伴/ });
-  await skills.click();
-  await skills.press("ArrowRight");
-  const mcp = tabs.getByRole("tab", { name: /MCP/ });
-  await expect(mcp).toBeFocused();
-  await mcp.press("ArrowRight");
-  await expect(partners).toBeFocused();
-  await expect(partners).toHaveAttribute("aria-selected", "true");
-  await expect(
-    page.getByRole("region", { name: "设置" }).getByRole("tabpanel"),
-  ).toContainText("策划伙伴");
+  await openSettingsSection(page, "扩展与工具");
+  for (const [name, heading] of [
+    ["管理插件", "已安装插件"],
+    ["配置 MCP 连接", "MCP 服务"],
+  ]) {
+    const entry = page.getByRole("button", { name, exact: true });
+    await entry.focus();
+    await entry.press("Enter");
+    await expect(
+      page.getByRole("heading", { name: heading, exact: true }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "返回扩展管理" }).click();
+  }
 });
 
-test("手机扩展标签保持单行和触屏命中区", async ({ page }) => {
+test("手机扩展管理按钮保留触屏命中区", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await openSettingsSection(page, "扩展与 MCP");
-  await page.getByRole("button", { name: "管理 Skills", exact: true }).click();
-  const tabs = page.getByRole("tablist", { name: "Skill、MCP 与协作伙伴" });
-  const bounds = (await tabs.boundingBox())!;
-  for (const tab of await tabs.getByRole("tab").all()) {
-    const box = (await tab.boundingBox())!;
-    expect(box.height).toBe(40);
-    expect(box.x).toBeGreaterThanOrEqual(bounds.x);
-    expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1);
-    await expect(tab).toHaveCSS("white-space", "nowrap");
+  await openSettingsSection(page, "扩展与工具");
+  for (const name of ["管理技能", "管理插件", "配置 MCP 连接"]) {
+    const entry = page.getByRole("button", { name, exact: true });
+    const box = (await entry.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(32);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
   }
 });
 
 test("Skill 与 MCP 入口归一到扩展，Agent 连接属于模型接入", async ({
   page,
 }) => {
-  async function expectExtensionTab(tab: RegExp) {
+  async function expectExtensionDetail(heading: string) {
     const dialog = page.getByRole("region", { name: "设置" });
     const nav = dialog.getByRole("navigation", { name: "设置分类" });
     await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
     await expect(
-      nav.getByRole("button", { name: "扩展与 MCP", exact: true }),
+      nav.getByRole("button", { name: "扩展与工具", exact: true }),
     ).toHaveAttribute("aria-current", "page");
-    await expect(dialog.getByRole("tab", { name: tab })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+    await expect(
+      dialog.getByRole("heading", { name: heading, exact: true }),
+    ).toBeVisible();
   }
 
-  // Skill catalog connector management keeps the legacy settings/mcp route.
   await page.goto("/");
   await page
     .getByRole("navigation", { name: "主导航" })
     .getByRole("button", { name: "扩展", exact: true })
     .click();
-  await page.getByRole("tab", { name: "MCP", exact: true }).click();
-  await page.getByRole("button", { name: "配置 MCP", exact: true }).click();
-  await expectExtensionTab(/MCP/);
-  await page
-    .getByRole("tablist", { name: "Skill、MCP 与协作伙伴" })
-    .getByRole("tab", { name: /Skill/ })
-    .click();
-  await expectExtensionTab(/Skill/);
+  await page.getByRole("tab", { name: "插件", exact: true }).click();
+  await page.getByRole("button", { name: "查看插件连接", exact: true }).click();
+  await page.getByRole("button", { name: "连接设置", exact: true }).click();
+  await expectExtensionDetail("MCP 服务");
 
   // Canvas plugin management keeps the legacy settings/plugins route.
   await page.getByRole("button", { name: "返回工作区", exact: true }).click();
@@ -135,7 +118,7 @@ test("Skill 与 MCP 入口归一到扩展，Agent 连接属于模型接入", asy
     .getByRole("menu", { name: "扩展" })
     .getByRole("menuitem", { name: "管理画布插件" })
     .click();
-  await expectExtensionTab(/MCP/);
+  await expectExtensionDetail("已安装插件");
 
   // The Agent panel opens model access rather than specialist task roles.
   await page.getByRole("button", { name: "返回工作区", exact: true }).click();

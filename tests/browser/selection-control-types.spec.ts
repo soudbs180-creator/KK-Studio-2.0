@@ -235,7 +235,7 @@ test("素材库选择保留容器底色且没有标题下划线，辅助控件�
   );
 });
 
-test("扩展标题靠左按内容排列，单一下划线随点击和缩放保持居中", async ({
+test("扩展一级双页签按 Pen 并排，选中块随点击和缩放保持居中", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
@@ -247,7 +247,7 @@ test("扩展标题靠左按内容排列，单一下划线随点击和缩放保�
   const tabs = page.getByRole("tablist", { name: "扩展分类", exact: true });
   const buttons = tabs.getByRole("tab");
   const line = tabs.getByTestId("sliding-pill-indicator");
-  await expect(buttons).toHaveText(["技能", "插件", "MCP", "协作伙伴"]);
+  await expect(buttons).toHaveText(["技能", "插件"]);
   for (const width of [1920, 1280]) {
     await page.setViewportSize({ width, height: 1080 });
     const boxes = await buttons.evaluateAll((elements) =>
@@ -264,11 +264,11 @@ test("扩展标题靠左按内容排列，单一下划线随点击和缩放保�
       }),
     );
     for (let i = 0; i < boxes.length; i++) {
-      expect(boxes[i].width - boxes[i].text).toBeCloseTo(16, 0);
-      if (i) expect(boxes[i].left - boxes[i - 1].right).toBeCloseTo(8, 0);
+      expect(boxes[i].width).toBeCloseTo(116, 0);
+      if (i) expect(boxes[i].left - boxes[i - 1].right).toBeCloseTo(4, 0);
     }
-    expect(boxes[3].right - boxes[0].left).toBeLessThan(220);
-    for (const index of [0, 2, 3, 1]) {
+    expect(boxes[1].right - boxes[0].left).toBeCloseTo(236, 0);
+    for (const index of [0, 1, 0]) {
       await buttons.nth(index).click();
       await expect(buttons.nth(index)).toHaveAttribute("aria-selected", "true");
       await expect(line).toHaveCount(1);
@@ -276,7 +276,7 @@ test("扩展标题靠左按内容排列，单一下划线随点击和缩放保�
       await expect
         .poll(async () => Math.round((await line.boundingBox())!.width))
         .toBe(Math.round(selectedBox.width));
-      await expect(line).toHaveCSS("height", "32px");
+      await expect(line).toHaveCSS("height", "36px");
       await expect
         .poll(async () => {
           const selected = await buttons.nth(index).boundingBox();

@@ -32,7 +32,7 @@ const card = z
   .object({
     blueprint: blueprintNodeSchema.optional(),
     id,
-    kind: z.enum(["text", "image", "video", "audio"]),
+    kind: z.enum(["text", "image", "video", "audio", "file"]),
     title: z.string().min(1).max(160),
     description: z.string().max(500).default(""),
     prompt: z.string().max(4000).optional(),

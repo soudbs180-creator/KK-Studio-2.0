@@ -7,12 +7,12 @@
 
 ## 用户可见入口
 
-- 技能页内“连接器目录”（ConnectorCatalog），列表仍显示“未安装 · Prototype”。
+- Desktop 扩展页的「插件」内可查看已安装插件和插件工具服务目录。自定义插件打开设置中的插件管理，目录的连接设置打开 MCP 服务详情。
 - 画布“添加节点”菜单新增「插件」分组：html / markdown / sticky-note / svg 内置插件默认启用。
 
 ## 代码位置
 
-- 连接器目录（未合并）：`src/components/ConnectorCatalog.tsx`（硬编码 `CONNECTORS` 清单）
+- 插件工具服务目录：`src/components/ConnectorCatalog.tsx`（静态 `CONNECTORS` 清单，连接状态在设置中的 MCP 服务详情查看）
 - 画布插件系统（已接入，vendor/canvas-plugins 移植）：
   - `src/features/plugins/`（pluginTypes/pluginRuntime/nodeRegistry/pluginStore/pluginLoader）
   - 渲染：`src/components/nodes/PluginNode.tsx`、`src/styles/plugin-nodes.css`

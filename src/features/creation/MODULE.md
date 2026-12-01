@@ -25,7 +25,7 @@
 ## 当前状态
 
 - Web 批次共享连接冷却，分段回写；成本回执入任务流（拒冲突报价）。
-- FEAT-031 九态 PARTIAL；UI-10 本版：`j1zGwg`+`TaskStatusGroup`（`ts_grp_e`/`comp_tstat_1`）+`YOARo`/`Zbjui`，冒烟 `task-status-group.spec.ts`。
+- FEAT-031 九态 PARTIAL。Desktop `j1zGwg` 点任务卡在画布内打开 `plYPI`，保留对话和重试选中。
 - FEAT-002/003/015/016 多为 PARTIAL，FEAT-014 REAL；快照 v3 与旧聊天 READ_ONLY 边界已固定。
 
 ## 决策与坑

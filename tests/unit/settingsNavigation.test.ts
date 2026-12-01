@@ -16,7 +16,7 @@ test("settings categories have distinct responsibilities and no duplicate menu e
     [
       ["偏好", ["通用设置", "快捷键管理"]],
       ["账户", ["个人资料", "套餐与用量"]],
-      ["工作空间", ["模型接入", "记忆管理", "扩展与 MCP"]],
+      ["工作空间", ["模型接入", "记忆管理", "扩展与工具"]],
       ["系统与安全", ["网络与代理", "数据与存储", "安全与隐私", "软件更新"]],
     ],
   );
@@ -88,12 +88,12 @@ test("legacy local and extension links reach the appropriate consolidated sectio
   for (const route of ["mcp", "plugins"])
     assert.deepEqual(resolveSettingsRoute(route), {
       section: "extensions",
-      extensionsTab: "plugins",
+      extensionsDetail: route,
     });
   for (const route of ["skill", "skills"])
     assert.deepEqual(resolveSettingsRoute(route), {
       section: "extensions",
-      extensionsTab: "skills",
+      extensionsDetail: "skills",
     });
   for (const route of ["partners", "codex"])
     assert.deepEqual(resolveSettingsRoute(route), { section: "providers" });

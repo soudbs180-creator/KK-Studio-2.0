@@ -1,9 +1,10 @@
 import SkillTemplates from "./SkillTemplates";
-import PluginManagerSettings from "./settings/PluginManagerSettings";
-import { useEffect, useMemo, useRef, useState } from "react";
+import InstalledPluginCatalog from "./InstalledPluginCatalog";
+import { useEffect, useRef, useState } from "react";
 import {
   applySkillInstructions,
   createSkillRegistry,
+  ensureTemplates,
   searchSkillRecords,
   serializeSkill,
   type SkillRecord,
@@ -13,10 +14,7 @@ import SkillEditor from "./SkillEditor";
 import ConnectorCatalog from "./ConnectorCatalog";
 import SkillCollection from "./SkillCollection";
 import SkillPageControls, { type ExtensionView } from "./SkillPageControls";
-import { PartnerRoles as PartnerRoles } from "../features/partners/index.ts";
-import { ensureTemplates } from "../features/skills/index.ts";
 export { ensureTemplates } from "../features/skills/index.ts";
-
 const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
 function downloadSkill(record: SkillRecord, format: "json" | "markdown"): void {
@@ -36,22 +34,28 @@ export default function SkillsPage({
   registry: providedRegistry,
   onApply,
   onOpenMcp,
-  onOpenModels,
-  onApplyPartner,
+  onOpenPlugins,
   defaultView = "skills",
 }: {
   registry?: SkillRegistry;
   onApply?: (record: SkillRecord) => string | void;
   onOpenMcp?: () => void;
-  onOpenModels?: () => void;
-  onApplyPartner?: (instructions: string) => string | void;
-  defaultView?: ExtensionView;
+  onOpenPlugins?: () => void;
+  defaultView?: ExtensionView | "connectors";
 }) {
   const [localRegistry] = useState(createSkillRegistry);
   const registry = providedRegistry ?? localRegistry;
   const [, refresh] = useState(0);
   const [tab, setTab] = useState<"catalog" | "mine">("mine");
-  const [view, setView] = useState<ExtensionView>(defaultView);
+  const [view, setView] = useState<ExtensionView>(
+    defaultView === "connectors" ? "plugins" : defaultView,
+  );
+  const [pluginConnections, setPluginConnections] = useState(
+    defaultView === "connectors",
+  );
+  const [pluginGallery, setPluginGallery] = useState(true);
+  const [skillGallery, setSkillGallery] = useState(true);
+  const showPluginConnections = view === "plugins" && pluginConnections;
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("全部");
   const [status, setStatus] = useState("");
@@ -61,8 +65,13 @@ export default function SkillsPage({
   const fileInput = useRef<HTMLInputElement>(null);
   const importSequence = useRef(0);
   const activeReader = useRef<FileReader | null>(null);
+  function openPluginConnections() {
+    setPluginConnections(true);
+    setQuery("");
+  }
   useEffect(() => {
-    setView(defaultView);
+    setView(defaultView === "connectors" ? "plugins" : defaultView);
+    setPluginConnections(defaultView === "connectors");
     setQuery("");
   }, [defaultView]);
   useEffect(() => {
@@ -91,10 +100,7 @@ export default function SkillsPage({
     [],
   );
   const records = registry.listRecords();
-  const visible = useMemo(
-    () => searchSkillRecords(records, query, category),
-    [records, query, category, tab],
-  );
+  const visible = searchSkillRecords(records, query, category);
   const redraw = (message: string): void => {
     setStatus(message);
     refresh((value) => value + 1);
@@ -153,9 +159,9 @@ export default function SkillsPage({
           ? tab === "mine"
             ? "KYIPR"
             : "H4bPse"
-          : view === "plugins"
-            ? "vMhYV"
-            : undefined
+          : showPluginConnections
+            ? "jomEt"
+            : "vMhYV"
       }
     >
       <div className="extensions-page-content">
@@ -187,7 +193,7 @@ export default function SkillsPage({
               categories={Array.from(
                 new Set(
                   records
-                    .filter((record) => tab === "catalog" || record.installed)
+                    .filter((record) => skillGallery || record.installed)
                     .map((record) => record.manifest.category),
                 ),
               )}
@@ -195,6 +201,7 @@ export default function SkillsPage({
               fileInput={fileInput}
               onView={(next) => {
                 setTab("mine");
+                setPluginConnections(false);
                 setCategory("全部");
                 setView(next);
                 setQuery("");
@@ -203,8 +210,17 @@ export default function SkillsPage({
               onQuery={setQuery}
               onCreate={openCreate}
               onImport={importFile}
+              showGallery={view === "skills" ? skillGallery : pluginGallery}
+              showPluginConnections={showPluginConnections}
+              onShowGallery={(show) => {
+                if (view === "skills") setSkillGallery(show);
+                else setPluginGallery(show);
+                setCategory("全部");
+                setQuery("");
+                setStatus("");
+              }}
               onOpenMcp={onOpenMcp}
-              onOpenModels={onOpenModels}
+              onOpenPlugins={onOpenPlugins}
             />
             <div
               id="extensions-catalog-panel"
@@ -215,6 +231,8 @@ export default function SkillsPage({
                 <>
                   <SkillCollection
                     records={visible}
+                    gallery={skillGallery}
+                    onTopic={setCategory}
                     registry={registry}
                     onApply={onApply}
                     onEdit={(value) => {
@@ -228,6 +246,7 @@ export default function SkillsPage({
                   <button
                     className="ui-button skill-browse"
                     type="button"
+                    data-kk-action="extensions.skill-templates"
                     onClick={() => {
                       setTab("catalog");
                       setStatus("");
@@ -238,20 +257,15 @@ export default function SkillsPage({
                     浏览模板
                   </button>
                 </>
-              ) : view === "plugins" ? (
-                <PluginManagerSettings onFeedback={setStatus} />
-              ) : view === "connectors" ? (
+              ) : showPluginConnections || pluginGallery ? (
                 <ConnectorCatalog
                   query={query}
                   onOpenMcp={onOpenMcp}
-                  onStatus={setStatus}
+                  browse={!showPluginConnections}
+                  onOpenConnections={openPluginConnections}
                 />
               ) : (
-                <PartnerRoles
-                  query={query}
-                  onApply={onApplyPartner}
-                  onStatus={setStatus}
-                />
+                <InstalledPluginCatalog query={query} />
               )}
             </div>
           </>

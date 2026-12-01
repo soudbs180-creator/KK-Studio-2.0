@@ -13,12 +13,13 @@ import ProfileUsagePage from "./ProfileUsagePage";
 import ShortcutsManagementPage from "./ShortcutsManagementPage";
 import SettingsSections from "./SettingsSections";
 import SettingsSidebar from "./SettingsSidebar";
-import type { SettingsSection } from "./SettingsSectionData";
 import {
   DEFAULT_SETTINGS_SECTION,
   getSettingsTier,
   readInitialSettings,
   resolveSettingsRoute,
+  type ExtensionsDetail,
+  type SettingsSection,
 } from "./SettingsSectionData";
 import {
   SettingsNavigationContext,
@@ -26,7 +27,6 @@ import {
   updateSettingsBusyOwners,
 } from "./SettingsNavigationContext";
 import { useConfigActionFeedback } from "./useConfigActionFeedback.ts";
-import type { ExtensionsTab } from "./ExtensionsSettings";
 import type { SaveState } from "../../features/creation/index.ts";
 import type { CreationProject } from "../../features/creation/index.ts";
 import type { SkillRegistry } from "../../features/skills/index.ts";
@@ -78,9 +78,9 @@ export default function SettingsPanel({
   const [modelsMounted, setModelsMounted] = useState(
     resolved.section === "providers",
   );
-  const [extensionsTab, setExtensionsTab] = useState<ExtensionsTab | undefined>(
-    resolved.extensionsTab,
-  );
+  const [extensionsDetail, setExtensionsDetail] = useState<
+    ExtensionsDetail | undefined
+  >(resolved.extensionsDetail);
   const [feedback, setFeedback] = useState({
     message: initial.message,
     error: initial.error,
@@ -145,7 +145,7 @@ export default function SettingsPanel({
       setModelsMounted(true);
       setProvidersVisit((visit) => visit + 1);
     }
-    if (next !== "extensions") setExtensionsTab(undefined);
+    setExtensionsDetail(undefined);
     setFeedback({ message: "", error: false });
   }
 
@@ -178,7 +178,9 @@ export default function SettingsPanel({
         data-pencil-node={
           compactWeb && navigation === "detail" && section === "general"
             ? "V5y4V"
-            : "gsYD1"
+            : section === "providers" && !compactWeb
+              ? "bZnbY"
+              : "gsYD1"
         }
       >
         <div className="settings-phone-navigation">
@@ -254,7 +256,10 @@ export default function SettingsPanel({
               registry={registry}
               workflows={workflows}
               initialModelMethod={resolved.modelMethod}
-              extensionsTab={item === "extensions" ? extensionsTab : undefined}
+              extensionsDetail={
+                item === "extensions" ? extensionsDetail : undefined
+              }
+              onExtensionsDetailChange={setExtensionsDetail}
               onFeedback={(message) => setFeedback({ message, error: false })}
             />
           ))}

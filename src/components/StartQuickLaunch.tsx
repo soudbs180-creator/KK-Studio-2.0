@@ -1,4 +1,5 @@
 import UiIcon from "./UiIcon";
+import BrandLogo from "./BrandLogo";
 import { sidebarProjectItem } from "../features/projects/index.ts";
 import type {
   CreationDraft,
@@ -11,6 +12,23 @@ export interface ScenarioPreset {
   label: string;
   aspectRatio?: string;
   prompt: string;
+}
+
+export function StartBrand() {
+  return (
+    <div className="start-brand" data-pencil-node="cOnNm">
+      <BrandLogo variant="hero" />
+      <h1>KK Design</h1>
+      <p>
+        <span className="start-brand-wide-copy">
+          属于你的多模态 Agent 创作工作台
+        </span>
+        <span className="start-brand-compact-copy">
+          属于你的多模态 Agent 团队
+        </span>
+      </p>
+    </div>
+  );
 }
 
 export const SCENARIO_PRESETS: readonly ScenarioPreset[] = [

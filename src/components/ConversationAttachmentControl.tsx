@@ -15,12 +15,14 @@ export default function ConversationAttachmentControl({
   fileInput,
   onAddFiles,
   voiceButtonRef,
+  voiceAction,
 }: {
   attachmentMenu?: AttachmentMenu;
   attachmentBlocked: boolean;
   fileInput: RefObject<HTMLInputElement>;
   onAddFiles: (files: FileList | null) => void;
   voiceButtonRef: RefObject<HTMLButtonElement>;
+  voiceAction?: { disabled: boolean; title?: string; toggle: () => void };
 }) {
   const attachButtonRef = useRef<HTMLButtonElement>(null);
   const closeAttachmentMenu = () => {
@@ -79,11 +81,14 @@ export default function ConversationAttachmentControl({
             type="button"
             data-pencil-node="loGrs"
             data-kk-action="chat-reference-voice"
-            disabled={voiceButtonRef.current?.disabled ?? true}
-            title={voiceButtonRef.current?.title}
+            disabled={
+              voiceAction?.disabled ?? voiceButtonRef.current?.disabled ?? true
+            }
+            title={voiceAction?.title ?? voiceButtonRef.current?.title}
             onClick={() => {
               closeAttachmentMenu();
-              voiceButtonRef.current?.click();
+              if (voiceAction) voiceAction.toggle();
+              else voiceButtonRef.current?.click();
             }}
           >
             语音转文字

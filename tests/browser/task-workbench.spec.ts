@@ -57,6 +57,14 @@ async function workbench(page: Page) {
   await page.getByRole("button", { name: "打开任务工作台" }).click();
 }
 
+async function openFullWorkspaceAssets(page: Page) {
+  await page.getByRole("button", { name: "资源管理", exact: true }).click();
+  await page
+    .getByTestId("asset-panel")
+    .getByRole("button", { name: "打开完整资产管理", exact: true })
+    .click();
+}
+
 const connectionsKey = "kk-studio-next:provider-connections:v1";
 async function configureBatch(page: Page, concurrencyLimit: number) {
   await configure(page, 5, "dall-e-3");
@@ -402,11 +410,10 @@ test("重试动作遵循活动子任务的输出保护", async ({ page }, info) 
       .click();
     await page.getByRole("button", { name: "打开任务列表" }).click();
     // The running child is outside this filter; the detail still needs all tasks.
-    await page
-      .locator(".task-panel")
-      .getByRole("button", { name: "失败", exact: true })
-      .click();
-    await page
+    const popover = page.getByRole("region", { name: "任务列表", exact: true });
+    await popover.getByRole("button", { name: "异常", exact: true }).click();
+    await expect(popover.locator(".task-card")).toHaveCount(1);
+    await popover
       .getByRole("button", { name: `查看任务 ${parentId}`, exact: true })
       .click();
     const detail = page.getByRole("dialog", { name: "任务详情", exact: true });
@@ -894,11 +901,7 @@ test("相同内容重新导入保持 AI 来源，SHA-256 去重和本地集合�
   await submit(page);
   await page.getByRole("button", { name: "批准并提交" }).click();
   await expect(page.locator(".project-task-succeeded")).toBeVisible();
-  await page.getByRole("button", { name: "文件", exact: true }).click();
-  await page
-    .locator(".menu-popover")
-    .getByRole("button", { name: "资产管理", exact: true })
-    .click();
+  await openFullWorkspaceAssets(page);
   await page
     .getByTestId("asset-panel")
     .locator("input[type=file]")
@@ -950,11 +953,7 @@ test("相同内容重新导入保持 AI 来源，SHA-256 去重和本地集合�
   await page.reload();
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await page.getByRole("button", { name: "新建项目", exact: true }).click();
-  await page.getByRole("button", { name: "文件", exact: true }).click();
-  await page
-    .locator(".menu-popover")
-    .getByRole("button", { name: "资产管理", exact: true })
-    .click();
+  await openFullWorkspaceAssets(page);
   await expect(page.locator(".asset-card")).toHaveCount(0);
   await page.getByLabel("来源筛选").selectOption("collection");
   await expect(page.locator(".asset-card")).toHaveCount(1);

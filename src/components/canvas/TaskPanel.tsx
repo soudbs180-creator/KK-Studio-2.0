@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import UiIcon from "../UiIcon";
 import { useDismissible } from "../useDismissible";
 import type { CreationTask } from "../../features/creation/index.ts";
@@ -50,14 +50,18 @@ export default function TaskPanel({
   tasks = [],
   onCancelTask,
   onRetryTask,
+  compactBadge = false,
+  projectStatus,
 }: {
   onConfigure: () => void;
-  onOpenTasks?: () => void;
+  onOpenTasks?: (placement?: "canvas") => void;
   overview?: TaskOverview;
   onOverviewChange?: (overview: TaskOverview) => void;
   tasks?: CreationTask[];
   onCancelTask?: (taskId: string) => void;
   onRetryTask?: (taskId: string) => void;
+  compactBadge?: boolean;
+  projectStatus?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -86,19 +90,27 @@ export default function TaskPanel({
   return (
     <div
       className="task-list-wrapper"
+      data-compact-badge={compactBadge || undefined}
+      data-pencil-node={compactBadge ? "z9RB4A" : undefined}
       ref={ref}
       onPointerDown={(event) => event.stopPropagation()}
       onWheel={(event) => event.stopPropagation()}
     >
       <button
         className="task-button"
+        data-kk-action="canvas.open-task-panel"
         onClick={() => (open ? dismiss() : setOpen(true))}
         aria-expanded={open}
         aria-label="打开任务列表"
       >
         <UiIcon name="clipboard-list" size={20} />
-        <span>任务列表</span>
+        {!compactBadge && (
+          <span>任务列表{tasks.length > 0 ? ` (${tasks.length})` : ""}</span>
+        )}
       </button>
+      {compactBadge && projectStatus && (
+        <div className="canvas-hud-actions">{projectStatus}</div>
+      )}
       {open && (
         <TaskPanelPopover
           overview={overview}

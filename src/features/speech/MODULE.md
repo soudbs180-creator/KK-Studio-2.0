@@ -8,7 +8,7 @@
 
 ## 对外接口
 
-- 状态机 Hook（`useSpeechInput.ts`）：`useSpeechInput`、`SpeechInputState` 类型。
+- 状态机 Hook（`useSpeechInput.ts`）：`useSpeechInput`、`SpeechInputState` 类型。Desktop 发送控件长按用 `start` / `stop`。
 - UI 组件（`VoiceInputButton.tsx`）：`VoiceInputButton` 默认导出组件。
 
 ## 依赖

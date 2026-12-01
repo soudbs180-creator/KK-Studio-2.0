@@ -133,6 +133,7 @@ const BASE_ICONS = {
   group: Lucide.Group,
   ungroup: Lucide.Ungroup,
   cable: Lucide.Cable,
+  link: Lucide.Link,
   plug: Lucide.Plug,
   unplug: Lucide.Unplug,
   zap: Lucide.Zap,

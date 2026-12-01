@@ -12,6 +12,7 @@ export default function InlineImageOperation({
   title,
   onClose,
   onKeyDown,
+  dismissOnCanvasBackground = false,
   className = "",
   style,
   children,
@@ -20,6 +21,7 @@ export default function InlineImageOperation({
   title: string;
   onClose: () => void;
   onKeyDown?: KeyboardEventHandler<HTMLElement>;
+  dismissOnCanvasBackground?: boolean;
   className?: string;
   style?: CSSProperties;
   children: ReactNode;
@@ -29,6 +31,20 @@ export default function InlineImageOperation({
     `[data-canvas-node][data-node-id="${CSS.escape(sourceId)}"]`,
   );
   const host = source?.closest<HTMLElement>(".canvas");
+  useLayoutEffect(() => {
+    if (!host || !dismissOnCanvasBackground) return;
+    function dismiss(event: PointerEvent) {
+      if (event.button !== 0 || !(event.target instanceof Element)) return;
+      if (event.target !== host && !event.target.matches(".canvas-stage"))
+        return;
+      // Consume this click before the canvas starts a gesture or clears selection.
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+    }
+    host.addEventListener("pointerdown", dismiss, true);
+    return () => host.removeEventListener("pointerdown", dismiss, true);
+  }, [host, dismissOnCanvasBackground, onClose]);
   useLayoutEffect(() => {
     const canvas = host;
     const surface = root.current;

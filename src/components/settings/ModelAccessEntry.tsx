@@ -16,12 +16,13 @@ import type { ProviderConnection } from "../../domain/providerConnections";
 import { providerChannel } from "../../domain/modelChannels";
 import { supportsComfyDevice } from "../../features/comfyui/index.ts";
 import { SettingsNavigationContext } from "./SettingsNavigationContext";
-import { Button } from "../ui";
+import { Badge, Button } from "../ui";
 import SavedModelConnections from "./SavedModelConnections";
 import SavedConnectionModels from "./SavedConnectionModels";
 import AgentConnectionSettings from "./AgentConnectionSettings";
 import { useSettingsNavigationBusy } from "./useSettingsBusy";
 import { agentConnection } from "../../features/agent/index.ts";
+import { CodexUsageReadings } from "./ProviderUsageReadings";
 
 function subscribeConnections(update: () => void) {
   window.addEventListener("kk:provider-connections", update);
@@ -44,6 +45,12 @@ const CHANNEL_ICONS = {
   cli: "terminal",
   local: "hard-drive",
   oauth: "user-round",
+} as const;
+const AGENT_STATUS = {
+  connected: "已连接",
+  connecting: "连接中",
+  disconnected: "未连接",
+  error: "连接异常",
 } as const;
 
 export default function ModelAccessEntry(
@@ -98,8 +105,27 @@ export default function ModelAccessEntry(
     setModelConnectionId(id);
     setPage("models");
   }
-  const hasSuppliers = connections.length > 0 || showCodexUsage;
+  const hasSuppliers = connections.length > 0;
   const chooser = page === "add" || (page === "home" && !hasSuppliers);
+  const agentCard = (
+    <section className="saved-connection-row provider-agent-card">
+      <div className="saved-connection-label">
+        <div className="saved-connection-name">
+          <h3>Codex 登录身份</h3>
+          <Badge variant="neutral">{AGENT_STATUS[agent.status]}</Badge>
+        </div>
+        <p>主 Agent 使用本机 Codex 的登录身份。</p>
+        {showCodexUsage && <CodexUsageReadings />}
+      </div>
+      <Button
+        heightTier="40px"
+        data-kk-action="settings.providers.agent"
+        onClick={() => setPage("agent")}
+      >
+        管理主 Agent
+      </Button>
+    </section>
+  );
   return (
     <>
       {page !== "home" && page !== "editor" && (
@@ -116,7 +142,7 @@ export default function ModelAccessEntry(
         <SavedModelConnections
           active={props.active !== false}
           connections={connections}
-          showCodexUsage={showCodexUsage}
+          agentCard={agentCard}
           onAdd={() => {
             setMethod(undefined);
             setPage("add");
@@ -165,11 +191,14 @@ export default function ModelAccessEntry(
             className="settings-page-title"
             id={props.active ? "settings-section-title" : undefined}
           >
-            {page === "add" ? "添加供应商" : "连接与供应商"}
+            {page === "add" ? "添加连接" : "连接与供应商"}
           </h2>
           <p className="settings-section-intro">
-            选择接入方式，连接你已有的模型或账号。
+            {page === "add"
+              ? "先选连接方式，再填写该方式所需的信息。"
+              : "主 Agent 与供应商连接分开管理。"}
           </p>
+          {page === "home" && agentCard}
           <div
             className="model-entry-options"
             role="group"
@@ -198,17 +227,6 @@ export default function ModelAccessEntry(
             ))}
           </div>
           <small>已保存连接的密钥只用于向该供应商发起请求。</small>
-        </section>
-      )}
-      {page === "home" && (
-        <section className="saved-connection-row provider-agent-card">
-          <div className="saved-connection-label">
-            <h3>Codex 登录身份</h3>
-            <p>主 Agent 使用本机 Codex 的登录身份。</p>
-          </div>
-          <Button heightTier="40px" onClick={() => setPage("agent")}>
-            管理主 Agent
-          </Button>
         </section>
       )}
     </>

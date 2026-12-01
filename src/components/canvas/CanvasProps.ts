@@ -36,7 +36,7 @@ export interface CanvasProps {
   onOpen?: (view: string) => void;
   chatOpen?: boolean;
   onOpenChat: () => void;
-  onOpenTasks?: () => void;
+  onOpenTasks?: (placement?: "canvas") => void;
   taskOverview?: TaskOverview;
   onTaskOverviewChange?: (overview: TaskOverview) => void;
   tasks?: CreationTask[];
