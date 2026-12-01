@@ -63,6 +63,7 @@ function readInitialSettings(): {
 export default function SettingsPanel({
   onClose,
   initialSection = DEFAULT_SETTINGS_SECTION,
+  compactWeb = false,
   saveState = "loading",
   revision = 0,
   flushBeforeSwitch,
@@ -73,6 +74,7 @@ export default function SettingsPanel({
 }: {
   onClose: () => void;
   initialSection?: string;
+  compactWeb?: boolean;
   saveState?: SaveState;
   revision?: number;
   flushBeforeSwitch: () => Promise<void>;
@@ -83,11 +85,9 @@ export default function SettingsPanel({
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const [navigation, setNavigation] = useState<"categories" | "detail">(
-    "detail",
+    compactWeb && !initialSection ? "categories" : "detail",
   );
-  const [busyOwners, setBusyOwners] = useState<ReadonlySet<symbol>>(
-    () => new Set(),
-  );
+  const [busyOwners, setBusyOwners] = useState<ReadonlySet<symbol>>(() => new Set());
   const busy = busyOwners.size > 0;
   const setBusy = useCallback((next: boolean, owner: symbol) => {
     setBusyOwners((current) => updateSettingsBusyOwners(current, next, owner));
@@ -99,9 +99,7 @@ export default function SettingsPanel({
   const [resolved] = useState(() => resolveSettingsRoute(initialSection));
   const [section, setSection] = useState<SettingsSection>(resolved.section);
   const [providersVisit, setProvidersVisit] = useState(0);
-  const [modelsMounted, setModelsMounted] = useState(
-    resolved.section === "providers",
-  );
+  const [modelsMounted, setModelsMounted] = useState(resolved.section === "providers");
   const [extensionsTab, setExtensionsTab] = useState<ExtensionsTab | undefined>(
     resolved.extensionsTab,
   );
@@ -122,8 +120,7 @@ export default function SettingsPanel({
       navigation === "categories"
         ? panelRef.current?.querySelector<HTMLElement>('[aria-current="page"]')
         : panelRef.current?.querySelector<HTMLElement>(".settings-content");
-    if (navigation === "categories")
-      target?.scrollIntoView({ block: "nearest" });
+    if (navigation === "categories") target?.scrollIntoView({ block: "nearest" });
     target?.focus({ preventScroll: true });
   }, [navigation]);
 
@@ -173,6 +170,21 @@ export default function SettingsPanel({
     setFeedback({ message: "", error: false });
   }
 
+  const closeInToolbar = compactWeb && navigation === "detail";
+  const close = (
+    <button
+      type="button"
+      className="settings-close kk-control-box"
+      aria-label="返回工作区"
+      disabled={busy}
+      title={busy ? "连接操作进行中，完成后可关闭" : undefined}
+      onClick={() => !busy && onClose()}
+    >
+      <span>{closeInToolbar ? "关闭" : "返回工作区"}</span>
+      {!closeInToolbar && <UiIcon name="arrow-left" size={16} />}
+    </button>
+  );
+
   return (
     <SettingsNavigationContext.Provider
       value={{ busy, setBusy, providersVisit }}
@@ -188,7 +200,8 @@ export default function SettingsPanel({
       >
         <div className="settings-phone-navigation">
           <Button
-            heightTier="40px"
+            heightTier={compactWeb ? "32px" : "40px"}
+            aria-label="返回设置分类"
             type="button"
             className="settings-action secondary"
             disabled={busy}
@@ -197,12 +210,14 @@ export default function SettingsPanel({
               if (!busy) setNavigation("categories");
             }}
           >
-            返回设置分类
+            {compactWeb ? "返回设置" : "返回设置分类"}
           </Button>
+          {closeInToolbar && close}
         </div>
         <SettingsSidebar
           section={section}
           busy={busy}
+          compactWeb={compactWeb}
           onSelect={selectSection}
         />
 
@@ -218,6 +233,7 @@ export default function SettingsPanel({
               onChange={updatePreferences}
               onNavigate={selectSection}
               generalDetail={resolved.generalDetail}
+              compactWeb={compactWeb}
               onReset={() =>
                 updatePreferences(
                   { ...DEFAULT_SETTINGS },
@@ -259,20 +275,7 @@ export default function SettingsPanel({
           ))}
         </main>
 
-        <button
-          type="button"
-          className="settings-close kk-control-box"
-          aria-label="返回工作区"
-          disabled={busy}
-          title={busy ? "连接操作进行中，完成后可关闭" : undefined}
-          onClick={() => {
-            if (!busy) onClose();
-          }}
-        >
-          <span>返回工作区</span>
-          <UiIcon name="arrow-left" size={16} />
-        </button>
-
+        {!closeInToolbar && close}
         {visibleFeedback.message && (
           <div
             className={`settings-feedback${visibleFeedback.error ? " is-error" : ""}`}

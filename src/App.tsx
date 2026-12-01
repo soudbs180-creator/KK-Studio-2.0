@@ -1224,7 +1224,7 @@ export default function App() {
         openCollectionView(route.routeId, createMissingProject);
         return;
       case "settings":
-        setSettingsSection(detail || "general");
+        setSettingsSection(detail || "");
         break;
     }
     if (route.shell === "page") {
@@ -1951,6 +1951,7 @@ export default function App() {
                     flushBeforeSwitch={persistence.flush}
                     key={settingsSection}
                     initialSection={settingsSection}
+                    compactWeb={sidebar.compact && !isTauri()}
                     saveState={saveState}
                     revision={creation.revision}
                     projects={creation.projects}

@@ -9,25 +9,34 @@ export default function SettingsSidebar({
   section,
   busy,
   onSelect,
+  compactWeb = false,
 }: {
   section: SettingsSection;
   busy: boolean;
   onSelect: (section: SettingsSection) => void;
+  compactWeb?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const needle = query.trim().toLocaleLowerCase();
   const groups = getVisibleSettingsNavGroups()
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) =>
-        `${item.label} ${item.description ?? ""}`
-          .toLocaleLowerCase()
-          .includes(needle),
-      ),
+      items: group.items
+        .map((item) => ({
+          ...item,
+          displayLabel: compactWeb
+            ? (compactLabels[item.id] ?? item.label)
+            : item.label,
+        }))
+        .filter((item) =>
+          `${item.displayLabel} ${item.label} ${item.description ?? ""}`
+            .toLocaleLowerCase()
+            .includes(needle),
+        ),
     }))
     .filter((group) => group.items.length);
   return (
-    <aside className="settings-sidebar" data-pencil-node="BnwUr">
+    <aside className="settings-sidebar" data-pencil-node={compactWeb ? "JoDyB" : "BnwUr"}>
       <h1 id="settings-dialog-title">设置</h1>
       <label className="settings-nav-search">
         <UiIcon name="search" size={16} />
@@ -72,7 +81,7 @@ export default function SettingsSidebar({
                 title={busy ? "连接操作进行中，完成后可切换设置" : undefined}
                 onClick={() => onSelect(item.id)}
               >
-                <span>{item.label}</span>
+                <span>{item.displayLabel}</span>
               </button>
             ))}
           </div>
@@ -82,3 +91,8 @@ export default function SettingsSidebar({
     </aside>
   );
 }
+
+const compactLabels: Partial<Record<SettingsSection, string>> = {
+  shortcuts: "快捷键",
+  extensions: "扩展与工具",
+};

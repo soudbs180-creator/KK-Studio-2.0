@@ -79,6 +79,7 @@ interface GeneralSettingsProps {
   onReset: () => void;
   onNavigate?: (section: SettingsSection) => void;
   generalDetail?: "updates" | "advanced";
+  compactWeb?: boolean;
 }
 
 export default function GeneralSettings({
@@ -87,6 +88,7 @@ export default function GeneralSettings({
   onReset,
   onNavigate,
   generalDetail,
+  compactWeb = false,
 }: GeneralSettingsProps) {
   const [short, setShort] = useState(
     () => window.matchMedia("(max-height: 640px)").matches,
@@ -120,6 +122,9 @@ export default function GeneralSettings({
 
   const showOverview = !short || !group;
   const showSystem = !short || group === "system";
+  const scopeBar = showOverview && (
+    <SettingsScopeBar section="general" onNavigate={onNavigate} />
+  );
 
   return (
     <>
@@ -145,9 +150,11 @@ export default function GeneralSettings({
           <p className="settings-page-intro">
             {short
               ? "常用选项直接修改，其他偏好按组进入。"
-              : "偏好修改后立即生效；保存失败时保留选项并提供重试。"}
+              : compactWeb
+                ? "修改后自动保存并立即生效；保存失败时保留当前选择，方便重试。"
+                : "偏好修改后立即生效；保存失败时保留选项并提供重试。"}
           </p>
-          <SettingsScopeBar section="general" onNavigate={onNavigate} />
+          {!compactWeb && scopeBar}
         </>
       )}
       <div
@@ -155,7 +162,11 @@ export default function GeneralSettings({
         data-pencil-node={resolveGeneralPencilNode(short, group)}
       >
         {showOverview && (
-          <GeneralAppearance preferences={preferences} onChange={onChange} />
+          <GeneralAppearance
+            preferences={preferences}
+            onChange={onChange}
+            compactWeb={compactWeb}
+          />
         )}
         {short && (
           <ShortGroupLinks
@@ -182,7 +193,9 @@ export default function GeneralSettings({
           <SettingRow
             id="floating"
             title="浮岛布局"
-            description="工作区改为浮动卡片"
+            description={compactWeb
+              ? "根据可用空间调整工作区的浮动卡片布局。"
+              : "工作区改为浮动卡片"}
           >
             <SettingsToggle
               id="floating"
@@ -248,6 +261,7 @@ export default function GeneralSettings({
           </p>
         )}
       </div>
+      {compactWeb && scopeBar}
       {(showSystem || generalDetail === "advanced") && (
         <GeneralAdvancedPreferences
           open={generalDetail === "advanced"}

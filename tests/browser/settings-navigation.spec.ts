@@ -4,10 +4,70 @@ import { expandProviderAdvanced } from "./helpers";
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
+test("Pen 窄网页设置先打开分类，通用详情独立滚动", async ({ page }, info) => {
+  await page.goto("/?view=desktop");
+  const tabs = page.getByRole("navigation", { name: "主导航" });
+  const settings = tabs.getByRole("button", { name: "设置", exact: true });
+  await settings.tap();
+  const panel = page.locator(".settings-panel");
+  const nav = panel.getByRole("navigation", { name: "设置分类" });
+  await expect(nav).toBeVisible();
+  await expect(settings).toHaveAttribute("aria-current", "page");
+  expect(await panel.boundingBox()).toEqual({
+    x: 12,
+    y: 12,
+    width: 366,
+    height: 744,
+  });
+  const search = panel.getByRole("searchbox", { name: "搜索设置" });
+  await expect(search).toBeVisible();
+  await expect(nav.getByRole("button", { name: "快捷键", exact: true })).toBeVisible();
+  await expect(nav.getByRole("button", { name: "扩展与工具", exact: true })).toBeVisible();
+  await page.screenshot({ path: info.outputPath("settings-categories.png") });
+  await search.fill("模型");
+  await expect(nav.getByRole("button", { name: "模型接入", exact: true })).toBeVisible();
+  await expect(nav.getByRole("button", { name: "通用设置", exact: true })).toHaveCount(0);
+  await search.clear();
+  await nav.getByRole("button", { name: "通用设置", exact: true }).tap();
+  await expect(panel.getByRole("heading", { name: "通用设置" })).toBeVisible();
+  const content = panel.locator(".settings-content");
+  expect(await content.boundingBox()).toEqual({
+    x: 12,
+    y: 68,
+    width: 366,
+    height: 688,
+  });
+  expect(
+    await panel.getByRole("combobox", { name: "界面语言" }).evaluate(
+      (control) => control.closest(".kk-inline-select")?.getBoundingClientRect().width,
+    ),
+  ).toBe(334);
+  expect(
+    (await panel.getByRole("radiogroup", { name: "主题外观" }).boundingBox())
+      ?.width,
+  ).toBe(334);
+  const theme = panel.getByRole("radio", { name: "跟随系统", exact: true });
+  await theme.check();
+  await expect(theme).toBeChecked();
+  await panel.getByRole("button", { name: "收起设置提示" }).tap();
+  await page.screenshot({ path: info.outputPath("settings-general.png") });
+  await panel.getByRole("button", { name: "返回设置分类" }).tap();
+  await expect(nav).toBeVisible();
+  await nav.getByRole("button", { name: "模型接入", exact: true }).tap();
+  await expect(
+    panel.getByRole("group", { name: "选择接入方式" }).getByRole("button"),
+  ).toHaveCount(4);
+});
+
 async function openApi(page: Page): Promise<void> {
   await page.goto("/");
-  await page.getByRole("button", { name: "打开设置", exact: true }).tap();
-  await page.getByRole("button", { name: "返回设置分类", exact: true }).tap();
+  await page
+    .getByRole("navigation", { name: "主导航" })
+    .getByRole("button", { name: "设置", exact: true })
+    .tap();
+  await expect(
+    page.getByRole("navigation", { name: "设置分类" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "模型接入", exact: true }).tap();
   const methods = page.getByRole("group", { name: "选择接入方式" });
   await expect(methods.getByRole("button")).toHaveCount(4);

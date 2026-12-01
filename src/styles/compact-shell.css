@@ -46,6 +46,109 @@
     box-shadow: inset 0 0 0 var(--kk-border-width) var(--kk-border-subtle);
   }
 
+  /* Pen JoDyB / V5y4V: the settings viewport sits inside the Web shell. */
+  .app[data-host="web"] .workspace-panel[data-view="settings"] {
+    display: grid;
+    place-items: center;
+    background: var(--kk-compact-nav-bg);
+  }
+
+  .app[data-host="web"] .workspace-panel[data-view="settings"] > .settings-panel {
+    width: calc(100% - 2 * var(--kk-compact-shell-inset));
+    height: calc(100% - 2 * var(--kk-compact-shell-inset));
+    box-shadow: inset 0 0 0 var(--kk-border-width) var(--kk-border-subtle);
+  }
+
+  .app[data-host="web"] .workspace-panel .settings-panel[data-navigation] .settings-sidebar {
+    padding: var(--kk-workspace-inset);
+    gap: 0;
+  }
+
+  .app[data-host="web"] .workspace-panel .settings-panel[data-navigation] .settings-sidebar h1 {
+    font-size: var(--kk-role-page-title-size);
+    line-height: var(--kk-role-page-title-line);
+    margin-block-end: var(--kk-layout-gutter-sm);
+  }
+
+  .app[data-host="web"] .workspace-panel .settings-panel[data-navigation] .settings-nav-search {
+    min-height: var(--kk-control-h-lg);
+    margin-block-end: var(--kk-layout-gutter-sm);
+  }
+
+  .app[data-host="web"] .workspace-panel .settings-panel[data-navigation] .settings-nav {
+    gap: calc(var(--kk-workspace-inset) + var(--kk-workspace-small-gap));
+  }
+
+  .app[data-host="web"] .workspace-panel .settings-panel[data-navigation] .settings-nav-item {
+    padding-inline: var(--kk-workspace-row-gap);
+    font-size: var(--kk-settings-row-title-font);
+    line-height: var(--kk-settings-row-title-line);
+  }
+
+  .app[data-host="web"] .workspace-panel .settings-panel[data-navigation="detail"] .settings-phone-navigation {
+    flex: 0 0 calc(var(--kk-control-h-xl) + var(--kk-workspace-row-gap));
+    padding-block: 0;
+    padding-inline-start: var(--kk-workspace-inset);
+  }
+
+  .app[data-host="web"] .workspace-panel .settings-panel .settings-phone-navigation .settings-close {
+    position: static;
+    min-width: var(--kk-control-h-xl);
+    width: auto;
+    height: var(--kk-control-h-md);
+    padding: 0 var(--kk-workspace-row-gap);
+    border-radius: var(--kk-compact-nav-radius);
+    background: var(--kk-control-selected-bg);
+  }
+
+  .app[data-host="web"] .workspace-panel .settings-phone-navigation .settings-action.secondary {
+    border-color: transparent;
+    background: var(--kk-control-selected-bg);
+    color: var(--kk-text-secondary);
+  }
+
+  .app[data-host="web"] .workspace-panel .settings-panel .settings-phone-navigation .settings-close > span {
+    display: inline;
+  }
+
+  .app[data-host="web"] .workspace-panel .settings-panel[data-navigation="detail"] .settings-content {
+    height: auto;
+    margin: 0;
+    padding: var(--kk-workspace-inset);
+  }
+
+  .app[data-host="web"] .workspace-panel .settings-appearance .settings-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--kk-control-gap-md);
+  }
+
+  .app[data-host="web"] .workspace-panel .settings-appearance .settings-row-control {
+    justify-content: flex-start;
+    width: 100%;
+    max-width: none;
+    padding-top: 0;
+  }
+
+  .app[data-host="web"] .workspace-panel .settings-appearance .settings-row-control > :is(.settings-theme-options, .kk-inline-select) {
+    width: 100%;
+  }
+
+  .app[data-host="web"] .workspace-panel .settings-appearance .kk-inline-select {
+    min-height: var(--kk-control-h-lg);
+    padding-inline: var(--kk-workspace-row-gap);
+    justify-content: space-between;
+    background: var(--kk-bg-input);
+    font-size: var(--kk-settings-row-title-font);
+  }
+
+  .app[data-host="web"] .workspace-panel .settings-appearance .settings-theme-options {
+    gap: var(--kk-workspace-small-gap);
+    background: var(--kk-bg-input);
+    box-shadow: inset 0 0 0 var(--kk-border-width) var(--kk-border-default);
+    font-size: var(--kk-workspace-label-font);
+  }
+
   .compact-navigation {
     position: absolute;
     inset: auto var(--kk-compact-shell-inset)

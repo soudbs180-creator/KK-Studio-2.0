@@ -1,5 +1,17 @@
 parent: TASK-KVIS-PEN-CONVERGE-20261129
 
+## 2026-12-01 · 窄网页设置分类和通用详情
+
+- 依据同主题的 `JoDyB` 和 `V5y4V`，底栏「设置」先进入分类。390×844 的设置外框为 `x12/y12`、366×744，通用设置的独立滚动区为 `x12/y68`、366×688。语言与主题为 334 宽的单列控件。
+- 实测搜索、返回分类、切换主题、四种模型接入入口和 API 返回保留草稿。进行中的凭据事务使用隔离测试数据验证。正式渠道连接与完整设置状态仍待复验。设置分类保留返回工作区入口。
+- 通过项已回写 Pen 00 的 FEAT-022。Web 开发版 2.1.41 在本地端口 1462，构建与保存稿均为 SHA-256 `5d9ee32f98eaabe9412d626f6afeed2380f633f30839fac7cf25b6814ab0f5ad`，构建入口 `index-My_anp81.js`。 [设置分类对照](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-settings/categories-comparison.png) · [通用设置对照](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-settings/general-comparison.png) · [开发版回执](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-settings/preview-identity.json) · [浏览器回归](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-settings/combined-browser.log)
+
+## 2026-12-01 · 窄网页首页与独立对话输入
+
+- Pen `CkO8I` 的 `oWoKA` 独立滚动，输入 `A9HLwA` 和导航 `I8ehP` 停靠在正文外。旧 Web 开发版在 390×844 把输入放在 `x28/y132`，宽 334。当前深色同视口的输入为 `x12/y624`、366×132，正文底边 y612，四项底栏为 `x12/y768`、366×64。
+- 首页在 320、390、678 宽实测正文滚动、灵感填入、模型、图片参数、更多和扩展菜单。独立对话 `p3CB8C` 在 390×844 的正文外框为 `x12/y12`、366×744，输入为 `x28/y608`、334×132，跑通快捷引导填入及返回首页。11 项定向回归通过。开发版 2.1.41 加载 `index-adrhyXFt.js`，SHA-256 `699ec88ddfa56d065ae9cf78ec17925d3ccb4553b79c46f4d77a4a1ee1aaa2c4`。 [首页对照](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-pen/comparison.png) · [对话对照](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-pen/chat-comparison.png) · [浏览器回归](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-pen/browser-final.log)
+- 已回写主稿 00 的 FEAT-023「窄网页首页输入停靠已验」与 FEAT-009「窄网页对话输入与外框已验」。灵感卡样例内容、首页发送长按语音及各端全态仍待复核。主稿回读的 SHA-256 为 `fadf60c8d94885e67094dd7ce4e36582019468d1f7672795eaaef3cd408b2e00`，Pencil 重导索引为 626 个组件、51 组功能锚点。
+
 ## 2026-11-30 · Pen 到本地软件复核
 
 本轮按 Pen 原稿实现并验收五组交互。生产网页基于当前工作目录，使用独立数据和真实点击。Windows WebView2 使用开发版外壳和隔离数据目录，独立验证桌面入口及记忆文件。00 的 UI-04、UI-07、UI-09、UI-10、UI-11 已回写局部结果。记录保留了复核前后的 Pen 哈希、运行入口及截图位置。[本轮回执](../../../.tmp/output/2026-11-30-pen-runtime-parity/receipt.json)
