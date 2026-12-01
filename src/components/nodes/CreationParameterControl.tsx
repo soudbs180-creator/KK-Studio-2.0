@@ -13,8 +13,10 @@ export default function CreationParameterControl({
   onModelChange,
   selection,
   disabled = false,
+  iconOnly = false,
 }: {
   disabled?: boolean;
+  iconOnly?: boolean;
   kind: "image" | "video";
   model: string;
   selection?: ModelSelection;
@@ -31,18 +33,21 @@ export default function CreationParameterControl({
       <button
         type="button"
         className={"param-button " + (video ? "video-params" : "image-params")}
+        data-compact-trigger={iconOnly || undefined}
         disabled={disabled}
         aria-description={
           disabled ? "生成中暂不能修改参数，取消或结束后可继续" : undefined
         }
-        aria-label={video ? "视频参数" : undefined}
+        aria-label={video ? "视频参数" : iconOnly ? "图片参数" : undefined}
         title={video ? undefined : "使用当前模型声明支持的尺寸"}
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={onToggle}
       >
-        {!video && <UiIcon name="image" size={12} />}
-        {video ? (
+        {!video && !iconOnly && <UiIcon name="image" size={12} />}
+        {iconOnly ? (
+          <UiIcon name="sliders-horizontal" size={16} />
+        ) : video ? (
           <span className="video-param-summary">
             <span>全能参考</span>
             <i aria-hidden="true" />

@@ -29,6 +29,7 @@ export default function StartComposer({
   onOpenModel,
   onOpenSkills,
   onOpenExtension,
+  docked = false,
   modelConfigured = false,
   skills = [],
   onApplySkill,
@@ -43,6 +44,7 @@ export default function StartComposer({
   onOpenModel: () => void;
   onOpenSkills: () => void;
   onOpenExtension: (id: string) => void;
+  docked?: boolean;
   modelConfigured?: boolean;
   skills?: SkillRecord[];
   onApplySkill?: (record: SkillRecord) => string;
@@ -153,11 +155,12 @@ export default function StartComposer({
       else onOpenExtension(id);
     },
   };
+  const inlineParameters = docked && draft.kind !== "text";
   return (
     <>
       <form
         className="start-composer composer-surface"
-        data-pencil-node="na0X3"
+        data-pencil-node={docked ? "A9HLwA" : "na0X3"}
         data-composer-variant={draft.kind === "text" ? "conversation" : "media"}
         onSubmit={(event) => {
           event.preventDefault();
@@ -169,9 +172,7 @@ export default function StartComposer({
           value={draft.prompt}
           onChange={(event) => {
             commit({ prompt: event.target.value });
-            // The inline feedback below is the single visible source for a
-            // disabled generation reason. Clear transient submit/status text
-            // while editing so the page does not render the same reason twice.
+            // Clear stale feedback when editing so the reason appears once.
             setStatus("");
           }}
           placeholder="描述你想要生成的内容"
@@ -229,6 +230,7 @@ export default function StartComposer({
             {phone ? (
               <StartCompactTools
                 {...toolbarControls}
+                inlineParameters={inlineParameters}
                 onPromptChange={(prompt) => commit({ prompt })}
               />
             ) : (

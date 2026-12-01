@@ -437,7 +437,7 @@ test("首页滚动后菜单仍保持可见和可操作", async ({ page }) => {
   }
 });
 
-test("窄屏首页扩展菜单不遮挡发现区", async ({ page }) => {
+test("窄屏首页扩展菜单从停靠区打开，底栏保持可用", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 720 });
   await page.goto("/");
   await selectHomeConversation(page);
@@ -446,11 +446,14 @@ test("窄屏首页扩展菜单不遮挡发现区", async ({ page }) => {
     .getByRole("button", { name: "扩展", exact: true })
     .click();
   const menu = page.getByRole("menu", { name: "扩展" });
-  const menuBox = await menu.boundingBox();
-  const tabsBox = await page.locator(".start-tabs").boundingBox();
-  expect(menuBox).not.toBeNull();
-  expect(tabsBox).not.toBeNull();
-  expect(menuBox!.y + menuBox!.height).toBeLessThanOrEqual(tabsBox!.y);
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  const menuBox = (await menu.boundingBox())!;
+  const navBox = (await page.locator(".compact-navigation").boundingBox())!;
+  expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(navBox.y);
+  await menu.getByRole("tab", { name: "MCP", exact: true }).click();
+  await expect(menu.getByRole("menuitem", { name: "管理 MCP 工具" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
 });
 
 test("首页筛选无匹配项时显示真实空态并可返回精选", async ({ page }) => {

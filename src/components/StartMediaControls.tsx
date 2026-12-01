@@ -21,6 +21,7 @@ import UiIcon from "./UiIcon";
 
 export interface StartMediaControlsProps {
   placement: "left" | "right";
+  iconOnly?: boolean;
   draft: CreationDraft;
   selection: ModelSelection;
   menus: ReturnType<typeof useComposerMenus>;
@@ -35,7 +36,8 @@ export interface StartMediaControlsProps {
 
 /** Figma 619:3412 media tools; 619:3416 keeps the conversation tools. */
 export default function StartMediaControls(props: StartMediaControlsProps) {
-  const { placement, draft, selection, menus, disabled, onChange } = props;
+  const { placement, draft, selection, menus, disabled, onChange, iconOnly } =
+    props;
   const media = draft.kind !== "text";
   const capabilities = useImageModelCapabilities({
     ...selection,
@@ -112,13 +114,18 @@ export default function StartMediaControls(props: StartMediaControlsProps) {
         <button
           type="button"
           className="param-button"
+          data-compact-trigger={iconOnly || undefined}
           disabled={disabled}
           aria-label="语音参数"
           aria-haspopup="dialog"
           aria-expanded={menus.parameterMenuOpen}
           onClick={() => menus.toggleMenu("params")}
         >
-          {audio.voice} · {audio.format.toUpperCase()} · {audio.speed}×
+          {iconOnly ? (
+            <UiIcon name="sliders-horizontal" size={16} />
+          ) : (
+            `${audio.voice} · ${audio.format.toUpperCase()} · ${audio.speed}×`
+          )}
         </button>
         {menus.parameterMenuOpen && (
           <VoiceParameters
@@ -138,6 +145,7 @@ export default function StartMediaControls(props: StartMediaControlsProps) {
   return (
     <CreationParameterControl
       disabled={disabled}
+      iconOnly={iconOnly}
       kind={draft.kind}
       model={selection.model}
       selection={selection}

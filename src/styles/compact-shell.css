@@ -33,6 +33,19 @@
     margin: 0;
   }
 
+  /* Pen p3CB8C / XGk4x: the Web conversation uses the inset business frame. */
+  .app[data-host="web"] .workspace.chat-mobile .chat-container {
+    background: var(--kk-compact-nav-bg);
+  }
+
+  .app[data-host="web"] .workspace.chat-mobile .chat-container .conversation-panel {
+    inset: var(--kk-compact-shell-inset);
+    width: auto;
+    height: auto;
+    border-radius: var(--kk-panel-radius);
+    box-shadow: inset 0 0 0 var(--kk-border-width) var(--kk-border-subtle);
+  }
+
   .compact-navigation {
     position: absolute;
     inset: auto var(--kk-compact-shell-inset)
@@ -98,6 +111,79 @@
     border-radius: var(--kk-compact-home-card-radius);
   }
 
+  /* Pen CkO8I: oWoKA scrolls above the separate gwnoG input dock. */
+  .start-compact-home {
+    position: absolute;
+    inset: var(--kk-compact-shell-inset);
+    display: flex;
+    flex-direction: column;
+    gap: var(--kk-compact-shell-inset);
+  }
+
+  .start-compact-home > .start-page {
+    position: relative;
+    inset: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: var(--kk-bg-app);
+    border-radius: var(--kk-panel-radius);
+    box-shadow: inset 0 0 0 var(--kk-border-width) var(--kk-border-subtle);
+  }
+
+  .start-composer-dock {
+    position: relative;
+    flex: none;
+  }
+
+  .start-composer-dock .start-composer {
+    margin: 0;
+    padding: calc(var(--kk-compact-shell-inset) - var(--kk-border-width));
+    gap: var(--kk-home-composer-gap);
+    border: var(--kk-border-width) solid var(--kk-border-subtle);
+    border-radius: var(--kk-home-composer-radius);
+    background: var(--kk-home-composer-bg);
+  }
+
+  .start-composer-dock .composer-textarea::placeholder {
+    color: var(--kk-home-composer-placeholder);
+  }
+
+  .start-composer-dock .start-composer-footer {
+    position: relative;
+  }
+
+  .start-composer-dock
+    .start-composer
+    :is(.start-compact-tools, .start-footer-left > [data-control="params"]) {
+    position: static;
+  }
+
+  .start-composer-dock
+    .start-composer
+    :is(
+      .start-compact-popover,
+      .start-footer-left > [data-control="params"] > .parameter-menu
+    ) {
+    inset-inline: 0 auto;
+    max-inline-size: 100%;
+  }
+
+  .start-composer-dock
+    .start-composer
+    .start-footer-left
+    > [data-control="params"]
+    > [data-compact-trigger] {
+    display: grid;
+    place-items: center;
+    min-width: var(--kk-control-h-md);
+    width: var(--kk-control-h-md);
+    height: var(--kk-control-h-md);
+    min-height: var(--kk-hit-touch);
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+
   .start-page > .start-hero {
     gap: var(--kk-compact-home-gap);
     text-align: left;
@@ -136,13 +222,13 @@
     display: none;
   }
 
-  .start-page .start-composer {
+  :is(.start-page, .start-composer-dock) .start-composer {
     width: 100%;
     max-width: none;
     min-height: var(--kk-canvas-input-narrow-height);
   }
 
-  .start-page .start-composer .composer-textarea {
+  :is(.start-page, .start-composer-dock) .start-composer .composer-textarea {
     height: var(--kk-canvas-input-narrow-text-height);
     min-height: var(--kk-canvas-input-narrow-text-height);
   }

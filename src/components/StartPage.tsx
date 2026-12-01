@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isTauri } from "@tauri-apps/api/core";
 import { StartDiscoveryTabs } from "./StartDiscoveryTabs.tsx";
 import { StartFeaturedSkills } from "./StartFeaturedSkills.tsx";
 import BrandLogo from "./BrandLogo";
@@ -68,6 +69,7 @@ export default function StartPage({
   const [selectedCategory, setSelectedCategory] =
     useState<(typeof INSPIRATION_CATEGORIES)[number]>("精选");
   const { ref: chipRowRef, ...chipScroll } = useHorizontalScrollHint(activeTab);
+  const dockComposer = compact && !isTauri();
   const filteredInspirations = INSPIRATIONS.filter(
     (item) =>
       compact ||
@@ -89,10 +91,44 @@ export default function StartPage({
       setStatus("无法开始创作，草稿仍保留，请重试。");
     }
   }
-  return (
+  const composer = (
+    <StartComposer
+      docked={dockComposer}
+      draft={draft}
+      onDraftChange={updateDraft}
+      setStatus={setStatus}
+      onSubmit={create}
+      onOpenModel={onOpenModel}
+      onOpenSkills={onOpenSkills}
+      onOpenExtension={onOpenExtension}
+      modelConfigured={modelConfigured}
+      skills={skills}
+      onApplySkill={onApplySkill}
+    />
+  );
+  const feedback = (
+    <>
+      {status && (
+        <p className="start-status" role="status">
+          {status}
+        </p>
+      )}
+      {saveState === "error" && (
+        <p className="start-status" role="alert">
+          草稿暂未保存，请重试。
+          {onRetrySave && (
+            <button type="button" onClick={onRetrySave}>
+              重试保存
+            </button>
+          )}
+        </p>
+      )}
+    </>
+  );
+  const content = (
     <section
       className="start-page"
-      aria-label="开始创作"
+      aria-label={dockComposer ? undefined : "开始创作"}
       data-pencil-node={compact ? "oWoKA" : "BdD4P"}
     >
       <div className="start-hero">
@@ -108,18 +144,7 @@ export default function StartPage({
             </span>
           </p>
         </div>
-        <StartComposer
-          draft={draft}
-          onDraftChange={updateDraft}
-          setStatus={setStatus}
-          onSubmit={create}
-          onOpenModel={onOpenModel}
-          onOpenSkills={onOpenSkills}
-          onOpenExtension={onOpenExtension}
-          modelConfigured={modelConfigured}
-          skills={skills}
-          onApplySkill={onApplySkill}
-        />
+        {!dockComposer && composer}
         <StartScenarioBar
           activePresetId={activePresetId}
           onSelectPreset={(preset) => {
@@ -132,21 +157,7 @@ export default function StartPage({
           disabled={modelConfigured}
           onChoose={(id) => onOpenExtension("settings/model-" + id)}
         />
-        {status && (
-          <p className="start-status" role="status">
-            {status}
-          </p>
-        )}
-        {saveState === "error" && (
-          <p className="start-status" role="alert">
-            草稿暂未保存，请重试。
-            {onRetrySave && (
-              <button type="button" onClick={onRetrySave}>
-                重试保存
-              </button>
-            )}
-          </p>
-        )}
+        {!dockComposer && feedback}
       </div>
       <StartRecentProjects
         projects={recentProjects}
@@ -275,4 +286,13 @@ export default function StartPage({
       </div>
     </section>
   );
+  return dockComposer ? (
+    <section className="start-compact-home" aria-label="开始创作" data-pencil-node="CkO8I">
+      {content}
+      <div className="start-composer-dock" data-pencil-node="gwnoG">
+        {composer}
+        {feedback}
+      </div>
+    </section>
+  ) : content;
 }
