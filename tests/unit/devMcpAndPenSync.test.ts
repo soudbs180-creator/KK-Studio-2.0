@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
 import { createRequire } from "node:module";
 import path from "node:path";
 import test from "node:test";
@@ -37,6 +39,13 @@ test("4D dev index builds feature, module, pen, and rule chunks and context pack
   const featHits = searchDevChunks(root, "FEAT-036", "feature", 3);
   assert.ok(featHits.length >= 1);
   assert.equal(featHits[0].id, "feat:FEAT-036");
+  const taskFeatures = searchDevChunks(
+    root,
+    "TASK-IMAGE-EDIT-VERIFY-002",
+    "feature",
+    20,
+  );
+  assert.ok(taskFeatures.some((result) => result.id === "feat:FEAT-035"));
 
   const assetIndex = searchDevChunks(root, "FEAT-014", "pen", 3).find(
     (result) => result.id === "pen-00:feat-014",
@@ -48,6 +57,35 @@ test("4D dev index builds feature, module, pen, and rule chunks and context pack
   assert.equal(pack.canonicalPen, "design/kk-design.pen");
   assert.ok(pack.features.length >= 1);
   assert.ok(pack.modules.length >= 1);
+});
+
+test("Pen search follows live component paths after a snapshot was exported", (t) => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "kk-pen-search-"));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  const design = path.join(fixture, "design");
+  fs.mkdirSync(design);
+  const file = path.join(design, "figma-component-map.json");
+  const component = {
+    id: "home-shell",
+    pen: { nodeId: "home-node" },
+    local: { paths: ["src/home.tsx", "src/home.css"] },
+  };
+  const writeMap = () =>
+    fs.writeFileSync(file, JSON.stringify({ components: [component] }));
+  writeMap();
+  buildDevIndex(fixture);
+  const previous = fs.statSync(file);
+  component.local.paths = ["src/workspace.tsx", "src/workspace.css"];
+  writeMap();
+  fs.utimesSync(file, previous.atime, previous.mtime);
+  const [binding] = buildContextPack(fixture, "home-node").penBindings;
+  assert.equal(binding.file, "src/workspace.tsx");
+  assert.match(binding.summary, /src\/workspace\.css/);
+  assert.equal(searchDevChunks(fixture, "home.css", "pen").length, 0);
+  assert.equal(
+    searchDevChunks(fixture, "workspace.css", "pen")[0].id,
+    binding.id,
+  );
 });
 
 test("kk-dev-mcp exposes all 5 R&D control-plane tools over MCP protocol", async () => {

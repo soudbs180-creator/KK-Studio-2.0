@@ -1,6 +1,7 @@
 // 4D Semantic Contract Indexer & Context Pack Builder for KK Design.
 // Dimensions: 1) feature, 2) module (MODULE.md + TS public exports), 3) pen (kk-design.pen nodes & component map), 4) rule/adr.
 import fs from "node:fs";
+import { randomUUID } from "node:crypto";
 import path from "node:path";
 import ts from "typescript";
 
@@ -51,6 +52,7 @@ function buildFeatureChunks(root) {
       feat.id,
       feat.area ?? "",
       ...(feat.entryPoints ?? []),
+      ...(feat.tasks ?? []),
       ...(feat.code ?? []),
     ],
     content: JSON.stringify(
@@ -108,14 +110,17 @@ function buildPenChunks(root) {
   const chunks = [];
   for (const item of compMap.components ?? []) {
     const penNode = item.pen?.nodeId ?? item.figma?.nodeId ?? "";
+    const paths = item.local?.paths?.length
+      ? item.local.paths
+      : [item.path ?? "design/figma-component-map.json"];
     chunks.push({
       id: `pen-map:${item.id}`,
       domain: "pen",
       key: item.id,
       title: `Pen Binding ${item.id} (${penNode}) [${item.status}]`,
-      file: item.path ?? "design/figma-component-map.json",
-      summary: `Pen ${item.pen?.page ?? ""}#${penNode} -> ${item.path} (tokens: ${(item.tokens ?? []).join(", ")})`,
-      tags: [item.id, penNode, item.path ?? "", ...(item.tokens ?? [])],
+      file: paths[0],
+      summary: `Pen ${item.pen?.page ?? ""}#${penNode} -> ${paths.join(", ")} (tokens: ${(item.tokens ?? []).join(", ")})`,
+      tags: [item.id, penNode, ...paths, ...(item.tokens ?? [])],
       content: JSON.stringify(item, null, 2),
     });
   }
@@ -207,37 +212,33 @@ function buildRuleChunks(root) {
   return chunks;
 }
 
-export function buildDevIndex(root = process.cwd()) {
+export function loadOrBuildDevIndex(root = process.cwd()) {
   const chunks = [
     ...buildFeatureChunks(root),
     ...buildModuleChunks(root),
     ...buildPenChunks(root),
     ...buildRuleChunks(root),
   ];
-  const payload = {
+  return {
     schema: "kk-design.dev-index/1",
     builtAt: new Date().toISOString(),
     chunkCount: chunks.length,
     chunks,
   };
-  const outPath = path.join(root, INDEX_CACHE_REL);
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, JSON.stringify(payload, null, 2), "utf8");
-  return payload;
 }
 
-export function loadOrBuildDevIndex(root = process.cwd()) {
-  const cacheFile = path.join(root, INDEX_CACHE_REL);
-  if (fs.existsSync(cacheFile)) {
-    const cacheTime = fs.statSync(cacheFile).mtimeMs;
-    const penIndexTime =
-      fs.statSync(path.join(root, "design/pen-component-index.json"), {
-        throwIfNoEntry: false,
-      })?.mtimeMs ?? 0;
-    if (cacheTime >= penIndexTime && Date.now() - cacheTime < 5 * 60 * 1000)
-      return readJsonSafe(cacheFile, null) ?? buildDevIndex(root);
+export function buildDevIndex(root = process.cwd()) {
+  const payload = loadOrBuildDevIndex(root);
+  const outPath = path.join(root, INDEX_CACHE_REL);
+  const temp = `${outPath}.${randomUUID()}.tmp`;
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  try {
+    fs.writeFileSync(temp, JSON.stringify(payload, null, 2), "utf8");
+    fs.renameSync(temp, outPath);
+  } finally {
+    fs.rmSync(temp, { force: true });
   }
-  return buildDevIndex(root);
+  return payload;
 }
 
 function scoreChunk(chunk, terms) {
@@ -255,7 +256,12 @@ function scoreChunk(chunk, terms) {
 }
 
 export function searchDevChunks(root, query, domain = "all", limit = 8) {
-  const index = loadOrBuildDevIndex(root);
+  return rankedChunks(loadOrBuildDevIndex(root), query, domain, limit).map(
+    searchResult,
+  );
+}
+
+function rankedChunks(index, query, domain, limit) {
   const terms = String(query ?? "")
     .toLowerCase()
     .split(/[\s,;/|]+/)
@@ -266,43 +272,41 @@ export function searchDevChunks(root, query, domain = "all", limit = 8) {
     .map((chunk) => ({ chunk, score: scoreChunk(chunk, terms) }))
     .filter((item) => item.score > 0)
     .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map(({ chunk, score }) => ({
-      id: chunk.id,
-      domain: chunk.domain,
-      title: chunk.title,
-      file: chunk.file,
-      score,
-      summary: chunk.summary,
-    }));
+    .slice(0, limit);
 }
 
-export function expandDevChunk(root, chunkId) {
-  const index = loadOrBuildDevIndex(root);
+function searchResult({ chunk, score }) {
+  return {
+    id: chunk.id,
+    domain: chunk.domain,
+    title: chunk.title,
+    file: chunk.file,
+    score,
+    summary: chunk.summary,
+  };
+}
+
+export function expandDevChunk(root, chunkId, rebuild = false) {
+  const index = rebuild ? buildDevIndex(root) : loadOrBuildDevIndex(root);
   return (
     index.chunks.find((c) => c.id === chunkId || c.key === chunkId) ?? null
   );
 }
 
 export function buildContextPack(root, target) {
-  const features = searchDevChunks(root, target, "feature", 3).map((r) =>
-    expandDevChunk(root, r.id),
-  );
-  const modules = searchDevChunks(root, target, "module", 2).map((r) =>
-    expandDevChunk(root, r.id),
-  );
-  const penNodes = searchDevChunks(root, target, "pen", 4);
-  const rules = searchDevChunks(root, target, "rule", 4);
+  const index = loadOrBuildDevIndex(root);
+  const features = rankedChunks(index, target, "feature", 3);
+  const modules = rankedChunks(index, target, "module", 2);
   return {
     target,
     canonicalPen: "design/kk-design.pen",
-    features: features.filter(Boolean).map((f) => JSON.parse(f.content)),
-    modules: modules.filter(Boolean).map((m) => ({
+    features: features.map(({ chunk }) => JSON.parse(chunk.content)),
+    modules: modules.map(({ chunk: m }) => ({
       id: m.key,
       cardFile: m.file,
       cardAndExports: m.content,
     })),
-    penBindings: penNodes,
-    relevantRules: rules,
+    penBindings: rankedChunks(index, target, "pen", 4).map(searchResult),
+    relevantRules: rankedChunks(index, target, "rule", 4).map(searchResult),
   };
 }

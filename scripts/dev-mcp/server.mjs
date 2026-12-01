@@ -7,7 +7,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { z } from "zod";
 import {
   buildContextPack,
-  buildDevIndex,
   expandDevChunk,
   searchDevChunks,
 } from "./index-engine.mjs";
@@ -112,9 +111,11 @@ export function createDevMcpServer(root = REPO_ROOT) {
       rebuild: z.boolean().default(false),
     },
     async ({ chunkId, rebuild }) => {
-      if (rebuild) buildDevIndex(root);
       return jsonTextResult(
-        expandDevChunk(root, chunkId) ?? { error: "CHUNK_NOT_FOUND", chunkId },
+        expandDevChunk(root, chunkId, rebuild) ?? {
+          error: "CHUNK_NOT_FOUND",
+          chunkId,
+        },
       );
     },
   );
