@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
+import { BROWSER_STORAGE_KEYS } from "../../src/runtime/storage-contract.ts";
+import { GOOGLE_CONNECTION_ID } from "../../src/features/agent/googleInteractions.ts";
 import { normalizeGeminiBridgeUrl } from "../../src/features/agent/geminiCliAdapter.ts";
 import {
   ProviderSaveError,
@@ -103,6 +105,7 @@ async function harness(
     },
   };
   const google = {
+    GOOGLE_CONNECTION_ID,
     GOOGLE_API_BASE: "https://synthetic.invalid/v1",
     GOOGLE_IMAGE_MODEL: "synthetic-image",
   };
@@ -142,6 +145,7 @@ async function harness(
   const config = await loadSource(
     "../../src/features/agent/googleAgentConfig.ts",
     {
+      "../../runtime/storage-contract.ts": { BROWSER_STORAGE_KEYS },
       "../creation/providerCredentials.ts": credentials,
       "../creation/providerRegistry.ts": { readProviderConnections: () => [] },
       "../creation/providerSaveRecovery.ts": recovery,

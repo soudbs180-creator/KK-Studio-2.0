@@ -1,4 +1,5 @@
 /** Google Interactions REST. Credentials are request-only and the destination is fixed. */
+export const GOOGLE_CONNECTION_ID = "google-interactions";
 export const GOOGLE_API_BASE =
   "https://generativelanguage.googleapis.com/v1beta";
 export const GOOGLE_TEXT_MODEL = "gemini-3.8-flash";

@@ -10,9 +10,9 @@ import {
   DEFAULT_SETTINGS,
   SETTINGS_STORAGE_KEY,
 } from "../../src/domain/settings";
-import { GOOGLE_CONNECTION_ID } from "../../src/features/agent/googleAgentConfig";
 import {
   GOOGLE_API_BASE,
+  GOOGLE_CONNECTION_ID,
   GOOGLE_IMAGE_MODEL,
 } from "../../src/features/agent/googleInteractions";
 

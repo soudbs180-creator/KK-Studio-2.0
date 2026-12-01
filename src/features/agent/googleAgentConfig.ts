@@ -5,15 +5,20 @@ import {
   saveProviderConnection,
 } from "../creation/index.ts";
 import type { ProviderConnection } from "../../domain/providerConnections.ts";
-import { GOOGLE_API_BASE, GOOGLE_IMAGE_MODEL } from "./googleInteractions.ts";
+import {
+  GOOGLE_API_BASE,
+  GOOGLE_CONNECTION_ID,
+  GOOGLE_IMAGE_MODEL,
+} from "./googleInteractions.ts";
+import { BROWSER_STORAGE_KEYS } from "../../runtime/storage-contract.ts";
 import { GEMINI_BRIDGE_DEFAULT_URL } from "./geminiCliAdapter.ts";
-export const GOOGLE_CONNECTION_ID = "google-interactions";
+export { GOOGLE_CONNECTION_ID };
 export const GOOGLE_CREDENTIAL_REF = credentialId(
   GOOGLE_API_BASE,
   GOOGLE_CONNECTION_ID,
 );
-export const GOOGLE_LOGIN_MODE_KEY = "kk-google-login-mode";
-export const GOOGLE_BRIDGE_URL_KEY = "kk-google-bridge-url";
+export const GOOGLE_LOGIN_MODE_KEY = BROWSER_STORAGE_KEYS.googleLoginMode;
+export const GOOGLE_BRIDGE_URL_KEY = BROWSER_STORAGE_KEYS.googleBridgeUrl;
 export function readGoogleCliPreference(): {
   loginMode: "api-key" | "cli";
   bridgeUrl: string;

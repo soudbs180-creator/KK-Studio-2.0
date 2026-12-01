@@ -6,7 +6,7 @@ import {
   emptySnapshot,
   projectChatView,
   serializeCreationSnapshot,
-} from "../../src/features/creation/index.ts";
+} from "../../src/domain/creationModel.ts";
 import { BASE_CANVAS_ITEMS } from "../../src/domain/canvasItems";
 import { headlessEdgeLaunchOptions } from "../../scripts/testing/headless-edge-options.mjs";
 import { createProjectCanvas } from "../../src/domain/projectCanvas";

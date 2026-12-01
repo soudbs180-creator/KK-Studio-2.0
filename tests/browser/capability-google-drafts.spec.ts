@@ -1,10 +1,7 @@
 import { chooseCliTool } from "./helpers";
 import { expect, test } from "@playwright/test";
 import { openModelChannel, openOfficialApi } from "./helpers";
-import {
-  GOOGLE_BRIDGE_URL_KEY,
-  GOOGLE_LOGIN_MODE_KEY,
-} from "../../src/features/agent/googleAgentConfig";
+import { BROWSER_STORAGE_KEYS } from "../../src/runtime/storage-contract.ts";
 
 const savedBridge = "http://127.0.0.1:1424";
 const draftBridge = "http://127.0.0.1:1425";
@@ -19,8 +16,8 @@ test("Google 密钥与 CLI 地址草稿跨接入方式保留，关闭后恢复�
       localStorage.setItem(urlKey, savedBridge);
     },
     {
-      modeKey: GOOGLE_LOGIN_MODE_KEY,
-      urlKey: GOOGLE_BRIDGE_URL_KEY,
+      modeKey: BROWSER_STORAGE_KEYS.googleLoginMode,
+      urlKey: BROWSER_STORAGE_KEYS.googleBridgeUrl,
       savedBridge,
     },
   );
@@ -64,7 +61,10 @@ test("Google 密钥与 CLI 地址草稿跨接入方式保留，关闭后恢复�
       mode: localStorage.getItem(modeKey),
       bridge: localStorage.getItem(urlKey),
     }),
-    { modeKey: GOOGLE_LOGIN_MODE_KEY, urlKey: GOOGLE_BRIDGE_URL_KEY },
+    {
+      modeKey: BROWSER_STORAGE_KEYS.googleLoginMode,
+      urlKey: BROWSER_STORAGE_KEYS.googleBridgeUrl,
+    },
   );
   expect(stored.all).not.toContain(draftKey);
   expect(stored.mode).toBe("cli");

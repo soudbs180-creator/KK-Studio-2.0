@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createProject } from "../../src/features/creation/index.ts";
+import { createProject } from "../../src/domain/creationModel.ts";
 import { BROWSER_STORAGE_KEYS } from "../../src/runtime/storage-contract.ts";
 import { startAgentServer } from "../helpers/agentServer.ts";
 import { openConversationOptions, openSeededProject } from "./helpers.ts";

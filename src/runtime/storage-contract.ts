@@ -6,6 +6,8 @@ export const BROWSER_STORAGE_KEYS = {
   settings: SETTINGS_STORAGE_KEY,
   desktopUpdate: "kk-studio-next:desktop-update:v1",
   modelProvider: MODEL_PROVIDER_STORAGE_KEY,
+  googleLoginMode: "kk-google-login-mode",
+  googleBridgeUrl: "kk-google-bridge-url",
   providerConnections: "kk-studio-next:provider-connections:v1",
   assetCollections: "kk-studio-next:asset-collections:v1",
   assetTrash: "kk-studio-next:asset-trash:v1",
