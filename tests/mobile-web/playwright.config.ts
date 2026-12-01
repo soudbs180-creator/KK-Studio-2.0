@@ -33,6 +33,7 @@ export default defineConfig({
     "task-results.spec.ts",
     "speech-input.spec.ts",
     "composer-controls.spec.ts",
+    "first-connect.spec.ts",
   ],
   workers: 1,
   retries: 0,

@@ -1,4 +1,10 @@
 import {
+  DEFAULT_SETTINGS,
+  SETTINGS_STORAGE_KEY,
+  parseSettings,
+  type SettingsPreferences,
+} from "../../domain/settings";
+import {
   MODEL_ACCESS_CHANNELS,
   type ModelAccessChannel,
 } from "../../domain/modelAccessChannels.ts";
@@ -254,4 +260,32 @@ export function resolveSettingsRoute(route: string): ResolvedSettingsRoute {
   const canonical = LEGACY_SETTINGS_ROUTE_ALIASES[normalized] ?? normalized;
   const section = SETTINGS_SECTIONS.find((item) => item.id === canonical)?.id;
   return { section: section ?? DEFAULT_SETTINGS_SECTION };
+}
+
+/** Read persisted user preferences while preserving corrupt inputs. */
+export function readInitialSettings(): {
+  preferences: SettingsPreferences;
+  message: string;
+  error: boolean;
+} {
+  try {
+    const result = parseSettings(
+      window.localStorage.getItem(SETTINGS_STORAGE_KEY),
+    );
+    return {
+      preferences: result.preferences,
+      message: result.recovered
+        ? "保存的偏好无法读取，已暂用默认设置。原始记录保留，修改设置后将保存新偏好。"
+        : "",
+      error: result.recovered,
+    };
+  } catch (error) {
+    console.warn("Settings localStorage read failed:", error);
+    return {
+      preferences: { ...DEFAULT_SETTINGS },
+      message:
+        "浏览器阻止了本地存储。设置可在本次打开期间使用，关闭后不会保留。",
+      error: true,
+    };
+  }
 }

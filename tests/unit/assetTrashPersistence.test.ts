@@ -36,7 +36,10 @@ runInNewContext(compiled.outputText, {
 });
 const asset = { id: "synthetic", name: "原始素材", type: "image" } as Asset;
 
-function loadComponent<T>(file: URL): T {
+function loadComponent<T>(
+  file: URL,
+  reactOverride?: Record<string, unknown>,
+): T {
   const compiled = ts.transpileModule(readFileSync(file, "utf8"), {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,
@@ -47,6 +50,9 @@ function loadComponent<T>(file: URL): T {
   runInNewContext(compiled.outputText, {
     exports,
     require: (name: string) => {
+      if (name === "react" && reactOverride) {
+        return { ...createRequire(file)(name), ...reactOverride };
+      }
       if (!name.startsWith(".")) return createRequire(file)(name);
       const extension = existsSync(new URL(`${name}.tsx`, file))
         ? ".tsx"
@@ -96,12 +102,22 @@ test("real trash hook and controls refuse operations without durable ports", asy
     ),
   );
   assert.deepEqual(Array.from(trash!.trashedIds), []);
+  const { default: SelectionActions } = loadComponent<
+    typeof import("../../src/components/assets/AssetSelectionActions.tsx")
+  >(
+    new URL(
+      "../../src/components/assets/AssetSelectionActions.tsx",
+      import.meta.url,
+    ),
+  );
   const controls = renderToStaticMarkup(
-    createElement(exports.AssetSoftDeleteAction, {
-      asset,
-      onDelete: trash!.handleSoftDelete,
-      disabledReason: (trash! as typeof trash & { disabledReason?: string })
-        .disabledReason,
+    createElement(SelectionActions, {
+      selected: [asset],
+      trash: false,
+      onRemove: trash!.handleSoftDelete,
+      onRestore: trash!.handleRestore,
+      onApplied: () => {},
+      disabledReason: trash!.disabledReason,
     }),
   );
   assert.match(controls, /disabled=""/);
@@ -260,9 +276,17 @@ test("asset navigation preserves accessible state, filters and view callbacks wi
 });
 
 test("asset footer retains import controls and archive loading, failure and retry feedback", async () => {
+  let creating = false;
   const { default: Actions } = loadComponent<
     typeof import("../../src/components/assets/AssetActions.tsx")
-  >(new URL("../../src/components/assets/AssetActions.tsx", import.meta.url));
+  >(new URL("../../src/components/assets/AssetActions.tsx", import.meta.url), {
+    useState: () => [
+      creating,
+      (value: boolean) => {
+        creating = value;
+      },
+    ],
+  });
   const events: string[] = [];
   const props = {
     showSubjectActions: false,
@@ -305,14 +329,22 @@ test("asset footer retains import controls and archive loading, failure and retr
     (element) => element.props.type === "file",
   )!.props.onChange({ target: { files: null } });
   const subjectActions = Actions({ ...props, showSubjectActions: true });
-  for (const className of [
-    "kk-button kk-button--primary",
-    "kk-button kk-button--secondary",
-  ])
-    findElement(
-      subjectActions,
-      (element) => element.props.className === className,
-    )!.props.onClick();
+  findElement(
+    subjectActions,
+    (element) => element.props.className === "kk-button kk-button--primary",
+  )!.props.onClick();
+  const creationDialog = findElement(
+    Actions({ ...props, showSubjectActions: true }),
+    (element) =>
+      typeof element.props.onCreate === "function" &&
+      typeof element.props.onClose === "function",
+  );
+  assert.ok(creationDialog, "主体创建按钮应打开实际编辑器");
+  creationDialog.props.onCreate(asset);
+  findElement(
+    subjectActions,
+    (element) => element.props["data-kk-action"] === "asset-import",
+  )!.props.onClick();
   assert.deepEqual(events, ["retry", "cancel", "create", "import"]);
   const loading = renderToStaticMarkup(
     createElement(Actions, {

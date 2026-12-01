@@ -68,6 +68,7 @@ function CanvasNodeItem({
 
   const isSelected = controls.selectedNode === item.id;
   const setComposerExtraHeight = controls.setComposerExtraHeight;
+  const centerExpandedImage = controls.centerExpandedImage;
   const isGenerationActive = activeLocalResultIds.includes(item.id);
   const { isGenerating, handlePreempt, handleDelete, wrappedControls } =
     useCanvasNodePreemption({ item, controls, onDelete, onItemsChange });
@@ -127,6 +128,7 @@ function CanvasNodeItem({
       onGenerationState: (phase) => onGenerationState(item.id, phase),
       onChange: (patch) => {
         if (item.canvasPresentation?.locked) return;
+        centerExpandedImage(item, patch);
         if (isGenerating) {
           handlePreempt("designer_update");
         }
@@ -171,6 +173,7 @@ function CanvasNodeItem({
       handlePreempt,
       onConfigure,
       setComposerExtraHeight,
+      centerExpandedImage,
       onDemoResults,
       onGenerationStart,
       onItemsChange,

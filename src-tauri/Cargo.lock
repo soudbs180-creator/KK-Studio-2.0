@@ -1982,7 +1982,7 @@ dependencies = [
 
 [[package]]
 name = "kk-design"
-version = "2.1.89"
+version = "2.1.43"
 dependencies = [
  "anyhow",
  "axum",

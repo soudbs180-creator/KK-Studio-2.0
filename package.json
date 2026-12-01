@@ -1,7 +1,7 @@
 {
   "name": "kk-studio",
   "private": true,
-  "version": "2.1.86",
+  "version": "2.1.43",
   "type": "module",
   "scripts": {
     "postinstall": "npm run agent:install && npm run agent:build && npm run plugins:install && npm run plugins:build",
@@ -67,6 +67,9 @@
     "version:check": "node scripts/platform-versions.mjs check",
     "version:consistency": "node scripts/check-version-consistency.mjs",
     "version:bump": "node scripts/platform-versions.mjs bump",
+    "version:sync": "node scripts/platform-versions.mjs sync",
+    "version:release": "node scripts/platform-versions.mjs release",
+    "version:dev": "node scripts/platform-versions.mjs dev",
     "git:guards": "node scripts/install-git-guards.mjs",
     "delivery:check": "node scripts/check-delivery.mjs",
     "governance:normalize": "node scripts/governance/normalize-ledger.mjs --write",
@@ -81,6 +84,7 @@
     "tokens:css": "node scripts/design-tokens/cli.mjs css",
     "tokens:check": "node scripts/design-tokens/cli.mjs check",
     "pen:check": "node scripts/design-tokens/pen-sync.mjs check",
+    "pen:index": "node scripts/design-tokens/pen-sync.mjs index",
     "pen:backup": "node scripts/design-tokens/pen-sync.mjs backup",
     "tokens:tighten": "node scripts/design-tokens/cli.mjs tighten",
     "design:sync": "node scripts/design-md/cli.mjs sync",

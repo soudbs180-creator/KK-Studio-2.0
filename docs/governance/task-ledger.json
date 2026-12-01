@@ -1,5 +1,54 @@
 [
   {
+    "id": "TASK-KVIS-PEN-CONVERGE-20261129",
+    "title": "Pen 语义规范重构与主仓单线收敛",
+    "goal": "按 Desktop -> Web -> Mobile 顺序对齐 kk-design.pen 与真实产品逻辑，并维护 v2.1.42 正式版 <-> v2.1.43 开发版单线主仓收敛。",
+    "scope": "仅限主仓 D:/KK Design 单线 main 推进；kk-design.pen（01-05）只读不改。",
+    "acceptance": [
+      "全仓库仅 1 条 IN_PROGRESS 任务运行于 main",
+      "design/pen-component-index.json 与 design/kk-design.pen 同步",
+      "verify:fast、ui:check、typecheck、npm test 全部通过"
+    ],
+    "dependencies": [],
+    "owner": "Antigravity",
+    "ownerRole": "coordinator",
+    "branch": "main",
+    "worktree": "D:/KK Design",
+    "affectedModules": [
+      "design/pen-component-index.json",
+      "docs/governance/task-ledger.json",
+      "src/styles/tokens.css"
+    ],
+    "status": "IN_PROGRESS",
+    "displayStatus": "进行中",
+    "priority": "P0",
+    "evidence": [
+      "docs/changes/2026-11-29-kvis-pen-converge/verification.md"
+    ],
+    "verification": "单线治理、双轨版本与已停止 Agent 增量收敛完成，进入 Desktop 首轮界面与导航对齐。",
+    "verificationResult": "PARTIAL",
+    "updated": "2026-12-01",
+    "lastVerified": "2026-12-01",
+    "nextAction": "按 Pen 导航落地指南确认 Desktop 入口与模块取舍后开展首轮 UI 对齐。",
+    "requirementRefs": [
+      "docs/changes/2026-11-29-kvis-pen-converge/plan.md"
+    ],
+    "featureIds": [],
+    "module": "governance",
+    "kind": "feature",
+    "steps": [],
+    "log": [
+      {
+        "at": "2026-12-01T08:05:00.000Z",
+        "agent": "Antigravity",
+        "action": "PROGRESS",
+        "note": "Converged concurrent work onto single-track main (v2.1.43 dev) and synced read-only pen index."
+      }
+    ],
+    "lock": null,
+    "handoffTo": null
+  },
+  {
     "id": "TASK-INTEGRATION-CANDIDATE-R2-20261110",
     "title": "当前 HEAD 的唯一整合候选 R2",
     "goal": "从实时主 checkout a45547e6 建立唯一干净整合基线，按冻结、登记、并行门禁、独审顺序收口。",
@@ -13,15 +62,15 @@
     "dependencies": [],
     "owner": "Codex",
     "ownerRole": "integration-coordinator",
-    "branch": "integration/TASK-INTEGRATION-CANDIDATE-R2-20261110",
-    "worktree": "D:/kk-studio/.worktrees/TASK-INTEGRATION-CANDIDATE-R2-20261110",
+    "branch": "unallocated",
+    "worktree": "unallocated",
     "affectedModules": [
       "docs/governance/task-ledger.json",
       "docs/governance/unregistered-worktrees-20261110.json",
       "docs/changes/2026-11-10-closeout-freeze",
       "docs/superpowers/plans/2026-11-10-closeout-plan.md"
     ],
-    "status": "IN_PROGRESS",
+    "status": "PARTIAL",
     "displayStatus": "进行中",
     "priority": "P0",
     "evidence": [
@@ -32,7 +81,7 @@
     ],
     "verification": "R2 当前候选继续承接 Wave O 按钮审计、旧测试契约修复和完整回归。",
     "verificationResult": "NOT_VERIFIED",
-    "updated": "2026-11-11",
+    "updated": "2026-12-01",
     "lastVerified": "2026-11-10",
     "nextAction": "完成 verify、UI、Agent、Native 与交付门禁后再决定合流。",
     "requirementRefs": [
@@ -3625,15 +3674,15 @@
       "T5"
     ],
     "owner": "root",
-    "branch": "codex/TASK-STAGE3-multimodal",
-    "worktree": "D:/kk-studio/.worktrees/TASK-STAGE3-multimodal",
+    "branch": "unallocated",
+    "worktree": "unallocated",
     "affectedModules": [
       "src/components/nodes",
       "src/features/creation",
       "src/integrations/generation",
       "src-tauri/src/task_host.rs"
     ],
-    "status": "IN_PROGRESS",
+    "status": "PARTIAL",
     "evidence": [
       "docs/features/feat-006-video-generation.md",
       "docs/features/feat-007-audio-generation.md",
@@ -3647,7 +3696,7 @@
     ],
     "verification": "基线 typecheck/lint通过；2495单测通过、20既有跳过。原生子任务92aacba1：411 Rust通过、1既有忽略；共享提交和运行态待完成。",
     "verificationResult": "NOT_VERIFIED",
-    "updated": "2026-11-04",
+    "updated": "2026-12-01",
     "requirementRefs": [
       "ledger:BACKEND-MEDIA-001"
     ],
@@ -3659,7 +3708,7 @@
     ],
     "priority": "P1",
     "priorityRationale": "用户授权阶段3优先连续实施",
-    "displayStatus": "未完成",
+    "displayStatus": "进行中",
     "nextAction": "旧stage3工作树不是当前活动checkout；从PR83当前共享/native链核验已有视频/语音提交、恢复/取消/归档，补当前浏览器/Native/真实Provider边界，禁止再合已包含历史实现。",
     "lastVerified": "2026-09-21",
     "ownerRole": "repository-maintainer",
@@ -10712,8 +10761,8 @@
     ],
     "owner": "root",
     "ownerRole": "implementation-integrator",
-    "branch": "main",
-    "worktree": "D:/kk-studio/KK-Studio-2.0",
+    "branch": "unallocated",
+    "worktree": "unallocated",
     "baseSha": "752f7dbd",
     "affectedModules": [
       "src/domain",
@@ -10722,7 +10771,7 @@
       "vendor/canvas-agent",
       "src-tauri"
     ],
-    "status": "IN_PROGRESS",
+    "status": "PARTIAL",
     "displayStatus": "进行中",
     "priority": "P0",
     "risk": "high",
@@ -10733,7 +10782,7 @@
     ],
     "verification": "2026-11-06治理续验：B1–B4及主要六支柱生产入口已核验存在；B5抽查使用共享组件，原指定控件全集未存。当前187定向单测通过；health修复后0 blocking/2 allowed、版本0 warning。历史verify-4完整通过、verify-5后续2失败/9flaky均保留，不能替代当前完整verify/Desktop/独审。A2/A3原始独立编号映射UNKNOWN，按仓内联合契约核验。",
     "verificationResult": "PARTIAL",
-    "updated": "2026-11-05",
+    "updated": "2026-12-01",
     "lastVerified": "2026-11-05",
     "nextAction": "完成当前整合候选完整verify、Desktop来源收据及独审；保留外部模型/用户验收边界，不重做已存在B1–B5；六支柱原型helper不冒充生产接线。",
     "requirementRefs": [
@@ -14002,13 +14051,13 @@
     ],
     "owner": "Codex",
     "ownerRole": "parallel-lane",
-    "branch": "audit/PARALLEL-A-FORMAT-DESKTOP-20261110",
-    "worktree": "D:/kk-studio/.worktrees/PARALLEL-A-FORMAT-DESKTOP-20261110",
+    "branch": "unallocated",
+    "worktree": "unallocated",
     "affectedModules": [
       "docs/governance/task-ledger.json",
       "docs/governance/unregistered-worktrees-20261110.json"
     ],
-    "status": "IN_PROGRESS",
+    "status": "PARTIAL",
     "displayStatus": "进行中",
     "priority": "P1",
     "evidence": [
@@ -14016,7 +14065,7 @@
     ],
     "verification": "实时并行树登记，HEAD d109ee51，dirty=true；本 lane 尚未完成最终审查。",
     "verificationResult": "NOT_VERIFIED",
-    "updated": "2026-11-10",
+    "updated": "2026-12-01",
     "lastVerified": "2026-11-10",
     "nextAction": "完成本轨 focused checks 与独立审查后，按顺序 cherry-pick 到 R2；未通过前不得合并或回收。",
     "requirementRefs": [
@@ -14046,19 +14095,19 @@
     ],
     "owner": "Codex",
     "ownerRole": "parallel-lane",
-    "branch": "fix/PARALLEL-C-STORAGE-SECURITY-PROVIDER-20261110",
-    "worktree": "D:/kk-studio/.worktrees/PARALLEL-C-STORAGE-SECURITY-PROVIDER-20261110",
+    "branch": "unallocated",
+    "worktree": "unallocated",
     "affectedModules": [
       "docs/governance/task-ledger.json",
       "docs/governance/unregistered-worktrees-20261110.json"
     ],
-    "status": "IN_PROGRESS",
+    "status": "PARTIAL",
     "displayStatus": "进行中",
     "priority": "P1",
     "evidence": [],
     "verification": "实时并行树登记，HEAD d109ee51，dirty=false；本 lane 尚未完成最终审查。",
     "verificationResult": "NOT_VERIFIED",
-    "updated": "2026-11-10",
+    "updated": "2026-12-01",
     "lastVerified": "2026-11-10",
     "nextAction": "完成本轨 focused checks 与独立审查后，按顺序 cherry-pick 到 R2；未通过前不得合并或回收。",
     "requirementRefs": [
@@ -14088,19 +14137,19 @@
     ],
     "owner": "Codex",
     "ownerRole": "parallel-lane",
-    "branch": "audit/TASK-R2-FORMAT-AUDIT-20261110",
-    "worktree": "D:/kk-studio/.worktrees/TASK-R2-FORMAT-AUDIT-20261110",
+    "branch": "unallocated",
+    "worktree": "unallocated",
     "affectedModules": [
       "docs/governance/task-ledger.json",
       "docs/governance/unregistered-worktrees-20261110.json"
     ],
-    "status": "IN_PROGRESS",
+    "status": "PARTIAL",
     "displayStatus": "进行中",
     "priority": "P1",
     "evidence": [],
     "verification": "实时并行树登记，HEAD dc9242b8，dirty=true；本 lane 尚未完成最终审查。",
     "verificationResult": "NOT_VERIFIED",
-    "updated": "2026-11-10",
+    "updated": "2026-12-01",
     "lastVerified": "2026-11-10",
     "nextAction": "完成本轨 focused checks 与独立审查后，按顺序 cherry-pick 到 R2；未通过前不得合并或回收。",
     "requirementRefs": [
@@ -24023,10 +24072,10 @@
     "affectedModules": [
       "governance"
     ],
-    "status": "IN_PROGRESS",
-    "branch": "feat/TASK-KKD-PEN-FINAL-UI-20261119",
-    "worktree": "D:/kk-studio/.worktrees/TASK-KKD-PEN-FINAL-UI-20261119",
-    "updated": "2026-11-22",
+    "status": "PARTIAL",
+    "branch": "unallocated",
+    "worktree": "unallocated",
+    "updated": "2026-12-01",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [],
@@ -24240,10 +24289,10 @@
     "affectedModules": [
       "canvas"
     ],
-    "status": "IN_PROGRESS",
-    "branch": "feat/TASK-KKD-CONNECTION-REFRACTOR-20261120",
-    "worktree": "D:/kk-studio/.worktrees/TASK-KKD-CONNECTION-REFRACTOR-20261120",
-    "updated": "2026-11-20",
+    "status": "PARTIAL",
+    "branch": "unallocated",
+    "worktree": "unallocated",
+    "updated": "2026-12-01",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [],
@@ -24293,10 +24342,10 @@
     "affectedModules": [
       "projects"
     ],
-    "status": "IN_PROGRESS",
-    "branch": "feat/TASK-KKD-PORTABLE-RESTORE-20261120",
-    "worktree": "D:/kk-studio/.worktrees/TASK-KKD-PORTABLE-RESTORE-20261120",
-    "updated": "2026-11-20",
+    "status": "PARTIAL",
+    "branch": "unallocated",
+    "worktree": "unallocated",
+    "updated": "2026-12-01",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [],
@@ -24358,10 +24407,10 @@
     "affectedModules": [
       "creation"
     ],
-    "status": "IN_PROGRESS",
-    "branch": "codex/TASK-KKD-RELEASE-2189-source",
-    "worktree": "D:/KK Design/.worktrees/TASK-KKD-2189-SOURCE",
-    "updated": "2026-11-22",
+    "status": "PARTIAL",
+    "branch": "unallocated",
+    "worktree": "unallocated",
+    "updated": "2026-12-01",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [],
@@ -24693,10 +24742,10 @@
     "affectedModules": [
       "providers"
     ],
-    "status": "IN_PROGRESS",
-    "branch": "codex/TASK-KKD-DESKTOP-PROXY-LOCAL-20261121",
-    "worktree": "D:/kk-studio/.worktrees/TASK-KKD-DESKTOP-PROXY-LOCAL-20261121",
-    "updated": "2026-11-21",
+    "status": "PARTIAL",
+    "branch": "unallocated",
+    "worktree": "unallocated",
+    "updated": "2026-12-01",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [],
@@ -25134,10 +25183,10 @@
     "affectedModules": [
       "agent"
     ],
-    "status": "IN_PROGRESS",
-    "branch": "codex/TASK-KKD-DESKTOP-PROXY-PEN-20261121",
-    "worktree": "D:/kk-studio/.worktrees/TASK-KKD-DESKTOP-PROXY-PEN-20261121",
-    "updated": "2026-11-21",
+    "status": "PARTIAL",
+    "branch": "unallocated",
+    "worktree": "unallocated",
+    "updated": "2026-12-01",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [],
@@ -25882,10 +25931,10 @@
     "affectedModules": [
       "governance"
     ],
-    "status": "IN_PROGRESS",
-    "branch": "codex/TASK-KKD-EVOLUTION-PHASE1-20261125",
-    "worktree": "D:/KK Design/.worktrees/TASK-KKD-EVOLUTION-PHASE1-20261125",
-    "updated": "2026-11-25",
+    "status": "PARTIAL",
+    "branch": "unallocated",
+    "worktree": "unallocated",
+    "updated": "2026-12-01",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [
@@ -26693,10 +26742,10 @@
     "affectedModules": [
       "memory"
     ],
-    "status": "IN_PROGRESS",
-    "branch": "feat/TASK-KVIS-CORE-20261126",
-    "worktree": "D:/KK Design/.worktrees/TASK-KVIS-CORE-20261126",
-    "updated": "2026-11-26",
+    "status": "PARTIAL",
+    "branch": "unallocated",
+    "worktree": "unallocated",
+    "updated": "2026-12-01",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [
@@ -26990,10 +27039,10 @@
     "affectedModules": [
       "app-shell"
     ],
-    "status": "IN_PROGRESS",
-    "branch": "codex/TASK-KVIS-EXECUTION-AUTHORITY-20261126",
-    "worktree": "D:/KK Design/.worktrees/TASK-KVIS-EXECUTION-AUTHORITY-20261126",
-    "updated": "2026-11-27",
+    "status": "PARTIAL",
+    "branch": "unallocated",
+    "worktree": "unallocated",
+    "updated": "2026-12-01",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [
@@ -27067,10 +27116,10 @@
     "affectedModules": [
       "governance"
     ],
-    "status": "IN_PROGRESS",
-    "branch": "codex/TASK-KVIS-FEATURE-RESERVE-20261127",
-    "worktree": "D:/KK Design/.worktrees/TASK-KVIS-FEATURE-RESERVE-20261127",
-    "updated": "2026-11-27",
+    "status": "PARTIAL",
+    "branch": "unallocated",
+    "worktree": "unallocated",
+    "updated": "2026-12-01",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [
@@ -27500,10 +27549,10 @@
     "affectedModules": [
       "app-shell"
     ],
-    "status": "IN_PROGRESS",
-    "branch": "codex/TASK-KVIS-PRODUCTION-BROWSER-20261127-receipts",
-    "worktree": "D:/KK Design/.worktrees/TASK-KVIS-PRODUCTION-BROWSER-20261127-RECEIPTS",
-    "updated": "2026-11-27",
+    "status": "PARTIAL",
+    "branch": "unallocated",
+    "worktree": "unallocated",
+    "updated": "2026-12-01",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [
@@ -27593,10 +27642,10 @@
     "affectedModules": [
       "governance"
     ],
-    "status": "IN_PROGRESS",
-    "branch": "codex/TASK-WHOLE-V1-SNAPSHOT-20261128",
-    "worktree": "D:/KK Design/.worktrees/TASK-WHOLE-V1-SNAPSHOT-20261128",
-    "updated": "2026-11-28",
+    "status": "PARTIAL",
+    "branch": "unallocated",
+    "worktree": "unallocated",
+    "updated": "2026-12-01",
     "verification": "NOT_VERIFIED",
     "verificationResult": "NOT_VERIFIED",
     "evidence": [

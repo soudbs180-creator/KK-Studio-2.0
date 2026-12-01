@@ -1,7 +1,7 @@
 import BrandLogo from "./BrandLogo";
 import UiIcon from "./UiIcon";
 import type { RefObject } from "react";
-import { appPlatform, appVersion } from "../runtime/appInfo";
+import { appChannelLabel, appPlatform, appVersion } from "../runtime/appInfo";
 import { isFeatureEntryEnabled } from "../app/featureFlags.ts";
 import type { AccountProfile } from "../features/account/index.ts";
 
@@ -96,7 +96,7 @@ export default function AccountPopup({
         <div className="account-popup-row-label">
           <UiIcon name="circle-arrow-up" size={16} />
           <span>
-            {appPlatform()} · v{appVersion}
+            {appPlatform()} · v{appVersion} {appChannelLabel}
           </span>
         </div>
         <button

@@ -108,7 +108,7 @@ export function useCanvasImageGeneration({
     usesCodex && agent.sending && agent.canvasNodeId === item?.id;
   const isText = item?.kind === "text";
   const isMedia = item?.kind === "video" || item?.kind === "audio";
-  const kind = item?.kind ?? "image";
+  const kind = item?.kind === "file" ? undefined : (item?.kind ?? "image");
   const label = generationLabel();
   function generationLabel() {
     return kind === "video"

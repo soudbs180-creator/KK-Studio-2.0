@@ -122,8 +122,10 @@ function mutateConnections(op: CanvasOperation, context: OperationContext) {
     case "connect_cards": {
       const p = op.payload;
       requireUnused(p.id);
-      requireItem(p.source, false);
-      requireItem(p.target);
+      const source = requireItem(p.source, false);
+      const target = requireItem(p.target);
+      if (source.kind === "file" || target.kind === "file")
+        throw new Error("文件节点不支持媒体连线。");
       if (
         p.source === p.target ||
         next.canvas.edges.some(

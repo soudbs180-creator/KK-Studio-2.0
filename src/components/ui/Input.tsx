@@ -63,6 +63,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   return (
     <div
       className={`kk-input-wrapper ${className}`}
+      data-pencil-group="SuCR1"
       data-pencil-node={resolveInputPencilNode(rest.type, inputHeight)}
     >
       <div

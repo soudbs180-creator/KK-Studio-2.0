@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useLayoutEffect,
   useRef,
   type Dispatch,
@@ -9,13 +10,21 @@ import {
   CANVAS_KIND_LABELS,
   removeCanvasItems,
   type CanvasCollectionItem,
-  type CanvasItemKind,
+  type CanvasNodeKind,
   type DemoResult,
 } from "../../domain/canvasItems";
-import { cardLayout, cardSelectionLayout } from "../../domain/canvasGraph";
+import {
+  CANVAS_MEDIA_METRICS,
+  cardLayout,
+  cardSelectionLayout,
+  isEmptyImageCard,
+} from "../../domain/canvasGraph";
 import { MIN_SCALE, type Point, type ViewTransform } from "./canvasModel";
 import { fitRects } from "../../domain/canvasViewport";
-import { visibleComposerExtraHeight } from "./composerLayout";
+import {
+  DESKTOP_CANVAS_COMPOSER_HEIGHT,
+  visibleComposerExtraHeight,
+} from "./composerLayout";
 import { shadowEventBus } from "../../features/sync/index.ts";
 import {
   arrangeCanvasPositions,
@@ -81,7 +90,7 @@ export function useCanvasNodeActions({
     node.focus({ preventScroll: true });
   });
 
-  function addNode(kind: CanvasItemKind, options: AddNodeOptions = {}): string {
+  function addNode(kind: CanvasNodeKind, options: AddNodeOptions = {}): string {
     const id = options.id ?? newCanvasNodeId(kind);
     const item: CanvasCollectionItem = {
       id,
@@ -123,6 +132,18 @@ export function useCanvasNodeActions({
     };
     const parent = options.parentId ? nodes[options.parentId] : undefined;
     const source = items.find((current) => current.id === options.parentId);
+    const firstDesktopImage =
+      items.length === 0 &&
+      isEmptyImageCard(item) &&
+      viewport.width >= 700 &&
+      options.select !== false;
+    const image = CANVAS_MEDIA_METRICS.image;
+    // Reserve the loaded image and its editor when placing the first empty card.
+    const initialHeight = firstDesktopImage
+      ? image.top +
+        image.height +
+        (DESKTOP_CANVAS_COMPOSER_HEIGHT + 12) / transform.scale
+      : layout.height;
     const preferred =
       options.position ??
       (parent && source
@@ -132,7 +153,7 @@ export function useCanvasNodeActions({
           }
         : {
             x: worldCenter.x - layout.width / 2 - layout.left,
-            y: worldCenter.y - layout.height / 2,
+            y: worldCenter.y - initialHeight / 2,
           });
     const free = options.position
       ? preferred
@@ -181,6 +202,27 @@ export function useCanvasNodeActions({
     }
     return id;
   }
+  const centerExpandedImage = useCallback(
+    (item: CanvasCollectionItem, patch: Partial<CanvasCollectionItem>) => {
+      if (
+        items.length !== 1 ||
+        !patch.assetId ||
+        !isEmptyImageCard(item) ||
+        usableViewport().width < 700
+      )
+        return;
+      const delta =
+        (cardLayout({ ...item, ...patch }).width - cardLayout(item).width) / 2;
+      if (!delta) return;
+      setNodes((current) => {
+        const point = current[item.id];
+        return point
+          ? { ...current, [item.id]: { ...point, x: point.x - delta } }
+          : current;
+      });
+    },
+    [items.length, setNodes, usableViewport],
+  );
   function removeNode(id: string): void {
     if (items.find((item) => item.id === id)?.canvasPresentation?.locked)
       return;
@@ -290,5 +332,12 @@ export function useCanvasNodeActions({
     );
     setSelectedNode(null);
   }
-  return { addNode, removeNode, locateNode, arrangeNodes, focusNodes };
+  return {
+    addNode,
+    removeNode,
+    locateNode,
+    arrangeNodes,
+    focusNodes,
+    centerExpandedImage,
+  };
 }

@@ -1196,6 +1196,39 @@ mod tests {
     }
 
     #[test]
+    fn local_document_original_survives_a_native_project_package() {
+        let root = tempfile::tempdir().unwrap();
+        let source = root.path().join("source");
+        let assets = AssetRepository::new(source.join("assets"));
+        let snapshots = SnapshotRepository::new(source.join("projects/creation-v2.json"));
+        fs::create_dir_all(source.join("projects")).unwrap();
+        fs::create_dir_all(source.join("assets")).unwrap();
+        let bytes = b"%PDF-1.4\n% archive original\n%%EOF\n";
+        let sha = asset_validation::hash(bytes);
+        let id = format!("asset-{}", &sha[..24]);
+        let mut metadata = json!({"assetId":id,"sha256":sha,"mime":"application/pdf","tags":["文件"],"isAiGenerated":false,"source":"upload","provenance":{"generatedAt":"2026-01-01T00:00:00Z"}});
+        let mut invalid = metadata.clone();
+        invalid["source"] = json!("provider");
+        assert!(assets.store(STANDARD.encode(bytes), invalid).is_err());
+        assets.store(STANDARD.encode(bytes), metadata.take()).unwrap();
+        assert_eq!(assets.pdf_original(&id).unwrap(), bytes);
+        let mut value = snapshot(&id);
+        value["projects"][0]["items"][0] = json!({"id":"n1","title":"brief.pdf","kind":"file","description":"","assetId":id});
+        value["projects"][0]["tasks"] = json!([]);
+        snapshots.write(value, None).unwrap();
+
+        let bundle = root.path().join("file.kkproject");
+        assert_eq!(export_package(&snapshots, &assets, &bundle).unwrap().asset_ids, [id.clone()]);
+        let restored_root = root.path().join("restored");
+        import_package(&bundle, &restored_root).unwrap();
+        let restored_assets = AssetRepository::new(restored_root.join("assets"));
+        assert_eq!(restored_assets.pdf_original(&id).unwrap(), bytes);
+        let restored = SnapshotRepository::new(restored_root.join("projects/creation-v2.json"));
+        let restored_snapshot = restored.read().unwrap().snapshot.unwrap();
+        assert_eq!(restored_snapshot["projects"][0]["items"][0]["kind"], "file");
+    }
+
+    #[test]
     fn rejects_traversal_and_duplicate_entries() {
         assert!(make_zip(&[("../escape".into(), vec![1])]).is_err());
         assert!(make_zip(&[

@@ -29,10 +29,15 @@ export default function AssetDetail({
   useEffect(() => setDecodeError(false), [detail.id, detail.src]);
   const mediaProps = { src: detail.src, onError: () => setDecodeError(true) };
   return (
-    <div className="asset-detail" data-pencil-node="q4eiN">
+    <aside
+      className="asset-detail"
+      aria-label="选中资产详情"
+      data-pencil-node="q4eiN"
+    >
       <button className="text-button" onClick={onBack}>
         {backIcon} 返回资产
       </button>
+      <h3>{detail.name}</h3>
       <div className="asset-large-preview">
         {detail.type === "text" && detail.text ? (
           <pre className="asset-text-preview">{detail.text}</pre>
@@ -77,7 +82,6 @@ export default function AssetDetail({
           </button>
         </p>
       )}
-      <h3>{detail.name}</h3>
       <AssetProvenanceDetail
         asset={detail}
         childIds={assets
@@ -86,6 +90,6 @@ export default function AssetDetail({
         inCollection={inCollection}
         onToggleCollection={onToggleCollection}
       />
-    </div>
+    </aside>
   );
 }

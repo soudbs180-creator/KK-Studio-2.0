@@ -16,6 +16,7 @@ interface CanvasViewOptions {
   items: CanvasCollectionItem[];
   selectedNode: string | null;
   composerExtraHeight: number;
+  getComposerBounds: () => { top: number; bottom: number } | undefined;
   getViewport: () => { width: number; height: number };
   setTransform: Dispatch<SetStateAction<ViewTransform>>;
 }
@@ -25,16 +26,19 @@ export function useCanvasView({
   items,
   selectedNode,
   composerExtraHeight,
+  getComposerBounds,
   getViewport,
   setTransform,
 }: CanvasViewOptions) {
   function viewportRect(): ViewportRect {
     const { width, height } = getViewport();
+    const composer = getComposerBounds();
+    const top = composer?.top ?? 70;
     return {
       x: 16,
-      y: 70,
+      y: top,
       width: Math.max(1, width - 32),
-      height: Math.max(1, height - 170),
+      height: Math.max(1, (composer?.bottom ?? height - 100) - top),
     };
   }
 

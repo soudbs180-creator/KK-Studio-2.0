@@ -1,7 +1,7 @@
 import { useState, type RefObject, type MouseEvent } from "react";
 import {
   IMAGE_COMPARE_NODE,
-  type CanvasItemKind,
+  type CanvasNodeKind,
 } from "../../domain/canvasItems";
 import {
   cardVisualBounds,
@@ -24,7 +24,7 @@ export interface AddMenuState extends AddMenuRequest {
 export function useCanvasAddMenu(
   container: RefObject<HTMLDivElement>,
   transform: ViewTransform,
-  add: (kind: CanvasItemKind, options?: AddNodeOptions) => string,
+  add: (kind: CanvasNodeKind, options?: AddNodeOptions) => string,
   connect: (
     parentId: string,
     targetId: string,
@@ -58,7 +58,7 @@ export function useCanvasAddMenu(
       : undefined;
     setMenu({ ...request, world });
   }
-  function choose(kind: CanvasItemKind): void {
+  function choose(kind: CanvasNodeKind): void {
     if (!menu) return;
     const visual = cardVisualBounds({
       id: "pending",

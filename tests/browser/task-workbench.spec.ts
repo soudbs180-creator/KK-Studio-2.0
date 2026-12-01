@@ -625,7 +625,9 @@ test(
       await expect(outputPreview).toBeVisible();
       await expect
         .poll(() =>
-          outputPreview.evaluate((image: HTMLImageElement) => image.naturalWidth),
+          outputPreview.evaluate(
+            (image: HTMLImageElement) => image.naturalWidth,
+          ),
         )
         .toBeGreaterThan(0);
     }

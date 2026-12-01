@@ -1,7 +1,10 @@
+import ConversationAttachmentControl, {
+  type AttachmentMenu,
+} from "./ConversationAttachmentControl";
 import ComposerExtensionsMenu from "./ComposerExtensionsMenu";
 import UiIcon from "./UiIcon";
 import type { ModelSelection } from "../features/models/index.ts";
-import type { RefObject, ReactNode } from "react";
+import { useRef, type RefObject, type ReactNode } from "react";
 import ConversationModelPicker from "./ConversationModelPicker";
 import type { CreationDraft } from "../features/creation/index.ts";
 import { VoiceInputButton } from "../features/speech/index.ts";
@@ -13,6 +16,7 @@ export default function ConversationActions({
   actionsRef,
   fileInput,
   onAddFiles,
+  attachmentMenu,
   composerDraft,
   submitting,
   submitDisabled,
@@ -52,6 +56,7 @@ export default function ConversationActions({
   actionsRef: RefObject<HTMLDivElement>;
   fileInput: RefObject<HTMLInputElement>;
   onAddFiles: (files: FileList | null) => void;
+  attachmentMenu?: AttachmentMenu;
   composerDraft?: CreationDraft;
   submitting: boolean;
   submitDisabled?: boolean;
@@ -97,6 +102,7 @@ export default function ConversationActions({
     agentActionState ?? (submitting ? "executing" : "idle");
   const handlePause = onPause ?? onAgentPause;
   const handleResume = onResume ?? onAgentResume;
+  const voiceButtonRef = useRef<HTMLButtonElement>(null);
 
   return (
     <div
@@ -104,33 +110,12 @@ export default function ConversationActions({
       ref={actionsRef}
       data-pencil-node={pencilNode}
     >
-      <button
-        type="button"
-        className="chat-attachment-trigger"
-        aria-label="添加对话素材"
-        disabled={(attachmentDisabled ?? submitting) || !composerDraft}
-        title={
-          !composerDraft
-            ? "当前没有可写入的对话草稿"
-            : attachmentDisabled || submitting
-              ? "发送或处理中，暂不可添加素材"
-              : "添加对话素材"
-        }
-        data-kk-action="chat-attach"
-        onClick={() => fileInput.current?.click()}
-      >
-        <UiIcon name="add" size={20} />
-      </button>
-      <input
-        ref={fileInput}
-        hidden
-        type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif"
-        multiple
-        onChange={(event) => {
-          onAddFiles(event.target.files);
-          event.currentTarget.value = "";
-        }}
+      <ConversationAttachmentControl
+        attachmentMenu={attachmentMenu}
+        attachmentBlocked={(attachmentDisabled ?? submitting) || !composerDraft}
+        fileInput={fileInput}
+        onAddFiles={onAddFiles}
+        voiceButtonRef={voiceButtonRef}
       />
       <div className="chat-model-picker-wrap">
         {modelControl ?? (
@@ -213,6 +198,7 @@ export default function ConversationActions({
           )}
         </div>
         <VoiceInputButton
+          buttonRef={voiceButtonRef}
           value={input}
           onChange={onVoiceChange}
           onStatus={onVoiceStatus}

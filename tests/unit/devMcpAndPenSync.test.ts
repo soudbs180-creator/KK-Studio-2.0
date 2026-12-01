@@ -4,6 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  buildPenComponentIndex,
   checkPenGovernance,
   CANONICAL_PEN,
 } from "../../scripts/design-tokens/pen-sync.mjs";
@@ -24,6 +25,10 @@ test("pen-sync enforces single canonical kk-design.pen and CSS variable parity",
   assert.equal(res.ok, true, res.issues.join("\n"));
   assert.equal(CANONICAL_PEN, "design/kk-design.pen");
   assert.ok(res.variableCount >= 130);
+  const index = buildPenComponentIndex(root);
+  assert.equal(index.source, CANONICAL_PEN);
+  assert.ok(index.componentCount >= 600);
+  assert.ok(index.featureAnchors.length >= 50);
 });
 
 test("4D dev index builds feature, module, pen, and rule chunks and context packs", () => {
@@ -36,8 +41,8 @@ test("4D dev index builds feature, module, pen, and rule chunks and context pack
   const assetIndex = searchDevChunks(root, "FEAT-014", "pen", 3).find(
     (result) => result.id === "pen-00:feat-014",
   );
-  assert.match(assetIndex?.summary ?? "", /j7FfuS.*实际落位 04/);
-  assert.match(assetIndex?.summary ?? "", /ijHrh/);
+  assert.match(assetIndex?.summary ?? "", /03 母版：.*j7FfuS.*q4eiN/);
+  assert.match(assetIndex?.summary ?? "", /04 页面\/状态：.*v0mRrz/);
 
   const pack = buildContextPack(root, "canvas FEAT-001");
   assert.equal(pack.canonicalPen, "design/kk-design.pen");

@@ -9,7 +9,8 @@
   padding: var(--kk-conversation-panel-padding);
   gap: var(--kk-conversation-panel-gap);
   border-radius: var(--kk-conversation-panel-radius);
-  background: var(--bg-surface);
+  border-color: var(--kk-border-subtle);
+  background: var(--kk-bg-surface);
   backdrop-filter: none;
   overflow-x: hidden;
 }

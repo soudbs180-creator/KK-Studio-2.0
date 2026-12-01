@@ -3,9 +3,12 @@ import { isTauri } from "@tauri-apps/api/core";
 import { useContext, useEffect, useRef, useState } from "react";
 import { compare, valid } from "semver";
 import {
+  appChannel,
+  appChannelLabel,
   appPlatform,
   appVersion,
   desktopPackageVersion,
+  releasedAppVersion,
 } from "../../runtime/appInfo";
 import { SettingRow, SettingsToggle } from "./SettingsControls";
 import SettingsExternalLink from "./SettingsExternalLink";
@@ -134,7 +137,11 @@ export default function AppUpdatePage() {
         <SettingRow
           id="release-version"
           title="版本信息"
-          description={`${appPlatform()} · 当前版本 ${appVersion}`}
+          description={`${appPlatform()} · 当前版本 ${appVersion}（${appChannelLabel}${
+            appChannel === "dev" && releasedAppVersion
+              ? `，正式版 ${releasedAppVersion}`
+              : ""
+          }）`}
         >
           <button
             type="button"
@@ -147,7 +154,7 @@ export default function AppUpdatePage() {
         </SettingRow>
         {expanded && (
           <p className="settings-field-help" role="status">
-            KK Design {appVersion} · {appPlatform()}
+            KK Design {appVersion}（{appChannelLabel}）· {appPlatform()}
           </p>
         )}
         <SettingRow

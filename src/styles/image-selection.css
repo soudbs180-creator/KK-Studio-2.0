@@ -21,6 +21,7 @@
   overflow-x: auto;
   scrollbar-width: none;
   overscroll-behavior: contain;
+  touch-action: pan-x;
 }
 .image-selection-toolbar > .kk-button {
   display: inline-flex;

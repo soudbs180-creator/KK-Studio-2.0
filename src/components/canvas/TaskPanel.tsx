@@ -2,10 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import UiIcon from "../UiIcon";
 import { useDismissible } from "../useDismissible";
 import type { CreationTask } from "../../features/creation/index.ts";
-import {
-  TaskPanelPopover,
-  type PrototypeTask,
-} from "./TaskPanelPopover";
+import { TaskPanelPopover, type PrototypeTask } from "./TaskPanelPopover";
 import {
   DEFAULT_TASK_OVERVIEW,
   matchesTaskFilter,
@@ -77,7 +74,8 @@ export default function TaskPanel({
   useDismissible(open, ref, dismiss);
   const displayTasks = tasks.map(liveTaskCard);
   const visibleTasks = displayTasks.filter(
-    (card) => card.task &&
+    (card) =>
+      card.task &&
       matchesTaskFilter(card.task.status, overview.filter) &&
       matchesTaskQuery(card.task, card.statusLabel ?? "", overview.query),
   );

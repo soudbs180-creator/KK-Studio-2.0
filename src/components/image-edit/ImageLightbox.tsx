@@ -12,27 +12,22 @@ import {
   useAvailableImageHeight,
 } from "../../features/image-edit/index.ts";
 import ImageEditor from "./ImageEditor.tsx";
-
+import MobileImageEditor from "./MobileImageEditor.tsx";
+import { imageDownloadFilename } from "./imageDownloadFilename.ts";
 function RelatedThumbnail({ item }: { item: CanvasCollectionItem }) {
   const { url } = useAssetMediaSource(item.preview ?? item.result?.src);
   return <img src={url} alt={item.title} />;
 }
-function originalFilename(title: string, mime: string) {
-  const extension = mime === "image/jpeg" ? "jpg" : mime.split("/")[1];
-  const suffix = title.match(/\.(jpe?g|png|gif|webp)$/i)?.[1].toLowerCase();
-  if (suffix === extension || (extension === "jpg" && suffix === "jpeg"))
-    return title;
-  return title.replace(/\.(jpe?g|png|gif|webp)$/i, "") + "." + extension;
-}
-
 export default function ImageLightbox({
   source,
   onClose,
   title,
+  compact = false,
 }: {
   source: CanvasCollectionItem;
   onClose: () => void;
   title: string;
+  compact?: boolean;
 }) {
   const command = useContext(CanvasImageCommandContext),
     [id, setId] = useState(source.id),
@@ -109,6 +104,14 @@ export default function ImageLightbox({
       task.resultItemId === current.id ||
       current.id.includes(`-${task.id}-result-`),
   );
+  if (editing && compact)
+    return (
+      <MobileImageEditor
+        source={current}
+        onBack={() => setEditing(false)}
+        onClose={onClose}
+      />
+    );
   return (
     <InlineImageOperation
       sourceId={source.id}
@@ -229,7 +232,10 @@ export default function ImageLightbox({
                 {download ? (
                   <a
                     className="ui-button"
-                    download={originalFilename(current.title, download.mime)}
+                    download={imageDownloadFilename(
+                      current.title,
+                      download.mime,
+                    )}
                     href={download.preview}
                   >
                     下载原图
@@ -242,10 +248,11 @@ export default function ImageLightbox({
                 {current.assetId && (
                   <button
                     className="ui-button"
-                    aria-label="重绘当前图片"
+                    aria-label={compact ? "图片编辑" : "重绘当前图片"}
+                    data-kk-action="image-preview-edit"
                     onClick={() => setEditing(true)}
                   >
-                    重绘
+                    {compact ? "图片编辑" : "重绘"}
                   </button>
                 )}
                 {command?.regenerateTask && task && (

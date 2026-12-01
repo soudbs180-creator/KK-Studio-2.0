@@ -3,6 +3,11 @@
     "kk-dev-mcp": {
       "command": "node",
       "args": ["scripts/dev-mcp/server.mjs"]
+    },
+    "pencil": {
+      "command": "D:\\Pen\\resources\\app.asar.unpacked\\out\\mcp-server-windows-x64.exe",
+      "args": ["--app", "desktop"],
+      "env": {}
     }
   }
 }

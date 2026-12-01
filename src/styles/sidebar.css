@@ -528,8 +528,14 @@
     transform: translateX(0);
     transition: transform var(--kk-title-scroll-duration, 1.2s) linear;
   }
-  .sidebar .project-link:hover .project-link-title[data-overflow="1"] .project-link-title-text,
-  .sidebar .project-link:focus-visible .project-link-title[data-overflow="1"] .project-link-title-text {
+  .sidebar
+    .project-link:hover
+    .project-link-title[data-overflow="1"]
+    .project-link-title-text,
+  .sidebar
+    .project-link:focus-visible
+    .project-link-title[data-overflow="1"]
+    .project-link-title-text {
     transform: translateX(calc(-1 * var(--kk-title-overflow, 0px)));
   }
   .sidebar .project-folder,

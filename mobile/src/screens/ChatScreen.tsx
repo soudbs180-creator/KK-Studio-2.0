@@ -2,11 +2,13 @@ import { mobilePath } from "../application/mobileRoutes.ts";
 import {
   FlatList,
   Image,
+  Pressable,
   Share,
   View,
   useWindowDimensions,
 } from "react-native";
 import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Clipboard from "expo-clipboard";
 import { useApplication } from "../application/AppProvider.tsx";
 import { Action, Content, Label, Row, Screen } from "../ui/primitives.tsx";
@@ -15,23 +17,67 @@ import { useAction } from "../ui/useAction.ts";
 import { Status } from "../ui/Status.tsx";
 import { PhoneHeader, PhoneDock } from "../ui/PhoneChrome.tsx";
 import { PhoneCreationIntro } from "./PhoneCreationIntro.tsx";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Composer, type ComposerEntry } from "./Composer.tsx";
 import { TaskOutput } from "../ui/TaskResults.tsx";
+import { CompactComposer, creationPlaceholder } from "./CompactComposer.tsx";
+import { phoneCreation as layout, spacing } from "../ui/geometry.ts";
 
 export default function ChatScreen() {
   const { app, state } = useApplication(),
     t = useTheme(),
     { busy, run } = useAction();
   const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const [entry, setEntry] = useState<ComposerEntry>();
+  const clearEntry = useCallback(() => setEntry(undefined), []);
   const project = state.snapshot?.projects.find(
     (item) => item.id === state.snapshot?.activeProjectId,
   );
+  const chatting = Boolean(project?.tasks.length);
+  const tall = height >= 740;
+  function begin(
+    kind: "text" | "image" | "video",
+    initialAction?: ComposerEntry,
+  ) {
+    void run(async () => {
+      const ctx = app.context();
+      if (!project) {
+        setEntry(initialAction);
+        try {
+          await app.createProject("新创作");
+        } catch (error) {
+          clearEntry();
+          throw error;
+        }
+      }
+      if (!app.valid(ctx)) return;
+      const snapshot = app.getState().snapshot;
+      const current = snapshot?.projects.find(
+        (p) => p.id === (project?.id ?? snapshot.activeProjectId),
+      );
+      if (current && current.composerDraft.kind !== kind)
+        await app.saveDraft(
+          current.id,
+          { ...current.composerDraft, kind, outputCount: 1 },
+          false,
+          ctx.accountId,
+        );
+    });
+  }
   return (
-    <Screen keyboard chat={Boolean(project?.tasks.length)}>
+    <Screen keyboard chat={chatting} creation={!chatting}>
+      {!chatting && tall && (
+        <View
+          style={{
+            height:
+              Math.max(0, layout.safeTop - insets.top) + layout.headerOffset,
+          }}
+        />
+      )}
       <PhoneHeader
         title={project?.name ?? "今天，想创造什么？"}
+        creation={!chatting}
         action={
           height < 480 ? (
             <Action
@@ -177,27 +223,62 @@ export default function ChatScreen() {
             key={`${state.accountId!}:${project.id}`}
             project={project}
           />
+          <PhoneDock active="landing" />
         </>
       ) : (
-        <Content>
-          <PhoneCreationIntro
-            onEntry={setEntry}
-            project={project}
-            composer={
-              project ? (
-                <Composer
-                  key={project.id}
-                  project={project}
-                  insideContent
-                  entry={entry}
-                  onEntryHandled={() => setEntry(undefined)}
-                />
-              ) : undefined
-            }
-          />
-        </Content>
+        <>
+          <Content paddingTop={layout.bodyInset}>
+            <PhoneCreationIntro project={project} onBegin={begin} busy={busy} />
+          </Content>
+          <View
+            testID="phone-creation-dock"
+            style={{
+              width: "100%",
+              maxWidth: 720,
+              alignSelf: "center",
+              paddingHorizontal: spacing.page,
+              paddingTop: spacing.page,
+              paddingBottom: tall
+                ? Math.max(0, layout.safeBottom - insets.bottom)
+                : spacing.controls,
+              gap: height < 480 ? 0 : tall ? layout.dockGap : spacing.controls,
+              backgroundColor: t.phoneBackground,
+            }}
+          >
+            {project ? (
+              <Composer
+                key={project.id}
+                project={project}
+                compact
+                entry={entry}
+                onEntryHandled={clearEntry}
+              />
+            ) : (
+              <CompactComposer
+                mode="自动"
+                busy={busy}
+                uploadLabel="添加附件"
+                onAdd={() => begin("text", "add")}
+                onModel={() => begin("text", "models")}
+                onExtensions={() => begin("text", "extensions")}
+                onMode={() => begin("text", "parameters")}
+                onVoice={() => begin("text", "voice")}
+              >
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="开始输入创作内容"
+                  disabled={busy}
+                  onPress={() => begin("text", "input")}
+                  style={{ minHeight: 48 }}
+                >
+                  <Label muted>{creationPlaceholder}</Label>
+                </Pressable>
+              </CompactComposer>
+            )}
+            <PhoneDock active="landing" showCreate={!project} inset={false} />
+          </View>
+        </>
       )}
-      <PhoneDock active="landing" />
     </Screen>
   );
 }

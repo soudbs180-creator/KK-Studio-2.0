@@ -125,9 +125,7 @@ test("未加载的插件卡片可通过卡片菜单删除", async ({ page }) => 
 
 for (const width of [320, 390]) {
   for (const kind of ["image", "video"]) {
-    test(`手机${width}在50%缩放以独立32px高按钮触屏上传${kind}`, async ({
-      page,
-    }) => {
+    test(`手机${width}在50%缩放保留44px触控区上传${kind}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await openWorkspace(page);
       const label = kind === "image" ? "图片" : "视频";
@@ -151,31 +149,32 @@ for (const width of [320, 390]) {
       await upload.scrollIntoViewIfNeeded();
       await panCanvasToRevealAction(page, upload);
       await expect(upload).toHaveCSS("border-radius", "8px");
+      await expect(upload).toHaveCSS("height", "40px");
       await expect
         .poll(() =>
           upload.evaluate((button) => {
             const box = button.getBoundingClientRect();
-            const hit = document.elementFromPoint(
-              box.x + box.width / 2,
-              box.y + box.height / 2,
+            const centerX = box.x + box.width / 2;
+            const centerY = box.y + box.height / 2;
+            return [-21.5, 21.5].every((offset) =>
+              [
+                document.elementFromPoint(centerX + offset, centerY),
+                document.elementFromPoint(centerX, centerY + offset),
+              ].every((hit) => hit === button || button.contains(hit)),
             );
-            return {
-              widthAtLeast32: box.width >= 32,
-              height32: Math.abs(box.height - 32) < 0.0001,
-              hit: button === hit || button.contains(hit),
-            };
           }),
         )
-        .toEqual({ widthAtLeast32: true, height32: true, hit: true });
-      await expect(
-        node.getByRole("button", { name: `上传${label}`, exact: true }),
-      ).toHaveCSS("border-radius", "8px");
+        .toBe(true);
       const position = await node.evaluate((element) => ({
         left: element.style.left,
         top: element.style.top,
       }));
       const chooser = page.waitForEvent("filechooser");
-      await upload.tap();
+      const box = (await upload.boundingBox())!;
+      await page.touchscreen.tap(
+        box.x + box.width / 2,
+        box.y + box.height / 2 + 18,
+      );
       await (
         await chooser
       ).setFiles(

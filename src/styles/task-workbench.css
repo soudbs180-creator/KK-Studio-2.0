@@ -82,6 +82,17 @@
   background: var(--ui-state-pressed-bg);
   transform: scale(0.98);
 }
+.task-status-group {
+  flex: none;
+  padding: var(--kk-task-status-group-gap) var(--kk-task-workbench-header-inset);
+  border-bottom: var(--kk-border-width) solid var(--kk-border-subtle);
+}
+.task-status-group-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kk-task-status-group-gap);
+  align-items: center;
+}
 .task-workbench-layout {
   display: grid;
   grid-template-columns: var(--kk-task-queue-width) minmax(0, 1fr);

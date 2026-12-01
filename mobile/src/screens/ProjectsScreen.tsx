@@ -1,6 +1,7 @@
 import { PhoneHeader, PhoneDock } from "../ui/PhoneChrome.tsx";
 import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
+import { Pressable, View, useWindowDimensions } from "react-native";
 import { router } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
 import {
@@ -17,14 +18,22 @@ import { Sheet } from "../ui/Sheet.tsx";
 import { useAction } from "../ui/useAction.ts";
 import { ProjectMetadata } from "./ProjectMetadata.tsx";
 import { ProjectRestoreAction } from "./ProjectRestoreAction.tsx";
+import { ProjectCover, projectCoverInfo } from "./ProjectCover.tsx";
+import { radii, spacing } from "../ui/geometry.ts";
+import { useTheme } from "../ui/theme.tsx";
 export default function ProjectsScreen() {
   const { app, state } = useApplication(),
     { busy, run } = useAction(),
+    colors = useTheme(),
+    { width, fontScale } = useWindowDimensions(),
+    twoColumns = width >= 360 && fontScale <= 1.3,
     [panel, setPanel] = useState<"filter" | "new" | "import" | null>(null),
     [pinnedOnly, setPinnedOnly] = useState(false),
     [search, setSearch] = useState(""),
     [groupFilter, setGroupFilter] = useState(""),
+    [oldestFirst, setOldestFirst] = useState(false),
     [newName, setNewName] = useState(""),
+    [actionsId, setActionsId] = useState<string>(),
     [editId, setEditId] = useState<string>(),
     [editName, setEditName] = useState(""),
     [deleting, setDeleting] = useState<string>();
@@ -35,7 +44,8 @@ export default function ProjectsScreen() {
         p.name.toLowerCase().includes(search.toLowerCase()) &&
         (!groupFilter.trim() || p.group === groupFilter.trim()),
     );
-  const target = projects.find((p) => p.id === deleting),
+  const actionProject = projects.find((p) => p.id === actionsId),
+    target = projects.find((p) => p.id === deleting),
     unresolved =
       Boolean(target && state.unsavedDraftProjectIds.includes(target.id)) ||
       target?.tasks.some(
@@ -52,8 +62,8 @@ export default function ProjectsScreen() {
       );
   return (
     <Screen>
-      <PhoneHeader title="项目库" />
-      <Content>
+      <PhoneHeader title="你的项目" />
+      <Content gap={spacing.page}>
         <Row>
           <Action
             primary
@@ -80,6 +90,12 @@ export default function ProjectsScreen() {
           />
           <Action
             compact
+            label={oldestFirst ? "最早更新" : "最近更新"}
+            icon="chevron"
+            onPress={() => setOldestFirst(!oldestFirst)}
+          />
+          <Action
+            compact
             iconOnly
             icon="sliders"
             label="筛选项目"
@@ -94,61 +110,105 @@ export default function ProjectsScreen() {
             description="创建后，草稿和生成记录保存在设备。"
           />
         )}
-        {filtered
-          .slice()
-          .sort(
-            (a, b) =>
-              Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) ||
-              b.updatedAt - a.updatedAt,
-          )
-          .map((p) => (
-            <Card key={p.id}>
-              <Label title>{p.name}</Label>
-              {Boolean(p.group) && (
-                <Label muted small>
-                  分组：{p.group}
-                </Label>
-              )}
-              <Label muted small>
-                {p.tasks.length} 个任务 · {p.assetIds.length} 件素材 ·{" "}
-                {new Date(p.updatedAt).toLocaleString()}
-              </Label>
-              <Action
-                label="打开创作"
-                onPress={() =>
-                  void run(async () => {
-                    await app.openProject(p.id);
-                    router.replace(mobilePath("landing"));
-                  })
-                }
-              />
-              <Row>
-                <ProjectMetadata project={p} />
-                <Action
-                  compact
-                  label="项目管理"
+        <View
+          style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.page }}
+        >
+          {filtered
+            .slice()
+            .sort(
+              (a, b) =>
+                Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) ||
+                (oldestFirst
+                  ? a.updatedAt - b.updatedAt
+                  : b.updatedAt - a.updatedAt),
+            )
+            .map((p) => (
+              <View
+                key={p.id}
+                style={{
+                  flexBasis: twoColumns ? "46%" : "100%",
+                  flexGrow: twoColumns ? 1 : 0,
+                  maxWidth: twoColumns
+                    ? width >= 720
+                      ? 336
+                      : (width - spacing.page * 3) / 2
+                    : "100%",
+                  borderRadius: radii.card,
+                  backgroundColor: colors.surface,
+                }}
+              >
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`项目管理：${p.name}`}
                   onPress={() =>
                     router.push(mobilePath("project-detail", p.id))
                   }
-                />
+                >
+                  <ProjectCover project={p} />
+                  <View style={[projectCoverInfo, { paddingRight: 48 }]}>
+                    <Label title numberOfLines={1} selectable={false}>
+                      {p.name}
+                    </Label>
+                    <Label muted small numberOfLines={1} selectable={false}>
+                      {p.group ||
+                        `${p.tasks.length} 个任务 · ${p.assetIds.length} 件素材`}
+                    </Label>
+                  </View>
+                </Pressable>
                 <Action
                   compact
-                  label="重命名"
-                  onPress={() => {
-                    setEditId(p.id);
-                    setEditName(p.name);
+                  iconOnly
+                  icon="more"
+                  label={`更多项目操作：${p.name}`}
+                  style={{
+                    position: "absolute",
+                    right: 0,
+                    bottom: spacing.controls,
                   }}
+                  onPress={() => setActionsId(p.id)}
                 />
-                <Action
-                  compact
-                  danger
-                  label="删除项目"
-                  onPress={() => setDeleting(p.id)}
-                />
-              </Row>
-            </Card>
-          ))}
+              </View>
+            ))}
+        </View>
       </Content>
+      <Sheet
+        title={actionProject?.name ?? "项目操作"}
+        open={Boolean(actionProject)}
+        onClose={() => setActionsId(undefined)}
+      >
+        {actionProject && (
+          <>
+            <Action
+              label="打开创作"
+              busy={busy}
+              onPress={() =>
+                void run(async () => {
+                  await app.openProject(actionProject.id);
+                  setActionsId(undefined);
+                  router.replace(mobilePath("landing"));
+                })
+              }
+            />
+            <ProjectMetadata project={actionProject} />
+            <Action
+              label="重命名"
+              onPress={() => {
+                setEditId(actionProject.id);
+                setEditName(actionProject.name);
+                setActionsId(undefined);
+              }}
+            />
+            <Action
+              danger
+              label="删除项目"
+              onPress={() => {
+                setDeleting(actionProject.id);
+                setActionsId(undefined);
+              }}
+            />
+          </>
+        )}
+      </Sheet>
       <Sheet
         title="筛选项目"
         open={panel === "filter"}

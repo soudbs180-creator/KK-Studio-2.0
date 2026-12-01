@@ -6,7 +6,13 @@ import {
   type SettingsPreferences,
 } from "../../domain/settings";
 import GeneralAppearance from "./GeneralAppearance";
-import { appPlatform, appVersion } from "../../runtime/appInfo";
+import {
+  appChannel,
+  appChannelLabel,
+  appPlatform,
+  appVersion,
+  releasedAppVersion,
+} from "../../runtime/appInfo";
 import { SettingRow, SettingsToggle } from "./SettingsControls";
 import AppUpdateSettings from "./AppUpdateSettings";
 import GeneralAdvancedPreferences from "./GeneralAdvancedPreferences";
@@ -193,9 +199,11 @@ export default function GeneralSettings({
           <SettingRow
             id="floating"
             title="浮岛布局"
-            description={compactWeb
-              ? "根据可用空间调整工作区的浮动卡片布局。"
-              : "工作区改为浮动卡片"}
+            description={
+              compactWeb
+                ? "根据可用空间调整工作区的浮动卡片布局。"
+                : "工作区改为浮动卡片"
+            }
           >
             <SettingsToggle
               id="floating"
@@ -247,7 +255,11 @@ export default function GeneralSettings({
           <div>
             <span className="settings-general-version-title">版本状态</span>
             <div className="settings-general-version-description">
-              当前运行版本 v{appVersion} · {appPlatform()}
+              当前运行版本 v{appVersion}（{appChannelLabel}
+              {appChannel === "dev" && releasedAppVersion
+                ? ` · 线上正式版 v${releasedAppVersion}`
+                : ""}
+              ）· {appPlatform()}
               。检查更新请前往「软件更新」。
             </div>
           </div>

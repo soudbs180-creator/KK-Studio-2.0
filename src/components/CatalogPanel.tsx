@@ -9,7 +9,6 @@ import { getAssetTags, type AssetFilter, type Asset } from "../domain/assets";
 import type { CreationProject, SaveState } from "../features/creation/index.ts";
 import UiIcon from "./UiIcon";
 import CatalogSearchTabs, { type SearchTab } from "./CatalogSearchTabs";
-
 export default function CatalogPanel({
   items,
   assets,
@@ -188,7 +187,10 @@ export default function CatalogPanel({
                 className="catalog-result"
                 onClick={() => onLocate(item.id)}
               >
-                <UiIcon name={item.kind} size={24} />
+                <UiIcon
+                  name={item.kind === "file" ? "file-text" : item.kind}
+                  size={24}
+                />
                 <span>
                   <strong>{item.title}</strong>
                   <small>{item.prompt || item.description}</small>

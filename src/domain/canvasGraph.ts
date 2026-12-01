@@ -23,6 +23,7 @@ export const INITIAL_CONNECTIONS: CanvasConnection[] = [
 export function isEmptyMediaCard(item: CanvasCollectionItem): boolean {
   return (
     item.kind !== "text" &&
+    item.kind !== "file" &&
     !item.preview &&
     !item.assetId &&
     !item.result &&
@@ -43,6 +44,7 @@ export const CANVAS_MEDIA_METRICS = {
   video: { width: 460, height: 220, top: 32, source: "ZrUy7" },
   audio: { width: 320, height: 112, top: 28, source: "QBdP4" },
   text: { width: 280, height: 156, top: 28, source: "xbkrQ" },
+  file: { width: 280, height: 160, top: 28, source: "tbZIJ" },
 } as const;
 
 /** Visible card body, excluding labels, upload buttons and the optional composer. */

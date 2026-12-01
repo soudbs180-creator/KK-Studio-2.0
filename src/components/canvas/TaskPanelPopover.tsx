@@ -205,7 +205,11 @@ export function TaskPanelPopover({
         </div>
       ) : (
         <div className="task-filter-empty" role="status">
-          {query.trim() ? "没有匹配的任务" : filter === "全部" ? "暂无任务" : `暂无${filter}任务`}
+          {query.trim()
+            ? "没有匹配的任务"
+            : filter === "全部"
+              ? "暂无任务"
+              : `暂无${filter}任务`}
         </div>
       )}
       {expanded && pageCount > 1 && (
@@ -230,9 +234,7 @@ export function TaskPanelPopover({
             type="button"
             className="kk-button kk-button--secondary"
             disabled={currentPage === pageCount}
-            title={
-              currentPage === pageCount ? "已是最后一页" : "下一页"
-            }
+            title={currentPage === pageCount ? "已是最后一页" : "下一页"}
             data-kk-action="task-page-next"
             onClick={() => {
               setSelectedTask(null);
@@ -254,24 +256,30 @@ export function TaskPanelPopover({
         />
       )}
       <div className="task-panel-actions">
-        <button type="button" className="task-workbench-link" aria-pressed={expanded}
+        <button
+          type="button"
+          className="task-workbench-link"
+          aria-pressed={expanded}
           onClick={() => {
             setSelectedTask(null);
             setPage(1);
             setExpanded(!expanded);
-          }}>
-          {expanded ? "收起批次列表" : "展开批次列表"}
-        </button>
-        {onOpenTasks && <button
-          type="button"
-          className="task-workbench-link"
-          onClick={() => {
-            onDismiss();
-            onOpenTasks();
           }}
         >
-          打开任务工作台
-        </button>}
+          {expanded ? "收起批次列表" : "展开批次列表"}
+        </button>
+        {onOpenTasks && (
+          <button
+            type="button"
+            className="task-workbench-link"
+            onClick={() => {
+              onDismiss();
+              onOpenTasks();
+            }}
+          >
+            打开任务工作台
+          </button>
+        )}
       </div>
     </section>
   );

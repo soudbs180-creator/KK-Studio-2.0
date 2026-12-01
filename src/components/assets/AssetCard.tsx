@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import UiIcon from "../UiIcon";
 import { startImageDrag, endImageDrag } from "../../domain/canvasMediaDrag";
 import type { Asset } from "../../domain/assets";
+import { getAssetTags } from "../../domain/assets";
 import type { AssetArchiveState } from "../../features/creation/index.ts";
 
 export default function AssetCard({
@@ -10,6 +11,8 @@ export default function AssetCard({
   view = "grid",
   onSelect,
   onOpen,
+  multi = false,
+  docked,
   loadPreview,
 }: {
   asset: Asset;
@@ -17,6 +20,8 @@ export default function AssetCard({
   view?: "grid" | "list";
   onSelect: () => void;
   onOpen: () => void;
+  multi?: boolean;
+  docked?: boolean;
   loadPreview?: AssetArchiveState["loadPreview"];
 }) {
   const host = useRef<HTMLButtonElement>(null);
@@ -76,6 +81,16 @@ export default function AssetCard({
     setAttempt((value) => value + 1);
   };
   const src = asset.src || preview;
+  const labels = {
+    image: "图片",
+    video: "视频",
+    audio: "音频",
+    text: "文案",
+    subject: "主体",
+  };
+  const meta = [labels[asset.type], getAssetTags(asset)[0]]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <button
       ref={host}
@@ -83,6 +98,7 @@ export default function AssetCard({
       data-pencil-node={view === "list" ? "ufoNk" : "QdLdX"}
       data-asset-key={asset.id}
       draggable={
+        !multi &&
         ["image", "audio", "video"].includes(asset.type) &&
         Boolean(asset.storedAssetId || asset.sha256 || asset.src)
       }
@@ -99,21 +115,29 @@ export default function AssetCard({
       }
       onDragEnd={endImageDrag}
       aria-label={`选择 ${asset.name}`}
-      aria-pressed={selected}
+      role={multi ? "checkbox" : undefined}
+      aria-checked={multi ? selected : undefined}
+      aria-pressed={multi ? undefined : selected}
       title={failed ? "预览读取失败；点击或按 Enter 重试" : undefined}
       onClick={() => {
         onSelect();
         if (failed) retry();
       }}
-      onDoubleClick={onOpen}
+      onDoubleClick={docked ? onOpen : undefined}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
           event.preventDefault();
-          if (failed) retry();
+          if (multi) onSelect();
+          else if (failed) retry();
           else onOpen();
         }
       }}
     >
+      {multi && (
+        <span className="asset-selection-mark" aria-hidden="true">
+          {selected && <UiIcon name="check" size={16} />}
+        </span>
+      )}
       <span className="asset-thumbnail">
         {asset.isAiGenerated && <span className="asset-ai-label">AI</span>}
         {failed ? (
@@ -135,7 +159,10 @@ export default function AssetCard({
           )
         )}
       </span>
-      <span className="asset-name">{asset.name}</span>
+      <span className="asset-card-label">
+        <span className="asset-name">{asset.name}</span>
+        <small>{meta}</small>
+      </span>
     </button>
   );
 }

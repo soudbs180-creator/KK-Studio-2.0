@@ -4,7 +4,10 @@ import { snapshotDesktopVisualRules } from "./app/appVisualDna.ts";
 import { prepareDirectedVisualDraft } from "./domain/visualDirectionPlanning.ts";
 import { storyboardAssets } from "./features/workflows/index.ts";
 import { useEffect, useRef, useState, type SetStateAction } from "react";
-import { DEFAULT_TASK_OVERVIEW, type TaskOverview } from "./components/taskOverview";
+import {
+  DEFAULT_TASK_OVERVIEW,
+  type TaskOverview,
+} from "./components/taskOverview";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import "./runtime/appInfo";
 import {
@@ -286,8 +289,14 @@ export default function App() {
   const activeProject = projectLibrary.activeProject
     ? projectChatView(projectLibrary.activeProject)
     : undefined;
-  const taskScope = JSON.stringify([activeProject?.id, activeProject?.activeChatId]);
-  const [taskView, setTaskView] = useState<{ scope: string; overview: TaskOverview }>();
+  const taskScope = JSON.stringify([
+    activeProject?.id,
+    activeProject?.activeChatId,
+  ]);
+  const [taskView, setTaskView] = useState<{
+    scope: string;
+    overview: TaskOverview;
+  }>();
   const taskOverview =
     taskView?.scope === taskScope ? taskView.overview : DEFAULT_TASK_OVERVIEW;
   function updateTaskOverview(overview: TaskOverview) {
@@ -1674,6 +1683,7 @@ export default function App() {
                         key={imagePreview.source.id}
                         source={imagePreview.source}
                         title={imagePreview.title}
+                        compact={sidebar.compact}
                         onClose={() => setImagePreview(undefined)}
                       />
                     )}
@@ -1813,7 +1823,9 @@ export default function App() {
                     projectActions={projectLibrary.actions}
                     onOpenProject={openSavedProject}
                     localWorkspaces={localWorkspaces}
-                    onOpenLocalWorkspace={isTauri() ? openLocalWorkspace : undefined}
+                    onOpenLocalWorkspace={
+                      isTauri() ? openLocalWorkspace : undefined
+                    }
                     localWorkspacesBusy={localWorkspacesBusy}
                     localWorkspacesError={localWorkspacesError}
                   >
@@ -1967,6 +1979,11 @@ export default function App() {
                     search={assetDock ? undefined : assetSearch}
                     docked={assetDock}
                     onExpand={() => setAssetDock(false)}
+                    onDock={
+                      active === "workspace"
+                        ? () => setAssetDock(true)
+                        : undefined
+                    }
                     project={activeProject}
                     projects={creation.projects}
                     libraryAssets={assets}

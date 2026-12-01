@@ -6,7 +6,8 @@ Historical DONE applies only to the linked verification scope. The full-project 
 
 | ID | Title | Status | Display | Priority | Dependencies | Owner | Next action |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TASK-INTEGRATION-CANDIDATE-R2-20261110 | 当前 HEAD 的唯一整合候选 R2 | IN_PROGRESS | 进行中 | P0 | none | Codex | 完成 verify、UI、Agent、Native 与交付门禁后再决定合流。 |
+| TASK-KVIS-PEN-CONVERGE-20261129 | Pen 语义规范重构与主仓单线收敛 | IN_PROGRESS | 进行中 | P0 | none | Antigravity | 按 Pen 导航落地指南确认 Desktop 入口与模块取舍后开展首轮 UI 对齐。 |
+| TASK-INTEGRATION-CANDIDATE-R2-20261110 | 当前 HEAD 的唯一整合候选 R2 | PARTIAL | 进行中 | P0 | none | Codex | 完成 verify、UI、Agent、Native 与交付门禁后再决定合流。 |
 | TASK-FEAT-045-20261109 | 反推提示词流程编排账本登记与验收收口 | PARTIAL | 未完成 | P2 | none | Cursor | 按差距与后端化清单补齐实机运行证据，再评估状态升级；代码侧悬空引用另立任务修正。 |
 | TASK-FEAT-046-20261109 | 视觉反推能力登记与编号冲突收口 | PARTIAL | 未完成 | P2 | none | Cursor | 按差距与后端化清单补齐实机运行证据，再评估状态升级；代码侧悬空引用另立任务修正。 |
 | TASK-FEAT-047-20261109 | Agent 调度模块登记与生产接线 | PARTIAL | 未完成 | P2 | none | Cursor | 按差距与后端化清单补齐实机运行证据，再评估状态升级；代码侧悬空引用另立任务修正。 |
@@ -55,7 +56,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-MCP-PROTO-001 | MCP 2026 协议协商与旧版兼容 | PARTIAL | 未完成 | P2 | TASK-CAP-001 | root | 当前未分配；按原验收和verificationHistory恢复或重新领取独立任务，核对实际分支/工作树与当前SHA后复验。TASK-AUDIT-REPAIR-20261017仅承接本轮有界安全修复及治理，不代为关闭本任务。 |
 | BACKEND-IMAGE-PARAMS | 图片比例与清晰度真实透传供应商 | PARTIAL | 进行中 | P2 | none | root | 按验收条件完成实现、验证、独立审查和文档同步 |
 | BACKEND-TEXT-NODE | 文本节点接入统一任务宿主 | PARTIAL | 进行中 | P2 | T5 | root | 按验收条件完成实现、验证、独立审查和文档同步 |
-| BACKEND-MEDIA-001 | 视频与音频节点真实生成链 | IN_PROGRESS | 未完成 | P1 | T5 | root | 旧stage3工作树不是当前活动checkout；从PR83当前共享/native链核验已有视频/语音提交、恢复/取消/归档，补当前浏览器/Native/真实Provider边界，禁止再合已包含历史实现。 |
+| BACKEND-MEDIA-001 | 视频与音频节点真实生成链 | PARTIAL | 进行中 | P1 | T5 | root | 旧stage3工作树不是当前活动checkout；从PR83当前共享/native链核验已有视频/语音提交、恢复/取消/归档，补当前浏览器/Native/真实Provider边界，禁止再合已包含历史实现。 |
 | BACKEND-MCP-AUTO | MCP 工具自动调用编排 | TODO | 未完成 | P2 | TASK-CAP-001 | root | 补充负责人、优先级、分支和下一步验收证据 |
 | BACKEND-PLATFORM | 平台账号/积分/云同步/记忆/代理后端 | TODO | 未完成 | P2 | T10-PREP, T10 | root | 补充负责人、优先级、分支和下一步验收证据 |
 | BACKEND-ASTRA-001 | Astra 研究助手实现 | TODO | 未完成 | P2 | TASK-ASTRA-001 | root | 补充负责人、优先级、分支和下一步验收证据 |
@@ -142,7 +143,7 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-MAINLINE-20261103 | 主线治理收口与当前浏览器门禁修复 | DONE | 已完成 | P1 | none | root | 本卡完成；继续ComfyUI参数、图片编辑与真实生成链。 |
 | TASK-COMFY-IMAGE-20261103 | ComfyUI 参数与图片深度编辑生产链路 | PARTIAL | 进行中 | P1 | none | root | 复核2026-11-03-comfy-production既有验收和当前共享链；只补当前组合/外部模型效果缺口，不重建旧分支或重复实现。 |
 | TASK-E2E-WIRING-20261104 | 六支柱生产接线与去测试替身 | PARTIAL | 进行中 | P0 | none | root | 本地752f7dbd已承接，当前PR83尚未合origin/main；复用已有实现，只补当前SHA完整verify、Desktop与正式独审，不重开/重复合并旧树；未授权合并或删除。 |
-| TASK-DEEP-WATER-20261105 | 第二阶段B1–B5与A1–A3深水区补齐 | IN_PROGRESS | 进行中 | P0 | TASK-E2E-WIRING-20261104 | root | 完成当前整合候选完整verify、Desktop来源收据及独审；保留外部模型/用户验收边界，不重做已存在B1–B5；六支柱原型helper不冒充生产接线。 |
+| TASK-DEEP-WATER-20261105 | 第二阶段B1–B5与A1–A3深水区补齐 | PARTIAL | 进行中 | P0 | TASK-E2E-WIRING-20261104 | root | 完成当前整合候选完整verify、Desktop来源收据及独审；保留外部模型/用户验收边界，不重做已存在B1–B5；六支柱原型helper不冒充生产接线。 |
 | TASK-RULES-005 | AI铁律卡片RULES.md与Figma组件三层Token化治理重构 | DONE | 已完成 | P0 | none | root | 已完成合流并推送 |
 | TASK-CLOSURE-20261109 | 当前版本验收、存储保护与安全来源闭环 | OBSOLETE | 未完成 | P1 | TASK-LOCAL-SERVICE-001, TASK-CHAT-MIGRATION-20261017, TASK-SEC-AGENT-AUDIT-20261028 | Codex | 保持本地有界修复与原件保护；继续实现/验收明确的跨格式显式导入和版本接线，核清剩余5包公告暴露与固定上游身份；Hosted/main、安装生命周期/签名/干净机、全六态/像素及有权限后真实生成仍分别未完成，性能先有基准。 |
 | TASK-AGENT-PRESENCE-20261110 | 画布多 Agent 虚拟光标与 Presence 未来路线 | TODO | 未完成 | P2 | none | unallocated | 用户后续确认派单时，先完成 Figma 组件与交互契约，再分配本地 Presence、同机 SSE 和远程房间子任务；每阶段单独验证并保留未完成边界。 |
@@ -205,9 +206,9 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-UI-CONTRACT-FIX-R2-20261110 | R2 UI 测试契约对齐当前 Figma | PARTIAL | 未完成 | P2 | TASK-INTEGRATION-CANDIDATE-R2-20261110, TASK-UI-RUNTIME-R2-20261110 | Codex | 主线程审查后可 cherry-pick；Provider 字段与渠道 tablist需按当前 Figma重新编写测试契约后单独验收。 |
 | TASK-UI-CONTRACT-R2-20261110 | R2 Provider 渐进披露与四渠道测试契约对齐 | PARTIAL | 未完成 | P2 | TASK-INTEGRATION-CANDIDATE-R2-20261110 | Codex | 主线程审查后再 cherry-pick；完整 UI/Native/Provider gates remain separate. |
 | TASK-PARALLEL-B-FIGMA-UI-20261110 | R2 Figma/UI 收口矩阵与定向验收 | PARTIAL | 未完成 | P1 | TASK-INTEGRATION-CANDIDATE-R2-20261110 | Codex | 按矩阵补当前 Figma 读回、像素基线与设备证据；不得把定向浏览器 PASS升级为整体视觉完成。 |
-| PARALLEL-A-FORMAT-DESKTOP-20261110 | 并行 A：格式与 Desktop 门禁 | IN_PROGRESS | 进行中 | P1 | TASK-INTEGRATION-CANDIDATE-R2-20261110 | Codex | 完成本轨 focused checks 与独立审查后，按顺序 cherry-pick 到 R2；未通过前不得合并或回收。 |
-| PARALLEL-C-STORAGE-SECURITY-PROVIDER-20261110 | 并行 C：Storage/Security/Provider 审计 | IN_PROGRESS | 进行中 | P1 | TASK-INTEGRATION-CANDIDATE-R2-20261110 | Codex | 完成本轨 focused checks 与独立审查后，按顺序 cherry-pick 到 R2；未通过前不得合并或回收。 |
-| TASK-R2-FORMAT-AUDIT-20261110 | R2 格式审计 | IN_PROGRESS | 进行中 | P1 | TASK-INTEGRATION-CANDIDATE-R2-20261110 | Codex | 完成本轨 focused checks 与独立审查后，按顺序 cherry-pick 到 R2；未通过前不得合并或回收。 |
+| PARALLEL-A-FORMAT-DESKTOP-20261110 | 并行 A：格式与 Desktop 门禁 | PARTIAL | 进行中 | P1 | TASK-INTEGRATION-CANDIDATE-R2-20261110 | Codex | 完成本轨 focused checks 与独立审查后，按顺序 cherry-pick 到 R2；未通过前不得合并或回收。 |
+| PARALLEL-C-STORAGE-SECURITY-PROVIDER-20261110 | 并行 C：Storage/Security/Provider 审计 | PARTIAL | 进行中 | P1 | TASK-INTEGRATION-CANDIDATE-R2-20261110 | Codex | 完成本轨 focused checks 与独立审查后，按顺序 cherry-pick 到 R2；未通过前不得合并或回收。 |
+| TASK-R2-FORMAT-AUDIT-20261110 | R2 格式审计 | PARTIAL | 进行中 | P1 | TASK-INTEGRATION-CANDIDATE-R2-20261110 | Codex | 完成本轨 focused checks 与独立审查后，按顺序 cherry-pick 到 R2；未通过前不得合并或回收。 |
 | TASK-NEXT-WAVE-G-20261111 | Next Wave G 04/05/设置/任务/对话/项目 UI 证据矩阵 | PARTIAL | 未完成 | P1 | TASK-INTEGRATION-CANDIDATE-R2-20261110 | Codex | 单独修复/重写项目移动 hitbox、恢复提示拦截、Task Workbench Provider/Plan测试契约后再复验；保留像素和设备阻断。 |
 | TASK-WAVE-I-CANVAS-MOBILE-20261111 | Wave I 画布手机恢复提示交互修复 | PARTIAL | 未完成 | P1 | TASK-NEXT-WAVE-G-20261111 | Codex | 另立响应式画布控件任务，先确认当前Figma 390/320来源与缩放契约；不隐藏恢复提示。 |
 | TASK-WAVE-H-PROJECT-TRASH-20261111 | 390px 项目垃圾箱命中区域修复 | PARTIAL | 未完成 | P1 | TASK-INTEGRATION-CANDIDATE-R2-20261110 | Codex | 继续处理移动 canvas 控件缺失与 Desktop/Hosted 独立门禁。 |
@@ -290,18 +291,18 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-KKD-AOCI-INDEX-20261119 | KK Design AOCI-CODE 首版索引 | REVIEW | 进行中 | P2 | none | Codex-AOCI | 从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。 |
 | TASK-KKD-EXCHANGE-HUD-20261119 | 画布内 MiniMax 导出入口可达性 | PARTIAL | 进行中 | P2 | none | Codex | 从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。 |
 | TASK-KKD-PROJECTS-BASELINE-20261119 | KK Design 项目模块公开导入修复 | PARTIAL | 进行中 | P2 | none | Codex | 从原归档恢复并核验附件，或按原验收范围重跑并记录新证据。 |
-| TASK-KKD-PEN-FINAL-UI-20261119 | KK Design 直接采用最终Pen界面 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-CONNECTION-REFRACTOR-20261120 | 画布连线校验代码重构 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-PORTABLE-RESTORE-20261120 | KK Design 独立工程原件恢复 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-FULL-PRODUCT-20261120 | KK Design 完整覆盖 MiniMax Design 桌面功能 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-DESKTOP-PROXY-LOCAL-20261121 | KK Design 本机模型代理升级候选 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-PEN-FINAL-UI-20261119 | KK Design 直接采用最终Pen界面 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-CONNECTION-REFRACTOR-20261120 | 画布连线校验代码重构 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-PORTABLE-RESTORE-20261120 | KK Design 独立工程原件恢复 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-FULL-PRODUCT-20261120 | KK Design 完整覆盖 MiniMax Design 桌面功能 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-DESKTOP-PROXY-LOCAL-20261121 | KK Design 本机模型代理升级候选 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-71-COMFY-ESLINT-20261121 | 修复工作流测试 ESLint | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-71-MODELS-UI-20261121 | 模型选择器组件体积门禁 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-71-WEBDAV-BOUNDARY-20261121 | 项目包 WebDAV 依赖方向 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-71-DIRECTOR-UI-20261121 | 导演台独立入口及样式门禁 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-71-AGENT-UI-20261121 | Agent 消息组件行数门禁 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-DESKTOP-PROXY-PEN-20261121 | 按 Pen 完成桌面手动代理 | BLOCKED | 未完成 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-73-AGENT-FORMAT-20261121 | 恢复全量检查的组件边界 | IN_PROGRESS | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-73-AGENT-FORMAT-20261121 | 恢复全量检查的组件边界 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-73-CANVAS-FORMAT-20261121 | 恢复全量检查的组件边界 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-DESKTOP-REDRAW-20261122 | 桌面图片编辑分区与真实回图 | PARTIAL | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-FIRST-RUN-UI-20261122 | 首次连接界面对齐 Pen | REVIEW | 进行中 | P2 | none | Codex | 按验收条件完成实现、验证和文档同步 |
@@ -310,20 +311,20 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-WHOLE-V1-20261121 | Desktop整包V1跑通、UI过关与基线迭代规矩 | DONE | 已完成 | P0 | T5, BACKEND-TEXT-NODE, BACKEND-CONVERSATION | codex-kvis-delivery | 按已验收的 Desktop V1 基线维护后续增量。 |
 | TASK-MODEL-GW-20261122 | 统一模型网关与本地模型商店 | PARTIAL | 进行中 | P2 | TASK-AI-GATEWAY-001 | root | 接通 ADR-023 Native 下载 UI；FastVideo 实机双门；多 Key 持久化接到凭据库 |
 | TASK-KKD-PEN-UNIFY-20261124 | Pen 主稿统一：审计、归档、命名 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
-| TASK-KKD-EVOLUTION-PHASE1-20261125 | KK Design 自进化第一阶段全局审计与治理收口 | IN_PROGRESS | 进行中 | P2 | none | CodexEvolution | 按验收条件完成实现、验证和文档同步 |
+| TASK-KKD-EVOLUTION-PHASE1-20261125 | KK Design 自进化第一阶段全局审计与治理收口 | PARTIAL | 进行中 | P2 | none | CodexEvolution | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-FEATURE-ID-20261125 | 统一登记功能编号并收敛 FEAT-040 冲突 | REVIEW | 进行中 | P2 | none | CodexFeatureSync | 按验收条件完成实现、验证和文档同步 |
 | TASK-KKD-IGNORE-USER-DATA-20261125 | 为本机运行数据和 KK Design 启动器补齐 Git 忽略 | REVIEW | 进行中 | P2 | none | CodexIgnore | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-CAPTION-APP-20261126 | KVIS 反推：桌面弹窗接真实视觉入口 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-EXECUTION-AUTHORITY-20261126 | KVIS 执行权威：跨阶段审批和视觉能力前置校验 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-PROJECT-PACKAGE-20261126 | KVIS 项目包往返保留视觉步骤 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
-| TASK-KVIS-VISUAL-DNA-STORE-20261126 | KVIS 视觉基因：原生版本化存储 | IN_PROGRESS | 进行中 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-VISUAL-DNA-STORE-20261126 | KVIS 视觉基因：原生版本化存储 | PARTIAL | 进行中 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-LOCAL-REPAIR-20261127 | KVIS 局部审核意见接重绘编辑器 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-DESKTOP-PLAN-20261127 | KVIS 桌面方案、预算和接管入口 | BLOCKED | 未完成 | P2 | none | CodexPenCloseout | 按验收条件完成实现、验证和文档同步 |
-| TASK-KVIS-COMPOSITION-GUIDE-20261127 | KVIS 本地构图示意归档到画布 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-runtime | 按验收条件完成实现、验证和文档同步 |
-| TASK-KVIS-FEATURE-RESERVE-20261127 | 预留 FEAT-041 至 FEAT-051 并衔接 KVIS 交付 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-reservation | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-COMPOSITION-GUIDE-20261127 | KVIS 本地构图示意归档到画布 | PARTIAL | 进行中 | P2 | none | codex-kvis-runtime | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-FEATURE-RESERVE-20261127 | 预留 FEAT-041 至 FEAT-051 并衔接 KVIS 交付 | PARTIAL | 进行中 | P2 | none | codex-kvis-reservation | 按验收条件完成实现、验证和文档同步 |
 | TASK-KVIS-FORMAT-DELIVERY-20261127 | KVIS 全仓格式与历史交付收口 | BLOCKED | 未完成 | P2 | none | codex-kvis-delivery | 按验收条件完成实现、验证和文档同步 |
-| TASK-KVIS-PRODUCTION-BROWSER-20261127 | KVIS 生产浏览器回归与全量校验 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-browser | 按验收条件完成实现、验证和文档同步 |
-| TASK-WHOLE-V1-SNAPSHOT-20261128 | 同步 Desktop V1 已关单的主线台账快照 | IN_PROGRESS | 进行中 | P2 | none | codex-kvis-desktop-v1-snapshot | 按验收条件完成实现、验证和文档同步 |
+| TASK-KVIS-PRODUCTION-BROWSER-20261127 | KVIS 生产浏览器回归与全量校验 | PARTIAL | 进行中 | P2 | none | codex-kvis-browser | 按验收条件完成实现、验证和文档同步 |
+| TASK-WHOLE-V1-SNAPSHOT-20261128 | 同步 Desktop V1 已关单的主线台账快照 | PARTIAL | 进行中 | P2 | none | codex-kvis-desktop-v1-snapshot | 按验收条件完成实现、验证和文档同步 |
 | T0 | 可复现候选源码与主线整合 | DONE | 已完成 | P3 | none | root | 保留当前证据，合并后按原验收范围回读主线 |
 | TASK-GOV-001 | 治理源、ESLint、架构门禁和 CI | DONE | 已完成 | P3 | T0 | root | 保留当前证据，合并后按原验收范围回读主线 |
 | TASK-PROV-001 | 冷却恢复与产品调度入口边界 | DONE | 已完成 | P3 | TASK-GOV-001 | root | 保留当前证据，合并后按原验收范围回读主线 |
@@ -418,6 +419,25 @@ Historical DONE applies only to the linked verification scope. The full-project 
 | TASK-UI-FULL-20261015 | 完成全页面新UI收敛并验证后合入主线 | DONE | 已完成 | P1 | TASK-UI-DETAILS-20261015 | root | 本任务原范围关闭；新首页默认Codex、来源和输入/弹层修复由TASK-CODEX-HOME-20261015继续。 |
 | TASK-EXPLORER-GDI-20261015 | 阻断 headless Edge 测试遗留 Shell 标签代理 | DONE | 已完成 | P1 | TASK-GOV-006, TASK-VERIFY-EVIDENCE-20261015 | root | 测试安全GDI范围已闭环，保留原分支与证据；产品/日常客户端真实验收仍按各任务继续。 |
 
+## TASK-KVIS-PEN-CONVERGE-20261129 — Pen 语义规范重构与主仓单线收敛
+
+- Goal: 按 Desktop -> Web -> Mobile 顺序对齐 kk-design.pen 与真实产品逻辑，并维护 v2.1.42 正式版 <-> v2.1.43 开发版单线主仓收敛。
+- Scope: 仅限主仓 D:/KK Design 单线 main 推进；kk-design.pen（01-05）只读不改。
+- Display status: 进行中
+- Priority: P0 — 未记录
+- Requirement refs: docs/changes/2026-11-29-kvis-pen-converge/plan.md
+- Feature IDs: none
+- Owner role: coordinator
+- Acceptance: 全仓库仅 1 条 IN_PROGRESS 任务运行于 main; design/pen-component-index.json 与 design/kk-design.pen 同步; verify:fast、ui:check、typecheck、npm test 全部通过
+- Branch: `main`
+- Worktree: `D:/KK Design`
+- Modules: design/pen-component-index.json, docs/governance/task-ledger.json, src/styles/tokens.css
+- Verification: PARTIAL — 单线治理、双轨版本与已停止 Agent 增量收敛完成，进入 Desktop 首轮界面与导航对齐。
+- Evidence: [docs/changes/2026-11-29-kvis-pen-converge/verification.md](../../docs/changes/2026-11-29-kvis-pen-converge/verification.md)
+- Next action: 按 Pen 导航落地指南确认 Desktop 入口与模块取舍后开展首轮 UI 对齐。
+- Last verified: 2026-12-01
+- Updated: 2026-12-01
+
 ## TASK-INTEGRATION-CANDIDATE-R2-20261110 — 当前 HEAD 的唯一整合候选 R2
 
 - Goal: 从实时主 checkout a45547e6 建立唯一干净整合基线，按冻结、登记、并行门禁、独审顺序收口。
@@ -428,14 +448,14 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: integration-coordinator
 - Acceptance: 候选基于 a45547e6 且工作树干净; 所有未入账工作树均有登记或明确归档结论; 并行门禁结果绑定同一候选 SHA; 完整 verify、Hosted、独立审查通过后才允许请求合入 main
-- Branch: `integration/TASK-INTEGRATION-CANDIDATE-R2-20261110`
-- Worktree: `D:/kk-studio/.worktrees/TASK-INTEGRATION-CANDIDATE-R2-20261110`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: docs/governance/task-ledger.json, docs/governance/unregistered-worktrees-20261110.json, docs/changes/2026-11-10-closeout-freeze, docs/superpowers/plans/2026-11-10-closeout-plan.md
 - Verification: NOT_VERIFIED — R2 当前候选继续承接 Wave O 按钮审计、旧测试契约修复和完整回归。
 - Evidence: [docs/changes/2026-11-10-closeout-freeze/verification.md](../../docs/changes/2026-11-10-closeout-freeze/verification.md), [docs/changes/2026-11-11-parallel-dispatch/verification.md](../../docs/changes/2026-11-11-parallel-dispatch/verification.md), [docs/changes/2026-11-11-wave-o-buttons/verification.md](../../docs/changes/2026-11-11-wave-o-buttons/verification.md), [docs/changes/2026-11-11-r2-regression/verification.md](../../docs/changes/2026-11-11-r2-regression/verification.md)
 - Next action: 完成 verify、UI、Agent、Native 与交付门禁后再决定合流。
 - Last verified: 2026-11-10
-- Updated: 2026-11-11
+- Updated: 2026-12-01
 
 ## TASK-FEAT-045-20261109 — 反推提示词流程编排账本登记与验收收口
 
@@ -1360,20 +1380,20 @@ Historical DONE applies only to the linked verification scope. The full-project 
 
 - Goal: 视频/音频节点经统一任务宿主接入真实供应商（规划 MiniMax 等），替换固定演示素材
 - Scope: 视频/音频 provider 抽象, 异步作业轮询/回调, 任务宿主, VideoNode/PromptCreationNode, 参数透传
-- Display status: 未完成
+- Display status: 进行中
 - Priority: P1 — 用户授权阶段3优先连续实施
 - Requirement refs: ledger:BACKEND-MEDIA-001
 - Feature IDs: FEAT-006, FEAT-007, FEAT-025, FEAT-031
 - Owner role: repository-maintainer
 - Acceptance: 视频/音频 provider 抽象复用队列、幂等、取消与素材归档; 时长/比例/清晰度等参数真实传递; 结果经 result 边回到节点，状态覆盖 loading/success/error/cancel; 有供应商 Key 时完成真实出片/出音频验收
-- Branch: `codex/TASK-STAGE3-multimodal`
-- Worktree: `D:/kk-studio/.worktrees/TASK-STAGE3-multimodal`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: src/components/nodes, src/features/creation, src/integrations/generation, src-tauri/src/task_host.rs
 - Verification: NOT_VERIFIED — 基线 typecheck/lint通过；2495单测通过、20既有跳过。原生子任务92aacba1：411 Rust通过、1既有忽略；共享提交和运行态待完成。
 - Evidence: [docs/features/feat-006-video-generation.md](../../docs/features/feat-006-video-generation.md), [docs/features/feat-007-audio-generation.md](../../docs/features/feat-007-audio-generation.md), [docs/features/feat-025-demo-media.md](../../docs/features/feat-025-demo-media.md), [docs/changes/2026-11-04-multimodal/intent.md](../../docs/changes/2026-11-04-multimodal/intent.md), [docs/changes/2026-11-04-multimodal/spec.md](../../docs/changes/2026-11-04-multimodal/spec.md), [docs/changes/2026-11-04-multimodal/plan.md](../../docs/changes/2026-11-04-multimodal/plan.md), [docs/changes/2026-11-04-multimodal/verification.md](../../docs/changes/2026-11-04-multimodal/verification.md), [docs/changes/2026-11-04-multimodal/review.md](../../docs/changes/2026-11-04-multimodal/review.md), [docs/changes/2026-11-06-ci-gate-repair/verification.md](../../docs/changes/2026-11-06-ci-gate-repair/verification.md)
 - Next action: 旧stage3工作树不是当前活动checkout；从PR83当前共享/native链核验已有视频/语音提交、恢复/取消/归档，补当前浏览器/Native/真实Provider边界，禁止再合已包含历史实现。
 - Last verified: 2026-09-21
-- Updated: 2026-11-04
+- Updated: 2026-12-01
 
 ## BACKEND-MCP-AUTO — MCP 工具自动调用编排
 
@@ -3019,14 +3039,14 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: FEAT-043, FEAT-044
 - Owner role: implementation-integrator
 - Acceptance: P0–P4正式入口实际调用生产模块; 数据兼容、取消、失败、恢复通过回归; 完整门禁与运行证据通过后独审合流
-- Branch: `main`
-- Worktree: `D:/kk-studio/KK-Studio-2.0`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: src/domain, src/features, src/components, vendor/canvas-agent, src-tauri
 - Verification: PARTIAL — 2026-11-06治理续验：B1–B4及主要六支柱生产入口已核验存在；B5抽查使用共享组件，原指定控件全集未存。当前187定向单测通过；health修复后0 blocking/2 allowed、版本0 warning。历史verify-4完整通过、verify-5后续2失败/9flaky均保留，不能替代当前完整verify/Desktop/独审。A2/A3原始独立编号映射UNKNOWN，按仓内联合契约核验。
 - Evidence: [docs/changes/2026-11-05-step2-deep-water/verification.md](../../docs/changes/2026-11-05-step2-deep-water/verification.md), [docs/changes/2026-11-06-ci-gate-repair/verification.md](../../docs/changes/2026-11-06-ci-gate-repair/verification.md)
 - Next action: 完成当前整合候选完整verify、Desktop来源收据及独审；保留外部模型/用户验收边界，不重做已存在B1–B5；六支柱原型helper不冒充生产接线。
 - Last verified: 2026-11-05
-- Updated: 2026-11-05
+- Updated: 2026-12-01
 
 ## TASK-RULES-005 — AI铁律卡片RULES.md与Figma组件三层Token化治理重构
 
@@ -4216,14 +4236,14 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: parallel-lane
 - Acceptance: 记录 branch/worktree/HEAD 与 dirty 状态; 输出独立验证或明确 blocker; 仅经审查后向 R2 提供 bounded commit
-- Branch: `audit/PARALLEL-A-FORMAT-DESKTOP-20261110`
-- Worktree: `D:/kk-studio/.worktrees/PARALLEL-A-FORMAT-DESKTOP-20261110`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: docs/governance/task-ledger.json, docs/governance/unregistered-worktrees-20261110.json
 - Verification: NOT_VERIFIED — 实时并行树登记，HEAD d109ee51，dirty=true；本 lane 尚未完成最终审查。
 - Evidence: [docs/changes/2026-11-11-r2-regression/evidence-index.json](../../docs/changes/2026-11-11-r2-regression/evidence-index.json)
 - Next action: 完成本轨 focused checks 与独立审查后，按顺序 cherry-pick 到 R2；未通过前不得合并或回收。
 - Last verified: 2026-11-10
-- Updated: 2026-11-10
+- Updated: 2026-12-01
 
 ## PARALLEL-C-STORAGE-SECURITY-PROVIDER-20261110 — 并行 C：Storage/Security/Provider 审计
 
@@ -4235,14 +4255,14 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: parallel-lane
 - Acceptance: 记录 branch/worktree/HEAD 与 dirty 状态; 输出独立验证或明确 blocker; 仅经审查后向 R2 提供 bounded commit
-- Branch: `fix/PARALLEL-C-STORAGE-SECURITY-PROVIDER-20261110`
-- Worktree: `D:/kk-studio/.worktrees/PARALLEL-C-STORAGE-SECURITY-PROVIDER-20261110`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: docs/governance/task-ledger.json, docs/governance/unregistered-worktrees-20261110.json
 - Verification: NOT_VERIFIED — 实时并行树登记，HEAD d109ee51，dirty=false；本 lane 尚未完成最终审查。
 - Evidence: NOT VERIFIED
 - Next action: 完成本轨 focused checks 与独立审查后，按顺序 cherry-pick 到 R2；未通过前不得合并或回收。
 - Last verified: 2026-11-10
-- Updated: 2026-11-10
+- Updated: 2026-12-01
 
 ## TASK-R2-FORMAT-AUDIT-20261110 — R2 格式审计
 
@@ -4254,14 +4274,14 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: parallel-lane
 - Acceptance: 记录 branch/worktree/HEAD 与 dirty 状态; 输出独立验证或明确 blocker; 仅经审查后向 R2 提供 bounded commit
-- Branch: `audit/TASK-R2-FORMAT-AUDIT-20261110`
-- Worktree: `D:/kk-studio/.worktrees/TASK-R2-FORMAT-AUDIT-20261110`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: docs/governance/task-ledger.json, docs/governance/unregistered-worktrees-20261110.json
 - Verification: NOT_VERIFIED — 实时并行树登记，HEAD dc9242b8，dirty=true；本 lane 尚未完成最终审查。
 - Evidence: NOT VERIFIED
 - Next action: 完成本轨 focused checks 与独立审查后，按顺序 cherry-pick 到 R2；未通过前不得合并或回收。
 - Last verified: 2026-11-10
-- Updated: 2026-11-10
+- Updated: 2026-12-01
 
 ## TASK-NEXT-WAVE-G-20261111 — Next Wave G 04/05/设置/任务/对话/项目 UI 证据矩阵
 
@@ -5848,14 +5868,14 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: task-owner:Codex
 - Acceptance: 当前Pen最终母版接入实际界面并完成同状态浏览器验证; 保留草稿、权限、存储保护及现有业务能力，类型构建和定向回归通过
-- Branch: `feat/TASK-KKD-PEN-FINAL-UI-20261119`
-- Worktree: `D:/kk-studio/.worktrees/TASK-KKD-PEN-FINAL-UI-20261119`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: governance
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: NOT VERIFIED
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-19
-- Updated: 2026-11-22
+- Updated: 2026-12-01
 
 ## TASK-KKD-CONNECTION-REFRACTOR-20261120 — 画布连线校验代码重构
 
@@ -5867,14 +5887,14 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: task-owner:Codex
 - Acceptance: 定向回归和类型检查通过，UI 工作树独立
-- Branch: `feat/TASK-KKD-CONNECTION-REFRACTOR-20261120`
-- Worktree: `D:/kk-studio/.worktrees/TASK-KKD-CONNECTION-REFRACTOR-20261120`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: canvas
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: NOT VERIFIED
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-20
-- Updated: 2026-11-20
+- Updated: 2026-12-01
 
 ## TASK-KKD-PORTABLE-RESTORE-20261120 — KK Design 独立工程原件恢复
 
@@ -5886,14 +5906,14 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: task-owner:Codex
 - Acceptance: 真实文件系统中导入后原件不依赖来源；旧记录与错误保护回归
-- Branch: `feat/TASK-KKD-PORTABLE-RESTORE-20261120`
-- Worktree: `D:/kk-studio/.worktrees/TASK-KKD-PORTABLE-RESTORE-20261120`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: projects
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: NOT VERIFIED
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-20
-- Updated: 2026-11-20
+- Updated: 2026-12-01
 
 ## TASK-KKD-FULL-PRODUCT-20261120 — KK Design 完整覆盖 MiniMax Design 桌面功能
 
@@ -5905,14 +5925,14 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: task-owner:Codex
 - Acceptance: 逐项绑定可复验的桌面行为和真实产物，区分已实现、待实现、待实机或服务验证
-- Branch: `codex/TASK-KKD-RELEASE-2189-source`
-- Worktree: `D:/KK Design/.worktrees/TASK-KKD-2189-SOURCE`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: creation
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: NOT VERIFIED
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-20
-- Updated: 2026-11-22
+- Updated: 2026-12-01
 
 ## TASK-KKD-DESKTOP-PROXY-LOCAL-20261121 — KK Design 本机模型代理升级候选
 
@@ -5924,15 +5944,15 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: task-owner:Codex
 - Acceptance: 同源图文与模型检测采用共享线路，保持产品、安装和数据身份，等主线通过再安装
-- Branch: `codex/TASK-KKD-DESKTOP-PROXY-LOCAL-20261121`
-- Worktree: `D:/kk-studio/.worktrees/TASK-KKD-DESKTOP-PROXY-LOCAL-20261121`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: providers
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: NOT VERIFIED
 - External condition: 2.1.71 隔离代理验证通过。当前安装来源本身存在 ESLint、UI 和治理失败，主线合入与安装门禁分开，保留日常 2.1.70。证据见候选 .tmp/verification-71.md。
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-21
-- Updated: 2026-11-21
+- Updated: 2026-12-01
 
 ## TASK-KKD-71-COMFY-ESLINT-20261121 — 修复工作流测试 ESLint
 
@@ -6059,14 +6079,14 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: task-owner:Codex
 - Acceptance: 保持原组件行为并通过行数门禁
-- Branch: `codex/TASK-KKD-DESKTOP-PROXY-PEN-20261121`
-- Worktree: `D:/kk-studio/.worktrees/TASK-KKD-DESKTOP-PROXY-PEN-20261121`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: agent
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: NOT VERIFIED
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-21
-- Updated: 2026-11-21
+- Updated: 2026-12-01
 
 ## TASK-KKD-73-CANVAS-FORMAT-20261121 — 恢复全量检查的组件边界
 
@@ -6231,14 +6251,14 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: task-owner:CodexEvolution
 - Acceptance: 逐项核验主线、工作树、测试目录、Pen、开源适配及能力链路; 清理仅限已核验的可回收对象，保留未归并成果; 治理变更在有效模块锁和官方基线下交付，绑定独审及门禁
-- Branch: `codex/TASK-KKD-EVOLUTION-PHASE1-20261125`
-- Worktree: `D:/KK Design/.worktrees/TASK-KKD-EVOLUTION-PHASE1-20261125`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: governance
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-25-kkd-evolution-phase1/verification.md](../../docs/changes/2026-11-25-kkd-evolution-phase1/verification.md)
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-25
-- Updated: 2026-11-25
+- Updated: 2026-12-01
 
 ## TASK-KKD-FEATURE-ID-20261125 — 统一登记功能编号并收敛 FEAT-040 冲突
 
@@ -6348,14 +6368,14 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: task-owner:CodexPenCloseout
 - Acceptance: 独立于对话记忆，首次初始化，拒绝冲突和坏档覆盖，历史可回滚。
-- Branch: `feat/TASK-KVIS-CORE-20261126`
-- Worktree: `D:/KK Design/.worktrees/TASK-KVIS-CORE-20261126`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: memory
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-26-kvis-priority-fixes/verification.md](../../docs/changes/2026-11-26-kvis-priority-fixes/verification.md)
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-26
-- Updated: 2026-11-26
+- Updated: 2026-12-01
 
 ## TASK-KVIS-LOCAL-REPAIR-20261127 — KVIS 局部审核意见接重绘编辑器
 
@@ -6407,14 +6427,14 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: task-owner:CodexKVIS
 - Acceptance: 从当前对话的指定方案修订保存，生成零供应商请求，重复调用不新增卡片，切换或过期拒绝，重开保留资产。
-- Branch: `codex/TASK-KVIS-EXECUTION-AUTHORITY-20261126`
-- Worktree: `D:/KK Design/.worktrees/TASK-KVIS-EXECUTION-AUTHORITY-20261126`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: app-shell
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-27-kvis-guide-stage/verification.md](../../docs/changes/2026-11-27-kvis-guide-stage/verification.md)
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-27
-- Updated: 2026-11-27
+- Updated: 2026-12-01
 
 ## TASK-KVIS-FEATURE-RESERVE-20261127 — 预留 FEAT-041 至 FEAT-051 并衔接 KVIS 交付
 
@@ -6426,14 +6446,14 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: task-owner:CodexKVIS
 - Acceptance: 相对实际主线只新增 11 个 PLANNED 编号，既有编号不动，功能登记和治理通过。
-- Branch: `codex/TASK-KVIS-FEATURE-RESERVE-20261127`
-- Worktree: `D:/KK Design/.worktrees/TASK-KVIS-FEATURE-RESERVE-20261127`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: governance
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-27-kvis-feature-reservations/verification.md](../../docs/changes/2026-11-27-kvis-feature-reservations/verification.md)
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-27
-- Updated: 2026-11-27
+- Updated: 2026-12-01
 
 ## TASK-KVIS-FORMAT-DELIVERY-20261127 — KVIS 全仓格式与历史交付收口
 
@@ -6465,14 +6485,14 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: task-owner:codex-kvis-browser
 - Acceptance: All 14 original production browser scenarios pass against the current Pen and default npm run verify completes.
-- Branch: `codex/TASK-KVIS-PRODUCTION-BROWSER-20261127-receipts`
-- Worktree: `D:/KK Design/.worktrees/TASK-KVIS-PRODUCTION-BROWSER-20261127-RECEIPTS`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: app-shell
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-27-kvis-production-browser/verification.md](../../docs/changes/2026-11-27-kvis-production-browser/verification.md)
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-27
-- Updated: 2026-11-27
+- Updated: 2026-12-01
 
 ## TASK-WHOLE-V1-SNAPSHOT-20261128 — 同步 Desktop V1 已关单的主线台账快照
 
@@ -6484,14 +6504,14 @@ Historical DONE applies only to the linked verification scope. The full-project 
 - Feature IDs: none
 - Owner role: task-owner:codex-kvis-desktop-v1-snapshot
 - Acceptance: Desktop V1 快照身份、签认与合入收据可追溯; 其他任务、产品代码和原验收包保持原样
-- Branch: `codex/TASK-WHOLE-V1-SNAPSHOT-20261128`
-- Worktree: `D:/KK Design/.worktrees/TASK-WHOLE-V1-SNAPSHOT-20261128`
+- Branch: `unallocated`
+- Worktree: `unallocated`
 - Modules: governance
 - Verification: NOT_VERIFIED — NOT_VERIFIED
 - Evidence: [docs/changes/2026-11-28-desktop-v1-ledger-closeout/verification.md](../../docs/changes/2026-11-28-desktop-v1-ledger-closeout/verification.md)
 - Next action: 按验收条件完成实现、验证和文档同步
 - Last verified: 2026-11-28
-- Updated: 2026-11-28
+- Updated: 2026-12-01
 
 ## T0 — 可复现候选源码与主线整合
 

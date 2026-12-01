@@ -154,7 +154,6 @@ export default function ConversationPanel({
     <aside
       ref={panelRef}
       className="conversation-panel"
-      
       data-pencil-node="C5yCOp"
       data-overlay={overlay}
     >
@@ -207,6 +206,7 @@ export default function ConversationPanel({
         }
       />
       <ConversationComposerRegion
+        key={draftKey}
         agent={agent}
         draftKey={draftKey}
         draftState={agentDraftState}
@@ -228,9 +228,7 @@ export default function ConversationPanel({
           (!agentActive &&
             (!canSubmitGeneration(directState) || readingFiles > 0))
         }
-        placeholder={
-          agentActive ? "输入消息，@引用或 / 调用工具" : "描述你想要生成的内容"
-        }
+        placeholder="描述你想要生成的内容"
         composerDraft={composerDraft}
         onRemoveAttachment={(id) =>
           updateDraft({

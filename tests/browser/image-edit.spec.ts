@@ -6,7 +6,139 @@ import {
   editArchiveEvidence,
   editRequestEvidence,
 } from "./inpaintParityEvidence.ts";
-import { openOfficialApi, expandProviderAdvanced } from "./helpers";
+import {
+  openOfficialApi,
+  expandProviderAdvanced,
+  openSettingsSection,
+  uploadCanvasMedia,
+} from "./helpers";
+
+for (const width of [390, 320]) {
+  test(`手机 ${width} 从原图进入六项编辑工具并另存裁剪副本`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize({ width, height: width === 390 ? 926 : 568 });
+    await page.emulateMedia({
+      reducedMotion: "reduce",
+      colorScheme: width === 390 ? "light" : "dark",
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "项目库", exact: true }).click();
+    await page.getByRole("button", { name: "新建项目", exact: true }).click();
+    if (width === 390) {
+      await openSettingsSection(page, "通用设置");
+      await page.getByRole("radio", { name: "浅色", exact: true }).check();
+      await page
+        .getByRole("button", { name: "返回工作区", exact: true })
+        .click();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    }
+    await page.getByRole("button", { name: "添加资源", exact: true }).click();
+    await addNodeChoice(page, "图片");
+    const node = page.getByTestId(/^canvas-node-added-image-/).first();
+    await uploadCanvasMedia(node, "image");
+    const media = node.locator(".uploaded-image");
+    const size = await media.evaluate((image: HTMLImageElement) => [
+      image.naturalWidth,
+      image.naturalHeight,
+    ]);
+    await media.dblclick();
+    await page.getByRole("button", { name: "图片编辑", exact: true }).click();
+    const editor = page.getByRole("dialog", { name: "图片编辑", exact: true });
+    const toolGrid = editor.getByRole("group", { name: "手机编辑工具" });
+    const copy = editor.getByRole("button", { name: "预览并另存为副本" });
+    await expect(editor.getByRole("img", { name: "原图" })).toBeVisible();
+    await expect(
+      editor.getByText(size.join(" × "), { exact: true }),
+    ).toBeVisible();
+    await expect(toolGrid.getByRole("button")).toHaveCount(6);
+    await expect(
+      toolGrid.getByRole("button", { name: /^前后对比/ }),
+    ).toBeDisabled();
+    const box = (await copy.boundingBox())!;
+    expect(Math.abs(box.width - (width - 32))).toBeLessThan(1);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    await page.screenshot({
+      path: info.outputPath("mobile-image-editor.png"),
+      animations: "disabled",
+    });
+
+    await copy.click();
+    const copyPreview = page.getByRole("dialog", { name: "副本预览" });
+    const link = copyPreview.getByRole("link", { name: "下载副本" });
+    await expect(link).toHaveAttribute("download", "blue-hour-副本.png");
+    const saved = page.waitForEvent("download");
+    await link.click();
+    const download = await saved;
+    expect(download.suggestedFilename()).toBe("blue-hour-副本.png");
+    expect(await readFile(await download.path())).toEqual(
+      await readFile("public/fixtures/demo/blue-hour.png"),
+    );
+    await copyPreview.getByRole("button", { name: "返回图片编辑" }).click();
+
+    await toolGrid.getByRole("button", { name: /^裁剪/ }).click();
+    const crop = editor.getByRole("region", { name: "裁切设置" });
+    await crop.getByRole("button", { name: "1:1", exact: true }).click();
+    await crop.getByRole("button", { name: "另存副本" }).click();
+    const result = crop.getByRole("img", { name: "裁切结果" });
+    await expect(result).toBeVisible();
+    expect(
+      await result.evaluate(
+        (image: HTMLImageElement) => image.naturalWidth === image.naturalHeight,
+      ),
+    ).toBe(true);
+    await expect(crop.getByRole("link", { name: "下载裁切图" })).toBeVisible();
+    await editor.getByRole("button", { name: "关闭图片编辑" }).click();
+    for (const [tool, settings] of [
+      ["局部重绘", "重绘设置"],
+      ["高清增强", "高清增强设置"],
+      ["图片拆分", "图片拆分设置"],
+    ] as const) {
+      await toolGrid
+        .getByRole("button", { name: new RegExp(`^${tool}`) })
+        .click();
+      if (tool === "图片拆分") {
+        await expect(
+          editor.getByRole("combobox", { name: "图片编辑执行连接" }),
+        ).toBeVisible();
+        await editor
+          .getByRole("button", { name: "返回图片编辑", exact: true })
+          .click();
+      } else {
+        await expect(
+          editor.getByRole("region", { name: settings, exact: true }),
+        ).toBeVisible();
+        await editor.getByRole("button", { name: "关闭图片编辑" }).click();
+      }
+    }
+    await toolGrid.getByRole("button", { name: /^扩图/ }).click();
+    await expect(
+      editor.getByRole("combobox", { name: "图片编辑执行连接" }),
+    ).toBeVisible();
+    await editor
+      .getByRole("button", { name: "返回图片编辑", exact: true })
+      .click();
+    await editor.getByRole("button", { name: "返回图片预览" }).click();
+    await page.getByRole("button", { name: "关闭素材预览" }).click();
+    expect(
+      await media.evaluate((image: HTMLImageElement) => [
+        image.naturalWidth,
+        image.naturalHeight,
+      ]),
+    ).toEqual(size);
+    await media.dblclick();
+    await page.getByRole("button", { name: "图片编辑", exact: true }).click();
+    await toolGrid.getByRole("button", { name: /^扩图/ }).click();
+    await editor
+      .getByRole("button", { name: "前往模型设置", exact: true })
+      .click();
+    await expect(editor).toHaveCount(0);
+    await expect(
+      page.getByRole("region", { name: "设置", exact: true }),
+    ).toBeVisible();
+  });
+}
 
 async function openMoreEditorTools(dialog: Locator) {
   const more = dialog.locator("details.image-edit-more");
@@ -28,7 +160,10 @@ async function canvasImageAction(page: Page, name: string) {
         const [bar, card, caption, hud, frame] = await Promise.all([
           toolbar.boundingBox(),
           node.locator(".image-preview").boundingBox(),
-          node.locator(".image-caption").boundingBox(),
+          node
+            .locator(".canvas-card-header, .image-caption")
+            .first()
+            .boundingBox(),
           page.locator(".canvas-hud").boundingBox(),
           node.boundingBox(),
         ]);
@@ -46,6 +181,8 @@ async function canvasImageAction(page: Page, name: string) {
           : bar.y >= frame.y + frame.height - 1;
       })
       .toBe(true);
+    await node.locator(".uploaded-image").dblclick();
+    return;
   }
   if (name === "宫格切片") {
     await toolbar
@@ -734,11 +871,16 @@ test("saved mixed masks can be cleared, undone and redone before whole-image edi
   await expect(results).toHaveAttribute("data-pencil-node", "U0NVUO");
   await results.getByRole("button", { name: /查看结果/ }).click();
   const preview = dialog.getByRole("region", { name: "编辑结果预览" });
+  await expect(preview).toHaveAttribute("data-pencil-node", "c77VI");
+  await expect(preview.locator('[data-pencil-node="o1nBa"]')).toBeVisible();
   await expect(preview.getByRole("img")).toBeVisible();
   await preview.getByRole("button", { name: "查看前后对比" }).click();
   await expect(preview.getByRole("slider", { name: "对比位置" })).toHaveValue(
     "50",
   );
+  await expect(
+    preview.getByRole("button", { name: "查看前后对比" }),
+  ).toHaveAttribute("aria-pressed", "true");
   await expect(dialog.getByRole("dialog", { name: "图片对比" })).toHaveCount(0);
   await dialog.screenshot({
     path: info.outputPath("inline-editor-result.png"),

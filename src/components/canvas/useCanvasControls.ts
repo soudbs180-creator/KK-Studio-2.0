@@ -13,7 +13,10 @@ import { useCanvasNodeActions } from "./useCanvasNodeActions";
 import { useCanvasView } from "./useCanvasView";
 import { useCanvasViewport } from "./useCanvasViewport";
 import { toSurfacePoint } from "./canvasSurface";
-import { visibleComposerExtraHeight } from "./composerLayout";
+import {
+  compactCanvasComposerBounds,
+  visibleComposerExtraHeight,
+} from "./composerLayout";
 import { useCanvasPreferences } from "./useCanvasPreferences";
 import type { useCanvasContextMenu } from "./useCanvasContextMenu";
 import type {
@@ -179,7 +182,9 @@ export function useCanvasControls({
       revealViewport.current.width !== viewport.width ||
       revealViewport.current.height !== viewport.height;
     revealViewport.current = { width: viewport.width, height: viewport.height };
-    const minimumTop = 70;
+    const compactEditor = compactCanvasComposerBounds(containerRef.current);
+    const minimumTop = compactEditor?.top ?? 70;
+    const maximumBottom = compactEditor?.bottom ?? viewport.height - 100;
     if (
       !isNewSelection &&
       !viewportChanged &&
@@ -199,7 +204,7 @@ export function useCanvasControls({
       Math.min(
         transform.scale,
         (viewport.width - 32 - actionSpace) / viewWidth,
-        (viewport.height - 100 - minimumTop) / height,
+        (maximumBottom - minimumTop) / height,
       ),
     );
     let x = transform.x;
@@ -208,8 +213,8 @@ export function useCanvasControls({
     if ((left + viewWidth) * scale + x > viewport.width - 16 - actionSpace)
       x = viewport.width - 16 - actionSpace - (left + viewWidth) * scale;
     if (node.y * scale + y < minimumTop) y = minimumTop - node.y * scale;
-    if ((node.y + height) * scale + y > viewport.height - 100)
-      y = viewport.height - 100 - (node.y + height) * scale;
+    if ((node.y + height) * scale + y > maximumBottom)
+      y = maximumBottom - (node.y + height) * scale;
     if (x !== transform.x || y !== transform.y || scale !== transform.scale) {
       const next = { x, y, scale };
       automaticViewport.current = next;
@@ -338,6 +343,7 @@ export function useCanvasControls({
   }, []);
 
   const view = useCanvasView({
+    getComposerBounds: () => compactCanvasComposerBounds(containerRef.current),
     nodes,
     items,
     selectedNode,

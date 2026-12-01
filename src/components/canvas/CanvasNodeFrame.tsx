@@ -160,7 +160,7 @@ export default function CanvasNodeFrame({
       ) : (
         children
       )}
-      {!item.plugin && !locked && (
+      {!item.plugin && item.kind !== "file" && !locked && (
         <CanvasCollectionToolbar
           item={item}
           anchor={frame}
@@ -180,7 +180,7 @@ export default function CanvasNodeFrame({
           onDelete={onDelete}
         />
       )}
-      {!locked && (
+      {!locked && item.kind !== "file" && (
         <NodeActions
           item={item}
           menuOnly={item.plugin?.type === IMAGE_COMPARE_NODE}
@@ -195,6 +195,7 @@ export default function CanvasNodeFrame({
 }
 
 function canvasNodeVariant(item: CanvasCollectionItem) {
+  if (item.kind === "file") return "file";
   const id = item.id;
   return item.plugin
     ? "plugin"

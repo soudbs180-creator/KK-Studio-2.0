@@ -20,9 +20,10 @@ const { renderToStaticMarkup } = require("react-dom/server") as {
 const ports: Record<string, string> = {
   router: `export const router={push(){},replace(){}};export const useLocalSearchParams=()=>({id:globalThis.resultRuntime.taskId});export const useFocusEffect=()=>{};`,
   application: `export const useApplication=()=>globalThis.resultRuntime.application;`,
-  primitives: `import {createElement} from 'react';import {View,Text,Pressable} from 'react-native-web';export const Card=({children})=>createElement(View,null,children);export const Content=Card,Screen=Card,Row=Card;export const Label=({children})=>createElement(Text,null,children);export const Header=({title})=>createElement(Text,null,title);export const Empty=({title,description})=>createElement(View,null,createElement(Text,null,title),createElement(Text,null,description));export const Field=()=>null;export const Action=({label,reason,disabled})=>createElement(View,null,createElement(Pressable,{disabled,accessibilityLabel:label},createElement(Text,null,label)),reason?createElement(Text,null,reason):null);`,
+  primitives: `import {createElement} from 'react';import {View,Text,Pressable} from 'react-native-web';export const Card=({children})=>createElement(View,null,children);export const Content=Card,Screen=Card,Row=Card;export const Label=({children})=>createElement(Text,null,children);export const Header=({title})=>createElement(Text,null,title);export const Empty=({title,description})=>createElement(View,null,createElement(Text,null,title),createElement(Text,null,description));export const Field=()=>null,Icon=()=>null;export const Action=({label,reason,disabled})=>createElement(View,null,createElement(Pressable,{disabled,accessibilityLabel:label},createElement(Text,null,label)),reason?createElement(Text,null,reason):null);`,
   action: `export const useAction=()=>({busy:false,run(){throw new Error('render must not dispatch actions')}});`,
   chrome: `export {Header as PhoneHeader} from "../ui/primitives.tsx";`,
+  safeArea: `export const useSafeAreaInsets=()=>({top:0,right:0,bottom:0,left:0});`,
   sheet: `export const Sheet=()=>null;`,
   players: `export const LocalAudioPlayer=()=>null,LocalVideoPlayer=()=>null;`,
 };
@@ -118,6 +119,8 @@ async function render(
               return { path, external: true };
             if (path === "react-native")
               return { path: "react-native-web", external: true };
+            if (path === "react-native-safe-area-context")
+              return { path: "safeArea", namespace: "port" };
             if (path.endsWith("/MediaOriginalPreviewSource"))
               return {
                 path: fileURLToPath(

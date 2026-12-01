@@ -20,15 +20,10 @@
 
 ## 当前状态
 
-- 工具、关联预览和下载已验。结果条读取已归档结果，真实回图待验。裁切切回重绘保留用户拖动位置。
-
-- 2026-11-03：扩图（FEAT-040）、高清修复（FEAT-041）、图层拆分（FEAT-042）已在 Desktop ComfyUI 达 `REAL`。
-- 2026-11-03：局部蒙版重绘（FEAT-035）保持 `PARTIAL`，原生像素保护与归档已验，外部模型效果与 12ai 链路继续跟进。
-- 2026-11-11：模块卡初始化，待统一 `PluginManifest`。
-- 2026-11-12（W1-PRE-A）：`gridSplit.ts` 落地无 DOM 宫格切分纯逻辑（`computeGridSplitCells` / `splitGridImage`）及单测（仅算法，未改 UI）。
-- 2026-11-15（U2A）：图卡和编辑工具栏接入独立手动切片。复用归档原图和 `gridSplit.ts`，支持 2×3 / 3×3、像素微调与 PNG 下载；重叠或越界不执行。局部 PNG 不创建生成任务。
-- 2026-11-16（W1）：`archiveGridSplit` 通过 `AssetPort` 读取归档草稿并逐张保存 PNG，回执保留位置和父素材身份。
-- 2026-11-19：离线验证 `GridSplitPlannerPort` 可替换。挂载的 `kk_archive_grid_split` 使用独立栅格接口，检查原件、当前项目/聊天/节点及取消，返回归档回执。
+- 手机页复用桌面编辑器，320/390 裁剪/回退/副本已验；真实回图待验。
+- 2026-12-01 UI-05：灯箱 `PTZpR` + 对比 `c77VI`/`o1nBa`；冒烟 `ui-05-lightbox-compare.spec.ts`。
+- 2026-11-03：扩图/高清/图层拆分 Desktop ComfyUI `REAL`；局部重绘（FEAT-035）`PARTIAL`。
+- 2026-11：`gridSplit`/`archiveGridSplit`/`GridSplitPlannerPort` 落地；模块卡待统一 `PluginManifest`。
 
 ## 决策与坑
 

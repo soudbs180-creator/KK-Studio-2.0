@@ -27,7 +27,7 @@ function manifest(): PluginPackageManifest {
     name: "Fixture",
     version: "1.0.0",
     apiVersion: "1",
-    engines: { kk: ">=2.1.49 <3" },
+    engines: { kk: ">=2.1.42 <3" },
     platforms: ["web"],
     trust: "third-party",
     runtime: "iframe",

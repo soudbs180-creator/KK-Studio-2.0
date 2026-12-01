@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { useSpeechInput } from "./useSpeechInput.ts";
 
 export default function VoiceInputButton({
@@ -6,6 +6,7 @@ export default function VoiceInputButton({
   onChange,
   onStatus,
   className,
+  buttonRef,
   enabled = true,
   sessionKey = "default",
   maxLength = 0,
@@ -16,6 +17,7 @@ export default function VoiceInputButton({
   onChange: (value: string) => void;
   onStatus?: (message: string) => void;
   className?: string;
+  buttonRef?: Ref<HTMLButtonElement>;
   enabled?: boolean;
   sessionKey?: string;
   maxLength?: number;
@@ -51,6 +53,7 @@ export default function VoiceInputButton({
             : "开始语音输入";
   return (
     <button
+      ref={buttonRef}
       type="button"
       className={className}
       disabled={!supported || !enabled}

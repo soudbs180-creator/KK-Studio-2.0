@@ -276,6 +276,56 @@ function checkLocalResidueStaysUntracked(root) {
     );
 }
 
+const DAILY_TERM_PATTERN = /日常版|日常版本|本机日常|桌面日常/;
+const DAILY_TERM_GUARDED_FILES = Object.freeze([
+  "RULES.md",
+  "AGENTS.md",
+  "AI_RULES.md",
+  ...COMPATIBILITY_ENTRIES,
+  "docs/governance/PROJECT_STATE.md",
+  "docs/governance/AI_HANDOFF.md",
+]);
+
+function checkNoDailyVersionTerm(root) {
+  const issues = [];
+  for (const rel of DAILY_TERM_GUARDED_FILES) {
+    const full = path.join(root, rel);
+    if (!fs.existsSync(full)) continue;
+    const text = fs.readFileSync(full, "utf8");
+    const match = text.match(DAILY_TERM_PATTERN);
+    if (match) {
+      issues.push(
+        `${rel}: forbidden daily-release term "${match[0]}" (use 开发版 / 正式版 dual track)`,
+      );
+    }
+  }
+  return issues;
+}
+
+function checkDualTrackVersionConfig(root) {
+  const rel = "config/platform-versions.json";
+  const full = path.join(root, rel);
+  if (!fs.existsSync(full)) return [`${rel}: missing version config`];
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(full, "utf8"));
+  } catch (error) {
+    return [`${rel}: invalid JSON (${error.message})`];
+  }
+  const issues = [];
+  if (!["dev", "release"].includes(data.channel)) {
+    issues.push(`${rel}: channel must be "dev" or "release"`);
+  }
+  if (
+    !data.released ||
+    typeof data.released !== "object" ||
+    Array.isArray(data.released)
+  ) {
+    issues.push(`${rel}: missing released version object`);
+  }
+  return issues;
+}
+
 export function checkRules(root = process.cwd()) {
   const state = { issues: [], allIds: new Map(), proseSeen: new Map() };
   for (const [rel, maxBytes] of Object.entries(RULE_LIMITS)) {
@@ -293,6 +343,8 @@ export function checkRules(root = process.cwd()) {
     ...checkAgentLayerMap(root),
     ...checkLocalResidueStaysUntracked(root),
     ...checkWorkbenchResidue(root),
+    ...checkNoDailyVersionTerm(root),
+    ...checkDualTrackVersionConfig(root),
   );
   const unifiedPath = path.join(
     root,

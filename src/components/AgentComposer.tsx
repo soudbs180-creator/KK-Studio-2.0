@@ -227,13 +227,9 @@ export default function AgentComposer({
           )}
         </div>
       )}
-      <AgentReferenceSection
-        canvasImages={agent.canvasImages}
-        disabled={readingCanvas || Boolean(readingFiles) || agent.sending}
-        onSelect={(id) => void addCanvasImage(id)}
-      />
       {cloneElement(composer, {
         variant: "agent",
+        placeholder: "输入消息，@引用素材或 / 调用技能工具…",
         input,
         onInputChange: update,
         onAttachmentRoleChange: (id, role) =>
@@ -247,6 +243,13 @@ export default function AgentComposer({
           updateAttachments(attachments.filter((item) => item.id !== id)),
         fileInput,
         onAddFiles: addFiles,
+        canvasReferencePicker: agent.canvasImages?.length ? (
+          <AgentReferenceSection
+            canvasImages={agent.canvasImages}
+            disabled={busyAttachments}
+            onSelect={(id) => void addCanvasImage(id)}
+          />
+        ) : undefined,
         disabled: false,
         modelDisabled:
           composer.props.modelDisabled || agent.connecting || busyAttachments,

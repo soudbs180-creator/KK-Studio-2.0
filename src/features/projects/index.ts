@@ -57,6 +57,7 @@ export {
   listLibraryFiles,
   storeLibraryFile,
   downloadLibraryFile,
+  downloadFileBlob,
   type LibraryFile,
 } from "./libraryFiles.ts";
 export { default as MiniMaxProjects } from "./MiniMaxProjects.tsx";

@@ -654,6 +654,7 @@ async function resolveCommandInput(
 
   const sourceItemId = request.input.sourceItemId;
   const source = original!.items.find((item) => item.id === sourceItemId)!;
+  if (source.kind === "file") throw new Error("文件节点不执行媒体生成任务。");
 
   const attachments = request.input.imageCapability
     ? []

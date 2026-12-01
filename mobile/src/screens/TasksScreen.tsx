@@ -1,31 +1,34 @@
 import { PhoneHeader } from "../ui/PhoneChrome.tsx";
 import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
-import { FlatList, View } from "react-native";
+import { FlatList, Pressable, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   unifiedTaskStatuses,
   type CreationTaskStatus,
 } from "@kk-studio/creation-contracts";
 import { router, useLocalSearchParams } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
-import {
-  Action,
-  Card,
-  Empty,
-  Field,
-  Label,
-  Row,
-  Screen,
-} from "../ui/primitives.tsx";
+import { Action, Card, Field, Icon, Label, Row, Screen } from "../ui/primitives.tsx";
 import { Status, taskLabels } from "../ui/Status.tsx";
 import { Sheet } from "../ui/Sheet.tsx";
 import { TaskResults } from "../ui/TaskResults.tsx";
 import { matchesTask, taskGroups, type TaskGroup } from "../ui/taskFilters.ts";
+import {
+  phoneCreation as layout,
+  radii,
+  spacing,
+  typography,
+} from "../ui/geometry.ts";
+import { useTheme } from "../ui/theme.tsx";
+
 export default function TasksScreen({
   history = false,
 }: {
   history?: boolean;
 }) {
+  const colors = useTheme();
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{
     project?: string;
     query?: string;
@@ -50,9 +53,38 @@ export default function TasksScreen({
         matchesTask(task, search, group),
     )
     .sort((a, b) => b.task.createdAt - a.task.createdAt);
+  const filtered = Boolean(filter) || group !== "全部";
+  const statusLabel = filter
+    ? taskLabels[filter]
+    : filtered
+      ? group
+      : "全部状态";
+  const emptyTitle =
+    filtered || search.trim()
+      ? "没有匹配记录"
+      : history
+        ? "还没有生成记录"
+        : "还没有任务";
+  const primaryControl = {
+    height: layout.control,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: layout.composerRadius,
+  } as const;
   return (
-    <Screen>
-      <PhoneHeader title={history ? "生成历史" : "任务工作台"} back />
+    <Screen creation>
+      <View
+        style={{
+          height:
+            Math.max(0, layout.safeTop - insets.top) + layout.headerOffset,
+        }}
+      />
+      <PhoneHeader
+        title={history ? "生成历史" : "任务"}
+        creation
+        back
+        backPlate
+      />
       <FlatList
         data={tasks}
         keyExtractor={({ task }) => task.id}
@@ -61,72 +93,121 @@ export default function TasksScreen({
         windowSize={3}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          padding: 16,
+          paddingHorizontal: spacing.page,
+          paddingTop: spacing.content,
           paddingBottom: 32,
-          gap: 16,
+          gap: spacing.page,
           flexGrow: 1,
           width: "100%",
           maxWidth: 720,
           alignSelf: "center",
         }}
         ListHeaderComponent={
-          <View style={{ gap: 12 }}>
+          <View style={{ gap: spacing.page }}>
             <Field
               label="搜索任务或模型"
               hideLabel
+              leadingIcon="search"
               placeholder="搜索任务或模型"
               value={search}
               onChangeText={setSearch}
+              style={{
+                height: 48,
+                paddingVertical: 0,
+                borderColor: colors.controlBorder,
+                borderRadius: radii.control,
+                backgroundColor: colors.phoneSurface,
+              }}
             />
             <Row>
-              {taskGroups.map((item) => (
-                <Action
-                  key={item}
-                  label={item}
-                  compact
-                  selected={!filter && item === group}
-                  onPress={() => {
-                    setGroup(item);
-                    setFilter(undefined);
-                  }}
-                />
-              ))}
-              <Action
-                compact
-                iconOnly
-                icon="sliders"
-                selected={Boolean(filter)}
-                label={filter ? `状态筛选：${taskLabels[filter]}` : "状态筛选"}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: filtered }}
+                aria-pressed={filtered}
                 onPress={() => setPicker(true)}
-              />
+                style={({ pressed }) => ({
+                  ...primaryControl,
+                  minWidth: 88,
+                  paddingHorizontal: spacing.controls,
+                  backgroundColor: colors.text,
+                  opacity: pressed ? 0.8 : 1,
+                })}
+              >
+                <Label
+                  selectable={false}
+                  style={{
+                    ...typography.action,
+                    color: colors.phoneSurface,
+                  }}
+                >
+                  {statusLabel}
+                </Label>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="状态筛选"
+                onPress={() => setPicker(true)}
+                style={({ pressed }) => ({
+                  ...primaryControl,
+                  width: layout.control,
+                  borderRadius: layout.control / 2,
+                  backgroundColor: pressed
+                    ? colors.selected
+                    : colors.phoneSurface,
+                })}
+              >
+                <Icon name="sliders" size={24} />
+              </Pressable>
             </Row>
           </View>
         }
         ListEmptyComponent={
-          <View>
-            <Empty
-              decorativeMark={false}
-              title={
-                filter || search || group !== "全部"
-                  ? "没有匹配记录"
-                  : history
-                    ? "还没有生成记录"
-                    : "还没有任务"
-              }
-              description={
-                history
-                  ? "已归档结果会保存在这里。"
-                  : "提交后，在这里查看进度、结果与重试。"
-              }
+          <View
+            style={{
+              alignItems: "center",
+              paddingTop: 40,
+              paddingHorizontal: spacing.page,
+            }}
+          >
+            <Label
+              title
+              style={{ fontWeight: "500", lineHeight: 27, textAlign: "center" }}
             >
-              <Action
-                primary
-                label={history ? "查看任务" : "开始创作"}
-                onPress={() =>
-                  router.push(mobilePath(history ? "tasks" : "landing"))
-                }
-              />
-            </Empty>
+              {emptyTitle}
+            </Label>
+            <Label
+              muted
+              style={{
+                lineHeight: 22,
+                marginTop: spacing.content,
+                textAlign: "center",
+              }}
+            >
+              {history
+                ? "已归档结果会保存在这里。"
+                : "提交后，在这里查看进度、结果与重试。"}
+            </Label>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() =>
+                router.push(mobilePath(history ? "tasks" : "landing"))
+              }
+              style={({ pressed }) => ({
+                ...primaryControl,
+                width: 230,
+                maxWidth: "100%",
+                marginTop: spacing.content,
+                backgroundColor: colors.text,
+                opacity: pressed ? 0.8 : 1,
+              })}
+            >
+              <Label
+                selectable={false}
+                style={{ ...typography.action, color: colors.phoneSurface }}
+              >
+                {history ? "查看任务" : "开始创作"}
+              </Label>
+            </Pressable>
           </View>
         }
         renderItem={({ item: { projectId, task } }) => (
@@ -161,18 +242,23 @@ export default function TasksScreen({
         )}
       />
       <Sheet title="任务状态" open={picker} onClose={() => setPicker(false)}>
-        <Action
-          label="全部"
-          onPress={() => {
-            setFilter(undefined);
-            setGroup("全部");
-            setPicker(false);
-          }}
-        />
+        {taskGroups.map((item) => (
+          <Action
+            key={item}
+            label={item === "全部" ? "全部状态" : item}
+            selected={!filter && group === item}
+            onPress={() => {
+              setGroup(item);
+              setFilter(undefined);
+              setPicker(false);
+            }}
+          />
+        ))}
         {unifiedTaskStatuses.map((status) => (
           <Action
             key={status}
             label={taskLabels[status]}
+            selected={filter === status}
             onPress={() => {
               setFilter(status);
               setGroup("全部");

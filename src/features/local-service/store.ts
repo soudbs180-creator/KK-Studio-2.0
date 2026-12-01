@@ -1,3 +1,5 @@
+import { isCanvasDocumentMime } from "../../../packages/creation-contracts/documentAssets.ts";
+import { isDocumentOriginal } from "../../domain/documentOriginal.ts";
 import {
   detectAssetRecordFamily,
   mergeAssetOrigins,
@@ -552,6 +554,11 @@ export class CompanionStore {
       throw invalidAsset("素材大小超出限制。");
     if (metadata.size !== bytes.byteLength)
       throw invalidAsset("素材大小与索引不一致。");
+    if (
+      isCanvasDocumentMime(metadata.mime) &&
+      !isDocumentOriginal(metadata.mime, bytes)
+    )
+      throw invalidAsset("文件原件格式或大小无效。");
     if (sha256Bytes(bytes) !== metadata.sha256.toLowerCase())
       throw invalidAsset("素材 SHA-256 校验失败。");
 

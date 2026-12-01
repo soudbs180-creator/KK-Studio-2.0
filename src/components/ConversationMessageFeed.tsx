@@ -57,7 +57,7 @@ export default function ConversationMessageFeed({
         />
       )}
       {status && (
-        <p className="chat-status" role="status">
+        <p className="chat-status" role="status" data-pencil-node="hyD6b">
           {status}
         </p>
       )}

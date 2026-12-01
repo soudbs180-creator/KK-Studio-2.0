@@ -1,5 +1,6 @@
 import { useContext, useRef, useState } from "react";
 import { CanvasImageCommandContext } from "../../features/creation/index.ts";
+import { CANVAS_MEDIA_METRICS } from "../../domain/canvasGraph.ts";
 import {
   CANVAS_KIND_LABELS,
   type CanvasCollectionItem,
@@ -91,11 +92,7 @@ export default function DemoResultNode(props: {
         ref={card}
         className="canvas-media-card"
         data-kind={item.kind}
-        data-pencil-node={
-          { image: "PwdAj", video: "ZrUy7", audio: "QBdP4", text: "xbkrQ" }[
-            item.kind
-          ]
-        }
+        data-pencil-node={CANVAS_MEDIA_METRICS[item.kind].source}
         data-source={result?.source}
         data-generation-state={item.generationStatus}
       >

@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import {
+  loadCanvasFile,
   loadStoredAsset,
   projectChatView,
   type CreationDraft,
@@ -31,7 +32,15 @@ export function useCanvasAgentDraft(options: {
     pending.current.add(id);
     try {
       let attachment: AgentDraftAttachment | undefined;
-      if (item.kind !== "text") {
+      let fileText: string | undefined;
+      if (item.kind === "file") {
+        if (!item.assetId) return "请先选择文件。";
+        const original = await loadCanvasFile(item.assetId);
+        if (original.type !== "text/plain")
+          return "当前 Agent 支持加入 UTF-8 文本。";
+        if (original.size > 7500 * 4) return "文件内容超过对话输入上限。";
+        fileText = await original.text();
+      } else if (item.kind !== "text") {
         if (item.kind !== "image" || !item.assetId)
           return "当前对话只支持归档图片附件。";
         const asset = await loadStoredAsset(item.assetId);
@@ -66,6 +75,8 @@ export function useCanvasAgentDraft(options: {
         return "聊天已切换，未把素材加入其他草稿。";
       const liveItem = liveProject.items.find((entry) => entry.id === id);
       if (!liveItem) return "卡片已移除，草稿未改变。";
+      if (fileText !== undefined && liveItem.assetId !== item.assetId)
+        return "文件已更换，请重新添加。";
       if (attachment && liveItem.assetId !== attachment.assetId)
         return "图片已更换，请重新添加。";
       const draft = projectChatView(liveProject).composerDraft;
@@ -78,7 +89,7 @@ export function useCanvasAgentDraft(options: {
         draft.attachments.length >= MAX_AGENT_ATTACHMENTS
       )
         return "Agent 最多添加 6 张参考图片。";
-      const text = liveItem.result?.text ?? liveItem.prompt ?? "";
+      const text = fileText ?? liveItem.result?.text ?? liveItem.prompt ?? "";
       if (!attachment && !text.trim()) return "文本卡片为空。";
       const prompt = attachment
         ? draft.prompt

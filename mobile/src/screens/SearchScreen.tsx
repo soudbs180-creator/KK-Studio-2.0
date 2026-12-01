@@ -1,6 +1,6 @@
-import { PhoneHeader } from "../ui/PhoneChrome.tsx";
+import { PhoneDock, PhoneHeader, PhoneLink } from "../ui/PhoneChrome.tsx";
 import { mobilePath } from "../application/mobileRoutes.ts";
-import { View, ScrollView } from "react-native";
+import { ScrollView } from "react-native";
 import { useState } from "react";
 import { router } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
@@ -11,15 +11,14 @@ import {
   Content,
   Empty,
   Field,
-  Label,
   Screen,
 } from "../ui/primitives.tsx";
 import { searchLabels } from "../ui/localLabels.ts";
 import { useAction } from "../ui/useAction.ts";
+import { spacing } from "../ui/geometry.ts";
 export default function SearchScreen() {
   const { app, state } = useApplication(),
     { busy, run } = useAction(),
-    [input, setInput] = useState(""),
     [query, setQuery] = useState(""),
     [kind, setKind] = useState<SearchResult["kind"]>();
   const results = app.local.search(query),
@@ -42,29 +41,18 @@ export default function SearchScreen() {
   return (
     <Screen keyboard>
       <PhoneHeader title="搜索" back />
-      <Content>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Field
-              hideLabel
-              placeholder="搜索项目、资产和创作记录"
-              label="搜索当前账号的设备内容"
-              value={input}
-              onChangeText={setInput}
-              maxLength={256}
-              onSubmitEditing={() => setQuery(input)}
-              returnKeyType="search"
-            />
-          </View>
-          <Action
-            compact
-            iconOnly
-            icon="search"
-            label="搜索"
-            disabled={!input.trim()}
-            onPress={() => setQuery(input)}
-          />
-        </View>
+      <Content gap={spacing.page}>
+        <Field
+          hideLabel
+          leadingIcon="search"
+          placeholder="搜索项目、资产和创作记录"
+          label="搜索当前账号的设备内容"
+          value={query}
+          onChangeText={setQuery}
+          maxLength={256}
+          returnKeyType="search"
+          style={{ minHeight: 48 }}
+        />
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -90,8 +78,8 @@ export default function SearchScreen() {
         {!visible.length && (
           <Empty
             illustrated
-            title={query ? "没有匹配内容" : "找到需要的内容"}
-            description="当前账户设备内搜索；最多 100 条，不发送给模型。"
+            title={query.trim() ? "没有匹配内容" : "搜索你的内容"}
+            description="在本机搜索项目、消息与资产，不发送给模型。"
           >
             <Action
               primary
@@ -100,21 +88,26 @@ export default function SearchScreen() {
             />
           </Empty>
         )}
-        {visible.map((result) => (
-          <Card key={`${result.kind}:${result.id}`}>
-            <Label title>{result.title}</Label>
-            <Label muted small>
-              {searchLabels[result.kind]}
-            </Label>
-            <Label>{result.snippet}</Label>
-            <Action
-              label="打开此记录"
-              busy={busy}
-              onPress={() => void run(() => locate(result))}
-            />
+        {visible.length > 0 && (
+          <Card style={{ padding: 0, gap: 0 }}>
+            {visible.map((result) => (
+              <PhoneLink
+                key={`${result.kind}:${result.id}`}
+                compact
+                title={result.title}
+                detail={[
+                  ...new Set(
+                    [searchLabels[result.kind], result.snippet].filter(Boolean),
+                  ),
+                ].join(" · ")}
+                disabled={busy}
+                onPress={() => void run(() => locate(result))}
+              />
+            ))}
           </Card>
-        ))}
+        )}
       </Content>
+      <PhoneDock />
     </Screen>
   );
 }

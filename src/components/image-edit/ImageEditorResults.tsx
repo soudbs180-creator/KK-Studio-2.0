@@ -10,22 +10,29 @@ import "../../styles/image-editor-results.css";
 
 export function imageEditorOutputs(
   source: CanvasCollectionItem,
-  mode: EditorMode,
+  mode: EditorMode | "all",
   tasks: CreationTask[],
   items: CanvasCollectionItem[],
 ) {
   const matches =
     source.assetId && mode !== "crop"
-      ? tasks.filter(
-          (task) =>
-            task.sourceItemId === source.id &&
-            task.kind === "image" &&
-            (mode === "upscale"
-              ? task.imageCapability?.capabilityId === "image.upscale" &&
-                task.imageCapability.sourceAssetId === source.assetId
-              : task.imageEdit?.sourceAssetId === source.assetId ||
-                task.imageEditContext?.originalAssetId === source.assetId),
-        )
+      ? tasks.filter((task) => {
+          if (task.sourceItemId !== source.id || task.kind !== "image")
+            return false;
+          const capability = task.imageCapability;
+          if (
+            mode !== "redraw" &&
+            capability &&
+            capability.sourceAssetId === source.assetId &&
+            (mode === "all" || capability.capabilityId === "image.upscale")
+          )
+            return true;
+          return (
+            mode !== "upscale" &&
+            (task.imageEdit?.sourceAssetId === source.assetId ||
+              task.imageEditContext?.originalAssetId === source.assetId)
+          );
+        })
       : [];
   const images = new Map<string, CanvasCollectionItem>();
   for (const task of matches) {
@@ -91,20 +98,28 @@ export function ImageEditorResultPreview({
   const original = canvasComparisonImage(source);
   const output = canvasComparisonImage(result);
   return (
-    <section className="image-editor-result-preview" aria-label="编辑结果预览">
-      <div className="image-editor-result-media">
+    <section
+      className="image-editor-result-preview"
+      aria-label="编辑结果预览"
+      data-pencil-node="c77VI"
+    >
+      <div className="image-editor-result-media" data-pencil-node="o1nBa">
         {comparing && original && output ? (
           <ImageComparisonPair
             first={original}
             second={output}
             labels={["A 原图", "B 结果"]}
-            pencilNode="o1nBa"
           />
         ) : (
           <ResultImage item={result} />
         )}
       </div>
-      <div className="image-edit-view" role="group" aria-label="结果预览工具">
+      <div
+        className="image-edit-view"
+        role="group"
+        aria-label="结果预览工具"
+        data-pencil-node="g0rQ8"
+      >
         <button type="button" className="ui-button" onClick={onBack}>
           返回编辑
         </button>
@@ -114,6 +129,7 @@ export function ImageEditorResultPreview({
             className="ui-button"
             aria-pressed={comparing}
             onClick={onCompare}
+            data-kk-action="image-edit.toggle-compare"
           >
             查看前后对比
           </button>

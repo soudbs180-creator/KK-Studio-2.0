@@ -1,37 +1,14 @@
 // Real-time workspace pulse & build watermark inspector for KK Design.
-import crypto from "node:crypto";
 import cp from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { checkPenGovernance } from "../design-tokens/pen-sync.mjs";
 import { inspectPenPreview } from "../design-tokens/pen-preview.mjs";
 import { runCommand as runTaskCommand } from "../governance/kk-task.mjs";
+import { inspectDesktopRelease } from "../windows/desktop-release.mjs";
 
 function execGit(root, args) {
   return cp.execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
-}
-
-function inspectInstalledDesktop() {
-  const localAppData = process.env.LOCALAPPDATA ?? "";
-  if (!localAppData) return { installed: false };
-  const exePath = path.join(
-    localAppData,
-    "Programs",
-    "KK Design",
-    "kk-studio.exe",
-  );
-  if (!fs.existsSync(exePath)) return { installed: false, path: exePath };
-  const st = fs.statSync(exePath);
-  const hash = crypto
-    .createHash("sha256")
-    .update(fs.readFileSync(exePath))
-    .digest("hex");
-  return {
-    installed: true,
-    path: exePath.replaceAll("\\", "/"),
-    mtime: st.mtime.toISOString(),
-    sha256Prefix: hash.slice(0, 16),
-  };
 }
 
 export function getWorkspacePulse(root = process.cwd()) {
@@ -48,6 +25,7 @@ export function getWorkspacePulse(root = process.cwd()) {
   );
   const pen = checkPenGovernance(root);
   const hotTasks = runTaskCommand(["list", "--hot"], root);
+  const desktopRelease = inspectDesktopRelease(root);
   return {
     observedAt: new Date().toISOString(),
     watermark: `${branch}@${headSha}`,
@@ -56,6 +34,8 @@ export function getWorkspacePulse(root = process.cwd()) {
     dirtyFileCount: dirtyLines.length,
     activeWorktrees: worktrees,
     platformVersion: versions.desktop ?? versions.version ?? "unknown",
+    versionChannel: versions.channel ?? "dev",
+    releasedVersion: versions.released?.desktop ?? null,
     penSync: {
       ok: pen.ok,
       canonicalFile: "design/kk-design.pen",
@@ -63,6 +43,13 @@ export function getWorkspacePulse(root = process.cwd()) {
       webPreview: inspectPenPreview(root),
     },
     hotTasks,
-    installedDesktop: inspectInstalledDesktop(),
+    desktopDevRelease: {
+      desktopVersion: desktopRelease.desktopVersion,
+      reason: desktopRelease.reason,
+      needsBuild: desktopRelease.needsBuild,
+      releaseExePath: path
+        .relative(root, desktopRelease.releaseExePath)
+        .replaceAll("\\", "/"),
+    },
   };
 }

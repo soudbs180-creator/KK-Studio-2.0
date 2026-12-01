@@ -1,17 +1,18 @@
 import { useState } from "react";
-import { Image, Pressable, View, useWindowDimensions } from "react-native";
+import { Pressable, View, useWindowDimensions } from "react-native";
 import { router } from "expo-router";
 import { mobilePath } from "../application/mobileRoutes.ts";
 import { useApplication } from "../application/AppProvider.tsx";
 import { PhoneMenu } from "../screens/PhoneMenu.tsx";
 import { Action } from "./Action.tsx";
-import { Icon } from "./Icon.tsx";
+import { Icon, type IconName } from "./Icon.tsx";
 import { Label } from "./Label.tsx";
+import { phoneCreation as layout, spacing, typography } from "./geometry.ts";
 import { useTheme } from "./theme.tsx";
 import { useAction } from "./useAction.ts";
 
 const tabs = [
-  ["landing", "创作", "sparkles"],
+  ["landing", "创作", "layoutGrid"],
   ["projects", "项目", "folder"],
   ["assets", "资产", "image"],
   ["settings", "我的", "user"],
@@ -22,33 +23,38 @@ export function PhoneHeader({
   title,
   back = false,
   backPlate = false,
+  creation = false,
   action,
 }: {
   title: string;
   back?: boolean;
   backPlate?: boolean;
+  creation?: boolean;
   action?: React.ReactNode;
 }) {
   const colors = useTheme(),
     [menu, setMenu] = useState(false);
   return (
-    <View style={{ paddingHorizontal: 16, gap: 12, paddingBottom: 8 }}>
+    <View
+      style={{
+        paddingHorizontal: spacing.page,
+        gap: creation ? layout.titleGap : spacing.content,
+        paddingBottom: creation ? 0 : spacing.controls,
+      }}
+    >
       <View
         style={{
-          minHeight: 52,
+          minHeight: 44,
           flexDirection: "row",
           alignItems: "center",
-          gap: 12,
+          gap: creation ? spacing.page : spacing.content,
         }}
       >
         {back ? (
-          <Action
-            compact
-            iconOnly
-            quiet
+          <PhoneHeaderButton
+            round={backPlate}
             icon="back"
             label="返回"
-            style={backPlate ? { backgroundColor: colors.phoneSurface, borderRadius: 24 } : undefined}
             onPress={() =>
               router.canGoBack()
                 ? router.back()
@@ -74,27 +80,23 @@ export function PhoneHeader({
         )}
         <View style={{ flex: 1 }} />
         {!back && (
-          <Action
-            compact
-            quiet
-            iconOnly
+          <PhoneHeaderButton
+            round={creation}
             icon="search"
             label="搜索"
             onPress={() => router.push(mobilePath("search"))}
           />
         )}
         {action ?? (
-          <Action
-            compact
-            quiet
-            iconOnly
+          <PhoneHeaderButton
+            round={creation}
             icon="more"
             label="更多"
             onPress={() => setMenu(true)}
           />
         )}
       </View>
-      <Label title style={{ fontSize: 24, lineHeight: 34, fontWeight: "700" }}>
+      <Label title style={{ fontSize: 24, lineHeight: 40, fontWeight: "700" }}>
         {title}
       </Label>
       {menu && <PhoneMenu open={menu} onClose={() => setMenu(false)} />}
@@ -102,7 +104,57 @@ export function PhoneHeader({
   );
 }
 
-export function PhoneDock({ active }: { active: PhoneTab }) {
+function PhoneHeaderButton({
+  round,
+  icon,
+  label,
+  onPress,
+}: {
+  round: boolean;
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+}) {
+  const t = useTheme();
+  if (!round)
+    return (
+      <Action
+        compact
+        quiet
+        iconOnly
+        icon={icon}
+        label={label}
+        onPress={onPress}
+      />
+    );
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={{
+        width: layout.control,
+        height: layout.control,
+        borderRadius: layout.control / 2,
+        backgroundColor: t.phoneSurface,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Icon name={icon} />
+    </Pressable>
+  );
+}
+
+export function PhoneDock({
+  active,
+  showCreate = active !== "projects",
+  inset = true,
+}: {
+  active?: PhoneTab;
+  showCreate?: boolean;
+  inset?: boolean;
+}) {
   const t = useTheme(),
     { app } = useApplication(),
     { busy, run } = useAction(),
@@ -113,21 +165,26 @@ export function PhoneDock({ active }: { active: PhoneTab }) {
       style={{
         flexDirection: "row",
         alignItems: "center",
-        gap: 12,
-        paddingHorizontal: 16,
-        paddingVertical: 6,
+        gap: layout.navGap,
+        paddingHorizontal: inset ? spacing.page : 0,
+        paddingVertical: inset ? 6 : 0,
         width: "100%",
         maxWidth: 720,
         alignSelf: "center",
       }}
     >
       <View
+        testID="phone-navigation"
         style={{
           flex: 1,
-          padding: 4,
-          borderRadius: 32,
+          height: layout.navHeight,
+          paddingHorizontal: 7,
+          borderWidth: 1,
+          borderColor: t.phoneDivider,
+          borderRadius: layout.navHeight / 2,
           backgroundColor: t.phoneSurface,
           flexDirection: "row",
+          alignItems: "center",
         }}
       >
         {tabs.map(([route, label, icon]) => (
@@ -136,34 +193,38 @@ export function PhoneDock({ active }: { active: PhoneTab }) {
             accessibilityRole="tab"
             accessibilityLabel={label}
             accessibilityState={{ selected: route === active }}
-            onPress={() => {
-              if (route !== active) router.navigate(mobilePath(route));
-            }}
+            aria-selected={route === active}
+            onPress={() => router.navigate(mobilePath(route))}
             style={{
               flex: 1,
-              minHeight: 52,
-              borderRadius: 26,
+              minHeight: layout.navItemHeight,
+              borderRadius: layout.navItemHeight / 2,
               justifyContent: "center",
               alignItems: "center",
-              gap: 2,
-              backgroundColor: active === route ? t.selected : "transparent",
+              gap: 4,
+              backgroundColor:
+                active === route ? t.phoneSelection : "transparent",
             }}
           >
-            {icon === "user" ? (
-              <Image
-                source={require("../../assets/pen/user.png")}
-                style={{ width: 22, height: 22, tintColor: t.text }}
-              />
-            ) : (
-              <Icon name={icon} size={22} />
-            )}
-            <Label small selectable={false}>
+            <Icon
+              name={icon}
+              size={20}
+              color={active === route ? t.text : t.muted}
+            />
+            <Label
+              muted={active !== route}
+              selectable={false}
+              style={{
+                ...typography.caption,
+                fontWeight: active === route ? "600" : "400",
+              }}
+            >
               {label}
             </Label>
           </Pressable>
         ))}
       </View>
-      {active !== "projects" && (
+      {showCreate && (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="新创作"
@@ -175,15 +236,17 @@ export function PhoneDock({ active }: { active: PhoneTab }) {
             })
           }
           style={{
-            width: 52,
-            height: 52,
-            borderRadius: 26,
-            backgroundColor: t.text,
+            width: layout.navHeight,
+            height: layout.navHeight,
+            borderRadius: layout.navHeight / 2,
+            backgroundColor: t.phoneSurface,
+            borderWidth: 1,
+            borderColor: t.phoneDivider,
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <Icon name="plus" size={24} color={t.background} />
+          <Icon name="plus" />
         </Pressable>
       )}
     </View>
@@ -194,10 +257,14 @@ export function PhoneLink({
   title,
   detail,
   onPress,
+  disabled = false,
+  compact = false,
 }: {
   title: string;
   detail?: string;
   onPress: () => void;
+  disabled?: boolean;
+  compact?: boolean;
 }) {
   const t = useTheme();
   return (
@@ -205,14 +272,17 @@ export function PhoneLink({
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityHint={detail}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "center",
         gap: 12,
         paddingHorizontal: 16,
-        paddingVertical: 10,
-        minHeight: 64,
+        paddingVertical: spacing.controls,
+        minHeight: compact ? 56 : 64,
+        opacity: disabled ? 0.4 : 1,
         borderRadius: 14,
         backgroundColor: pressed ? t.selected : t.phoneSurface,
       })}

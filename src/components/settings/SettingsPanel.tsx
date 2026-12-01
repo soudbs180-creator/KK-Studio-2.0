@@ -4,7 +4,6 @@ import UiIcon from "../UiIcon";
 import {
   DEFAULT_SETTINGS,
   SETTINGS_STORAGE_KEY,
-  parseSettings,
   serializeSettings,
 } from "../../domain/settings";
 import type { SettingsPreferences } from "../../domain/settings";
@@ -18,6 +17,7 @@ import type { SettingsSection } from "./SettingsSectionData";
 import {
   DEFAULT_SETTINGS_SECTION,
   getSettingsTier,
+  readInitialSettings,
   resolveSettingsRoute,
 } from "./SettingsSectionData";
 import {
@@ -33,32 +33,6 @@ import type { SkillRegistry } from "../../features/skills/index.ts";
 import type { LocalWorkflowAccess } from "./LocalWorkflowSettings";
 import "./settings.css";
 import { Button } from "../ui";
-
-function readInitialSettings(): {
-  preferences: SettingsPreferences;
-  message: string;
-  error: boolean;
-} {
-  try {
-    const result = parseSettings(
-      window.localStorage.getItem(SETTINGS_STORAGE_KEY),
-    );
-    return {
-      preferences: result.preferences,
-      message: result.recovered
-        ? "保存的偏好无法读取，已暂用默认设置。原始记录保留，修改设置后将保存新偏好。"
-        : "",
-      error: result.recovered,
-    };
-  } catch {
-    return {
-      preferences: { ...DEFAULT_SETTINGS },
-      message:
-        "浏览器阻止了本地存储。设置可在本次打开期间使用，关闭后不会保留。",
-      error: true,
-    };
-  }
-}
 
 export default function SettingsPanel({
   onClose,
@@ -87,7 +61,9 @@ export default function SettingsPanel({
   const [navigation, setNavigation] = useState<"categories" | "detail">(
     compactWeb && !initialSection ? "categories" : "detail",
   );
-  const [busyOwners, setBusyOwners] = useState<ReadonlySet<symbol>>(() => new Set());
+  const [busyOwners, setBusyOwners] = useState<ReadonlySet<symbol>>(
+    () => new Set(),
+  );
   const busy = busyOwners.size > 0;
   const setBusy = useCallback((next: boolean, owner: symbol) => {
     setBusyOwners((current) => updateSettingsBusyOwners(current, next, owner));
@@ -99,7 +75,9 @@ export default function SettingsPanel({
   const [resolved] = useState(() => resolveSettingsRoute(initialSection));
   const [section, setSection] = useState<SettingsSection>(resolved.section);
   const [providersVisit, setProvidersVisit] = useState(0);
-  const [modelsMounted, setModelsMounted] = useState(resolved.section === "providers");
+  const [modelsMounted, setModelsMounted] = useState(
+    resolved.section === "providers",
+  );
   const [extensionsTab, setExtensionsTab] = useState<ExtensionsTab | undefined>(
     resolved.extensionsTab,
   );
@@ -120,7 +98,8 @@ export default function SettingsPanel({
       navigation === "categories"
         ? panelRef.current?.querySelector<HTMLElement>('[aria-current="page"]')
         : panelRef.current?.querySelector<HTMLElement>(".settings-content");
-    if (navigation === "categories") target?.scrollIntoView({ block: "nearest" });
+    if (navigation === "categories")
+      target?.scrollIntoView({ block: "nearest" });
     target?.focus({ preventScroll: true });
   }, [navigation]);
 
@@ -196,7 +175,11 @@ export default function SettingsPanel({
         data-settings-tier={getSettingsTier(section)}
         data-navigation={navigation}
         aria-busy={busy}
-        data-pencil-node="gsYD1"
+        data-pencil-node={
+          compactWeb && navigation === "detail" && section === "general"
+            ? "V5y4V"
+            : "gsYD1"
+        }
       >
         <div className="settings-phone-navigation">
           <Button
@@ -204,6 +187,8 @@ export default function SettingsPanel({
             aria-label="返回设置分类"
             type="button"
             className="settings-action secondary"
+            data-pencil-node="OBN8X"
+            data-kk-action="settings.back-to-categories"
             disabled={busy}
             title={busy ? "连接操作进行中，完成后可返回" : undefined}
             onClick={() => {

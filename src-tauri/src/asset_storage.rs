@@ -77,6 +77,7 @@ impl AssetRepository {
         if bytes.is_empty() || validation::hash(&bytes) != sha {
             return Err("corrupt: 素材原件 SHA-256 校验失败，已保留原文件".into());
         }
+        validation::original(metadata["mime"].as_str().unwrap(), &bytes)?;
         Ok(bytes)
     }
     pub fn store(&self, data_base64: String, metadata: Value) -> Result<Value, String> {
@@ -90,6 +91,7 @@ impl AssetRepository {
         if bytes.is_empty() || bytes.len() > validation::MAX_BYTES {
             return Err(validation::invalid("大小必须为 1 至 100 MiB"));
         }
+        validation::original(metadata["mime"].as_str().unwrap(), &bytes)?;
         let sha = validation::hash(&bytes);
         if metadata["sha256"] != sha {
             return Err(validation::invalid("SHA-256 与原件不匹配"));
@@ -142,6 +144,16 @@ impl AssetRepository {
     }
     pub fn list(&self) -> Result<Vec<Value>, String> {
         self.list_page_internal(0, usize::MAX, true)
+    }
+
+    pub fn pdf_original(&self, asset_id: &str) -> Result<Vec<u8>, String> {
+        validation::asset_id(asset_id)?;
+        let _transaction = self.access.begin(&self.lock, || self.prepare())?;
+        let metadata = self.record(asset_id)?.ok_or("PDF 原件不可用。")?;
+        if metadata["mime"] != "application/pdf" {
+            return Err("只有归档的 PDF 可以在系统阅读器中打开。".into());
+        }
+        self.verified_blob(&metadata)
     }
 
     /// Returns a bounded metadata page without decoding every original blob.

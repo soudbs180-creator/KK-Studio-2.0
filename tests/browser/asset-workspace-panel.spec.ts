@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openWorkspace } from "./helpers";
+import { openSettingsSection, openWorkspace, touchTest } from "./helpers";
 
 test("完整资产管理在桌面保留左侧导航、搜索和结果区域", async ({
   page,
@@ -12,7 +12,14 @@ test("完整资产管理在桌面保留左侧导航、搜索和结果区域", as
   const search = panel.getByRole("textbox", { name: "搜索文件" });
   const scope = panel.getByRole("group", { name: "浏览范围" });
   await page.screenshot({ path: info.outputPath("asset-manager-empty.png") });
-  await expect(panel).toHaveCSS("width", "900px");
+  const frame = await page.locator(".workspace-content").boundingBox();
+  const pageBounds = await panel.boundingBox();
+  expect(frame).not.toBeNull();
+  expect(pageBounds).toEqual({
+    ...frame,
+    width: frame!.width - 12,
+    height: frame!.height - 12,
+  });
   const navigation = (await scope.boundingBox())!;
   const field = (await search.boundingBox())!;
   expect(navigation.x + navigation.width).toBeLessThan(field.x);
@@ -39,17 +46,69 @@ test("完整资产管理在桌面保留左侧导航、搜索和结果区域", as
   await panel.getByRole("button", { name: "网格视图", exact: true }).click();
   await expect(panel.locator(".asset-content")).toHaveClass(/\bgrid\b/);
   await expect(cards.first().locator(".asset-thumbnail")).toHaveCSS(
-    "aspect-ratio",
-    "140 / 128",
+    "height",
+    "144px",
   );
   await page.screenshot({ path: info.outputPath("asset-manager-grid.png") });
   await panel.getByRole("button", { name: "列表视图", exact: true }).click();
   await expect(panel.locator(".asset-content")).toHaveClass(/\blist\b/);
-  await expect(cards.first()).toHaveCSS("height", "72px");
+  await expect(cards.first()).toHaveCSS("height", "64px");
+  await expect(cards.first().locator(".asset-thumbnail")).toHaveCSS(
+    "width",
+    "40px",
+  );
   await page.screenshot({ path: info.outputPath("asset-manager-list.png") });
   await search.fill("inspiration-city");
   await expect(cards).toHaveCount(1);
   await expect(cards.first()).toContainText("inspiration-city.png");
+  await cards.first().click();
+  const details = panel.getByRole("complementary", { name: "选中资产详情" });
+  await expect(details.locator("h3")).toHaveText("inspiration-city.png");
+  await expect(details).toHaveCSS("width", "288px");
+  await expect(details.locator(".asset-large-preview")).toHaveCSS(
+    "height",
+    "156px",
+  );
+  await panel.getByRole("button", { name: "网格视图", exact: true }).click();
+  await expect(cards.first()).toHaveAttribute("aria-pressed", "true");
+  await expect(search).toHaveValue("inspiration-city");
+  await expect(details.locator("img")).toBeVisible();
+  await search.clear();
+  await panel.getByRole("button", { name: "多选", exact: true }).click();
+  await expect(details).toHaveCount(0);
+  await panel.getByRole("button", { name: "全选", exact: true }).click();
+  await expect(
+    panel.locator('[role="checkbox"][aria-checked="true"]'),
+  ).toHaveCount(3);
+  await panel.getByRole("button", { name: "取消全选", exact: true }).click();
+  await expect(
+    panel.locator('[role="checkbox"][aria-checked="true"]'),
+  ).toHaveCount(0);
+  const checkboxes = panel.getByRole("checkbox", { name: /^选择 / });
+  await checkboxes.nth(0).click();
+  await checkboxes.nth(1).press("Space");
+  await expect(panel.locator(".asset-selection-label")).toHaveText("已选 2 项");
+  await page.screenshot({ path: info.outputPath("asset-manager-multi.png") });
+  await panel.getByRole("button", { name: "移入回收站", exact: true }).click();
+  const confirm = panel.getByRole("dialog", {
+    name: "将 2 项资产移入回收站？",
+  });
+  await confirm.getByRole("button", { name: "取消", exact: true }).click();
+  await expect(
+    panel.locator('[role="checkbox"][aria-checked="true"]'),
+  ).toHaveCount(2);
+  await panel.getByRole("button", { name: "移入回收站", exact: true }).click();
+  await confirm.getByRole("button", { name: "确认移入回收站" }).click();
+  await expect(cards).toHaveCount(1);
+  await panel.getByRole("tab", { name: "垃圾箱" }).click();
+  await expect(cards).toHaveCount(2);
+  await panel.getByRole("button", { name: "多选", exact: true }).click();
+  await panel.getByRole("button", { name: "全选", exact: true }).click();
+  await expect(panel.getByRole("button", { name: "永久删除" })).toBeDisabled();
+  await panel.getByRole("button", { name: "还原所选" }).click();
+  await expect(cards).toHaveCount(0);
+  await panel.getByRole("tab", { name: "画布", exact: true }).click();
+  await expect(cards).toHaveCount(3);
 });
 
 for (const viewport of [
@@ -129,7 +188,45 @@ for (const viewport of [
       )
       .toBe(true);
     await page.screenshot({ path: info.outputPath("asset-page.png") });
+    await panel.getByRole("button", { name: "切回画布资产面板" }).click();
+    await expect(panel).toHaveAttribute("data-pencil-node", "CUSuY");
+    await expect(panel.getByRole("textbox", { name: "搜索文件" })).toHaveValue(
+      "海报",
+    );
     await panel.getByRole("button", { name: "关闭资产管理" }).click();
     await expect(opener).toBeFocused();
   });
 }
+
+touchTest(
+  "390 宽浅色资产页可单击详情并回到可滚动列表",
+  async ({ page }, info) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "项目库", exact: true }).click();
+    await page.getByRole("button", { name: "新建项目", exact: true }).click();
+    await openSettingsSection(page, "通用设置");
+    await page.getByRole("radio", { name: "浅色", exact: true }).check();
+    await page.getByRole("button", { name: "返回工作区", exact: true }).click();
+    await page.getByRole("button", { name: "资源管理", exact: true }).tap();
+    const panel = page.getByTestId("asset-panel");
+    await panel.getByRole("button", { name: "打开完整资产管理" }).tap();
+    const upload = panel.getByRole("button", { name: "导入", exact: true });
+    const picker = page.waitForEvent("filechooser");
+    await upload.tap();
+    await (await picker).setFiles("public/fixtures/demo/blue-hour.png");
+    await panel.getByRole("button", { name: "全部资产", exact: true }).tap();
+    await expect(upload).toHaveCSS("height", "44px");
+    await panel.getByRole("button", { name: "选择 blue-hour.png" }).tap();
+    const details = panel.getByRole("complementary", { name: "选中资产详情" });
+    await expect(details.locator("img")).toBeVisible();
+    await page.screenshot({
+      path: info.outputPath("asset-manager-mobile.png"),
+    });
+    await details.getByRole("button", { name: "返回资产" }).tap();
+    await expect(details).toHaveCount(0);
+    await expect(
+      panel.getByRole("button", { name: "选择 blue-hour.png" }),
+    ).toBeVisible();
+  },
+);

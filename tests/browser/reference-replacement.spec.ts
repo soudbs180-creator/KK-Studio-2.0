@@ -332,7 +332,7 @@ test("单图替换只修改主体，保护 LOGO 和文案并回写原对话", as
     await route.fulfill({ json: { data: [{ b64_json: result }] } });
   });
   try {
-    await page.getByRole("button", { name: "参考图替换", exact: true }).click();
+    await openReferenceDialog(page, 0);
     const dialog = page.getByRole("dialog", {
       name: "参考图替换",
       exact: true,
@@ -543,6 +543,7 @@ for (const width of [320, 390]) {
       await node.focus();
       await node.press("Enter");
       const more = page.getByRole("button", { name: "图片更多操作" });
+      await more.scrollIntoViewIfNeeded();
       await panCanvasToRevealAction(page, more);
       await more.click();
       await page
@@ -563,9 +564,7 @@ for (const width of [320, 390]) {
         .click();
       await layers.getByRole("button", { name: "关闭", exact: true }).click();
       await page.getByRole("button", { name: "打开对话", exact: true }).click();
-      await page
-        .getByRole("button", { name: "参考图替换", exact: true })
-        .click();
+      await openReferenceDialog(page, 0);
       const reference = page.getByRole("dialog", {
         name: "参考图替换",
         exact: true,
@@ -695,7 +694,11 @@ async function addImage(page: Page, pixels: string, label: string) {
 }
 
 async function openReferenceDialog(page: Page, count: number) {
-  await page.getByRole("button", { name: "参考图替换", exact: true }).click();
+  await page.getByRole("button", { name: "添加对话素材", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "添加参考来源", exact: true })
+    .getByRole("button", { name: "参考图替换", exact: true })
+    .click();
   const dialog = page.getByRole("dialog", { name: /参考图替换/ });
   if (count > 1) {
     const boxes = dialog

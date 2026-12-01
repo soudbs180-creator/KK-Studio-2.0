@@ -1,9 +1,5 @@
 import { expect, test } from "@playwright/test";
-import {
-  openWorkspace,
-  openSettingsSection,
-  panCanvasToRevealAction,
-} from "./helpers";
+import { openWorkspace, openSettingsSection } from "./helpers";
 
 test.use({ hasTouch: true });
 
@@ -109,26 +105,51 @@ for (const theme of ["light", "dark"])
         exact: true,
       });
       await expect(more).toBeVisible();
-      await expect(actions).toHaveCSS("overflow-x", "visible");
+      await expect(actions).toHaveCSS("overflow-x", "auto");
       await expect(canvas).toHaveCSS("overflow-x", "clip");
-      await expect
-        .poll(async () => {
-          const bar = (await actions.boundingBox())!;
-          const card = (await node.locator(".image-preview").boundingBox())!;
-          return bar.x + bar.width / 2 - (card.x + card.width / 2);
-        })
-        .toBeCloseTo(0, 0);
       expect(
         await actions.evaluate(
           (element) => element.scrollWidth - element.clientWidth,
         ),
-      ).toBe(0);
+      ).toBeGreaterThan(0);
       const bounds = (await canvas.boundingBox())!;
       const bar = (await actions.boundingBox())!;
+      expect(bar.x).toBeGreaterThanOrEqual(bounds.x);
+      expect(bar.x + bar.width).toBeLessThanOrEqual(bounds.x + bounds.width);
       expect(bar.width).toBeLessThanOrEqual(
         Math.min(380, bounds.width - 16) + 1,
       );
-      await panCanvasToRevealAction(page, more);
+      const stage = page.getByTestId("canvas-stage");
+      const transform = await stage.evaluate(
+        (element) => element.style.transform,
+      );
+      const cdp = await page.context().newCDPSession(page);
+      const y = bar.y + bar.height / 2;
+      try {
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [{ x: bar.x + bar.width * 0.8, y }],
+        });
+        for (const offset of [0.68, 0.52, 0.36, 0.16]) {
+          await cdp.send("Input.dispatchTouchEvent", {
+            type: "touchMove",
+            touchPoints: [{ x: bar.x + bar.width * offset, y }],
+          });
+        }
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      } finally {
+        await cdp.detach();
+      }
+      await expect
+        .poll(() => actions.evaluate((element) => element.scrollLeft))
+        .toBeGreaterThan(0);
+      expect(await stage.evaluate((element) => element.style.transform)).toBe(
+        transform,
+      );
+      await more.scrollIntoViewIfNeeded();
       await expect
         .poll(() =>
           more.evaluate((element) => {

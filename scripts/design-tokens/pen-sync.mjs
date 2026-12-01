@@ -50,7 +50,23 @@ export const PEN_TO_CSS_MAP = Object.freeze([
   { pen: "kk-warning-bg", css: "--kk-warning-bg", kind: "color" },
   { pen: "kk-success", css: "--kk-success", kind: "color" },
   { pen: "kk-danger-bg", css: "--kk-danger", kind: "color" },
+  { pen: "kk-error", css: "--kk-text-danger", kind: "color" },
+  { pen: "kk-disabled", css: "--kk-text-disabled", kind: "color" },
+  { pen: "kk-control-bg", css: "--kk-control-bg", kind: "color" },
   { pen: "kk-accent", css: "--kk-text-accent", kind: "color" },
+  { pen: "kk-space-1", css: "--kk-space-1", kind: "px" },
+  { pen: "kk-space-3", css: "--kk-space-3", kind: "px" },
+  { pen: "kk-space-4", css: "--kk-space-4", kind: "px" },
+  { pen: "kk-space-5", css: "--kk-space-5", kind: "px" },
+  { pen: "kk-space-6", css: "--kk-space-6", kind: "px" },
+  { pen: "kk-micro-size", css: "--kk-font-micro", kind: "px" },
+  { pen: "kk-help-size", css: "--kk-font-caption", kind: "px" },
+  { pen: "kk-subbody-size", css: "--kk-font-subbody", kind: "px" },
+  { pen: "kk-label-size", css: "--kk-font-field-label", kind: "px" },
+  { pen: "kk-body-size", css: "--kk-font-body", kind: "px" },
+  { pen: "kk-dialog-title-size", css: "--kk-font-title", kind: "px" },
+  { pen: "kk-page-title-size", css: "--kk-font-page-title", kind: "px" },
+  { pen: "kk-display-size", css: "--kk-font-display", kind: "px" },
   { pen: "kk-radius-xs", css: "--kk-radius-xs", kind: "px" },
   { pen: "kk-radius-sm", css: "--kk-radius-sm", kind: "px" },
   { pen: "kk-segment-radius", css: "--kk-radius-segment", kind: "px" },
@@ -221,11 +237,141 @@ export function backupPenFile(root = process.cwd(), maxKeep = 10) {
   return { dest: path.relative(root, dest).replaceAll("\\", "/"), sha };
 }
 
+const INDEX_NAMESPACES = Object.freeze([
+  "Brand",
+  "Vendor",
+  "Icon",
+  "Atom",
+  "Block",
+  "Shell",
+  "Page",
+  "Archive",
+]);
+const UI_INDEX_LAYERS = new Set(["Atom", "Block", "Shell", "Page"]);
+
+function findPenNodeById(node, targetId) {
+  if (!node || typeof node !== "object") return null;
+  if (node.id === targetId) return node;
+  for (const child of node.children ?? []) {
+    const found = findPenNodeById(child, targetId);
+    if (found) return found;
+  }
+  return null;
+}
+
+function collectBoardComponents(node, boardCode, placement, components) {
+  if (!node || typeof node !== "object") return;
+  if (node.id) placement.set(node.id, boardCode);
+  if (node.id === "vPNlB") return;
+  if (node.reusable) {
+    const [layer, domain, ...rest] = (node.name || "").split(" / ");
+    if (INDEX_NAMESPACES.includes(layer) && domain) {
+      components.push({
+        id: node.id,
+        layer,
+        domain,
+        name: rest.join(" / ") || domain,
+        fullName: node.name,
+      });
+    }
+  }
+  if (node.type === "ref") return;
+  for (const child of node.children ?? []) {
+    collectBoardComponents(child, boardCode, placement, components);
+  }
+}
+
+function collectFeatureAnchors(anchorRoot, placement) {
+  const byFeature = new Map();
+  const visit = (node) => {
+    if (!node || typeof node !== "object") return;
+    if (
+      node.type === "text" &&
+      /^(03 母版|04 页面|05 UI交互)/.test(node.content || "")
+    ) {
+      const key = (node.name || "").split(" / ")[0];
+      const feature = /^\d{3}$/.test(key) ? `FEAT-${key}` : key;
+      const entries = byFeature.get(feature) ?? [];
+      const nodeIds = [
+        ...node.content.matchAll(/\[([\w-]+(?: \/ [\w-]+)*)\]/g),
+      ].flatMap((match) => match[1].split(" / "));
+      const nodes = nodeIds.map((id) => {
+        const board = placement.get(id);
+        if (!board) {
+          throw new Error(`Unresolved 00 anchor ${feature}/${node.id}: ${id}`);
+        }
+        return { id, board };
+      });
+      entries.push({ row: node.id, design: node.content, nodes });
+      byFeature.set(feature, entries);
+    }
+    for (const child of node.children ?? []) visit(child);
+  };
+  visit(anchorRoot);
+  return [...byFeature].map(([feature, entries]) => ({ feature, entries }));
+}
+
+export function buildPenComponentIndex(root = process.cwd()) {
+  const penBytes = fs.readFileSync(path.join(root, CANONICAL_PEN));
+  const penDoc = JSON.parse(penBytes.toString("utf8"));
+  const sourceSha256 = crypto
+    .createHash("sha256")
+    .update(penBytes)
+    .digest("hex");
+  const boards = EXPECTED_BOARDS.map((id) => {
+    const board = findPenNodeById(penDoc, id);
+    if (!board) throw new Error(`${CANONICAL_PEN}: missing board ${id}`);
+    return board;
+  });
+  const components = [];
+  const placement = new Map();
+  boards.forEach((board, idx) => {
+    collectBoardComponents(
+      board,
+      String(idx).padStart(2, "0"),
+      placement,
+      components,
+    );
+  });
+  const anchorRoot = findPenNodeById(penDoc, "XK2Ha");
+  if (!anchorRoot) {
+    throw new Error(`${CANONICAL_PEN}: missing 00 anchor table XK2Ha`);
+  }
+  const featureAnchors = collectFeatureAnchors(anchorRoot, placement);
+  return {
+    schema: "kk-studio.pen-component-index/1",
+    source: CANONICAL_PEN,
+    sourceSha256,
+    updatedAt: new Date().toISOString().slice(0, 10),
+    namespaces: [...INDEX_NAMESPACES],
+    boards: boards.map(({ id, name }) => ({ id, name })),
+    uiComponentCount: components.filter((c) => UI_INDEX_LAYERS.has(c.layer))
+      .length,
+    componentCount: components.length,
+    components,
+    featureAnchors,
+  };
+}
+
+export function writePenComponentIndex(root = process.cwd()) {
+  const index = buildPenComponentIndex(root);
+  const outPath = path.join(root, "design/pen-component-index.json");
+  fs.writeFileSync(outPath, `${JSON.stringify(index, null, 2)}\n`);
+  return index;
+}
+
 export function main(argv = process.argv.slice(2), root = process.cwd()) {
   const cmd = argv[0] ?? "check";
   if (cmd === "backup") {
     const res = backupPenFile(root);
     console.log(`Pen backup saved: ${res.dest} (${res.sha})`);
+    return 0;
+  }
+  if (cmd === "index") {
+    const index = writePenComponentIndex(root);
+    console.log(
+      `Pen index synced: ${index.componentCount} components, ${index.featureAnchors.length} feature anchors (${index.sourceSha256.slice(0, 12)}).`,
+    );
     return 0;
   }
   const res = checkPenGovernance(root);

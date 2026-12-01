@@ -287,12 +287,18 @@ export default function StartPage({
     </section>
   );
   return dockComposer ? (
-    <section className="start-compact-home" aria-label="开始创作" data-pencil-node="CkO8I">
+    <section
+      className="start-compact-home"
+      aria-label="开始创作"
+      data-pencil-node="CkO8I"
+    >
       {content}
       <div className="start-composer-dock" data-pencil-node="gwnoG">
         {composer}
         {feedback}
       </div>
     </section>
-  ) : content;
+  ) : (
+    content
+  );
 }

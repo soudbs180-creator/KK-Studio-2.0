@@ -1232,7 +1232,7 @@ fn item_fields(value: &Value) -> Result<(), String> {
             ("preview", MEDIA_LIMIT),
         ],
     )?;
-    enumeration(value, "kind", KINDS)?;
+    enumeration(value, "kind", &["image", "video", "audio", "text", "file"])?;
     enumeration(
         value,
         "referenceSlot",

@@ -24,6 +24,7 @@ export function ComposerPanels({
   imageSize,
   onImageSize,
   referenceSupported = false,
+  compactControls,
 }: {
   panel: "add" | "parameters" | "materials" | "extensions" | null;
   onClose: () => void;
@@ -44,6 +45,11 @@ export function ComposerPanels({
   imageSize?: string;
   onImageSize: (size?: string) => void;
   referenceSupported?: boolean;
+  compactControls?: {
+    expanded: boolean;
+    onExpand: () => void;
+    onVoice?: () => void;
+  };
 }) {
   return (
     <>
@@ -159,6 +165,45 @@ export function ComposerPanels({
             }
           />
         </Row>
+        {compactControls && draft.kind === "text" && (
+          <Row>
+            <Action
+              compact
+              label="自动"
+              selected={draft.approvalMode === "auto"}
+              onPress={() =>
+                onChange((current) => ({ ...current, approvalMode: "auto" }))
+              }
+            />
+            <Action
+              compact
+              label="询问"
+              selected={draft.approvalMode === "ask"}
+              onPress={() =>
+                onChange((current) => ({ ...current, approvalMode: "ask" }))
+              }
+            />
+          </Row>
+        )}
+        {compactControls && (
+          <Row>
+            <Action
+              compact
+              label={compactControls.expanded ? "收起输入" : "展开输入"}
+              onPress={() => {
+                compactControls.onExpand();
+                onClose();
+              }}
+            />
+            {compactControls.onVoice && (
+              <Action
+                compact
+                label="开启语音输入"
+                onPress={compactControls.onVoice}
+              />
+            )}
+          </Row>
+        )}
         {draft.kind === "image" ? (
           <>
             <Label>图片数量</Label>

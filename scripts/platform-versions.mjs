@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const platforms = ["desktop", "web", "mobile"];
+const channels = new Set(["dev", "release"]);
 const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -69,6 +70,37 @@ function inputs(projectRoot) {
   };
 }
 
+function validateChannelMetadata(versions, errors) {
+  if (versions.channel === undefined && versions.released === undefined) return;
+  if (!channels.has(versions.channel)) {
+    errors.push(
+      `config/platform-versions.json: invalid channel ${String(versions.channel)} (expected dev or release)`,
+    );
+    return;
+  }
+  const released = versions.released;
+  if (!released || typeof released !== "object" || Array.isArray(released)) {
+    errors.push("config/platform-versions.json: missing released version map");
+    return;
+  }
+  for (const platform of platforms) {
+    const base = released[platform] ?? "";
+    if (!versionPattern.test(base)) {
+      errors.push(
+        `config/platform-versions.json: invalid released.${platform} version`,
+      );
+      continue;
+    }
+    const expected =
+      versions.channel === "release" ? base : nextVersion(base, "patch");
+    if (versions[platform] !== expected) {
+      errors.push(
+        `config/platform-versions.json: ${versions.channel} ${platform} ${versions[platform]} must equal ${expected} (from released ${base})`,
+      );
+    }
+  }
+}
+
 function errorsFor(data) {
   const errors = [];
   if (data.versions.schemaVersion !== 1)
@@ -78,6 +110,7 @@ function errorsFor(data) {
       errors.push(`config/platform-versions.json: invalid ${platform} version`);
     }
   }
+  validateChannelMetadata(data.versions, errors);
   const expectedWeb = data.versions.web;
   const expectedDesktop = data.versions.desktop;
   for (const [file, actual, expected] of [
@@ -139,26 +172,8 @@ export function nextVersion(version, kind = "patch") {
   throw new Error(`Invalid version kind: ${kind}`);
 }
 
-export function bumpVersions(projectRoot, selectedPlatforms, kind = "patch") {
-  if (
-    !Array.isArray(selectedPlatforms) ||
-    selectedPlatforms.length === 0 ||
-    selectedPlatforms.some((platform) => !platforms.includes(platform)) ||
-    new Set(selectedPlatforms).size !== selectedPlatforms.length
-  ) {
-    throw new Error(
-      "Invalid platform selection: choose unique desktop, web, or mobile values",
-    );
-  }
-  if (!["patch", "minor", "major"].includes(kind))
-    throw new Error(`Invalid version kind: ${kind}`);
-  const data = inputs(projectRoot);
-  const errors = errorsFor(data);
-  if (errors.length > 0)
-    throw new Error(`Inconsistent platform versions:\n${errors.join("\n")}`);
+function writeMirrors(projectRoot, data, selectedPlatforms) {
   const updates = new Map();
-  for (const platform of selectedPlatforms)
-    data.versions[platform] = nextVersion(data.versions[platform], kind);
   updates.set(
     data.paths.versions,
     JSON.stringify(data.versions, null, 2) + "\n",
@@ -205,39 +220,165 @@ export function bumpVersions(projectRoot, selectedPlatforms, kind = "patch") {
     ])
       updates.set(data.paths[key], JSON.stringify(content, null, 2) + "\n");
   }
-  for (const [path, content] of updates)
-    writeFileSync(join(projectRoot, path), content);
+  for (const [filePath, content] of updates)
+    writeFileSync(join(projectRoot, filePath), content);
+}
+
+function assertValidInputs(projectRoot) {
+  const data = inputs(projectRoot);
+  const errors = errorsFor(data);
+  if (errors.length > 0)
+    throw new Error(`Inconsistent platform versions:\n${errors.join("\n")}`);
+  return data;
+}
+
+export function syncVersions(projectRoot = root) {
+  const data = inputs(projectRoot);
+  const baseErrors = [];
+  if (data.versions.schemaVersion !== 1)
+    baseErrors.push("config/platform-versions.json: unsupported schemaVersion");
+  for (const platform of platforms) {
+    if (!versionPattern.test(data.versions[platform] ?? "")) {
+      baseErrors.push(
+        `config/platform-versions.json: invalid ${platform} version`,
+      );
+    }
+  }
+  validateChannelMetadata(data.versions, baseErrors);
+  if (baseErrors.length > 0)
+    throw new Error(`Invalid platform versions:\n${baseErrors.join("\n")}`);
+  writeMirrors(projectRoot, data, platforms);
   return Object.fromEntries(
     platforms.map((platform) => [platform, data.versions[platform]]),
   );
 }
 
+export function promoteRelease(projectRoot = root) {
+  const data = assertValidInputs(projectRoot);
+  if (data.versions.channel !== "dev") {
+    throw new Error(
+      `promoteRelease requires channel "dev", found "${String(data.versions.channel)}"`,
+    );
+  }
+  data.versions.channel = "release";
+  data.versions.released = Object.fromEntries(
+    platforms.map((platform) => [platform, data.versions[platform]]),
+  );
+  writeMirrors(projectRoot, data, platforms);
+  return {
+    channel: data.versions.channel,
+    released: data.versions.released,
+    ...Object.fromEntries(
+      platforms.map((platform) => [platform, data.versions[platform]]),
+    ),
+  };
+}
+
+export function startDevCycle(
+  projectRoot = root,
+  selectedPlatforms = platforms,
+  kind = "patch",
+) {
+  if (kind !== "patch") {
+    throw new Error(
+      `startDevCycle requires kind "patch" under single-step dev track, got "${kind}"`,
+    );
+  }
+  const data = assertValidInputs(projectRoot);
+  if (data.versions.channel !== "release") {
+    throw new Error(
+      `startDevCycle requires channel "release", found "${String(data.versions.channel)}"`,
+    );
+  }
+  data.versions.channel = "dev";
+  for (const platform of selectedPlatforms) {
+    const base = data.versions.released?.[platform] ?? data.versions[platform];
+    data.versions[platform] = nextVersion(base, "patch");
+  }
+  writeMirrors(projectRoot, data, selectedPlatforms);
+  return {
+    channel: data.versions.channel,
+    released: data.versions.released,
+    ...Object.fromEntries(
+      platforms.map((platform) => [platform, data.versions[platform]]),
+    ),
+  };
+}
+
+export function bumpVersions(projectRoot, selectedPlatforms, kind = "patch") {
+  if (
+    !Array.isArray(selectedPlatforms) ||
+    selectedPlatforms.length === 0 ||
+    selectedPlatforms.some((platform) => !platforms.includes(platform)) ||
+    new Set(selectedPlatforms).size !== selectedPlatforms.length
+  ) {
+    throw new Error(
+      "Invalid platform selection: choose unique desktop, web, or mobile values",
+    );
+  }
+  if (!["patch", "minor", "major"].includes(kind))
+    throw new Error(`Invalid version kind: ${kind}`);
+  const data = assertValidInputs(projectRoot);
+  if (
+    data.versions.channel !== undefined ||
+    data.versions.released !== undefined
+  ) {
+    throw new Error(
+      "Direct bump is disabled under dev/release track; use promoteRelease or startDevCycle instead.",
+    );
+  }
+  for (const platform of selectedPlatforms)
+    data.versions[platform] = nextVersion(data.versions[platform], kind);
+  writeMirrors(projectRoot, data, selectedPlatforms);
+  return Object.fromEntries(
+    platforms.map((platform) => [platform, data.versions[platform]]),
+  );
+}
+
+function handleCli(argv) {
+  const [command, ...args] = argv;
+  if (command === "check" && args.length === 0) {
+    const errors = checkVersions();
+    if (errors.length) throw new Error(errors.join("\n"));
+    process.stdout.write("Platform versions are consistent.\n");
+    return;
+  }
+  if (command === "sync" && args.length === 0) {
+    process.stdout.write(JSON.stringify(syncVersions(root)) + "\n");
+    return;
+  }
+  if (command === "release" && args.length === 0) {
+    process.stdout.write(JSON.stringify(promoteRelease(root)) + "\n");
+    return;
+  }
+  if (command === "dev" && args.length === 0) {
+    process.stdout.write(JSON.stringify(startDevCycle(root)) + "\n");
+    return;
+  }
+  if (command === "bump") {
+    let selected;
+    let kind = "patch";
+    for (let index = 0; index < args.length; index += 2) {
+      const option = args[index];
+      const value = args[index + 1];
+      if (!value) throw new Error(`Missing value for ${option}`);
+      if (option === "--platform") selected = value.split(",");
+      else if (option === "--kind") kind = value;
+      else throw new Error(`Unknown option: ${option}`);
+    }
+    process.stdout.write(
+      JSON.stringify(bumpVersions(root, selected, kind)) + "\n",
+    );
+    return;
+  }
+  throw new Error(
+    "Usage: node scripts/platform-versions.mjs check | sync | release | dev | bump --platform desktop,web,mobile [--kind patch|minor|major]",
+  );
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   try {
-    const [command, ...args] = process.argv.slice(2);
-    if (command === "check" && args.length === 0) {
-      const errors = checkVersions();
-      if (errors.length) throw new Error(errors.join("\n"));
-      process.stdout.write("Platform versions are consistent.\n");
-    } else if (command === "bump") {
-      let selected;
-      let kind = "patch";
-      for (let index = 0; index < args.length; index += 2) {
-        const option = args[index];
-        const value = args[index + 1];
-        if (!value) throw new Error(`Missing value for ${option}`);
-        if (option === "--platform") selected = value.split(",");
-        else if (option === "--kind") kind = value;
-        else throw new Error(`Unknown option: ${option}`);
-      }
-      process.stdout.write(
-        JSON.stringify(bumpVersions(root, selected, kind)) + "\n",
-      );
-    } else {
-      throw new Error(
-        "Usage: node scripts/platform-versions.mjs check | bump --platform desktop,web,mobile [--kind patch|minor|major]",
-      );
-    }
+    handleCli(process.argv.slice(2));
   } catch (error) {
     process.stderr.write(`${error.message}\n`);
     process.exitCode = 1;

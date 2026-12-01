@@ -335,44 +335,39 @@
   min-width: 0;
   margin: 0;
 }
-.composer-surface .start-attachment-chip {
-  display: flex;
-  align-items: center;
-  flex: 0 1 calc(50% - 4px);
-  min-width: 0;
-  max-width: 280px;
-  gap: var(--ui-space-1);
-  padding: 0 0 0 var(--ui-space-1);
+/* Pen an9LY: 72×72 reference thumb with remove control. */
+.composer-surface .start-attachment-thumb {
+  position: relative;
+  flex: 0 0 var(--kk-chat-attachment-thumb-size);
+  width: var(--kk-chat-attachment-thumb-size);
+  height: var(--kk-chat-attachment-thumb-size);
+  min-width: var(--kk-chat-attachment-thumb-size);
   border: var(--ui-border-width) solid var(--border-default);
-  border-radius: var(--ui-radius-control);
+  border-radius: var(--kk-chat-attachment-thumb-radius);
   background: var(--bg-elevated);
-  font-size: var(--ui-font-body);
-  color: var(--text-secondary);
+  overflow: hidden;
 }
-.start-attachment-chip > img {
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
-  border-radius: var(--ui-space-1);
+.start-attachment-thumb > img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
-.start-attachment-chip > span {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.composer-surface .start-attachment-chip > button {
+.composer-surface .start-attachment-thumb > button {
+  position: absolute;
+  top: var(--ui-space-1);
+  right: var(--ui-space-1);
   display: grid;
   place-items: center;
-  width: var(--composer-target);
-  height: var(--composer-target);
-  flex: 0 0 var(--composer-target);
+  width: var(--kk-control-h-md);
+  height: var(--kk-control-h-md);
   padding: 0;
+  border: 0;
   border-radius: var(--ui-radius-control);
+  background: color-mix(in srgb, var(--kk-bg-surface) 82%, transparent);
   color: var(--text-secondary);
   font-size: var(--ui-font-title);
+  line-height: 1;
 }
 .composer-surface .kk-model-variants {
   margin: 0;
@@ -455,7 +450,7 @@
   }
   .chat-composer
     > .composer-toolbar
-    :is(.start-add-button, .chat-attachment-trigger) {
+    :is(.start-add-button, .chat-attachment-picker) {
     grid-area: 2 / 1;
   }
   .chat-composer > .composer-toolbar [data-voice-state] {
@@ -939,12 +934,13 @@
   margin: 0;
   padding: calc(var(--kk-chat-composer-padding) - var(--kk-border-width));
   gap: var(--kk-chat-composer-gap);
-  border: var(--kk-border-width) solid transparent;
+  border: var(--kk-border-width) solid var(--kk-border-control);
   border-radius: var(--kk-chat-composer-radius);
-  background: var(--bg-input);
+  background: var(--kk-bg-elevated);
 }
 
-.chat-composer[data-chat-composer="agent"] {
+.conversation-panel:not(:has(.agent-conversation-start))
+  .chat-composer[data-chat-composer="agent"] {
   --chat-composer-text-height: var(--kk-chat-composer-agent-text-height);
 }
 
@@ -980,7 +976,54 @@
 
 .conversation-panel .chat-composer .chat-attachment-trigger {
   border-radius: var(--kk-radius-control);
+}
+
+.conversation-panel .chat-attachment-picker {
+  position: relative;
   order: 1;
+  flex: 0 0 var(--composer-target);
+}
+
+.conversation-panel .chat-attachment-menu {
+  position: absolute;
+  z-index: var(--kk-z-dropdown);
+  display: grid;
+  gap: var(--kk-workspace-small-gap);
+  width: var(--kk-chat-reference-menu-width);
+  padding: var(--kk-chat-composer-padding);
+  border: var(--kk-border-width) solid var(--kk-border-subtle);
+  border-radius: var(--kk-chat-composer-radius);
+  background: var(--kk-bg-surface);
+  box-shadow: var(--kk-elevation-2);
+}
+
+.chat-attachment-menu > button,
+.chat-attachment-menu .agent-reference-picker .kk-select__trigger {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--kk-control-h-lg);
+  padding-inline: var(--kk-chat-composer-padding);
+  border: 0;
+  border-radius: var(--kk-button-radius-control);
+  color: var(--kk-text-primary);
+  background: transparent;
+  font-size: var(--kk-chat-starter-font);
+  text-align: start;
+}
+
+.chat-attachment-menu > button:disabled {
+  color: var(--kk-text-tertiary);
+}
+
+.chat-attachment-menu .kk-select__menu {
+  position: static;
+}
+
+.chat-attachment-menu > button:not(:disabled):is(:hover, :focus-visible),
+.chat-attachment-menu
+  .agent-reference-picker
+  .kk-select__trigger:is(:hover, :focus-visible) {
+  background: var(--kk-control-hover-bg);
 }
 
 .conversation-panel .chat-composer .chat-model-picker-wrap {

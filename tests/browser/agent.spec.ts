@@ -5,6 +5,8 @@ import {
   openConversationOptions,
   expandProviderAdvanced,
   openSeededProject,
+  showCanvasNavigation,
+  selectSettingsSection,
 } from "./helpers";
 import {
   CREATION_STORAGE_KEY,
@@ -339,6 +341,10 @@ test("已保存的拖动预览不被 Agent 同节点更新覆盖，松开后可�
 });
 
 async function fixture(nativeImage = false) {
+  const browserBase = test.info().project.use.baseURL;
+  const fixtureOrigin = browserBase
+    ? new URL(browserBase).origin
+    : productionOrigin;
   let stream: ServerResponse | undefined;
   let scope: unknown;
   const conversation = {
@@ -361,7 +367,7 @@ async function fixture(nativeImage = false) {
       `event: ${type}\r\ndata: ${JSON.stringify(data && typeof data === "object" ? { scope, ...(type === "tool_call" ? { threadId: conversation.threadId, turnId: "fixture-turn" } : {}), ...data } : data)}\r\n\r\n`,
     );
   const server = createServer(async (req, res) => {
-    res.setHeader("Access-Control-Allow-Origin", productionOrigin);
+    res.setHeader("Access-Control-Allow-Origin", fixtureOrigin);
     res.setHeader(
       "Access-Control-Allow-Headers",
       "content-type,x-canvas-agent-token,authorization,idempotency-key,x-canvas-agent-client,x-canvas-agent-scope,x-kk-client-binding",
@@ -532,12 +538,19 @@ async function fixture(nativeImage = false) {
   };
 }
 async function selectCanvasReference(page: Page) {
+  await openReferenceMenu(page);
   const control = page.getByRole("combobox", { name: "引用画布图片" });
   await control.press("ArrowDown");
   await expect(
     page.getByRole("listbox", { name: "引用画布图片" }),
   ).toBeVisible();
   await control.press("Enter");
+}
+
+async function openReferenceMenu(page: Page) {
+  const menu = page.getByRole("dialog", { name: "添加参考来源" });
+  if (!(await menu.isVisible()))
+    await page.getByRole("button", { name: "添加对话素材" }).click();
 }
 
 async function approveCanvasPlan(page: Page) {
@@ -852,6 +865,7 @@ test("Agent 画布引用接受恰好 8 MiB 的合法原件", async ({ page }) =>
       ]),
     });
   await expect(source.locator(".uploaded-image")).toBeVisible();
+  await openReferenceMenu(page);
   const referencePicker = page.getByRole("combobox", { name: "引用画布图片" });
   await referencePicker.press("ArrowUp");
   await expect(
@@ -915,6 +929,7 @@ test("画布引用发送真实原件；原件丢失和损坏图片均保留草�
       canvasReferences: [{ nodeId: "image", kind: "image" }],
     });
     agent.emit("agent_event", { type: "turn.completed", status: "completed" });
+    await openReferenceMenu(page);
     await expect(page.getByLabel("引用画布图片")).toBeEnabled();
     await selectCanvasReference(page);
     await expect(
@@ -1007,15 +1022,18 @@ for (const scenario of ["image", "missing-original", "text"] as const) {
       const generatorId = (await generator.getAttribute(
         "data-testid",
       ))!.replace("canvas-node-", "");
+      const generatorActions = textCard
+        ? generator
+        : page.getByTestId("image-composer");
       await openConversationOptions(page);
       await page
         .getByRole("button", { name: "连接 Codex", exact: true })
         .click();
       await expect(page.locator(".chat-agent-banner")).toContainText("已连接");
-      await generator
+      await generatorActions
         .getByRole("button", { name: "画布模型", exact: true })
         .click();
-      const menu = generator.getByRole("menu", { name: "选择模型" });
+      const menu = generatorActions.getByRole("menu", { name: "选择模型" });
       await expect(
         menu.getByText(textCard ? "文本" : "图片", { exact: true }),
       ).toBeVisible();
@@ -1027,15 +1045,15 @@ for (const scenario of ["image", "missing-original", "text"] as const) {
           name: textCard ? /^Fixture Codex/ : /^Codex 内置生图/,
         })
         .click();
-      const promptField = generator.getByLabel(
+      const promptField = generatorActions.getByLabel(
         textCard ? "文案提示词" : "图片提示词",
       );
       await promptField.fill(prompt);
       if (!textCard) {
-        await generator
+        await generatorActions
           .getByRole("button", { name: "生成数量", exact: true })
           .click();
-        await generator
+        await generatorActions
           .getByRole("button", { name: "生成 1 个", exact: true })
           .click();
       }
@@ -1076,23 +1094,23 @@ for (const scenario of ["image", "missing-original", "text"] as const) {
           assetId,
         );
       }
-      await generator
+      await generatorActions
         .getByRole("button", {
           name: textCard ? "生成文案" : "生成图片",
           exact: true,
         })
         .click();
       if (textCard) {
-        await expect(generator.locator("[role=status]")).toContainText(
+        await expect(generatorActions.locator("[role=status]")).toContainText(
           "文本卡片暂不接收参考图片",
         );
         await expect(promptField).toHaveValue(prompt);
         expect(agent.received.turns).toHaveLength(0);
       } else if (missingOriginal) {
-        await expect(generator.locator("[role=status]")).toContainText(
+        await expect(generatorActions.locator("[role=status]")).toContainText(
           /原件缺失/,
         );
-        await expect(generator.getByLabel("图片提示词")).toHaveValue(prompt);
+        await expect(promptField).toHaveValue(prompt);
         expect(agent.received.turns).toHaveLength(0);
       } else {
         await expect.poll(() => agent.received.turns.length).toBe(1);
@@ -1142,9 +1160,14 @@ for (const scenario of ["image", "missing-original", "text"] as const) {
         await page
           .getByRole("button", { name: "连接 Codex", exact: true })
           .click();
-        await expect(
-          page.locator('.demo-result-node[data-source="provider"]'),
-        ).toHaveCount(1);
+        await showCanvasNavigation(page);
+        await page
+          .getByRole("button", { name: "画布缩放", exact: true })
+          .click();
+        await page.getByRole("menuitem", { name: /^适应视图/ }).click();
+        const resultNode = page.getByTestId(`canvas-node-${resultId}`);
+        await expect(resultNode).toHaveCount(1);
+        await expect(resultNode.getByRole("img")).toBeVisible();
         const restored = (await readCanvasSnapshot(page)).projects[0];
         expect(
           restored.items.filter((item) => item.id === resultId),
@@ -1347,6 +1370,36 @@ for (const authorized of [true, false])
       }
     },
   );
+
+test("供应商行展示当前 Codex 账号的真实额度窗口", async ({ page }) => {
+  const agent = await fixture(true);
+  try {
+    await page.addInitScript(
+      (url) => localStorage.setItem("canvas-agent-url", url),
+      agent.url,
+    );
+    await project(page);
+    await openConversationOptions(page);
+    await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
+    await page.getByRole("button", { name: "打开设置", exact: true }).click();
+    await selectSettingsSection(page, "模型接入");
+    const supplier = page
+      .getByRole("listitem")
+      .filter({ hasText: "当前 Codex 账号" });
+    await expect(
+      supplier.getByRole("progressbar", { name: "5 小时已用额度" }),
+    ).toHaveAttribute("value", "35");
+    await expect(supplier).toContainText("剩余 65%");
+    await expect(supplier).toContainText("重置");
+    await expect(
+      supplier.getByRole("progressbar", { name: "7 天已用额度" }),
+    ).toHaveCount(0);
+    await supplier.getByRole("button", { name: "刷新额度" }).click();
+    await expect(supplier).toContainText("已用 35%");
+  } finally {
+    await agent.close();
+  }
+});
 
 test("真实 Agent 表单允许立即发送下一条，执行中重复提交只受理一次", async ({
   page,

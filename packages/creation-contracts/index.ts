@@ -3,6 +3,7 @@ export * from "./capability.ts";
 export { CREATION_CONTRACTS_VERSION } from "./contractVersion.ts";
 export * from "./creation.ts";
 export * from "./identity.ts";
+export * from "./documentAssets.ts";
 export * from "./imageEdit.ts";
 export type * from "./ports.ts";
 export * from "./taskRecovery.ts";

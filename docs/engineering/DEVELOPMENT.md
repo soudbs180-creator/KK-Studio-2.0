@@ -33,8 +33,13 @@ npm ci
 | `cargo test --manifest-path src-tauri/Cargo.toml`        | Rust 单测                                                               |
 | `cargo fmt --manifest-path src-tauri/Cargo.toml --check` | Rust 格式                                                               |
 | `npm run client:build -- --no-bundle`                    | Tauri release 可执行文件；不是安装/升级验收                             |
-| `npm run version:check`                                  | 平台版本源与镜像文件一致性                                              |
+| `npm run pen:index`                                      | 纯只读从 `design/kk-design.pen` 导出 `design/pen-component-index.json` |
+| `npm run pen:check`                                      | 校验唯一 `.pen`、索引 SHA-256 与 50 项 Pen ↔ CSS 令牌绑定一致性         |
+| `npm run version:check`                                  | 平台版本源、双轨状态机与镜像文件一致性                                  |
 | `npm run version:consistency`                            | 嵌套 lock、Tauri 依赖、运行时版本源和活动源码版本硬编码审计             |
+| `npm run version:sync`                                   | 将 `config/platform-versions.json` 同步写入各端包与 Cargo/Tauri 镜像    |
+| `npm run version:release`                                | 将当前开发版转为同号正式版（`dev -> release`）                          |
+| `npm run version:dev`                                    | 在正式版基础上顺延一位开启下一轮开发版（`release -> dev`）              |
 | `npm run figma:audit:diff`                               | Figma↔本地分层差异（L1 结构 / L2 令牌 / L3 几何 / L4 像素）；需先有快照 |
 | `npm run test:pixel`                                     | L4 像素门禁：本地渲染 vs Figma 原稿，按容差判定                         |
 | `npm run verify`                                         | package.json 定义的组合检查；不能暗示包含全部 Rust/native/live 门禁     |

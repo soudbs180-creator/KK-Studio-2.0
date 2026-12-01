@@ -33,6 +33,8 @@ interface AssetPanelNavigationProps {
   onView: (view: "grid" | "list") => void;
   onFilter: (patch: Partial<AssetFilter>) => void;
   onSource: (source: string) => void;
+  multi: boolean;
+  onStartMulti: () => void;
 }
 
 const VIEW_ICONS = {
@@ -67,6 +69,8 @@ export default function AssetPanelNavigation({
   onView,
   onFilter,
   onSource,
+  multi,
+  onStartMulti,
 }: AssetPanelNavigationProps) {
   const scopeOrder: AssetScope[] = docked
     ? ["canvas", "project", "all"]
@@ -76,7 +80,7 @@ export default function AssetPanelNavigation({
       <div className="asset-space-navigation">
         {browser && tab === "canvas" && (
           <>
-            {!docked && <span className="asset-group-heading">资产空间</span>}
+            {!docked && <span className="asset-group-heading">浏览范围</span>}
             <div className="asset-tabs" role="group" aria-label="浏览范围">
               {scopeOrder.map((key) => (
                 <button
@@ -124,7 +128,7 @@ export default function AssetPanelNavigation({
               aria-selected={tab === "trash"}
               onClick={() => onTab("trash")}
             >
-              <UiIcon name="delete" size={20} />
+              <UiIcon name="delete" size={16} /> 回收站
             </button>
           </div>
         )}
@@ -171,6 +175,17 @@ export default function AssetPanelNavigation({
             <UiIcon name={VIEW_ICONS["asset-grid"]} size={16} />
           </button>
         </div>
+        {!docked && !multi && (
+          <button
+            type="button"
+            className="kk-button kk-button--secondary asset-multi-toggle"
+            data-pencil-node="rt3d0"
+            data-kk-action="asset-multi-select"
+            onClick={onStartMulti}
+          >
+            多选
+          </button>
+        )}
       </AssetFilterControls>
       {!docked && (
         <p className="asset-result-count">

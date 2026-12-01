@@ -62,6 +62,8 @@ async function loadIconArtwork() {
     send: lucide.ArrowUp,
     pause: lucide.Pause,
     image: lucide.Image,
+    layoutGrid: lucide.LayoutGrid,
+    user: lucide.UserRound,
     folder: lucide.Folder,
     search: lucide.Search,
     sliders: lucide.SlidersHorizontal,

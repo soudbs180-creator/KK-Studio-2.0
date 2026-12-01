@@ -156,7 +156,9 @@ pub fn metadata(value: &Value) -> Result<(), String> {
         return Err(invalid("sha256/assetId"));
     }
     let mime = text(&value["mime"], 40, "mime")?.to_ascii_lowercase();
-    if ![
+    let document = matches!(mime.as_str(), "application/pdf" | "text/plain");
+    let local_document = document && value["source"] == "upload" && value["isAiGenerated"] == false;
+    if !local_document && ![
         "image/png",
         "image/jpeg",
         "image/webp",
@@ -201,6 +203,22 @@ pub fn metadata(value: &Value) -> Result<(), String> {
             )?;
             origin_fields(origin)?;
         }
+    }
+    Ok(())
+}
+
+pub fn original(mime: &str, bytes: &[u8]) -> Result<(), String> {
+    if !matches!(mime, "application/pdf" | "text/plain") {
+        return Ok(());
+    }
+    let pdf = bytes.starts_with(b"%PDF-");
+    let valid = if mime == "application/pdf" {
+        pdf
+    } else {
+        !pdf && !bytes.contains(&0) && std::str::from_utf8(bytes).is_ok()
+    };
+    if !valid || bytes.is_empty() || bytes.len() > 32 * 1024 * 1024 {
+        return Err(invalid("文件原件格式或大小无效"));
     }
     Ok(())
 }

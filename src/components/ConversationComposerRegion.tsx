@@ -1,5 +1,5 @@
 import ReferenceReplacementAction from "./ReferenceReplacementAction.tsx";
-import type { RefObject } from "react";
+import { useState, type RefObject } from "react";
 import type { CreationDraft } from "../features/creation/index.ts";
 import type { ModelSelection } from "../features/models/index.ts";
 import type { SkillRecord } from "../features/skills/index.ts";
@@ -77,12 +77,16 @@ export default function ConversationComposerRegion({
   onVoiceStatus: (status: string) => void;
   voiceSessionKey: string;
 }) {
+  const [replacementOpen, setReplacementOpen] = useState(false);
+  const replacement = agent?.referenceReplacement;
+  const hasReferenceSource = Boolean(agent?.canvasImages?.length);
   return (
     <>
       <ReferenceReplacementAction
         key={draftKey}
         agent={agent}
-        disabled={disabled || agentConnecting || agent?.sending === true}
+        open={replacementOpen}
+        onClose={() => setReplacementOpen(false)}
       />
       <AgentComposer
         agent={agent}
@@ -112,6 +116,20 @@ export default function ConversationComposerRegion({
             fileInput={fileInput}
             onAddFiles={onAddFiles}
             readingFiles={readingFiles}
+            referenceReplacement={
+              hasReferenceSource && replacement
+                ? {
+                    disabled:
+                      disabled ||
+                      agentConnecting ||
+                      agent?.sending === true ||
+                      replacement.tasks.some(({ status }) =>
+                        ["running", "queued"].includes(status),
+                      ),
+                    open: () => setReplacementOpen(true),
+                  }
+                : undefined
+            }
             onStatus={onStatus}
             currentModel={
               agentActive ? agentModel || "Codex 账号默认" : currentModel

@@ -9,6 +9,7 @@ export interface AssetPanelProps {
   };
   docked?: boolean;
   onExpand?: () => void;
+  onDock?: () => void;
   project?: CreationProject;
   projects?: CreationProject[];
   libraryAssets?: Asset[];

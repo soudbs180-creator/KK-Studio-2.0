@@ -27,10 +27,17 @@
     "pen": {
       "nodes": [
         "PVSH3",
+        "U2TkpG",
+        "c27Fq7",
+        "Lk9QN",
         "G7AZI"
       ],
       "roles": {
-        "phoneSurface": "$kk-surface"
+        "phoneBackground": "$kk-bg",
+        "phoneSurface": "$kk-surface",
+        "phoneRaised": "$kk-raised",
+        "phoneDivider": "$kk-divider",
+        "phoneSelection": "$kk-selected"
       }
     }
   },
@@ -62,7 +69,11 @@
       "overlay": "rgba(0, 0, 0, 0.4)",
       "controlIdle": "#f7f7f7",
       "controlSelected": "#ededed",
-      "phoneSurface": "#f2f2f2"
+      "phoneBackground": "#EBECEE",
+      "phoneSurface": "#F4F5F7",
+      "phoneRaised": "#FFFFFF",
+      "phoneDivider": "#DCDFE4",
+      "phoneSelection": "#E0E0E0"
     },
     "dark": {
       "background": "#0a0a0a",
@@ -91,7 +102,11 @@
       "overlay": "rgba(0, 0, 0, 0.4)",
       "controlIdle": "#1b1b1b",
       "controlSelected": "#333333",
-      "phoneSurface": "#161616"
+      "phoneBackground": "#0A0A0A",
+      "phoneSurface": "#141416",
+      "phoneRaised": "#252529",
+      "phoneDivider": "#2A2A2E",
+      "phoneSelection": "#2A2A2A"
     }
   },
   "settingsGeometry": {

@@ -6,7 +6,7 @@
 
 画布纯契约和适配器。渲染器在 `src/components/canvas`，状态真值在 `src/domain/canvas*`。
 
-## 对外接口（index.ts 导出的核心符号与职责）
+## 对外接口
 
 - `FloorplanCanvasAdapter` + 类型 `FloorplanNode`（floorplanAdapter.ts，zod strict 校验、children ≤ 500）。
 - `exportCanvasImage(state)`（exportCanvas.ts，不执行 HTML，按真实素材绘制）；`bindDirectorBridge`、`autoLayoutCanvas`。
@@ -26,7 +26,8 @@
 - FEAT-043 PARTIAL。场景 JSON、分层与 PNG。合成节点先持久化再发布，来源随项目恢复（ADR-052）。
 - `canvasPlugin` 注册 `canvas.decompose-image`，调用注入的拆层 Port。`mergeImageDecomposition` 合并已归档的图层。生产宿主装配待接。
 - Pen A/B 双输入沿用现有画布边。
-- Pen03：媒体栏52高、小地图44热区、添加节点单击。
+- Pen：先验 04 整页。首图预留输入，上传保中心。窄窗同屏、触控44。
+- `file` 节点复用素材仓与项目包。
 
 ## 决策与坑（≤10 条，提炼长期有效的设计约束）
 

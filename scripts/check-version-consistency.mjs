@@ -132,7 +132,10 @@ function checkChangelogDrift(root, versions) {
     .split("\n")
     .map((line) => line.match(/^##\s+(\d+\.\d+\.\d+)\b/))
     .find(Boolean);
-  const appVersion = versions?.desktop;
+  const appVersion =
+    versions?.channel === "dev"
+      ? (versions?.released?.desktop ?? versions?.desktop)
+      : versions?.desktop;
   if (!heading || typeof appVersion !== "string") return findings;
   const changelogVersion = heading[1];
   if (changelogVersion !== appVersion) {

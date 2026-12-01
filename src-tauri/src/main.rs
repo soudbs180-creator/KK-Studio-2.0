@@ -46,6 +46,7 @@ mod native_repository_lock;
 mod native_root_authority;
 mod presentation_preview;
 mod project_package;
+mod provider_billing;
 mod provider_config;
 mod provider_model_requests;
 mod provider_transaction;
@@ -429,6 +430,33 @@ fn provider_models_release(
 }
 
 #[tauri::command(rename_all = "camelCase")]
+async fn provider_billing_read(
+    state: State<'_, AppState>,
+    connection_id: String,
+) -> Result<Option<[provider_billing::Reply; 2]>, String> {
+    let stored = read_provider_config(state).await?;
+    let connection = stored
+        .connections
+        .as_array()
+        .and_then(|rows| rows.iter().find(|row| row["id"].as_str() == Some(connection_id.as_str())))
+        .ok_or("未找到已保存的供应商")?;
+    if !matches!(connection["kind"].as_str(), Some("managed_api" | "user_byok"))
+        || !matches!(connection["channel"].as_str(), None | Some("relay"))
+        || connection["authMode"].as_str() == Some("none")
+    {
+        return Err("此供应商不支持 API 计费查询".into());
+    }
+    let base = provider_billing::billing_base(connection["baseUrl"].as_str().ok_or("缺少供应商地址")?)?;
+    let Some(credential_ref) = connection["credentialRef"].as_str() else {
+        return Ok(None);
+    };
+    let Some(key) = credential_get(credential_ref.to_string()).await?.map(zeroize::Zeroizing::new) else {
+        return Ok(None);
+    };
+    provider_billing::read(base, key.trim()).await.map(Some)
+}
+
+#[tauri::command(rename_all = "camelCase")]
 async fn provider_models_fetch(
     app: State<'_, AppState>,
     request_id: String,
@@ -576,6 +604,40 @@ async fn asset_read(
     tauri::async_runtime::spawn_blocking(move || assets.read(&asset_id))
         .await
         .map_err(|_| "io: 素材读取任务中断".to_string())?
+}
+
+#[tauri::command(rename_all = "camelCase")]
+async fn asset_open_pdf(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    asset_id: String,
+) -> Result<(), String> {
+    use std::io::Write;
+    use tauri_plugin_shell::ShellExt;
+
+    let assets = Arc::clone(&state.assets);
+    let file = tauri::async_runtime::spawn_blocking(move || {
+        let bytes = assets.pdf_original(&asset_id)?;
+        let mut file = tempfile::Builder::new()
+            .prefix("kk-document-")
+            .suffix(".pdf")
+            .tempfile()
+            .map_err(|_| "无法创建临时 PDF。")?;
+        file.write_all(&bytes).map_err(|_| "无法写入临时 PDF。")?;
+        Ok::<_, String>(file.into_temp_path())
+    })
+    .await
+    .map_err(|_| "PDF 读取任务中断。")??;
+    // Only the validated archive bytes become a PDF. IPC accepts no shell path.
+    #[allow(deprecated)]
+    app.shell()
+        .open(file.to_string_lossy(), None)
+        .map_err(|_| "无法打开系统 PDF 阅读器，请下载原件。")?;
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_secs(300)).await;
+        drop(file);
+    });
+    Ok(())
 }
 
 #[tauri::command(rename_all = "camelCase")]
@@ -2381,6 +2443,7 @@ fn main() {
             provider_models_cancel,
             provider_models_release,
             provider_models_fetch,
+            provider_billing_read,
             provider_public_pricing,
             provider_network_preferences,
             save_provider_network_preferences,
@@ -2404,6 +2467,7 @@ fn main() {
             library_files::list_library_files,
             library_files::read_library_file,
             asset_read,
+            asset_open_pdf,
             design_ocr::recognize_design_png,
             local_media::edit_local_media,
             code_project::manage_code_project,

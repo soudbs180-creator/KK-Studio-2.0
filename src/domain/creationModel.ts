@@ -925,7 +925,7 @@ function normalizeCanvasItem(
     ).data,
     title: safeText(value.title, 160),
     description: safeText(value.description, 500),
-    kind: normalizeKind(value.kind),
+    kind: value.kind === "file" ? "file" : normalizeKind(value.kind),
     prompt: normalizeOptionalSlice(value.prompt, promptMax),
     model: normalizeOptionalSlice(value.model, 120),
     assetId: normalizeOptionalSlice(value.assetId, 160),

@@ -114,7 +114,9 @@ async function openCreation(page: Page) {
   return input;
 }
 const startButton = (page: Page) =>
-  page.getByRole("button", { name: "开启语音输入", exact: true });
+  page.getByRole("button", { name: "发送", exact: true });
+const startVoice = (page: Page) =>
+  startButton(page).click({ force: true, delay: 650 });
 const stopButton = (page: Page) =>
   page.getByRole("button", { name: "关闭语音输入", exact: true });
 
@@ -129,7 +131,7 @@ test("phone voice requires a gesture, appends text and leaves sending to the use
       (window as SpeechFixtureWindow).__kkMobileSpeech.count(),
     ),
   ).toBe(0);
-  await startButton(page).click();
+  await startVoice(page);
   await expect(stopButton(page)).toBeVisible();
   await page.evaluate(() =>
     (window as SpeechFixtureWindow).__kkMobileSpeech.emit("语音文字"),
@@ -150,13 +152,13 @@ test("permission refusal preserves text and the next gesture can retry", async (
   await installSpeech(page);
   const input = await openCreation(page);
   await input.fill("不能丢失");
-  await startButton(page).click();
+  await startVoice(page);
   await page.evaluate(() =>
     (window as SpeechFixtureWindow).__kkMobileSpeech.error("not-allowed"),
   );
   await expect(page.getByText(/麦克风权限被拒绝/)).toBeVisible();
   await expect(input).toHaveValue("不能丢失");
-  await startButton(page).click();
+  await startVoice(page);
   await expect(stopButton(page)).toBeVisible();
   expect(
     await page.evaluate(() =>
@@ -170,7 +172,7 @@ test("unsupported browsers show a reason and keep keyboard input available", asy
 }) => {
   await installSpeech(page, "unsupported");
   const input = await openCreation(page);
-  await startButton(page).click();
+  await startVoice(page);
   await expect(page.getByText(/当前浏览器不支持语音识别/)).toBeVisible();
   await input.fill("仍可键盘输入");
   await expect(input).toHaveValue("仍可键盘输入");
@@ -186,7 +188,7 @@ test("editing the draft aborts voice and queued browser text is ignored", async 
 }) => {
   await installSpeech(page);
   const input = await openCreation(page);
-  await startButton(page).click();
+  await startVoice(page);
   await input.fill("用户手动编辑");
   await expect(startButton(page)).toBeVisible();
   await page.evaluate(() =>
@@ -201,7 +203,7 @@ test("cancelling a pending startup rejects its later results", async ({
   await installSpeech(page, "deferred");
   const input = await openCreation(page);
   await input.fill("保留输入");
-  await startButton(page).click();
+  await startVoice(page);
   await stopButton(page).click();
   await page.evaluate(() => {
     const fixture = (window as SpeechFixtureWindow).__kkMobileSpeech;
@@ -217,7 +219,7 @@ test("recognition end does not automatically restart the microphone", async ({
 }) => {
   await installSpeech(page);
   await openCreation(page);
-  await startButton(page).click();
+  await startVoice(page);
   await page.evaluate(() =>
     (window as SpeechFixtureWindow).__kkMobileSpeech.end(),
   );
@@ -227,7 +229,7 @@ test("recognition end does not automatically restart the microphone", async ({
       (window as SpeechFixtureWindow).__kkMobileSpeech.count(),
     ),
   ).toBe(1);
-  await startButton(page).click();
+  await startVoice(page);
   await expect(stopButton(page)).toBeVisible();
   expect(
     await page.evaluate(() =>
@@ -243,7 +245,7 @@ test("leaving chat through the app menu aborts speech and rejects queued text be
   const input = await openCreation(page);
   const chatURL = page.url();
   await input.fill("离开页面也要保留的草稿");
-  await startButton(page).click();
+  await startVoice(page);
   await expect(stopButton(page)).toBeVisible();
   await page.getByRole("button", { name: "打开菜单", exact: true }).click();
   await page.getByRole("button", { name: "设置", exact: true }).click();
@@ -267,7 +269,7 @@ test("leaving chat through the app menu aborts speech and rejects queued text be
   await page.getByRole("tab", { name: "创作", exact: true }).click();
   await expect(page).toHaveURL(chatURL);
   await expect(input).toHaveValue("离开页面也要保留的草稿");
-  await startButton(page).click();
+  await startVoice(page);
   await expect(stopButton(page)).toBeVisible();
   expect(
     await page.evaluate(() =>

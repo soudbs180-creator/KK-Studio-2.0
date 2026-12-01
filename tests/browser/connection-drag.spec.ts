@@ -42,7 +42,9 @@ async function findBlankCanvasPoint(
         const hit = document.elementFromPoint(x, y);
         if (
           hit?.closest(".canvas") &&
-          !hit.closest("[data-canvas-node],.canvas-toolbar,.canvas-hud,.conversation-panel")
+          !hit.closest(
+            "[data-canvas-node],.canvas-toolbar,.canvas-hud,.conversation-panel",
+          )
         )
           points.push({ x, y });
       }

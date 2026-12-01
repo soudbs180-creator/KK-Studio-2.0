@@ -36,7 +36,7 @@ export default function useAssetDetail(initialAsset?: Asset) {
       });
   }
   async function openDetail(asset: Asset): Promise<void> {
-    if (!detail) {
+    if (detail?.id !== asset.id) {
       opener.current =
         document.activeElement instanceof HTMLElement
           ? document.activeElement
@@ -55,7 +55,7 @@ export default function useAssetDetail(initialAsset?: Asset) {
     if (asset.sha256 || asset.storedAssetId) {
       setDetailLoading(true);
       try {
-        const original = await loadStoredAsset(asset.id);
+        const original = await loadStoredAsset(asset.storedAssetId ?? asset.id);
         if (!original) throw new Error("missing");
         if (detailRequest.current === request)
           setDetail({ ...asset, src: original.preview });

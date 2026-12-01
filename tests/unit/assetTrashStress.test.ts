@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
-import { createElement, type ReactElement } from "react";
+import { Fragment, createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import type { Asset } from "../../src/domain/assets.ts";
@@ -24,7 +24,9 @@ function loadTsxModule(filePath: string) {
       createElement,
       useState: (init: unknown) => [init, () => {}],
     },
-    "react/jsx-runtime": { jsx: createElement, jsxs: createElement },
+    "react/jsx-runtime": { Fragment, jsx: createElement, jsxs: createElement },
+    "../UiIcon": { default: () => null },
+    "./AssetDeleteConfirm": { default: () => null },
   };
 
   runInNewContext(compiled.outputText, {
@@ -176,39 +178,41 @@ test("1. DOM selectors and static markup conformance with verify-all-features.mj
   );
 });
 
-test("2. AssetTrashActions and AssetSoftDeleteAction render correct DOM elements", () => {
+test("2. selection footer exposes the current trash and restore controls", () => {
   const mod = loadTsxModule(
-    resolve(process.cwd(), "src/components/assets/AssetTrashActions.tsx"),
+    resolve(process.cwd(), "src/components/assets/AssetSelectionActions.tsx"),
   );
-  const AssetTrashActionsComp = mod.default as (
+  const SelectionActions = mod.default as (
     props: Record<string, unknown>,
   ) => ReactElement;
-  const AssetSoftDeleteActionComp = mod.AssetSoftDeleteAction as (
-    props: Record<string, unknown>,
-  ) => ReactElement;
+  const actions = {
+    onRestore: () => {},
+    onRemove: () => {},
+    onApplied: () => {},
+  };
 
   const trashMarkup = renderToStaticMarkup(
-    createElement(AssetTrashActionsComp, {
-      asset: mockAsset1,
-      onRestore: () => {},
-      onPermanentlyDelete: () => {},
+    createElement(SelectionActions, {
+      ...actions,
+      selected: [mockAsset1],
+      trash: true,
+      permanentDisabledReason: "引用检查待完成",
     }),
   );
-
-  assert.ok(trashMarkup.includes('class="asset-trash-actions"'));
-  assert.ok(trashMarkup.includes("还原"));
-  assert.ok(trashMarkup.includes("彻底删除"));
-  assert.ok(trashMarkup.includes("asset-trash-btn"));
+  assert.match(trashMarkup, /data-kk-action="asset-restore"/);
+  assert.match(trashMarkup, /还原所选/);
+  assert.match(trashMarkup, /disabled=""[^>]+data-kk-action="asset-purge"/);
 
   const softDeleteMarkup = renderToStaticMarkup(
-    createElement(AssetSoftDeleteActionComp, {
-      asset: mockAsset1,
-      onDelete: () => {},
+    createElement(SelectionActions, {
+      ...actions,
+      selected: [mockAsset1],
+      trash: false,
     }),
   );
 
-  assert.ok(softDeleteMarkup.includes('class="asset-soft-delete-actions"'));
-  assert.ok(softDeleteMarkup.includes("移入垃圾箱"));
+  assert.match(softDeleteMarkup, /data-kk-action="asset-soft-delete"/);
+  assert.ok(softDeleteMarkup.includes("移入回收站"));
   assert.ok(softDeleteMarkup.includes('aria-label="移入垃圾箱 测试图片.png"'));
 });
 

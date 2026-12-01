@@ -62,6 +62,51 @@
 .canvas-node.is-connection-target .canvas-card-body {
   outline: var(--kk-border-width-focus) solid var(--ui-selected);
 }
+.canvas-media-card > .canvas-file-body {
+  display: grid;
+  grid-auto-rows: max-content;
+  align-content: center;
+  justify-items: center;
+  gap: var(--kk-canvas-empty-content-gap);
+  padding-inline: var(--kk-media-card-inset);
+  border-radius: var(--kk-canvas-file-radius);
+  border-color: var(--kk-border-default);
+  background: var(--kk-bg-surface);
+}
+.canvas-node.is-selected .canvas-file-body,
+.canvas-node:focus-visible .canvas-file-body {
+  border-color: var(--ui-selected);
+}
+.image-selection-toolbar[data-pencil-node="CPAuZ"] {
+  background: var(--kk-bg-surface);
+  box-shadow: inset 0 0 0 var(--kk-border-width) var(--kk-border-default);
+}
+.canvas-node .canvas-file-open {
+  position: relative;
+  min-height: var(--kk-hit-touch);
+  font-size: var(--kk-media-card-text-size);
+}
+.canvas-file-feedback {
+  color: var(--kk-text-secondary);
+  text-align: center;
+  font-size: var(--kk-media-card-text-size);
+}
+.canvas-file-preview {
+  overflow-wrap: anywhere;
+}
+.canvas-file-preview pre {
+  max-height: 55dvh;
+  overflow: auto;
+  white-space: pre-wrap;
+  user-select: text;
+}
+.canvas-file-preview footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--kk-canvas-empty-gap);
+}
 .canvas-card-body > .demo-result-preview,
 .canvas-card-body > .demo-result-pending,
 .canvas-card-body > video,
@@ -197,12 +242,29 @@
   font-size: inherit;
   line-height: inherit;
 }
-.empty-image-upload::after {
+.empty-image-upload::after,
+.canvas-file-open::after {
   content: "";
   position: absolute;
   inset-inline: 0;
   top: calc(50% - var(--kk-canvas-empty-upload-hit) / 2);
   height: var(--kk-canvas-empty-upload-hit);
+}
+@media (any-pointer: coarse) {
+  .empty-image-upload::after,
+  .canvas-file-open::after {
+    /* Keep the hit area in screen units while the card scales with the stage. */
+    inset-inline: auto;
+    left: 50%;
+    top: 50%;
+    min-width: 100%;
+    width: calc(var(--kk-canvas-empty-upload-hit) / var(--canvas-scale, 1));
+    height: max(
+      100%,
+      calc(var(--kk-canvas-empty-upload-hit) / var(--canvas-scale, 1))
+    );
+    transform: translate(-50%, -50%);
+  }
 }
 .empty-image-upload:hover:not(:disabled) {
   background: var(--kk-control-surface-hover);

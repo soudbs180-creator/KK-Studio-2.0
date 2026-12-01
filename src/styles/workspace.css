@@ -22,8 +22,6 @@
   min-height: 0;
   position: relative;
   overflow: clip;
-  border: 1px solid var(--border-default);
-  border-radius: 20px;
   background: var(--bg-surface);
 }
 .workspace-content[hidden] {
@@ -31,10 +29,8 @@
 }
 .chat-container {
   position: absolute;
-  inset: calc(-1 * var(--kk-border-width));
+  inset: 0;
   z-index: 30;
-  width: calc(100% + 2 * var(--kk-border-width));
-  height: calc(100% + 2 * var(--kk-border-width));
   pointer-events: none;
 }
 .chat-container .conversation-panel {
@@ -456,10 +452,7 @@
 }
 .canvas {
   position: absolute;
-  top: -1px;
-  right: -1px;
-  bottom: -1px;
-  left: -1px;
+  inset: 0;
   border: 0;
   border-radius: 0;
   background-color: var(--ui-canvas-bg);

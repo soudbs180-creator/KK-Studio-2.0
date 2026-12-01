@@ -26,9 +26,11 @@ export default function GeneralAppearance({
       <SettingRow
         id="language"
         title="界面语言"
-        description={compactWeb
-          ? "只改变界面语言，不修改你的创作内容。"
-          : "当前提供简体中文界面。"}
+        description={
+          compactWeb
+            ? "只改变界面语言，不修改你的创作内容。"
+            : "当前提供简体中文界面。"
+        }
       >
         <InlineSelect
           labelledBy="language-label"
@@ -42,9 +44,11 @@ export default function GeneralAppearance({
       <SettingRow
         id="theme"
         title="主题外观"
-        description={compactWeb
-          ? "可跟随设备，或固定使用深色、浅色。"
-          : "跟随设备切换深色或浅色。"}
+        description={
+          compactWeb
+            ? "可跟随设备，或固定使用深色、浅色。"
+            : "跟随设备切换深色或浅色。"
+        }
       >
         <div
           className="settings-theme-options"
@@ -69,9 +73,11 @@ export default function GeneralAppearance({
       <SettingRow
         id="accent"
         title="强调色"
-        description={compactWeb
-          ? "用于重要提示与焦点，不改变素材本身的颜色。"
-          : "仅用于明确标注的重要内容。"}
+        description={
+          compactWeb
+            ? "用于重要提示与焦点，不改变素材本身的颜色。"
+            : "仅用于明确标注的重要内容。"
+        }
       >
         <InlineSelect
           labelledBy="accent-label"

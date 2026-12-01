@@ -31,6 +31,9 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
     );
     if (!popover) return;
     const home = boundary.current?.closest<HTMLElement>(".start-composer");
+    const clearance = boundary.current?.closest(".start-compact-popover")
+      ? "--kk-home-nested-menu-clearance"
+      : "--kk-home-menu-clearance";
     const viewport = window.visualViewport;
     const place = () => {
       const panel = boundary.current?.closest(
@@ -92,8 +95,17 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
         rect.top;
       popover.style.translate = `${x}px ${y}px`;
       popover.scrollTop = scrollTop;
-      // Discovery stays in flow when a home menu opens below the action row.
-      if (home) home.style.marginBottom = down ? `${rect.height + 8}px` : "";
+      if (home) {
+        // The outer and nested popovers reserve their own space below the composer.
+        const end = down ? controls.bottom + 8 + rect.height : 0;
+        const reserve = Math.max(
+          0,
+          Math.ceil(end - home.getBoundingClientRect().bottom),
+        );
+        const value = `${reserve}px`;
+        if (home.style.getPropertyValue(clearance) !== value)
+          home.style.setProperty(clearance, value);
+      }
     };
     const onScroll = (event: Event) => {
       // Scrolling a limited menu changes its content, not its anchor.
@@ -113,7 +125,7 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
     viewport?.addEventListener("scroll", place);
     return () => {
       observer.disconnect();
-      home?.style.removeProperty("margin-bottom");
+      home?.style.removeProperty(clearance);
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", onScroll, true);
       viewport?.removeEventListener("resize", place);

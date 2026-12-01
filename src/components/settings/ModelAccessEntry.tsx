@@ -19,6 +19,9 @@ import { SettingsNavigationContext } from "./SettingsNavigationContext";
 import { Button } from "../ui";
 import SavedModelConnections from "./SavedModelConnections";
 import SavedConnectionModels from "./SavedConnectionModels";
+import AgentConnectionSettings from "./AgentConnectionSettings";
+import { useSettingsNavigationBusy } from "./useSettingsBusy";
+import { agentConnection } from "../../features/agent/index.ts";
 
 function subscribeConnections(update: () => void) {
   window.addEventListener("kk:provider-connections", update);
@@ -35,7 +38,7 @@ function readConnections() {
   return items.length ? items : EMPTY;
 }
 
-type Page = "home" | "add" | "editor" | "models";
+type Page = "home" | "add" | "editor" | "models" | "agent";
 const CHANNEL_ICONS = {
   api: "key-round",
   cli: "terminal",
@@ -47,7 +50,13 @@ export default function ModelAccessEntry(
   props: ComponentProps<typeof ModelAccessSettings>,
 ) {
   const { busy, providersVisit } = useContext(SettingsNavigationContext);
+  const reportAgentBusy = useSettingsNavigationBusy();
   const all = useSyncExternalStore(subscribeConnections, readConnections);
+  const agent = useSyncExternalStore(
+    agentConnection.subscribe,
+    agentConnection.getState,
+  );
+  const showCodexUsage = agent.status === "connected";
   const connections = supportsComfyDevice()
     ? all
     : all.filter((item) => item.kind !== "local_comfyui");
@@ -89,7 +98,8 @@ export default function ModelAccessEntry(
     setModelConnectionId(id);
     setPage("models");
   }
-  const chooser = page === "add" || (page === "home" && !connections.length);
+  const hasSuppliers = connections.length > 0 || showCodexUsage;
+  const chooser = page === "add" || (page === "home" && !hasSuppliers);
   return (
     <>
       {page !== "home" && page !== "editor" && (
@@ -102,10 +112,11 @@ export default function ModelAccessEntry(
           返回模型接入
         </Button>
       )}
-      {page === "home" && connections.length > 0 && (
+      {page === "home" && hasSuppliers && (
         <SavedModelConnections
           active={props.active !== false}
           connections={connections}
+          showCodexUsage={showCodexUsage}
           onAdd={() => {
             setMethod(undefined);
             setPage("add");
@@ -113,6 +124,20 @@ export default function ModelAccessEntry(
           onConfigure={configure}
           onModels={models}
         />
+      )}
+      {page === "agent" && (
+        <section className="model-access-saved">
+          <h2
+            className="settings-page-title"
+            id={props.active ? "settings-section-title" : undefined}
+          >
+            Codex 登录身份
+          </h2>
+          <AgentConnectionSettings
+            onFeedback={props.onFeedback}
+            onBusyChange={reportAgentBusy}
+          />
+        </section>
       )}
       {page === "models" && (
         <SavedConnectionModels
@@ -140,7 +165,7 @@ export default function ModelAccessEntry(
             className="settings-page-title"
             id={props.active ? "settings-section-title" : undefined}
           >
-            连接 AI 提供商
+            {page === "add" ? "添加供应商" : "连接与供应商"}
           </h2>
           <p className="settings-section-intro">
             选择接入方式，连接你已有的模型或账号。
@@ -172,10 +197,18 @@ export default function ModelAccessEntry(
               </button>
             ))}
           </div>
-          <p className="model-entry-preset-bar" data-pencil-node="S29wzV" role="note">
-            常用服务商可在上方渠道中手动接入；一键预设入口尚未接线。
-          </p>
-          <small>密钥默认隐藏；仅在你点击测试时发送检测请求。</small>
+          <small>已保存连接的密钥只用于向该供应商发起请求。</small>
+        </section>
+      )}
+      {page === "home" && (
+        <section className="saved-connection-row provider-agent-card">
+          <div className="saved-connection-label">
+            <h3>Codex 登录身份</h3>
+            <p>主 Agent 使用本机 Codex 的登录身份。</p>
+          </div>
+          <Button heightTier="40px" onClick={() => setPage("agent")}>
+            管理主 Agent
+          </Button>
         </section>
       )}
     </>

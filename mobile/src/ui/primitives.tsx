@@ -172,10 +172,12 @@ export function Screen({
   children,
   keyboard = false,
   chat = false,
+  creation = false,
 }: {
   children: ReactNode;
   keyboard?: boolean;
   chat?: boolean;
+  creation?: boolean;
 }) {
   const t = useTheme(),
     { app, state } = useApplication();
@@ -184,7 +186,7 @@ export function Screen({
       edges={["top", "left", "right", "bottom"]}
       style={{
         flex: 1,
-        backgroundColor: chat ? t.chatBackground : t.background,
+        backgroundColor: creation ? t.phoneBackground : chat ? t.chatBackground : t.background,
       }}
     >
       {Boolean(state.error || state.storageError) && (
@@ -240,10 +242,14 @@ export function Content({
   children,
   settings = false,
   maxWidth = 720,
+  gap = spacing.section,
+  paddingTop = spacing.page,
 }: {
   children: ReactNode;
   settings?: boolean;
   maxWidth?: number;
+  gap?: number;
+  paddingTop?: number;
 }) {
   return (
     <ScrollView
@@ -251,9 +257,9 @@ export function Content({
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{
         padding: spacing.page,
-        paddingTop: settings ? settingsGeometry.pageTop : spacing.page,
+        paddingTop: settings ? settingsGeometry.pageTop : paddingTop,
         paddingBottom: 32,
-        gap: settings ? settingsGeometry.sectionGap : spacing.section,
+        gap: settings ? settingsGeometry.sectionGap : gap,
         flexGrow: 1,
         width: "100%",
         maxWidth,

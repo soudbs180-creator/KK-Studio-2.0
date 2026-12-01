@@ -144,9 +144,9 @@ test("素材垃圾箱可移入与还原，永久删除在引用检查完成前�
   await panel.getByRole("button", { name: "导入", exact: true }).click();
   await (await chooser).setFiles("public/fixtures/demo/blue-hour.png");
   const card = panel.locator(".asset-card-wrapper").first();
-  const action = card.getByRole("button", { name: /移入垃圾箱/ });
+  await card.getByRole("button", { name: /^选择 / }).click();
+  const action = panel.getByRole("button", { name: /移入垃圾箱/ });
   await expect(action).toBeEnabled();
-  await card.hover();
   await action.click();
   const dialog = panel.getByRole("dialog", { name: /将.*移入回收站/ });
   const cancel = dialog.getByRole("button", { name: "取消", exact: true });
@@ -199,11 +199,11 @@ test("素材垃圾箱可移入与还原，永久删除在引用检查完成前�
   await expect(panel).toContainText("素材已移入垃圾箱");
   await panel.getByRole("tab", { name: /垃圾箱/ }).click();
   const trashCard = panel.locator(".asset-card-wrapper").first();
-  await trashCard.hover();
-  const purge = trashCard.getByRole("button", { name: "彻底删除" });
+  await trashCard.getByRole("button", { name: /^选择 / }).click();
+  const purge = panel.getByRole("button", { name: "永久删除" });
   await expect(purge).toBeDisabled();
   await expect(purge).toHaveAttribute("title", /引用检查/);
-  await trashCard.getByRole("button", { name: "还原" }).click();
+  await panel.getByRole("button", { name: "还原所选" }).click();
   await expect(panel).toContainText("素材已还原");
   await page.screenshot({
     path: testInfo.outputPath("asset-trash-soft-delete.png"),

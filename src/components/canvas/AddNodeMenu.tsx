@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import { useDismissible } from "../useDismissible";
 import {
   IMAGE_COMPARE_NODE,
-  type CanvasItemKind,
+  type CanvasNodeKind,
 } from "../../domain/canvasItems";
 import type { AddMenuState } from "./useCanvasAddMenu";
 import { useAddNodeMenuPlugins } from "./useAddNodeMenuPlugins.ts";
@@ -22,11 +22,12 @@ type Choice = {
   group?: "tools" | "plugins";
   dividerBefore?: boolean;
   pluginIcon?: ReactNode;
+  pencilNode?: string;
 };
 
 export default function AddNodeMenu(props: {
   menu: AddMenuState;
-  onChoose: (kind: CanvasItemKind) => void;
+  onChoose: (kind: CanvasNodeKind) => void;
   onChoosePlugin?: (type: string) => void;
   onChooseWorkflow?: () => void;
   onOpenStoryboard?: () => void;
@@ -117,6 +118,17 @@ export default function AddNodeMenu(props: {
               description: "音效、配音、音乐",
               activate: () => onChoose("audio"),
             },
+            ...(!menu.parentId
+              ? [
+                  {
+                    label: "上传文件",
+                    icon: "upload" as const,
+                    description: "选择 PDF、TXT、MD、CSV 文件",
+                    pencilNode: "qlBDZ",
+                    activate: () => onChoose("file"),
+                  },
+                ]
+              : []),
             {
               label: "3D 导演镜头台",
               icon: "boxes",
@@ -193,6 +205,10 @@ export default function AddNodeMenu(props: {
             <button
               type="button"
               role="menuitem"
+              data-pencil-node={choice.pencilNode}
+              data-kk-action={
+                choice.pencilNode === "qlBDZ" ? "canvas.file.add" : undefined
+              }
               aria-label={choice.label}
               aria-description={choice.description}
               aria-disabled={!choice.activate && !choice.group}

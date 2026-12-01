@@ -104,7 +104,7 @@ export function ProjectLibraryCard({
     <div
       className="project-library-card"
       data-project-id={project.id}
-      data-pencil-node="GqOFZ"
+      data-pencil-node="opwLH"
     >
       <button
         type="button"

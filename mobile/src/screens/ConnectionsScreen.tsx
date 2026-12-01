@@ -45,6 +45,10 @@ export default function ConnectionsScreen() {
           >
             <Action
               primary
+              label="首次连接引导"
+              onPress={() => router.push("/first-connect")}
+            />
+            <Action
               label="添加连接"
               onPress={() =>
                 router.push(mobilePath("connection-detail", "new"))

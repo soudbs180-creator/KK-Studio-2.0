@@ -118,7 +118,9 @@ export default function SidebarProjectEntry({
       viewport.style.setProperty("--kk-title-overflow", "0px");
       return;
     }
-    const text = viewport.querySelector<HTMLElement>(".project-link-title-text");
+    const text = viewport.querySelector<HTMLElement>(
+      ".project-link-title-text",
+    );
     if (!text) return;
     const overflow = Math.max(0, text.scrollWidth - viewport.clientWidth);
     viewport.style.setProperty("--kk-title-overflow", `${overflow}px`);

@@ -108,7 +108,7 @@ test("Pen首页品牌和场景跨断点保持字号、内距与选中行为", as
     .getByRole("button");
   await expect(brand).toHaveAttribute("data-pencil-node", "cOnNm");
   await expect(pills).toHaveCount(5);
-  for (const width of [1440, 1099, 1088, 1087, 390]) {
+  for (const width of [1440, 1099, 1088, 1087]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(brand).toHaveCSS("gap", "6px");
     await expect(brand.locator('[data-brand-logo="hero"]')).toHaveCSS(
@@ -147,12 +147,13 @@ test("Pen首页品牌和场景跨断点保持字号、内距与选中行为", as
   await expect(pills.nth(0)).toHaveAttribute("aria-pressed", "true");
   await expect(pills.nth(0)).toHaveCSS("font-weight", "600");
   await expect(pills.nth(1)).toHaveCSS("font-weight", "500");
+  await pills.nth(1).hover();
+  await expect(pills.nth(1)).toHaveCSS("box-shadow", /1px inset/);
   await page.mouse.move(0, 0);
-  const stroke = await pills
+  const unselected = await pills
     .nth(1)
-    .evaluate((element) => getComputedStyle(element).boxShadow);
-  expect(stroke).toContain("1px inset");
-  await expect(pills.nth(0)).toHaveCSS("box-shadow", stroke);
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
+  await expect(pills.nth(0)).not.toHaveCSS("background-color", unselected);
   await expect(page.getByLabel("创作提示词", { exact: true })).toHaveValue(
     /雨夜霓虹街巷连续追逐分镜/,
   );
@@ -176,6 +177,12 @@ test("Pen首页品牌和场景跨断点保持字号、内距与选中行为", as
   await expect(page.getByLabel("创作提示词", { exact: true })).toHaveValue(
     /奢华暗调香水商业主视觉/,
   );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(brand.locator("h1")).toHaveCSS("font-size", "24px");
+  await expect(brand.locator("h1")).toHaveCSS("line-height", "36px");
+  await expect(brand.locator('[data-brand-logo="hero"]')).toBeHidden();
+  await expect(brand.locator(".start-brand-compact-copy")).toBeVisible();
+  await expect(pills.first()).toBeHidden();
 });
 
 touchTest.describe("场景触控", () => {
@@ -183,10 +190,11 @@ touchTest.describe("场景触控", () => {
   touchTest(
     "场景胶囊保留32视觉高度与44触控命中，换行不侵入相邻项",
     async ({ page }) => {
-      for (const width of [700, 390]) {
+      for (const width of [1099, 768]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto("/");
         const pills = page.locator(".start-scenario-pill");
+        await expect(pills).toHaveCount(5);
         for (const pill of await pills.all()) {
           await pill.scrollIntoViewIfNeeded();
           expect((await pill.boundingBox())!.height).toBe(32);
@@ -282,9 +290,87 @@ test("开始创作首页、目录页和项目行操作保持真实状态", async
   await expect(page.locator(".canvas-node")).toHaveCount(0);
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await expect(page.locator(".project-library-card")).toHaveCount(1);
-  await expect(page.locator(".project-library-card")).toContainText(
-    "0 个画布节点",
+  await expect(page.locator(".project-library-card")).toContainText("0 节点");
+});
+
+test("Pen 项目库跨五个断点，搜索定位到同一持久化项目", async ({
+  page,
+}, info) => {
+  const projectLibrary = () =>
+    page.getByRole("button", { name: "项目库", exact: true });
+  await page.goto("/");
+  await projectLibrary().click();
+  const create = page.getByRole("button", { name: "新建项目", exact: true });
+  const cards = page.locator(".project-library-card");
+  for (let i = 0; i < 4; i++) {
+    await create.click();
+    await expect(page.getByRole("region", { name: "无限画布" })).toBeVisible();
+    await projectLibrary().click();
+    await expect(cards).toHaveCount(i + 1);
+  }
+  const ids = await cards.evaluateAll((items) =>
+    items.map((item) => item.getAttribute("data-project-id")),
   );
+  expect(new Set(ids).size).toBe(4);
+  for (const [width, columns] of [
+    [1920, 4],
+    [1440, 4],
+    [1099, 3],
+    [768, 2],
+    [390, 1],
+  ]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+    await expect(cards).toHaveCount(4);
+    expect(
+      await cards.evaluateAll((items) => {
+        const top = items[0].getBoundingClientRect().top;
+        return items.filter(
+          (item) => Math.abs(item.getBoundingClientRect().top - top) < 2,
+        ).length;
+      }),
+    ).toBe(columns);
+    expect(
+      await cards.evaluateAll((items) =>
+        items.map((item) => item.getAttribute("data-project-id")),
+      ),
+    ).toEqual(ids);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    if (width === 1440 || width === 390)
+      await page.screenshot({
+        path: info.outputPath(`04-projects-${width}.png`),
+        animations: "disabled",
+      });
+  }
+  await cards
+    .first()
+    .getByRole("button", { name: /^打开编辑/ })
+    .click();
+  await expect(page.getByRole("region", { name: "无限画布" })).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.getByRole("button", { name: "搜索", exact: true }).click();
+  const catalog = page.getByTestId("catalog-panel");
+  const search = catalog.getByRole("textbox", { name: "搜索内容" });
+  await search.fill("不存在的项目");
+  await expect(
+    catalog.getByText("没有找到结果", { exact: true }),
+  ).toBeVisible();
+  await search.fill("未命名项目");
+  await catalog.getByRole("tab", { name: "项目", exact: true }).click();
+  await expect(catalog.locator(".catalog-result")).toHaveCount(4);
+  await expect(search).toHaveValue("未命名项目");
+  await page.screenshot({
+    path: info.outputPath("04-global-search.png"),
+    animations: "disabled",
+  });
+  await search.press("ArrowDown");
+  await expect(catalog.locator(".catalog-result").first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(catalog).toHaveCount(0);
+  await page.reload();
+  await projectLibrary().click();
+  await expect(cards).toHaveCount(4);
 });
 
 test("开始创作的 Skill 选项卡与 Skill 目录页保持职责分离", async ({ page }) => {
@@ -451,7 +537,9 @@ test("窄屏首页扩展菜单从停靠区打开，底栏保持可用", async ({
   const navBox = (await page.locator(".compact-navigation").boundingBox())!;
   expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(navBox.y);
   await menu.getByRole("tab", { name: "MCP", exact: true }).click();
-  await expect(menu.getByRole("menuitem", { name: "管理 MCP 工具" })).toBeVisible();
+  await expect(
+    menu.getByRole("menuitem", { name: "管理 MCP 工具" }),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
 });
@@ -486,25 +574,23 @@ test("首页筛选无匹配项时显示真实空态并可返回精选", async ({
   await expect(cards).toHaveCount(4);
 });
 
-test("窄屏首页分类 chips 溢出时提供横向滚动提示", async ({ page }) => {
+test("Pen 窄屏首页聚焦输入和单列灵感卡，页面无横向溢出", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/");
   const chipRow = page.locator(".start-chip-row");
-  await expect(chipRow).toHaveAttribute(
-    "aria-label",
-    "灵感分类，可横向滚动查看更多",
+  await expect(chipRow).toBeHidden();
+  await expect(page.getByLabel("创作提示词", { exact: true })).toBeVisible();
+  const cards = page.locator(".start-inspiration-card");
+  await expect(cards).toHaveCount(4);
+  const boxes = await cards.evaluateAll((items) =>
+    items.map((item) => {
+      const box = item.getBoundingClientRect();
+      return { x: box.x, y: box.y, right: box.right };
+    }),
   );
-  await expect(chipRow).toHaveAttribute("data-can-scroll-right", "true");
-  await expect(chipRow).toHaveAttribute("data-can-scroll-left", "false");
-  await chipRow.evaluate((element) => {
-    element.scrollLeft = element.scrollWidth;
-  });
-  await expect(chipRow).toHaveAttribute("data-can-scroll-right", "false");
-  await expect(chipRow).toHaveAttribute("data-can-scroll-left", "true");
-  await expect(chipRow).toHaveAttribute(
-    "aria-label",
-    "灵感分类，可向左横向滚动查看更多",
-  );
+  expect(new Set(boxes.map((box) => box.x)).size).toBe(1);
+  expect(new Set(boxes.map((box) => box.y)).size).toBe(4);
+  expect(Math.max(...boxes.map((box) => box.right))).toBeLessThanOrEqual(320);
 });
 
 test("窄屏首页发现区滚动后能到达最后一张灵感卡片", async ({ page }) => {
@@ -532,21 +618,16 @@ test("窄屏首页发现区滚动后能到达最后一张灵感卡片", async ({
   );
 });
 
-test("首页灵感卡片媒体遵循当前桌面和手机比例", async ({ page }) => {
+test("Pen 首页灵感卡片保留 176 高的媒体裁切区", async ({ page }) => {
   for (const width of [390, 768, 1280]) {
     await page.setViewportSize({ width, height: 720 });
     await page.goto("/");
-    const ratios = await page
-      .locator(".start-inspiration-card img")
-      .evaluateAll((images) =>
-        images.map((image) => {
-          const box = image.getBoundingClientRect();
-          return box.width / box.height;
-        }),
-      );
-    expect(ratios).toHaveLength(4);
-    for (const ratio of ratios)
-      expect(ratio).toBeCloseTo(width < 768 ? 16 / 9 : 16 / 10, 1);
+    const covers = page.locator(".start-inspiration-card img");
+    await expect(covers).toHaveCount(4);
+    for (const cover of await covers.all()) {
+      await expect(cover).toHaveCSS("height", "176px");
+      await expect(cover).toHaveCSS("object-fit", "cover");
+    }
   }
 });
 

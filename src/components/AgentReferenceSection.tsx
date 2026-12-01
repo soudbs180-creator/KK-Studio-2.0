@@ -12,18 +12,18 @@ export default function AgentReferenceSection({
 }) {
   if (!canvasImages?.length) return null;
   return (
-    <section className="agent-reference-region" aria-label="Agent 参考图">
-      <div className="agent-reference-heading">
-        <span>参考图</span>
-        <span>可选 · 最多 6 张 · 单张 8 MiB</span>
-      </div>
+    <section
+      className="agent-reference-region"
+      aria-label="Agent 参考图"
+      data-pencil-node="DxEwf"
+    >
       <div className="agent-reference-picker">
         <Select
           aria-label="引用画布图片"
           value=""
           disabled={disabled}
           onChange={onSelect}
-          placeholder="引用画布图片…"
+          placeholder="从当前画布归档选择"
           options={canvasImages.map((item) => ({
             value: item.id,
             label: item.title,

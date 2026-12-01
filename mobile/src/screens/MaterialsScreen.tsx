@@ -2,7 +2,7 @@ import { Sheet } from "../ui/Sheet.tsx";
 import { PhoneHeader, PhoneDock, PhoneLink } from "../ui/PhoneChrome.tsx";
 import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
-import { FlatList, View, useWindowDimensions } from "react-native";
+import { FlatList, ScrollView, View, useWindowDimensions } from "react-native";
 import { router } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
 import { importImage, importDocument } from "../storage/media";
@@ -70,44 +70,47 @@ export default function MaterialsScreen() {
   return (
     <Screen>
       <PhoneHeader title="你的资产" />
-      <View style={{ padding: 16, gap: 12 }}>
-        <Row>
-          <Action
-            compact
-            selected={!currentProjectOnly && !favorites}
-            label="全部资产"
-            onPress={() => {
-              setFavorites(false);
-              setCurrentProjectOnly(false);
-            }}
-          />
-          <Action
-            compact
-            selected={currentProjectOnly}
-            label="当前项目"
-            onPress={() => {
-              setFavorites(false);
-              setCurrentProjectOnly(true);
-            }}
-          />
-          <Action
-            compact
-            selected={favorites}
-            label="喜欢"
-            onPress={() => {
-              setCurrentProjectOnly(false);
-              setFavorites(true);
-            }}
-          />
-          <Action
-            compact
-            iconOnly
-            icon="sliders"
-            label="筛选与管理"
-            onPress={() => setOptions(true)}
-          />
-        </Row>
-      </View>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ flexGrow: 0 }}
+        contentContainerStyle={{ padding: 16, gap: 8, alignItems: "center" }}
+      >
+        <Action
+          compact
+          selected={!currentProjectOnly && !favorites}
+          label="全部资产"
+          onPress={() => {
+            setFavorites(false);
+            setCurrentProjectOnly(false);
+          }}
+        />
+        <Action
+          compact
+          selected={currentProjectOnly}
+          label="当前项目"
+          onPress={() => {
+            setFavorites(false);
+            setCurrentProjectOnly(true);
+          }}
+        />
+        <Action
+          compact
+          selected={favorites}
+          label="喜欢"
+          onPress={() => {
+            setCurrentProjectOnly(false);
+            setFavorites(true);
+          }}
+        />
+        <Action
+          compact
+          iconOnly
+          icon="sliders"
+          label="筛选与管理"
+          onPress={() => setOptions(true)}
+        />
+      </ScrollView>
       <FlatList
         key={grid ? "grid" : "list"}
         data={assets}
@@ -139,11 +142,20 @@ export default function MaterialsScreen() {
           <Empty
             illustrated
             title={
-              state.snapshot?.assets.length ? "没有匹配素材" : "把灵感留在这里"
+              state.snapshot?.assets.some(
+                (asset) => !asset.hidden && !asset.deleting,
+              )
+                ? "没有匹配资产"
+                : "还没有资产"
             }
             description="导入图片、视频、音频和文字，原件始终保留。"
           >
-            <Action primary label="导入资产" onPress={() => setImports(true)} />
+            <Action
+              primary
+              label="导入资产"
+              style={{ width: 230, maxWidth: "100%" }}
+              onPress={() => setImports(true)}
+            />
           </Empty>
         }
         renderItem={({ item: asset }) => (
@@ -277,7 +289,7 @@ export default function MaterialsScreen() {
           />
         </Row>
       </Sheet>
-      <PhoneDock active="assets" />
+      <PhoneDock active="assets" showCreate={false} />
     </Screen>
   );
 }

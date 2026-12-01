@@ -1,12 +1,15 @@
 // Public contract entry for feature: creation
 export { clearAssetPreviews, loadAssetPreview } from "./assetPreview.ts";
+export { openNativeCanvasPdf } from "./nativeAssetAdapter.ts";
 export {
   assetProvenanceSchema,
   authenticatedAssetRoute,
   hashPrompt,
   listStoredAssets,
+  loadCanvasFile,
   loadStoredAsset,
   storeGeneratedAsset,
+  storeCanvasFile,
 } from "./assetRepository.ts";
 export type {
   AssetProvenance,

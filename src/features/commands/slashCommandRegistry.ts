@@ -160,6 +160,24 @@ export class SlashCommandRegistry {
 }
 
 export const BUILTIN_SLASH_COMMANDS: SlashCommand[] = [
+  {
+    id: "visual-research",
+    slash: "/visual-research",
+    name: "视觉调研模板",
+    aliases: ["视觉调研", "Astra"],
+    category: "preset",
+    description: "将光比、色彩、焦段和分镜参考加入当前草稿。",
+    execute: ({ prompt, setPrompt, setStatus }) => {
+      const template =
+        "请作为 Astra 视觉调研助手，围绕当前创作主题归纳：1）主色调与光比参考；2）推荐焦段与机位语言；3）可直接转为画布节点的分镜设定要点。";
+      const next = [prompt.trimEnd(), template].filter(Boolean).join("\n\n");
+      if (next.length > 7500) {
+        setStatus?.("草稿空间不足，请缩短现有内容后再添加模板。");
+        return;
+      }
+      setPrompt(next);
+    },
+  },
   ...(
     [
       [

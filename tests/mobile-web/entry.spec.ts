@@ -294,15 +294,17 @@ for (const profile of [
       await expect(page.getByText("上传", { exact: true })).toBeVisible();
       await page.getByRole("button", { name: "关闭面板", exact: true }).click();
       await input.click();
+      await page.getByRole("button", { name: "参数选项", exact: true }).click();
       const expand = page.getByRole("button", {
         name: "展开输入",
         exact: true,
       });
       if (touch) await expand.tap();
       else await expand.click();
-      await expect(
-        page.getByRole("button", { name: "收起输入", exact: true }),
-      ).toBeVisible();
+      await expect(input).toHaveCSS("height", "132px");
+      await page.getByRole("button", { name: "参数选项", exact: true }).click();
+      await page.getByRole("button", { name: "收起输入", exact: true }).click();
+      await expect(input).toHaveCSS("height", "48px");
       await model.focus();
       await model.press("Enter");
       await expect(
@@ -467,9 +469,7 @@ test.describe("phone browser flows", () => {
       path: info.outputPath("expo-tasks-empty-390.png"),
     });
     await page.goto("/mobile/settings?section=memory");
-    await expect(
-      page.getByRole("button", { name: "新建记忆" }),
-    ).toBeEnabled();
+    await expect(page.getByRole("button", { name: "新建记忆" })).toBeEnabled();
     await page.screenshot({
       path: info.outputPath("expo-memory-management-390.png"),
     });

@@ -15,18 +15,28 @@ export function getImageSelectionPosition(
     .closest("[data-canvas-node]")
     ?.querySelector(".upload-image")
     ?.getBoundingClientRect();
-  const parsedGap = parseFloat(
-    getComputedStyle(toolbar).getPropertyValue("--kk-space-2"),
-  );
+  const style = getComputedStyle(toolbar);
+  const parsedGap = parseFloat(style.getPropertyValue("--kk-space-2"));
   const gap = Number.isFinite(parsedGap) ? parsedGap : 0;
   const canvasBox = canvas.getBoundingClientRect();
   const scale = surfaceScale(canvas);
 
-  // The toolbar is portaled into the canvas (outside the transformed stage)
-  // and counter-scales to stay screen-sized. Its layout size is therefore in
-  // the same visual units as the measured canvas box. Let the single compact
-  // action row span the usable width instead of forcing it to wrap.
-  toolbar.style.maxWidth = `${Math.max(0, canvasBox.width - gap * 2)}px`;
+  const measuredWidth = parseFloat(
+    style.getPropertyValue("--canvas-usable-width"),
+  );
+  const usableWidth = Math.min(
+    canvasBox.width,
+    (measuredWidth || canvas.clientWidth) * scale,
+  );
+  const usableRight = canvasBox.left + usableWidth;
+  const compactWidth = window.matchMedia("(min-width: 75.0625rem)").matches
+    ? Math.max(
+        card.width,
+        parseFloat(style.getPropertyValue("--kk-hit-touch")) * 3,
+      )
+    : usableWidth;
+  // The screen-sized row scrolls over narrow cards and stays out of the dock.
+  toolbar.style.maxWidth = `${Math.max(0, Math.min(compactWidth, usableWidth - gap * 2))}px`;
   const toolbarWidth = toolbar.offsetWidth;
   const toolbarHeight = toolbar.offsetHeight;
 
@@ -88,7 +98,7 @@ export function getImageSelectionPosition(
   // card sits close to a canvas edge; the row still stays inside the canvas.
   const inset = gap / 2;
   const minLeft = canvasBox.left + inset;
-  const maxLeft = canvasBox.right - toolbarWidth - inset;
+  const maxLeft = usableRight - toolbarWidth - inset;
   const centered = card.left + card.width / 2 - toolbarWidth / 2;
   const left = Math.min(
     Math.max(centered, minLeft),
@@ -104,7 +114,8 @@ export function getImageSelectionPosition(
     top < composerBox.bottom &&
     top + toolbarHeight > composerBox.top
   ) {
-    const aboveEditor = composerBox.top - toolbarHeight - gap;
+    const aboveEditor =
+      Math.min(composerBox.top, anchorTop) - toolbarHeight - gap;
     if (aboveEditor >= safeTop) top = Math.min(top, aboveEditor);
     else if (composerBox.bottom + gap <= maxTop) top = composerBox.bottom + gap;
   }

@@ -192,7 +192,7 @@ test("签名更新偏好在下次启动生效，下载后仍等待明确安装",
             return {
               rid: 42,
               version: "99.0.0",
-              currentVersion: "2.1.89",
+              currentVersion: versions.desktop,
               rawJson: {},
             };
           if (command === "plugin:updater|download") return 43;

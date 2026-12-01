@@ -74,7 +74,7 @@ const item = z
     id,
     title: z.string(),
     description: z.string(),
-    kind,
+    kind: z.union([kind, z.literal("file")]),
     plugin: plugin.optional(),
     tags: z.array(z.string().max(40)).max(32).optional(),
     result: z

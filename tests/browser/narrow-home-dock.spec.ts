@@ -110,3 +110,42 @@ test("p3CB8C 窄网页对话框保留正文留白和底栏间距", async ({ page
     ratio: 1,
   });
 });
+
+test("UI-06 窄窗对话输入 c27Fq7 与附件 an9LY/A69JRv 主路径", async ({
+  page,
+}) => {
+  await openSeededProject(page);
+  const nav = page.locator(".compact-navigation");
+  await nav.getByRole("button", { name: "对话", exact: true }).click();
+  const panel = page.locator(".conversation-panel");
+  const composer = panel.locator(".chat-composer");
+  await expect(composer).toHaveAttribute("data-pencil-node", "c27Fq7");
+  await expect(nav).toHaveAttribute("data-pencil-node", "Lk9QN");
+
+  const attach = composer.getByRole("button", { name: "添加对话素材" });
+  await attach.click();
+  const menu = page.getByRole("dialog", { name: "添加参考来源" });
+  if (await menu.isVisible()) {
+    await expect(menu).toHaveAttribute("data-pencil-node", "A69JRv");
+    await menu.getByRole("button", { name: "选择本地文件" }).click();
+  }
+  await composer.locator('input[type="file"]').setInputFiles({
+    name: "ui06-ref.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+      "base64",
+    ),
+  });
+  const thumb = composer.locator('[data-pencil-node="an9LY"]');
+  await expect(thumb).toBeVisible();
+  expect(await thumb.boundingBox()).toMatchObject({ width: 72, height: 72 });
+
+  const prompt = composer.getByRole("textbox", { name: "对话内容" });
+  await prompt.fill("UI-06 窄窗附件主路径");
+  const send = composer.getByRole("button", { name: "发送消息" });
+  await expect(send).toBeEnabled();
+  await send.click();
+  // 本版只验主路径可点；无模型连接时允许保留草稿并给出状态。
+  await expect(page.locator(".chat-status").or(prompt)).toBeVisible();
+});

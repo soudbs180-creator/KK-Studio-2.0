@@ -11,6 +11,7 @@ import ImageCreationNode from "../nodes/ImageCreationNode";
 import VideoNode from "../nodes/VideoNode";
 import PromptCreationNode from "../nodes/PromptCreationNode";
 import PluginNode from "../nodes/PluginNode";
+import FileCanvasNode from "../nodes/FileCanvasNode";
 
 export default function CanvasNodeContent({
   item,
@@ -25,6 +26,14 @@ export default function CanvasNodeContent({
   uploadInput: RefObject<HTMLInputElement>;
   scale?: number;
 }) {
+  if (item.kind === "file")
+    return (
+      <FileCanvasNode
+        item={item}
+        selected={editing.selected && !item.canvasPresentation?.locked}
+        onChange={editing.onChange}
+      />
+    );
   if (item.comfyWorkflow)
     return supportsComfyDevice() ? (
       <ComfyWorkflowNode item={item} editing={editing} />

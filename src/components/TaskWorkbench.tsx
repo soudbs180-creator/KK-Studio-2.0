@@ -16,6 +16,7 @@ import {
 } from "./TaskWorkbenchVisibility";
 import UiIcon from "./UiIcon";
 import { Button, Badge } from "./ui";
+import TaskStatusGroup, { taskStatusCopy } from "./TaskStatusGroup";
 import {
   matchesTaskFilter,
   matchesTaskQuery,
@@ -94,7 +95,7 @@ export default function TaskWorkbench({
     <section
       className="task-workbench"
       data-testid="task-workbench"
-      data-pencil-node="Zbjui"
+      data-pencil-node="j1zGwg"
     >
       <header className="task-workbench-header" data-pencil-node="l9BMu">
         <div>
@@ -111,6 +112,7 @@ export default function TaskWorkbench({
           <UiIcon name="close" size={16} />
         </button>
       </header>
+      <TaskStatusGroup />
       <div className="task-workbench-layout">
         <aside
           className="task-queue"
@@ -160,7 +162,10 @@ export default function TaskWorkbench({
                 }
               >
                 <span>{task.model || "未选模型"}</span>
-                <Badge height="16px" variant="neutral">
+                <Badge
+                  height="16px"
+                  variant={taskStatusCopy(task.status).variant}
+                >
                   {statusLabel(task)}
                 </Badge>
               </button>
@@ -217,7 +222,7 @@ export default function TaskWorkbench({
             </div>
           )}
         </aside>
-        <div className="task-workbench-main">
+        <div className="task-workbench-main" data-pencil-node="Zbjui">
           <nav
             className="task-workbench-tabs"
             role="tablist"

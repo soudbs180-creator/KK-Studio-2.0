@@ -12,6 +12,7 @@ test("Pen 窄网页设置先打开分类，通用详情独立滚动", async ({ p
   const panel = page.locator(".settings-panel");
   const nav = panel.getByRole("navigation", { name: "设置分类" });
   await expect(nav).toBeVisible();
+  await expect(nav).toHaveAttribute("data-pencil-node", "JoDyB");
   await expect(settings).toHaveAttribute("aria-current", "page");
   expect(await panel.boundingBox()).toEqual({
     x: 12,
@@ -21,15 +22,24 @@ test("Pen 窄网页设置先打开分类，通用详情独立滚动", async ({ p
   });
   const search = panel.getByRole("searchbox", { name: "搜索设置" });
   await expect(search).toBeVisible();
-  await expect(nav.getByRole("button", { name: "快捷键", exact: true })).toBeVisible();
-  await expect(nav.getByRole("button", { name: "扩展与工具", exact: true })).toBeVisible();
+  await expect(
+    nav.getByRole("button", { name: "快捷键", exact: true }),
+  ).toBeVisible();
+  await expect(
+    nav.getByRole("button", { name: "扩展与工具", exact: true }),
+  ).toBeVisible();
   await page.screenshot({ path: info.outputPath("settings-categories.png") });
   await search.fill("模型");
-  await expect(nav.getByRole("button", { name: "模型接入", exact: true })).toBeVisible();
-  await expect(nav.getByRole("button", { name: "通用设置", exact: true })).toHaveCount(0);
+  await expect(
+    nav.getByRole("button", { name: "模型接入", exact: true }),
+  ).toBeVisible();
+  await expect(
+    nav.getByRole("button", { name: "通用设置", exact: true }),
+  ).toHaveCount(0);
   await search.clear();
   await nav.getByRole("button", { name: "通用设置", exact: true }).tap();
   await expect(panel.getByRole("heading", { name: "通用设置" })).toBeVisible();
+  await expect(panel).toHaveAttribute("data-pencil-node", "V5y4V");
   const content = panel.locator(".settings-content");
   expect(await content.boundingBox()).toEqual({
     x: 12,
@@ -38,9 +48,12 @@ test("Pen 窄网页设置先打开分类，通用详情独立滚动", async ({ p
     height: 688,
   });
   expect(
-    await panel.getByRole("combobox", { name: "界面语言" }).evaluate(
-      (control) => control.closest(".kk-inline-select")?.getBoundingClientRect().width,
-    ),
+    await panel
+      .getByRole("combobox", { name: "界面语言" })
+      .evaluate(
+        (control) =>
+          control.closest(".kk-inline-select")?.getBoundingClientRect().width,
+      ),
   ).toBe(334);
   expect(
     (await panel.getByRole("radiogroup", { name: "主题外观" }).boundingBox())
@@ -51,8 +64,11 @@ test("Pen 窄网页设置先打开分类，通用详情独立滚动", async ({ p
   await expect(theme).toBeChecked();
   await panel.getByRole("button", { name: "收起设置提示" }).tap();
   await page.screenshot({ path: info.outputPath("settings-general.png") });
-  await panel.getByRole("button", { name: "返回设置分类" }).tap();
+  const back = panel.getByRole("button", { name: "返回设置分类" });
+  await expect(back).toHaveAttribute("data-pencil-node", "OBN8X");
+  await back.tap();
   await expect(nav).toBeVisible();
+  await expect(nav).toHaveAttribute("data-pencil-node", "JoDyB");
   await nav.getByRole("button", { name: "模型接入", exact: true }).tap();
   await expect(
     panel.getByRole("group", { name: "选择接入方式" }).getByRole("button"),

@@ -90,6 +90,7 @@ export const ROUTES = {
     requires: "public",
   },
   history: { path: "/history", title: "历史", mobile: true },
+  "first-connect": { path: "/first-connect", title: "首次连接", mobile: true },
   connections: { path: "/connections", title: "连接", mobile: true },
   comfy: { path: "/comfy", title: "本机工作流", mobile: true },
   library: { path: "/library", title: "资源库", mobile: true },

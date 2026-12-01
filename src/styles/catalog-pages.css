@@ -824,7 +824,8 @@
   background: var(--kk-bg-surface);
 }
 .project-library-import-options small {
-  padding: var(--kk-project-import-menu-gap) var(--kk-project-import-menu-row-inset);
+  padding: var(--kk-project-import-menu-gap)
+    var(--kk-project-import-menu-row-inset);
   color: var(--kk-text-secondary);
   font-size: var(--kk-workspace-caption-font);
 }

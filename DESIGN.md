@@ -181,7 +181,7 @@ components:
     padding: 4px
 x-kk-studio:
   source: src/styles/tokens.css
-  sha256: 299d8f1d52af83e4cb0f6581c53332fa26f3cdd673d553c7fbb01f9623de1d5b
+  sha256: a5a47f0c0f221baaa20c1628aaa3fe19db24e416b96d6cdb331d597f88ae85f9
   hashEncoding: utf8-lf
   scopes:
     - selector: :root
@@ -285,8 +285,14 @@ x-kk-studio:
         - property: --kk-dimension-158
           value: 158px
           important: false
+        - property: --kk-dimension-180
+          value: 180px
+          important: false
         - property: --kk-dimension-288
           value: 288px
+          important: false
+        - property: --kk-dimension-320
+          value: 320px
           important: false
         - property: --kk-dimension-488
           value: 488px
@@ -459,6 +465,15 @@ x-kk-studio:
         - property: --kk-bg-surface
           value: "#141416"
           important: false
+        - property: --kk-bg
+          value: var(--kk-bg-app)
+          important: false
+        - property: --kk-surface
+          value: var(--kk-bg-surface)
+          important: false
+        - property: --kk-raised
+          value: var(--kk-bg-elevated)
+          important: false
         - property: --kk-stage-matte
           value: var(--kk-dark-1)
           important: false
@@ -505,6 +520,12 @@ x-kk-studio:
           important: false
         - property: --kk-text-tertiary
           value: "#9e9e9e"
+          important: false
+        - property: --kk-text-disabled
+          value: "#737373"
+          important: false
+        - property: --kk-control-bg
+          value: "#1b1b1b"
           important: false
         - property: --kk-ink-near-black
           value: "#0a0a0a"
@@ -968,6 +989,18 @@ x-kk-studio:
         - property: --kk-asset-row-thumb
           value: 40px
           important: false
+        - property: --kk-asset-workspace-row-height
+          value: 64px
+          important: false
+        - property: --kk-asset-workspace-cover-height
+          value: 144px
+          important: false
+        - property: --kk-asset-workspace-preview-height
+          value: 156px
+          important: false
+        - property: --kk-asset-workspace-detail-width
+          value: var(--kk-dimension-288)
+          important: false
         - property: --kk-asset-delete-confirm-width
           value: 440px
           important: false
@@ -990,7 +1023,10 @@ x-kk-studio:
           value: var(--kk-font-field-label)
           important: false
         - property: --kk-asset-delete-confirm-copy-line
-          value: calc(var(--kk-asset-delete-confirm-copy-size) * 1.5)
+          value: |-
+            calc(
+                var(--kk-asset-delete-confirm-copy-size) * 1.5
+              )
           important: false
         - property: --kk-asset-delete-confirm-copy-height
           value: var(--kk-dimension-42)
@@ -1529,6 +1565,15 @@ x-kk-studio:
         - property: --kk-settings-action-fg
           value: var(--kk-text-secondary)
           important: false
+        - property: --kk-provider-quota-available
+          value: var(--kk-success)
+          important: false
+        - property: --kk-provider-quota-low
+          value: var(--kk-warning)
+          important: false
+        - property: --kk-provider-quota-exhausted
+          value: var(--kk-text-danger)
+          important: false
         - property: --kk-settings-action-border
           value: var(--kk-border-default)
           important: false
@@ -1770,7 +1815,12 @@ x-kk-studio:
           value: var(--kk-font-weight-body-strong)
           important: false
         - property: --kk-canvas-comparison-overlay
-          value: color-mix(in srgb, var(--kk-bg-app) 55%, transparent)
+          value: |-
+            color-mix(
+                in srgb,
+                var(--kk-bg-app) 55%,
+                transparent
+              )
           important: false
         - property: --kk-canvas-comparison-overlay-text
           value: var(--kk-text-primary)
@@ -1861,6 +1911,21 @@ x-kk-studio:
           important: false
         - property: --kk-chat-composer-radius
           value: var(--kk-radius-menu)
+          important: false
+        - property: --kk-chat-attachment-thumb-size
+          value: var(--kk-dimension-72)
+          important: false
+        - property: --kk-chat-attachment-thumb-radius
+          value: var(--kk-radius-lg)
+          important: false
+        - property: --kk-chat-reference-menu-width
+          value: var(--kk-dimension-320)
+          important: false
+        - property: --kk-chat-starter-font
+          value: var(--kk-font-body)
+          important: false
+        - property: --kk-chat-starter-line
+          value: var(--kk-line-body)
           important: false
         - property: --kk-chat-composer-direct-text-height
           value: var(--kk-dimension-56)
@@ -2672,6 +2737,9 @@ x-kk-studio:
         - property: --kk-task-workbench-header-inset
           value: var(--kk-layout-gutter-sm)
           important: false
+        - property: --kk-task-status-group-gap
+          value: var(--kk-space-2)
+          important: false
         - property: --kk-task-workbench-title-size
           value: var(--kk-font-body)
           important: false
@@ -2734,6 +2802,9 @@ x-kk-studio:
           important: false
         - property: --kk-media-card-inset
           value: var(--kk-canvas-media-inset)
+          important: false
+        - property: --kk-canvas-file-radius
+          value: var(--kk-radius-lg)
           important: false
         - property: --kk-media-toolbar-height
           value: var(--kk-canvas-media-toolbar-height)
@@ -2969,6 +3040,12 @@ x-kk-studio:
         - property: --kk-image-lightbox-thumb-height
           value: 64px
           important: false
+        - property: --kk-mobile-image-cover-height
+          value: var(--kk-dimension-180)
+          important: false
+        - property: --kk-mobile-image-tool-height
+          value: var(--kk-dimension-64)
+          important: false
         - property: --kk-image-operation-inset
           value: var(--kk-space-4)
           important: false
@@ -3087,6 +3164,12 @@ x-kk-studio:
           important: false
         - property: --kk-text-tertiary
           value: "#636363"
+          important: false
+        - property: --kk-text-disabled
+          value: "#808080"
+          important: false
+        - property: --kk-control-bg
+          value: "#eaeaea"
           important: false
         - property: --kk-ink-near-black
           value: "#0a0a0a"

@@ -68,10 +68,14 @@ export async function downloadLibraryFile(file: LibraryFile): Promise<void> {
       ])
     : await webFiles("readonly", (store) => store.get([file.id, file.name]));
   if (!original) throw new Error("找不到文件原件");
+  downloadFileBlob(original, file.name);
+}
+
+export function downloadFileBlob(original: Blob, name: string): void {
   const url = URL.createObjectURL(original);
   const link = document.createElement("a");
   link.href = url;
-  link.download = file.name;
+  link.download = name;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 60000);
 }

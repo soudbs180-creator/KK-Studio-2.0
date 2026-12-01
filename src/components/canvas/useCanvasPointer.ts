@@ -214,7 +214,9 @@ export function useCanvasPointer({
   const [spaceHeld, setSpaceHeldState] = useState(false);
   const spaceHeldRef = useRef(false);
   const toolRef = useRef<CanvasTool>("select");
-  const setTool = (next: CanvasTool | ((current: CanvasTool) => CanvasTool)) => {
+  const setTool = (
+    next: CanvasTool | ((current: CanvasTool) => CanvasTool),
+  ) => {
     setToolState((current) => {
       const value = typeof next === "function" ? next(current) : next;
       toolRef.current = value;
@@ -395,7 +397,10 @@ export function useCanvasPointer({
       nodeId,
       additive: event.shiftKey,
       clearSelectionOnTap:
-        !nodeId && event.button === 0 && toolRef.current !== "hand" && !spaceHeldRef.current,
+        !nodeId &&
+        event.button === 0 &&
+        toolRef.current !== "hand" &&
+        !spaceHeldRef.current,
       snap: snapEnabled && !event.ctrlKey && !event.metaKey,
       captureTarget,
       cachedNodeRects,

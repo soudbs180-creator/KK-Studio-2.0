@@ -1,4 +1,10 @@
-import { mergeAssetOrigins } from "../../../packages/creation-contracts/index.ts";
+import {
+  CANVAS_DOCUMENT_ACCEPT,
+  isLocalDocumentMetadata,
+  MAX_DOCUMENT_BYTES,
+  mergeAssetOrigins,
+} from "../../../packages/creation-contracts/index.ts";
+import { isDocumentOriginal } from "../../domain/documentOriginal.ts";
 import { z } from "zod";
 import {
   usesNativeAssets,
@@ -176,7 +182,8 @@ export async function loadStoredAsset(
           value.metadata.assetId !== id ||
           !/^[a-f0-9]{64}$/.test(value.metadata.sha256) ||
           id !== `asset-${value.metadata.sha256.slice(0, 24)}` ||
-          !ALLOWED_MIME.test(value.metadata.mime)
+          (!ALLOWED_MIME.test(value.metadata.mime) &&
+            !isLocalDocumentMetadata(value.metadata))
         )
           throw new Error("素材原件身份与索引不一致，已保留原文件。");
         if (value.blob.size === 0 || value.blob.size > MAX_ASSET_BYTES)
@@ -290,7 +297,7 @@ function assetId(sha256: string): string {
  * Downloads a provider result immediately and returns a stable local identity.
  * The preview remains a data URL so existing canvas snapshots can recover it.
  */
-export async function storeGeneratedAsset(options: {
+type StoreAssetOptions = {
   source: string | Blob;
   provider?: string;
   model?: string;
@@ -305,7 +312,11 @@ export async function storeGeneratedAsset(options: {
   sourceKind?: "provider" | "upload";
   tags?: string[];
   signal?: AbortSignal;
-}): Promise<StoredGeneratedAsset> {
+};
+
+export async function storeGeneratedAsset(
+  options: StoreAssetOptions,
+): Promise<StoredGeneratedAsset> {
   const blob =
     typeof options.source === "string"
       ? await sourceToBlob(options.source, options.signal)
@@ -313,6 +324,47 @@ export async function storeGeneratedAsset(options: {
   if (blob.size > MAX_ASSET_BYTES || !ALLOWED_MIME.test(blob.type))
     throw new Error("素材超过 100 MB 或格式不支持");
   const bytes = new Uint8Array(await blob.arrayBuffer());
+  return persistAsset(blob, bytes, options);
+}
+
+export async function storeCanvasFile(file: File): Promise<string> {
+  // Enforce the portable item title limit before committing any bytes.
+  const extension = file.name.toLowerCase().match(/\.[^.]+$/)?.[0];
+  if (!extension || !CANVAS_DOCUMENT_ACCEPT.split(",").includes(extension))
+    throw new Error("请选择 PDF、TXT、MD 或 CSV 文件。");
+  if (file.name.length > 160) throw new Error("文件名不能超过 160 个字符。");
+  if (!file.size || file.size > MAX_DOCUMENT_BYTES)
+    throw new Error("请选择非空且不超过 32 MiB 的文件。");
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const mime = extension === ".pdf" ? "application/pdf" : "text/plain";
+  if (!isDocumentOriginal(mime, bytes))
+    throw new Error("无法读取文件，请选择有效的 PDF 或 UTF-8 文本。");
+  const blob = file.slice(0, file.size, mime);
+  const asset = await persistAsset(blob, bytes, {
+    source: blob,
+    sourceKind: "upload",
+    isAiGenerated: false,
+    tags: ["文件"],
+  });
+  return asset.assetId;
+}
+
+export async function loadCanvasFile(assetId: string): Promise<Blob> {
+  const asset = await loadStoredAsset(assetId);
+  if (!asset || !isLocalDocumentMetadata(asset))
+    throw new Error("文件原件不可用，请重新选择文件。");
+  const encoded = asset.preview.split(",", 2)[1] ?? "";
+  const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
+  if (!isDocumentOriginal(asset.mime, bytes))
+    throw new Error("文件原件校验失败，请重新选择文件。");
+  return new Blob([bytes], { type: asset.mime });
+}
+
+async function persistAsset(
+  blob: Blob,
+  bytes: Uint8Array,
+  options: StoreAssetOptions,
+): Promise<StoredGeneratedAsset> {
   const sha256 = await digest(bytes);
   if (options.signal?.aborted) throw new Error("素材归档已取消。");
   const mime = blob.type || "image/png";
@@ -411,7 +463,8 @@ export async function listStoredAssets(
           !/^asset-[a-f0-9]{24}$/.test(metadata.assetId) ||
           !/^[a-f0-9]{64}$/.test(metadata.sha256) ||
           metadata.assetId !== "asset-" + metadata.sha256.slice(0, 24) ||
-          !ALLOWED_MIME.test(metadata.mime)
+          (!ALLOWED_MIME.test(metadata.mime) &&
+            !isLocalDocumentMetadata(metadata))
         )
           throw new Error("素材索引无效，已保留原文件。");
         const provenance = assetProvenanceSchema.parse(metadata.provenance);

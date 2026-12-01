@@ -1,14 +1,16 @@
 import { Image, Pressable, View } from "react-native";
 import { router } from "expo-router";
-import { useApplication } from "../application/AppProvider.tsx";
 import { mobilePath } from "../application/mobileRoutes.ts";
 import { Label, Card } from "../ui/primitives.tsx";
 import { PhoneLink } from "../ui/PhoneChrome.tsx";
-import { useAction } from "../ui/useAction.ts";
 import { useTheme } from "../ui/theme.tsx";
 import type { MobileProject } from "../core/mobileModel.ts";
-import type { ComposerEntry } from "./Composer.tsx";
-import { Action } from "../ui/Action.tsx";
+import {
+  phoneCreation as layout,
+  radii,
+  spacing,
+  typography,
+} from "../ui/geometry.ts";
 
 const entries = [
   ["text", "对话", require("../../assets/pen/dialogue.png")],
@@ -17,63 +19,36 @@ const entries = [
 ] as const;
 export function PhoneCreationIntro({
   project,
-  composer,
-  onEntry,
+  busy,
+  onBegin,
 }: {
-  onEntry: (entry?: ComposerEntry) => void;
+  onBegin: (kind: "text" | "image" | "video") => void;
   project?: MobileProject;
-  composer?: React.ReactNode;
+  busy: boolean;
 }) {
-  const t = useTheme(),
-    { app } = useApplication(),
-    { busy, run } = useAction();
-  function begin(kind: "text" | "image" | "video", initialAction?: ComposerEntry) {
-    void run(async () => {
-      const ctx = app.context();
-      if (!project) {
-        onEntry(initialAction);
-        try {
-          await app.createProject("新创作");
-        } catch (error) {
-          onEntry(undefined);
-          throw error;
-        }
-      }
-      if (!app.valid(ctx)) return;
-      const snapshot = app.getState().snapshot;
-      const entry = snapshot?.projects.find(
-        (p) => p.id === (project?.id ?? snapshot.activeProjectId),
-      );
-      if (entry && entry.composerDraft.kind !== kind)
-        await app.saveDraft(
-          entry.id,
-          { ...entry.composerDraft, kind, outputCount: 1 },
-          false,
-          ctx.accountId,
-        );
-    });
-  }
+  const t = useTheme();
   return (
-    <View style={{ gap: 16 }}>
+    <View style={{ gap: spacing.page }}>
       {project ? <Label title>从一句想法开始</Label> : null}
-      <Label muted small>
+      <Label muted style={typography.caption}>
         {project
           ? "选择模型，聊聊想法，或直接提交生成任务。"
           : "用对话整理想法，让灵感自然发生。"}
       </Label>
       {!project && (
-        <View style={{ flexDirection: "row", gap: 8 }}>
+        <View style={{ flexDirection: "row", gap: spacing.controls }}>
           {entries.map(([kind, title, cover]) => (
             <Pressable
               key={kind}
               accessibilityRole="button"
               accessibilityLabel={title}
               disabled={busy}
-              onPress={() => begin(kind)}
+              onPress={() => onBegin(kind)}
               style={{
                 flex: 1,
                 minWidth: 0,
-                borderRadius: 16,
+                padding: 4,
+                borderRadius: layout.composerRadius,
                 overflow: "hidden",
                 backgroundColor: t.phoneSurface,
               }}
@@ -81,73 +56,41 @@ export function PhoneCreationIntro({
               <Image
                 source={cover}
                 resizeMode="cover"
-                style={{ width: "100%", height: 88 }}
+                style={{ width: "100%", height: 88, borderRadius: radii.card }}
               />
               <View
                 style={{
-                  height: 44,
+                  height: layout.control,
                   justifyContent: "center",
                   alignItems: "center",
                 }}
               >
-                <Label>{title}</Label>
+                <Label style={{ fontWeight: "500" }}>{title}</Label>
               </View>
             </Pressable>
           ))}
         </View>
       )}
-      {composer ?? (
-        <View
-          style={{
-            borderRadius: 20,
-            minHeight: 138,
-            backgroundColor: t.phoneSurface,
-            padding: 16,
-            justifyContent: "space-between",
-          }}
-        >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="开始输入创作内容"
-            disabled={busy}
-            onPress={() => begin("text", "input")}
-            style={{ minHeight: 44 }}
-          >
-            <Label muted>写下想法，开始一次创作…</Label>
-          </Pressable>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Action
-              compact
-              quiet
-              iconOnly
-              icon="plus"
-              label="添加附件"
-              disabled={busy}
-              onPress={() => begin("text", "add")}
-            />
-            <Action
-              compact
-              quiet
-              label="选择模型"
-              disabled={busy}
-              onPress={() => begin("text", "models")}
-            />
-          </View>
-        </View>
-      )}
-      {!project && <Label title>继续你的创作</Label>}
-      <Card style={{ padding: 0, gap: 0, overflow: "hidden" }}>
+      <Card
+        style={{
+          padding: 0,
+          gap: 0,
+          overflow: "hidden",
+          backgroundColor: t.phoneSurface,
+          borderRadius: layout.composerRadius,
+        }}
+      >
         {project ? (
           <>
             <PhoneLink
               title="图片生成"
               detail="用文字描述画面"
-              onPress={() => begin("image")}
+              onPress={() => onBegin("image")}
             />
             <PhoneLink
               title="视频生成"
               detail="首尾帧、参考图与模型参数"
-              onPress={() => begin("video")}
+              onPress={() => onBegin("video")}
             />
             <PhoneLink
               title="音频与文案"
@@ -161,18 +104,11 @@ export function PhoneCreationIntro({
             />
           </>
         ) : (
-          <>
-            <PhoneLink
-              title="查看全部项目"
-              detail="整理与继续之前的想法"
-              onPress={() => router.push(mobilePath("projects"))}
-            />
-            <PhoneLink
-              title="任务与生成历史"
-              detail="查看排队进度、生成记录与重试"
-              onPress={() => router.push(mobilePath("tasks"))}
-            />
-          </>
+          <PhoneLink
+            title="任务与生成历史"
+            detail="查看排队进度、生成记录与重试"
+            onPress={() => router.push(mobilePath("tasks"))}
+          />
         )}
       </Card>
     </View>

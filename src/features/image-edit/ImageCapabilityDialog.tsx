@@ -28,6 +28,12 @@ function ImageCapabilityDialogContent({
   const title = layeredArtboard
     ? "图片拆分"
     : imageCapabilityActionLabels[capabilityId];
+  const embeddedTitle =
+    capabilityId === "image.upscale"
+      ? "高清增强"
+      : capabilityId === "image.layer-split"
+        ? "图片拆分"
+        : title;
   const {
     command,
     connections,
@@ -231,9 +237,11 @@ function ImageCapabilityDialogContent({
             ? retry
               ? "重试拆分"
               : "开始拆分"
-            : embedded
-              ? "开始增强"
-              : "提交任务"}
+            : embedded && capabilityId === "image.outpaint"
+              ? "开始扩图"
+              : embedded
+                ? "开始增强"
+                : "提交任务"}
         </button>
         {task && running && (
           <button
@@ -249,13 +257,19 @@ function ImageCapabilityDialogContent({
   return embedded ? (
     <section
       className="image-editor-mode-panel image-capability-modal"
-      aria-label="高清增强设置"
-      data-pencil-node="tR4Jc"
+      aria-label={`${embeddedTitle}设置`}
+      data-pencil-node={capabilityId === "image.upscale" ? "tR4Jc" : undefined}
     >
-      <h3>增强预览</h3>
+      <h3>
+        {capabilityId === "image.upscale" ? "增强预览" : `${embeddedTitle}预览`}
+      </h3>
       <ImageLightboxStage source={source} controlsBelow />
       <div className="image-edit-settings">
-        <h3>增强设置</h3>
+        <h3>
+          {capabilityId === "image.upscale"
+            ? "增强设置"
+            : `${embeddedTitle}设置`}
+        </h3>
         {content}
       </div>
     </section>

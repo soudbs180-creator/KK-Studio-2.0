@@ -36,7 +36,10 @@ export default function SettingsSidebar({
     }))
     .filter((group) => group.items.length);
   return (
-    <aside className="settings-sidebar" data-pencil-node={compactWeb ? "JoDyB" : "BnwUr"}>
+    <aside
+      className="settings-sidebar"
+      data-pencil-node={compactWeb ? undefined : "BnwUr"}
+    >
       <h1 id="settings-dialog-title">设置</h1>
       <label className="settings-nav-search">
         <UiIcon name="search" size={16} />
@@ -49,7 +52,11 @@ export default function SettingsSidebar({
           onChange={(event) => setQuery(event.target.value)}
         />
       </label>
-      <nav className="settings-nav" aria-label="设置分类">
+      <nav
+        className="settings-nav"
+        aria-label="设置分类"
+        data-pencil-node={compactWeb ? "JoDyB" : undefined}
+      >
         {groups.map((group) => (
           <div
             key={group.tier}

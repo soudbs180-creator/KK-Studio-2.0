@@ -4,8 +4,26 @@ import {
   type ProviderConnection,
 } from "../../domain/providerConnections";
 import { providerChannel } from "../../domain/modelChannels";
-import { Button } from "../ui";
-import { getProbeMetric } from "../../features/models/index.ts";
+import { Badge, Button } from "../ui";
+import UiIcon from "../UiIcon";
+import {
+  ApiBillingReadings,
+  CodexUsageReadings,
+} from "./ProviderUsageReadings";
+import { canReadProviderBilling } from "../../integrations/providers/providerBilling.ts";
+import {
+  catalogForConnection,
+  getProbeMetric,
+  readModelCatalogs,
+} from "../../features/models/index.ts";
+
+const CHANNEL_LABELS = {
+  official: "官方 API",
+  relay: "中转 API",
+  oauth: "账号授权",
+  cli: "CLI 直连",
+  local: "本地模型",
+} as const;
 
 function connectionStatus(connection: ProviderConnection) {
   if (
@@ -27,83 +45,144 @@ function connectionStatus(connection: ProviderConnection) {
 export default function SavedModelConnections({
   connections,
   active,
+  showCodexUsage,
   onAdd,
   onConfigure,
   onModels,
 }: {
   connections: readonly ProviderConnection[];
   active: boolean;
+  showCodexUsage: boolean;
   onAdd: () => void;
   onConfigure: (connection: ProviderConnection) => void;
   onModels: (id?: string) => void;
 }) {
   const [expanded, setExpanded] = useState<string>();
+  const catalogs = readModelCatalogs();
   return (
     <section className="model-access-saved" data-pencil-node="xwfhh">
-      <h2
-        className="settings-page-title"
-        id={active ? "settings-section-title" : undefined}
-      >
-        模型接入
-      </h2>
-      <p>管理创作时使用的模型与工具。</p>
       <div className="saved-connections-heading">
-        <h3>已添加的连接</h3>
+        <h2
+          className="settings-page-title"
+          id={active ? "settings-section-title" : undefined}
+        >
+          连接与供应商
+        </h2>
         <Button heightTier="40px" variant="primary" onClick={onAdd}>
-          添加连接
+          添加供应商
         </Button>
       </div>
-      <ul className="saved-connections-list">
-        {connections.map((connection) => (
-          <li
-            key={connection.id}
-            data-channel={
-              connection.kind === "user_oauth_local" &&
-              connection.channel !== "cli"
-                ? "oauth"
-                : providerChannel(connection)
-            }
-          >
-            <div className="saved-connection-row">
-              <div className="saved-connection-label">
-                <strong title={connection.displayName}>
-                  {connection.displayName}
-                </strong>
-                <small>{connectionStatus(connection)}</small>
-              </div>
-              <Button heightTier="40px" onClick={() => onConfigure(connection)}>
-                配置
-              </Button>
-              <Button
-                heightTier="40px"
-                variant="ghost"
-                prefixIcon="ellipsis"
-                aria-label={`更多操作：${connection.displayName}`}
-                aria-expanded={expanded === connection.id}
-                onClick={() =>
-                  setExpanded(
-                    expanded === connection.id ? undefined : connection.id,
-                  )
-                }
-              />
-            </div>
-            {expanded === connection.id && (
-              <div className="saved-connection-more">
-                <Button onClick={() => onModels(connection.id)}>
-                  查看此连接的模型
-                </Button>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
-      <small>在「配置」中管理连接，在「查看模型」中管理可用模型。</small>
       <div className="saved-connections-heading">
-        <span>模型管理与默认选择</span>
+        <h3 id="saved-provider-list-title">
+          供应商{" "}
+          <span className="saved-provider-count">
+            {connections.length + Number(showCodexUsage)}
+          </span>
+        </h3>
         <Button heightTier="40px" onClick={() => onModels()}>
           查看模型
         </Button>
       </div>
+      <ul
+        className="saved-connections-list"
+        aria-labelledby="saved-provider-list-title"
+      >
+        {connections.map((connection) => {
+          const channel =
+            connection.kind === "user_oauth_local" &&
+            connection.channel !== "cli"
+              ? "oauth"
+              : providerChannel(connection);
+          const modelCount = catalogForConnection(connection, catalogs).length;
+          const host = connection.baseUrl
+            ? URL.parse(connection.baseUrl)?.hostname
+            : undefined;
+          return (
+            <li key={connection.id} data-channel={channel}>
+              <div className="saved-connection-row">
+                <span className="provider-row-icon" aria-hidden="true">
+                  <UiIcon
+                    name={
+                      channel === "oauth"
+                        ? "user-round"
+                        : channel === "local"
+                          ? "hard-drive"
+                          : channel === "cli"
+                            ? "terminal"
+                            : "key-round"
+                    }
+                    size={20}
+                  />
+                </span>
+                <div className="saved-connection-label">
+                  <div className="saved-connection-name">
+                    <strong>{connection.displayName}</strong>
+                    <Badge variant="neutral">{CHANNEL_LABELS[channel]}</Badge>
+                  </div>
+                  <small>
+                    {host && `${host} · `}
+                    {modelCount ? `${modelCount} 个模型` : "未登记模型"}
+                  </small>
+                  <small>{connectionStatus(connection)}</small>
+                  {canReadProviderBilling(connection) && (
+                    <ApiBillingReadings
+                      key={JSON.stringify([
+                        connection.baseUrl,
+                        connection.credentialRef,
+                      ])}
+                      connection={connection}
+                    />
+                  )}
+                  {channel === "oauth" && (
+                    <small>此账号暂无可读取的额度数据</small>
+                  )}
+                </div>
+                <Button
+                  heightTier="40px"
+                  onClick={() => onConfigure(connection)}
+                >
+                  配置
+                </Button>
+                <Button
+                  heightTier="40px"
+                  variant="ghost"
+                  prefixIcon="ellipsis"
+                  aria-label={`更多操作：${connection.displayName}`}
+                  aria-expanded={expanded === connection.id}
+                  onClick={() =>
+                    setExpanded(
+                      expanded === connection.id ? undefined : connection.id,
+                    )
+                  }
+                />
+              </div>
+              {expanded === connection.id && (
+                <div className="saved-connection-more">
+                  <Button onClick={() => onModels(connection.id)}>
+                    查看此连接的模型
+                  </Button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+        {showCodexUsage && (
+          <li data-channel="codex-account">
+            <div className="saved-connection-row">
+              <span className="provider-row-icon" aria-hidden="true">
+                <UiIcon name="user-round" size={20} />
+              </span>
+              <div className="saved-connection-label">
+                <div className="saved-connection-name">
+                  <strong>当前 Codex 账号</strong>
+                  <Badge variant="neutral">登录账号</Badge>
+                </div>
+                <CodexUsageReadings />
+              </div>
+            </div>
+          </li>
+        )}
+      </ul>
     </section>
   );
 }

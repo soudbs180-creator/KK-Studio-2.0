@@ -23,6 +23,7 @@ export function allowsReferenceSource(
   target: CanvasCollectionItem,
   source: CanvasCollectionItem | undefined,
 ): boolean {
+  if (target.kind === "file" || source?.kind === "file") return false;
   if (!source) return true;
   if (target.plugin?.type === IMAGE_COMPARE_NODE)
     return Boolean(canvasComparisonImage(source));
@@ -42,7 +43,8 @@ export function reconcileCanvasConnections(
   for (const edge of edges) {
     const source = byId.get(edge.source);
     const target = byId.get(edge.target);
-    if (!source || !target) continue;
+    if (!source || !target || source.kind === "file" || target.kind === "file")
+      continue;
     if (target.plugin?.type === IMAGE_COMPARE_NODE) {
       if (
         edge.kind !== "result" &&

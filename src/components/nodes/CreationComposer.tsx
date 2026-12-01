@@ -109,13 +109,12 @@ export default function CreationComposer(props: CreationComposerProps) {
     onParametersChange?.(next);
   }
   const [expanded, setExpanded] = useState(false);
-  const imageGeneration = useCanvasImageGeneration({ references });
-  const generation = imageGeneration;
+  const generation = useCanvasImageGeneration({ references });
   const busy = generation.phase === "loading";
   const incomingReferenceCount = new Set(
     references.filter((r) => r.id).map((r) => r.assetId ?? r.id),
   ).size;
-  const selectedModel = props.model ?? (video ? model : imageGeneration.model);
+  const selectedModel = props.model ?? (video ? model : generation.model);
   const ref = useRef<HTMLDivElement | null>(null);
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const attach = useCallback((node: HTMLDivElement | null) => {
@@ -169,7 +168,7 @@ export default function CreationComposer(props: CreationComposerProps) {
       <ReferenceStrip
         video={video}
         disabled={busy}
-        references={references}
+        references={references.filter((reference) => reference.id)}
         referenceCount={incomingReferenceCount}
         limit={referenceLimit}
         onAdd={onReference}
@@ -230,7 +229,7 @@ export default function CreationComposer(props: CreationComposerProps) {
           disabled={busy}
           kind={kind}
           value={selectedModel}
-          actualModels={video ? undefined : imageGeneration.models}
+          actualModels={video ? undefined : generation.models}
           open={menu === "model"}
           onToggle={() => setMenu(menu === "model" ? "" : "model")}
           onChange={(value, selection) => {
@@ -269,8 +268,8 @@ export default function CreationComposer(props: CreationComposerProps) {
         <GenerationCount
           disabled={busy}
           maxCount={resolveMaxGenerationCount(
-            imageGeneration.usesCodex,
-            imageGeneration.maxGenerationCount,
+            generation.usesCodex,
+            generation.maxGenerationCount,
           )}
           value={count}
           open={menu === "count"}
@@ -283,7 +282,7 @@ export default function CreationComposer(props: CreationComposerProps) {
           onRun={() => {
             setMenu("");
             const copies = Number(count);
-            void imageGeneration.run(currentPrompt, copies, selectedModel);
+            void generation.run(currentPrompt, copies, selectedModel);
           }}
         />
       </div>
@@ -292,7 +291,9 @@ export default function CreationComposer(props: CreationComposerProps) {
           {error}
         </div>
       )}
-      <GenerationStatus generation={generation} />
+      {(currentPrompt.trim() || generation.phase !== "idle") && (
+        <GenerationStatus generation={generation} />
+      )}
       {props.footer}
     </CanvasComposerShell>
   );

@@ -181,8 +181,14 @@ async function composerFixture(video = false) {
   const view = Composer({
     project: { id: "project", composerDraft: seed, tasks: [] },
   });
-  const inputComponent = walk(
+  const surface = walk(
     view,
+    (item) =>
+      typeof item.type === "function" && item.type.name === "ComposerSurface",
+  )!;
+  assert.ok(surface);
+  const inputComponent = walk(
+    (surface.type as (props: Record<string, unknown>) => Node)(surface.props),
     (item) =>
       typeof item.type === "function" && item.type.name === "ComposerInput",
   )!;

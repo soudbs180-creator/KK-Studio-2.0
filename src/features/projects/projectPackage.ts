@@ -1,3 +1,8 @@
+import {
+  isCanvasDocumentMime,
+  isLocalDocumentMetadata,
+} from "../../../packages/creation-contracts/documentAssets.ts";
+import { isDocumentOriginal } from "../../domain/documentOriginal.ts";
 import { layeredImageAssetIds } from "../../domain/layeredSceneModel.ts";
 import { canonicalJson } from "../../domain/canonicalJson.ts";
 import { z } from "zod";
@@ -88,7 +93,7 @@ const metadataSchema = z
   .object({
     assetId: z.string().regex(ASSET_ID),
     sha256: z.string().regex(SHA256),
-    mime: z.string().regex(ALLOWED_MIME),
+    mime: z.string(),
     size: z.number().int().positive().max(MAX_BYTES),
     tags: z.array(z.string().max(200)).max(20),
     sourceJobId: z.string().max(200).optional(),
@@ -99,7 +104,11 @@ const metadataSchema = z
     origins: z.array(originSchema).max(200).optional(),
     provenance: provenanceSchema,
   })
-  .strict();
+  .strict()
+  .refine(
+    (value) => ALLOWED_MIME.test(value.mime) || isLocalDocumentMetadata(value),
+    { path: ["mime"] },
+  );
 const manifestSchema = z
   .object({
     kind: z.literal("kk-studio-project"),
@@ -634,6 +643,11 @@ export async function preflightProjectPackage(
         "asset-hash-mismatch",
         "素材 SHA-256 校验失败。",
       );
+    if (
+      isCanvasDocumentMime(metadata.mime) &&
+      !isDocumentOriginal(metadata.mime, bytes)
+    )
+      throw new ProjectPackageError("corrupt", "项目包中的文件原件格式无效。");
     assets.set(metadata.assetId, {
       metadata,
       bytes: new Uint8Array(bytes),

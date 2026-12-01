@@ -12,6 +12,113 @@ parent: TASK-KVIS-PEN-CONVERGE-20261129
 - 首页在 320、390、678 宽实测正文滚动、灵感填入、模型、图片参数、更多和扩展菜单。独立对话 `p3CB8C` 在 390×844 的正文外框为 `x12/y12`、366×744，输入为 `x28/y608`、334×132，跑通快捷引导填入及返回首页。11 项定向回归通过。开发版 2.1.41 加载 `index-adrhyXFt.js`，SHA-256 `699ec88ddfa56d065ae9cf78ec17925d3ccb4553b79c46f4d77a4a1ee1aaa2c4`。 [首页对照](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-pen/comparison.png) · [对话对照](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-pen/chat-comparison.png) · [浏览器回归](../../../.tmp/output/kk-design-acceptance/20261201-narrow-web-pen/browser-final.log)
 - 已回写主稿 00 的 FEAT-023「窄网页首页输入停靠已验」与 FEAT-009「窄网页对话输入与外框已验」。灵感卡样例内容、首页发送长按语音及各端全态仍待复核。主稿回读的 SHA-256 为 `fadf60c8d94885e67094dd7ce4e36582019468d1f7672795eaaef3cd408b2e00`，Pencil 重导索引为 626 个组件、51 组功能锚点。
 
+## 2026-12-01 · 独立手机首页和新创作对照复验
+
+- 前批开发预览留在有测试项目的 `/mobile/` 状态，且只确认了入口，漏验输入框和底栏。Pencil MCP 回读 `PVSH3/s2cFW` 空首页、`U2TkpG/D4TMQ` 新创作及它们实际引用的 `c27Fq7/Lk9QN`。两张浅色画板对应相同的输入停靠结构。 [Pen 首页](../../../.tmp/output/kk-design-acceptance/20261201-home-correction-pen/s2cFW/pencil-1.png) · [Pen 新创作](../../../.tmp/output/kk-design-acceptance/20261201-home-correction-pen/D4TMQ/pencil-1.png)
+- 390×844 的同状态网页实测页头 x16/y52，输入框 x16/y572、358×152，底栏 x16/y744、高 64。首页导航宽 282，右侧圆形新建直径 64，中间间隔 12。新创作的四项导航占满 358 宽，新建仍可从左上菜单进入。底色、面板、选中态和边框通过 Mobile Token 编译校验与 Pen 同源。 [浏览器测量](../../../.tmp/output/kk-design-acceptance/20261201-home-correction-bounds.log)
+- 入口、模型选择、扩展、参数切换和输入展开在复验中真实操作。点击发送仍按草稿和连接状态开关，长按语音使用隔离的浏览器识别测试，另验证上传文件原件和刷新后草稿保留。手机网页归属四个相关测试文件的 46 项回归全过，已知旧画布任务用例另列。移动端 436 项单测、静态检查和类型检查通过。 [浏览器回归](../../../.tmp/output/kk-design-acceptance/20261201-home-correction-browser-final.log)
+- 00 的首页证据已更正并补新创作画板索引。Pen SHA-256 为 `792ebf88db7ce3d14c7c7052c0ff2d74dbdf721b58f862b7cbb5a8e1b5afc509`。1437 与 1438 均返回校验相同的手机构建，1438 空首页使用独立浏览器存储。 [预览资源摘要](../../../.tmp/output/kk-design-acceptance/20261201-home-correction-preview.json)
+
+## 2026-12-01 · 04 项目与素材
+
+| 04 画板 | 实际入口与验证 |
+| --- | --- |
+| 首页 `BdD4P/otRJ7/CkO8I/PVSH3` | Web 确认最近项目通过真实 ID 打开，筛选空态和 390 宽单列正常。窄窗创作扩展的父菜单与子菜单分别预留空间。手机首页通过「查看全部项目」到项目库。 |
+| 项目库 `pOZYF/Qr9wD` | 同四个已保存项目在 1920、1440、1099、768、390 宽分别为 4、4、3、2、1 列，顺序与 ID 保持。窄窗打开创作，宽屏用全局搜索键盘定位并刷新复读。卡片绑定当前 Pen 母版 `opwLH`。 |
+| 手机项目 `Jy3B7/F0dHRm` | 独立手机网页 390 宽项目卡 171×231，列表新建、排序、筛选与重命名入口已点通。详情用 64 高动作行，分组、消息、提案、项目包导出后预检并独立恢复、独立副本、继续创作已点通。 |
+| 手机资产 `ND884` | 单行范围切换及筛选管理，空态图片导入、收藏、详情与刷新复读，另核对生成历史与创作库入口。桌面整页与详情沿用本页下方 Windows 证据。 |
+| 手机创作库 `pkqQ5` | 新建、保存、详情查看、按分类筛选、导出为文件、文件预检后导入为独立条目，刷新可读。 |
+| 搜索 `T678y/hj2Qz` | Web 核对空态、项目筛选与键盘定位。独立手机网页搜索框 358 宽，搜索素材后打开详情、返回保留查询，另外定位项目和创作库。 |
+
+已用本地 Pencil MCP 写回主稿的 00（FEAT-023、015、014、029 和 UI-SEARCH），重建 625 个组件、51 组功能索引。Pen 磁盘 SHA-256 为 `64d7bca210d59bc6c1487aa40dd7bb3db4d8ce2d1ff63e5598b512c419a3d750`。Web 和手机网页使用隔离浏览器存储和测试数据。开发预览从 `main` `7852cf15` 和当前工作目录构建，1437 返回的桌面 JS、CSS 和手机 JS 已逐字节比对。侧边保留的是「项目与素材验收示例」。实体移动设备、永久删除及完整标签编辑仍待单独验证。 [网页回归](../../../.tmp/output/kk-design-acceptance/20261201-project-browser-suite-final.log) · [手机生产构建回归](../../../.tmp/output/kk-design-acceptance/20261201-project-mobile-production.log) · [预览资源摘要](../../../.tmp/output/kk-design-acceptance/20261201-project-preview-hashes.json)
+
+首页与目录浏览器 32/32 通过，手机联合生产构建 26/27 通过。剩余回归仍在已转入单列会话的 `/mobile/canvas/:id` 查找旧的「任务列表」。桌面仓单测 3456 通过、20 跳过，独立手机客户端单测 436 通过。构建、移动端 TypeScript、`ui:check`、`verify:fast` 与版本单源检查均通过。
+
+### 内置 Agent 与对外 MCP 同项目
+
+- 私有 Windows 桌面启动随包 Agent，验收项目使用隔离数据目录和已登录的本机 Codex 账号。首次隔离启动缺少 Codex home 目录，补齐目录后启动成功。真实回合调用 `canvas_get_state`，在界面审批一项新增文本卡操作，再由 `canvas_apply_ops` 返回 `applied: 1`。工具回执及原生持久化中的项目 ID 与卡片 ID 一致。
+- 独立 MCP SDK 通过桌面设置的临时授权接入真实 HTTP `/mcp`，用 `canvas_get_state` 取得同一项目和卡片 ID。只读目录包含画布状态、选区和快照导出。写入请求被拒绝，项目内容保持原数目。桌面撤销授权后，旧凭据请求得到 401。关闭原生程序并在新 WebView2 profile 重开同一数据目录，验证同一项目的文本卡仍在。
+- 当前证据覆盖内置 Agent 写入和外部 MCP 读取、写入边界及撤销。可撤销外部写入授权、其他客户端和真实模型生成归档另行验收。原生候选 SHA-256 为 `0ed2cdd85e3fc5db71fcb5e0d2b14b3fbd8cf4e06977b641e893d09b57e117a7`。 [Windows 同项目收据](../../../.tmp/output/kk-design-acceptance/20261201-project-agent-mcp/run-1comK8/receipt.json) · [原生项目库](../../../.tmp/output/kk-design-acceptance/20261201-project-agent-mcp/run-1comK8/01-native-project-library.png)
+
+## 2026-12-01 · 素材与资产管理整页
+
+- 04 `GAWUg` 是完整页面，03 `j7FfuS` 是业务组件样例。移除整页的 900×696 限制。隔离 Windows 1440×1000 核对整页坐标 72/52、宽高 1356×936。列表行高 64、缩略图 40，网格封面高 144，单选详情栏宽 288、预览高 156。04 `v0mRrz` 和 05 `r17n3/cSlCm/vNMcu` 修复丢失的 03 `q4eiN` 引用和误隐藏的结果实例。00 FEAT-014 已回填，索引覆盖 625 个组件、51 组功能。Pen SHA-256 `4413bf9f4801d52b70310cc3f068b9c87e150c1f69ca768afdae87d908a206aa`。
+- 从画布资源管理展开整页、返回面板及从搜索页脚进入都已实点。单击打开原件详情，切换列表／网格保留选中和查询，支持显式多选、全选当前结果、取消确认、批量移入回收站与还原。隔离 Windows 重启后核对回收站记录、批量还原及原件哈希。 [Windows 收据](../../../.tmp/output/kk-design-acceptance/20261201-assets-native-evidence/run-5iWdZM/receipt.json) · [整页](../../../.tmp/output/kk-design-acceptance/20261201-assets-native-evidence/run-5iWdZM/01-grid.png) · [原件详情](../../../.tmp/output/kk-design-acceptance/20261201-assets-native-evidence/run-5iWdZM/02-detail.png) · [Pen 选中样稿](../../../.tmp/output/kk-design-acceptance/20261201-asset-workspace-pen-final/pencil-1.png)
+- 定向浏览器 12/12，包括 390 宽浅色触控、大库分页、损坏原件重试和删除确认对焦。单测 3456 通过、20 跳过、0 失败。`ui:check` 与 `verify:fast` 通过。独立手机资产页 `ND884` 和永久删除引用检查仍待完成。 [浏览器输出](../../../.tmp/output/kk-design-acceptance/20261201-assets-web.log) · [单测输出](../../../.tmp/output/kk-design-acceptance/20261201-assets-unit-final.log)
+- 广跑 `audit-safety` 时，受保护历史聊天及 1920／390 的未开放聊天入口三项停在旧入口定位。资产回收用例已换到现有入口并复验，三项聊天回归留待聊天页面验收。
+- 候选取自 `main` `7852cf15` 和当前工作目录。原生 SHA-256 `0ed2cdd85e3fc5db71fcb5e0d2b14b3fbd8cf4e06977b641e893d09b57e117a7`。侧边 1436 保留测试项目及选中原件，HTTP 与实际页面匹配 `index-BRXKyKlp.js` SHA-256 `6631798cc1aa3f9cadeae2ae0f970b26f1bd92e2c10ac0fd630149a2be1c3744`、`index-BTLCnB07.css` SHA-256 `8c02550966fe61c54eb917915dbbd339d9abea6d9c576afe1359fec3dd136296`。
+
+## 2026-12-01 · 画布文件原件闭环
+
+- 本地 Pencil MCP 先明确菜单 `qlBDZ` 支持的类型，再对照 03 `tbZIJ/xKrgi` 实现 280×160 本体、52 高选中工具栏及空态、读取、失败重试。05 `R9TARV` 和 00 FEAT-001 写回逐项实测。当前 Pen SHA-256 `650398ab3e9aba807f5f35642d5aa045dc30f6cfa3d711b994f09260f8905240`，导出索引 625 个组件、51 组功能。
+- 支持 PDF 和 UTF-8 TXT、MD、CSV，上限 32 MiB。以原件哈希归档，卡片只保存文件名和引用。测试打开纯文本、错误重试、下载原件、存入项目库和保留现有 Agent 草稿。删除卡片后撤销，重开项目再次打开原件。浏览器 PDF 入口和下载已核对，PDF 阅读器实显与 Companion 实机尚待验收。
+- 隔离 Windows 1440×1000 使用真实文件选择器和原生仓归档、打开及存为资产。删除再撤销，终止进程后在新 WebView2 profile 重开同一数据目录，下载的 SHA-256 与原件一致。Rust 项目包实测 PDF 导出、恢复、回读，并拒绝以生成结果写入 PDF。 [Windows 收据](../../../.tmp/output/kk-design-acceptance/20261201-canvas-file-native-evidence/run-oVcbVo/receipt.json) · [重开截图](../../../.tmp/output/kk-design-acceptance/20261201-canvas-file-native-evidence/run-oVcbVo/02-restored.png)
+- 浏览器 27/27，包含 390 宽浅色、50% 缩放的文件按钮触控与原件字节。`npm test` 3456 通过、20 跳过、0 失败。`verify:fast`、`ui:check`、`local-service:test` 通过。 [浏览器回归](../../../.tmp/output/kk-design-acceptance/20261201-canvas-file-web.log) · [单测输出](../../../.tmp/output/kk-design-acceptance/20261201-canvas-file-unit-final.log)
+- 构建基于本地 `main` `7852cf15` 和当前工作目录。原生 SHA-256 为 `390e10582ea7be663ef1915b412ea6f17b0f21dcac2ad9bd4b1db985fae16d1f`。开发预览 1435 实际响应与构建相符，`index-DdZ5iQBi.js` 的 SHA-256 为 `91b4d88f9100667202ebc47f08964df43e9a683310ddde9a8da5cb5a8b357048`，`index-D8IJv-FH.css` 为 `18a78be320b3943c4f43c26e9398a81abc144639be14edff8815485e21177e34`。侧边浏览器实点上传和打开测试文件，已保留选中的卡片和三个操作。
+
+## 2026-12-01 · 手机图片编辑整页与文件节点设计
+
+- 04 `YRto8` 的手机编辑页接入图片预览，复用 03 `ucjWp` 的工具组合和 05 的现有编辑能力。390×926 浅色、320×568 深色均验证原图和尺寸、裁剪与副本下载、重绘／增强／拆分／扩图入口、未生成结果时的对比禁用态，以及从扩图进入模型设置。原图副本字节与上传原件相同，裁剪产生独立结果。 [390 浅色](../../../.tmp/output/kk-design-acceptance/20261201-mobile-image-editor-delivery/image-edit-手机-390-从原图进入六项编辑工具并另存裁剪副本/mobile-image-editor.png) · [320 深色](../../../.tmp/output/kk-design-acceptance/20261201-mobile-image-editor-delivery/image-edit-手机-320-从原图进入六项编辑工具并另存裁剪副本/mobile-image-editor.png)
+- 03 `tbZIJ/xKrgi` 描述已载入、空态、读取和失败。05 `R9TARV` 记录上传、打开、重试、移除和撤销，复用 03 状态。00 FEAT-001/035 已按 03／04／05 实际落位重索引，保存后 625 个组件、51 组功能，Pen SHA-256 `1958614f580255ce6c828b5ba5ae2039b30c9b27d0eebdf3f32096cc62128bb1`。文件功能待接。现有素材仓只接收图片、视频和音频，文件需验证原件归档、项目恢复及操作闭环。
+- 10/10 定向浏览器回归通过，覆盖手机整页、手动宫格、桌面模式与 JPEG 原件预览、画布整页及窄窗。按当前用户入口双击图片更新旧回归定位，同时保留工具栏位置和 JPEG 字节断言。生产构建、`ui:check` 与 `verify:fast` 通过。 [浏览器回归](../../../.tmp/output/kk-design-acceptance/20261201-mobile-image-editor-delivery.log)
+- 同一开发构建通过私有 Windows 桌面的 1440×1000 画布复验。侧边 1434 实点双击原图、手机编辑、1:1 裁剪和副本入口。真实模型执行、已有生成结果的手机对比和独立移动端尚未验收。原生程序 SHA-256 `a697bb5f5cb868c9c56560d136f19d493e3179b3fb84e158624de5de45fa3276`。HTTP `index-BTFxzJ_s.js` 为 `694e28d81be21748f3643b45aebc1e8b44729b91d38026198472199d6ef436f6`，`index-CpOwJ1xS.css` 为 `033af89c6639ecce6e8a1040f21c10458c447e19fe784a92f92c678bc72eb9ef`。基于本地 `main` `7852cf15` 和当前工作目录。 [Windows 收据](../../../.tmp/output/kk-design-acceptance/20261201-canvas-full-native-evidence/run-mnaZyG/receipt.json)
+
+## 2026-12-01 · 04 创作工作台整页
+
+- 本地 Pencil MCP 比对 04 `H4PEvk/RaSpm`。原生 1440×1000 复核顶栏 52、侧栏 72、协同对话 472×916、底部工具 288×52。去掉旧的画布外框，首张图片上传扩宽后保持中心，空闲节点输入 652×156 并留 12 的间隔。50% 下图片工具按卡宽收窄、可横向滚动，并避开图片正文和协同对话。使用本地验收素材组装单图和四节点三连线的工作台。 [单图](../../../.tmp/output/kk-design-acceptance/20261201-canvas-full-native-evidence/run-5takkc/01-selected-image.png) · [多节点](../../../.tmp/output/kk-design-acceptance/20261201-canvas-full-native-evidence/run-5takkc/02-connected-graph.png)
+- 03 `C5yCOp/VEpGo` 对话空态保留三条创作引导。移除首屏固定调研卡和参考图表单，调研模板从 `/visual-research` 加入现有草稿。03 `A69JRv/YxbPZ` 统一本地文件、画布归档引用和按条件显示的参考图替换。已有用户设置、任务进度和失败状态按实际情况显示。
+- 原生在私有 Windows 桌面和隔离数据目录实点上传、引用归档、打开替换、连线、适应视图与缩放。侧边浏览器保留 `http://127.0.0.1:1434/?preview=canvas-04` 并复核实际入口。后续截图中隔离的 Codex app-server 退出，真实 Agent 回合及 Pen 的已执行会话样稿仍待验证。 [原生收据](../../../.tmp/output/kk-design-acceptance/20261201-canvas-full-native-evidence/run-5takkc/receipt.json)
+- 浏览器 22/22，覆盖整页、320／390 窄窗、短窗口滚动、媒体上传、连接、归档恢复和参考图替换。Agent 与图片服务回归使用测试端点。生产格式构建、`ui:check`、`verify:fast` 与 `version:check` 通过。 [回归输出](../../../.tmp/output/kk-design-acceptance/20261201-canvas-full-delivery-e2e.log)
+- 验收开发构建取自本地 `main` 的 `7852cf15c3a0acbb63ca65873e48928f4f3817f0` 与当前工作目录。原生程序 SHA-256 `cb5701ab779cffba5d9901c60d865c80480a5080dac0df1ec4eb6af7c90287df`。实际 HTTP `index-CaJ_3eGM.js` 为 `beecbab9ab78547a754983fccb93bb5f52941c01fb6a4e726feb626bfa9f2a18`，`index-CF5o1CND.css` 为 `301786c7590742988c2a4b3b0fe6f6ff15903c8f346b1a33ddb23e5e73b07126`。
+- 已更新原 Pen 00 的 FEAT-001/027 记录，原稿 SHA-256 `696425773be9fe36734e9957e66d523bf2d5be3692a15f8d066c129008069303`，624 个组件、51 组索引均按保存后回读。文件节点、手机图片编辑、其余页面族、真实 Agent 流程和正式发布继续沿计划验收。
+
+## 2026-12-01 · 04 创作画布窄窗整页
+
+- Pen 04 新增 `ZhsU5`（390×844），复用 03 的 `fyLo3/l6JR4/cmpf_2h/FpWkg/Lk9QN`。00 FEAT-001 从 04 索引可达，并记录 320／390 实测边界。保存后原稿 SHA-256 为 `c8e24a2394d0de8f8f1cc6cc313f2b2fd0c7f3ac8642c454d36761ab55404d3c`，624 个索引组件的内容一致。 [Pen 样板](../../../.tmp/output/kk-design-acceptance/20261201-compact-workspace-design/pencil-1.png)
+- 旧构建在 320×568 与 390×844 两种尺寸均复现选中卡片被输入区遮挡，输入到底部工具栏有 84 px 空隙。改后两种尺寸选中与 50% 缩放时卡片和输入同屏，输入区距工具栏 16 px，底部导航在工具栏下方。320 短窗输入区内部可滚动。专用按钮触屏操作以及从导航切换对话后草稿保留均通过。
+- 31 项浏览器定向回归通过，覆盖默认工作台、桌面卡片跟随、窄窗布局、上传、图片工具栏及长短屏导航。侧边浏览器绑定同一开发预览 1434。在新 URL 的文档里复核实际脚本，390 及 320 实测未遮挡、间距 16；从对话回原测试项目确认草稿保留。 [浏览器截图](../../../.tmp/output/kk-design-acceptance/20261201-compact-workspace-final/)
+- 1434 实际开发构建入口为 `index-myavZRB-.js`，SHA-256 `41e3f06ce5dbe98aef80bb79ab01ff3da6094ab1fa9841cccafb65353b59df26`，CSS `index-ujeR9WqC.css` 为 `74e6c05e945691ba8b70da3552352e87428e4aef5c39b847f73709cf54a88040`。生产格式构建、`pen:check`、`ui:check`、`verify:fast` 通过。原生整页、实体触控、文件节点和原位图片编辑另验。
+
+
+## 2026-12-01 · 04 创作画布桌面输入定位
+
+- 原稿通过本地 Pencil MCP 复核 04 `H4PEvk/RaSpm` 及 03 `cmpf_1/cmpf_2h`。桌面输入宽 652，和所选卡片水平居中，正常下方间隔 12。旧构建回归实测中心偏差 327、垂直间隔 386。桌面复用屏幕层输入框，按卡片视觉边界定位。输入框内容溢出时在剩余空间内滚动，320／390 宽保留窄屏可操作区。
+- 1440×1000 折叠导航的 Web 对照中实际拖动卡片，50／100／200% 缩放时面板仍为 652、文字区高 80。切到窄窗再切回，原节点草稿保留。1280×720 的短窗口用例验证间隔 12、避开底栏、内容可滚动。侧边浏览器实测同一测试项目刷新后重读草稿，100% 与 50% 间隔均为 12，卡片宽从 320 变为 160。
+- 原稿写入仅修改 00 FEAT-001 的运行边界文字。保存后的实际文件 SHA-256 为 `ade04592cc8a6605f170475277b3d7308b55a0854821f244cc889819b792e9d0`。保存同时纳入编辑器已有差异，已保留写前原稿备份。重新读取的 624 项组件和 51 组功能索引内容不变，04 两张目标原稿截图保存前后哈希一致。当前仍待验原生整页同态、窄窗样板、文件节点、原位编辑及其他页面族。
+- 浏览器回归 22/22，包含图像与视频上传热区、窄屏工具栏操作及多节点连线。生产格式构建、定向 ESLint、`ui:check`、`verify:fast` 与 `version:check` 通过。 [原稿截图](../../../.tmp/output/kk-design-acceptance/20261201-workspace-source/) · [浏览器证据](../../../.tmp/output/kk-design-acceptance/20261201-workspace-development-verified/)
+- 1434 开发构建绑定本地 `main` 基线 `7852cf15` 和当时的工作目录改动。实际 HTTP 入口 JS `index-CzhhEkOC.js` 指纹为 `e117ee58bc707f6f9553bcfe04802ee15c477052cf1080118ec8b93b4e135360`，CSS `index-ujeR9WqC.css` 为 `74e6c05e945691ba8b70da3552352e87428e4aef5c39b847f73709cf54a88040`。
+- 正式版与开发版规则已更新。远端最高可见标签为 `v2.1.42`，本地既有 Windows 安装记录是 2.1.89 构建，当前 Web 构建元数据是 2.1.86。正式发布记录尚需核对，版本元数据待其确认后按计划统一顺延。
+
+
+## 2026-12-01 · 浏览器逐页复核与画布窄窗修复
+
+侧边浏览器先用 1423 重现旧构建，入口资源 `index-DJAqQYF3.js`。新版从同一主线工作区构建到独立目录，在 1433 使用独立浏览器站点数据。当前候选资源 `index-Dk7xml52.js`（SHA-256 `bd29e0a06f461fa402b40ab15cc0eecc6c554918c9b99caad4c39b236b354825`）与 `index-B4sWKl_W.css`（SHA-256 `ff62e4b2bacf578f338f9e901478dc630fff3f8ae5ef30bdbf8f52246e45636f`）均用 HTTP 响应复核。完整 Pen 基线见上一节，当前编辑器 03 的上传按钮为 40 高，01 约定移动触控热区至少 44。
+
+| 范围 | 浏览器所见 | 仍待验收 |
+| --- | --- | --- |
+| 创作画布 | 从项目库创建测试项目、新建图片卡、显示上传，能返回首页再进同项目。 | 04 的默认与多节点场景逐项对图，补窄窗完整布局、文件节点及手机图片编辑。 |
+| 对话与会话 | 打开记录并看到单会话；新建对话说明当前多会话隔离待接。 | 多会话隔离、引用与附件全态、真实 Agent 修改后重读。 |
+| 项目与素材 | 首页、精选技能、本地与共享项目、回收站、搜索命中实际项目。搜索页脚与画布工具栏都能打开资产管理；可切网格、资产与垃圾箱。 | 全量组件尺寸及实际详情、多选、导出和恢复链路。 |
+| 任务与执行 | 从画布摘要进入任务工作台，逐项点击 Queue、Prompt、Generate、Review、Plan。 | 真实任务、审批、错误、取消、恢复及产物归档。 |
+| 设置与连接 | 首次连接 API 和 CLI 可达；已点通 11 个设置栏目及模型接入的 API、CLI、本地模型和账号授权。 | 浏览器明确提示 OAuth 自动回调待接，本地安装需桌面。真实 API、CLI 与模型执行分开验。 |
+| 扩展与能力 | 技能、模板、插件、MCP 和协作伙伴均可达。 | 实际授权及执行、安装与故障状态、KVIS 算子与交付。 |
+
+- 窄窗用例由旧构建 5/13 提升至候选 13/13。共享上传槽保持 Pen 的 40 设计单位，粗指针用独立 44 px 屏幕命中区。320/390、50% 缩放下从扩展区实际触屏打开文件选择并上传。深浅色用真实触屏手势横滑图片工具栏，验证画布位置不动、更多与预览可用且原图位置保留。[窄窗截图与证据](../../../.tmp/output/kk-design-acceptance/20261201-narrow-audit-retest/)
+- `verify:fast`、`ui:check`、定向 ESLint、隔离前端构建通过。侧边候选复走六组入口，是页面可达性证据。04 整页视觉与真实业务状态仍按计划逐项验收。
+- MCP 审查确认外部产品 HTTP 当前仅提供可撤销的项目只读授权。内置 Agent 可用工具由现有宿主分派。定向工具、配置和协议测试 56/56，Agent 后端 218 通过、2 跳过。当前候选的真实外部 Agent 写入、模型调用和安装版验证仍待执行。
+
+
+## 2026-12-01 · 目标重排与首批原稿核验
+
+执行顺序见 [plan.md](plan.md)。基线代码为 main `7852cf15c3a0acbb63ca65873e48928f4f3817f0`，本地 Web 1423 的 `index-DJAqQYF3.js` SHA-256 为 `9c6e42827ba7c6eaee5f815800817696b901ee5ae9e67c2b3654615ec7e7a3fe`。此次 Pen 已保存未提交，SHA-256 为 `ee7ee4eab7eb8c13856aac65a6ba254d5a7e1cf31780f8aac25b21bcd7efd76f`。
+
+- Pencil MCP 复读 00 六条主线及 04 实际分组。功能索引 51 组、153 行，保留原组件清单及顺序。素材详情母版 `j7FfuS` 归到 03「资产浏览、选择与管理」。04 `v0mRrz` 内由实例 `J56W7W` 承接。05 的原引用仍指同一组件。00 FEAT-014 两条索引已同步，04 展位改前改后渲染截图哈希一致。[04 归位前](../../../.tmp/output/kk-design-acceptance/20261201-asset-source-before/pencil-1.png) · [04 归位后](../../../.tmp/output/kk-design-acceptance/20261201-asset-source-after/pencil-1.png)
+- 搜索结果列表母版 `oeZK7` 归到 03「查询结果组件」。04 `T678y` 由 `QMQEQ` 引用，05 `tIfdJ` 保留桌面浮层与对话并排场景。00 SEARCH 的三个索引行已改正，04 归位前后渲染截图哈希一致。[04 归位前](../../../.tmp/output/kk-design-acceptance/20261201-search-source-before/pencil-1.png) · [04 归位后](../../../.tmp/output/kk-design-acceptance/20261201-search-source-after/pencil-1.png)
+- 03／04／05 七处积分示例采用 `$kk-on-button`，00 FEAT-018 注明设计修正与运行验收边界。主按钮 Token 与现有运行时 34 项颜色及尺寸映射通过 `pen:check`。各批 Pen 写入均有备份。全稿颜色和样板实例仍需逐类复核。
+- 独立浏览器复测主线产物的画布窄窗用例，5 通过、8 失败。4 项是 320／390、50% 缩放下图片与视频上传按钮未达用例记录的 32px 视觉高度，按钮中心仍命中。03 母版的未缩放高度为 40。另 4 项的图片工具栏能显示「更多」，横向滚动实际为 `auto`，旧断言期待 `visible`。纳入 04 窄窗与 05 触控阶段，按实际尺寸和可完成操作复核。[失败现场](../../../.tmp/output/kk-design-acceptance/20261201-canvas-width-baseline/)
+- 当前只看到 main 与协调台账树。源代码树中 `docs` 约 69.38 MiB，`public` 25.85 MiB，`design` 19.00 MiB，`src` 6.35 MiB。统计来自当前 HEAD 的追踪 blob 字节。无复制目录扫描显示 `.tmp/output` 45.43 GiB、`src-tauri/target` 12.87 GiB、`node_modules` 0.59 GiB、`dist` 0.06 GiB、`user-data` 0.15 GiB。后续按构建归属、验收证据和使用状态核查回收对象。
+
+
 ## 2026-11-30 · Pen 到本地软件复核
 
 本轮按 Pen 原稿实现并验收五组交互。生产网页基于当前工作目录，使用独立数据和真实点击。Windows WebView2 使用开发版外壳和隔离数据目录，独立验证桌面入口及记忆文件。00 的 UI-04、UI-07、UI-09、UI-10、UI-11 已回写局部结果。记录保留了复核前后的 Pen 哈希、运行入口及截图位置。[本轮回执](../../../.tmp/output/2026-11-30-pen-runtime-parity/receipt.json)

@@ -158,6 +158,7 @@ const DEFAULT_KIND_TITLES: Record<CanvasCollectionItem["kind"], string> = {
   video: "视频卡片",
   audio: "音频卡片",
   text: "文案卡片",
+  file: "文件卡片",
 };
 
 function nodeMetadataString(

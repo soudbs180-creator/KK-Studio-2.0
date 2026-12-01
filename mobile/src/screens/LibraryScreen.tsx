@@ -1,6 +1,7 @@
-import { PhoneHeader } from "../ui/PhoneChrome.tsx";
+import { PhoneDock, PhoneHeader, PhoneLink } from "../ui/PhoneChrome.tsx";
 import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
+import { ScrollView } from "react-native";
 import { router } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
 import type { LibraryImportPlan } from "../application/localWorkflows.ts";
@@ -22,6 +23,7 @@ import { Sheet } from "../ui/Sheet.tsx";
 import { libraryLabels } from "../ui/localLabels.ts";
 import { useAction } from "../ui/useAction.ts";
 import type { MobileLibraryInput } from "../core/mobileModel.ts";
+import { spacing } from "../ui/geometry.ts";
 export default function LibraryScreen() {
   const { app, state } = useApplication(),
     { busy, run } = useAction(),
@@ -37,22 +39,17 @@ export default function LibraryScreen() {
     );
   return (
     <Screen>
-      <PhoneHeader
-        title="创作库"
-        back
-        action={
-          <Action
-            compact
-            quiet
-            iconOnly
-            icon="more"
-            label="管理创作库"
-            onPress={() => setTools(true)}
-          />
-        }
-      />
-      <Content>
-        <Row>
+      <PhoneHeader title="创作库" back />
+      <Content gap={spacing.page}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ flexGrow: 0 }}
+          contentContainerStyle={{
+            gap: spacing.controls,
+            alignItems: "center",
+          }}
+        >
           <Action
             compact
             selected={!kind}
@@ -60,20 +57,29 @@ export default function LibraryScreen() {
             label="全部"
             onPress={() => setKind(undefined)}
           />
-          {(["prompt", "template"] as const).map((k) => (
-            <Action
-              compact
-              key={k}
-              selected={kind === k}
-              label={libraryLabels[k]}
-              onPress={() => setKind(k)}
-            />
-          ))}
-        </Row>
+          {(Object.keys(libraryLabels) as MobileLibraryInput["kind"][]).map(
+            (k) => (
+              <Action
+                compact
+                key={k}
+                selected={kind === k}
+                label={libraryLabels[k]}
+                onPress={() => setKind(k)}
+              />
+            ),
+          )}
+          <Action
+            compact
+            iconOnly
+            icon="sliders"
+            label="管理创作库"
+            onPress={() => setTools(true)}
+          />
+        </ScrollView>
         {!visible.length && (
           <Empty
             decorativeMark={false}
-            title={entries.length ? "没有匹配条目" : "收好每一次灵感"}
+            title={entries.length ? "没有匹配条目" : "还没有创作条目"}
             description="提示词、模板、角色说明与 Skill 指令。"
           >
             <Action
@@ -103,7 +109,13 @@ export default function LibraryScreen() {
             />
           </Card>
         ))}
+        <PhoneLink
+          title="资料管理"
+          detail="导入先预检；条目不会授予工具执行权限。"
+          onPress={() => setTools(true)}
+        />
       </Content>
+      <PhoneDock active="assets" showCreate />
       <Sheet
         title="搜索与管理创作库"
         open={tools}

@@ -1,11 +1,17 @@
 /* Pen cmpf_1 / cmpf_2h: keep the node-owned editor outside the zoomed stage. */
 .canvas-composer-screen.creation-composer {
   position: absolute;
-  inset: auto auto
-    calc(
-      var(--kk-canvas-screen-editor-bottom) + env(safe-area-inset-bottom, 0px)
+  inset: var(--canvas-screen-anchor-top, auto) auto
+    var(
+      --canvas-screen-anchor-bottom,
+      calc(
+        var(--kk-canvas-screen-editor-bottom) + env(safe-area-inset-bottom, 0px)
+      )
     )
-    calc(var(--canvas-usable-width, 100%) / 2);
+    var(
+      --canvas-screen-anchor-center,
+      calc(var(--canvas-usable-width, 100%) / 2)
+    );
   width: min(
     var(--kk-canvas-screen-editor-width),
     calc(var(--canvas-usable-width, 100%) - 2 * var(--kk-workspace-gap))

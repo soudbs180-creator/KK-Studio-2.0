@@ -107,7 +107,12 @@ for (const width of [390, 1920]) {
     await page.setViewportSize({ width, height: width === 1920 ? 1080 : 844 });
     await page.goto("/");
     await page.emulateMedia({ reducedMotion: "reduce" });
-    const opener = page.getByRole("button", { name: "打开设置", exact: true });
+    const opener =
+      width === 390
+        ? page
+            .getByRole("navigation", { name: "主导航" })
+            .getByRole("button", { name: "设置", exact: true })
+        : page.getByRole("button", { name: "打开设置", exact: true });
     await opener.click();
     const dialog = page.getByRole("region", { name: "设置" });
     for (const theme of ["dark", "light"]) {
@@ -123,13 +128,20 @@ for (const width of [390, 1920]) {
         "扩展与 MCP",
         "安全与隐私",
       ]) {
-        await selectSettingsSection(page, section);
+        const compactLabels: Record<string, string> = {
+          快捷键管理: "快捷键",
+          "扩展与 MCP": "扩展与工具",
+        };
+        await selectSettingsSection(
+          page,
+          width === 390 ? (compactLabels[section] ?? section) : section,
+        );
         const content = dialog.locator(".settings-content");
         await expect(content.locator("#settings-section-title")).toHaveText(
           section === "快捷键管理"
             ? "快捷键"
             : section === "模型接入"
-              ? /^(连接 AI 提供商|模型接入)$/
+              ? "连接与供应商"
               : section,
         );
         expect(

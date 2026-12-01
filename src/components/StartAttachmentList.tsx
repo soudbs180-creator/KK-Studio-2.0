@@ -11,9 +11,13 @@ export default function StartAttachmentList({
   return (
     <div className="start-attachment-row" aria-label="已添加的参考素材">
       {attachments.map((attachment) => (
-        <span key={attachment.id} className="start-attachment-chip">
+        <span
+          key={attachment.id}
+          className="start-attachment-thumb"
+          data-pencil-node="an9LY"
+          title={attachment.name}
+        >
           <img src={attachment.dataUrl} alt="" />
-          <span title={attachment.name}>{attachment.name}</span>
           <button
             type="button"
             aria-label={`移除素材 ${attachment.name}`}

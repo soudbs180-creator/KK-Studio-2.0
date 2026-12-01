@@ -19,6 +19,21 @@ export const spacing = {
   content: 12,
   controls: 8,
 } as const;
+// Pencil PVSH3 / U2TkpG, c27Fq7 and Lk9QN.
+export const phoneCreation = {
+  safeTop: 44,
+  safeBottom: 36,
+  headerOffset: 8,
+  titleGap: 16,
+  bodyInset: 12,
+  dockGap: 20,
+  composerHeight: 152,
+  composerRadius: 20,
+  control: 44,
+  navHeight: 64,
+  navItemHeight: 52,
+  navGap: 12,
+} as const;
 export const typography = Object.fromEntries(
   Object.entries(metrics.typography).map(([role, style]) => [
     role,

@@ -8,6 +8,7 @@ import type { CameraOptics } from "./cameraOptics.ts";
 import type { CanvasPresentation } from "./canvasPresentation.ts";
 export type { CanvasReference } from "../../packages/creation-contracts/index.ts";
 export type CanvasItemKind = "image" | "video" | "audio" | "text";
+export type CanvasNodeKind = CanvasItemKind | "file";
 
 export const IMAGE_COMPARE_NODE = "kk-canvas:image-compare";
 
@@ -81,11 +82,12 @@ export const CANVAS_REFERENCE_SLOTS = [
 ] as const;
 export type CanvasReferenceSlot = (typeof CANVAS_REFERENCE_SLOTS)[number];
 
-export const CANVAS_KIND_LABELS: Record<CanvasItemKind, string> = {
+export const CANVAS_KIND_LABELS: Record<CanvasNodeKind, string> = {
   image: "图片",
   video: "视频",
   audio: "音频",
   text: "文案",
+  file: "文件",
 };
 
 export interface DemoResult {
@@ -134,7 +136,7 @@ export interface CanvasCollectionItem {
   id: string;
   title: string;
   description: string;
-  kind: CanvasItemKind;
+  kind: CanvasNodeKind;
   plugin?: PluginItemPayload;
   prompt?: string;
   /** Selected model id; capability metadata is local until a provider reports it. */

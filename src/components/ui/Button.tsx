@@ -137,6 +137,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         aria-busy={isLoading}
         aria-disabled={disabled || isLoading}
         data-height-tier={heightTier}
+        data-pencil-group="SuCR1"
         data-pencil-node={resolveButtonPencilNode(
           heightTier,
           variant,

@@ -58,7 +58,9 @@
   --kk-dimension-134: 134px; /* settings stepper, 655:142641 */
   --kk-dimension-152: 152px; /* read-protection toast height, 655:141126 */
   --kk-dimension-158: 158px; /* home composer frame, 9:3 */
+  --kk-dimension-180: 180px; /* Pencil wTJ5H */
   --kk-dimension-288: 288px; /* canvas bottom toolbar, 9:818 */
+  --kk-dimension-320: 320px; /* Pencil A69JRv */
   --kk-dimension-488: 488px; /* read-protection toast width, 655:141126 */
   --kk-dimension-64: 4rem; /* Pencil fKree */
   --kk-dimension-432: 27rem; /* Pencil desktop preview */
@@ -127,6 +129,10 @@
   --kk-bg-elevated: #252529;
   --kk-bg-soft: #333333;
   --kk-bg-surface: #141416;
+  /* Pen lmnft 三档表面角色别名：bg / surface / raised */
+  --kk-bg: var(--kk-bg-app);
+  --kk-surface: var(--kk-bg-surface);
+  --kk-raised: var(--kk-bg-elevated);
   --kk-stage-matte: var(--kk-dark-1);
   --kk-border-default: #3e3e44;
   --kk-border-control: #858585;
@@ -145,6 +151,8 @@
   --kk-text-primary: #dbdbdb;
   --kk-text-secondary: #a0a0a0;
   --kk-text-tertiary: #9e9e9e;
+  --kk-text-disabled: #737373;
+  --kk-control-bg: #1b1b1b;
   --kk-ink-near-black: #0a0a0a;
   --kk-text-accent: #7fd6b2;
   --kk-text-danger: #ff8585;
@@ -324,6 +332,10 @@
   --kk-asset-card-cover-ratio: 140 / 128; /* Pen QdLdX/PMu2B 无单位比例 */
   --kk-asset-row-height: 72px; /* Pen ufoNk */
   --kk-asset-row-thumb: 40px; /* Pen ufoNk/nu0dr */
+  --kk-asset-workspace-row-height: 64px; /* Pen j1FHk */
+  --kk-asset-workspace-cover-height: 144px; /* Pen l45FRd */
+  --kk-asset-workspace-preview-height: 156px; /* Pen Y043So */
+  --kk-asset-workspace-detail-width: var(--kk-dimension-288); /* Pen q4eiN */
   --kk-asset-delete-confirm-width: 440px; /* Pen ijHrh */
   --kk-asset-delete-confirm-inset: var(--kk-space-5);
   --kk-asset-delete-confirm-gap: var(--kk-layout-gutter-sm);
@@ -331,7 +343,9 @@
   --kk-asset-delete-confirm-title-line: 23px;
   --kk-asset-delete-confirm-title-weight: var(--kk-font-weight-title);
   --kk-asset-delete-confirm-copy-size: var(--kk-font-field-label);
-  --kk-asset-delete-confirm-copy-line: calc(var(--kk-asset-delete-confirm-copy-size) * 1.5);
+  --kk-asset-delete-confirm-copy-line: calc(
+    var(--kk-asset-delete-confirm-copy-size) * 1.5
+  );
   --kk-asset-delete-confirm-copy-height: var(--kk-dimension-42);
   --kk-asset-delete-confirm-action-height: var(--kk-control-h-lg);
   --kk-asset-delete-confirm-summary-max: 160px;
@@ -530,6 +544,9 @@
   --kk-settings-action-radius: var(--kk-radius-control);
   --kk-settings-action-bg: var(--kk-control-surface-idle);
   --kk-settings-action-fg: var(--kk-text-secondary);
+  --kk-provider-quota-available: var(--kk-success);
+  --kk-provider-quota-low: var(--kk-warning);
+  --kk-provider-quota-exhausted: var(--kk-text-danger);
   --kk-settings-action-border: var(--kk-border-default);
   --kk-select-hug-h: var(--kk-control-h-md);
   --kk-select-hug-pad: var(--kk-space-1);
@@ -615,7 +632,11 @@
   --kk-canvas-view-font: var(--kk-font-caption);
   --kk-canvas-view-line: var(--kk-line-caption);
   --kk-canvas-view-weight: var(--kk-font-weight-body-strong);
-  --kk-canvas-comparison-overlay: color-mix(in srgb, var(--kk-bg-app) 55%, transparent);
+  --kk-canvas-comparison-overlay: color-mix(
+    in srgb,
+    var(--kk-bg-app) 55%,
+    transparent
+  );
   --kk-canvas-comparison-overlay-text: var(--kk-text-primary);
   --kk-canvas-nav-control: var(--kk-control-h-md);
   --kk-canvas-nav-zoom-width: var(--kk-canvas-zoom-slot-width);
@@ -646,6 +667,11 @@
   --kk-chat-composer-padding: var(--kk-space-3);
   --kk-chat-composer-gap: var(--kk-space-2);
   --kk-chat-composer-radius: var(--kk-radius-menu);
+  --kk-chat-attachment-thumb-size: var(--kk-dimension-72);
+  --kk-chat-attachment-thumb-radius: var(--kk-radius-lg);
+  --kk-chat-reference-menu-width: var(--kk-dimension-320);
+  --kk-chat-starter-font: var(--kk-font-body);
+  --kk-chat-starter-line: var(--kk-line-body);
   --kk-chat-composer-direct-text-height: var(--kk-dimension-56);
   --kk-chat-composer-agent-text-height: var(--kk-dimension-64);
   --kk-conversation-panel-radius: var(--kk-radius-lg);
@@ -946,6 +972,7 @@
   --kk-task-workbench-height: 792px; /* Pencil Zbjui */
   --kk-task-workbench-header-height: var(--kk-dimension-52); /* Pencil l9BMu */
   --kk-task-workbench-header-inset: var(--kk-layout-gutter-sm);
+  --kk-task-status-group-gap: var(--kk-space-2);
   --kk-task-workbench-title-size: var(--kk-font-body);
   --kk-task-workbench-title-line: var(--kk-line-body);
   --kk-task-queue-width: 220px;
@@ -970,6 +997,7 @@
   --kk-media-card-text-size: var(--kk-canvas-empty-caption-size);
   --kk-media-card-text-line: var(--kk-canvas-empty-caption-line);
   --kk-media-card-inset: var(--kk-canvas-media-inset);
+  --kk-canvas-file-radius: var(--kk-radius-lg); /* Pen FOywU */
   --kk-media-toolbar-height: var(--kk-canvas-media-toolbar-height);
   --kk-media-toolbar-gap: var(--kk-canvas-media-toolbar-gap);
   --kk-media-toolbar-inset: var(--kk-canvas-media-toolbar-inset);
@@ -1057,6 +1085,8 @@
   --kk-image-region-input-width: 280px;
   --kk-image-lightbox-thumb-width: 96px;
   --kk-image-lightbox-thumb-height: 64px;
+  --kk-mobile-image-cover-height: var(--kk-dimension-180);
+  --kk-mobile-image-tool-height: var(--kk-dimension-64);
   --kk-image-operation-inset: var(--kk-space-4);
   --kk-image-operation-padding: var(--kk-space-5);
   --kk-image-operation-gap: var(--kk-space-3);
@@ -1104,6 +1134,8 @@
   --kk-text-primary: #252525;
   --kk-text-secondary: #626262;
   --kk-text-tertiary: #636363;
+  --kk-text-disabled: #808080;
+  --kk-control-bg: #eaeaea;
   --kk-ink-near-black: #0a0a0a;
   --kk-text-accent: #166443;
   --kk-text-danger: #aa263b;

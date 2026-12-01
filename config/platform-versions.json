@@ -1,6 +1,12 @@
 {
   "schemaVersion": 1,
-  "desktop": "2.1.89",
-  "web": "2.1.86",
-  "mobile": "2.1.46"
+  "channel": "dev",
+  "released": {
+    "desktop": "2.1.42",
+    "web": "2.1.42",
+    "mobile": "2.1.42"
+  },
+  "desktop": "2.1.43",
+  "web": "2.1.43",
+  "mobile": "2.1.43"
 }

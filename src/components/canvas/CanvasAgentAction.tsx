@@ -6,15 +6,17 @@ export default function CanvasAgentAction({
   id,
   pencilNode,
   kind,
+  isTextFile,
 }: {
   id: string;
   pencilNode: string;
   kind: string;
+  isTextFile?: boolean;
 }) {
   const command = useContext(CanvasImageCommandContext);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
-  const supported = kind === "image" || kind === "text";
+  const supported = kind === "image" || kind === "text" || isTextFile;
   return (
     <button
       type="button"
@@ -27,7 +29,9 @@ export default function CanvasAgentAction({
         feedback ||
         (supported
           ? "加入当前Agent草稿，不自动发送"
-          : "当前Agent附件仅支持图片；音视频附件尚未接入。")
+          : kind === "file"
+            ? "当前 Agent 支持加入 UTF-8 文本。"
+            : "当前Agent附件仅支持图片；音视频附件尚未接入。")
       }
       onClick={() => {
         if (!command?.addToAgent) return;

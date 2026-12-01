@@ -314,7 +314,6 @@
   margin-top: 16px;
 }
 .reference-composer.creation-composer.canvas-composer-screen {
-  top: auto;
   padding: var(--kk-workspace-row-gap);
   gap: var(--kk-workspace-gap);
   min-height: min(

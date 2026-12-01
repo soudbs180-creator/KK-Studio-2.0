@@ -51,7 +51,12 @@ export function useAssetArchive(
           return [
             ...current,
             ...stored
-              .filter((asset) => !existing.has(asset.assetId))
+              .filter(
+                (asset) =>
+                  !existing.has(asset.assetId) &&
+                  asset.mime !== "application/pdf" &&
+                  asset.mime !== "text/plain",
+              )
               .map((asset, index) => ({
                 id: asset.assetId,
                 name:

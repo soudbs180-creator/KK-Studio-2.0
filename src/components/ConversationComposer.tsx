@@ -3,9 +3,33 @@ import {
   useState,
   useEffect,
   useRef,
+  useSyncExternalStore,
   type RefObject,
   type ReactNode,
 } from "react";
+
+function useCompactChatComposer() {
+  return useSyncExternalStore(
+    (onStoreChange) => {
+      const media = window.matchMedia("(max-width: 47.9375rem)");
+      const observer = new MutationObserver(onStoreChange);
+      observer.observe(document.body, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+      media.addEventListener("change", onStoreChange);
+      return () => {
+        media.removeEventListener("change", onStoreChange);
+        observer.disconnect();
+      };
+    },
+    () =>
+      window.matchMedia("(max-width: 47.9375rem)").matches &&
+      Boolean(document.querySelector(".workspace.chat-mobile")),
+    () => false,
+  );
+}
 import StartAttachmentList from "./StartAttachmentList";
 import TokenizedComposerInput from "./composer/TokenizedComposerInput.tsx";
 import type { CanvasReferenceSlot } from "../domain/canvasItems.ts";
@@ -32,6 +56,8 @@ export default function ConversationComposer({
   fileInput,
   onAddFiles,
   readingFiles,
+  canvasReferencePicker,
+  referenceReplacement,
   onStatus,
   currentModel,
   renderModelControl,
@@ -63,6 +89,8 @@ export default function ConversationComposer({
   fileInput: RefObject<HTMLInputElement>;
   onAddFiles: (files: FileList | null) => void;
   readingFiles: number;
+  canvasReferencePicker?: ReactNode;
+  referenceReplacement?: { disabled: boolean; open: () => void };
   onStatus: (status: string) => void;
   currentModel?: string;
   renderModelControl?: (
@@ -85,7 +113,9 @@ export default function ConversationComposer({
 }) {
   const actionsRef = useRef<HTMLDivElement>(null);
   const modeMenuRef = useRef<HTMLDivElement>(null);
+  const compactChat = useCompactChatComposer();
   const {
+    addMenuOpen,
     modelMenuOpen,
     skillMenuOpen,
     pluginMenuOpen,
@@ -104,7 +134,9 @@ export default function ConversationComposer({
       ref={formRef}
       className="chat-composer composer-surface"
       data-chat-composer={variant}
-      data-pencil-node={variant === "agent" ? "cmpf_3z" : "Qq6DS"}
+      data-pencil-node={
+        compactChat ? "c27Fq7" : variant === "agent" ? "cmpf_3z" : "Qq6DS"
+      }
       onSubmit={async (e) => {
         e.preventDefault();
         if (
@@ -139,6 +171,7 @@ export default function ConversationComposer({
         onSubmit={() => formRef.current?.requestSubmit()}
         disabled={disabled}
         placeholder={placeholder}
+        setStatus={onStatus}
       />
       <StartAttachmentList
         attachments={composerDraft?.attachments ?? []}
@@ -156,6 +189,17 @@ export default function ConversationComposer({
         actionsRef={actionsRef}
         fileInput={fileInput}
         onAddFiles={onAddFiles}
+        attachmentMenu={
+          variant === "agent" || referenceReplacement
+            ? {
+                open: addMenuOpen,
+                toggle: () => toggleMenu("add"),
+                close: closeMenus,
+                canvasReferencePicker,
+                referenceReplacement,
+              }
+            : undefined
+        }
         composerDraft={composerDraft}
         submitting={isSubmitting}
         submitDisabled={Boolean(disabled || submitDisabled || !input.trim())}
