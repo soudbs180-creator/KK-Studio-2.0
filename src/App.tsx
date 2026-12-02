@@ -59,6 +59,7 @@ export default function App() {
         >
           {isTauri() && (
             <TopBar
+              compact={sidebar.compact}
               onOpen={open}
               onToggleSidebar={sidebar.toggle}
               onToggleChat={() => open("chat")}

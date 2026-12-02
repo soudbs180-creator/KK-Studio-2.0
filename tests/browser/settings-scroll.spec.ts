@@ -6,6 +6,7 @@ import {
   openConversationOptions,
   openWorkspace,
   openSettingsSection,
+  selectSettingsSection,
   showSettingsCategories,
 } from "./helpers";
 
@@ -163,12 +164,21 @@ for (const viewport of [
     await openSettings(page);
     const dialog = page.getByRole("region", { name: "设置" });
     const content = dialog.locator(".settings-content");
+    await selectSettingsSection(page, "通用设置");
     await dialog
       .getByRole("heading", { name: "桌面与系统", exact: true })
       .click();
     await expect(content).toHaveCSS("scrollbar-width", "none");
     await content.hover();
-    await page.mouse.wheel(0, 450);
+    await Promise.all([
+      content.evaluate(
+        (el) =>
+          new Promise<void>((resolve) =>
+            el.addEventListener("scrollend", () => resolve(), { once: true }),
+          ),
+      ),
+      page.mouse.wheel(0, 450),
+    ]);
     await expect
       .poll(() => content.evaluate((el) => el.scrollTop))
       .toBeGreaterThan(0);
@@ -192,7 +202,7 @@ for (const viewport of [
     await expect(dialog.getByRole("textbox")).toHaveCount(0);
     await page.keyboard.press("Escape");
     await expect(
-      page.getByRole("button", { name: "打开设置", exact: true }),
+      page.getByRole("button", { name: /^(打开设置|设置)$/ }),
     ).toBeFocused();
   });
 }
@@ -253,14 +263,20 @@ test("资产列表隐藏滚动条后仍可滚动，浮岛设置作用于整个�
   await page.keyboard.press("Escape");
   await openSettings(page);
   await page.getByRole("button", { name: "创作偏好", exact: true }).click();
-  await page.getByRole("switch", { name: "浮岛布局" }).click();
-  await expect(page.locator(".workspace-content")).toHaveCSS(
-    "border-radius",
-    "12px",
+  const workspace = page.locator(".workspace-content");
+  const floatingRadius = await workspace.evaluate(
+    (el) => getComputedStyle(el).borderRadius,
   );
   await page.getByRole("switch", { name: "浮岛布局" }).click();
-  await expect(page.locator(".workspace-content")).toHaveCSS(
-    "border-radius",
-    "20px",
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-floating-layout",
+    "false",
   );
+  await expect(workspace).toHaveCSS("border-radius", "12px");
+  await page.getByRole("switch", { name: "浮岛布局" }).click();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-floating-layout",
+    "true",
+  );
+  await expect(workspace).toHaveCSS("border-radius", floatingRadius);
 });

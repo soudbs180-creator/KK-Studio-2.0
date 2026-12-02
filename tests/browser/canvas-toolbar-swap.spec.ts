@@ -101,7 +101,7 @@ test("the replacement toolbar uses the same actions and retains host state", asy
     .getByRole("button", { name: "展开画布工具", exact: true })
     .click();
   await original
-    .getByRole("menuitemradio", { name: "小手工具", exact: true })
+    .getByRole("menuitemradio", { name: "抓手工具", exact: true })
     .click();
   await original.getByRole("button", { name: "资源管理", exact: true }).click();
 
@@ -156,11 +156,11 @@ for (const viewport of [
     await toolToggle.focus();
     await page.keyboard.press("Enter");
     const select = page.getByRole("menuitemradio", {
-      name: "移动工具",
+      name: "选择工具",
       exact: true,
     });
     const hand = page.getByRole("menuitemradio", {
-      name: "小手工具",
+      name: "抓手工具",
       exact: true,
     });
     await expect(select).toBeFocused();

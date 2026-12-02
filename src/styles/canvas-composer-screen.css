@@ -1,5 +1,6 @@
 /* Pen cmpf_1 / cmpf_2h: keep the node-owned editor outside the zoomed stage. */
 .canvas-composer-screen.creation-composer {
+  --canvas-expanded-text-height: calc(8 * var(--kk-line-body));
   position: absolute;
   inset: var(--canvas-screen-anchor-top, auto) auto
     var(
@@ -62,7 +63,7 @@
         var(--kk-canvas-screen-editor-min-height) +
         var(--kk-canvas-screen-editor-text-height)
     ),
-    calc(8 * var(--kk-line-body))
+    var(--canvas-expanded-text-height)
   );
 }
 .canvas-composer-screen.video-composer .tokenized-composer-wrapper {
@@ -70,7 +71,7 @@
   overflow-y: auto;
 }
 .canvas-composer-screen.video-composer.expanded .tokenized-composer-wrapper {
-  flex-basis: calc(8 * var(--kk-line-body));
+  flex-basis: var(--canvas-expanded-text-height);
 }
 .canvas-composer-screen.video-composer.expanded
   .tokenized-composer-wrapper

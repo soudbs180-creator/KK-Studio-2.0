@@ -18,6 +18,49 @@ import {
 
 export const touchTest = test.extend({ hasTouch: true });
 
+/** Exercise desktop chrome with browser-local project fixtures and no native windows. */
+export async function useDesktopChrome(page: Page): Promise<void> {
+  await page.addInitScript((key) => {
+    let callbackId = 0;
+    Object.assign(window, {
+      isTauri: true,
+      __TAURI_INTERNALS__: {
+        metadata: {
+          currentWindow: { label: "main" },
+          currentWebview: { label: "main" },
+        },
+        transformCallback: () => ++callbackId,
+        unregisterCallback: () => undefined,
+        invoke: async (command: string, args: { snapshot?: unknown }) => {
+          switch (command) {
+            case "read_creation_snapshot": {
+              const raw = localStorage.getItem(key);
+              return raw
+                ? { status: "loaded", snapshot: JSON.parse(raw) }
+                : { status: "missing", snapshot: null };
+            }
+            case "write_creation_snapshot":
+              localStorage.setItem(key, JSON.stringify(args.snapshot));
+              return;
+            case "plugin:event|listen":
+              return ++callbackId;
+            case "plugin:event|unlisten":
+              return;
+            case "plugin:window|is_maximized":
+            case "desktop_update_enabled":
+              return false;
+            case "list_library_files":
+              return [];
+            default:
+              throw new Error(`Unsupported layout fixture IPC: ${command}`);
+          }
+        },
+      },
+      __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener: () => undefined },
+    });
+  }, CREATION_STORAGE_KEY);
+}
+
 export async function openWorkspace(
   page: Page,
   chats?: Record<string, ChatItem>,

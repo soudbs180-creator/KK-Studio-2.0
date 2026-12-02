@@ -1,6 +1,6 @@
 import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test } from "@playwright/test";
-import { openSettings, openWorkspace } from "./helpers";
+import { openSettings, openWorkspace, selectSettingsSection } from "./helpers";
 
 test("插件分组：添加菜单列出内置插件，创建后按 plugin 变体渲染", async ({
   page,
@@ -90,10 +90,7 @@ test("手机延迟插件启用可停止等待并恢复导航，迟到模块不�
   await page.goto("/");
   await openSettings(page);
   const dialog = page.getByRole("region", { name: "设置", exact: true });
-  await dialog
-    .getByRole("button", { name: "返回设置分类", exact: true })
-    .click();
-  await dialog.getByRole("button", { name: "扩展与工具", exact: true }).click();
+  await selectSettingsSection(page, "扩展与工具");
   await dialog.getByRole("button", { name: "管理插件", exact: true }).click();
   const toggle = dialog.getByRole("switch", {
     name: "启用 Cancel fixture",

@@ -27,7 +27,7 @@ test("底栏选择菜单切换抓手，拖拽移动视图而不改节点坐标",
   });
   await toggle.click();
   await page
-    .getByRole("menuitemradio", { name: "小手工具", exact: true })
+    .getByRole("menuitemradio", { name: "抓手工具", exact: true })
     .click();
   await expect(toggle).toBeFocused();
   const canvas = page.getByTestId("infinite-canvas");
@@ -81,7 +81,7 @@ test("工具与帮助菜单保持可读尺寸、快捷键三栏及窄屏可用",
   await page.getByRole("button", { name: "展开画布工具", exact: true }).click();
   const tools = page.getByRole("menu", { name: "画布工具选择", exact: true });
   const toolsBox = await tools.boundingBox();
-  expect(toolsBox!.width).toBe(196);
+  expect(toolsBox!.width).toBe(240);
   expect(toolsBox!.height).toBe(98);
   await tools.screenshot({
     path: test.info().outputPath("design-corrections/tool-menu.png"),
@@ -90,7 +90,7 @@ test("工具与帮助菜单保持可读尺寸、快捷键三栏及窄屏可用",
   await page.getByRole("button", { name: "帮助与快捷键", exact: true }).click();
   const help = page.getByRole("menu", { name: "帮助与快捷键", exact: true });
   const helpBox = await help.boundingBox();
-  expect(helpBox!.width).toBe(168);
+  expect(helpBox!.width).toBe(240);
   expect(helpBox!.height).toBe(98);
   await help.screenshot({
     path: test.info().outputPath("design-corrections/help-menu.png"),

@@ -172,6 +172,10 @@
     padding-top: 0;
   }
 
+  .pen-update-page .settings-row-control {
+    min-width: max-content;
+  }
+
   .app[data-host="web"]
     .workspace-panel
     .settings-appearance

@@ -914,7 +914,7 @@ test("开始创作与工作台的模型入口都定位到模型接入设置", as
   ).toHaveAttribute("aria-current", "page");
 });
 
-test("扩展页面状态说明不覆盖副标题", async ({ page }) => {
+test("扩展页面状态说明不覆盖分类导航", async ({ page }) => {
   await page.goto("/");
   for (const name of ["扩展"]) {
     await page
@@ -926,16 +926,13 @@ test("扩展页面状态说明不覆盖副标题", async ({ page }) => {
       await row.locator("summary").click();
       await row.getByRole("button", { name: "停用", exact: true }).click();
     }
-    const header = page.locator(".catalog-page-header");
-    const subtitle = header.locator("p");
+    const tabs = page.getByRole("tablist", { name: "扩展分类", exact: true });
     const status = page.locator(".catalog-page-status").first();
-    const subtitleBox = await subtitle.boundingBox();
+    const tabsBox = await tabs.boundingBox();
     const statusBox = await status.boundingBox();
-    expect(subtitleBox).not.toBeNull();
+    expect(tabsBox).not.toBeNull();
     expect(statusBox).not.toBeNull();
-    expect(statusBox!.y).toBeGreaterThanOrEqual(
-      subtitleBox!.y + subtitleBox!.height,
-    );
+    expect(statusBox!.y).toBeGreaterThanOrEqual(tabsBox!.y + tabsBox!.height);
   }
 });
 

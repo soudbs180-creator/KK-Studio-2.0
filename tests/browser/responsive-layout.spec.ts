@@ -4,7 +4,9 @@ import {
   openConversationOptions,
   expandSidebar,
   openWorkspace,
+  openSettingsSection,
   showCanvasNavigation,
+  useDesktopChrome,
 } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
@@ -52,7 +54,7 @@ test("phone uses the full content width and centers every navigation icon", asyn
   expect(navBox.y).toBeGreaterThan(740);
   for (const button of await nav.getByRole("button").all()) {
     const b = (await button.boundingBox())!;
-    const icon = (await button.locator(".sidebar-icon").boundingBox())!;
+    const icon = (await button.locator(".ui-icon").boundingBox())!;
     expect(Math.abs(icon.x + icon.width / 2 - b.x - b.width / 2)).toBeLessThan(
       1,
     );
@@ -61,9 +63,10 @@ test("phone uses the full content width and centers every navigation icon", asyn
 });
 
 for (const height of [844, 480]) {
-  test(`phone application menu stays inside the viewport at 390x${height}`, async ({
+  test(`compact desktop application menu stays inside the viewport at 390x${height}`, async ({
     page,
   }) => {
+    await useDesktopChrome(page);
     await page.setViewportSize({ width: 390, height });
     await page.goto("/");
     const trigger = page.getByRole("button", {
@@ -103,9 +106,10 @@ for (const height of [844, 480]) {
     await expect(trigger).toBeFocused();
   });
 
-  test(`phone application menu stays above workspace controls at 390x${height}`, async ({
+  test(`compact desktop application menu stays above workspace controls at 390x${height}`, async ({
     page,
   }) => {
+    await useDesktopChrome(page);
     await page.setViewportSize({ width: 390, height });
     await openWorkspace(page);
     await showCanvasNavigation(page);
@@ -174,7 +178,7 @@ for (const [width, height] of [
       });
       for (const [name, heading] of [
         ["项目库", "项目库"],
-        ["扩展", "扩展"],
+        width < 768 ? ["资产", "资产管理"] : ["扩展", "扩展"],
       ]) {
         await page
           .getByRole("navigation", { name: "主导航" })
@@ -258,6 +262,7 @@ for (const [width, height] of [
 test("crossing phone, tablet and desktop preserves drafts and clears invisible menus", async ({
   page,
 }) => {
+  await useDesktopChrome(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const draft = page.locator(".start-composer textarea");
@@ -267,8 +272,10 @@ test("crossing phone, tablet and desktop preserves drafts and clears invisible m
   for (const width of [1201, 1200, 834, 768, 767, 390, 844, 390, 1440]) {
     await page.setViewportSize({ width, height: width === 844 ? 390 : 900 });
     await expect(draft).toHaveValue("横竖屏和断点切换不丢失");
-    await expect(page.locator(".sidebar")).toHaveClass(/is-collapsed/);
     if (width < 768) {
+      await expect(
+        page.getByRole("navigation", { name: "主导航" }),
+      ).toHaveClass(/compact-navigation/);
       const menu = page.getByRole("button", {
         name: "应用功能菜单",
         exact: true,
@@ -284,6 +291,8 @@ test("crossing phone, tablet and desktop preserves drafts and clears invisible m
       await menu.click();
       await page.keyboard.press("Escape");
       await expect(menu).toBeFocused();
+    } else {
+      await expect(page.locator(".sidebar")).toHaveClass(/is-collapsed/);
     }
   }
   await page.getByRole("button", { name: "文件", exact: true }).click();
@@ -392,7 +401,8 @@ for (const [width, height] of [
       expect(hit, selector).toBe(true);
     }
     await expect(draft).toHaveValue("短屏仍可编辑，不发送真实请求");
-    expect((await page.locator(".topbar").boundingBox())!.y).toBe(0);
+    await expect(page.locator(".app")).toHaveAttribute("data-host", "web");
+    await expect(page.locator(".topbar")).toHaveCount(0);
     await page.screenshot({
       path: test.info().outputPath(`${evidence}/${width}x${height}-chat.png`),
     });
@@ -400,7 +410,7 @@ for (const [width, height] of [
     await expect(panel).toBeVisible();
     await panel.getByRole("button", { name: "收起对话" }).click();
     await expect(panel).toBeHidden();
-    await page.getByRole("button", { name: "打开设置", exact: true }).click();
+    await openSettingsSection(page, "通用设置");
     const dialog = page.getByRole("region", { name: "设置", exact: true });
     await dialog
       .getByRole("radiogroup", { name: "主题外观" })
@@ -414,7 +424,7 @@ for (const [width, height] of [
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     await expect(
-      page.getByRole("button", { name: "打开设置", exact: true }),
+      page.getByRole("button", { name: /^(打开设置|设置)$/ }),
     ).toBeFocused();
   });
 }

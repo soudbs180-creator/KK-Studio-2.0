@@ -35,6 +35,12 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
     const clearance = parentPopover
       ? "--kk-home-nested-menu-clearance"
       : "--kk-home-menu-clearance";
+    const hero = home?.closest<HTMLElement>(".start-hero");
+    const resetSpace = () => {
+      home?.style.removeProperty(clearance);
+      hero?.style.removeProperty("min-height");
+    };
+    let closedHeight = hero?.offsetHeight ?? 0;
     const viewport = window.visualViewport;
     const place = () => {
       const panel = boundary.current?.closest(
@@ -119,8 +125,12 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
           Math.ceil(end - home.getBoundingClientRect().bottom),
         );
         const value = `${reserve}px`;
-        if (home.style.getPropertyValue(clearance) !== value)
+        if (home.style.getPropertyValue(clearance) !== value) {
           home.style.setProperty(clearance, value);
+          // Keep the hero's existing centering space when pushing the next section down.
+          if (hero)
+            hero.style.minHeight = reserve ? `${closedHeight + reserve}px` : "";
+        }
       }
     };
     const onScroll = (event: Event) => {
@@ -130,6 +140,8 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
       place();
     };
     const onViewportResize = () => {
+      resetSpace();
+      closedHeight = hero?.offsetHeight ?? 0;
       // Keep the active control reachable when pinch zoom or a keyboard shrinks the viewport.
       trigger.current?.scrollIntoView({
         block: "nearest",
@@ -144,14 +156,14 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
     if (boundary.current)
       observer.observe(boundary.current.closest("form") ?? boundary.current);
     if (trigger.current) observer.observe(trigger.current);
-    window.addEventListener("resize", place);
+    window.addEventListener("resize", onViewportResize);
     window.addEventListener("scroll", onScroll, true);
     viewport?.addEventListener("resize", onViewportResize);
     viewport?.addEventListener("scroll", place);
     return () => {
       observer.disconnect();
-      home?.style.removeProperty(clearance);
-      window.removeEventListener("resize", place);
+      resetSpace();
+      window.removeEventListener("resize", onViewportResize);
       window.removeEventListener("scroll", onScroll, true);
       viewport?.removeEventListener("resize", onViewportResize);
       viewport?.removeEventListener("scroll", place);

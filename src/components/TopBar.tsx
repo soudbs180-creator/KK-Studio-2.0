@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useDismissible } from "./useDismissible";
 import { appPlatform } from "../runtime/appInfo";
 import { isTauri } from "@tauri-apps/api/core";
@@ -8,6 +8,7 @@ import UiIcon from "./UiIcon";
 import { useHiddenControlFocus } from "./useHiddenControlFocus";
 import { ExtensionSlot } from "../features/extensions/index.ts";
 export default function TopBar({
+  compact,
   onOpen,
   onToggleSidebar,
   onToggleChat,
@@ -20,6 +21,7 @@ export default function TopBar({
   onUndo,
   onRedo,
 }: {
+  compact: boolean;
   onOpen: (view: string) => void;
   onToggleSidebar: () => void;
   onToggleChat: () => void;
@@ -50,15 +52,16 @@ export default function TopBar({
           null)
         : (navRef.current?.querySelector<HTMLButtonElement>("button") ?? null),
   );
+  // The replacement search control mounts with the sidebar at the new breakpoint.
+  useLayoutEffect(restoreHiddenFocus, [compact, restoreHiddenFocus]);
   useEffect(() => {
     const media = matchMedia("(max-width: 767px)");
     const change = (): void => {
-      restoreHiddenFocus();
       if (media.matches) setMenu("");
     };
     media.addEventListener("change", change);
     return () => media.removeEventListener("change", change);
-  }, [restoreHiddenFocus]);
+  }, []);
   useDismissible(menu !== "", navRef, () => setMenu(""), triggerRef);
   const entries: Record<
     string,

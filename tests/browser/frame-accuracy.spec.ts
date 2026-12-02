@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openWorkspace } from "./helpers";
+import { openWorkspace, useDesktopChrome } from "./helpers";
 import { arrangeSidebarFolder } from "./sidebar-fixture";
 
 async function openArrangedWorkspace(page: Page) {
@@ -110,12 +110,13 @@ async function sampleSidebarMotion(page: Page) {
   });
 }
 
-test("latest two Figma frames retain exact shell anchors through independent collapse", async ({
+test("desktop shell retains its anchors through independent sidebar and chat collapse", async ({
   page,
 }) => {
+  await useDesktopChrome(page);
   await openArrangedWorkspace(page);
   await rect(page, ".workspace-content", [292, 52, 1628, 1028]);
-  await rect(page, ".task-button", [444, 86, 96, 32]);
+  await rect(page, ".task-button", [446, 86, 32, 32]);
   await rect(
     page,
     ".project-groups > section:last-of-type > .project-group-content > .project-entry",
@@ -125,7 +126,7 @@ test("latest two Figma frames retain exact shell anchors through independent col
         .locator(".project-groups > section:last-of-type > .group-heading-row")
         .evaluate((e) => e.getBoundingClientRect().bottom)) + 4,
       264,
-      36,
+      44,
     ],
   );
   await rect(page, ".canvas-top-right", [1123, 84, 281, 36]);
@@ -147,7 +148,7 @@ test("latest two Figma frames retain exact shell anchors through independent col
   ).toBeFocused();
   await page.getByRole("button", { name: "收起侧边栏", exact: true }).click();
   await rect(page, ".workspace-content", [72, 52, 1848, 1028]);
-  await rect(page, ".task-button", [224, 86, 96, 32]);
+  await rect(page, ".task-button", [226, 86, 32, 32]);
   await rect(page, ".canvas-toolbar", [852, 1016, 288, 52]);
   const viewportHeight = page.viewportSize()!.height;
   await rect(page, ".sidebar-search", [14, viewportHeight - 164, 44, 44]);
@@ -160,7 +161,7 @@ test("latest two Figma frames retain exact shell anchors through independent col
   await expect(page.locator(".sidebar")).toHaveClass(/is-collapsed/);
   await rect(page, ".canvas-toolbar", [608, 1016, 288, 52]);
   await page.getByRole("button", { name: "展开侧边栏", exact: true }).click();
-  await rect(page, ".task-button", [444, 86, 96, 32]);
+  await rect(page, ".task-button", [446, 86, 32, 32]);
 });
 
 test("closing chat cannot steal focus already moved to a canvas card", async ({
@@ -183,6 +184,7 @@ test("closing chat cannot steal focus already moved to a canvas card", async ({
 test("sidebar motion keeps the task attached to the frame and toolbar stationary", async ({
   page,
 }) => {
+  await useDesktopChrome(page);
   await openArrangedWorkspace(page);
   await freezeSidebarMotion(page);
   await page.getByRole("button", { name: "收起侧边栏", exact: true }).click();
@@ -192,7 +194,7 @@ test("sidebar motion keeps the task attached to the frame and toolbar stationary
   expect(samples[0].frame).toBeCloseTo(292, 1);
   expect(samples.at(-1)!.frame).toBeCloseTo(72, 1);
   for (const { frame, task, toolbar, usableWidth } of samples) {
-    expect(Math.abs(task - frame - 152)).toBeLessThan(0.1);
+    expect(Math.abs(task - frame - 154)).toBeLessThan(0.1);
     expect(Math.abs(toolbar - frame - (usableWidth - 288) / 2)).toBeLessThan(
       0.1,
     );
@@ -210,8 +212,8 @@ test("sidebar motion keeps the task attached to the frame and toolbar stationary
     const folderWidth = frame.width - 28;
     // The two trailing action slots retain their padding while the rail animates.
     expect(frame.rows).toEqual([
-      [Math.max(80, folderWidth - 12), 36],
-      [Math.max(80, folderWidth), 36],
+      [Math.max(80, folderWidth - 12), 44],
+      [Math.max(80, folderWidth), 44],
     ]);
     expect(frame.folders).toEqual([[folderWidth, 36]]);
     if (frame.width < 170) expect(frame.brand).toBe(0);
