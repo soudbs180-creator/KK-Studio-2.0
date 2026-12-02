@@ -21,6 +21,7 @@ export default function CatalogPageHeader({
   onImport,
   onError,
   onOpenTutorial,
+  canCreateProject,
 }: {
   view: "projects" | "skills" | "comfyui";
   meta: CatalogHeaderMeta;
@@ -29,6 +30,7 @@ export default function CatalogPageHeader({
   onImport: (workflow: WorkflowRecord, nodeCount: number) => void;
   onError: (message: string) => void;
   onOpenTutorial: () => void;
+  canCreateProject: boolean;
 }) {
   return (
     <header className="catalog-page-header">
@@ -43,6 +45,8 @@ export default function CatalogPageHeader({
               heightTier="32px"
               variant="primary"
               isPill
+              disabled={!canCreateProject}
+              title={canCreateProject ? undefined : "项目存储尚未就绪"}
               onClick={() => onOpen("new-project")}
             >
               {meta.primary}

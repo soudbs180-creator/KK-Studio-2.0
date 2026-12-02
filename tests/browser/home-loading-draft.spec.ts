@@ -123,9 +123,11 @@ test("首页初读期间显式输入和默认选项保留，未修改的已存�
   await page
     .locator('.start-composer input[type="file"]')
     .setInputFiles("public/fixtures/demo/blue-hour.png");
-  await expect(page.getByLabel("已添加的参考素材")).toContainText(
-    "blue-hour.png",
-  );
+  await expect(
+    page
+      .getByLabel("已添加的参考素材")
+      .getByRole("button", { name: "移除素材 blue-hour.png", exact: true }),
+  ).toBeVisible();
   await release(page);
   await expect(page.getByLabel("创作提示词")).toHaveValue("读取期间正在输入");
   await expect(
@@ -185,4 +187,21 @@ test("首页没有用户编辑时，启动默认值不能覆盖保存的数量�
     CREATION_STORAGE_KEY,
   );
   expect(stored.homeDraft).toEqual(saved.homeDraft);
+});
+
+test("项目首次读取完成后才能新建，已有首页草稿可恢复", async ({ page }) => {
+  const saved = await pendingBoot(page);
+  await page.getByRole("button", { name: "项目库", exact: true }).click();
+  const create = page.getByRole("button", { name: "新建项目", exact: true });
+  await expect(create).toBeDisabled();
+  await release(page);
+  await expect(create).toBeEnabled();
+  await create.click();
+  await expect(page.getByRole("region", { name: "无限画布" })).toBeVisible();
+  await expect
+    .poll(async () => (await durableSnapshot(page)).projects.length)
+    .toBe(1);
+  expect((await durableSnapshot(page)).homeDraft.prompt).toBe(
+    saved.homeDraft.prompt,
+  );
 });

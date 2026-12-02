@@ -133,6 +133,7 @@ export default function LibraryPage({
       aria-label={meta.title}
     >
       <CatalogPageHeader
+        canCreateProject={Boolean(projectActions?.canEdit)}
         view={view}
         meta={meta}
         onOpen={onOpen}
