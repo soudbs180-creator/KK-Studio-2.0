@@ -2443,6 +2443,7 @@ fn main() {
             provider_models_cancel,
             provider_models_release,
             provider_models_fetch,
+            task_host::vision::provider_vision_caption,
             provider_billing_read,
             provider_public_pricing,
             provider_network_preferences,

@@ -11,6 +11,8 @@
 
 首页创建项目时从归档原件读取 CSV 或 XLSX。附产品参考图时，能力组合解析需求、约束不可见视角并编译首图构图。连续 A+ 模块在同一母画布规划，画布保留构图卡。供应商任务绑定母图构图节点，收到成品原图后按实际像素自动裁切归档。重新打开项目从原有任务回执恢复，主 Agent 可单独重试本地归档。
 
+桌面设置页可从 Microsoft Learn 发现三个工具，经原生确认执行文档搜索。FEAT-012 的通用 Agent 自动调用仍在验收中。Desktop 画布反推已用 12AI 实际分析归档母图，FEAT-045 的多阶段交付仍待验收。
+
 1. **必读**：涉及产品进度、能力是否可用、或改 FEAT/界面/网关链路时，先读本文件（再读目标 `MODULE.md`）。
 2. **必更 registry**：能力状态变更只改 `docs/features/features.registry.json` + 对应 `feat-*.md`（既有门禁）。
 3. **必刷快照**：改完 registry 后执行 `npm run features:write`（同时刷新功能看板与本文件进度块）；`features:check` / `lint` / `verify` 会拦过期快照。
@@ -87,6 +89,7 @@
 | FEAT-052 | 本地模型商店与统一网关路由 | PARTIAL（进行中） | backend |
 
 <!-- CONTROL-FLOW-PROGRESS:END -->
+
 
 
 

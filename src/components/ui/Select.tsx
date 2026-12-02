@@ -7,6 +7,7 @@ import React, {
   type AriaAttributes,
 } from "react";
 import UiIcon from "../UiIcon";
+import { useDismissible } from "../useDismissible";
 
 export interface SelectOption<T extends string | number = string> {
   value: T;
@@ -78,18 +79,7 @@ export function Select<T extends string | number = string>({
         ?.scrollIntoView({ block: "nearest" });
   }, [isOpen, activeIndex]);
 
-  useEffect(() => {
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, []);
+  useDismissible(isOpen, containerRef, () => setIsOpen(false));
 
   const handleSelect = (option: SelectOption<T>) => {
     if (option.disabled || disabled) return;

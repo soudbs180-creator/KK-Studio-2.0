@@ -3,6 +3,8 @@ import {
   resolveImageModelCapabilities,
 } from "../models/index.ts";
 import { z } from "zod";
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { withNativeProviderRequest } from "../../integrations/modelProvider.ts";
 import type { ProviderConnection } from "../../domain/providerConnections.ts";
 import {
   providerHeaders,
@@ -155,6 +157,29 @@ export async function requestReferenceVision(
     { explicitRetry: true },
   );
   try {
+    if (isTauri()) {
+      const reply = await withNativeProviderRequest(signal, (requestId) => {
+        validateScope?.();
+        reservation.assertCurrent();
+        return invoke<string>("provider_vision_caption", {
+          requestId,
+          request: {
+            connectionId: connection.id,
+            baseUrl: connection.baseUrl,
+            credentialRef: connection.credentialRef,
+            authMode: connection.authMode,
+            model: connection.model,
+            prompt,
+            json,
+            assetIds: [
+              asset.assetId,
+              ...references.map((item) => item.assetId),
+            ],
+          },
+        });
+      });
+      return { reply, asset, image };
+    }
     const key = await loadApiKey(connection.baseUrl, connection.credentialRef);
     signal.throwIfAborted();
     validateScope?.();

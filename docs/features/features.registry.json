@@ -174,7 +174,7 @@
     "area": "creation",
     "status": "PARTIAL",
     "card": "docs/features/feat-002-image-generation.md",
-    "summary": "自带 API Key 的浏览器提交门禁 + Desktop 原生 TaskHost；Codex 内置生图已有真实生产归档/恢复证据，BYOK逐家真实出图仍待验收。本轮469本地安全修复/完整verify与Native启动重开通过；精确connectionId/凭据绑定及12AI无持久receipt端口禁用，不等于真实逐家Provider或完整重启恢复完成。",
+    "summary": "Desktop 已用 12AI gpt-image-2.6-flare 从需求表和参考图生成母图，自动裁切入库并重启恢复；其它供应商、异步受理和成本仍待核验。",
     "entryPoints": [
       "图片节点生成按钮",
       "开始页/对话提交",
@@ -223,7 +223,7 @@
       "TASK-KK-UNIFIED-20261015",
       "TASK-AUDIT-REPAIR-20261017"
     ],
-    "updated": "2026-10-17",
+    "updated": "2026-12-02",
     "platforms": [
       "web",
       "desktop"
@@ -244,6 +244,10 @@
       {
         "platform": "desktop",
         "path": "docs/changes/2026-10-08-taskhost-native-lifecycle/verification.md"
+      },
+      {
+        "platform": "desktop",
+        "path": "docs/changes/2026-11-29-kvis-pen-converge/verification.md"
       }
     ]
   },
@@ -792,7 +796,7 @@
     "area": "intelligence",
     "status": "PARTIAL",
     "card": "docs/features/feat-012-mcp.md",
-    "summary": "通用 MCP 手动连接保留；KK 画布自动工具新增真实单/多/空选择和视口控制。通用第三方自动调用仍待独立验收。",
+    "summary": "Desktop 经协商连接 Microsoft Learn，发现 3 个工具，手动确认后取得文档检索结果。通用第三方 Agent 自动调用仍待验收。",
     "entryPoints": [
       "设置 › MCP 服务器 McpSettings",
       "McpServerCard"
@@ -830,7 +834,7 @@
       "TASK-222-ACTIONS-20261014",
       "TASK-223-ACTIONS-20261014"
     ],
-    "updated": "2026-10-14",
+    "updated": "2026-12-02",
     "platforms": [
       "web",
       "desktop"
@@ -855,6 +859,10 @@
       {
         "platform": "web",
         "path": "docs/changes/2026-10-14-action-usability-222/verification.md"
+      },
+      {
+        "platform": "desktop",
+        "path": "docs/changes/2026-11-29-kvis-pen-converge/verification.md"
       }
     ]
   },
@@ -1784,7 +1792,7 @@
     "area": "creation",
     "status": "PARTIAL",
     "card": "docs/features/feat-031-unified-task-state.md",
-    "summary": "四模态共用9态任务、幂等和未知受理防重；视频受理回执先保存、按原ID查询，音视频归档回写；供应商成本与真实服务验收保持开放。",
+    "summary": "四模态共用任务状态。Desktop 真实同步图像任务已核对原件归档、重启与中途退出后的本地恢复。音视频真实服务和计费回执仍待核验。",
     "entryPoints": [
       "任务工作台队列与批量矩阵",
       "任务审批成本估算显示"
@@ -1818,7 +1826,17 @@
       "BACKEND-MEDIA-001",
       "TASK-KK-UNIFIED-20261015"
     ],
-    "updated": "2026-11-04"
+    "updated": "2026-12-02",
+    "runtimeEvidence": [
+      {
+        "platform": "desktop",
+        "path": "docs/changes/2026-11-29-kvis-pen-converge/verification.md"
+      }
+    ],
+    "platforms": [
+      "web",
+      "desktop"
+    ]
   },
   {
     "id": "FEAT-032",
@@ -2221,7 +2239,7 @@
     "area": "intelligence",
     "status": "PARTIAL",
     "card": "docs/features/feat-045-reverse-prompt-flow.md",
-    "summary": "11-09 由 ph1-1.3 新建的画布反推提示词流程编排：reversePromptFlow.ts 提供流程状态机，vendor canvas-agent 的 schemas.ts / mcp.ts 注册 canvas_create_reverse_prompt_flow 与 canvas_get_result 两个 MCP 工具；流程与工具契约有单测。真实视觉模型在线推理与真实出图链路未完成，按 PARTIAL 登记。本条使用新号 FEAT-045；代码 manifest 曾误用 FEAT-039，处置见 FEAT-046。",
+    "summary": "画布反推经原生供应商通道分析了已归档的 12AI 蓝杯母图，返回可读的中文摄影提示词。Agent 多阶段交付、迟到回执与多样本质量仍待核验。",
     "entryPoints": [
       "画布节点 → 反推提示词",
       "Agent / MCP 工具 canvas_create_reverse_prompt_flow"
@@ -2229,16 +2247,32 @@
     "code": [
       "src/features/agent/reversePromptFlow.ts",
       "vendor/canvas-agent/src/canvas/schemas.ts",
-      "vendor/canvas-agent/src/server/mcp.ts"
+      "vendor/canvas-agent/src/server/mcp.ts",
+      "src-tauri/src/task_host_vision.rs"
     ],
     "tests": [
       "tests/unit/reversePromptFlow.test.ts",
-      "tests/canvas-agent/reverse-prompt-tools.test.ts"
+      "tests/canvas-agent/reverse-prompt-tools.test.ts",
+      "tests/browser/reference-replacement.spec.ts"
     ],
     "tasks": [
       "TASK-FEAT-045-20261109"
     ],
-    "updated": "2026-11-09"
+    "updated": "2026-12-02",
+    "runtimeEvidence": [
+      {
+        "platform": "desktop",
+        "path": "docs/changes/2026-11-29-kvis-pen-converge/verification.md"
+      },
+      {
+        "platform": "web",
+        "path": "docs/changes/2026-11-29-kvis-pen-converge/verification.md"
+      }
+    ],
+    "platforms": [
+      "web",
+      "desktop"
+    ]
   },
   {
     "id": "FEAT-046",

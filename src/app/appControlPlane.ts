@@ -353,10 +353,13 @@ export function createAppControlPlane(options: AppControlPlaneOptions) {
                 connection,
                 prompt,
                 signal,
+                false,
+                [],
+                verifyScope,
               )
             ).reply,
         },
-        { signal },
+        { signal, timeoutMs: 60_000 },
       );
       verifyScope();
       if (result.fellBack) throw new Error("视觉连接未返回图像分析结果。");

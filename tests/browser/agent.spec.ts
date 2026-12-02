@@ -8,10 +8,7 @@ import {
   showCanvasNavigation,
   selectSettingsSection,
 } from "./helpers";
-import {
-  CREATION_STORAGE_KEY,
-  type CreationSnapshot,
-} from "../../src/features/creation/model";
+import type { CreationSnapshot } from "../../src/features/creation/model";
 import { step, visualPlan } from "../support/kvisPlanFixture";
 const productionOrigin = "http://127.0.0.1:1423";
 const png =
@@ -560,34 +557,17 @@ async function approveCanvasPlan(page: Page) {
 }
 
 async function project(page: Page, modelAllowlist?: string[]) {
-  await openSeededProject(page);
+  await openSeededProject(page, undefined, undefined, modelAllowlist);
   if (modelAllowlist === undefined) return;
-  await page.evaluate(
-    ({ key, allowed }) => {
-      const snapshot = JSON.parse(localStorage.getItem(key)!);
-      const current = snapshot.projects.find(
-        (item: { id: string }) => item.id === snapshot.activeProjectId,
-      );
-      current.chats[current.activeChatId].modelAllowlist = allowed;
-      snapshot.revision = Math.max(snapshot.revision + 1, Date.now());
-      localStorage.setItem(key, JSON.stringify(snapshot));
-    },
-    { key: CREATION_STORAGE_KEY, allowed: modelAllowlist },
-  );
-  await page.reload();
-  await page.getByRole("button", { name: "项目库", exact: true }).click();
-  await page
-    .locator(".project-library-card")
-    .filter({ hasText: "Agent 验证项目" })
-    .click();
-  await expect(page.getByLabel("执行方式")).toBeAttached();
   await expect
     .poll(async () => {
       const snapshot = await readCanvasSnapshot(page);
-      const current = snapshot.projects.find(
+      const current = snapshot?.projects.find(
         (item) => item.id === snapshot.activeProjectId,
-      )!;
-      return current.chats![current.activeChatId!].modelAllowlist;
+      );
+      return current?.activeChatId
+        ? current.chats?.[current.activeChatId]?.modelAllowlist
+        : undefined;
     })
     .toEqual(modelAllowlist);
 }

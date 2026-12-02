@@ -3,6 +3,10 @@ import { appVersion } from "../../runtime/appInfo.ts";
 import type { ModelSpaceProfile } from "../models/index.ts";
 
 const LEGACY_MCP_PROTOCOL_VERSION = "2025-11-25";
+const LEGACY_MCP_VERSIONS = new Set([
+  LEGACY_MCP_PROTOCOL_VERSION,
+  "2025-06-18",
+]);
 const MODERN_MCP_PROTOCOL_VERSION = "2026-07-28";
 const MCP_CLIENT_NAME = "kk-studio";
 const MCP_CLIENT_VERSION = appVersion;
@@ -148,7 +152,9 @@ function requiresLegacyHandshake(error?: RpcResponse["error"]): boolean {
   );
   return (
     versions?.[1] === MODERN_MCP_PROTOCOL_VERSION &&
-    versions[2].split(/,\s*/).includes(LEGACY_MCP_PROTOCOL_VERSION)
+    versions[2]
+      .split(/,\s*/)
+      .some((version) => LEGACY_MCP_VERSIONS.has(version))
   );
 }
 
@@ -257,6 +263,7 @@ export class McpHttpClient {
   private readonly timeoutMs: number;
   private sessionId: string | undefined;
   private activeProtocol: McpProtocol | undefined;
+  private legacyVersion = LEGACY_MCP_PROTOCOL_VERSION;
   private connected = false;
   private tools: McpTool[] = [];
 
@@ -295,7 +302,7 @@ export class McpHttpClient {
         headers["MCP-Protocol-Version"] =
           protocol === "modern"
             ? MODERN_MCP_PROTOCOL_VERSION
-            : LEGACY_MCP_PROTOCOL_VERSION;
+            : this.legacyVersion;
       if (protocol === "legacy" && this.sessionId)
         headers["MCP-Session-Id"] = this.sessionId;
       const response = await fetch(this.server.endpoint, {
@@ -471,12 +478,14 @@ export class McpHttpClient {
     const result = initialize.rpc?.result;
     if (!result || typeof result !== "object")
       throw new Error("MCP 初始化没有返回服务器信息。");
+    const { protocolVersion } = result as { protocolVersion?: unknown };
     if (
-      (result as { protocolVersion?: unknown }).protocolVersion !==
-      LEGACY_MCP_PROTOCOL_VERSION
+      typeof protocolVersion !== "string" ||
+      !LEGACY_MCP_VERSIONS.has(protocolVersion)
     )
       throw new Error("MCP 服务器返回了不受支持的协议版本。");
 
+    this.legacyVersion = protocolVersion;
     const initialized = await this.post(
       { jsonrpc: "2.0", method: "notifications/initialized", params: {} },
       "legacy",
@@ -522,6 +531,8 @@ export class McpHttpClient {
   async disconnect(signal?: AbortSignal): Promise<void> {
     const sessionId = this.sessionId;
     const protocol = this.activeProtocol;
+    const version = this.legacyVersion;
+    this.legacyVersion = LEGACY_MCP_PROTOCOL_VERSION;
     this.connected = false;
     this.sessionId = undefined;
     this.activeProtocol = undefined;
@@ -534,7 +545,7 @@ export class McpHttpClient {
           headers: {
             Accept: "application/json",
             "MCP-Session-Id": sessionId,
-            "MCP-Protocol-Version": LEGACY_MCP_PROTOCOL_VERSION,
+            "MCP-Protocol-Version": version,
           },
           credentials: "omit",
           redirect: "error",

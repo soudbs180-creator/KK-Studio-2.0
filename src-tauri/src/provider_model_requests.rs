@@ -130,12 +130,22 @@ impl ModelRequest<'_> {
         self,
         future: impl Future<Output = Result<T, String>>,
     ) -> Result<T, String> {
+        self.run_with_timeout(DISCOVERY_TIMEOUT, "models: 模型列表读取超时", future)
+            .await
+    }
+
+    pub(crate) async fn run_with_timeout<T>(
+        self,
+        timeout: Duration,
+        timeout_message: &str,
+        future: impl Future<Output = Result<T, String>>,
+    ) -> Result<T, String> {
         let mut cancellation = self.cancellation.subscribe();
         let result = tokio::select! {
             biased;
             _ = cancellation.wait_for(|cancelled| *cancelled) => Err(CANCELLED.into()),
-            result = tokio::time::timeout(DISCOVERY_TIMEOUT, future) => {
-                result.map_err(|_| "models: 模型列表读取超时".to_string())?
+            result = tokio::time::timeout(timeout, future) => {
+                result.map_err(|_| timeout_message.to_owned())?
             }
         };
         drop(self);

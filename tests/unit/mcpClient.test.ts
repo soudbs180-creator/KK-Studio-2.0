@@ -517,6 +517,51 @@ for (const discovery of [
   );
 }
 
+test("legacy sessions use the negotiated June version for notifications, tools and cleanup", async (t) => {
+  const version = "2025-06-18";
+  const requests: Array<[string, string | null]> = [];
+  t.mock.method(
+    globalThis,
+    "fetch",
+    async (_url: unknown, init: RequestInit) => {
+      const body = JSON.parse(String(init.body ?? "{}"));
+      const method = body.method ?? init.method;
+      requests.push([
+        method,
+        new Headers(init.headers).get("MCP-Protocol-Version"),
+      ]);
+      const reply = (result: unknown) =>
+        Response.json(
+          { jsonrpc: "2.0", id: body.id, result },
+          { headers: { "MCP-Session-Id": "test-session" } },
+        );
+      switch (method) {
+        case "initialize":
+          return reply({ protocolVersion: version });
+        case "tools/list":
+          return reply({
+            tools: [{ name: "lookup", inputSchema: { type: "object" } }],
+          });
+        case "tools/call":
+          return reply({ content: [] });
+        default:
+          return new Response(null, { status: 202 });
+      }
+    },
+  );
+  const client = new McpHttpClient(server, { protocolMode: "legacy" });
+  await client.connect();
+  await client.callTool("lookup", {}, true);
+  await client.disconnect();
+  assert.deepEqual(requests, [
+    ["initialize", null],
+    ["notifications/initialized", version],
+    ["tools/list", version],
+    ["tools/call", version],
+    ["DELETE", version],
+  ]);
+});
+
 test("MCP discovery authentication and service failures never masquerade as legacy support", async () => {
   const originalFetch = globalThis.fetch;
   for (const status of [400, 401, 403, 500]) {

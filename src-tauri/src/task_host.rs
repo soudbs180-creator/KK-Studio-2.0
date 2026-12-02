@@ -32,6 +32,8 @@ mod protocol_stream;
 mod provider;
 #[path = "task_host_text.rs"]
 mod text;
+#[path = "task_host_vision.rs"]
+pub(crate) mod vision;
 #[path = "task_host_token_usage.rs"]
 mod token_usage;
 use network::{Operation, OutboundProxy, Route};

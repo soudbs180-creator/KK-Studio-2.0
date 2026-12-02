@@ -2,8 +2,12 @@
 
 - 状态：PARTIAL
 - 领域：creation
-- 最近更新：2026-11-06
+- 最近更新：2026-12-02
 - 关联任务：TASK-TASKSTATE-001, TASK-TASKSTATE-002, BACKEND-MEDIA-001
+
+## 2026-12-02 桌面实测
+
+同一供应商任务保留原图和两个切片。已在原件落盘后中断本地切片并从恢复副本重开，按原任务和原件补齐切片。音视频供应商和逐笔成本仍待核验。 [桌面回执](../changes/2026-11-29-kvis-pen-converge/verification.md)
 
 ## 用户可见入口
 
@@ -22,7 +26,7 @@
 
 - 单测：`tests/unit/taskState.test.ts`、`tests/unit/taskRecovery.test.ts`；重试子任务的不确定状态传播有专门回归。
 - 浏览器回归：全量 388/388 通过，任务工作台覆盖未知状态、批量重试与审批流程。
-- Rust 测试 / 实机验收：无
+- 图像任务已核对 Rust 宿主、真实回执与 Desktop 重启，见本页 2026-12-02 实测。
 - 变更与验证证据：`docs/changes/2026-10-03-incomplete-tasks/verification.md`
 
 ## 当前能力

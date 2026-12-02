@@ -295,6 +295,7 @@ export async function openSeededProject(
   page: Page,
   chats?: Record<string, ChatItem>,
   tasks?: CreationTask[],
+  modelAllowlist?: string[],
 ): Promise<void> {
   await page.goto("/");
   const providerRaw = await page.evaluate(
@@ -315,6 +316,8 @@ export async function openSeededProject(
     base.chats = chats;
     base.activeChatId = Object.keys(chats)[0];
   }
+  if (modelAllowlist !== undefined)
+    base.chats![base.activeChatId!].modelAllowlist = modelAllowlist;
   const items = BASE_CANVAS_ITEMS.map((item) => ({
     ...item,
     model: item.kind === "image" ? model : item.model,

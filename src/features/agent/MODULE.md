@@ -4,13 +4,14 @@
 
 ## 定位
 
-Agent 后端唯一前端出口：Codex/Gemini/Google 连接、SSE 事件流、画布交付契约、编排与安全钩子，含 Router/Worker 与委派管线。
+Codex/Gemini/Google 连接、SSE、画布交付、Agent 编排与安全钩子。
 
 ## 对外接口
 
 - 连接与 API：`createAgentApi` / `agentEndpoint` / `AgentApiError`、`createAgentConnection` / 单例 `agentConnection`、`createAgentEventStream`、`createAgentHost`、`AGENT_PROTOCOL_VERSION` / `AGENT_DEFAULT_URL` / `AGENT_CONNECT_TIMEOUT_MS`。
 - 画布交付：`buildAgentSnapshot`、`applyAgentOpsToItems`、`assertCanvasDelivery` / `assertCanvasDeliveries`、`collectRecentOutputs`、`agentNodeTypeToKind`（agentCanvas.ts）；`AgentCanvasView`、`AgentOpTranslation`。
-- 附件与用量：`prepareAgentAttachments`、`MAX_AGENT_ATTACHMENTS` 等三项上限常量、`parseAgentUsage` / `isAgentQuotaExhausted`。
+- Desktop 视觉反推确认后从原件归档经原生代理发送。
+- 附件：`prepareAgentAttachments`、`MAX_AGENT_ATTACHMENTS` 等三项上限常量、`parseAgentUsage` / `isAgentQuotaExhausted`。
 - 编排：`createStageOrchestrator` / `createStageExecution` / `createConversationRewind`、`RouterWorkerEngine`、`WorkerSession`、`DelegationPipeline`、`ToolRegistry` / `UnifiedActionRegistry`、`AgentToolRuntime`、`SuperagentEngine`（自 `domain/superagent/engine.ts` 再导出）。
 - 安全与适配：`SecurityHookEngine` + 四类守卫（workspace escape / secret leak / destructive command / MCP stdio）；`geminiCliChat` / `geminiCliStatus`、`createGoogleAgentConnection` / `executeGoogleTool`。
 - W2：`evaluateSingleReference` / `buildMultiReferenceMatrix` / `resolveConfirmedReferenceSelection` / `ReferenceVisionAnalyzerPort`（`referenceCritique.ts`）。
