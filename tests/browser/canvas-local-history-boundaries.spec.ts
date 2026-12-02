@@ -154,7 +154,9 @@ for (const width of [390, 1920]) {
         );
         expect(restored.canvas.edges).toEqual(finished.canvas.edges);
         await expect(
-          page.locator('.demo-result-node[data-generation-state="pending"]'),
+          page.locator(
+            'article.canvas-media-card[data-generation-state="pending"]',
+          ),
         ).toHaveCount(0);
         await page.reload();
         await page.getByRole("button", { name: "项目库", exact: true }).click();

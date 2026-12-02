@@ -99,12 +99,20 @@
 }
 /* Menus stay in this scrolling shell so their actions cannot be clipped. */
 .canvas-composer-screen
-  .control-anchor:has(.kk-model-menu, .node-popover, .generation-count-panel) {
+  .control-anchor:has(
+    .kk-model-menu,
+    .node-popover,
+    .generation-count-panel,
+    .director-console
+  ) {
   flex-basis: 100%;
 }
 .canvas-composer-screen .kk-model-menu,
 .canvas-composer-screen .node-popover,
-.canvas-composer-screen .generation-count-panel {
+.canvas-composer-screen .generation-count-panel,
+.canvas-composer-screen
+  .control-anchor
+  > .director-console:not([data-embedded]) {
   position: static;
   width: 100%;
   transform: none;

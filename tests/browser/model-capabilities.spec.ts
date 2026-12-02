@@ -22,9 +22,11 @@ for (const duplicate of [true, false]) {
       return route.fulfill({ json: { data: [{ b64_json: pixel }] } });
     });
     await configure(page);
-    const item = await node(page);
-    await item.getByRole("button", { name: "生成数量", exact: true }).click();
-    await item.getByRole("button", { name: "生成 1 个", exact: true }).click();
+    const { item, editor } = await node(page);
+    await editor.getByRole("button", { name: "生成数量", exact: true }).click();
+    await editor
+      .getByRole("button", { name: "生成 1 个", exact: true })
+      .click();
     const original = {
       name: "original.png",
       mimeType: "image/png",
@@ -72,15 +74,16 @@ for (const duplicate of [true, false]) {
     await page.locator(".project-library-card").first().click();
     await waitForConversationPanelSettled(page);
     await item.click();
-    await item
-      .locator('input[type="file"]')
-      .nth(1)
-      .setInputFiles(
-        duplicate ? original : "public/fixtures/demo/blue-hour.png",
-      );
-    await expect(item.locator(".composer-ref-thumb")).toHaveCount(
-      duplicate ? 1 : 2,
-    );
+    const chooser = page.waitForEvent("filechooser");
+    await editor
+      .getByRole("button", { name: "添加参考图片", exact: true })
+      .click();
+    await (
+      await chooser
+    ).setFiles(duplicate ? original : "public/fixtures/demo/blue-hour.png");
+    await expect(
+      editor.locator(".composer-ref-thumb").or(item.locator(".uploaded-image")),
+    ).toHaveCount(duplicate ? 1 : 2);
     await expect
       .poll(() =>
         page.evaluate(
@@ -143,8 +146,8 @@ for (const duplicate of [true, false]) {
       )
       .toEqual({ edit: true, maxReferences: 1 });
     await page.getByRole("button", { name: "返回工作区", exact: true }).click();
-    await item.getByRole("button", { name: "画布模型", exact: true }).click();
-    const menu = item.getByRole("menu", { name: "选择模型" });
+    await editor.getByRole("button", { name: "画布模型", exact: true }).click();
+    const menu = editor.getByRole("menu", { name: "选择模型" });
     await expect(menu.getByText("图片", { exact: true })).toBeVisible();
     await menu
       .getByRole("searchbox", { name: "搜索模型、推理能力或厂商" })
@@ -153,11 +156,11 @@ for (const duplicate of [true, false]) {
       .getByRole("menuitemradio", { name: /image-capability-a/ })
       .click();
     await expect(
-      item.getByRole("button", { name: "画布模型", exact: true }),
+      editor.getByRole("button", { name: "画布模型", exact: true }),
     ).toContainText("image-capability-a");
-    await expect(item.locator(".composer-ref-thumb")).toHaveCount(
-      duplicate ? 1 : 2,
-    );
+    await expect(
+      editor.locator(".composer-ref-thumb").or(item.locator(".uploaded-image")),
+    ).toHaveCount(duplicate ? 1 : 2);
     await expect(item.locator(".uploaded-image")).toBeVisible();
     const prepared = await page.evaluate((id) => {
       const snapshot = JSON.parse(
@@ -199,7 +202,7 @@ for (const duplicate of [true, false]) {
       body: JSON.stringify(prepared, null, 2),
       contentType: "application/json",
     });
-    const generate = item.getByRole("button", {
+    const generate = editor.getByRole("button", {
       name: "生成图片",
       exact: true,
     });
@@ -255,7 +258,7 @@ async function node(page: Page) {
   const first = page.getByTestId(/^canvas-node-added-image-/).first();
   const item = page.getByTestId((await first.getAttribute("data-testid"))!);
   await item.click();
-  return item;
+  return { item, editor: page.getByTestId("image-composer") };
 }
 
 test("仅显示元数据更新时刷新分组、型号和别名草稿", async ({ page }) => {
@@ -512,17 +515,17 @@ test("明确编辑限制禁用重绘和参考图并保留原图，不发送请�
   await page
     .getByRole("button", { name: "保存此模型参数声明", exact: true })
     .click();
-  const item = await node(page);
-  await item.getByRole("button", { name: "生成数量", exact: true }).click();
+  const { item, editor } = await node(page);
+  await editor.getByRole("button", { name: "生成数量", exact: true }).click();
   await expect(
-    item.getByRole("button", { name: "生成 2 个", exact: true }),
+    editor.getByRole("button", { name: "生成 2 个", exact: true }),
   ).toBeVisible();
   await expect(
-    item.getByRole("button", { name: "生成 4 个", exact: true }),
+    editor.getByRole("button", { name: "生成 4 个", exact: true }),
   ).toHaveCount(0);
-  await item.getByRole("button", { name: "生成 1 个", exact: true }).click();
+  await editor.getByRole("button", { name: "生成 1 个", exact: true }).click();
   await expect(
-    item.getByRole("button", { name: "添加参考图片", exact: true }),
+    editor.getByRole("button", { name: "添加参考图片", exact: true }),
   ).toBeDisabled();
   await item
     .locator('input[type="file"]')
@@ -586,17 +589,17 @@ test("报告能力限制数量且 unknown 蒙版保留未声明状态和编辑�
   await expect(
     page.getByLabel("蒙版局部编辑能力", { exact: true }),
   ).toHaveValue("unknown");
-  const item = await node(page);
-  await item.getByRole("button", { name: "生成数量", exact: true }).click();
+  const { editor } = await node(page);
+  await editor.getByRole("button", { name: "生成数量", exact: true }).click();
   await expect(
-    item.getByRole("button", { name: "生成 1 个", exact: true }),
+    editor.getByRole("button", { name: "生成 1 个", exact: true }),
   ).toBeVisible();
   await expect(
-    item.getByRole("button", { name: "生成 2 个", exact: true }),
+    editor.getByRole("button", { name: "生成 2 个", exact: true }),
   ).toHaveCount(0);
-  await item.getByRole("button", { name: "生成 1 个", exact: true }).click();
-  await item.getByTitle("使用当前模型声明支持的尺寸").click();
-  const parameters = item.getByLabel("图片参数选项");
+  await editor.getByRole("button", { name: "生成 1 个", exact: true }).click();
+  await editor.getByTitle("使用当前模型声明支持的尺寸").click();
+  const parameters = editor.getByLabel("图片参数选项");
   await expect(parameters).toContainText("参考图编辑：支持");
   await expect(parameters).toContainText("局部重绘需要已声明的编辑能力");
   await expect(parameters).toContainText("扩图暂不可用");
@@ -605,9 +608,9 @@ test("报告能力限制数量且 unknown 蒙版保留未声明状态和编辑�
 
 test("单张重绘使用自己的数量，不被原节点超限草稿阻止", async ({ page }) => {
   await configure(page);
-  const item = await node(page);
-  await item.getByRole("button", { name: "生成数量", exact: true }).click();
-  await item.getByRole("button", { name: "生成 8 个", exact: true }).click();
+  const { item, editor } = await node(page);
+  await editor.getByRole("button", { name: "生成数量", exact: true }).click();
+  await editor.getByRole("button", { name: "生成 8 个", exact: true }).click();
   await settings(page);
   await page.getByLabel("当前模型用途").selectOption("image");
   await page

@@ -23,20 +23,18 @@ for (const [kind, label] of [
     });
     await page.getByRole("button", { name: "添加资源", exact: true }).click();
     await addNodeChoice(page, kind === "text" ? "文本" : label);
-    const source = page
-      .locator(`.canvas-node[data-node-id^="added-${kind}-"]`)
-      .first();
-    const prompt = source.getByLabel(`${label}提示词`);
+    const editor = page.getByTestId(`${kind}-composer`);
+    const prompt = editor.getByLabel(`${label}提示词`);
     await prompt.fill(`未配置${label}的草稿`);
     await expect(
-      source.getByRole("button", { name: `生成${label}`, exact: true }),
+      editor.getByRole("button", { name: `生成${label}`, exact: true }),
     ).toBeDisabled();
     await expect(
-      source.getByRole("button", { name: "前往模型设置" }),
+      editor.getByRole("button", { name: "前往模型设置" }),
     ).toBeVisible();
     await expect(prompt).toHaveValue(`未配置${label}的草稿`);
     await expect(
-      page.locator('.demo-result-node[data-source="demo"]'),
+      page.locator('article.canvas-media-card[data-source="demo"]'),
     ).toHaveCount(0);
     expect(demos).toBe(0);
   });
@@ -51,11 +49,12 @@ test("视频经真实产品提交和轮询协议归档，重载不重复提交",
     .first();
   const requests = await fixtureVideo(page);
   await configureMediaNode(page, source, "video");
-  await source.getByLabel("视频提示词").fill("飞鸟掠过河面");
-  await source.getByRole("button", { name: "生成视频", exact: true }).click();
+  const editor = page.getByTestId("video-composer");
+  await editor.getByLabel("视频提示词").fill("飞鸟掠过河面");
+  await editor.getByRole("button", { name: "生成视频", exact: true }).click();
   await approveMediaTask(page);
   const result = page.locator(
-    '.demo-result-node[data-source="provider"][data-kind="video"]',
+    'article.canvas-media-card[data-source="provider"][data-kind="video"]',
   );
   await expect(result).toHaveCount(1);
   await expect(page.locator(".project-save-state")).toContainText("已保存");
@@ -89,6 +88,7 @@ test("语音使用speech协议，失败不会返回演示音频", async ({ page 
     .locator('.canvas-node[data-node-id^="added-audio-"]')
     .first();
   await configureMediaNode(page, source, "audio");
+  const editor = page.getByTestId("audio-composer");
   let requests = 0;
   await page.route("http://127.0.0.1:19438/v1/audio/speech", async (route) => {
     requests++;
@@ -105,13 +105,15 @@ test("语音使用speech协议，失败不会返回演示音频", async ({ page 
       json: { error: { message: "synthetic rejected speech" } },
     });
   });
-  await source.getByLabel("音频提示词").fill("你好，欢迎使用");
-  await source.getByRole("button", { name: "生成音频", exact: true }).click();
-  await expect(source.locator(".local-generation-status")).toContainText(
+  await editor.getByLabel("音频提示词").fill("你好，欢迎使用");
+  await editor.getByRole("button", { name: "生成音频", exact: true }).click();
+  await expect(editor.locator(".local-generation-status")).toContainText(
     /语音.*HTTP 400/,
   );
   await expect(
-    page.locator('.demo-result-node[data-source="demo"][data-kind="audio"]'),
+    page.locator(
+      'article.canvas-media-card[data-source="demo"][data-kind="audio"]',
+    ),
   ).toHaveCount(0);
   expect(requests).toBe(1);
 });

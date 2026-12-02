@@ -1028,9 +1028,9 @@ for (const scenario of ["image", "missing-original", "text"] as const) {
       const generatorId = (await generator.getAttribute(
         "data-testid",
       ))!.replace("canvas-node-", "");
-      const generatorActions = textCard
-        ? generator
-        : page.getByTestId("image-composer");
+      const generatorActions = page.getByTestId(
+        textCard ? "text-composer" : "image-composer",
+      );
       await openConversationOptions(page);
       await page
         .getByRole("button", { name: "连接 Codex", exact: true })
@@ -1228,15 +1228,20 @@ test("卡片 Codex 生图在刷新后归档并恢复来源；切 API 清除旧�
     const source = page.getByTestId("canvas-node-image");
     await source.focus();
     await source.press("Enter");
-    await source.getByRole("button", { name: "画布模型", exact: true }).click();
-    const menu = source.getByRole("menu", { name: "选择模型" });
+    const imageEditor = page.getByTestId("image-composer");
+    await imageEditor
+      .getByRole("button", { name: "画布模型", exact: true })
+      .click();
+    const menu = imageEditor.getByRole("menu", { name: "选择模型" });
     await expect(menu.getByText("图片", { exact: true })).toBeVisible();
     await menu.getByRole("menuitemradio", { name: /Codex 内置生图/ }).click();
     await expect(
-      source.getByText("图片模型未报告", { exact: true }),
+      imageEditor.getByText("图片模型未报告", { exact: true }),
     ).toBeVisible();
     await page.getByLabel("图片提示词").fill("用内置工具生成蓝色球");
-    await source.getByRole("button", { name: "生成图片", exact: true }).click();
+    await imageEditor
+      .getByRole("button", { name: "生成图片", exact: true })
+      .click();
     await expect.poll(() => agent.received.turns.length).toBe(1);
     expect(agent.received.turns[0].messageMetadata).toMatchObject({
       canvasReferences: [{ nodeId: "image", kind: "image" }],
@@ -1248,7 +1253,7 @@ test("卡片 Codex 生图在刷新后归档并恢复来源；切 API 清除旧�
     await openConversationOptions(page);
     await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
     await expect(
-      page.locator('.demo-result-node[data-source="provider"]'),
+      page.locator('article.canvas-media-card[data-source="provider"]'),
     ).toHaveCount(1);
     await expect
       .poll(() =>
@@ -1268,8 +1273,10 @@ test("卡片 Codex 生图在刷新后归档并恢复来源；切 API 清除旧�
     expect(agent.received.images).toHaveLength(0);
     await source.focus();
     await source.press("Enter");
-    await source.getByRole("button", { name: "画布模型", exact: true }).click();
-    const cardMenu = source.getByRole("menu", { name: "选择模型" });
+    await imageEditor
+      .getByRole("button", { name: "画布模型", exact: true })
+      .click();
+    const cardMenu = imageEditor.getByRole("menu", { name: "选择模型" });
     await expect(cardMenu.getByText("图片", { exact: true })).toBeVisible();
     await cardMenu.getByRole("searchbox").fill("image-fixture");
     await cardMenu
@@ -1340,12 +1347,12 @@ for (const authorized of [true, false])
           expect(JSON.stringify(agent.received.tools[0])).toContain("白名单");
           expect(agent.received.images).toHaveLength(0);
           await expect(
-            page.locator('.demo-result-node[data-source="provider"]'),
+            page.locator('article.canvas-media-card[data-source="provider"]'),
           ).toHaveCount(0);
           return;
         }
         await expect(
-          page.locator('.demo-result-node[data-source="provider"]'),
+          page.locator('article.canvas-media-card[data-source="provider"]'),
         ).toHaveCount(1);
         await expect(page.locator(".chat-agent-item.is-assistant")).toHaveText(
           "fixture 流式回复",
@@ -1390,8 +1397,11 @@ test("供应商行展示当前 Codex 账号的真实额度窗口", async ({ page
     await page.getByRole("button", { name: "打开设置", exact: true }).click();
     await selectSettingsSection(page, "模型接入");
     const supplier = page
-      .getByRole("listitem")
-      .filter({ hasText: "当前 Codex 账号" });
+      .locator("section")
+      .filter({
+        has: page.getByRole("heading", { name: "Codex 登录身份", exact: true }),
+      })
+      .locator(".provider-readings");
     await expect(
       supplier.getByRole("progressbar", { name: "5 小时已用额度" }),
     ).toHaveAttribute("value", "35");

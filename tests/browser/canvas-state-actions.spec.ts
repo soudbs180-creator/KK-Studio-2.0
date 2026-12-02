@@ -131,13 +131,15 @@ test("视频归档撤销重做不复活等待卡片或重复提交", async ({ pa
       })
       .toEqual({ status: "succeeded", pending: false });
     await expect(
-      page.locator('.demo-result-node[data-generation-state="pending"]'),
+      page.locator(
+        'article.canvas-media-card[data-generation-state="pending"]',
+      ),
     ).toHaveCount(0);
   }
   await page.keyboard.press("Shift+Digit1");
   await expect(
     page.locator(
-      '.demo-result-node[data-source="provider"][data-kind="video"]',
+      'article.canvas-media-card[data-source="provider"][data-kind="video"]',
     ),
   ).toHaveCount(1);
   expect(requests.filter((r) => r.method === "POST")).toHaveLength(1);
@@ -198,9 +200,10 @@ for (const deletion of ["toolbar", "keyboard"]) {
         await source.focus();
         await page.keyboard.press("Enter");
         await page
-          .getByRole("toolbar", { name: /^卡片操作：/ })
-          .getByRole("button", { name: /^删除/ })
+          .getByRole("toolbar", { name: /^视频操作：/ })
+          .getByRole("button", { name: "视频更多操作", exact: true })
           .click();
+        await page.getByRole("menuitem", { name: /^删除/ }).click();
       } else await page.keyboard.press("Delete");
       await expect(source).toHaveCount(0);
       release();
@@ -211,7 +214,7 @@ for (const deletion of ["toolbar", "keyboard"]) {
         )
         .toBe("unknown");
       await expect(
-        page.locator('.demo-result-node[data-source="provider"]'),
+        page.locator('article.canvas-media-card[data-source="provider"]'),
       ).toHaveCount(0);
       expect(await archivedHash(page, assetId)).toBe(original);
       const after = await project(page);
@@ -233,7 +236,9 @@ for (const deletion of ["toolbar", "keyboard"]) {
       await page.keyboard.press("Control+Shift+Z");
       await expect(source).toHaveCount(0);
       await expect(
-        page.locator('.demo-result-node[data-generation-state="pending"]'),
+        page.locator(
+          'article.canvas-media-card[data-generation-state="pending"]',
+        ),
       ).toHaveCount(0);
       await page.reload();
       await page.getByRole("button", { name: "项目库", exact: true }).click();
@@ -303,7 +308,7 @@ test("视频任务运行中只锁当前节点，停止等待保留同一草稿�
       .toBe("unknown");
     release();
     await expect(
-      page.locator('.demo-result-node[data-source="provider"]'),
+      page.locator('article.canvas-media-card[data-source="provider"]'),
     ).toHaveCount(0);
     expect(requests.filter((r) => r.method === "POST")).toHaveLength(1);
   } finally {
@@ -522,7 +527,9 @@ test("手机视频参数菜单不吞首次生成点击，审批后可停止等�
       .poll(async () => (await project(page)).tasks.at(-1)?.status)
       .toBe("unknown");
     await expect(
-      page.locator('.demo-result-node[data-generation-state="pending"]'),
+      page.locator(
+        'article.canvas-media-card[data-generation-state="pending"]',
+      ),
     ).toHaveCount(0);
     expect(requests.filter((r) => r.method === "POST")).toHaveLength(1);
   } finally {

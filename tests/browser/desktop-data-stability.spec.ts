@@ -585,8 +585,9 @@ test("画布参数不会在重开项目后回到默认值", async ({ page }) => 
   const node = page.locator("[data-testid^='canvas-node-added-image-']");
   await node.focus();
   await node.press("Enter");
-  await node.getByTitle("使用当前模型声明支持的尺寸").click();
-  await node
+  const editor = page.getByTestId("image-composer");
+  await editor.getByTitle("使用当前模型声明支持的尺寸").click();
+  await editor
     .getByRole("button", { name: "1536x1024 · 3:2", exact: true })
     .click();
   await node.press("Escape");
@@ -599,7 +600,7 @@ test("画布参数不会在重开项目后回到默认值", async ({ page }) => 
     .click();
   await node.focus();
   await node.press("Enter");
-  await expect(node.getByTitle("使用当前模型声明支持的尺寸")).toHaveText(
+  await expect(editor.getByTitle("使用当前模型声明支持的尺寸")).toHaveText(
     "3:2 · 1536x1024 · 最小",
   );
 });

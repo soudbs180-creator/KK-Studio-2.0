@@ -27,23 +27,32 @@ test("director presets and closed-menu messages persist on the real canvas", asy
   const node = page.getByTestId("canvas-node-image");
   await node.focus();
   await page.keyboard.press("Enter");
-  await node.getByRole("button", { name: "镜头与导演台", exact: true }).click();
-  await node.getByRole("button", { name: "启用光学参数", exact: true }).click();
-  await node
+  const director = page.getByTestId("image-composer");
+  await director
+    .getByRole("button", { name: "镜头与导演台", exact: true })
+    .click();
+  await director
+    .getByRole("button", { name: "启用光学参数", exact: true })
+    .click();
+  await director
     .getByRole("button", { name: "肖像特写 85mm f/1.4", exact: true })
     .click();
-  await node.getByRole("button", { name: "仰拍", exact: true }).click();
-  await node.getByLabel("水平环绕角", { exact: true }).fill("");
-  await node.getByLabel("水平环绕角", { exact: true }).pressSequentially("-45");
-  await node.getByLabel("水平环绕角", { exact: true }).press("Tab");
-  await expect(node.getByLabel("水平环绕角", { exact: true })).toHaveValue(
+  await director.getByRole("button", { name: "仰拍", exact: true }).click();
+  await director.getByLabel("水平环绕角", { exact: true }).fill("");
+  await director
+    .getByLabel("水平环绕角", { exact: true })
+    .pressSequentially("-45");
+  await director.getByLabel("水平环绕角", { exact: true }).press("Tab");
+  await expect(director.getByLabel("水平环绕角", { exact: true })).toHaveValue(
     "-45",
   );
   await expect(
-    node.getByRole("combobox", { name: "焦段", exact: true }),
+    director.getByRole("combobox", { name: "焦段", exact: true }),
   ).toContainText("85 mm");
   await page.screenshot({ path: testInfo.outputPath("director-presets.png") });
-  await node.getByRole("button", { name: "镜头与导演台", exact: true }).click();
+  await director
+    .getByRole("button", { name: "镜头与导演台", exact: true })
+    .click();
   await page.evaluate(() =>
     window.postMessage(
       {
@@ -79,8 +88,12 @@ test("director presets and closed-menu messages persist on the real canvas", asy
   await page.locator(".project-library-card").first().click();
   await node.focus();
   await page.keyboard.press("Enter");
-  await node.getByRole("button", { name: "镜头与导演台", exact: true }).click();
-  await expect(node.getByLabel("俯仰角", { exact: true })).toHaveValue("30");
+  await director
+    .getByRole("button", { name: "镜头与导演台", exact: true })
+    .click();
+  await expect(director.getByLabel("俯仰角", { exact: true })).toHaveValue(
+    "30",
+  );
 });
 
 test("bible extraction, bounded repair and single shot writeback use production text tasks", async ({
@@ -261,17 +274,17 @@ test("网关使用真实账号，路由顺序和出站脱敏进入真实请求",
   await waitForConversationPanelSettled(page);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
   await addNodeChoice(page, "文本");
-  const source = page
-    .locator('.canvas-node[data-node-id^="added-text-"]')
-    .first();
+  const source = page.getByTestId("text-composer");
   await source
     .getByLabel("文案提示词")
     .fill("请联系 ada@studio.test 写一句介绍");
   await source.getByRole("button", { name: "生成文案" }).click();
   const result = page.locator(
-    '.demo-result-node[data-source="provider"][data-kind="text"]',
+    'article.canvas-media-card[data-source="provider"][data-kind="text"]',
   );
-  await expect(result).toContainText("已脱敏生成");
+  await expect(result.getByRole("textbox", { name: "画布文本" })).toHaveValue(
+    "已脱敏生成",
+  );
   expect(body).not.toContain("ada@studio.test");
   expect(body).toContain("{{EMAIL_");
   await page.reload();
@@ -343,9 +356,7 @@ test("本体认证刷新后保留，并在生成前拦住缺属性的提示词",
   });
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
   await addNodeChoice(page, "文本");
-  const source = page
-    .locator('.canvas-node[data-node-id^="added-text-"]')
-    .first();
+  const source = page.getByTestId("text-composer");
   await source.getByLabel("文案提示词").fill("小林站在雨里");
   await source.getByRole("button", { name: "生成文案" }).click();
   await expect
@@ -375,13 +386,15 @@ test("本体认证刷新后保留，并在生成前拦住缺属性的提示词",
   await expect(cert).toContainText("小林");
   await cert.getByRole("button", { name: "一键补全认证" }).click();
   await page.getByRole("button", { name: "返回工作区", exact: true }).click();
-  const again = page
-    .locator('.canvas-node[data-node-id^="added-text-"]')
-    .first();
+  const again = page.getByTestId("text-composer");
   await again.getByRole("button", { name: "生成文案" }).click();
   await expect(
-    page.locator('.demo-result-node[data-source="provider"][data-kind="text"]'),
-  ).toContainText("小林已确认");
+    page
+      .locator(
+        'article.canvas-media-card[data-source="provider"][data-kind="text"]',
+      )
+      .getByLabel("画布文本"),
+  ).toHaveValue("小林已确认");
   expect(requests).toBe(1);
   await page.reload();
   await page.getByRole("button", { name: "项目库", exact: true }).click();

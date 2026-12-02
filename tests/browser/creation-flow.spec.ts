@@ -230,7 +230,7 @@ test("配置连接后图片任务使用 provider 响应回填结果节点", asyn
   await page.getByRole("button", { name: "批准并提交" }).click();
   await expect(page.locator(".project-task-succeeded")).toContainText("已完成");
   await expect(
-    page.locator(".demo-result-node[data-source=provider]"),
+    page.locator("article.canvas-media-card[data-source=provider]"),
   ).toHaveCount(1);
 });
 
@@ -273,7 +273,7 @@ test("批量数量会随请求发送并归档多个 provider 结果", async ({ p
   await page.getByRole("button", { name: "批准并提交" }).click();
   await expect(page.locator(".project-task-partial")).toContainText("部分完成");
   await expect(
-    page.locator('.demo-result-node[data-source="provider"]'),
+    page.locator('article.canvas-media-card[data-source="provider"]'),
   ).toHaveCount(2);
   expect(requestedCount).toBe(4);
 });
@@ -316,7 +316,7 @@ test("M1 生产任务的多分片图片批次通过既有队列按各自请求�
   await page.getByRole("button", { name: "开始创建项目" }).click();
   await page.getByRole("button", { name: "批准并提交" }).click();
   await expect(
-    page.locator('.demo-result-node[data-source="provider"]'),
+    page.locator('article.canvas-media-card[data-source="provider"]'),
   ).toHaveCount(4);
   expect(keys.size).toBe(4);
 });

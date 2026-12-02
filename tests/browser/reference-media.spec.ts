@@ -33,9 +33,11 @@ test("混合上传视频与竖图时首尾帧各占一个且缩略图保持72高
   await openWorkspace(page);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
   await addNodeChoice(page, "视频");
-  const node = page.getByTestId(/^canvas-node-added-video-/).first();
+  const editor = page.getByTestId("video-composer");
   const chooser = page.waitForEvent("filechooser");
-  await node.getByRole("button", { name: "添加参考图片", exact: true }).click();
+  await editor
+    .getByRole("button", { name: "添加参考图片", exact: true })
+    .click();
   await (
     await chooser
   ).setFiles([
@@ -46,9 +48,9 @@ test("混合上传视频与竖图时首尾帧各占一个且缩略图保持72高
     },
     await imageFile(page, "portrait.png", 72, 128),
   ]);
-  const thumbs = node.locator(".composer-ref-thumb");
+  const thumbs = editor.locator(".composer-ref-thumb");
   await expect(thumbs).toHaveCount(2);
-  await expect(node.locator(".reference-slot-label")).toHaveText([
+  await expect(editor.locator(".reference-slot-label")).toHaveText([
     "首帧",
     "尾帧",
   ]);
@@ -79,16 +81,18 @@ test("图片首尾帧保持72高、横向交换且预览和移除仍可用", asy
   await openWorkspace(page);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
   await addNodeChoice(page, "视频");
-  const node = page.getByTestId(/^canvas-node-added-video-/).first();
-  await expect(node.getByTestId("video-composer")).toBeVisible();
+  const editor = page.getByTestId("video-composer");
+  await expect(editor).toBeVisible();
   const files = await Promise.all([
     imageFile(page, "square.png", 72, 72),
     imageFile(page, "landscape.png", 160, 90),
   ]);
   const chooser = page.waitForEvent("filechooser");
-  await node.getByRole("button", { name: "添加参考图片", exact: true }).click();
+  await editor
+    .getByRole("button", { name: "添加参考图片", exact: true })
+    .click();
   await (await chooser).setFiles(files);
-  const thumbs = node.locator(".composer-ref-thumb");
+  const thumbs = editor.locator(".composer-ref-thumb");
   await expect(thumbs).toHaveCount(2);
   await expect(thumbs.first()).toHaveAttribute("data-ratio", "1:1");
   await expect(thumbs.last()).toHaveAttribute("data-ratio", "16:9");
@@ -104,7 +108,7 @@ test("图片首尾帧保持72高、横向交换且预览和移除仍可用", asy
     { width: 72, height: 72, label: "首帧" },
     { width: 128, height: 72, label: "尾帧" },
   ]);
-  const swap = node.getByRole("button", { name: "交换视频首尾帧" });
+  const swap = editor.getByRole("button", { name: "交换视频首尾帧" });
   expect(
     await swap.evaluate((element) => ({
       width: element.offsetWidth,
@@ -167,17 +171,18 @@ test("视频结果卡上传、交换和重开后保留首尾帧", async ({ page 
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
   await addNodeChoice(page, "视频");
   const source = page.getByTestId(/^canvas-node-added-video-/).last();
+  const editor = page.getByTestId("video-composer");
   await configureMediaNode(page, source, "video");
-  await source.getByLabel("视频提示词").fill("固定本地素材的结果卡参考测试");
-  await source.getByRole("button", { name: "生成数量", exact: true }).click();
-  await source.getByRole("button", { name: "生成 1 个", exact: true }).click();
-  await source.getByRole("button", { name: "生成视频", exact: true }).click();
+  await editor.getByLabel("视频提示词").fill("固定本地素材的结果卡参考测试");
+  await editor.getByRole("button", { name: "生成数量", exact: true }).click();
+  await editor.getByRole("button", { name: "生成 1 个", exact: true }).click();
+  await editor.getByRole("button", { name: "生成视频", exact: true }).click();
   await approveMediaTask(page);
   const result = page
     .locator('[data-testid^="canvas-node-"]')
     .filter({
       has: page.locator(
-        '.demo-result-node[data-kind="video"][data-generation-state="ready"]',
+        'article.canvas-media-card[data-kind="video"][data-generation-state="ready"]',
       ),
     })
     .first();
@@ -186,7 +191,7 @@ test("视频结果卡上传、交换和重开后保留首尾帧", async ({ page 
   await result.focus();
   await result.press("Enter");
   const chooser = page.waitForEvent("filechooser");
-  await result
+  await editor
     .getByRole("button", { name: "添加参考图片", exact: true })
     .click();
   await (
@@ -195,21 +200,21 @@ test("视频结果卡上传、交换和重开后保留首尾帧", async ({ page 
     await imageFile(page, "square-result.png", 72, 72),
     await imageFile(page, "landscape-result.png", 160, 90),
   ]);
-  await expect(result.locator(".composer-ref-thumb")).toHaveCount(2);
-  await expect(result.locator(".reference-frame-row > .is-empty")).toHaveCount(
+  await expect(editor.locator(".composer-ref-thumb")).toHaveCount(2);
+  await expect(editor.locator(".reference-frame-row > .is-empty")).toHaveCount(
     0,
   );
-  const swap = result.getByRole("button", { name: "交换视频首尾帧" });
+  const swap = editor.getByRole("button", { name: "交换视频首尾帧" });
   await expect(swap).toBeEnabled();
   await swap.click();
   await expect(
-    result
+    editor
       .locator(".composer-ref-thumb")
       .last()
       .locator(".reference-thumb-preview > img"),
   ).toHaveAttribute("alt", "square-result.png");
   await expect(
-    result
+    editor
       .locator(".composer-ref-thumb")
       .first()
       .locator(".reference-thumb-preview > img"),
@@ -225,17 +230,17 @@ test("视频结果卡上传、交换和重开后保留首尾帧", async ({ page 
   const restored = page.getByTestId(resultId);
   await restored.focus();
   await restored.press("Enter");
+  await expect(editor.locator(".reference-frame-row > .is-empty")).toHaveCount(
+    0,
+  );
+  await expect(editor.locator(".composer-ref-thumb")).toHaveCount(2);
   await expect(
-    restored.locator(".reference-frame-row > .is-empty"),
-  ).toHaveCount(0);
-  await expect(restored.locator(".composer-ref-thumb")).toHaveCount(2);
-  await expect(
-    restored
+    editor
       .locator(".composer-ref-thumb")
       .first()
       .locator(".reference-thumb-preview > img"),
   ).toHaveAttribute("alt", "landscape-result.png");
   await expect(
-    restored.getByRole("button", { name: "交换视频首尾帧" }),
+    editor.getByRole("button", { name: "交换视频首尾帧" }),
   ).toBeEnabled();
 });

@@ -25,7 +25,8 @@ test("图片上传预览和重绘未配置时保留草稿并打开供应商设�
   await expect(source.locator(".uploaded-image")).toBeVisible();
   await source.locator(".uploaded-image").click();
   const actions = page.getByRole("toolbar", { name: /^图片操作：/ });
-  await actions.getByRole("button", { name: "放大查看参考图片" }).click();
+  await actions.getByRole("button", { name: "图片更多操作" }).click();
+  await page.getByRole("menuitem", { name: "预览", exact: true }).click();
   await expect(
     page.getByRole("dialog", { name: "预览参考图片" }),
   ).toBeVisible();
@@ -51,7 +52,7 @@ test("图片上传预览和重绘未配置时保留草稿并打开供应商设�
   await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await page.getByRole("button", { name: "取消", exact: true }).click();
   // The uploaded 主体 remains the generation source and keeps its composer.
-  const generator = source;
+  const generator = page.getByTestId("image-composer");
   await generator.getByLabel("图片提示词").fill("海边的蓝调时刻");
   await generator
     .getByRole("button", { name: "生成数量", exact: true })
@@ -74,7 +75,9 @@ test("图片上传预览和重绘未配置时保留草稿并打开供应商设�
     "海边的蓝调时刻",
   );
   await expect(
-    page.locator(".demo-result-node[data-source=demo][data-kind=image]"),
+    page.locator(
+      "article.canvas-media-card[data-source=demo][data-kind=image]",
+    ),
   ).toHaveCount(0);
   await expect(page.getByTestId(/^connector-added-image-/)).toHaveCount(0);
 });
@@ -86,8 +89,8 @@ test("音频草稿选中后在卡片下方输入，speech归档原件可播放�
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
   await addNodeChoice(page, "音频");
   const source = page.getByTestId(/^canvas-node-added-audio-/).nth(0);
-  const body = (await source.locator(".demo-result-node").boundingBox())!;
-  const composer = source.getByTestId("audio-composer");
+  const body = (await source.locator(".canvas-card-body").boundingBox())!;
+  const composer = page.getByTestId("audio-composer");
   await expect(composer).toBeVisible();
   expect((await composer.boundingBox())!.y).toBeGreaterThan(
     body.y + body.height,
@@ -108,31 +111,30 @@ test("音频草稿选中后在卡片下方输入，speech归档原件可播放�
       contentType: "audio/mpeg",
     });
   });
-  await source.getByLabel("音频提示词").fill("欢迎使用语音朗读");
-  await source.getByRole("button", { name: "生成音频", exact: true }).click();
+  await composer.getByLabel("音频提示词").fill("欢迎使用语音朗读");
+  await composer.getByRole("button", { name: "生成音频", exact: true }).click();
   const result = page.locator(
-    '.demo-result-node[data-source="provider"][data-kind="audio"]',
+    'article.canvas-media-card[data-source="provider"][data-kind="audio"]',
   );
   await expect(result).toHaveCount(1);
-  await result
-    .getByRole("button", { name: "预览音频结果 1", exact: true })
-    .click();
-  const media = page
-    .getByRole("dialog", { name: "预览音频结果 1", exact: true })
-    .locator("audio");
-  await expect(media).toBeVisible();
+  const media = result.locator("audio");
+  const play = result.getByRole("button", { name: /^播放/ });
+  await expect(play).toBeVisible();
   await expect
     .poll(() => media.evaluate((el) => el.readyState))
     .toBeGreaterThanOrEqual(2);
-  await media.evaluate((el) => el.play());
+  await play.click();
   await expect
     .poll(() => media.evaluate((el) => el.currentTime))
     .toBeGreaterThan(0);
-  await page.getByRole("button", { name: "关闭素材预览", exact: true }).click();
   await expect(page.locator(".project-save-state")).toContainText("已保存");
   await page.reload();
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await page.locator(".project-library-card").first().click();
   await expect(result).toHaveCount(1);
+  await expect(play).toBeVisible();
+  await expect
+    .poll(() => media.evaluate((el) => el.readyState))
+    .toBeGreaterThanOrEqual(2);
   expect(posts).toBe(1);
 });

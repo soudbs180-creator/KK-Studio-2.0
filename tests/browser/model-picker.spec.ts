@@ -178,17 +178,18 @@ test("模型精确版本、参数选择和模糊搜索保留实际厂商 ID", as
   const source = page.getByTestId("canvas-node-image");
   await source.focus();
   await source.press("Enter");
-  await source.getByRole("button", { name: "画布模型", exact: true }).click();
-  const canvasModels = source.getByRole("menu", { name: "选择模型" });
+  const editor = page.getByTestId("image-composer");
+  await editor.getByRole("button", { name: "画布模型", exact: true }).click();
+  const canvasModels = editor.getByRole("menu", { name: "选择模型" });
   await expect(canvasModels.getByText("图片", { exact: true })).toBeVisible();
   await canvasModels
     .getByRole("menuitemradio", { name: /aurora-1-2k-high/ })
     .click();
   await expect(
-    source.getByRole("button", { name: "画布模型", exact: true }),
+    editor.getByRole("button", { name: "画布模型", exact: true }),
   ).toHaveAttribute("title", "aurora-1-2k-high");
-  await source.getByTitle("使用当前模型声明支持的尺寸").click();
-  const params = source.getByLabel("图片参数选项");
+  await editor.getByTitle("使用当前模型声明支持的尺寸").click();
+  const params = editor.getByLabel("图片参数选项");
   await params
     .getByRole("button", { name: "1920x1080 · 16:9", exact: true })
     .click();
@@ -325,7 +326,7 @@ test("渠道内展示同名 API 图片模型、未知用途原因并保留账号
   ).toContainText("https://b.example/v1");
   await page.getByRole("button", { name: "批准并提交", exact: true }).click();
   await expect(
-    page.locator('.demo-result-node[data-source="provider"]'),
+    page.locator('article.canvas-media-card[data-source="provider"]'),
   ).toHaveCount(1);
   expect(sent).toEqual(["https://b.example/v1/images/generations"]);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();

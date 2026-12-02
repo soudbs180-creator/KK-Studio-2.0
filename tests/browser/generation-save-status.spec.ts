@@ -72,7 +72,7 @@ test("1099px HUD 取消真实命中并隔离迟到结果", async ({ page }) => {
       "受理状态不明",
     );
     await expect(
-      page.locator('.demo-result-node[data-source="provider"]'),
+      page.locator('article.canvas-media-card[data-source="provider"]'),
     ).toHaveCount(0);
     expect(requests).toBe(1);
   } finally {
@@ -126,7 +126,7 @@ for (const width of [390, 1099, 1920]) {
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
     await expect(
-      page.locator('.demo-result-node[data-source="provider"]'),
+      page.locator('article.canvas-media-card[data-source="provider"]'),
     ).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath(`saving-${width}.png`) });
     release();
@@ -141,10 +141,10 @@ for (const width of [390, 1099, 1920]) {
       .click();
     await page.getByRole("region", { name: "无限画布" }).press("Shift+Digit1");
     await expect(
-      page.locator('.demo-result-node[data-source="provider"]'),
+      page.locator('article.canvas-media-card[data-source="provider"]'),
     ).toHaveCount(1);
     const resultId = await page
-      .locator('.demo-result-node[data-source="provider"]')
+      .locator('article.canvas-media-card[data-source="provider"]')
       .evaluate((card) =>
         card.closest("[data-canvas-node]")?.getAttribute("data-node-id"),
       );
@@ -181,7 +181,7 @@ for (const width of [390, 1099, 1920]) {
       .click();
     await page.getByRole("region", { name: "无限画布" }).press("Shift+Digit1");
     await expect(
-      page.locator('.demo-result-node[data-source="provider"]'),
+      page.locator('article.canvas-media-card[data-source="provider"]'),
     ).toHaveCount(1);
     const restored = page
       .getByTestId(`canvas-node-${resultId}`)

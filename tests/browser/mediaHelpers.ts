@@ -2,7 +2,7 @@ import { expect, type Page, type Locator } from "@playwright/test";
 import {
   openOfficialApi,
   expandProviderAdvanced,
-  selectSettingsSection,
+  openSettingsSection,
 } from "./helpers";
 
 /** Synthetic endpoints only; no fixture request reaches a paid service. */
@@ -14,8 +14,7 @@ export async function configureMediaNode(
   const model = kind === "video" ? "veo-3.1-generate-preview" : "tts-1";
   const base =
     kind === "video" ? "https://api.12ai.org/v1" : "http://127.0.0.1:19438/v1";
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
-  await selectSettingsSection(page, "模型接入");
+  await openSettingsSection(page, "模型接入");
   await openOfficialApi(page);
   await expandProviderAdvanced(page);
   await page.getByLabel("接口地址").fill(base);
