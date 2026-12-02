@@ -52,20 +52,13 @@ for (const width of [390, 1099, 1920]) {
         await page.getByLabel("搜索内容", { exact: true }).fill("Agent");
         root = page.locator(".catalog-panel");
       } else if (surface === "help") {
-        if (width < 768) {
-          await page
-            .getByRole("button", { name: "应用功能菜单", exact: true })
-            .click();
-          await page
-            .getByRole("menuitem", { name: "使用说明", exact: true })
-            .click();
-        } else {
-          await page.getByRole("button", { name: "帮助", exact: true }).click();
-          await page
-            .locator(".menu-popover")
-            .getByRole("button", { name: "使用说明", exact: true })
-            .click();
-        }
+        await openWorkspace(page);
+        await page
+          .getByRole("button", { name: "帮助与快捷键", exact: true })
+          .click();
+        await page
+          .getByRole("menuitem", { name: "帮助教程", exact: true })
+          .click();
         root = page.locator(".info-panel").filter({
           has: page.getByRole("heading", { name: "使用说明", exact: true }),
         });
@@ -88,24 +81,18 @@ for (const width of [390, 1099, 1920]) {
         await page
           .getByRole("button", { name: "配置 MCP 连接", exact: true })
           .click();
-        await page.getByRole("tab", { name: /^MCP/ }).click();
+        await expect(
+          page.getByRole("heading", { name: "MCP 服务", exact: true }),
+        ).toBeVisible();
         root = page.getByRole("region", { name: "设置", exact: true });
       } else if (surface === "subject" || surface === "asset-detail") {
         await openWorkspace(page);
-        if (width < 768) {
-          await page
-            .getByRole("button", { name: "应用功能菜单", exact: true })
-            .click();
-          await page
-            .getByRole("menuitem", { name: "资产管理", exact: true })
-            .click();
-        } else {
-          await page.getByRole("button", { name: "文件", exact: true }).click();
-          await page
-            .locator(".menu-popover")
-            .getByRole("button", { name: "资产管理", exact: true })
-            .click();
-        }
+        await page
+          .getByRole("button", { name: "资源管理", exact: true })
+          .click();
+        await page
+          .getByRole("button", { name: "打开完整资产管理", exact: true })
+          .click();
         root = page.getByTestId("asset-panel");
         if (surface === "subject") {
           await page.getByRole("tab", { name: "资产", exact: true }).click();

@@ -75,30 +75,24 @@ test("text templates change visible input while audio guides model configuration
   await showCanvasNavigation(page);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
   await addNodeChoice(page, "文本");
-  const textNode = page
-    .locator('.canvas-node[data-node-id^="added-text-"]')
-    .last();
-  await textNode.click();
-  await textNode.getByLabel("文案提示词").fill("保留的主题");
-  await textNode.getByRole("button", { name: "剧本生成", exact: true }).click();
-  await expect(textNode.getByLabel("文案提示词")).toHaveValue(
-    /请.*剧本[\s\S]*保留的主题/,
-  );
-  await textNode
-    .getByRole("button", { name: "策划案生成", exact: true })
-    .click();
-  await expect(textNode.getByLabel("文案提示词")).toHaveValue(
-    /请.*策划案[\s\S]*保留的主题/,
-  );
-  await expect(textNode.getByLabel("文案提示词")).not.toHaveValue(/剧本/);
+  const textEditor = page.getByTestId("text-composer");
+  const prompt = textEditor.getByLabel("文案提示词");
+  const mode = textEditor.getByRole("combobox", {
+    name: "文案创作方式",
+    exact: true,
+  });
+  await prompt.fill("保留的主题");
+  await mode.selectOption("script");
+  await expect(prompt).toHaveValue(/请.*剧本[\s\S]*保留的主题/);
+  await mode.selectOption("plan");
+  await expect(prompt).toHaveValue(/请.*策划案[\s\S]*保留的主题/);
+  await expect(prompt).not.toHaveValue(/剧本/);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
   await addNodeChoice(page, "音频");
-  const audio = page
-    .locator('.canvas-node[data-node-id^="added-audio-"]')
-    .last();
-  await expect(audio.getByRole("group", { name: "文案创作方式" })).toHaveCount(
-    0,
-  );
+  const audio = page.getByTestId("audio-composer");
+  await expect(
+    audio.getByRole("combobox", { name: "文案创作方式" }),
+  ).toHaveCount(0);
   await expect(audio).toContainText("配置音频模型连接");
 });
 

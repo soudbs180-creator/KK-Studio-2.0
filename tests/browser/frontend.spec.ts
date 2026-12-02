@@ -1,9 +1,11 @@
 import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { test, expect } from "@playwright/test";
 import {
+  openSettings,
   openOfficialApi,
   openConversationOptions,
   expandProviderAdvanced,
+  cardHeaderDragPoint,
   expectApproxBox,
   importGalleryImages,
   openWorkspace,
@@ -20,8 +22,22 @@ test("资产搜索、空态恢复、列表、紧凑视图及创建主体", async
   await page.getByRole("button", { name: "打开完整资产管理" }).click();
   await panel.getByRole("button", { name: "全部资产", exact: true }).click();
   await importGalleryImages(panel, 9);
-  await expect(panel).toHaveCSS("width", "900px");
-  await expect(panel).toHaveCSS("height", "696px");
+  await expect(panel).toHaveAttribute("data-pencil-node", "j7FfuS");
+  const fitsWorkspace = () =>
+    panel.evaluate((el) => {
+      const frame = el.closest(".workspace-panel")!;
+      const area = frame.getBoundingClientRect();
+      const detail = el.getBoundingClientRect();
+      return (
+        detail.width > 900 &&
+        detail.height > 696 &&
+        detail.left >= area.left &&
+        detail.right <= area.right + 1 &&
+        detail.top >= area.top &&
+        detail.bottom <= area.bottom + 1
+      );
+    });
+  await expect.poll(fitsWorkspace).toBe(true);
   await panel.screenshot({
     path: test.info().outputPath("runtime/assets-desktop.png"),
   });
@@ -51,11 +67,19 @@ test("资产搜索、空态恢复、列表、紧凑视图及创建主体", async
   const secondRow = await page.locator(".asset-card").nth(2).boundingBox();
   expect(secondRow!.y).toBeGreaterThanOrEqual(firstCard!.y + firstCard!.height);
   await page.setViewportSize({ width: 1920, height: 480 });
-  expect(
-    await page
-      .locator(".asset-content")
-      .evaluate((e) => e.scrollHeight > e.clientHeight),
-  ).toBe(true);
+  const lastAsset = panel.locator(".asset-card").last();
+  const assetScroll = panel.locator(".asset-panel-body");
+  await lastAsset.scrollIntoViewIfNeeded();
+  await expect(lastAsset).toBeInViewport();
+  await expect
+    .poll(() =>
+      assetScroll.evaluate((body) =>
+        [body, ...body.querySelectorAll(".asset-content")].some(
+          (area) => area.scrollTop > 0,
+        ),
+      ),
+    )
+    .toBe(true);
   await panel.screenshot({
     path: test.info().outputPath("runtime/assets-compact.png"),
   });
@@ -80,7 +104,7 @@ test("资产搜索、空态恢复、列表、紧凑视图及创建主体", async
 
 test("设置主题保存重载、键盘关闭及导航", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  await openSettings(page);
   await expect(page.getByRole("region", { name: "设置" })).toBeVisible();
   await page.getByRole("region", { name: "设置", exact: true }).screenshot({
     path: test.info().outputPath("runtime/settings-integrated.png"),
@@ -92,7 +116,7 @@ test("设置主题保存重载、键盘关闭及导航", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  await openSettings(page);
   await page
     .getByRole("radiogroup", { name: "主题外观" })
     .getByRole("radio", { name: "深色", exact: true })
@@ -114,7 +138,7 @@ test("设置主题保存重载、键盘关闭及导航", async ({ page }) => {
 
 test("未接入的通用设置明确禁用原因", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  await openSettings(page);
   const dialog = page.getByRole("region", { name: "设置" });
   const watermark = dialog.getByRole("switch", {
     name: "生成内容水印",
@@ -139,7 +163,7 @@ test("模型接入使用 API 地址，连接状态真实且密钥不落盘", asy
     await route.fulfill({ status: 200, json: { data: [] } });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  await openSettings(page);
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
   await openOfficialApi(page);
   await expandProviderAdvanced(page);
@@ -163,7 +187,7 @@ test("模型接入使用 API 地址，连接状态真实且密钥不落盘", asy
     path: test.info().outputPath("runtime/settings-model-provider.png"),
   });
   await page.reload();
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  await openSettings(page);
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
   await openOfficialApi(page);
   await expandProviderAdvanced(page);
@@ -175,7 +199,7 @@ test("模型接入使用 API 地址，连接状态真实且密钥不落盘", asy
 
 test("豆包预置一次性填入名称和方舟地址", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  await openSettings(page);
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
   await openOfficialApi(page);
   const presets = page.locator("details.provider-presets");
@@ -207,7 +231,7 @@ test("豆包预置一次性填入名称和方舟地址", async ({ page }) => {
 
 test("模型接入可以登记多个非敏感连接并切换当前配置", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  await openSettings(page);
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
   await openOfficialApi(page);
   await expandProviderAdvanced(page);
@@ -273,7 +297,8 @@ test("本地导入成功与错误恢复，不伪造生成和回复", async ({ pa
     });
   await expect(page.getByText("已导入 1 项 · 本次会话可用")).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.locator(".image-preview").click();
+  await page.getByTestId("canvas-node-image").focus();
+  await page.getByTestId("canvas-node-image").press("Enter");
   await page.getByLabel("图片提示词").fill("一个白色风扇");
   await page.getByRole("button", { name: "生成数量", exact: true }).click();
   await page.keyboard.press("Home");
@@ -291,7 +316,9 @@ test("本地导入成功与错误恢复，不伪造生成和回复", async ({ pa
   ).toBeVisible();
   await expect(page.getByLabel("图片提示词")).toHaveValue("一个白色风扇");
   await expect(
-    page.locator(".demo-result-node[data-source=demo][data-kind=image]"),
+    page.locator(
+      "article.canvas-media-card[data-source=demo][data-kind=image]",
+    ),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await openConversationOptions(page);
@@ -314,65 +341,64 @@ test("无限画布隐藏滚动条，卡片拖动时连接线跟随", async ({ pa
   await expect(canvas).toBeVisible();
   expectApproxBox(await canvas.boundingBox(), {
     x: 292,
-    y: 52,
-    width: 1628,
-    height: 1028,
+    y: 12,
+    width: 1629,
+    height: 1056,
   });
   expectApproxBox(await page.locator(".image-preview").boundingBox(), {
-    // The fixture persists world x=82 and an identity viewport. Sidebar292,
-    // stage x=1 and preview x=94 resolve to x=469.
-    x: 469,
-    y: 218,
-    width: 400,
-    height: 400,
+    // Pen l6JR4 shares the 320 × 180 upload body with the video fixture.
+    x: 375,
+    y: 148,
+    width: 320,
+    height: 180,
   });
   expectApproxBox(await page.locator(".task-button").boundingBox(), {
     x: 444,
-    y: 86,
+    y: 46,
     width: 96,
     height: 32,
   });
   expectApproxBox(await page.locator(".conversation-panel").boundingBox(), {
     x: 1432,
-    y: 68,
+    y: 28,
     width: 472,
-    height: 996,
+    height: 1024,
   });
   expectApproxBox(await page.getByTestId("canvas-node-video1").boundingBox(), {
     x: 1002,
-    y: 157,
-    width: 370,
-    height: 224,
+    y: 117,
+    width: 320,
+    height: 208,
   });
   expectApproxBox(await page.getByTestId("canvas-node-video2").boundingBox(), {
     x: 1002,
-    y: 450,
-    width: 370,
-    height: 224,
+    y: 410,
+    width: 320,
+    height: 208,
   });
   const videoPreviews = page.locator(".video-placeholder");
   expectApproxBox(await videoPreviews.nth(0).boundingBox(), {
     x: 1002,
-    y: 173,
-    width: 370,
-    height: 208,
+    y: 145,
+    width: 320,
+    height: 180,
   });
   expectApproxBox(await videoPreviews.nth(1).boundingBox(), {
     x: 1002,
-    y: 466,
-    width: 370,
-    height: 208,
+    y: 438,
+    width: 320,
+    height: 180,
   });
   expectApproxBox(await page.locator(".canvas-toolbar").boundingBox(), {
     x: 718,
-    y: 1016,
+    y: 1004,
     width: 288,
     height: 52,
   });
   await expect(page.locator(".canvas-top-right")).toBeVisible();
   expectApproxBox(await page.locator(".canvas-top-right").boundingBox(), {
     x: 1123,
-    y: 84,
+    y: 44,
     width: 281,
     height: 36,
   });
@@ -387,7 +413,8 @@ test("无限画布隐藏滚动条，卡片拖动时连接线跟随", async ({ pa
   });
   expect(navigationPanelGap).toBeCloseTo(28, 1);
   await expect(page.getByTestId("image-composer")).toHaveCount(0);
-  await page.locator(".image-preview").click();
+  await page.getByTestId("canvas-node-image").focus();
+  await page.getByTestId("canvas-node-image").press("Enter");
   await expect(page.getByTestId("image-composer")).toBeVisible();
   await expect
     .poll(async () => {
@@ -400,15 +427,16 @@ test("无限画布隐藏滚动条，卡片拖动时连接线跟随", async ({ pa
       );
     })
     .toEqual({
-      x: 343,
-      y: 634,
+      x: 300,
+      y: 340,
       width: 652,
-      height: 214,
+      height: 156,
     });
   await page.getByTestId("image-composer").screenshot({
     path: test.info().outputPath("runtime/image-composer-selected.png"),
   });
-  await videoPreviews.nth(0).click();
+  await page.getByTestId("canvas-node-video1").focus();
+  await page.getByTestId("canvas-node-video1").press("Enter");
   await expect(page.getByTestId("image-composer")).toHaveCount(0);
   const imageNode = page.getByTestId("canvas-node-image");
   await imageNode.focus();
@@ -427,10 +455,11 @@ test("无限画布隐藏滚动条，卡片拖动时连接线跟随", async ({ pa
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "展开画布工具", exact: true }).click();
   await page
-    .getByRole("menuitemradio", { name: "移动工具", exact: true })
+    .getByRole("menuitemradio", { name: "选择工具", exact: true })
     .click();
   await expect(page.locator(".canvas-toolbar")).toHaveCSS("width", "288px");
-  await videoPreviews.nth(0).click();
+  await page.getByTestId("canvas-node-video1").focus();
+  await page.getByTestId("canvas-node-video1").press("Enter");
   await expect(page.getByTestId("image-composer")).toHaveCount(0);
   expect(
     await page
@@ -456,16 +485,7 @@ test("无限画布隐藏滚动条，卡片拖动时连接线跟随", async ({ pa
   const connector = page.getByTestId("connector-video1");
   const before = await imageNode.boundingBox();
   const connectorBefore = await connector.getAttribute("d");
-  // Selecting a video can pan the image node's outer margin behind the sidebar.
-  // Start from the visible preview and verify that the pointer reaches it.
-  const dragStart = await page.locator(".image-preview").evaluate((element) => {
-    const box = element.getBoundingClientRect();
-    const x = box.x + box.width / 2;
-    const y = box.y + box.height / 2;
-    const target = document.elementFromPoint(x, y);
-    return { x, y, reachable: !!target && element.contains(target) };
-  });
-  expect(dragStart.reachable).toBe(true);
+  const dragStart = await cardHeaderDragPoint(imageNode);
   await page.mouse.move(dragStart.x, dragStart.y);
   await page.mouse.down();
   await page.mouse.move(dragStart.x + 120, dragStart.y + 60);
@@ -481,7 +501,8 @@ test("无限画布隐藏滚动条，卡片拖动时连接线跟随", async ({ pa
   const afterKeyboard = await imageNode.boundingBox();
   expect(afterKeyboard!.x).toBeGreaterThan(afterDrag!.x);
 
-  await page.locator(".image-preview").click();
+  await page.getByTestId("canvas-node-image").focus();
+  await page.getByTestId("canvas-node-image").press("Enter");
   await expect(page.getByTestId("image-composer")).toBeVisible();
   const beforeInputDrag = await imageNode.boundingBox();
   const prompt = page.getByLabel("图片提示词");
@@ -529,8 +550,9 @@ test("画布新增卡片可拖动删除，喜欢内容同步到独立面板", as
   await uploadCanvasMedia(added, "image");
   await page
     .getByRole("toolbar", { name: "图片操作：blue-hour.png", exact: true })
-    .getByRole("button", { name: "喜欢blue-hour.png", exact: true })
+    .getByRole("button", { name: "图片更多操作", exact: true })
     .click();
+  await page.getByRole("menuitem", { name: "喜欢", exact: true }).click();
   const library = page.getByRole("button", { name: "喜欢与标签", exact: true });
   await library.click();
   await page.getByRole("menuitem", { name: "我喜欢的", exact: true }).click();
@@ -672,7 +694,7 @@ for (const [width, height] of [
       path: test.info().outputPath(`runtime/assets-${width}.png`),
     });
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "打开设置", exact: true }).click();
+    await openSettings(page);
     const dialog = page.getByRole("region", { name: "设置", exact: true });
     const bounds = await dialog.boundingBox();
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
@@ -685,7 +707,8 @@ for (const [width, height] of [
 
 test("未配置连接时工作台草稿在收起对话及页面切换后保留", async ({ page }) => {
   await openWorkspace(page);
-  await page.locator(".image-preview").click();
+  await page.getByTestId("canvas-node-image").focus();
+  await page.getByTestId("canvas-node-image").press("Enter");
   await page.getByLabel("图片提示词").fill("保留我的草稿");
   await openConversationOptions(page);
   await page.getByLabel("执行方式").selectOption("direct");

@@ -1,4 +1,4 @@
-import { openOfficialApi } from "./helpers";
+import { openSettings, openOfficialApi } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 
 async function openSection(page: Page, name: string) {
@@ -25,7 +25,7 @@ test.beforeEach(async ({ page }) => {
 test("桌面通用设置首屏完整显示创作偏好", async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  await openSettings(page);
   const panel = page.locator(".settings-panel");
   await expect(panel).toHaveCSS("width", "816px");
   await expect(panel).toHaveCSS("height", "674px");
@@ -44,7 +44,7 @@ for (const width of [390, 1099, 1920]) {
   }, info) => {
     await page.setViewportSize({ width, height: 1080 });
     await page.goto("/");
-    await page.getByRole("button", { name: "打开设置", exact: true }).click();
+    await openSettings(page);
     await openSection(page, "网络与代理");
     const panel = page.locator(".settings-panel");
     const groups = panel.locator(
@@ -143,7 +143,7 @@ for (const width of [390, 801, 1099, 1920]) {
     );
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await page.getByRole("button", { name: "打开设置", exact: true }).click();
+    await openSettings(page);
     await openSection(page, "模型接入");
     const content = page.locator(".settings-content");
     const row = content.locator(
@@ -228,7 +228,7 @@ for (const width of [779, 800, 801, 1099]) {
   test(`通用设置和扩展管理适应内容栏 ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
-    await page.getByRole("button", { name: "打开设置", exact: true }).click();
+    await openSettings(page);
     await openSection(page, "通用设置");
     const content = page.locator(".settings-content");
     expect(
@@ -252,7 +252,7 @@ for (const width of [779, 800]) {
   test(`保存提示避让底部分类栏 ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 643 });
     await page.goto("/");
-    await page.getByRole("button", { name: "打开设置", exact: true }).click();
+    await openSettings(page);
     await page
       .getByRole("radiogroup", { name: "主题外观" })
       .getByRole("radio", { name: "浅色", exact: true })
@@ -277,7 +277,7 @@ for (const width of [779, 800]) {
 
 test("连接保存与模型能力保存范围明确，连接操作紧邻表单", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  await openSettings(page);
   await openSection(page, "模型接入");
   await page.getByRole("button", { name: "API 服务", exact: true }).click();
   await openOfficialApi(page);
@@ -321,7 +321,7 @@ test("连接保存与模型能力保存范围明确，连接操作紧邻表单",
 test("设置UI保持紧凑面板、绿色主题及手机分级导航", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  await openSettings(page);
   const shell = page.locator(".settings-panel");
   await expect(shell).toHaveCSS("border-radius", "20px");
   await expect(shell.locator("..").locator("..")).not.toHaveCSS(

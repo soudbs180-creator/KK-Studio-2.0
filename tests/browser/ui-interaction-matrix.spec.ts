@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { openWorkspace, showCanvasNavigation } from "./helpers";
+import { openSettings, openWorkspace, showCanvasNavigation } from "./helpers";
 import { ACCENTS, contrast } from "../helpers/designSystem.ts";
 
 async function toggleCycle(trigger: Locator, popup: Locator) {
@@ -88,9 +88,7 @@ for (const width of [390, 768, 1280, 1920]) {
           .getByRole("button", { name: "收起侧边栏", exact: true })
           .click();
       for (const theme of ["dark", "light"]) {
-        await page
-          .getByRole("button", { name: "打开设置", exact: true })
-          .click();
+        await openSettings(page);
         const settings = page.getByRole("region", {
           name: "设置",
           exact: true,
@@ -218,7 +216,7 @@ test("working-zoom patterns stay visible for both themes and all accents", async
   await page.getByRole("menuitemradio", { name: "100%" }).click();
   for (const theme of ["dark", "light"]) {
     for (const accent of ACCENTS) {
-      await page.getByRole("button", { name: "打开设置", exact: true }).click();
+      await openSettings(page);
       const settings = page.getByRole("region", { name: "设置", exact: true });
       await settings
         .getByRole("radiogroup", { name: "主题外观" })

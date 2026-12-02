@@ -1,6 +1,6 @@
 import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test } from "@playwright/test";
-import { openWorkspace } from "./helpers";
+import { openSettings, openWorkspace } from "./helpers";
 
 test("插件分组：添加菜单列出内置插件，创建后按 plugin 变体渲染", async ({
   page,
@@ -39,7 +39,7 @@ test("插件管理拒绝明文地址并说明远程代码权限", async ({ page 
     return route.abort();
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  await openSettings(page);
   await page
     .getByRole("navigation", { name: "设置分类" })
     .getByRole("button", { name: "扩展与工具", exact: true })
@@ -88,7 +88,7 @@ test("手机延迟插件启用可停止等待并恢复导航，迟到模块不�
     );
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  await openSettings(page);
   const dialog = page.getByRole("region", { name: "设置", exact: true });
   await dialog
     .getByRole("button", { name: "返回设置分类", exact: true })

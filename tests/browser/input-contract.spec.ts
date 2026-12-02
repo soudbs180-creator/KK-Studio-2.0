@@ -18,7 +18,7 @@ async function assertFlow(form: Locator) {
   const input = await form.locator("textarea").boundingBox();
   const attachments = await form.locator(".start-attachment-row").boundingBox();
   const actions = await form
-    .locator("[data-node-id='407:29315'], .start-composer-footer")
+    .locator(".composer-toolbar, .start-composer-footer")
     .boundingBox();
   const attachmentGap = (await form.getAttribute("class"))?.includes(
     "chat-composer",

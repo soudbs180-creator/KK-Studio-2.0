@@ -1,11 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import type { CreationSnapshot } from "../../src/domain/creationTypes";
-import {
-  openWorkspace,
-  panCanvasToRevealAction,
-  showCanvasNavigation,
-} from "./helpers";
+import { openWorkspace, showCanvasNavigation } from "./helpers";
 
 test.use({ actionTimeout: 7000 });
 
@@ -126,7 +122,7 @@ async function openLayers(page: Page, node: Locator) {
   await node.focus();
   await node.press("Enter");
   const more = page.getByRole("button", { name: "图片更多操作" });
-  await panCanvasToRevealAction(page, more);
+  await more.scrollIntoViewIfNeeded();
   await more.click();
   await page.getByRole("menuitem", { name: "图层编辑", exact: true }).click();
   const layers = page.getByRole("dialog", { name: "图层", exact: true });

@@ -109,9 +109,7 @@ test("Google key configuration, dialogue continuity, image archive and restored 
   await expect(
     page.getByText("Google Gemini · 已连接", { exact: true }),
   ).toBeVisible();
-  const input = page.getByPlaceholder(
-    "和 Google 聊天，或切换到图片模式生成图片",
-  );
+  const input = page.getByRole("textbox", { name: "对话内容", exact: true });
   await input.fill("Remember SUNFLOWER");
   await page.getByRole("button", { name: "发送消息", exact: true }).click();
   await expect(

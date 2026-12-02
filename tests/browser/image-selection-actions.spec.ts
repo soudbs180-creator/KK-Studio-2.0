@@ -104,7 +104,7 @@ async function selectImage(page: Page, node: Locator): Promise<void> {
         return {
           canvas: rect(".canvas"),
           toolbar: rect(".image-selection-toolbar"),
-          caption: rect(".is-selected .image-caption"),
+          caption: rect(".is-selected .canvas-card-header"),
           image: rect(".is-selected .image-preview"),
           hud: rect(".canvas-hud-actions"),
           navigation: rect(".canvas-top-right"),
@@ -125,7 +125,7 @@ async function expectAboveImage(page: Page, node: Locator): Promise<void> {
     .poll(async () => {
       const actions = await toolbar(page).boundingBox();
       const card = await node.locator(".image-preview").boundingBox();
-      const caption = await node.locator(".image-caption").boundingBox();
+      const caption = await node.locator(".canvas-card-header").boundingBox();
       if (!actions || !card) return false;
       const topEdge = Math.min(card.y, caption?.y ?? card.y);
       const bottomEdge = Math.max(
@@ -159,21 +159,35 @@ async function expectAboveImage(page: Page, node: Locator): Promise<void> {
     .toBe(true);
   const actions = (await toolbar(page).boundingBox())!;
   const card = (await node.locator(".image-preview").boundingBox())!;
-  expect(actions.x + actions.width / 2).toBeCloseTo(card.x + card.width / 2, 0);
-  await expect(toolbar(page)).toHaveCSS("overflow-x", "visible");
+  const canvas = (await page.getByTestId("infinite-canvas").boundingBox())!;
+  const usable = await toolbar(page).evaluate((el) =>
+    parseFloat(getComputedStyle(el).getPropertyValue("--canvas-usable-width")),
+  );
+  const gap = await toolbar(page).evaluate((el) =>
+    parseFloat(getComputedStyle(el).getPropertyValue("--kk-space-2")),
+  );
+  const left = canvas.x + gap / 2;
+  const right =
+    canvas.x + Math.min(canvas.width, usable || canvas.width) - gap / 2;
+  expect(actions.x).toBeCloseTo(
+    Math.max(
+      left,
+      Math.min(
+        card.x + (card.width - actions.width) / 2,
+        right - actions.width,
+      ),
+    ),
+    0,
+  );
+  await expect(toolbar(page)).toHaveCSS("overflow-x", "auto");
   expect(
-    await toolbar(page).evaluate((element) => ({
-      inCanvas: Boolean(element.closest(".canvas")),
-      inStage: Boolean(element.closest(".canvas-stage")),
-      overflow: element.scrollWidth - element.clientWidth,
-    })),
-  ).toEqual({ inCanvas: true, inStage: false, overflow: 0 });
+    await toolbar(page).evaluate(
+      (el) => el.closest(".canvas") && !el.closest(".canvas-stage"),
+    ),
+  ).toBe(true);
   for (const button of await toolbar(page).getByRole("button").all()) {
     expect((await button.boundingBox())!.height).toBeCloseTo(44, 0);
-    const expectedFontSize = await button.evaluate((element) =>
-      element.matches(".tag-editor-trigger") ? "14px" : "12px",
-    );
-    await expect(button).toHaveCSS("font-size", expectedFontSize);
+    await expect(button).toHaveCSS("font-size", "12px");
   }
 }
 
@@ -207,11 +221,13 @@ test("单击参考图片只选中，上方工具栏复用预览重绘对比并�
     page.getByRole("region", { name: "图片对比选择" }),
   ).toContainText("1/4");
   await expect(node).toHaveClass(/is-selected/);
-  await panCanvasToRevealAction(
-    page,
-    toolbar(page).getByRole("button", { name: "放大查看参考图片" }),
-  );
-  await toolbar(page).getByRole("button", { name: "放大查看参考图片" }).click();
+  const more = toolbar(page).getByRole("button", {
+    name: "图片更多操作",
+    exact: true,
+  });
+  await panCanvasToRevealAction(page, more);
+  await more.click();
+  await page.getByRole("menuitem", { name: "预览", exact: true }).click();
   await expect(
     page.getByRole("dialog", { name: "预览参考图片" }),
   ).toBeVisible();
@@ -352,7 +368,7 @@ for (const width of [390, 1099, 1920]) {
 }
 
 for (const width of [390, 1099, 1920]) {
-  test(`图片选择工具栏在 ${width} 保持卡片居中且无横向滚动`, async ({
+  test(`图片选择工具栏在 ${width} 保持卡片对齐且全部操作可达`, async ({
     page,
   }, testInfo) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1080 });
@@ -369,10 +385,24 @@ for (const width of [390, 1099, 1920]) {
     await expect(
       toolbar(page).getByRole("button", { name: "局部重绘" }),
     ).toBeInViewport();
-    for (const name of ["裁切", "局部重绘", "图片更多操作"])
-      await expect(
-        toolbar(page).getByRole("button", { name, exact: true }),
-      ).toBeInViewport();
+    for (const name of ["裁切", "局部重绘", "图片更多操作"]) {
+      const button = toolbar(page).getByRole("button", { name, exact: true });
+      await button.scrollIntoViewIfNeeded();
+      await expect(button).toBeInViewport();
+      await expect
+        .poll(() =>
+          button.evaluate((el) => {
+            const box = el.getBoundingClientRect();
+            return el.contains(
+              document.elementFromPoint(
+                box.x + box.width / 2,
+                box.y + box.height / 2,
+              ),
+            );
+          }),
+        )
+        .toBe(true);
+    }
     await node.focus();
     await page.keyboard.press("Escape");
     await expect(toolbar(page)).toHaveCount(0);
@@ -402,9 +432,7 @@ for (const width of [390, 1099, 1920]) {
   });
 }
 
-test("工具栏随图片进入HUD和会话遮挡区，不避让或横向滚动", async ({
-  page,
-}, testInfo) => {
+test("图片平移到会话区域后工具栏仍可命中", async ({ page }, testInfo) => {
   await openWorkspace(page);
   const node = page.getByTestId("canvas-node-image");
   await uploadImage(node);
@@ -425,11 +453,11 @@ test("工具栏随图片进入HUD和会话遮挡区，不避让或横向滚动",
         box.x + box.width / 2,
         box.y + box.height / 2,
       );
-      return Boolean(hit?.closest(".conversation-panel"));
+      return element.contains(hit);
     }),
   ).toBe(true);
   await page.screenshot({
-    path: testInfo.outputPath("toolbar-covered-by-chat.png"),
+    path: testInfo.outputPath("toolbar-beside-chat.png"),
   });
 });
 
@@ -463,13 +491,22 @@ test("图片主工具直接打开裁切，更多菜单通过键盘进入增强�
   await more.click();
   const menu = page.getByRole("menu", { name: "卡片菜单：blue-hour.png" });
   const enhance = menu.getByRole("menuitem", { name: "高清增强", exact: true });
+  await expect(
+    menu.getByRole("menuitem", { name: "预览", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(
+    menu.getByRole("menuitem", { name: "喜欢", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("ArrowDown");
   await expect(enhance).toBeFocused();
   await page.screenshot({ path: testInfo.outputPath("image-card-menu.png") });
   await page.keyboard.press("ArrowDown");
   await expect(
     menu.getByRole("menuitem", { name: "扩图", exact: true }),
   ).toBeFocused();
-  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowUp");
+  await expect(enhance).toBeFocused();
   await page.keyboard.press("Enter");
   const upscale = page.getByRole("dialog", { name: "高清增强", exact: true });
   await expect(

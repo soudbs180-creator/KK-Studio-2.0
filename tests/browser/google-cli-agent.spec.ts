@@ -75,9 +75,7 @@ test("Gemini CLI login mode: configure, connect and chat through the local bridg
     page.getByRole("button", { name: "Google 模型", exact: true }),
   ).toHaveAttribute("title", model);
 
-  const input = page.getByPlaceholder(
-    "和 Google 聊天（Gemini CLI 通道，仅文字）",
-  );
+  const input = page.getByRole("textbox", { name: "对话内容", exact: true });
   await input.fill("Hello CLI");
   await page.getByRole("button", { name: "发送消息", exact: true }).click();
   await expect(

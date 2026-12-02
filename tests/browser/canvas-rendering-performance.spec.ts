@@ -391,20 +391,21 @@ test("only incident edges invalidate for endpoint edits, deletion and undo", asy
   expect((await stats(page)).geometry).toEqual(["ab"]);
   await expect(page.getByTestId("ab")).toHaveAttribute(
     "d",
-    "M 400 220 C 580 220, 620 290, 800 290",
+    "M 540 174 C 657 174, 683 244, 800 244",
   );
   await action(page, "reset");
+  // Pen PwdAj keeps a fixed body when the archived image aspect changes.
   await action(page, "changeA", { title: "Renamed A", mediaWidth: 2 });
   expect((await stats(page)).geometry).toEqual(["ab"]);
   await expect(
     page.getByRole("button", { name: "连接 Renamed A → B", exact: true }),
-  ).toHaveAttribute("d", "M 400 125.5 C 580 125.5, 620 290, 800 290");
+  ).toHaveAttribute("d", "M 540 174 C 657 174, 683 244, 800 244");
   await action(page, "changeA", {
     plugin: { type: "test:dimensions", width: 500, height: 200 },
   });
   await expect(page.getByTestId("ab")).toHaveAttribute(
     "d",
-    "M 520 130 C 646 130, 674 290, 800 290",
+    "M 520 130 C 646 130, 674 244, 800 244",
   );
   await page
     .getByRole("button", { name: "连接 Renamed A → B", exact: true })
@@ -413,7 +414,7 @@ test("only incident edges invalidate for endpoint edits, deletion and undo", asy
   await action(page, "restoreEdge");
   await expect(page.getByTestId("ab")).toHaveAttribute(
     "d",
-    "M 520 130 C 646 130, 674 290, 800 290",
+    "M 520 130 C 646 130, 674 244, 800 244",
   );
 });
 

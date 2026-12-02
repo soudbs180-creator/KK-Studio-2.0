@@ -4,7 +4,11 @@ import {
   SETTINGS_SECTIONS,
   type SettingsTier,
 } from "../../src/components/settings/SettingsSectionData";
-import { showSettingsCategories, selectSettingsSection } from "./helpers";
+import {
+  openSettings,
+  showSettingsCategories,
+  selectSettingsSection,
+} from "./helpers";
 
 test.describe("设置页四组导航与全分类视觉走查", () => {
   test("桌面视口 1200px: 走查四组导航与全部设置分类，验证无横向溢出、无空容器、关键控件可见不重叠", async ({
@@ -12,7 +16,7 @@ test.describe("设置页四组导航与全分类视觉走查", () => {
   }, testInfo) => {
     await page.setViewportSize({ width: 1200, height: 900 });
     await page.goto("/");
-    await page.getByRole("button", { name: "打开设置", exact: true }).click();
+    await openSettings(page);
 
     const dialog = page.getByRole("region", { name: "设置", exact: true });
     await expect(dialog).toBeVisible();
@@ -226,7 +230,7 @@ test.describe("设置页四组导航与全分类视觉走查", () => {
   }, testInfo) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
-    await page.getByRole("button", { name: "打开设置", exact: true }).click();
+    await openSettings(page);
 
     const dialog = page.getByRole("region", { name: "设置", exact: true });
     await expect(dialog).toBeVisible();

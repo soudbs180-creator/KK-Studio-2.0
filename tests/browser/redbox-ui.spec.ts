@@ -15,9 +15,9 @@ async function addImageNode(page: Page): Promise<Locator> {
 
 test("空态图片卡片的标题在左上角且上传按钮居中", async ({ page }) => {
   const node = await addImageNode(page);
-  const card = node.locator(".image-creation");
+  const card = node.locator(".canvas-media-card");
   const preview = node.locator(".image-preview");
-  const caption = node.locator(".image-caption");
+  const caption = node.locator(".canvas-card-header");
   const upload = node.getByRole("button", { name: "上传图片", exact: true });
   const [cardBox, previewBox, captionBox, uploadBox] = await Promise.all([
     card.boundingBox(),
@@ -32,7 +32,7 @@ test("空态图片卡片的标题在左上角且上传按钮居中", async ({ pa
   expect(captionBox!.x).toBeGreaterThanOrEqual(cardBox!.x);
   expect(captionBox!.x).toBeLessThanOrEqual(previewBox!.x + 24);
   expect(captionBox!.y).toBeLessThan(previewBox!.y);
-  await expect(preview).toHaveCSS("border-radius", "20px");
+  await expect(preview).toHaveCSS("border-radius", "16px");
   expect(
     Math.abs(
       uploadBox!.x +
@@ -46,7 +46,7 @@ async function uploadMainImage(node: Locator): Promise<void> {
   await node.locator('input[type="file"]').first().setInputFiles(imageFixture);
   await expect(node.locator(".uploaded-image")).toBeVisible();
   await node.locator(".uploaded-image").click();
-  await expect(node.getByTestId("image-composer")).toBeVisible();
+  await expect(node.page().getByTestId("image-composer")).toBeVisible();
 }
 
 function intersects(
@@ -66,54 +66,43 @@ test("主图上传保留同节点编辑器，展开不改变参考图且操作�
 }, testInfo) => {
   const node = await addImageNode(page);
   await uploadMainImage(node);
-  await expect(node.getByLabel("图片提示词")).toBeVisible();
-
-  await node.getByRole("button", { name: "展开提示词", exact: true }).click();
-  const subject = node.locator(".composer-ref-thumb").first();
-  const lastSlot = node.locator(".composer-ref-thumb").last();
-  await expect(node.locator(".reference-slot")).toHaveCount(0);
-  await expect(subject.locator("img.reference-thumbnail")).toBeVisible();
-  await expect(lastSlot).toBeVisible();
-
+  const editor = page.getByTestId("image-composer");
+  await expect(editor.getByLabel("图片提示词")).toBeVisible();
+  const source = node.locator(".uploaded-image");
+  const before = await source.boundingBox();
+  await editor.getByRole("button", { name: "展开提示词", exact: true }).click();
+  await expect(source).toBeVisible();
+  await expect.poll(() => source.boundingBox()).toEqual(before);
+  await expect(editor.locator(".composer-ref-thumb")).toHaveCount(0);
   const toolbar = page.getByRole("toolbar", {
     name: "图片操作：blue-hour.png",
     exact: true,
   });
-  const like = toolbar.getByRole("button", {
-    name: "喜欢blue-hour.png",
+  const more = toolbar.getByRole("button", {
+    name: "图片更多操作",
     exact: true,
   });
-  const expand = node.getByRole("button", { name: "收起提示词", exact: true });
-  const [slotBox, likeBox, expandBox] = await Promise.all([
-    lastSlot.boundingBox(),
-    like.boundingBox(),
+  await more.scrollIntoViewIfNeeded();
+  const expand = editor.getByRole("button", {
+    name: "收起提示词",
+    exact: true,
+  });
+  const [subjectBox, moreBox, expandBox] = await Promise.all([
+    source.boundingBox(),
+    more.boundingBox(),
     expand.boundingBox(),
   ]);
-  expect(slotBox).not.toBeNull();
-  expect(likeBox).not.toBeNull();
-  expect(expandBox).not.toBeNull();
-  expect(likeBox!.width).toBeGreaterThanOrEqual(32);
-  await expect(like).toHaveCSS("justify-content", "center");
-  expect(
-    await like.evaluate((button) => button.scrollWidth <= button.clientWidth),
-  ).toBe(true);
-  expect(likeBox!.height).toBe(44);
-  expect(expandBox!.width).toBe(32);
-  expect(expandBox!.height).toBe(32);
-  expect(
-    await like.evaluate((button) => {
-      const style = getComputedStyle(button);
-      return (
-        button.getBoundingClientRect().height -
-        parseFloat(style.paddingTop) -
-        parseFloat(style.paddingBottom)
-      );
-    }),
-  ).toBe(32);
-  expect(intersects(slotBox!, likeBox!)).toBe(false);
-  expect(intersects(slotBox!, expandBox!)).toBe(false);
-  expect(intersects(likeBox!, expandBox!)).toBe(false);
-  await node.locator(".creation-composer").screenshot({
+  expect(moreBox!.height).toBe(44);
+  expect(moreBox!.width).toBe(44);
+  expect(intersects(subjectBox!, moreBox!)).toBe(false);
+  expect(intersects(subjectBox!, expandBox!)).toBe(false);
+  expect(intersects(moreBox!, expandBox!)).toBe(false);
+  await more.click();
+  await expect(
+    page.getByRole("menuitem", { name: "喜欢", exact: true }),
+  ).toBeEnabled();
+  await page.keyboard.press("Escape");
+  await editor.screenshot({
     path: testInfo.outputPath("main-upload-expanded.png"),
     animations: "disabled",
   });
@@ -126,23 +115,24 @@ test("喜欢状态在取消选择并重新选择后保持", async ({ page }, tes
     name: "图片操作：blue-hour.png",
     exact: true,
   });
-  const like = toolbar.getByRole("button", {
-    name: "喜欢blue-hour.png",
+  const more = toolbar.getByRole("button", {
+    name: "图片更多操作",
     exact: true,
   });
-  await like.click();
-  await expect(
-    toolbar.getByRole("button", { name: "取消喜欢blue-hour.png", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
-
+  await more.click();
+  await page.getByRole("menuitem", { name: "喜欢", exact: true }).click();
+  const unlike = page.getByRole("menuitem", { name: "取消喜欢", exact: true });
+  await more.click();
+  await expect(unlike).toBeVisible();
   await page.keyboard.press("Escape");
+  await node.focus();
+  await node.press("Escape");
   await expect(node).not.toHaveClass(/is-selected/);
   await node.focus();
-  await page.keyboard.press("Enter");
+  await node.press("Enter");
   await expect(node).toHaveClass(/is-selected/);
-  await expect(
-    toolbar.getByRole("button", { name: "取消喜欢blue-hour.png", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+  await more.click();
+  await expect(unlike).toBeVisible();
   await page.screenshot({
     path: testInfo.outputPath("liked-after-reselect.png"),
     animations: "disabled",
@@ -152,13 +142,19 @@ test("喜欢状态在取消选择并重新选择后保持", async ({ page }, tes
 test("紧凑参考图的移除按钮可见、可命中且移除后不残留", async ({
   page,
 }, testInfo) => {
-  const node = await addImageNode(page);
+  await addImageNode(page);
+  const editor = page.getByTestId("image-composer");
   const chooser = page.waitForEvent("filechooser");
-  await node.getByRole("button", { name: "添加参考图片", exact: true }).click();
+  await editor
+    .getByRole("button", { name: "添加参考图片", exact: true })
+    .click();
   await (await chooser).setFiles(imageFixture);
-  await expect(node.locator(".composer-ref-thumb")).toHaveCount(1);
+  await expect(editor.locator(".composer-ref-thumb")).toHaveCount(1);
 
-  const remove = node.getByRole("button", { name: "移除参考图", exact: true });
+  const remove = editor.getByRole("button", {
+    name: "移除参考图",
+    exact: true,
+  });
   await expect(remove).toBeVisible();
   const hit = await remove.evaluate((button) => {
     const rect = button.getBoundingClientRect();
@@ -180,7 +176,7 @@ test("紧凑参考图的移除按钮可见、可命中且移除后不残留", as
   expect(hit.centerIsButton).toBe(true);
 
   await remove.click();
-  await expect(node.locator(".composer-ref-thumb")).toHaveCount(0);
+  await expect(editor.locator(".composer-ref-thumb")).toHaveCount(0);
   await page.screenshot({
     path: testInfo.outputPath("compact-reference-removed.png"),
     animations: "disabled",
@@ -188,21 +184,24 @@ test("紧凑参考图的移除按钮可见、可命中且移除后不残留", as
 });
 
 test("参考图在收起和展开提示词后保持普通列表", async ({ page }, testInfo) => {
-  const node = await addImageNode(page);
+  await addImageNode(page);
+  const editor = page.getByTestId("image-composer");
   const chooser = page.waitForEvent("filechooser");
-  await node.getByRole("button", { name: "添加参考图片", exact: true }).click();
+  await editor
+    .getByRole("button", { name: "添加参考图片", exact: true })
+    .click();
   await (await chooser).setFiles([imageFixture, imageFixture]);
-  await expect(node.locator(".composer-ref-thumb")).toHaveCount(2);
+  await expect(editor.locator(".composer-ref-thumb")).toHaveCount(2);
 
-  await node.getByRole("button", { name: "展开提示词", exact: true }).click();
-  await expect(node.locator(".reference-slot")).toHaveCount(0);
-  await expect(node.locator(".composer-ref-thumb")).toHaveCount(2);
-  await expect(node.locator(".composer-ref-thumb img").first()).toBeVisible();
-  await node.getByRole("button", { name: "收起提示词", exact: true }).click();
-  await expect(node.locator(".composer-ref-thumb")).toHaveCount(2);
-  await node.getByRole("button", { name: "展开提示词", exact: true }).click();
-  await expect(node.locator(".reference-slot")).toHaveCount(0);
-  await expect(node.locator(".composer-ref-thumb")).toHaveCount(2);
+  await editor.getByRole("button", { name: "展开提示词", exact: true }).click();
+  await expect(editor.locator(".reference-slot")).toHaveCount(0);
+  await expect(editor.locator(".composer-ref-thumb")).toHaveCount(2);
+  await expect(editor.locator(".composer-ref-thumb img").first()).toBeVisible();
+  await editor.getByRole("button", { name: "收起提示词", exact: true }).click();
+  await expect(editor.locator(".composer-ref-thumb")).toHaveCount(2);
+  await editor.getByRole("button", { name: "展开提示词", exact: true }).click();
+  await expect(editor.locator(".reference-slot")).toHaveCount(0);
+  await expect(editor.locator(".composer-ref-thumb")).toHaveCount(2);
   await page.screenshot({
     path: testInfo.outputPath("reference-list-after-toggle.png"),
     animations: "disabled",

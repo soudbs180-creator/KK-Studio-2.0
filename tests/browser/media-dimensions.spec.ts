@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { openWorkspace, waitForConversationPanelSettled } from "./helpers";
 
 test("图片原始尺寸写入项目快照并在刷新后保持画布比例", async ({ page }) => {
@@ -37,11 +37,20 @@ test("图片原始尺寸写入项目快照并在刷新后保持画布比例", as
     )
     .toEqual([dimensions.width, dimensions.height]);
 
-  const beforeReload = await node
-    .locator(".image-creation")
-    .evaluate((element) =>
-      getComputedStyle(element).getPropertyValue("--media-height"),
-    );
+  const imageGeometry = (card: Locator) =>
+    card
+      .locator("img.uploaded-image")
+      .evaluate((element: HTMLImageElement) => ({
+        width: element.offsetWidth,
+        height: element.offsetHeight,
+        naturalWidth: element.naturalWidth,
+        naturalHeight: element.naturalHeight,
+        fit: getComputedStyle(element).objectFit,
+      }));
+  const beforeReload = await imageGeometry(node);
+  expect(beforeReload.width).toBeGreaterThan(0);
+  expect(beforeReload.height).toBeGreaterThan(0);
+  expect(["contain", "cover", "scale-down"]).toContain(beforeReload.fit);
   await page.reload();
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await page
@@ -51,10 +60,5 @@ test("图片原始尺寸写入项目快照并在刷新后保持画布比例", as
   await waitForConversationPanelSettled(page);
   const restored = page.locator(`[data-node-id="${nodeId}"]`);
   await expect(restored.locator(".uploaded-image")).toBeVisible();
-  const afterReload = await restored
-    .locator(".image-creation")
-    .evaluate((element) =>
-      getComputedStyle(element).getPropertyValue("--media-height"),
-    );
-  expect(afterReload).toBe(beforeReload);
+  await expect.poll(() => imageGeometry(restored)).toEqual(beforeReload);
 });
