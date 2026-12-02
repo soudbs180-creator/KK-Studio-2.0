@@ -168,6 +168,7 @@ export default function CanvasImageActions({
           type="button"
           className="kk-button kk-button--tertiary"
           data-pencil-node="nRsM6"
+            aria-description={editReason}
           disabled={Boolean(editReason)}
           title={editReason ?? "高清修复"}
           onClick={() => setAction("upscale")}

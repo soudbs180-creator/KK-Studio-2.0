@@ -42,6 +42,10 @@
   font-weight: var(--kk-media-toolbar-weight);
   white-space: nowrap;
 }
+.image-selection-toolbar:not([data-pencil-node]) > .kk-button {
+  padding-block: calc((var(--kk-hit-touch) - var(--kk-control-h-md)) / 2);
+  background-clip: content-box;
+}
 .image-selection-toolbar[data-pencil-node="lvNhX"] > .kk-button {
   gap: var(--kk-media-control-gap);
 }

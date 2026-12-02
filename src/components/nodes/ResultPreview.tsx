@@ -68,15 +68,6 @@ export default function ResultPreview({
     onContentReadyChange?.(false);
     onPreviewError?.(true);
   };
-  if (result.kind === "audio")
-    return (
-      <CanvasAudioPlayer
-        source={result.src}
-        title={title}
-        onReady={onContentReadyChange}
-        onError={failed}
-      />
-    );
   if (result.kind === "text")
     return (
       <textarea
@@ -142,7 +133,15 @@ export default function ResultPreview({
     </>
   );
   const preview =
-    result.kind === "image" ? (
+    result.kind === "audio" ? (
+      <CanvasAudioPlayer
+        unavailable={previewError}
+        source={result.src}
+        title={title}
+        onReady={onContentReadyChange}
+        onError={failed}
+      />
+    ) : result.kind === "image" ? (
       <div
         className="demo-result-preview is-image"
         onDoubleClick={(event) => {

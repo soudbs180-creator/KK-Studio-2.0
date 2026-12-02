@@ -3,6 +3,7 @@ import {
   useRef,
   useState,
   type MouseEvent,
+  type ReactNode,
   type RefObject,
 } from "react";
 import type { CanvasCollectionItem } from "../../domain/canvasItems";
@@ -23,6 +24,7 @@ export default function CanvasCollectionToolbar({
   liked,
   onLike,
   onDelete,
+  children,
 }: {
   item: CanvasCollectionItem;
   anchor: RefObject<HTMLElement>;
@@ -31,6 +33,7 @@ export default function CanvasCollectionToolbar({
   liked: boolean;
   onLike: () => void;
   onDelete: () => void;
+  children?: ReactNode;
 }) {
   const command = useContext(CanvasImageCommandContext);
   const more = useRef<HTMLButtonElement>(null);
@@ -38,7 +41,48 @@ export default function CanvasCollectionToolbar({
   const [tags, setTags] = useState(false);
   const [feedback, setFeedback] = useState("");
   const visible = selected && hasContent;
-  if (item.kind === "image" || item.plugin || item.comfyWorkflow) return null;
+  if (item.plugin) {
+    return (
+      <ImageSelectionToolbar
+        anchor={anchor}
+        selected={visible}
+        title={item.title}
+        label={`卡片操作：${item.title}`}
+      >
+        {children}
+        <button
+          type="button"
+          className="kk-button kk-button--tertiary like-action"
+          aria-pressed={liked}
+          aria-label={liked ? `取消喜欢${item.title}` : `喜欢${item.title}`}
+          onClick={onLike}
+        >
+          <UiIcon name="favorite" size={12} />
+          {liked ? "已喜欢" : "喜欢"}
+        </button>
+        {command?.updateItemTags && (
+          <TagEditor
+            floating
+            tags={effectiveTags(item.tags, liked)}
+            customTags={command.customTags}
+            onCreateTag={command.createTag}
+            onChange={(tags) => command.updateItemTags?.(item.id, tags)}
+          />
+        )}
+        <button
+          type="button"
+          className="kk-button kk-button--danger"
+          aria-label={`删除${item.title}`}
+          title="移除画布卡片，归档原件保留"
+          onClick={onDelete}
+        >
+          <UiIcon name="delete" size={12} />
+          删除
+        </button>
+      </ImageSelectionToolbar>
+    );
+  }
+  if (item.kind === "image" || item.comfyWorkflow) return null;
   const isText = item.kind === "text",
     isVideo = item.kind === "video";
   const unsupported = (label: string) =>

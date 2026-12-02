@@ -13,11 +13,13 @@ function clock(seconds: number) {
 export default function CanvasAudioPlayer({
   source,
   title,
+  unavailable = false,
   onReady,
   onError,
 }: {
   source?: string;
   title: string;
+  unavailable?: boolean;
   onReady?: (ready: boolean) => void;
   onError?: () => void;
 }) {
@@ -62,6 +64,7 @@ export default function CanvasAudioPlayer({
         <button
           type="button"
           className="canvas-audio-play"
+          disabled={unavailable}
           aria-label={`${playing ? "暂停" : "播放"}${title}`}
           onClick={() => {
             if (!audio.current) return;
