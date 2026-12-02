@@ -1,0 +1,49 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "plan-and-export-flags",
+      "entryPoint": "生产浏览器的任务工作台",
+      "platform": "browser",
+      "action": "分别在默认构建和显式打开 Planner、Export 的构建进入工作台，打开计划和导出。",
+      "expected": "默认页签保持隐藏。显式构建可见计划和导出，审批前不向模型派发。",
+      "observed": "默认页签断言通过，显式构建 25 项通过，包括此前受 Provider 入口影响的审批与导出场景。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "workbench-plan.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "workbench-export.png"
+        }
+      ]
+    },
+    {
+      "id": "narrow-canvas-controls",
+      "entryPoint": "320 和 390 宽的生产浏览器画布",
+      "platform": "browser",
+      "action": "打开图片节点，缩放后触摸模型、参数和提示词。",
+      "expected": "当前 Pen 窄版画布控件可命中，弹层和回焦行为正常。",
+      "observed": "320 和 390 均通过，当前窄版设计已在 Pencil 回读 cmpf_2h。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "canvas-320.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "canvas-390.png"
+        }
+      ]
+    }
+  ]
+}

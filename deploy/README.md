@@ -1,5 +1,15 @@
 # VPS static release preparation
 
+## KK Design 项目包服务
+
+`kkai.plus/project-sync/<文件名>.kkproject` 用于按账号上传和取回项目包。静态页面与客户端安装包仍走已有发布流程。服务目录独立于静态版本目录，网站升级和回滚都可以保留项目数据。
+
+Debian 部署使用系统 Python 3.11 或更高版本、Gunicorn 和现有 Nginx。将 `project_sync.py` 安装到 `/opt/kk-design/services/`，以系统用户 `kk-design-projects` 运行仓库中的 systemd 单元。该单元创建私有数据目录和供 Nginx 连接的 Unix 套接字。把 `kk-design-projects.nginx.conf` 包含在现有的 kkai.plus HTTPS server 中。账号由站点管理员在 `/etc/nginx/kk-design-projects.htpasswd` 中配置散列密码。上线时验证 Nginx 配置、加载服务，再使用两个测试账号检查文件隔离、上传、下载和过期版本冲突。备份持久目录时使用 SQLite 在线备份或停止服务后备份整个目录。
+
+项目包服务处理 GET、HEAD 与带版本前提的 PUT。Nginx 从认证结果传递账号，清除上游密码。每个账号有独立数据库，上传未完成、包格式错误或写入冲突时保留旧版本。桌面项目包恢复时还会校验其清单与素材原件。`python3 tests/deploy/test_project_sync.py` 覆盖中断、并发与隔离。
+
+将同目录的 `published_sites.py` 和 `publish.html` 与 `project_sync.py` 一起安装。用户在客户端的浏览器或系统浏览器打开 `https://kkai.plus/publish/`，登录后选择含首页的静态作品 ZIP，每次发布都会得到独立的公开链接。原账号可在同一页撤下作品。发布内容位于持久目录的 `sites/` 中，需与项目库一起备份。网页运行在浏览器沙箱内，支持相对路径引用的本地静态资源。
+
 This directory is a reviewable deployment preparation package for the KK Studio
 browser static **Prototype**. It does not deploy or start a provider, ComfyUI,
 generation gateway, database, or API. Desktop remains local-first; this package

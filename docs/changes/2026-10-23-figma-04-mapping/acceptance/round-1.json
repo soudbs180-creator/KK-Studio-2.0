@@ -1,0 +1,27 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "figma-04-original-desktop-map",
+      "platform": "cli",
+      "entryPoint": "原 Git 映射及同源规则索引",
+      "action": "回读原 JSON，逐条校验稳定身份、配对场景、实例唯一性及登记的圆形变体。",
+      "expected": "81 个场景的两个端点分别对到原映射，登记范围保留原设计待修。",
+      "observed": "恢复并核对两个稳定语义、81 对场景及 162 个唯一端点实例。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "readback.txt"
+        },
+        {
+          "type": "runtime-log",
+          "file": "original-tool-endpoint-map.txt"
+        }
+      ]
+    }
+  ]
+}

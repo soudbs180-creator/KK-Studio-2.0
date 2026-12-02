@@ -8,7 +8,7 @@ import { chromium, expect } from "@playwright/test";
 const root = process.cwd();
 const executable =
   process.env.KK_TITLEBAR_EXE ??
-  path.join(root, "src-tauri/target/release/kk-studio.exe");
+  path.join(root, "src-tauri/target/release/kk-design.exe");
 const evidence = path.join(root, ".tmp/titlebar", `desktop-${Date.now()}`);
 const dataRoot = path.join(evidence, "data");
 const profile = path.join(evidence, "webview");
@@ -188,6 +188,12 @@ try {
     ),
   );
   await page.getByRole("button", { name: "关闭窗口", exact: true }).click();
+  const closeDialog = page.getByRole("dialog", { name: "关闭 KK Design？" });
+  await expect(closeDialog).toBeVisible();
+  await closeDialog.getByRole("button", { name: "取消", exact: true }).click();
+  await expect(closeDialog).toHaveCount(0);
+  await page.getByRole("button", { name: "关闭窗口", exact: true }).click();
+  await closeDialog.getByRole("button", { name: "保存并退出" }).click();
   await expect.poll(() => child.exitCode, { timeout: 10000 }).toBe(0);
   console.log(`PASS real Desktop titlebar: ${evidence}`);
 } finally {

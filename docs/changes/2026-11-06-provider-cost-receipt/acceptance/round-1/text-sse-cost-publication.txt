@@ -1,0 +1,2 @@
+{"entry":"HTTP SSE","quotesObserved":2,"keptEstimate":0.08,"usageOnlyQuoted":false}
+{"entry":"publishTaskOutputState","persistedEstimate":0.08,"actualCostKnown":false,"totalTokens":5}

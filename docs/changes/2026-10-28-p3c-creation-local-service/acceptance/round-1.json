@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p3c-companion-real-http-storage",
+      "platform": "cli",
+      "entryPoint": "独立 Companion HTTP 服务及临时数据目录",
+      "action": "通过真实 HTTP 配对，写快照推进修订、关闭重启、读取并验证主快照损坏后的备份恢复。",
+      "expected": "重启读回最新 revision。恢复入口能读到先前有效备份，原来存储身份与防并发写语义保持。",
+      "observed": "已配对 HTTP API 写入、重启、备份恢复全部通过，使用新建自有隔离目录。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "companion-http-restart.txt"
+        }
+      ]
+    }
+  ]
+}

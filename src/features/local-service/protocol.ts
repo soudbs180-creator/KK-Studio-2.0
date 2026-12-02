@@ -1,3 +1,4 @@
+import { isLocalDocumentMetadata } from "../../../packages/creation-contracts/documentAssets.ts";
 import { z } from "zod";
 
 export const COMPANION_PROTOCOL_VERSION = 1 as const;
@@ -89,7 +90,7 @@ export const assetMetadataSchema = z
   .object({
     assetId: assetIdSchema,
     sha256: sha256Schema,
-    mime: z.string().regex(supportedMime),
+    mime: z.string(),
     size: z.number().int().min(1).max(MAX_COMPANION_ASSET_BYTES),
     tags: z.array(z.string().trim().min(1).max(80)).max(20).default([]),
     sourceJobId: z.string().max(200).optional(),
@@ -135,6 +136,12 @@ export const assetMetadataSchema = z
   })
   .strict()
   .superRefine((value, context) => {
+    if (!supportedMime.test(value.mime) && !isLocalDocumentMetadata(value))
+      context.addIssue({
+        code: "custom",
+        path: ["mime"],
+        message: "Unsupported asset MIME",
+      });
     if (value.assetId !== `asset-${value.sha256.slice(0, 24).toLowerCase()}`)
       context.addIssue({
         code: z.ZodIssueCode.custom,
@@ -227,7 +234,7 @@ export function isAllowedCompanionOrigin(
 }
 
 const secretValue =
-  /Bearer\s+\S+|sk-[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{20,}|https?:\/\/[^\s/@]+:[^\s/@]+@|[?&](?:key|api_key|access_token|token|secret)=/i;
+  /Bearer\s+\S+|(?<![A-Za-z0-9_-])sk-[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{20,}|https?:\/\/[^\s/@]+:[^\s/@]+@|[?&](?:key|api_key|access_token|token|secret)=/i;
 
 export function rejectCompanionSecrets(value: unknown): void {
   const walk = (item: unknown, depth: number): void => {

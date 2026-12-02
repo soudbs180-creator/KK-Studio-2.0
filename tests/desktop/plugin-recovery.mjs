@@ -12,7 +12,7 @@ import {
 } from "../support/pluginFlow.mjs";
 
 const root = process.cwd();
-const executable = path.join(root, "src-tauri/target/release/kk-studio.exe");
+const executable = path.join(root, "src-tauri/target/release/kk-design.exe");
 const evidenceDir = allocateTestEvidenceRun("desktop-plugin-recovery", {
   directory: process.env.KK_PLUGIN_EVIDENCE_DIR,
 }).directory;

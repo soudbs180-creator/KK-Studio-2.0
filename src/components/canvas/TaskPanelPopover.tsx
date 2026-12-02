@@ -1,16 +1,18 @@
 import {
   useLayoutEffect,
   useRef,
+  useState,
   type Dispatch,
   type SetStateAction,
 } from "react";
+import { isTauri } from "@tauri-apps/api/core";
 import TaskDetail from "./TaskDetail";
+import UiIcon from "../UiIcon";
+import { TASK_FILTERS, type TaskOverview } from "../taskOverview";
 import type {
   CreationTask,
   CreationTaskStatus,
-} from "../../features/creation/model";
-
-export type TaskFilter = "全部" | "执行中" | "未完成" | "失败";
+} from "../../features/creation/index.ts";
 
 export type PrototypeTask = {
   id: string;
@@ -23,32 +25,12 @@ export type PrototypeTask = {
   task?: CreationTask;
 };
 
-export function tasksForFilter(
-  tasks: PrototypeTask[],
-  filter: TaskFilter,
-): PrototypeTask[] {
-  if (filter === "全部") return tasks;
-  if (filter === "执行中")
-    return tasks.filter(
-      (task) => task.status === "running" || task.status === "queued",
-    );
-  if (filter === "未完成")
-    return tasks.filter(
-      (task) => task.status !== "completed" && task.status !== "succeeded",
-    );
-  return tasks.filter(
-    (task) =>
-      task.status === "failed" ||
-      task.status === "offline" ||
-      task.status === "interrupted" ||
-      task.status === "unknown",
-  );
-}
-
 export function TaskPanelPopover({
   demo = false,
-  tab,
-  setTab,
+  overview,
+  onOverviewChange,
+  expanded,
+  setExpanded,
   visibleTasks,
   selectedTask,
   tasks,
@@ -59,23 +41,36 @@ export function TaskPanelPopover({
   onDismiss,
 }: {
   demo?: boolean;
-  tab: TaskFilter;
-  setTab: Dispatch<SetStateAction<TaskFilter>>;
+  overview: TaskOverview;
+  onOverviewChange?: (overview: TaskOverview) => void;
+  expanded: boolean;
+  setExpanded: (value: boolean) => void;
   visibleTasks: PrototypeTask[];
   selectedTask: PrototypeTask | null;
   tasks?: readonly CreationTask[];
   setSelectedTask: Dispatch<SetStateAction<PrototypeTask | null>>;
-  onOpenTasks?: () => void;
+  onOpenTasks?: (placement?: "canvas") => void;
   onCancelTask?: (taskId: string) => void;
   onRetryTask?: (taskId: string) => void;
   onDismiss: () => void;
 }) {
   const detailTrigger = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLElement>(null);
+  const openInWorkbench = !demo && isTauri() ? onOpenTasks : undefined;
+  const { filter, query } = overview;
+  const [page, setPage] = useState(1);
   useLayoutEffect(() => {
     const panel = panelRef.current;
     if (!panel) return;
     const update = () => {
+      const container = panel.parentElement;
+      const trigger =
+        container?.querySelector<HTMLButtonElement>(".task-button");
+      if (!container || !trigger) return;
+      const anchor = trigger.getBoundingClientRect();
+      const origin = container.getBoundingClientRect();
+      panel.style.top = `${anchor.bottom - origin.top - container.clientTop + 8}px`;
+      panel.style.left = `${Math.max(8, Math.min(anchor.left, window.innerWidth - panel.offsetWidth - 8)) - origin.left - container.clientLeft}px`;
       const gap = parseFloat(getComputedStyle(panel).paddingBottom);
       const available = Math.max(
         0,
@@ -96,51 +91,57 @@ export function TaskPanelPopover({
       window.removeEventListener("resize", update);
     };
   }, []);
+  const pageSize = 12;
+  const pageCount = Math.ceil(visibleTasks.length / pageSize);
+  const currentPage = Math.max(1, Math.min(page, pageCount));
+  const start = (currentPage - 1) * pageSize;
   return (
     <section
       ref={panelRef}
-      className="task-panel"
+      className={expanded ? "task-panel is-expanded" : "task-panel"}
       aria-label="任务列表"
-      data-node-id="396:938"
+      data-pencil-node={
+        openInWorkbench ? "j1zGwg" : expanded ? "k9VIw" : "YOARo"
+      }
       data-name="Runtime / Tasks"
     >
-      <div
-        className="task-panel-heading"
-        data-node-id="398:25710"
-        data-name="标题"
-      >
-        <span data-node-id="398:25592">
-          {demo ? "任务状态 · 本地演示" : "任务状态"}
-        </span>
+      <div className="task-panel-heading" data-name="标题">
+        <span>{demo ? "任务状态 · 本地演示" : "任务状态"}</span>
         <button
           className="task-panel-close"
           type="button"
           aria-label="关闭任务列表"
           onClick={onDismiss}
         >
-          <img
-            src="/design/figma/task-close.svg"
-            width={7}
-            height={7}
-            alt=""
-            draggable={false}
-          />
+          <UiIcon name="close" size={16} />
         </button>
       </div>
-      <div
-        className="task-panel-tabs"
-        data-node-id="398:25690"
-        data-name="任务栏选择"
-      >
-        {(["全部", "执行中", "未完成", "失败"] as TaskFilter[]).map((value) => (
+      <label className="task-panel-search">
+        <UiIcon name="search" size={12} />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => {
+            onOverviewChange?.({ ...overview, query: event.target.value });
+            setPage(1);
+            setSelectedTask(null);
+          }}
+          placeholder="搜索任务"
+          aria-label="搜索任务"
+          spellCheck={false}
+        />
+      </label>
+      <div className="task-panel-tabs" data-name="任务栏选择">
+        {TASK_FILTERS.map((value) => (
           <button
             key={value}
             type="button"
-            className={"task-tab " + (tab === value ? "active" : "")}
-            aria-pressed={tab === value}
+            className={"task-tab " + (filter === value ? "active" : "")}
+            aria-pressed={filter === value}
             onClick={() => {
               setSelectedTask(null);
-              setTab(value);
+              onOverviewChange?.({ ...overview, filter: value });
+              setPage(1);
             }}
           >
             {value}
@@ -150,10 +151,13 @@ export function TaskPanelPopover({
       {visibleTasks.length > 0 ? (
         <div
           className="task-grid"
-          data-node-id="398:25593"
+          data-pencil-node="gt0uJ"
           data-name="如果有生成出来的图片展示"
         >
-          {visibleTasks.map((task) => (
+          {(expanded
+            ? visibleTasks.slice(start, start + pageSize)
+            : visibleTasks.slice(-4)
+          ).map((task) => (
             <button
               key={task.id}
               type="button"
@@ -165,8 +169,17 @@ export function TaskPanelPopover({
                     ? "查看正在生成中的演示任务"
                     : `查看演示任务 ${task.date}`
               }
-              aria-expanded={selectedTask?.id === task.id}
+              aria-expanded={
+                openInWorkbench ? undefined : selectedTask?.id === task.id
+              }
+              data-kk-action="tasks.open-detail"
               onClick={(event) => {
+                onOverviewChange?.({ ...overview, taskId: task.id });
+                if (task.task && openInWorkbench) {
+                  onDismiss();
+                  openInWorkbench("canvas");
+                  return;
+                }
                 detailTrigger.current = event.currentTarget;
                 setSelectedTask(selectedTask?.id === task.id ? null : task);
               }}
@@ -204,8 +217,45 @@ export function TaskPanelPopover({
         </div>
       ) : (
         <div className="task-filter-empty" role="status">
-          暂无{tab}任务
+          {query.trim()
+            ? "没有匹配的任务"
+            : filter === "全部"
+              ? "暂无任务"
+              : `暂无${filter}任务`}
         </div>
+      )}
+      {expanded && pageCount > 1 && (
+        <nav className="task-history-pagination" aria-label="任务历史分页">
+          <button
+            type="button"
+            className="kk-button kk-button--secondary"
+            disabled={currentPage === 1}
+            title={currentPage === 1 ? "已是第一页" : "上一页"}
+            data-kk-action="task-page-prev"
+            onClick={() => {
+              setSelectedTask(null);
+              setPage(currentPage - 1);
+            }}
+          >
+            上一页
+          </button>
+          <span aria-live="polite">
+            第 {currentPage} / {pageCount} 页
+          </span>
+          <button
+            type="button"
+            className="kk-button kk-button--secondary"
+            disabled={currentPage === pageCount}
+            title={currentPage === pageCount ? "已是最后一页" : "下一页"}
+            data-kk-action="task-page-next"
+            onClick={() => {
+              setSelectedTask(null);
+              setPage(currentPage + 1);
+            }}
+          >
+            下一页
+          </button>
+        </nav>
       )}
       {selectedTask && (
         <TaskDetail
@@ -217,18 +267,32 @@ export function TaskPanelPopover({
           trigger={detailTrigger}
         />
       )}
-      {onOpenTasks && (
+      <div className="task-panel-actions">
         <button
           type="button"
           className="task-workbench-link"
+          aria-pressed={expanded}
           onClick={() => {
-            onDismiss();
-            onOpenTasks();
+            setSelectedTask(null);
+            setPage(1);
+            setExpanded(!expanded);
           }}
         >
-          打开任务工作台
+          {expanded ? "收起批次列表" : "展开批次列表"}
         </button>
-      )}
+        {onOpenTasks && (
+          <button
+            type="button"
+            className="task-workbench-link"
+            onClick={() => {
+              onDismiss();
+              onOpenTasks();
+            }}
+          >
+            打开任务工作台
+          </button>
+        )}
+      </div>
     </section>
   );
 }

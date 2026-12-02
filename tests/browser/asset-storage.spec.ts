@@ -12,8 +12,8 @@ test("素材库读取失败可见且重试恢复，不冒认空库", async ({ pa
     }) as IDBFactory["open"];
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "文件", exact: true }).click();
-  await page.getByRole("button", { name: "资产管理", exact: true }).click();
+  await page.getByRole("button", { name: "搜索", exact: true }).click();
+  await page.getByRole("button", { name: "打开资产管理", exact: true }).click();
   const panel = page.getByTestId("asset-panel");
   await expect(panel.getByRole("alert")).toContainText("本地素材库读取失败");
   await panel

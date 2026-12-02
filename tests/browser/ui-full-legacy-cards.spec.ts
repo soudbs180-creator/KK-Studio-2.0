@@ -1,3 +1,4 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { build } from "esbuild";
 import { createRequire } from "node:module";
@@ -30,6 +31,13 @@ const legacyStates = [
   ["text", "ready"],
   ["audio", "ready"],
 ] as const;
+
+async function openToolbarMenu(page: Page, toolbar: Locator, label: string) {
+  const more = toolbar.getByRole("button", { name: label, exact: true });
+  await panCanvasToRevealAction(page, more);
+  await more.click();
+  return page.getByRole("menu", { name: /^卡片菜单：/ });
+}
 
 function legacyItem(
   kind: CanvasCollectionItem["kind"],
@@ -139,7 +147,7 @@ async function select(
   await node.focus();
   await node.press("Enter");
   const toolbar = page.getByRole("toolbar", {
-    name: `${item.kind === "image" ? "图片" : "卡片"}操作：${item.title}`,
+    name: `${item.plugin ? "卡片" : { image: "图片", video: "视频", text: "文本", audio: "音频", file: "文件" }[item.kind]}操作：${item.title}`,
     exact: true,
   });
   if (hasContent) await expect(toolbar).toBeVisible();
@@ -173,13 +181,6 @@ for (const width of [390, 1099, 1920]) {
       await expect(
         node.getByRole("button", { name: `删除${item.title}`, exact: true }),
       ).toHaveCount(0);
-      if (hasContent)
-        await expect(
-          toolbar.getByRole("button", {
-            name: `删除${item.title}`,
-            exact: true,
-          }),
-        ).toHaveAttribute("title", /归档原件保留/);
       if (!item.result) {
         await expect(node.locator(".demo-pending-spinner")).toHaveCount(0);
         await expect(
@@ -187,9 +188,11 @@ for (const width of [390, 1099, 1920]) {
         ).toHaveCount(0);
       }
       if (kind === "image") {
-        for (const action of hasContent ? ["预览", "重绘"] : []) {
+        for (const action of hasContent
+          ? ["裁切", "高清修复", "局部重绘"]
+          : []) {
           const button = toolbar.getByRole("button", {
-            name: action + item.title,
+            name: action,
             exact: true,
           });
           await expect(button).toBeDisabled();
@@ -208,22 +211,20 @@ for (const width of [390, 1099, 1920]) {
         ).toHaveCount(0);
       }
       if (kind === "image" && hasContent) {
-        await panCanvasToRevealAction(
-          page,
-          toolbar.getByRole("button", {
-            name: `喜欢${item.title}`,
-            exact: true,
-          }),
+        const menu = await openToolbarMenu(page, toolbar, "图片更多操作");
+        const preview = menu.getByRole("menuitem", {
+          name: "预览",
+          exact: true,
+        });
+        await expect(preview).toBeDisabled();
+        await expect(preview).toHaveAttribute(
+          "aria-description",
+          /结果卡片.*核对/,
         );
-        await toolbar
-          .getByRole("button", { name: `喜欢${item.title}`, exact: true })
-          .click();
-        await panCanvasToRevealAction(
-          page,
-          toolbar.getByRole("button", { name: "编辑标签", exact: true }),
-        );
-        await toolbar
-          .getByRole("button", { name: "编辑标签", exact: true })
+        await menu.getByRole("menuitem", { name: "喜欢", exact: true }).click();
+        await openToolbarMenu(page, toolbar, "图片更多操作");
+        await page
+          .getByRole("menuitem", { name: "编辑标签", exact: true })
           .click();
         const editor = page.getByRole("dialog", {
           name: "编辑标签",
@@ -244,12 +245,11 @@ for (const width of [390, 1099, 1920]) {
           .toEqual({ liked: true, tags: ["人物"] });
         await reopen(page);
         toolbar = await select(page, item, hasContent);
+        const savedMenu = await openToolbarMenu(page, toolbar, "图片更多操作");
         await expect(
-          toolbar.getByRole("button", {
-            name: `取消喜欢${item.title}`,
-            exact: true,
-          }),
-        ).toHaveAttribute("aria-pressed", "true");
+          savedMenu.getByRole("menuitem", { name: "取消喜欢", exact: true }),
+        ).toBeVisible();
+        await page.keyboard.press("Escape");
         expect((await activeProject(page)).items[0]).toMatchObject({
           prompt: item.prompt,
           model: item.model,
@@ -263,17 +263,15 @@ for (const width of [390, 1099, 1920]) {
         path: info.outputPath(`${kind}-${state}-${width}.png`),
         animations: "disabled",
       });
-      if (hasContent) {
-        await panCanvasToRevealAction(
-          page,
-          toolbar.getByRole("button", {
-            name: `删除${item.title}`,
-            exact: true,
-          }),
-        );
-        await toolbar
-          .getByRole("button", { name: `删除${item.title}`, exact: true })
-          .click();
+      if (hasContent && kind !== "text") {
+        const label = { image: "图片", video: "视频", audio: "音频" }[kind];
+        const menu = await openToolbarMenu(page, toolbar, label + "更多操作");
+        const remove = menu.getByRole("menuitem", {
+          name: `删除${item.title}`,
+          exact: true,
+        });
+        await expect(remove).toHaveAttribute("title", /归档原件保留/);
+        await remove.click();
       } else {
         await node.focus();
         await node.press("Shift+F10");
@@ -285,7 +283,11 @@ for (const width of [390, 1099, 1920]) {
         await page.keyboard.press("Escape");
         await expect(menu).toHaveCount(0);
         await expect(node).toBeFocused();
-        if (width === 1920) await node.click({ button: "right" });
+        if (width === 1920 && kind === "text") {
+          await node
+            .locator("article.canvas-media-card")
+            .click({ button: "right", position: { x: 8, y: 8 } });
+        } else if (width === 1920) await node.click({ button: "right" });
         else await node.press("Shift+F10");
         await menu
           .getByRole("menuitem", { name: `删除${item.title}`, exact: true })
@@ -329,7 +331,8 @@ for (const width of [390, 1920]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1080 });
       await openWorkspace(page);
       await page.getByRole("button", { name: "添加资源", exact: true }).click();
-      await page.getByRole("menuitem", { name: title, exact: true }).click();
+      await page.getByRole("menuitem", { name: "插件", exact: true }).click();
+      await addNodeChoice(page, title);
       const type = title === "HTML" ? "html:render" : "markdown:doc";
       const content =
         title === "HTML"
@@ -349,6 +352,10 @@ for (const width of [390, 1920]) {
       await expect(toolbar).toHaveCount(0);
       await node.locator("textarea").fill(content);
       await expect(toolbar).toBeVisible();
+      await panCanvasToRevealAction(
+        page,
+        toolbar.getByTitle("预览渲染结果", { exact: true }),
+      );
       await toolbar.getByTitle("预览渲染结果", { exact: true }).click();
       if (title === "HTML")
         await expect(node.locator("iframe")).toHaveAttribute("srcdoc", content);
@@ -365,12 +372,19 @@ for (const width of [390, 1920]) {
       await canvas.focus();
       for (let step = 0; step < 4; step++) await canvas.press("Control+-");
       const edit = toolbar.getByTitle(`编辑 ${title} 源码`, { exact: true });
+      await panCanvasToRevealAction(page, edit);
       await expect
         .poll(() =>
           edit.evaluate((element) => {
             const box = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
             return {
               height: Math.round(box.height),
+              visualHeight: Math.round(
+                box.height -
+                  parseFloat(style.paddingTop) -
+                  parseFloat(style.paddingBottom),
+              ),
               hit: element.contains(
                 document.elementFromPoint(
                   box.x + box.width / 2,
@@ -380,7 +394,7 @@ for (const width of [390, 1920]) {
             };
           }),
         )
-        .toEqual({ height: 32, hit: true });
+        .toEqual({ height: 44, visualHeight: 32, hit: true });
       await edit.click();
       await expect(node.locator("textarea")).toHaveValue(content);
       await node.locator("textarea").fill("   ");
@@ -430,7 +444,7 @@ test("缺失插件仍有可用的选中公共工具栏", async ({ page }) => {
 
 for (const [kind, prompt, content, hasContent] of [
   ["text", "", undefined, false],
-  ["text", "已保存的文案草稿", undefined, false],
+  ["text", "已保存的文案草稿", undefined, true],
   ["audio", "音频提示词不等于实际音频", undefined, false],
   ["plugin", "", "", false],
   ["plugin", "", "   ", false],
@@ -454,15 +468,22 @@ for (const [kind, prompt, content, hasContent] of [
     await seed(page, item);
     const node = page.getByTestId(`canvas-node-${item.id}`);
     await select(page, item, hasContent);
+    if (kind === "text" && prompt)
+      await expect(node.locator(".canvas-card-text")).toHaveValue(prompt);
     // Frame deletion is intentionally independent of generated ids and toolbar visibility.
     await node.focus();
     await node.press("Delete");
     await expect(node).toHaveCount(0);
+    await expect
+      .poll(async () => (await activeProject(page)).items)
+      .toEqual([]);
     const canvas = page.getByTestId("infinite-canvas");
     await canvas.focus();
     await canvas.press("Control+Z");
     await expect(node).toBeVisible();
-    expect((await activeProject(page)).items).toEqual([item]);
+    await expect
+      .poll(async () => (await activeProject(page)).items)
+      .toEqual([item]);
     await node.focus();
     await node.press("Backspace");
     await expect(node).toHaveCount(0);
@@ -516,7 +537,7 @@ for (const kind of ["image", "video", "audio"] as const) {
     await seed(page, item);
     const node = page.getByTestId(`canvas-node-${item.id}`);
     await select(page, item, false);
-    await expect(node.locator(".demo-badge")).toHaveText("预览不可用");
+    await expect(node.locator(".canvas-card-meta")).toHaveText("预览不可用");
     await expect(node.getByRole("status")).toContainText(
       "任务记录核对并恢复原件",
     );
@@ -531,7 +552,10 @@ for (const kind of ["image", "video", "audio"] as const) {
     }
     if (kind !== "image")
       await expect(
-        node.getByRole("button", { name: `预览${item.title}`, exact: true }),
+        node.getByRole("button", {
+          name: `${kind === "audio" ? "播放" : "预览"}${item.title}`,
+          exact: true,
+        }),
       ).toBeDisabled();
     expect((await activeProject(page)).items[0].result).toEqual(item.result);
     await page.screenshot({
@@ -575,7 +599,7 @@ async function archivedHash(page: Page, assetId: string): Promise<string> {
 test("旧视频结果顶部删除可撤销且归档原件不变", async ({ page }) => {
   await openWorkspace(page);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "视频", exact: true }).click();
+  await addNodeChoice(page, "视频");
   const uploaded = page.getByTestId(/^canvas-node-added-video-/).last();
   const id = (await uploaded.getAttribute("data-node-id"))!;
   await uploaded
@@ -622,8 +646,9 @@ test("旧视频结果顶部删除可撤销且归档原件不变", async ({ page 
   const toolbar = await select(page, item);
   const before = await activeProject(page);
   const hash = await archivedHash(page, item.assetId!);
-  await toolbar
-    .getByRole("button", { name: `删除${item.title}`, exact: true })
+  const menu = await openToolbarMenu(page, toolbar, "视频更多操作");
+  await menu
+    .getByRole("menuitem", { name: `删除${item.title}`, exact: true })
     .click();
   await expect(page.getByTestId(`canvas-node-${id}`)).toHaveCount(0);
   expect(await archivedHash(page, item.assetId!)).toBe(hash);
@@ -769,7 +794,7 @@ test("codec上下文区分同卡任务、别卡任务和本地视频实际执行
     );
     if (generationActive) {
       expect(html).toContain("demo-pending-spinner");
-      expect(html).toContain("来源卡片取消");
+      expect(html).toContain("来源卡片停止等待");
       expect(html).not.toContain("未恢复");
     } else {
       expect(html).toContain("视频结果尚未恢复");

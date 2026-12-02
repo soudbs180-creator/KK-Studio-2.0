@@ -23,12 +23,12 @@ function stubChild({
   } = {
     stdout: {
       on(event, cb) {
-        if (event === "data") setTimeout(() => cb(Buffer.from(stdout)), 1);
+        if (event === "data") queueMicrotask(() => cb(Buffer.from(stdout)));
       },
     },
     stderr: {
       on(event, cb) {
-        if (event === "data") setTimeout(() => cb(Buffer.from(stderr)), 1);
+        if (event === "data") queueMicrotask(() => cb(Buffer.from(stderr)));
       },
     },
     on(event, cb) {

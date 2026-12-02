@@ -1,0 +1,28 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p3e-scope-memory-and-prompt-delivery",
+      "platform": "browser",
+      "entryPoint": "项目对话及真实作用域记忆管理",
+      "action": "通过实际项目、会话切换调用记忆读写与聊天发送，验证旧范围迟到结果，并重开核对原始状态。",
+      "expected": "记忆作用域独立，切换时旧响应不能泄漏到新会话，旧数据库可读。",
+      "observed": "真实 IndexedDB 的编辑、来源、重开恢复以及旧作用域拒绝均通过。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "scoped-memory-390.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "current-architecture.txt"
+        }
+      ]
+    }
+  ]
+}

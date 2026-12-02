@@ -1,0 +1,19 @@
+{
+  "applicationSource": "e10cafbac962ff6d2187f0ba2ae92e36c0f79d32",
+  "applicationChecks": {
+    "run": "store-application",
+    "sha256": "ff4b4ecd5df879083547d09bace34e061b47394750984e0b99b096ebb91df2c5",
+    "checksPassed": 42
+  },
+  "windowsNativeChecks": {
+    "binarySha256": "8061F7CB782E3043BD6CB5E44DD20267E84D40C643FA5E98A2B94B03FC9FE98D",
+    "source": "e10cafbac962ff6d2187f0ba2ae92e36c0f79d32",
+    "checks": [
+      "local_models::download::tests::complete_transfer_is_verified_and_existing_changed_file_never_overwritten",
+      "local_models::download::tests::interrupted_body_resumes_only_exact_range_after_prefix_verification",
+      "local_models::download::tests::cancelled_full_partial_can_resume_without_second_network_submission",
+      "local_models::installation::tests::active_operation_survives_view_reopen_is_owner_scoped_and_clears_when_finished"
+    ]
+  },
+  "nativeRunnerLogSha256": "2d08763e9946195c5d5b57ea23c6b1af5ca3e0e293e56a04a87afed1e76f0d93"
+}

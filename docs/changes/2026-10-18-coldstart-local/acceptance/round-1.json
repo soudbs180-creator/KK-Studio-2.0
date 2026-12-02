@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "native-isolated-coldstart-byte-equivalence",
+      "platform": "cli",
+      "entryPoint": "实际 Windows Tauri 启动、退出及原源码幂等回归",
+      "action": "在隔离目录建立项目后正常退出。进程完全关闭，再重复两次启动并退出，从磁盘比较原快照全部字节。并按原 d5a24d60 重放三组无变化/真实变化测试。",
+      "expected": "两次冷启动后的同值状态不刷新 revision 或时间。原宿主回归仍保留真实输入变化和失败。",
+      "observed": "三个独立进程均正常退出，两个冷启快照逐字节一致。历史三个测试文件 41/41 通过。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "source-and-verification.txt"
+        }
+      ]
+    }
+  ]
+}

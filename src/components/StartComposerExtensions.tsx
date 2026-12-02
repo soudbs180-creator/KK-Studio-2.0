@@ -1,4 +1,5 @@
-import type { SkillRecord } from "../features/skills/skillRegistry";
+import type { SkillRecord } from "../features/skills/index.ts";
+import UiIcon from "./UiIcon";
 import StartResourcePopover from "./StartResourcePopover";
 
 export default function StartComposerExtensions({
@@ -15,7 +16,7 @@ export default function StartComposerExtensions({
   onCloseMenus: () => void;
   onOpenSkills: () => void;
   skills: SkillRecord[];
-  onApplySkill?: (record: SkillRecord) => string;
+  onApplySkill?: (record: SkillRecord) => string | Promise<string>;
   onStatus: (message: string) => void;
 }) {
   return (
@@ -28,15 +29,15 @@ export default function StartComposerExtensions({
         title="技能（Skill）"
         onClick={() => onToggleMenu("skill")}
       >
-        <img src="/design/figma/composer-puzzle.svg" alt="" />
+        <UiIcon name="puzzle" size={16} />
         <span>Skill</span>
       </button>
       {skillMenuOpen && (
         <StartResourcePopover
           kind="skill"
           skills={skills}
-          onApplySkill={(record) => {
-            const message = onApplySkill?.(record);
+          onApplySkill={async (record) => {
+            const message = await onApplySkill?.(record);
             onCloseMenus();
             onStatus(message ?? "当前草稿不可用，未应用技能。");
           }}

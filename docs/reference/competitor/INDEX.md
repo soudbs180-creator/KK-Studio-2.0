@@ -1,6 +1,6 @@
 # 竞品与外部研究目录
 
-更新：2026-10-09。本目录只收录有明确外部对象、只读边界、日期和来源的研究材料。它们描述被审计的快照或页面，不能证明 KK Studio 当前能力、真实供应商接入、账号状态、价格或模型质量。
+更新：2026-11-10。本目录只收录有明确外部对象、只读边界、日期和来源的研究材料。它们描述被审计的快照或页面，不能证明 KK Studio 当前能力、真实供应商接入、账号状态、价格或模型质量。
 
 ## 纳入标准
 
@@ -45,6 +45,15 @@
 
 参考页面为 `https://www.kaworkai.com/pages/infinite-canvas.html?board=proj-3d526516-3f6`；页面快照不属于交付源码。
 
+## AI 短剧 / 视频创作工作台品类：2026-10-26 静态研究（七个仓库）
+
+| 文档 | 类型 | 结论边界 |
+| --- | --- | --- |
+| [`intent.md`](../../changes/2026-10-26-ai-drama-canvas-research/intent.md) | 研究包意图 | 用户推荐文章触发；GitHub 只读检索范围；未 clone、未运行、未计费 |
+| [`research.md`](../../changes/2026-10-26-ai-drama-canvas-research/research.md) | 外部静态研究 | `read_only_static_research`；`runtime_verified=false`；star 数为 2026-10-26 检索值 |
+
+研究对象为文章推荐的 7 个仓库（Toonflow 19.4k★、火宝短剧 16.6k★、Waoowaoo 14.7k★、无限画布 9.1k★、DramaClaw 6.5k★、BeefTV 1.9k★、影策 1.4k★）及二开/Skills 生态。研究结论的持续学习动作见 [`COMPETITIVE-LEARNING-POLICY.md`](../../engineering/COMPETITIVE-LEARNING-POLICY.md)（2026-10-26 制定，挂接 DEVELOPMENT-WORKFLOW 第 8 节）。该研究不改动任何产品文件，结论仅作设计输入。
+
 ## 供应商和 Agent：集成证据与研究的区别
 
 | 材料 | 目录分类 | 可声明的事实 |
@@ -58,3 +67,37 @@
 `rg` 命中 MiniMax、豆包、WorkBuddy 或 CodeBuddy 的历史进度、功能卡、账本、供应商配置、Agent 测试、归档 UI 和 memory 文档，若没有外部对象的可复核观察，就保留在各自领域来源，不复制到本目录。关键词只能触发人工分类，不能生成“竞品研究”标签。
 
 研究结论的复用边界见 [`COMPETITOR_CONCLUSIONS.md`](COMPETITOR_CONCLUSIONS.md)。
+
+## pen.dev 引导与设置：2026-11-10 静态观察（用户提供截图，只读）
+
+| 文档 | 类型 | 结论边界 |
+| --- | --- | --- |
+| [`intent.md`](../../changes/2026-11-10-onboarding-primary-agent/intent.md) | 未来需求包意图 | PLANNED / TODO；只收录需求、契约与派单拆分，未实现 |
+| [`spec.md`](../../changes/2026-11-10-onboarding-primary-agent/spec.md) | 未来契约规格 | 三层契约、状态机、状态词表、切换语义与验收方向；无运行证据 |
+| [`roadmap.md`](../../changes/2026-11-10-onboarding-primary-agent/roadmap.md) | 未来发展路线 | Wave 0-3 与 5 项后续派单拆分；账本任务保持 TODO / unallocated |
+| 容器层象限 2 报告 `D:/kk-studio/docs/05-references/competitive/pen-dev-onboarding-primary-agent-2026-11-10.md` | 竞品机制拆解 | 6 屏拆解、现状对齐、8 条红线、D1-D11 待拍板；D1 取用口径标 CONFLICT |
+
+研究对象为 pen.dev 的首次引导 3 屏与设置 3 屏截图（用户 2026-11-10 提供）。模式 `read_only_static_observation`，`runtime_verified=false`，`product_files_modified=false`：未运行 pen.dev、未登录账号、未调用付费能力、未取视觉 / 页面结构 / 点击路径。结论只作设计输入，不能证明 KK 已实现对应能力，也不升级任何功能真实度。学习动作见 [`COMPETITIVE-LEARNING-POLICY.md`](../../engineering/COMPETITIVE-LEARNING-POLICY.md) §4，结论编号 `KW08`。
+
+## OpenPencil：2026-11-10 源码静态研究 + 2026-11-11 文档补遗
+
+| 文档 | 类型 | 结论边界 |
+| --- | --- | --- |
+| 容器层 `D:/kk-studio/docs/05-references/research/open-pencil-kk-studio-comparison-2026-11-10.md` | 绑定 commit `cabbffd06c192ecfaaab3951994fb2424f3bc326` 的仓库源码静态研究 | SceneGraph / `.fig`/`.pen` 管线 / MCP / 许可（MIT，Cloud 为 Apache-2.0）；`runtime_verified=false`，未运行、未引入依赖 |
+| 同报告 2026-11-11 补遗 | 官方文档只读观察（`openpencil.dev/programmable/coding-agents`） | guided setup 的安装/登录/连通三段状态、不发消息的 MCP 连通检查、设置里重跑；`runtime_verified=false` |
+| [`external-evidence.md`](../../changes/2026-11-10-onboarding-primary-agent/external-evidence.md) | 两个案例的机制归纳 | 首次引导需求的外部旁证，不代替用户拍板 |
+| [`docs/changes/2026-11-10-design-composer/`](../../changes/2026-11-10-design-composer/) | 既有的未来发展路线 | `TASK-DESIGN-COMPOSER-20261110` 保持 TODO / unallocated |
+
+研究对象为 `open-pencil/open-pencil`（开源 Figma 替代品，Vue 3 + Skia/CanvasKit + Yoga WASM + Tauri v2 + MCP server）。补遗按追加记录写入，不改写 2026-11-10 原结论。结论编号 `KW09`；复用既有任务与需求包，未新建账本任务、未升级功能真实度。
+
+## 能力与连接契约综合归纳：2026-11-11（只读需求归纳）
+
+| 文档 | 类型 | 结论边界 |
+| --- | --- | --- |
+| [`intent.md`](../../changes/2026-11-11-unified-capability-contract/intent.md) | 未来需求包意图 | PLANNED / TODO；只收录定位、共性/差异、边界与派单拆分，未实现 |
+| [`spec.md`](../../changes/2026-11-11-unified-capability-contract/spec.md) | 未来需求规格 | 需合并关键点、待确认零散点、暂不纳入、验收方向；`INFERENCE`，无运行证据 |
+| [`roadmap.md`](../../changes/2026-11-11-unified-capability-contract/roadmap.md) | 未来发展路线 | Wave 0-3 与 5 项后续派单拆分；账本任务保持 TODO / unallocated / NOT_VERIFIED |
+| 容器层象限 2 报告 `D:/kk-studio/docs/05-references/research/unified-capability-contract-2026-11-11.md` | 需求归纳 | 五组分散点的共性与差异、目标边界、与现有功能关系、9 条判断标准 |
+| 容器层 `D:/kk-studio/output/implementation-progress-audit-20261111/report.md` | 本地只读盘点 | 代码事实与口径校正；属本地实现盘点，**不是外部研究结论** |
+
+来源为用户 2026-11-11「把项目里多处相似且分散的功能点整合为一个新功能」的要求，结合 11-11 本地只读盘点与 Atelier / pen.dev（`KW08`）/ OpenPencil（`KW09`）/ OpenAgentCore 的机制输入。模式 `read_only_static_induction`，`runtime_verified=false`：**产品源码未修改**（治理文档按既有归流链路新增需求包、账本任务、结论与 Backlog）；未运行构建或测试、未登录账号、未调用付费能力、未取视觉 / 页面结构 / 点击路径。结论只作设计输入，不证明 KK 已实现对应能力，也不升级任何功能真实度。结论编号 `KW10`；账本任务 `TASK-UNIFIED-CAPABILITY-CONTRACT-20261111`（TODO / unallocated / NOT_VERIFIED）。

@@ -13,7 +13,7 @@ const output = path.resolve(
 );
 const executable =
   process.env.KK_PROVIDER_EXE ??
-  path.join(root, "src-tauri/target/debug/kk-studio.exe");
+  path.join(root, "src-tauri/target/debug/kk-design.exe");
 const isolated = path.join(
   root,
   "src-tauri/target/provider-durable-acceptance",

@@ -1,6 +1,12 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test, type Page } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
-import { waitForConversationPanelSettled } from "./helpers";
+import {
+  openOfficialApi,
+  expandModelCatalog,
+  expandProviderAdvanced,
+  waitForConversationPanelSettled,
+} from "./helpers";
 
 const api = "https://capabilities.example.test/v1";
 const pixel =
@@ -16,9 +22,11 @@ for (const duplicate of [true, false]) {
       return route.fulfill({ json: { data: [{ b64_json: pixel }] } });
     });
     await configure(page);
-    const item = await node(page);
-    await item.getByRole("button", { name: "生成数量", exact: true }).click();
-    await item.getByRole("button", { name: "生成 1 个", exact: true }).click();
+    const { item, editor } = await node(page);
+    await editor.getByRole("button", { name: "生成数量", exact: true }).click();
+    await editor
+      .getByRole("button", { name: "生成 1 个", exact: true })
+      .click();
     const original = {
       name: "original.png",
       mimeType: "image/png",
@@ -66,15 +74,16 @@ for (const duplicate of [true, false]) {
     await page.locator(".project-library-card").first().click();
     await waitForConversationPanelSettled(page);
     await item.click();
-    await item
-      .locator('input[type="file"]')
-      .nth(1)
-      .setInputFiles(
-        duplicate ? original : "public/fixtures/demo/blue-hour.png",
-      );
-    await expect(item.locator(".composer-ref-thumb")).toHaveCount(
-      duplicate ? 1 : 2,
-    );
+    const chooser = page.waitForEvent("filechooser");
+    await editor
+      .getByRole("button", { name: "添加参考图片", exact: true })
+      .click();
+    await (
+      await chooser
+    ).setFiles(duplicate ? original : "public/fixtures/demo/blue-hour.png");
+    await expect(
+      editor.locator(".composer-ref-thumb").or(item.locator(".uploaded-image")),
+    ).toHaveCount(duplicate ? 1 : 2);
     await expect
       .poll(() =>
         page.evaluate(
@@ -114,7 +123,7 @@ for (const duplicate of [true, false]) {
       .selectOption("supported");
     await page.getByLabel("参考图数量上限", { exact: true }).fill("1");
     await page
-      .getByRole("button", { name: "保存此模型能力", exact: true })
+      .getByRole("button", { name: "保存此模型参数声明", exact: true })
       .click();
     await expect(
       page.locator(".provider-model-catalog").getByRole("status"),
@@ -136,21 +145,22 @@ for (const duplicate of [true, false]) {
         }),
       )
       .toEqual({ edit: true, maxReferences: 1 });
-    await page.getByRole("button", { name: "关闭设置", exact: true }).click();
-    await item.getByRole("button", { name: "画布模型", exact: true }).click();
-    await page.getByRole("tab", { name: "官方 API", exact: true }).click();
-    await page
-      .getByRole("searchbox", { name: "搜索模型、厂商或参数" })
+    await page.getByRole("button", { name: "返回工作区", exact: true }).click();
+    await editor.getByRole("button", { name: "画布模型", exact: true }).click();
+    const menu = editor.getByRole("menu", { name: "选择模型" });
+    await expect(menu.getByText("图片", { exact: true })).toBeVisible();
+    await menu
+      .getByRole("searchbox", { name: "搜索模型、推理能力或厂商" })
       .fill("image-capability-a");
-    await page
+    await menu
       .getByRole("menuitemradio", { name: /image-capability-a/ })
       .click();
     await expect(
-      item.getByRole("button", { name: "画布模型", exact: true }),
+      editor.getByRole("button", { name: "画布模型", exact: true }),
     ).toContainText("image-capability-a");
-    await expect(item.locator(".composer-ref-thumb")).toHaveCount(
-      duplicate ? 1 : 2,
-    );
+    await expect(
+      editor.locator(".composer-ref-thumb").or(item.locator(".uploaded-image")),
+    ).toHaveCount(duplicate ? 1 : 2);
     await expect(item.locator(".uploaded-image")).toBeVisible();
     const prepared = await page.evaluate((id) => {
       const snapshot = JSON.parse(
@@ -192,7 +202,7 @@ for (const duplicate of [true, false]) {
       body: JSON.stringify(prepared, null, 2),
       contentType: "application/json",
     });
-    const generate = item.getByRole("button", {
+    const generate = editor.getByRole("button", {
       name: "生成图片",
       exact: true,
     });
@@ -201,11 +211,12 @@ for (const duplicate of [true, false]) {
     await item.locator(".uploaded-image").click();
     await page
       .getByRole("toolbar")
-      .getByRole("button", { name: "重绘参考图片", exact: true })
+      .getByRole("button", { name: "局部重绘", exact: true })
       .click();
-    const redraw = page.getByRole("dialog", { name: "重绘参考图片" });
+    const redraw = page.getByRole("dialog", { name: "局部重绘" });
     const start = redraw.getByRole("button", { name: "开始重绘", exact: true });
     await redraw.getByLabel("重绘指令").fill("保留主体，调整背景");
+    await redraw.getByRole("checkbox", { name: "只改选区" }).uncheck();
     if (duplicate) await expect(start).toBeEnabled();
     else {
       await expect(start).toBeDisabled();
@@ -223,9 +234,9 @@ for (const duplicate of [true, false]) {
 async function settings(page: Page) {
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
+  await expandProviderAdvanced(page);
+  await expandModelCatalog(page);
 }
 async function configure(page: Page) {
   await page.goto("/");
@@ -235,18 +246,19 @@ async function configure(page: Page) {
   await page.getByLabel("API Key", { exact: true }).fill("fixture-key");
   await page.getByLabel("模型名称").fill("image-capability-a");
   await page.getByRole("button", { name: "保存连接", exact: true }).click();
+  await expandProviderAdvanced(page);
 }
 async function node(page: Page) {
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await page.getByRole("button", { name: "新建项目", exact: true }).click();
   await waitForConversationPanelSettled(page);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "图片", exact: true }).click();
+  await addNodeChoice(page, "图片");
   const first = page.getByTestId(/^canvas-node-added-image-/).first();
   const item = page.getByTestId((await first.getAttribute("data-testid"))!);
   await item.click();
-  return item;
+  return { item, editor: page.getByTestId("image-composer") };
 }
 
 test("仅显示元数据更新时刷新分组、型号和别名草稿", async ({ page }) => {
@@ -272,7 +284,7 @@ test("仅显示元数据更新时刷新分组、型号和别名草稿", async ({
   await page
     .getByRole("button", { name: "测试连接并刷新模型", exact: true })
     .click();
-  await page.getByText("型号显示与搜索别名", { exact: true }).click();
+  await expect(page.getByLabel("模型分组名称", { exact: true })).toBeVisible();
   await expect(page.getByLabel("模型分组名称", { exact: true })).toHaveValue(
     "Old group",
   );
@@ -304,6 +316,16 @@ test("供应商刷新通知不覆盖未保存的模型能力草稿", async ({ pa
     .getByLabel("参考图编辑能力", { exact: true })
     .selectOption("supported");
   await page.getByLabel("参考图数量上限", { exact: true }).fill("1");
+  await page.getByRole("button", { name: "☆ 设为默认", exact: true }).click();
+  await expect(page.getByLabel("参考图编辑能力", { exact: true })).toHaveValue(
+    "supported",
+  );
+  const enabled = page.getByRole("checkbox", {
+    name: "启用 image-capability-a",
+    exact: true,
+  });
+  await enabled.uncheck();
+  await enabled.check();
   await page.evaluate(() =>
     window.dispatchEvent(new Event("kk:model-provider-changed")),
   );
@@ -315,7 +337,7 @@ test("供应商刷新通知不覆盖未保存的模型能力草稿", async ({ pa
     "1",
   );
   await page
-    .getByRole("button", { name: "保存此模型能力", exact: true })
+    .getByRole("button", { name: "保存此模型参数声明", exact: true })
     .click();
   await expect(
     page.locator(".provider-model-catalog").getByRole("status"),
@@ -335,6 +357,26 @@ test("供应商刷新通知不覆盖未保存的模型能力草稿", async ({ pa
         )?.image;
     }),
   ).toEqual({ edit: true, maxReferences: 1 });
+  await page.evaluate(() => {
+    const key = "kk-studio:model-catalog:v1";
+    const catalogs = JSON.parse(localStorage.getItem(key)!);
+    const catalog = catalogs.find(
+      (entry: { baseUrl: string }) =>
+        entry.baseUrl === "https://capabilities.example.test/v1",
+    );
+    const selected = catalog.models.find(
+      (entry: { id: string }) => entry.id === "image-capability-a",
+    );
+    selected.image = { edit: false, maxReferences: 3 };
+    localStorage.setItem(key, JSON.stringify(catalogs));
+    window.dispatchEvent(new Event("kk:model-provider-changed"));
+  });
+  await expect(page.getByLabel("参考图编辑能力", { exact: true })).toHaveValue(
+    "unsupported",
+  );
+  await expect(page.getByLabel("参考图数量上限", { exact: true })).toHaveValue(
+    "3",
+  );
 });
 
 test("手动三态声明保存恢复并切模型，不把未知变成支持", async ({
@@ -357,7 +399,7 @@ test("手动三态声明保存恢复并切模型，不把未知变成支持", as
   await page
     .getByRole("button", { name: "测试连接并刷新模型", exact: true })
     .click();
-  await expect(page.getByLabel("已发现的模型")).toContainText(
+  await expect(page.locator(".model-catalog-list")).toContainText(
     "image-capability-b",
   );
   await page
@@ -369,7 +411,7 @@ test("手动三态声明保存恢复并切模型，不把未知变成支持", as
   await page.getByLabel("参考图数量上限", { exact: true }).fill("0");
   await page.getByLabel("单次任务生成数量上限", { exact: true }).fill("2");
   await page
-    .getByRole("button", { name: "保存此模型能力", exact: true })
+    .getByRole("button", { name: "保存此模型参数声明", exact: true })
     .click();
   await expect(
     page.locator(".provider-model-catalog").getByRole("status"),
@@ -434,14 +476,22 @@ test("手动三态声明保存恢复并切模型，不把未知变成支持", as
   await expect(
     page.getByLabel("单次任务生成数量上限", { exact: true }),
   ).toHaveValue("2");
-  await page.getByLabel("已发现的模型").selectOption("image-capability-b");
+  await page
+    .locator(".model-catalog-row")
+    .filter({ has: page.getByText("image-capability-b", { exact: true }) })
+    .getByRole("button", { name: "选择", exact: true })
+    .click();
   await expect(page.getByLabel("参考图编辑能力", { exact: true })).toHaveValue(
     "unknown",
   );
   await expect(page.getByLabel("参考图数量上限", { exact: true })).toHaveValue(
     "",
   );
-  await page.getByLabel("已发现的模型").selectOption("image-capability-a");
+  await page
+    .locator(".model-catalog-row")
+    .filter({ has: page.getByText("image-capability-a", { exact: true }) })
+    .getByRole("button", { name: "选择", exact: true })
+    .click();
   await expect(page.getByLabel("参考图编辑能力", { exact: true })).toHaveValue(
     "unsupported",
   );
@@ -463,19 +513,19 @@ test("明确编辑限制禁用重绘和参考图并保留原图，不发送请�
     .selectOption("unsupported");
   await page.getByLabel("单次任务生成数量上限", { exact: true }).fill("2");
   await page
-    .getByRole("button", { name: "保存此模型能力", exact: true })
+    .getByRole("button", { name: "保存此模型参数声明", exact: true })
     .click();
-  const item = await node(page);
-  await item.getByRole("button", { name: "生成数量", exact: true }).click();
+  const { item, editor } = await node(page);
+  await editor.getByRole("button", { name: "生成数量", exact: true }).click();
   await expect(
-    item.getByRole("button", { name: "生成 2 个", exact: true }),
+    editor.getByRole("button", { name: "生成 2 个", exact: true }),
   ).toBeVisible();
   await expect(
-    item.getByRole("button", { name: "生成 4 个", exact: true }),
+    editor.getByRole("button", { name: "生成 4 个", exact: true }),
   ).toHaveCount(0);
-  await item.getByRole("button", { name: "生成 1 个", exact: true }).click();
+  await editor.getByRole("button", { name: "生成 1 个", exact: true }).click();
   await expect(
-    item.getByRole("button", { name: "添加参考图片", exact: true }),
+    editor.getByRole("button", { name: "添加参考图片", exact: true }),
   ).toBeDisabled();
   await item
     .locator('input[type="file"]')
@@ -489,9 +539,9 @@ test("明确编辑限制禁用重绘和参考图并保留原图，不发送请�
   await item.locator(".uploaded-image").click();
   await page
     .getByRole("toolbar")
-    .getByRole("button", { name: "重绘参考图片", exact: true })
+    .getByRole("button", { name: "局部重绘", exact: true })
     .click();
-  const redraw = page.getByRole("dialog", { name: "重绘参考图片" });
+  const redraw = page.getByRole("dialog", { name: "局部重绘" });
   await redraw.getByLabel("重绘指令").fill("保留主体，更换背景");
   await expect(
     redraw.getByRole("button", { name: "开始重绘", exact: true }),
@@ -539,17 +589,17 @@ test("报告能力限制数量且 unknown 蒙版保留未声明状态和编辑�
   await expect(
     page.getByLabel("蒙版局部编辑能力", { exact: true }),
   ).toHaveValue("unknown");
-  const item = await node(page);
-  await item.getByRole("button", { name: "生成数量", exact: true }).click();
+  const { editor } = await node(page);
+  await editor.getByRole("button", { name: "生成数量", exact: true }).click();
   await expect(
-    item.getByRole("button", { name: "生成 1 个", exact: true }),
+    editor.getByRole("button", { name: "生成 1 个", exact: true }),
   ).toBeVisible();
   await expect(
-    item.getByRole("button", { name: "生成 2 个", exact: true }),
+    editor.getByRole("button", { name: "生成 2 个", exact: true }),
   ).toHaveCount(0);
-  await item.getByRole("button", { name: "生成 1 个", exact: true }).click();
-  await item.getByTitle("使用当前模型声明支持的尺寸").click();
-  const parameters = item.getByLabel("图片参数选项");
+  await editor.getByRole("button", { name: "生成 1 个", exact: true }).click();
+  await editor.getByTitle("使用当前模型声明支持的尺寸").click();
+  const parameters = editor.getByLabel("图片参数选项");
   await expect(parameters).toContainText("参考图编辑：支持");
   await expect(parameters).toContainText("局部重绘需要已声明的编辑能力");
   await expect(parameters).toContainText("扩图暂不可用");
@@ -558,9 +608,9 @@ test("报告能力限制数量且 unknown 蒙版保留未声明状态和编辑�
 
 test("单张重绘使用自己的数量，不被原节点超限草稿阻止", async ({ page }) => {
   await configure(page);
-  const item = await node(page);
-  await item.getByRole("button", { name: "生成数量", exact: true }).click();
-  await item.getByRole("button", { name: "生成 8 个", exact: true }).click();
+  const { item, editor } = await node(page);
+  await editor.getByRole("button", { name: "生成数量", exact: true }).click();
+  await editor.getByRole("button", { name: "生成 8 个", exact: true }).click();
   await settings(page);
   await page.getByLabel("当前模型用途").selectOption("image");
   await page
@@ -568,9 +618,9 @@ test("单张重绘使用自己的数量，不被原节点超限草稿阻止", as
     .selectOption("supported");
   await page.getByLabel("单次任务生成数量上限", { exact: true }).fill("1");
   await page
-    .getByRole("button", { name: "保存此模型能力", exact: true })
+    .getByRole("button", { name: "保存此模型参数声明", exact: true })
     .click();
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await item
     .locator('input[type="file"]')
     .first()
@@ -582,11 +632,12 @@ test("单张重绘使用自己的数量，不被原节点超限草稿阻止", as
   await item.locator(".uploaded-image").click();
   await page
     .getByRole("toolbar")
-    .getByRole("button", { name: "重绘参考图片", exact: true })
+    .getByRole("button", { name: "局部重绘", exact: true })
     .click();
-  const redraw = page.getByRole("dialog", { name: "重绘参考图片" });
+  const redraw = page.getByRole("dialog", { name: "局部重绘" });
   await redraw.getByLabel("重绘指令").fill("调整背景");
-  await expect(
-    redraw.getByRole("button", { name: "开始重绘", exact: true }),
-  ).toBeEnabled();
+  const start = redraw.getByRole("button", { name: "开始重绘", exact: true });
+  await expect(start).toBeDisabled();
+  await redraw.getByRole("checkbox", { name: "只改选区" }).uncheck();
+  await expect(start).toBeEnabled();
 });

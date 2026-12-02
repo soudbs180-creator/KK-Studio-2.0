@@ -1,5 +1,6 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test, type Page, type Locator } from "@playwright/test";
-import { openWorkspace } from "./helpers";
+import { cardHeaderDragPoint, openWorkspace } from "./helpers";
 
 async function blankCanvasPoint(canvas: Locator) {
   const blank = await canvas.evaluate((element) => {
@@ -38,7 +39,7 @@ async function addNodeFromBlank(page: Page, label: string) {
   const bounds = (await canvas.boundingBox())!;
   const blank = await blankCanvasPoint(canvas);
   await page.mouse.dblclick(blank!.x, blank!.y);
-  await page.getByRole("menuitem", { name: label, exact: true }).click();
+  await addNodeChoice(page, label);
   return { canvas, bounds };
 }
 
@@ -134,7 +135,7 @@ test("删除带连线节点后一次撤销恢复节点和连线，重做后仍�
   await page
     .getByRole("button", { name: "从图片创建卡片添加下游", exact: true })
     .click();
-  await page.getByRole("menuitem", { name: "视频", exact: true }).click();
+  await addNodeChoice(page, "视频");
   const node = page.getByTestId(/^canvas-node-added-video-/).first();
   const edge = page.getByTestId(/^connector-added-video-/).first();
   await expect(node).toBeVisible();
@@ -174,10 +175,10 @@ test("超过80帧的连续拖动只撤销一次且保留拖动前的编辑历史
   await page.keyboard.press("ArrowRight");
   await expect(node).not.toHaveAttribute("style", initial!);
   const beforeDrag = (await node.getAttribute("style"))!;
-  const preview = (await node.locator(".image-preview").boundingBox())!;
-  await page.mouse.move(preview.x + 180, preview.y + 180);
+  const start = await cardHeaderDragPoint(node);
+  await page.mouse.move(start.x, start.y);
   await page.mouse.down();
-  await page.mouse.move(preview.x + 360, preview.y + 270, { steps: 90 });
+  await page.mouse.move(start.x + 180, start.y + 90, { steps: 90 });
   await page.mouse.up();
   await expect(node).not.toHaveAttribute("style", beforeDrag);
   const afterDrag = (await node.getAttribute("style"))!;
@@ -212,11 +213,11 @@ for (const cancellation of [
     await canvas.focus();
     await page.keyboard.press("Control+Z");
     await expect(node).toHaveAttribute("style", initialNode);
-    const preview = (await node.locator(".image-preview").boundingBox())!;
+    const start = await cardHeaderDragPoint(node);
     const button = cancellation === "pan" ? "middle" : "left";
-    await page.mouse.move(preview.x + 180, preview.y + 180);
+    await page.mouse.move(start.x, start.y);
     await page.mouse.down({ button });
-    await page.mouse.move(preview.x + 280, preview.y + 240, { steps: 12 });
+    await page.mouse.move(start.x + 100, start.y + 60, { steps: 12 });
     if (cancellation === "pan")
       await expect(stage).not.toHaveAttribute("style", initialStage);
     else await expect(node).not.toHaveAttribute("style", initialNode);

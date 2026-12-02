@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p6-handoff-default-and-prerequisite-gates",
+      "platform": "cli",
+      "entryPoint": "原 P6 live Playwright 接管门禁",
+      "action": "先按默认环境调用，再显式开启 live 且不设 checkpoint，保留实际跳过和失败报告。",
+      "expected": "默认不发请求而跳过。开启后缺 checkpoint 在访问引擎前明确失败。",
+      "observed": "真实 runner 默认实际跳过 1 项。开启后按原断言报缺 checkpoint，实际退出 1，符合拒绝准入的契约。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "source-and-verification.txt"
+        }
+      ]
+    }
+  ]
+}

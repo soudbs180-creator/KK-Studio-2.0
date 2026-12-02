@@ -5,7 +5,7 @@ import path from "node:path";
 import { chromium, expect } from "@playwright/test";
 
 const root = process.cwd();
-const executable = path.join(root, "src-tauri/target/release/kk-studio.exe");
+const executable = path.join(root, "src-tauri/target/release/kk-design.exe");
 const evidenceDir = path.join(root, "test-results/desktop/verification");
 const dataRoot = path.join(evidenceDir, "isolated-data");
 const profileDir = path.join(evidenceDir, "webview-profile");
@@ -42,7 +42,7 @@ let browser;
 let page;
 
 try {
-  console.log("1. 正在启动原生 KK Studio Release 客户端...");
+  console.log("1. 正在启动原生 KK Design Release 客户端...");
   appProcess = spawn(executable, ["--data-dir", dataRoot], {
     cwd: root,
     windowsHide: false,
@@ -119,7 +119,7 @@ try {
   report.screenshots.push("topbar-edit-menu.png");
   report.checks.push({ editMenu: editItems });
 
-  // 3. 进入设置，验证画布历史步数 (5~100，默认 20)
+  // 3. 进入设置，验证画布历史步数 (5~100，默认 50)
   console.log("5. 检验设置项中的画布历史步数...");
   await editPopover.getByRole("button", { name: "设置", exact: true }).click();
   const settingsModal = page.locator(".settings-panel");
@@ -129,7 +129,7 @@ try {
   await expect(historyInput).toBeVisible();
   const defaultLimit = await historyInput.inputValue();
   console.log("默认画布历史步数:", defaultLimit);
-  assert.equal(defaultLimit, "20", "默认画布历史步数必须为 20");
+  assert.equal(defaultLimit, "50", "默认画布历史步数必须为 50");
 
   // 修改步数并检查保存
   await historyInput.fill("45");
@@ -147,7 +147,7 @@ try {
 
   // 关闭设置
   await settingsModal
-    .getByRole("button", { name: "关闭设置", exact: true })
+    .getByRole("button", { name: "返回工作区", exact: true })
     .click();
   await expect(settingsModal).toHaveCount(0);
 

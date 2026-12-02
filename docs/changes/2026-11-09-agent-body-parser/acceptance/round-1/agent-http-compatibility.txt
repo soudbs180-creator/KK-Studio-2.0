@@ -1,0 +1,4 @@
+{"bodyParserVersion":"2.4.0"}
+{"operation":"ordinary JSON","httpStatus":200,"decoded":true}
+{"operation":"ordinary gzip JSON","httpStatus":200,"decoded":true}
+{"operation":"ordinary malformed JSON and service health check","clientError":400,"healthy":200}

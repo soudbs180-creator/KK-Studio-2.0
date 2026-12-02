@@ -1,0 +1,93 @@
+@import "../../styles/tokens.css";
+
+:root {
+  color-scheme: light dark;
+  font:
+    var(--kk-workspace-label-font) system-ui,
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  height: 100dvh;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(
+      var(--kk-sidebar-width),
+      var(--kk-panel-width)
+    );
+}
+header,
+footer {
+  grid-column: 1/-1;
+  display: flex;
+  gap: var(--kk-workspace-gap);
+  align-items: center;
+  flex-wrap: wrap;
+  padding: var(--kk-workspace-gap);
+}
+aside {
+  display: grid;
+  align-content: start;
+  gap: var(--kk-workspace-gap);
+  padding: var(--kk-settings-row-gap);
+  overflow: auto;
+}
+aside label,
+.axes label {
+  display: grid;
+  gap: var(--kk-workspace-small-gap);
+}
+input,
+select,
+button {
+  font: inherit;
+  max-width: 100%;
+  min-width: 0;
+}
+button {
+  min-height: var(--kk-capsule-h);
+}
+#viewport {
+  position: relative;
+  min-height: 0;
+  background: var(--kk-bg-surface);
+}
+#viewport canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.axes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--kk-workspace-small-gap);
+}
+footer input[type="number"] {
+  width: 5em;
+}
+#scrub {
+  flex: 1;
+  min-width: calc(2 * var(--kk-control-h-lg));
+}
+#status {
+  flex-basis: 100%;
+  min-height: 1.4em;
+}
+
+#phonePairing {
+  max-width: 100%;
+}
+#phoneCode {
+  display: block;
+  width: var(--kk-sidebar-width);
+  max-width: 100%;
+}
+#phoneLink {
+  display: block;
+  max-width: var(--kk-panel-width);
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "primary-agent-original-phase-domain-and-store",
+      "platform": "cli",
+      "entryPoint": "首用引导已获准的领域层和持久化层",
+      "action": "执行原状态机与存储 37 个用例，复核连接验证、失败、跳过、重开、幂等、回滚与凭据边界。",
+      "expected": "记录能按版本读回，公开配置保留选择，失败和取消不会显示半配置。",
+      "observed": "领域 23 项、持久化 14 项全部通过，覆盖原已实施与验收的阶段。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "onboarding-logic-and-storage.txt"
+        }
+      ]
+    }
+  ]
+}

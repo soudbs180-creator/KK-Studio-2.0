@@ -1,20 +1,29 @@
 import { useEffect, useState } from "react";
+import { type VisualControlStrategy } from "../../packages/creation-contracts/index.ts";
 import {
   stageApprovalGateFor,
-  stageWorkItemCounts,
   type Stage,
   type StagePlan,
-  type StageWorkItemStatus,
 } from "../domain/stagePlan";
-import type { StageDecisionInput } from "../features/agent/orchestrator";
+import {
+  isDirectionFinish,
+  isDirectionReview,
+  type StageDecisionInput,
+} from "../features/agent/index.ts";
+import StagePlanExecutionDetails from "./StagePlanExecutionDetails";
+import StageVisualReviews from "./StageVisualReviews";
+import StagePlanWorkItems from "./StagePlanWorkItems";
+import { Button } from "./ui";
+import StagePlanDesignInputs from "./StagePlanDesignInputs";
 
-const workStatusLabels: Record<StageWorkItemStatus, string> = {
-  queued: "待执行",
-  running: "执行中",
-  partial: "部分成功",
-  succeeded: "已成功",
-  failed: "失败",
-  cancelled: "已取消",
+const controlLabels: Record<VisualControlStrategy, string> = {
+  deterministic_local: "本机处理",
+  mask_inpaint: "局部重绘",
+  layered_composite: "分层合成",
+  svg_composition_guide: "构图辅助",
+  multi_reference_control: "多参考图",
+  comfy_workflow: "ComfyUI 工作流",
+  text_to_image: "文生图",
 };
 
 export default function StagePlanDetail({
@@ -23,6 +32,8 @@ export default function StagePlanDetail({
   busy,
   disabledReason,
   onDecision,
+  onExecute,
+  onCancel,
   onRetry,
   onRequestPlanApproval,
 }: {
@@ -31,6 +42,8 @@ export default function StagePlanDetail({
   busy: boolean;
   disabledReason?: string;
   onDecision: (input: StageDecisionInput) => Promise<void>;
+  onExecute?: () => Promise<void>;
+  onCancel?: () => void;
   onRetry: () => Promise<void>;
   onRequestPlanApproval: () => Promise<void>;
 }) {
@@ -41,11 +54,24 @@ export default function StagePlanDetail({
     setSelectedIds([]);
   }, [plan.revision]);
   const gate = stageApprovalGateFor(stage);
-  const counts = stageWorkItemCounts(stage);
-  const disabled = busy || Boolean(disabledReason);
+  const proposal = plan.visual?.proposal;
+  const strategy = proposal?.toolAndModelRouting.primaryControlStrategy;
+  const ratio = proposal?.outputSpec.ratio;
+  const goal =
+    strategy && stage.goal === `${ratio} · ${strategy}`
+      ? `${ratio} · ${controlLabels[strategy]}`
+      : stage.goal;
+  const takenOver = plan.visual?.takenOverAt !== undefined;
+  const disabled = busy || takenOver || Boolean(disabledReason);
+  const comparison = isDirectionReview(plan, stage);
+  const finish = isDirectionFinish(plan, stage);
   const needsPlanApproval =
     stage.approvalGate === "plan" && stage.planApprovedAt === undefined;
-  const decide = (decision: "approve" | "reject", ids?: string[]) => {
+  const decide = (
+    decision: "approve" | "reject",
+    ids?: string[],
+    directionReportId?: string,
+  ) => {
     if (!gate) return;
     void onDecision({
       planId: plan.id,
@@ -53,153 +79,190 @@ export default function StagePlanDetail({
       expectedRevision: plan.revision,
       gate,
       decision,
+      ...(directionReportId ? { directionReportId } : {}),
       ...(ids ? { reworkItems: ids.map((id) => ({ id })) } : {}),
     });
   };
+  function renderExecution() {
+    if (takenOver)
+      return (
+        <div className="stage-plan-actions">
+          <Button
+            variant="primary"
+            heightTier="40px"
+            disabled={busy || Boolean(disabledReason)}
+            onClick={() => void onRetry()}
+          >
+            按当前画布重排
+          </Button>
+          <p className="stage-plan-guidance">
+            已交还人工。重排会保留已归档结果，并重新确认后续工作。
+          </p>
+        </div>
+      );
+    if (stage.status !== "doing") return null;
+    if (finish && !plan.visual?.directionSelection)
+      return (
+        <p className="stage-plan-guidance">
+          请先在方向比选中选择一个通过审核的方向。
+        </p>
+      );
+    const interrupt = busy && onCancel;
+    const action =
+      interrupt || (needsPlanApproval ? onRequestPlanApproval : onExecute);
+    const label = interrupt
+      ? plan.visual
+        ? "人工接管"
+        : "取消执行"
+      : needsPlanApproval
+        ? "重新提交计划审批"
+        : "执行已批准阶段";
+    return (
+      <>
+        <p className="stage-plan-guidance">
+          {needsPlanApproval
+            ? "计划审批尚未通过，请重新提交计划审批。"
+            : "已有结果会保留，执行前将核对本次请求。"}
+        </p>
+        {action && (
+          <div className="stage-plan-actions">
+            <Button
+              variant={interrupt ? "secondary" : "primary"}
+              heightTier="40px"
+              disabled={!interrupt && disabled}
+              onClick={() => void action()}
+            >
+              {label}
+            </Button>
+          </div>
+        )}
+      </>
+    );
+  }
   return (
     <section
       className="stage-plan-detail"
       aria-label={`阶段详情：${stage.name}`}
+      data-pencil-node="OOVDf"
     >
-      <h3>{stage.name}</h3>
-      <p>{stage.goal}</p>
-      <p>
-        {counts.succeeded} / {counts.total} 工作项已成功 · {counts.failed}{" "}
-        项失败 · 版本 {plan.revision}
-      </p>
-      {stage.resultSummary && <p>{stage.resultSummary}</p>}
-      <ul className="stage-work-items">
-        {stage.workItems.map((item) => (
-          <li key={item.id}>
-            <strong>
-              {item.id} · {item.kind} · {workStatusLabels[item.status]}
-            </strong>
-            <p>{item.prompt}</p>
-            {item.reworkPrompt && <p>返工指令：{item.reworkPrompt}</p>}
-            {item.dependencies.length > 0 && (
-              <p>依赖：{item.dependencies.join("、")}</p>
-            )}
-            {item.assetId && <p>归档资产：{item.assetId}</p>}
-            {item.error && (
-              <p className="stage-plan-error">失败原因：{item.error}</p>
-            )}
-          </li>
-        ))}
-      </ul>
-      {stage.status === "doing" && (
-        <>
+      <header className="stage-plan-summary">
+        <h3>{stage.name}</h3>
+        {goal && <p>{goal}</p>}
+        {stage.status === "plan_review" && (
           <p className="stage-plan-guidance">
-            {needsPlanApproval
-              ? "计划审批尚未通过，请重新提交计划审批。"
-              : "计划自动执行尚未接入；审批不会自动提交或重复创建生成任务。"}
+            等待计划审批。提交前会核对请求范围和预算。
           </p>
-          {needsPlanApproval && (
-            <div className="stage-plan-actions">
-              <button
-                type="button"
-                className="primary-button"
-                disabled={disabled}
-                onClick={() => void onRequestPlanApproval()}
-              >
-                {busy ? "保存中…" : "重新提交计划审批"}
-              </button>
-            </div>
-          )}
-        </>
+        )}
+      </header>
+      {proposal && <StagePlanDesignInputs proposal={proposal} />}
+      {stage.resultSummary && <p>{stage.resultSummary}</p>}
+      {!comparison && stage.workItems.length > 0 && (
+        <StagePlanWorkItems items={stage.workItems} finish={finish} />
       )}
-      {gate && !rework && (
-        <div className="stage-plan-actions">
-          <button
-            type="button"
-            className="primary-button"
-            disabled={disabled}
-            onClick={() => decide("approve")}
-          >
-            {busy ? "保存中…" : gate === "plan" ? "批准计划" : "批准结果"}
-          </button>
-          <button
-            type="button"
-            className="ui-button"
-            disabled={disabled}
-            onClick={() => {
-              if (gate === "plan") decide("reject");
-              else {
-                setSelectedIds(stage.workItems.map((item) => item.id));
-                setRework(true);
-              }
-            }}
-          >
-            {gate === "plan" ? "拒绝计划" : "返工结果"}
-          </button>
-        </div>
-      )}
-      {rework && gate === "result" && (
-        <div className="stage-rework-confirm">
-          <h4>
-            {stage.workItems.length ? "确认返工范围" : "确认拒绝阶段结果"}
-          </h4>
-          <p>
-            {stage.workItems.length
-              ? "所选工作项及依赖它们的后续结果将重新审阅；原始提示词保留。"
-              : "当前阶段没有工作项；拒绝后将撤回阶段摘要，等待重新审阅。"}
-          </p>
-          {stage.workItems.map((item) => (
-            <label key={item.id}>
-              <input
-                type="checkbox"
-                checked={selectedIds.includes(item.id)}
-                disabled={disabled}
-                onChange={(event) =>
-                  setSelectedIds((ids) =>
-                    event.target.checked
-                      ? [...ids, item.id]
-                      : ids.filter((id) => id !== item.id),
-                  )
-                }
-              />
-              返工 {item.id}
-            </label>
-          ))}
-          {stage.workItems.length > 0 && !selectedIds.length && (
-            <p>请至少选择一个返工工作项。</p>
-          )}
+      <StageVisualReviews
+        plan={plan}
+        stage={stage}
+        canSelect={comparison && gate === "result" && !disabled && !rework}
+        onSelect={(id) => decide("approve", undefined, id)}
+      />
+      <div className="stage-plan-controls">
+        {renderExecution()}
+        {gate && !rework && !takenOver && (
           <div className="stage-plan-actions">
-            <button
-              type="button"
-              className="primary-button"
-              disabled={
-                disabled || (stage.workItems.length > 0 && !selectedIds.length)
-              }
-              onClick={() => decide("reject", selectedIds)}
+            {!(comparison && gate === "result") && (
+              <Button
+                variant="primary"
+                heightTier="40px"
+                disabled={disabled}
+                onClick={() => decide("approve")}
+              >
+                {busy ? "处理中…" : gate === "plan" ? "核对并执行" : "批准结果"}
+              </Button>
+            )}
+            <Button
+              heightTier="40px"
+              disabled={disabled}
+              onClick={() => {
+                if (gate === "plan") decide("reject");
+                else {
+                  setSelectedIds(stage.workItems.map((item) => item.id));
+                  setRework(true);
+                }
+              }}
             >
-              {stage.workItems.length ? "确认返工" : "确认拒绝阶段结果"}
-            </button>
-            <button
-              type="button"
-              className="ui-button"
-              disabled={busy}
-              onClick={() => setRework(false)}
-            >
-              取消返工
-            </button>
+              {gate === "plan" ? "拒绝计划" : "返工结果"}
+            </Button>
           </div>
-        </div>
-      )}
-      {stage.status === "blocked" && (
-        <div className="stage-plan-actions">
-          <button
-            type="button"
-            className="primary-button"
-            disabled={disabled}
-            onClick={() => void onRetry()}
-          >
-            解除阻断
-          </button>
-          <p>
-            只重置失败或部分成功的工作项；已成功结果保留，不会自动提交生成。
-          </p>
-        </div>
-      )}
+        )}
+        {rework && gate === "result" && (
+          <div className="stage-rework-confirm">
+            <h4>
+              {stage.workItems.length ? "确认返工范围" : "确认拒绝阶段结果"}
+            </h4>
+            <p>
+              {stage.workItems.length
+                ? "所选工作项及依赖它们的后续结果将重新审阅；原始提示词保留。"
+                : "当前阶段没有工作项；拒绝后将撤回阶段摘要，等待重新审阅。"}
+            </p>
+            {stage.workItems.map((item) => (
+              <label key={item.id}>
+                <input
+                  type="checkbox"
+                  checked={selectedIds.includes(item.id)}
+                  disabled={disabled}
+                  onChange={(event) =>
+                    setSelectedIds((ids) =>
+                      event.target.checked
+                        ? [...ids, item.id]
+                        : ids.filter((id) => id !== item.id),
+                    )
+                  }
+                />
+                返工 {item.id}
+              </label>
+            ))}
+            {stage.workItems.length > 0 && !selectedIds.length && (
+              <p>请至少选择一个返工工作项。</p>
+            )}
+            <div className="stage-plan-actions">
+              <Button
+                variant="primary"
+                heightTier="40px"
+                disabled={
+                  disabled ||
+                  (stage.workItems.length > 0 && !selectedIds.length)
+                }
+                onClick={() => decide("reject", selectedIds)}
+              >
+                {stage.workItems.length ? "确认返工" : "确认拒绝阶段结果"}
+              </Button>
+              <Button
+                heightTier="40px"
+                disabled={busy}
+                onClick={() => setRework(false)}
+              >
+                取消返工
+              </Button>
+            </div>
+          </div>
+        )}
+        {stage.status === "blocked" && !takenOver && (
+          <div className="stage-plan-actions">
+            <Button
+              variant="primary"
+              heightTier="40px"
+              disabled={disabled}
+              onClick={() => void onRetry()}
+            >
+              解除阻断
+            </Button>
+            <p>
+              重置失败、部分成功或已取消的工作项；已成功结果保留，不会自动提交生成。
+            </p>
+          </div>
+        )}
+      </div>
+      <StagePlanExecutionDetails stage={stage} revision={plan.revision} />
     </section>
   );
 }

@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { primaryCheckout } from "./primary-checkout.mjs";
 
 export const STATIC_GENERATED = [
   ".tmp",
@@ -23,25 +24,17 @@ const PROTECTED_EVIDENCE_SEGMENTS = new Set([
 ]);
 
 /**
- * Reclamation audits are container-level outputs, never current governance.
+ * Reclamation audits live under the primary checkout and outside tracked governance.
  * Keep an environment override for non-standard checkouts and tests.
  */
 export function defaultReclamationOutputDirectory(
   repositoryRoot = process.cwd(),
   now = new Date(),
 ) {
-  const override = process.env.KK_CONTAINER_ROOT;
-  const containerRoot = override ?? workspaceRootFor(repositoryRoot);
-  const insideRepository =
-    !override &&
-    fs.existsSync(path.join(containerRoot, ".git")) &&
-    fs.existsSync(path.join(containerRoot, ".worktrees"));
+  const containerRoot =
+    process.env.KK_CONTAINER_ROOT ?? workspaceRootFor(repositoryRoot);
   const date = now.toISOString().slice(0, 10);
-  return path.join(
-    containerRoot,
-    insideRepository ? ".tmp" : "output",
-    `${date}-worktree-reclamation`,
-  );
+  return path.join(containerRoot, ".tmp", `${date}-worktree-reclamation`);
 }
 
 function slash(value) {
@@ -621,18 +614,14 @@ function workspaceRootFor(repoRoot) {
   let current = absolute(repoRoot);
   while (current !== path.dirname(current)) {
     if (
-      fs.existsSync(path.join(current, ".git")) &&
-      fs.existsSync(path.join(current, ".worktrees"))
-    )
-      return current;
-    if (
-      fs.existsSync(path.join(current, "KK-Studio-2.0")) &&
-      fs.existsSync(path.join(current, ".worktrees"))
+      fs
+        .statSync(path.join(current, ".git"), { throwIfNoEntry: false })
+        ?.isDirectory()
     )
       return current;
     current = path.dirname(current);
   }
-  return path.dirname(absolute(repoRoot));
+  return primaryCheckout(repoRoot);
 }
 
 function reachableFromMain(repoRoot, head) {
@@ -701,10 +690,10 @@ function hasSubmoduleContent(worktreeRoot, candidate) {
 export function buildReclamationManifest(repoRoot = process.cwd()) {
   const workspaceRoot = workspaceRootFor(repoRoot);
   const worktrees = parseWorktrees(repoRoot);
-  const primary = absolute(worktrees[0]?.path ?? repoRoot);
+  const primary = primaryCheckout(repoRoot);
   const currentWorktree = realPath(repoRoot) ?? absolute(repoRoot);
   const allowedRoot = absolute(
-    process.env.KK_WORKTREE_ROOT || path.join(workspaceRoot, ".worktrees"),
+    process.env.KK_WORKTREE_ROOT || path.join(primary, ".worktrees"),
   );
   const tasks = readTaskLedger(primary, worktrees, allowedRoot);
   const taskPaths = new Map();

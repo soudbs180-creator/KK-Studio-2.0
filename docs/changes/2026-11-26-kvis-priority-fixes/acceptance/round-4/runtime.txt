@@ -1,0 +1,65 @@
+Windows Tauri preview from source 30ff5f33fc339fda3157fe43ab5fc33ecc27f5e7
+EXE SHA-256 3089ab0c43b25a6d901b6156c0d50238889168691113479e14fd42f69404eaa1
+WebView loaded /assets/index-Dm63QJHb.js
+Existing launcher verified isolated manual-preview data and all three fixture projects.
+Plan approval, budget and takeover:
+{
+  "passed": true,
+  "checks": [
+    "Pen home 40px and sidebar 24px marks render at source size. Sidebar visible keyline is 80%.",
+    "Plan details and supervision start collapsed; the main action is visible.",
+    "Native budget rejection sends no request and leaves approval unchanged.",
+    "One confirmed loopback generation is archived and enters review.",
+    "Takeover persists a stop fence; the prior archived output remains."
+  ],
+  "requests": [
+    {
+      "model": "gpt-image-1",
+      "n": 1
+    },
+    {
+      "model": "gpt-image-1",
+      "n": 1
+    }
+  ],
+  "pageErrors": [],
+  "hash": "3089ab0c43b25a6d901b6156c0d50238889168691113479e14fd42f69404eaa1",
+  "scripts": [
+    "http://tauri.localhost/assets/index-Dm63QJHb.js"
+  ],
+  "credentialCleaned": true
+}
+Independent review and local mask repair:
+{
+  "passed": true,
+  "checks": [
+    "Original bytes bound to candidate and reference; independent hard veto persisted a repair pin.",
+    "Existing redraw editor loaded the bound region and instruction without submitting another request.",
+    "Explicit local repair produced a second archived asset; all RGBA channels outside the mask remained byte-identical."
+  ],
+  "requests": [
+    {
+      "model": "fixture-visual-review",
+      "hashes": [
+        "c3d671c91c2ffab3c1e080ca3422a2c67155b49da44a91804901952a895bfa11",
+        "c9db2dfdfef3c9631df79a747a76ff5f5df172515663e311ea610f2fb11afc7b"
+      ]
+    }
+  ],
+  "edits": [
+    {
+      "maskMime": "image/png",
+      "model": "image-test"
+    }
+  ],
+  "errors": [],
+  "hash": "3089ab0c43b25a6d901b6156c0d50238889168691113479e14fd42f69404eaa1",
+  "scripts": [
+    "http://tauri.localhost/assets/index-Dm63QJHb.js"
+  ],
+  "pixels": {
+    "changed": 2160,
+    "outsideChanged": 0
+  },
+  "credentialCleaned": true
+}

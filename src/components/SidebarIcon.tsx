@@ -1,24 +1,43 @@
-const ASSETS: Record<string, string> = {
-  add: "/design/figma/sidebar-add.svg",
-  archive: "/design/figma/sidebar-archive.svg",
-  skill: "/design/figma/sidebar-skill.svg",
-  workflow: "/design/figma/sidebar-workflow.svg",
-  chat: "/design/figma/chat-open.svg",
-  assets: "/design/figma/toolbar-assets.svg",
-  tasks: "/design/figma/task-clipboard.svg",
-  search: "/design/figma/sidebar-search-container.svg",
-  // The expanded state uses the filled-left variant from the Figma
-  // "左展开和关闭" component. Keep the public icon name stable for the
-  // sidebar button while selecting the correct state artwork here.
-  toggle: "/design/figma/sidebar-collapse.svg",
-  expand: "/design/figma/sidebar-expand.svg",
-  settings: "/design/figma/sidebar-settings-container.svg",
+import BrandLogo from "./BrandLogo";
+import UiIcon, { type UiIconName } from "./UiIcon";
+
+const ICONS: Record<string, UiIconName> = {
+  add: "plus",
+  archive: "archive",
+  skill: "puzzle",
+  localModel: "sliders-horizontal",
+  workflow: "workflow",
+  chat: "message-square",
+  assets: "image",
+  tasks: "clipboard-list",
+  search: "search",
+  toggle: "panel-left-close",
+  expand: "panel-left-open",
+  settings: "settings",
 };
 
+/** Collapsed rail uses the 02 Lucide masters at the 16px slot inside a 32px control.
+ *  Account slot follows Pen `dKNG9` / `D8XqoA` Brand/KK Mark（非 user-round）。 */
 export default function SidebarIcon({ name }: { name: string }) {
+  if (name === "account") {
+    return (
+      <span
+        className="sidebar-icon sidebar-icon-account"
+        data-icon="kk-mark"
+        aria-hidden="true"
+      >
+        <BrandLogo variant="app" className="sidebar-kk-mark" />
+      </span>
+    );
+  }
+  const icon = ICONS[name] ?? "circle-help";
   return (
-    <span className={`sidebar-icon sidebar-icon-${name}`} aria-hidden="true">
-      <img src={ASSETS[name]} alt="" draggable={false} />
+    <span
+      className={`sidebar-icon sidebar-icon-${name}`}
+      data-icon={icon}
+      aria-hidden="true"
+    >
+      <UiIcon name={icon} size={16} />
     </span>
   );
 }

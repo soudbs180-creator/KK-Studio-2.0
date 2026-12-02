@@ -1,0 +1,34 @@
+{
+  "round": 10,
+  "cases": [
+    {
+      "id": "native-acceptance-feedback-evidence",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan 与设置中的验收反馈候选",
+      "action": "逐次验收两个独立计划，查看候选、样本和适用范围。",
+      "expected": "一份有效验收只能观察。两份独立且可测的验收形成项目级候选，未验证的样本不计入。",
+      "observed": "单份验收禁用批准。两份有效验收生成 50% 项目候选，可查看 84.6%、91.0% 及未验证样本与审核来源。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        {"type": "screenshot", "file": "observing.jpg"},
+        {"type": "screenshot", "file": "pending.jpg"},
+        {"type": "runtime-log", "file": "runtime.txt"}
+      ]
+    },
+    {
+      "id": "pending-rule-survives-reopen",
+      "platform": "desktop",
+      "entryPoint": "记忆管理 → 管理视觉基因 → 验收反馈候选",
+      "action": "关闭并重开项目，再查看待批准候选。",
+      "expected": "候选与证据仍可回看，视觉规则档案保持原版本。",
+      "observed": "重开后仍显示项目待批准状态，档案与第 1 版读数一致。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        {"type": "screenshot", "file": "pending.jpg"},
+        {"type": "runtime-log", "file": "runtime.txt"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "roadmap-original-draft-provenance",
+      "platform": "cli",
+      "entryPoint": "原路线草案及仓内原研究与方针",
+      "action": "读取原草案和给定验收规格，验证研究来源和方针在对应 Git 树存在，回核授权边界。",
+      "expected": "需求、研究及政策出处与草案状态均可追溯。",
+      "observed": "原草案明确待批准，所引研究和方针入口均能从原 Git 对象读取。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "source-and-verification.txt"
+        }
+      ]
+    }
+  ]
+}

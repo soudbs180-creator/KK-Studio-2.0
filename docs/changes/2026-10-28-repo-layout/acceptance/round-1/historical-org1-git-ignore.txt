@@ -1,0 +1,3 @@
+{"base": "3362398ee4b08239c8796a5df1de49f458e561f3", "head": "3b7afbb254744c825092e4fad0862858979cd017", "originalIgnoreBlob": "bcd8284ee655440bdde28773ac8c32e473634ef4"}
+{"ignoredBefore": [], "ignoredAfter": ["scratch/file.orig", "scratch/file.tmp", "output/validation/report.json"], "eligiblePaths": ["src/app.tsx", "config/project.json", "tests/fixture.json", "docs/architecture/REPO-LAYOUT.md", "docs/changes/example/evidence.png", "mobile/tests/snapshot.test.ts", "vendor/canvas-agent/UPSTREAM.md"]}
+{"historicalGovIndex": "Original ignore matcher changed only the three intended patterns among these paths"}

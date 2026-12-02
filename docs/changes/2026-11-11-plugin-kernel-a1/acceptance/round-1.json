@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "plugin-host-atomic-handoff",
+      "platform": "cli",
+      "entryPoint": "生产 PluginHost 及注册能力宿主",
+      "action": "注册可信本地插件，在原执行仍在途时发起替换，候选就绪前后发布实际类型事件。",
+      "expected": "候选完成前旧实例处置事件。替换后新实例接受下一次调用，先前任务在旧实例完成一次。",
+      "observed": "事件随激活切换，新调用回新结果，在途调用回原结果，旧实例销毁一次，旧上下文拒发事件。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "plugin-host-replace.txt"
+        }
+      ]
+    }
+  ]
+}

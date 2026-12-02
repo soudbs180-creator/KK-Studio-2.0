@@ -67,3 +67,28 @@ export function generatedImageModel(item: AgentChatItem): string {
 export function generatedImageId(threadId: string, itemId: string): string {
   return `codex-${threadId}-${itemId}`;
 }
+
+export function buildTurnMessageMetadata(
+  projectId: string,
+  canvasSource: { nodeId: string; kind: "image" | "text" } | undefined,
+  canvasReferences: Array<{
+    nodeId: string;
+    label: string;
+    title: string;
+    kind: "image";
+  }>,
+) {
+  if (canvasSource) {
+    return {
+      canvasReferences: [
+        ...canvasGenerationMetadata(
+          projectId,
+          canvasSource.nodeId,
+          canvasSource.kind,
+        ).canvasReferences!,
+        ...canvasReferences,
+      ],
+    };
+  }
+  return canvasReferences.length ? { canvasReferences } : undefined;
+}

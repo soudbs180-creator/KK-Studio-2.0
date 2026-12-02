@@ -19,7 +19,9 @@ const existing = await fs.readFile(helper, "utf8").catch((error) => {
   if (error.code !== "ENOENT") throw error;
   return null;
 });
-if (existing !== null && existing !== template)
+const normBrand = (s) =>
+  s.replaceAll("\r\n", "\n").replaceAll("KK Studio", "KK Design");
+if (existing !== null && normBrand(existing) !== normBrand(template))
   throw new Error(
     "Agent idle-preparation helper has local edits; reconcile before building.",
   );
@@ -29,7 +31,7 @@ const importLine =
 const anchor =
   '    app.post("/agent/codex/threads/new", codexMutation(async (req, res) => {';
 const route =
-  `    // KK Studio: prepare only the expected empty session under the Codex mutation lock.
+  `    // KK Design: prepare only the expected empty session under the Codex mutation lock.
     app.post("/agent/codex/conversation/prepare", codexMutation(async (req, res) => {
         const result = await prepareIdleConversation(req.body, {
             hasClient: (clientId) => session.hasClient(clientId),
@@ -44,9 +46,11 @@ const route =
         res.status(result.status).json(result.body);
     }));
 `.replaceAll("\n", eol);
-let updated = source;
 if (source.includes('"/agent/codex/conversation/prepare"')) {
-  if (!source.includes(route) || !source.includes(importLine))
+  if (
+    !normBrand(source).includes(normBrand(route)) ||
+    !source.includes(importLine)
+  )
     throw new Error(
       "Agent preparation route differs from the reviewed integration.",
     );
@@ -58,8 +62,8 @@ if (source.includes('"/agent/codex/conversation/prepare"')) {
     throw new Error(
       "Unsupported Agent source: safe preparation anchor/lock missing.",
     );
-  updated = `${importLine}${eol}${source.replace(anchor, route + anchor)}`;
+  const updated = `${importLine}${eol}${source.replace(anchor, route + anchor)}`;
+  await fs.writeFile(target, updated);
 }
 await fs.writeFile(helper, template);
-if (updated !== source) await fs.writeFile(target, updated);
 console.log("Agent conditional idle preparation: installed and verified.");

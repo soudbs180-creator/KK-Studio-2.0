@@ -1,19 +1,30 @@
+import { useState } from "react";
+import type { Asset } from "../../domain/assets";
 import Modal from "../Modal";
 export default function CreateSubject({
-  name,
-  setName,
   onClose,
-  onSubmit,
+  onCreate,
 }: {
-  name: string;
-  setName: (name: string) => void;
   onClose: () => void;
-  onSubmit: (event: React.FormEvent) => void;
+  onCreate: (subject: Asset) => void;
 }) {
+  const [name, setName] = useState("");
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const title = name.trim();
+    if (title)
+      onCreate({
+        id: crypto.randomUUID(),
+        name: title,
+        type: "subject",
+        tag: "人物",
+        createdAt: new Date().toISOString(),
+      });
+  }
   return (
     <Modal title="创建主体" onClose={onClose} className="create-modal">
       <div className="asset-create">
-        <form onSubmit={onSubmit}>
+        <form onSubmit={submit}>
           <h3>创建主体</h3>
           <p>将角色、产品或场景整理为可复用的主体。</p>
           <label>

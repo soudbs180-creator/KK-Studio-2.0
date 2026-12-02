@@ -32,11 +32,12 @@ for (const viewport of [
   }, testInfo) => {
     await page.setViewportSize(viewport);
     await openWorkspace(page);
-    await page.getByTestId("canvas-node-image").locator(".image-preview").tap();
+    await page.getByRole("button", { name: "画布缩放", exact: true }).tap();
+    await page.getByRole("menuitemradio", { name: "50%", exact: true }).tap();
+    await page.getByTestId("canvas-node-image").press("Enter");
     const editor = page.getByTestId("image-composer");
     const model = editor.getByRole("button", { name: "画布模型", exact: true });
-    const params = editor.getByRole("button", {
-      name: "自适应尺寸",
+    const params = editor.getByTitle("使用当前模型声明支持的尺寸", {
       exact: true,
     });
     const expand = editor.getByRole("button", {
@@ -101,7 +102,8 @@ for (const viewport of [
       animations: "disabled",
     });
     await page.setViewportSize({ width: 1099, height: 900 });
-    await expect(editor).not.toHaveClass(/canvas-composer-screen/);
+    await expect(editor).toHaveClass(/canvas-composer-screen/);
+    await screenSize(model, 32);
     await expect(prompt).toHaveValue("同一节点的手机编辑草稿");
     await page.setViewportSize(viewport);
     await expect(editor).toHaveClass(/canvas-composer-screen/);

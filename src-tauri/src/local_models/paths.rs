@@ -160,6 +160,24 @@ fn file_information(file: &File) -> Result<(String, u64), String> {
     let m = file.metadata().map_err(error)?;
     Ok((format!("{}:{}", m.dev(), m.ino()), m.nlink()))
 }
+#[cfg(windows)]
+fn local_drive_path_bytes(path: &Path) -> Option<&[u8]> {
+    use std::path::{Component, Prefix};
+
+    if !path.is_absolute() {
+        return None;
+    }
+    let Component::Prefix(prefix) = path.components().next()? else {
+        return None;
+    };
+    let raw = path.as_os_str().as_encoded_bytes();
+    match prefix.kind() {
+        Prefix::Disk(_) => Some(raw),
+        Prefix::VerbatimDisk(_) => raw.strip_prefix(br"\\?\"),
+        _ => None,
+    }
+}
+
 pub(super) fn partial_identity(file: &File, path: &Path) -> Result<String, String> {
     if !file.metadata().map_err(error)?.is_file() {
         return Err("conflict: 部分文件句柄类型无效".into());
@@ -193,10 +211,12 @@ pub(super) fn partial_identity(file: &File, path: &Path) -> Result<String, Strin
             return Err("conflict: 部分文件实际路径无法核验".into());
         }
         let actual = PathBuf::from(std::ffi::OsString::from_wide(&buffer[..length]));
-        if !dunce::simplified(&actual)
-            .to_string_lossy()
-            .eq_ignore_ascii_case(&path.to_string_lossy())
-        {
+        // The handle reports the extended DOS path even when the caller used
+        // the ordinary drive spelling. Compare the same path on both sides.
+        if !matches!(
+            (local_drive_path_bytes(&actual), local_drive_path_bytes(path)),
+            (Some(actual), Some(expected)) if actual.eq_ignore_ascii_case(expected)
+        ) {
             return Err("conflict: 部分文件实际路径改变".into());
         }
     }
@@ -319,22 +339,42 @@ pub(super) fn write_record(path: &Path, value: &serde_json::Value) -> Result<(),
     }
     rename(&temp, path, true)
 }
+#[cfg(windows)]
+fn move_file_path(path: &Path) -> Vec<u16> {
+    use std::os::windows::ffi::OsStrExt;
+    use std::path::{Component, Prefix};
+
+    let mut wide: Vec<u16> = path.as_os_str().encode_wide().collect();
+    // Managed paths have an absolute local drive root and validated child names.
+    // Give Win32 the extended form without depending on a process manifest.
+    if wide.len() >= 260
+        && path.is_absolute()
+        && matches!(path.components().next(), Some(Component::Prefix(prefix)) if matches!(prefix.kind(), Prefix::Disk(_)))
+    {
+        for unit in &mut wide {
+            if *unit == u16::from(b'/') {
+                *unit = u16::from(b'\\');
+            }
+        }
+        let mut extended: Vec<u16> = r"\\?\".encode_utf16().collect();
+        extended.append(&mut wide);
+        wide = extended;
+    }
+    wide.push(0);
+    wide
+}
+
 pub(super) fn rename(source: &Path, destination: &Path, replace: bool) -> Result<(), String> {
     metadata(source)?;
     metadata(destination)?;
     #[cfg(windows)]
     {
-        use std::os::windows::ffi::OsStrExt;
         #[link(name = "kernel32")]
         extern "system" {
             fn MoveFileExW(old: *const u16, new: *const u16, flags: u32) -> i32;
         }
-        let old: Vec<u16> = source.as_os_str().encode_wide().chain(Some(0)).collect();
-        let new: Vec<u16> = destination
-            .as_os_str()
-            .encode_wide()
-            .chain(Some(0))
-            .collect();
+        let old = move_file_path(source);
+        let new = move_file_path(destination);
         if unsafe { MoveFileExW(old.as_ptr(), new.as_ptr(), 8 | u32::from(replace)) } == 0 {
             return Err(error("publish"));
         }

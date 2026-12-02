@@ -1,12 +1,31 @@
-import { expect, test, type Page } from "@playwright/test";
+import { chooseCliTool } from "./helpers";
+import { expect, test as base, type Page } from "@playwright/test";
+import { startAgentServer } from "../helpers/agentServer";
 import { MODEL_PROVIDER_STORAGE_KEY } from "../../src/domain/modelProvider";
 import { PROVIDER_CONNECTIONS_STORAGE_KEY } from "../../src/features/creation/providerRegistry";
-import { selectHomeApiModel } from "./helpers";
+import {
+  openModelChannel,
+  openSettingsSection,
+  selectHomeApiModel,
+  selectHomeConversation,
+} from "./helpers";
+
+const test = base.extend({
+  page: async ({ page }, use) => {
+    const agent = await startAgentServer("idle");
+    try {
+      await prepare(page, agent.url);
+      await use(page);
+    } finally {
+      await agent.close();
+    }
+  },
+});
 
 const pixel =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
 
-async function prepare(page: Page) {
+async function prepare(page: Page, endpoint: string) {
   await page.addInitScript(
     ({ profileKey, registryKey }) => {
       const provider = {
@@ -43,6 +62,20 @@ async function prepare(page: Page) {
     },
   );
   await page.goto("/");
+  await openSettingsSection(page, "模型接入");
+  const dialog = page.getByRole("region", { name: "设置", exact: true });
+  await openModelChannel(dialog, "CLI 直连");
+  await chooseCliTool(dialog, "Codex CLI");
+  const card = dialog.locator(".settings-agent-card").filter({
+    has: page.getByRole("heading", { name: /Codex 主 Agent/ }),
+  });
+  await card.getByText("高级连接选项", { exact: true }).click();
+  await card.getByLabel("Agent 地址").fill(endpoint);
+  await card.getByRole("button", { name: "连接 Agent", exact: true }).click();
+  await expect(
+    card.getByRole("button", { name: "已连接", exact: true }),
+  ).toBeDisabled();
+  await dialog.getByRole("button", { name: "返回工作区", exact: true }).click();
 }
 
 async function delayReads(page: Page) {
@@ -65,7 +98,7 @@ async function delayReads(page: Page) {
 async function chooseCodex(page: Page) {
   await page.getByRole("button", { name: "模型", exact: true }).click();
   const menu = page.getByRole("menu", { name: "选择模型" });
-  await menu.getByRole("tab", { name: "登录账号", exact: true }).click();
+  await menu.getByRole("tab", { name: "图像生成", exact: true }).click();
   await menu.getByRole("searchbox").fill("Codex");
   await menu.getByRole("menuitemradio", { name: /^Codex 内置生图/ }).click();
 }
@@ -78,11 +111,49 @@ async function releaseReads(page: Page) {
   );
 }
 
+test("API 普通图片按原规则添加，需求表批次失败时保留原草稿", async ({
+  page,
+}) => {
+  await selectHomeApiModel(page, "attachment-image-test");
+  const files = page.locator('.start-composer input[type="file"]');
+  const photo = {
+    name: "可用.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(pixel, "base64"),
+  };
+  const invalid = {
+    name: "不支持.bin",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from("x"),
+  };
+  await files.setInputFiles([photo, invalid]);
+  await expect(
+    page.getByRole("button", { name: "移除素材 可用.png" }),
+  ).toBeVisible();
+  await page.getByLabel("创作提示词").fill("按本次需求制作");
+  await files.setInputFiles([
+    {
+      name: "需求.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("型号,0007"),
+    },
+    invalid,
+  ]);
+  await expect(
+    page.getByRole("button", { name: "开始创建项目", exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "移除素材 需求.csv" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "移除素材 可用.png" }),
+  ).toBeVisible();
+});
+
 for (const source of ["codex", "api"] as const) {
   test(`${source} 附件读取期间编辑并切换来源保留当前草稿，合法图片完整添加`, async ({
     page,
   }) => {
-    await prepare(page);
     if (source === "api")
       await selectHomeApiModel(page, "attachment-image-test");
     await page.getByLabel("创作提示词").fill("读取开始前的提示词");
@@ -118,7 +189,9 @@ for (const source of ["codex", "api"] as const) {
       source === "codex" ? "attachment-image-test" : "Codex 内置生图",
     );
     await expect(
-      page.locator(".start-composer .start-attachment-chip"),
+      page
+        .locator(".start-composer")
+        .getByRole("button", { name: /^移除素材 / }),
     ).toHaveCount(1);
   });
 }
@@ -126,7 +199,6 @@ for (const source of ["codex", "api"] as const) {
 test("读取中切至较小上限的 API 来源明确拒绝超限整批，不截断或改回来源", async ({
   page,
 }) => {
-  await prepare(page);
   await page.getByLabel("创作提示词").fill("读取前");
   await delayReads(page);
   await page.locator('.start-composer input[type="file"]').setInputFiles(
@@ -155,7 +227,7 @@ test("读取中切至较小上限的 API 来源明确拒绝超限整批，不截
     "最多添加 4 张参考图片，本批图片未添加",
   );
   await expect(
-    page.locator(".start-composer .start-attachment-chip"),
+    page.locator(".start-composer").getByRole("button", { name: /^移除素材 / }),
   ).toHaveCount(0);
   await expect(page.getByLabel("创作提示词")).toHaveValue("API 新草稿");
   await expect(
@@ -166,10 +238,11 @@ test("读取中切至较小上限的 API 来源明确拒绝超限整批，不截
 test("询问确认随来源和草稿变化失效，再次创建只确认当前草稿", async ({
   page,
 }) => {
-  await prepare(page);
   await page.getByLabel("创作提示词").fill("旧 Codex 确认草稿");
+  await selectHomeConversation(page);
   await page.getByRole("button", { name: /当前模式：自动/ }).click();
   await page.getByRole("menuitemradio", { name: "询问", exact: true }).click();
+  await chooseCodex(page);
   await page.getByRole("button", { name: "开始创建项目", exact: true }).click();
   const approval = page.getByRole("group", {
     name: "确认创建项目",

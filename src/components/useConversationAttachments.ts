@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import type { CreationAttachment } from "../features/creation/model";
-import { storeGeneratedAsset } from "../features/creation/assetRepository";
+import type { CreationAttachment } from "../features/creation/index.ts";
+import {
+  isRequirementSheetName,
+  storeGeneratedAsset,
+} from "../features/creation/index.ts";
 import { readAttachmentBatch } from "./readAttachmentBatch";
 
 export const ACCEPTED_IMAGE_TYPES = [
@@ -17,6 +20,7 @@ export default function useConversationAttachments({
   onStatus,
   maxAttachments = 4,
   strictBatch = false,
+  allowRequirementSheets = false,
   onImportState,
 }: {
   /** Prevent a FileReader callback from committing into a different project. */
@@ -26,6 +30,7 @@ export default function useConversationAttachments({
   onStatus: (status: string) => void;
   maxAttachments?: number;
   strictBatch?: boolean;
+  allowRequirementSheets?: boolean;
   onImportState?: (error: string | null) => void;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
@@ -74,20 +79,27 @@ export default function useConversationAttachments({
       0,
       maxAttachments - attachmentRef.current.length - pendingRef.current,
     );
-    if (strictBatch) {
-      const batch = Array.from(files);
+    const batch = Array.from(files);
+    const includesSheet =
+      allowRequirementSheets &&
+      batch.some((file) => isRequirementSheetName(file.name));
+    if (strictBatch || includesSheet) {
       const invalid = batch.find(
         (file) =>
-          !ACCEPTED_IMAGE_TYPES.includes(file.type) ||
+          (!ACCEPTED_IMAGE_TYPES.includes(file.type) &&
+            !(allowRequirementSheets && isRequirementSheetName(file.name))) ||
           !file.size ||
           file.size > 8 * 1024 * 1024,
       );
-      const error = invalid
-        ? `${invalid.name} 格式或大小无效，本批图片未添加。仅支持 8 MiB 以内的 PNG、JPEG、WebP、GIF。`
-        : batch.length > remaining
-          ? `最多添加 ${maxAttachments} 张参考图片，本批图片未添加。`
-          : null;
-      if (error) {
+      if (invalid || batch.length > remaining) {
+        const kind = includesSheet ? "素材" : "图片";
+        const allowed = includesSheet
+          ? "请选择 CSV/XLSX 需求表或 8 MiB 以内的参考图。"
+          : "仅支持 8 MiB 以内的 PNG、JPEG、WebP、GIF。";
+        const count = includesSheet ? "份素材" : "张参考图片";
+        const error = invalid
+          ? `${invalid.name} 格式或大小无效，本批${kind}未添加。${allowed}`
+          : `最多添加 ${maxAttachments} ${count}，本批${kind}未添加。`;
         onStatus(error);
         onImportState?.(error);
         return;
@@ -101,7 +113,11 @@ export default function useConversationAttachments({
       pendingRef.current += batch.length;
       setReadingFiles(pendingRef.current);
       onStatus("正在读取参考素材…");
-      void readAttachmentBatch(batch, readersRef.current)
+      void readAttachmentBatch(
+        batch,
+        readersRef.current,
+        allowRequirementSheets,
+      )
         .then((added) => {
           if (!isCurrent()) return;
           const all = [...attachmentRef.current, ...added];
@@ -135,7 +151,7 @@ export default function useConversationAttachments({
         });
       return;
     }
-    const accepted = Array.from(files).filter((file) => {
+    const accepted = batch.filter((file) => {
       const valid = ACCEPTED_IMAGE_TYPES.includes(file.type);
       if (!valid) onStatus(`${file.name} 格式不受支持。`);
       if (file.size > 8 * 1024 * 1024)
@@ -200,7 +216,10 @@ export default function useConversationAttachments({
           }
           attachmentRef.current = next;
           callbacks.current.onChange(next);
-          if (pendingRef.current <= 1) callbacks.current.onStatus("");
+          if (pendingRef.current <= 1) {
+            callbacks.current.onImportState?.(null);
+            callbacks.current.onStatus("");
+          }
         } catch {
           if (isCurrent())
             callbacks.current.onStatus(`${file.name} 本地归档失败，请重试。`);

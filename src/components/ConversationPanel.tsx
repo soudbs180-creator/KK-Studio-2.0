@@ -1,24 +1,22 @@
+import { useLocalConversationMessages } from "./useLocalConversationMessages.ts";
 import { ConversationResizeHandle } from "./ResizeHandle";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useConversationOverlay } from "./useConversationOverlay";
 import useConversationAttachments from "./useConversationAttachments";
-import type { CreationDraft } from "../features/creation/model";
+import type { CreationDraft } from "../features/creation/index.ts";
 import type { ConversationPanelProps } from "./ConversationPanel.types";
 import ConversationMessageFeed from "./ConversationMessageFeed";
-import ConversationChannelSelector from "./ConversationChannelSelector";
+import { conversationGenerationState } from "./conversationGenerationState.ts";
+import ConversationCreativeSettings from "./ConversationCreativeSettings.tsx";
 import ConversationTaskApproval from "./ConversationTaskApproval";
 import ConversationHeader from "./ConversationHeader";
 import ConversationComposerRegion from "./ConversationComposerRegion";
 import GoogleConversationPanel from "./GoogleConversationPanel";
 import ChatImageLightbox from "./chat/ChatImageLightbox.tsx";
 import useConversationSubmit from "./useConversationSubmit";
-import { useAgentDraftState } from "../features/agent/useAgentComposerDraft";
+import { useAgentDraftState } from "../features/agent/index.ts";
 import useConversationSelection from "./useConversationSelection";
-import {
-  canSubmitGeneration,
-  getDisabledReason,
-  getGenerationUiState,
-} from "../domain/uiGovernance";
+import { canSubmitGeneration, getDisabledReason } from "../domain/uiGovernance";
 export default function ConversationPanel({
   overlay = false,
   onClose,
@@ -33,6 +31,9 @@ export default function ConversationPanel({
   modelOptions = [],
   onSend,
   onDeleteMessage,
+  onRewindMessage,
+  onCleanBranch,
+  rewindBusy = false,
   skills = [],
   onApplySkill,
   agent,
@@ -42,34 +43,30 @@ export default function ConversationPanel({
   readOnlyMessages,
 }: ConversationPanelProps) {
   const panelRef = useConversationOverlay(overlay);
+  const [agentMenu, setAgentMenu] = useState<HTMLDivElement | null>(null);
   const agentDraftState = useAgentDraftState();
-  const agentConnecting = Boolean(agent?.connecting);
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<string[]>([]);
   const [status, setStatus] = useState("");
   const [approvalMode, setApprovalMode] = useState<"auto" | "ask">(
     composerDraft?.approvalMode ?? "auto",
   );
   const [pendingApproval, setPendingApproval] = useState<string | null>(null);
-  const [previewImage, setPreviewImage] = useState<{
-    src: string;
-    prompt?: string;
-  } | null>(null);
+  const [previewImage, setPreviewImage] = useState<Pick<
+    React.ComponentProps<typeof ChatImageLightbox>,
+    "src" | "prompt"
+  > | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const draftRevision = useRef(0);
   const agentBusy = Boolean(agent?.sending || agent?.connecting);
   const blocked = Boolean(executionDisabledReason);
-  const modelDisabled = blocked || submitting || agentBusy;
-  const draftKey = JSON.stringify([
-    project?.id ?? "workspace",
-    project?.activeChatId ?? null,
-  ]);
+  const locked = [blocked, submitting, agentBusy, rewindBusy].some(Boolean);
+  const draftKey = JSON.stringify([project?.id, project?.activeChatId]);
   useEffect(() => setSubmitting(false), [draftKey]);
   const { channel, agentSelection, agentModel, changeChannel, selectModel } =
     useConversationSelection({
       projectId: draftKey,
       draft: composerDraft,
-      locked: modelDisabled,
+      locked,
       patch: updateDraft,
       onApiModel: onModelChange,
       onStatus: setStatus,
@@ -81,17 +78,11 @@ export default function ConversationPanel({
     setPendingApproval(null);
     setStatus("");
   }, [draftKey, composerDraft?.prompt, composerDraft?.approvalMode]);
-  const visibleMessages =
-    readOnlyMessages ??
-    project?.messages ??
-    messages.map((content, index) => ({ id: `local-${index}`, content }));
-  const deleteMessage =
-    onDeleteMessage ??
-    ((messageId: string) => {
-      const index = Number(messageId.replace("local-", ""));
-      setMessages((current) =>
-        current.filter((_, itemIndex) => itemIndex !== index),
-      );
+  const { visibleMessages, deleteMessage, setMessages } =
+    useLocalConversationMessages({
+      project,
+      readOnlyMessages,
+      onDeleteMessage,
     });
   function updateDraft(patch: Partial<CreationDraft>): void {
     if (blocked || !onDraftChange || !composerDraft) return;
@@ -110,19 +101,14 @@ export default function ConversationPanel({
       onStatus: setStatus,
     });
   const handleSetReference =
-    onDraftChange && composerDraft && !executionDisabledReason
-      ? setReference
-      : undefined;
+    onDraftChange && composerDraft && !blocked ? setReference : undefined;
   const title =
-    project?.name && project.name !== "未命名项目" ? project.name : "KK Studio";
-  const directState = getGenerationUiState({
-    prompt: input,
-    inputValid: !readingFiles,
+    project?.name && project.name !== "未命名项目" ? project.name : "新对话";
+  const directState = conversationGenerationState(
+    input,
+    readingFiles,
     modelConfigured,
-    quotaAvailable: true,
-    online: typeof navigator === "undefined" ? true : navigator.onLine,
-    serviceConfigured: modelConfigured,
-  });
+  );
   const directDisabledReason = getDisabledReason(directState);
   const submitMessage = useConversationSubmit({
     draftKey,
@@ -159,7 +145,7 @@ export default function ConversationPanel({
     <aside
       ref={panelRef}
       className="conversation-panel"
-      data-node-id="407:29265"
+      data-pencil-node="C5yCOp"
       data-overlay={overlay}
     >
       <ConversationResizeHandle />
@@ -174,19 +160,35 @@ export default function ConversationPanel({
         activeChatId={project?.activeChatId}
         onSelectChat={onSelectChat}
         onCreateChat={onCreateChat}
+        agentMenuRef={setAgentMenu}
+        settings={
+          agent ? (
+            <ConversationCreativeSettings
+              channel={channel}
+              locked={locked}
+              onChannel={changeChannel}
+              mode={composerDraft?.creativeContextMode}
+              onMode={
+                onDraftChange && composerDraft
+                  ? (mode) => updateDraft({ creativeContextMode: mode })
+                  : undefined
+              }
+              branch={onCleanBranch}
+              onStatus={setStatus}
+            />
+          ) : undefined
+        }
       />
-      {agent && (
-        <ConversationChannelSelector
-          value={channel}
-          disabled={blocked || agentBusy}
-          onChange={changeChannel}
-        />
-      )}
       <ConversationMessageFeed
+        agentMenu={agentMenu}
         agent={agent}
         agentActive={agentActive}
+        exampleDraftKey={
+          blocked || rewindBusy || submitting ? undefined : draftKey
+        }
         messages={visibleMessages}
         onDelete={deleteMessage}
+        onRewind={locked ? undefined : onRewindMessage}
         onStatus={setStatus}
         onConfigure={() => onOpen("settings/providers")}
         onConfigureDirect={
@@ -203,29 +205,30 @@ export default function ConversationPanel({
         }
       />
       <ConversationComposerRegion
+        key={draftKey}
+        showUsageNotice={!overlay}
         agent={agent}
         draftKey={draftKey}
         draftState={agentDraftState}
         agentActive={agentActive}
-        agentConnecting={agentConnecting}
+        agentConnecting={Boolean(agent?.connecting)}
         agentModel={agentModel}
         input={input}
         onInputChange={changeInput}
         onDraftChange={updateDraft}
         onSubmitMessage={submitMessage}
-        disabled={blocked || submitting || (agentActive && agentBusy)}
-        modelDisabled={modelDisabled}
+        disabled={
+          blocked || submitting || rewindBusy || (agentActive && agentBusy)
+        }
+        modelDisabled={locked}
         submitDisabled={
           blocked ||
+          rewindBusy ||
           submitting ||
           (!agentActive &&
             (!canSubmitGeneration(directState) || readingFiles > 0))
         }
-        placeholder={
-          agentActive
-            ? "描述任务，Agent 会读取画布并执行操作"
-            : "描述你想要生成的内容"
-        }
+        placeholder="描述你想要生成的内容"
         composerDraft={composerDraft}
         onRemoveAttachment={(id) =>
           updateDraft({
@@ -261,15 +264,12 @@ export default function ConversationPanel({
             : approvalMode
         }
         onSelectMode={(value) => {
+          setApprovalMode(value);
           if (agentActive) {
             agent?.onPermissionModeChange(
               value === "ask" ? "request" : "automatic",
             );
-            setApprovalMode(value);
-            return;
-          }
-          setApprovalMode(value);
-          updateDraft({ approvalMode: value });
+          } else updateDraft({ approvalMode: value });
         }}
         voiceEnabled={voiceEnabled && !submitting && !executionDisabledReason}
         onVoiceChange={changeInput}
@@ -293,7 +293,6 @@ export default function ConversationPanel({
           onSetReference={handleSetReference}
         />
       )}
-      <footer>请确保不侵权，合法使用</footer>
     </aside>
   );
 }

@@ -1,17 +1,23 @@
+import ConversationAttachmentControl, {
+  type AttachmentMenu,
+} from "./ConversationAttachmentControl";
 import ComposerExtensionsMenu from "./ComposerExtensionsMenu";
 import UiIcon from "./UiIcon";
-import type { ModelSelection } from "../features/models/modelSelection";
-import type { RefObject, ReactNode } from "react";
+import type { ModelSelection } from "../features/models/index.ts";
+import { useRef, type RefObject, type ReactNode } from "react";
 import ConversationModelPicker from "./ConversationModelPicker";
-import type { CreationDraft } from "../features/creation/model";
-import VoiceInputButton from "./VoiceInputButton";
-import type { SkillRecord } from "../features/skills/skillRegistry";
+import type { CreationDraft } from "../features/creation/index.ts";
+import { useSpeechInput, VoiceInputButton } from "../features/speech/index.ts";
+import type { SkillRecord } from "../features/skills/index.ts";
 import AgentActionButton, { type AgentActionState } from "./AgentActionButton";
 
 export default function ConversationActions({
+  desktopComposer = false,
+  pencilNode,
   actionsRef,
   fileInput,
   onAddFiles,
+  attachmentMenu,
   composerDraft,
   submitting,
   submitDisabled,
@@ -47,9 +53,12 @@ export default function ConversationActions({
   onAgentPause,
   onAgentResume,
 }: {
+  desktopComposer?: boolean;
+  pencilNode: string;
   actionsRef: RefObject<HTMLDivElement>;
   fileInput: RefObject<HTMLInputElement>;
   onAddFiles: (files: FileList | null) => void;
+  attachmentMenu?: AttachmentMenu;
   composerDraft?: CreationDraft;
   submitting: boolean;
   submitDisabled?: boolean;
@@ -95,28 +104,44 @@ export default function ConversationActions({
     agentActionState ?? (submitting ? "executing" : "idle");
   const handlePause = onPause ?? onAgentPause;
   const handleResume = onResume ?? onAgentResume;
+  const voiceButtonRef = useRef<HTMLButtonElement>(null);
+  const voice = useSpeechInput({
+    value: input,
+    onChange: onVoiceChange,
+    onStatus: onVoiceStatus,
+    enabled: desktopComposer && voiceEnabled && resolvedState === "idle",
+    sessionKey: voiceSessionKey,
+    maxLength: 7500,
+  });
+  const nativeVoiceEnabled =
+    desktopComposer &&
+    voiceEnabled &&
+    voice.supported &&
+    resolvedState === "idle";
 
   return (
-    <div className="composer-toolbar" ref={actionsRef} data-node-id="407:29315">
-      <button
-        type="button"
-        className="chat-attachment-trigger"
-        aria-label="添加对话素材"
-        disabled={(attachmentDisabled ?? submitting) || !composerDraft}
-        onClick={() => fileInput.current?.click()}
-      >
-        <UiIcon name="add" size={20} />
-      </button>
-      <input
-        ref={fileInput}
-        hidden
-        type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif"
-        multiple
-        onChange={(event) => {
-          onAddFiles(event.target.files);
-          event.currentTarget.value = "";
-        }}
+    <div
+      className="composer-toolbar"
+      ref={actionsRef}
+      data-pencil-node={pencilNode}
+    >
+      <ConversationAttachmentControl
+        attachmentMenu={attachmentMenu}
+        attachmentBlocked={(attachmentDisabled ?? submitting) || !composerDraft}
+        fileInput={fileInput}
+        onAddFiles={onAddFiles}
+        voiceButtonRef={voiceButtonRef}
+        voiceAction={
+          desktopComposer
+            ? {
+                disabled: !nativeVoiceEnabled,
+                title: voice.supported
+                  ? undefined
+                  : "当前运行环境不支持语音识别",
+                toggle: voice.toggle,
+              }
+            : undefined
+        }
       />
       <div className="chat-model-picker-wrap">
         {modelControl ?? (
@@ -132,10 +157,12 @@ export default function ConversationActions({
           />
         )}
       </div>
-      <span
-        className="chat-footer-separator chat-model-separator"
-        aria-hidden="true"
-      />
+      {!desktopComposer && (
+        <span
+          className="chat-footer-separator chat-model-separator"
+          aria-hidden="true"
+        />
+      )}
       <div className="chat-resource-picker chat-skill-picker composer-extensions-anchor">
         <button
           type="button"
@@ -146,8 +173,8 @@ export default function ConversationActions({
           aria-expanded={skillMenuOpen}
           onClick={onToggleSkill}
         >
-          <img src="/design/figma/composer-puzzle.svg" alt="" />
-          <span>扩展</span>
+          <UiIcon name="puzzle" size={16} />
+          {desktopComposer && <span>技能</span>}
         </button>
         {skillMenuOpen && (
           <ComposerExtensionsMenu
@@ -171,13 +198,7 @@ export default function ConversationActions({
             onClick={onToggleMode}
           >
             {approvalMode === "auto" ? "自动" : "询问"}
-            <img
-              className="chat-mode-chevron"
-              src="/design/figma/composer-chevron.svg"
-              width="10"
-              height="5"
-              alt=""
-            />
+            {!desktopComposer && <UiIcon name="chevron-down" size={12} />}
           </button>
           {modeMenuOpen && (
             <div className="chat-mode-popover" role="menu">
@@ -205,18 +226,25 @@ export default function ConversationActions({
             </div>
           )}
         </div>
-        <VoiceInputButton
-          value={input}
-          onChange={onVoiceChange}
-          onStatus={onVoiceStatus}
-          enabled={voiceEnabled}
-          sessionKey={voiceSessionKey}
-          maxLength={7500}
-        />
-        <span
-          className="chat-footer-separator chat-footer-separator-right"
-          aria-hidden="true"
-        />
+        {!desktopComposer && (
+          <VoiceInputButton
+            buttonRef={voiceButtonRef}
+            value={input}
+            onChange={onVoiceChange}
+            onStatus={onVoiceStatus}
+            enabled={voiceEnabled}
+            sessionKey={voiceSessionKey}
+            maxLength={7500}
+            idleIcon={<UiIcon name="mic" size={16} />}
+            activeIcon={<UiIcon name="mic-off" size={16} />}
+          />
+        )}
+        {!desktopComposer && (
+          <span
+            className="chat-footer-separator chat-footer-separator-right"
+            aria-hidden="true"
+          />
+        )}
         <AgentActionButton
           className="chat-send"
           state={resolvedState}
@@ -230,6 +258,15 @@ export default function ConversationActions({
           onSend={onSend}
           onPause={handlePause}
           onResume={handleResume}
+          holdToRecord={
+            nativeVoiceEnabled
+              ? {
+                  start: voice.start,
+                  stop: voice.stop,
+                  recording: voice.state !== "off",
+                }
+              : undefined
+          }
         />
       </div>
     </div>

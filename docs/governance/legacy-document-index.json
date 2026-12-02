@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-10-09",
+  "updated": "2026-11-11",
   "purpose": "External index for retained historical documents. The indexed files are not deleted or rewritten.",
   "entries": [
     {
@@ -26,83 +26,214 @@
     {
       "kind": "legacy_superpowers_plan",
       "path": "docs/superpowers/plans/2026-09-06-frontend.md",
-      "status": "historical_plan",
+      "status": "superseded",
       "owner": "frontend task owner (historical)",
-      "supersededBy": "docs/superpowers/plans/2026-09-07-frontend-standards.md",
-      "lastVerified": null
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "lastVerified": "2026-11-11",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111"
     },
     {
       "kind": "legacy_superpowers_plan",
       "path": "docs/superpowers/plans/2026-09-07-frontend-standards.md",
-      "status": "historical_plan",
+      "status": "superseded",
       "owner": "frontend task owner (historical)",
-      "supersededBy": "docs/UI_INDEX.md",
-      "lastVerified": null
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "lastVerified": "2026-11-11",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111"
     },
     {
       "kind": "legacy_superpowers_plan",
       "path": "docs/superpowers/plans/2026-09-07-ui-motion-continuation.md",
-      "status": "historical_plan",
+      "status": "superseded",
       "owner": "frontend task owner (historical)",
-      "supersededBy": "docs/UI_SPEC.md",
-      "lastVerified": null
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "lastVerified": "2026-11-11",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111"
     },
     {
       "kind": "legacy_superpowers_plan",
       "path": "docs/superpowers/plans/2026-09-08-ui-interaction-corrections.md",
-      "status": "historical_plan",
+      "status": "superseded",
       "owner": "frontend task owner (historical)",
-      "supersededBy": "docs/UI_INDEX.md",
-      "lastVerified": null
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "lastVerified": "2026-11-11",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111"
     },
     {
       "kind": "legacy_superpowers_plan",
       "path": "docs/superpowers/plans/2026-09-24-memory-closure.md",
-      "status": "historical_plan",
+      "status": "superseded",
       "owner": "memory task owner (historical)",
-      "supersededBy": "docs/MEMORY-CONTRACT.md",
-      "lastVerified": null
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "lastVerified": "2026-11-11",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111"
     },
     {
       "kind": "legacy_superpowers_plan",
       "path": "docs/superpowers/plans/2026-09-29-figma-ui-governance-plan.md",
-      "status": "historical_plan",
+      "status": "superseded",
       "owner": "design task owner (historical)",
-      "supersededBy": "docs/UI_INDEX.md",
-      "lastVerified": null
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "lastVerified": "2026-11-11",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111"
     },
     {
       "kind": "legacy_superpowers_plan",
       "path": "docs/superpowers/plans/2026-09-29-project-landing-integration.md",
-      "status": "historical_plan",
+      "status": "superseded",
       "owner": "integration task owner (historical)",
-      "supersededBy": "docs/changes/2026-09-29-project-landing/verification.md",
-      "lastVerified": null
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "lastVerified": "2026-11-11",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111"
     },
     {
       "kind": "legacy_superpowers_plan",
       "path": "docs/superpowers/plans/2026-09-29-web-local-companion.md",
-      "status": "historical_plan",
+      "status": "superseded",
       "owner": "platform task owner (historical)",
-      "supersededBy": "docs/architecture/DATA-STORAGE.md",
-      "lastVerified": null
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "lastVerified": "2026-11-11",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111"
     },
     {
       "kind": "legacy_superpowers_plan",
       "path": "docs/superpowers/plans/2026-10-03-incomplete-tasks-continuation.md",
-      "status": "historical_plan",
+      "status": "superseded",
       "owner": "task audit owner (historical)",
-      "supersededBy": "docs/changes/2026-10-03-task-audit/inventory.md",
-      "lastVerified": null
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "lastVerified": "2026-11-11",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111"
     },
     {
       "kind": "legacy_superpowers_plan",
       "path": "docs/superpowers/plans/2026-10-03-task-audit.md",
-      "status": "historical_plan",
+      "status": "superseded",
       "owner": "task audit owner (historical)",
-      "supersededBy": "docs/governance/task-ledger.json",
-      "lastVerified": null
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "lastVerified": "2026-11-11",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111"
+    },
+    {
+      "kind": "legacy_superpowers_plan",
+      "path": "docs/superpowers/plans/2026-10-10-development-workflow.md",
+      "status": "superseded",
+      "owner": "WorkBuddy (historical)",
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111",
+      "lastVerified": "2026-11-11",
+      "note": "G4 收编：原文完整保留，首行已补 parent 挂靠；任务状态唯一入口为 TASK-COORD-LEDGER/BOARD.md。"
+    },
+    {
+      "kind": "legacy_superpowers_plan",
+      "path": "docs/superpowers/plans/2026-10-10-kk-model-capability.md",
+      "status": "superseded",
+      "owner": "Codex (historical)",
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111",
+      "lastVerified": "2026-11-11",
+      "note": "G4 收编：原文完整保留，首行已补 parent 挂靠；任务状态唯一入口为 TASK-COORD-LEDGER/BOARD.md。"
+    },
+    {
+      "kind": "legacy_superpowers_plan",
+      "path": "docs/superpowers/plans/2026-10-24-browser-backend.md",
+      "status": "superseded",
+      "owner": "Codex (historical)",
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111",
+      "lastVerified": "2026-11-11",
+      "note": "G4 收编：原文完整保留，首行已补 parent 挂靠；任务状态唯一入口为 TASK-COORD-LEDGER/BOARD.md。"
+    },
+    {
+      "kind": "legacy_superpowers_plan",
+      "path": "docs/superpowers/plans/2026-10-24-remaining-ui-acceptance.md",
+      "status": "superseded",
+      "owner": "WorkBuddy (historical)",
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111",
+      "lastVerified": "2026-11-11",
+      "note": "G4 收编：原文完整保留，首行已补 parent 挂靠；任务状态唯一入口为 TASK-COORD-LEDGER/BOARD.md。"
+    },
+    {
+      "kind": "legacy_superpowers_plan",
+      "path": "docs/superpowers/plans/2026-11-01-handoff-takeover.md",
+      "status": "superseded",
+      "owner": "WorkBuddy (historical)",
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111",
+      "lastVerified": "2026-11-11",
+      "note": "G4 收编：原文完整保留，首行已补 parent 挂靠；任务状态唯一入口为 TASK-COORD-LEDGER/BOARD.md。"
+    },
+    {
+      "kind": "legacy_superpowers_plan",
+      "path": "docs/superpowers/plans/2026-11-01-p6-p7-experience-completion.md",
+      "status": "superseded",
+      "owner": "WorkBuddy (historical)",
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111",
+      "lastVerified": "2026-11-11",
+      "note": "G4 收编：原文完整保留，首行已补 parent 挂靠；任务状态唯一入口为 TASK-COORD-LEDGER/BOARD.md。"
+    },
+    {
+      "kind": "legacy_superpowers_plan",
+      "path": "docs/superpowers/plans/2026-11-10-closeout-plan.md",
+      "status": "superseded",
+      "owner": "Codex (historical)",
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111",
+      "lastVerified": "2026-11-11",
+      "note": "G4 收编：原文完整保留，首行已补 parent 挂靠；任务状态唯一入口为 TASK-COORD-LEDGER/BOARD.md。"
+    },
+    {
+      "kind": "legacy_superpowers_plan",
+      "path": "docs/superpowers/plans/2026-11-10-parallel-dispatch-prompts.md",
+      "status": "superseded",
+      "owner": "Codex (historical)",
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111",
+      "lastVerified": "2026-11-11",
+      "note": "G4 收编：原文完整保留，首行已补 parent 挂靠；任务状态唯一入口为 TASK-COORD-LEDGER/BOARD.md。"
+    },
+    {
+      "kind": "legacy_superpowers_plan",
+      "path": "docs/superpowers/plans/2026-11-10-settings-info-hierarchy.md",
+      "status": "superseded",
+      "owner": "WorkBuddy (historical)",
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111",
+      "lastVerified": "2026-11-11",
+      "note": "G4 收编：原文完整保留，首行已补 parent 挂靠；任务状态唯一入口为 TASK-COORD-LEDGER/BOARD.md。"
+    },
+    {
+      "kind": "legacy_superpowers_plan",
+      "path": "docs/superpowers/plans/2026-11-11-next-wave-dispatch.md",
+      "status": "superseded",
+      "owner": "Codex (historical)",
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111",
+      "lastVerified": "2026-11-11",
+      "note": "G4 收编：原文完整保留，首行已补 parent 挂靠；任务状态唯一入口为 TASK-COORD-LEDGER/BOARD.md。"
+    },
+    {
+      "kind": "legacy_superpowers_plan",
+      "path": "docs/superpowers/plans/2026-11-11-ui-blocker-dispatch.md",
+      "status": "superseded",
+      "owner": "WorkBuddy (historical)",
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111",
+      "lastVerified": "2026-11-11",
+      "note": "G4 收编：原文完整保留，首行已补 parent 挂靠；任务状态唯一入口为 TASK-COORD-LEDGER/BOARD.md。"
+    },
+    {
+      "kind": "legacy_container_board",
+      "path": "container/.tmp/board/ph1-wb-fix-agent-dispatch.before.md",
+      "status": "superseded",
+      "owner": "WorkBuddy (historical)",
+      "supersededBy": "D:/KK Design/.worktrees/TASK-COORD-LEDGER/BOARD.md",
+      "parent": "TASK-GOV-V3-G4-MIGRATE-20261111",
+      "lastVerified": "2026-11-11",
+      "note": "历史容器临时派单快照，原件保留并标记退役。"
     }
   ],
-  "lastVerifiedMeaning": "null means this index did not re-audit the plan's claims; status and supersededBy are navigation metadata only."
+  "lastVerifiedMeaning": "null means this index did not re-audit the plan's claims; status and supersededBy are navigation metadata only.",
+  "collectedBy": "TASK-GOV-V3-G4-MIGRATE-20261111"
 }

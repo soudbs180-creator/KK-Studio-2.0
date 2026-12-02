@@ -1,0 +1,36 @@
+{
+  "schema": "kk-studio.pen-audit-ratchet/1",
+  "target": "design/kk-design.pen",
+  "before": {
+    "date": "2026-11-24",
+    "components": 506,
+    "archived": 0,
+    "unusedActive": 255,
+    "duplicateNames": 2,
+    "prefixCount": 100,
+    "offConventionNames": 506,
+    "pageBoardComponents": 65,
+    "pageClipped": 101,
+    "rawFontSize": 1620,
+    "rawFontFamily": 447,
+    "rawRadius": 791,
+    "rawHexNonBrand": 420,
+    "themeAxes": 10
+  },
+  "current": {
+    "date": "2026-11-25",
+    "components": 472,
+    "archived": 40,
+    "unusedActive": 87,
+    "duplicateNames": 0,
+    "prefixCount": 7,
+    "offConventionNames": 0,
+    "pageBoardComponents": 0,
+    "pageClippedVisible": 0,
+    "rawFontSize": 0,
+    "rawFontFamily": 0,
+    "rawRadius": 0,
+    "rawHexNonBrand": 62,
+    "themeAxes": 10
+  }
+}

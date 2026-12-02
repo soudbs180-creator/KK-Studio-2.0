@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p7-lineage-retained-after-content-dedup",
+      "platform": "cli",
+      "entryPoint": "生产 CompanionStore 的 stageAsset 和 publishStagedAsset",
+      "action": "在隔离目录发布相同字节的主记录和带另一父 ID 与导入来源的候选。重复发布并核查原记录。",
+      "expected": "内容保持同一 SHA，保存原主父 ID，合并三种有效来源，重复操作保持三项。",
+      "observed": "真实存储发布得到三项来源，重复发布后仍为三项，主记录保持原父 ID。三个含 Unicode 和前后空格的提示文本与精确 UTF-8 SHA-256 相同。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "companion-asset-origins.txt"
+        }
+      ]
+    }
+  ]
+}

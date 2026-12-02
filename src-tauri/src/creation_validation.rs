@@ -61,6 +61,39 @@ fn project_groups(value: &Value, projects: &[Value]) -> Result<(), String> {
     }
     Ok(())
 }
+fn sidebar_preferences(value: &Value, project_ids: &HashSet<&str>) -> Result<(), String> {
+    let Some(preferences) = value.get("sidebarPreferences") else {
+        return Ok(());
+    };
+    let fields = object(preferences, "sidebarPreferences")?;
+    if fields
+        .keys()
+        .any(|key| !["sortMode", "pinnedProjectIds", "pinnedGroupIds"].contains(&key.as_str()))
+        || !preferences["sortMode"]
+            .as_str()
+            .is_some_and(|mode| ["manual", "recent", "priority"].contains(&mode))
+    {
+        return Err(corrupt("sidebarPreferences"));
+    }
+    let groups = optional_arrays(value, "projectGroups")?;
+    let group_ids = unique_ids(groups, "projectGroups")?;
+    for (field, allowed_ids) in [
+        ("pinnedProjectIds", project_ids),
+        ("pinnedGroupIds", &group_ids),
+    ] {
+        let mut seen = HashSet::new();
+        for entry in array(&preferences[field], field)? {
+            let entry = id(entry, field)?;
+            if entry.encode_utf16().count() > 160
+                || !seen.insert(entry)
+                || !allowed_ids.contains(entry)
+            {
+                return Err(corrupt(field));
+            }
+        }
+    }
+    Ok(())
+}
 fn optional_strings(value: &Value, fields: &[&str]) -> Result<(), String> {
     for field in fields {
         if value.get(field).is_some_and(|v| !v.is_string()) {
@@ -226,6 +259,20 @@ fn draft(value: &Value) -> Result<(), String> {
         ],
     )?;
     attachments(value)?;
+    if let Some(size) = value.get("imageSize") {
+        let valid = size.as_str().is_some_and(|size| {
+            let parts: Vec<_> = size.split('x').collect();
+            parts.len() == 2
+                && parts.iter().all(|part| {
+                    (2..=5).contains(&part.len())
+                        && !part.starts_with('0')
+                        && part.bytes().all(|byte| byte.is_ascii_digit())
+                })
+        });
+        if !valid {
+            return Err(corrupt("imageSize"));
+        }
+    }
     for field in ["updatedAt", "outputCount"] {
         if let Some(n) = value.get(field) {
             number(n, field)?;
@@ -251,6 +298,7 @@ pub fn validate(value: &Value) -> Result<(), String> {
     let projects = array(&value["projects"], "projects")?;
     let project_ids = unique_ids(projects, "projects")?;
     project_groups(value, projects)?;
+    sidebar_preferences(value, &project_ids)?;
     match value.get("activeProjectId") {
         Some(Value::Null) => (),
         Some(Value::String(active)) if project_ids.contains(active.as_str()) => (),
@@ -332,7 +380,11 @@ fn validate_project(project: &Value, version: u64) -> Result<(), String> {
     attachments(project)?;
     let items = array(&project["items"], "items")?;
     let node_ids = unique_ids(items, "items")?;
+    let mut comparison_targets = HashSet::new();
     for item in items {
+        if item["plugin"]["type"] == "kk-canvas:image-compare" {
+            comparison_targets.insert(id(&item["id"], "items.id")?);
+        }
         labels(item, "tags")?;
         if !item["title"].is_string() || !item["description"].is_string() {
             return Err(corrupt("items"));
@@ -354,7 +406,7 @@ fn validate_project(project: &Value, version: u64) -> Result<(), String> {
         }
     }
     if let Some(canvas) = project.get("canvas") {
-        validate_canvas(canvas, &node_ids)?;
+        validate_canvas(canvas, &node_ids, &comparison_targets)?;
     }
 
     if version == 3 {
@@ -489,7 +541,11 @@ fn validate_v3_chats(project: &Value) -> Result<(), String> {
     }
     Ok(())
 }
-fn validate_canvas(canvas: &Value, node_ids: &HashSet<&str>) -> Result<(), String> {
+fn validate_canvas(
+    canvas: &Value,
+    node_ids: &HashSet<&str>,
+    comparison_targets: &HashSet<&str>,
+) -> Result<(), String> {
     object(canvas, "canvas")?;
     match canvas["version"].as_u64() {
         Some(1) => (),
@@ -510,6 +566,7 @@ fn validate_canvas(canvas: &Value, node_ids: &HashSet<&str>) -> Result<(), Strin
     let edges = array(&canvas["edges"], "canvas.edges")?;
     unique_ids(edges, "canvas.edges")?;
     let mut pairs = HashSet::new();
+    let mut comparison_inputs = HashSet::new();
     for edge in edges {
         for endpoint in ["source", "target"] {
             if !node_ids.contains(id(&edge[endpoint], endpoint)?) {
@@ -526,6 +583,18 @@ fn validate_canvas(canvas: &Value, node_ids: &HashSet<&str>) -> Result<(), Strin
             .is_some_and(|kind| !matches!(kind.as_str(), Some("reference" | "result")))
         {
             return Err(corrupt("canvas.edges.kind"));
+        }
+        let input = edge.get("compareInput");
+        if input.is_some() != comparison_targets.contains(target) {
+            return Err(corrupt("canvas.edges.compareInput"));
+        }
+        if let Some(input) = input {
+            let Some(input @ ("A" | "B")) = input.as_str() else {
+                return Err(corrupt("canvas.edges.compareInput"));
+            };
+            if edge["kind"] == "result" || !comparison_inputs.insert((target, input)) {
+                return Err(corrupt("canvas.edges.compareInput"));
+            }
         }
     }
     let viewport = &canvas["viewport"];

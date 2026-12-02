@@ -8,7 +8,8 @@ import {
 import { useDismissible } from "./useDismissible";
 import { useHiddenControlFocus } from "./useHiddenControlFocus";
 
-type ComposerMenu = "add" | "model" | "skill" | "plugin" | "mode";
+type ComposerMenu =
+  "add" | "model" | "skill" | "plugin" | "mode" | "params" | "count" | "more";
 
 /** One open menu per composer; share modal, IME and focus rules with other menus. */
 export function useComposerMenus(boundary: RefObject<HTMLElement>) {
@@ -30,6 +31,16 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
     );
     if (!popover) return;
     const home = boundary.current?.closest<HTMLElement>(".start-composer");
+    const parentPopover = boundary.current?.closest(".start-compact-popover");
+    const clearance = parentPopover
+      ? "--kk-home-nested-menu-clearance"
+      : "--kk-home-menu-clearance";
+    const hero = home?.closest<HTMLElement>(".start-hero");
+    const resetSpace = () => {
+      home?.style.removeProperty(clearance);
+      hero?.style.removeProperty("min-height");
+    };
+    let closedHeight = hero?.offsetHeight ?? 0;
     const viewport = window.visualViewport;
     const place = () => {
       const panel = boundary.current?.closest(
@@ -62,29 +73,81 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
       );
       const controls = trigger.current?.getBoundingClientRect();
       if (!controls) return;
-      const above = Math.max(0, controls.top - top - 8);
-      const below = Math.max(0, bottom - controls.bottom - 8);
+      // Nested options must leave both their parent and the main composer usable.
+      const parent = parentPopover?.getBoundingClientRect();
+      const composer = parent && home?.getBoundingClientRect();
+      const upperEdge = Math.min(
+        controls.top,
+        parent?.top ?? controls.top,
+        composer?.top ?? controls.top,
+      );
+      const lowerEdge = Math.max(
+        controls.bottom,
+        parent?.bottom ?? controls.bottom,
+        composer?.bottom ?? controls.bottom,
+      );
+      const above = Math.max(0, Math.min(upperEdge - 8, bottom) - top);
+      const below = Math.max(0, bottom - Math.max(lowerEdge + 8, top));
       const scrollTop = popover.scrollTop;
       popover.style.maxWidth = `${Math.max(0, right - left)}px`;
       popover.style.translate = "none";
+      popover.style.left = "0px";
+      popover.style.right = "auto";
+      popover.style.top = "0px";
+      popover.style.bottom = "auto";
       popover.style.maxHeight = "";
       const naturalHeight = popover.getBoundingClientRect().height;
       const down = below >= naturalHeight || below > above;
       popover.style.maxHeight = `${down ? below : above}px`;
-      popover.style.top = down ? "calc(100% + 8px)" : "auto";
-      popover.style.bottom = down ? "auto" : "calc(100% + 8px)";
-      popover.style.overflowY = "auto";
+      // The more shell owns anchored child menus, whose own bounds handle scrolling.
+      popover.style.overflowY = popover.classList.contains(
+        "start-compact-popover",
+      )
+        ? "visible"
+        : popover.classList.contains("kk-model-resolved-picker")
+          ? "hidden"
+          : "auto";
       const rect = popover.getBoundingClientRect();
-      const x = Math.max(left - rect.left, Math.min(0, right - rect.right));
-      popover.style.translate = `${x}px 0px`;
+      const x =
+        Math.max(left, Math.min(controls.left, right - rect.width)) - rect.left;
+      const preferredTop = down ? lowerEdge + 8 : upperEdge - 8 - rect.height;
+      const placedTop = Math.max(
+        top,
+        Math.min(preferredTop, bottom - rect.height),
+      );
+      popover.style.translate = `${x}px ${placedTop - rect.top}px`;
       popover.scrollTop = scrollTop;
-      // Discovery stays in flow when a home menu opens below the action row.
-      if (home) home.style.marginBottom = down ? `${rect.height + 8}px` : "";
+      if (home) {
+        // The outer and nested popovers reserve their own space below the composer.
+        const end = down ? placedTop + rect.height : 0;
+        const reserve = Math.max(
+          0,
+          Math.ceil(end - home.getBoundingClientRect().bottom),
+        );
+        const value = `${reserve}px`;
+        if (home.style.getPropertyValue(clearance) !== value) {
+          home.style.setProperty(clearance, value);
+          // Keep the hero's existing centering space when pushing the next section down.
+          if (hero)
+            hero.style.minHeight = reserve ? `${closedHeight + reserve}px` : "";
+        }
+      }
     };
     const onScroll = (event: Event) => {
       // Scrolling a limited menu changes its content, not its anchor.
       if (event.target instanceof Node && popover.contains(event.target))
         return;
+      place();
+    };
+    const onViewportResize = () => {
+      resetSpace();
+      closedHeight = hero?.offsetHeight ?? 0;
+      // Keep the active control reachable when pinch zoom or a keyboard shrinks the viewport.
+      trigger.current?.scrollIntoView({
+        block: "nearest",
+        inline: "nearest",
+        behavior: "instant",
+      });
       place();
     };
     place();
@@ -93,16 +156,16 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
     if (boundary.current)
       observer.observe(boundary.current.closest("form") ?? boundary.current);
     if (trigger.current) observer.observe(trigger.current);
-    window.addEventListener("resize", place);
+    window.addEventListener("resize", onViewportResize);
     window.addEventListener("scroll", onScroll, true);
-    viewport?.addEventListener("resize", place);
+    viewport?.addEventListener("resize", onViewportResize);
     viewport?.addEventListener("scroll", place);
     return () => {
       observer.disconnect();
-      home?.style.removeProperty("margin-bottom");
-      window.removeEventListener("resize", place);
+      resetSpace();
+      window.removeEventListener("resize", onViewportResize);
       window.removeEventListener("scroll", onScroll, true);
-      viewport?.removeEventListener("resize", place);
+      viewport?.removeEventListener("resize", onViewportResize);
       viewport?.removeEventListener("scroll", place);
     };
   }, [boundary, menu, restoreHiddenFocus]);
@@ -116,6 +179,9 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
     skillMenuOpen: menu === "skill",
     pluginMenuOpen: menu === "plugin",
     modeMenuOpen: menu === "mode",
+    parameterMenuOpen: menu === "params",
+    countMenuOpen: menu === "count",
+    moreMenuOpen: menu === "more",
     toggleMenu: (requested: ComposerMenu) =>
       setMenu((current) => (current === requested ? null : requested)),
     openMenu: (requested: ComposerMenu) => setMenu(requested),

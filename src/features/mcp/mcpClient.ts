@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { appVersion } from "../../runtime/appInfo.ts";
+import type { ModelSpaceProfile } from "../models/index.ts";
 
 const LEGACY_MCP_PROTOCOL_VERSION = "2025-11-25";
+const LEGACY_MCP_VERSIONS = new Set([
+  LEGACY_MCP_PROTOCOL_VERSION,
+  "2025-06-18",
+]);
 const MODERN_MCP_PROTOCOL_VERSION = "2026-07-28";
 const MCP_CLIENT_NAME = "kk-studio";
 const MCP_CLIENT_VERSION = appVersion;
@@ -133,10 +138,31 @@ function parseSseMessages(text: string): unknown[] {
   return messages;
 }
 
+function requiresLegacyHandshake(error?: RpcResponse["error"]): boolean {
+  if (error?.code !== -32000) return false;
+  const message = error.message.trim();
+  if (
+    /^(missing mcp-session-id|Bad Request: Server not initialized)$/i.test(
+      message,
+    )
+  )
+    return true;
+  const versions = message.match(
+    /^Bad Request: Unsupported protocol version: ([\d-]+) \(supported versions: ([\d, -]+)\)$/i,
+  );
+  return (
+    versions?.[1] === MODERN_MCP_PROTOCOL_VERSION &&
+    versions[2]
+      .split(/,\s*/)
+      .some((version) => LEGACY_MCP_VERSIONS.has(version))
+  );
+}
+
 function extractRpcResponse(
   text: string,
   contentType: string,
   id: number,
+  discoveryBadRequest: boolean,
 ): RpcResponse {
   const parsed: unknown[] = contentType.includes("text/event-stream")
     ? parseSseMessages(text)
@@ -149,7 +175,14 @@ function extractRpcResponse(
       })();
   const response = parsed
     .map((entry) => jsonRpcResponseSchema.safeParse(entry))
-    .find((entry) => entry.success && entry.data.id === id);
+    .find(
+      (entry) =>
+        entry.success &&
+        (entry.data.id === id ||
+          (discoveryBadRequest &&
+            entry.data.id === null &&
+            requiresLegacyHandshake(entry.data.error))),
+    );
   if (!response || !response.success)
     throw new Error("MCP 响应不是有效的 JSON-RPC 结果。");
   return response.data;
@@ -230,6 +263,7 @@ export class McpHttpClient {
   private readonly timeoutMs: number;
   private sessionId: string | undefined;
   private activeProtocol: McpProtocol | undefined;
+  private legacyVersion = LEGACY_MCP_PROTOCOL_VERSION;
   private connected = false;
   private tools: McpTool[] = [];
 
@@ -268,7 +302,7 @@ export class McpHttpClient {
         headers["MCP-Protocol-Version"] =
           protocol === "modern"
             ? MODERN_MCP_PROTOCOL_VERSION
-            : LEGACY_MCP_PROTOCOL_VERSION;
+            : this.legacyVersion;
       if (protocol === "legacy" && this.sessionId)
         headers["MCP-Session-Id"] = this.sessionId;
       const response = await fetch(this.server.endpoint, {
@@ -299,6 +333,7 @@ export class McpHttpClient {
             body,
             response.headers.get("content-type") ?? "",
             id,
+            payload.method === "server/discover" && response.status === 400,
           );
         } catch {
           if (!allowErrorStatus)
@@ -342,6 +377,8 @@ export class McpHttpClient {
     if (response.rpc.error) {
       const discoveryError = response.rpc.error.message.trim();
       if (
+        (response.status === 400 &&
+          requiresLegacyHandshake(response.rpc.error)) ||
         response.rpc.error.code === -32601 ||
         /^(?:method\s+not\s+found|unknown\s+method)$/i.test(discoveryError)
       )
@@ -441,12 +478,14 @@ export class McpHttpClient {
     const result = initialize.rpc?.result;
     if (!result || typeof result !== "object")
       throw new Error("MCP 初始化没有返回服务器信息。");
+    const { protocolVersion } = result as { protocolVersion?: unknown };
     if (
-      (result as { protocolVersion?: unknown }).protocolVersion !==
-      LEGACY_MCP_PROTOCOL_VERSION
+      typeof protocolVersion !== "string" ||
+      !LEGACY_MCP_VERSIONS.has(protocolVersion)
     )
       throw new Error("MCP 服务器返回了不受支持的协议版本。");
 
+    this.legacyVersion = protocolVersion;
     const initialized = await this.post(
       { jsonrpc: "2.0", method: "notifications/initialized", params: {} },
       "legacy",
@@ -492,6 +531,8 @@ export class McpHttpClient {
   async disconnect(signal?: AbortSignal): Promise<void> {
     const sessionId = this.sessionId;
     const protocol = this.activeProtocol;
+    const version = this.legacyVersion;
+    this.legacyVersion = LEGACY_MCP_PROTOCOL_VERSION;
     this.connected = false;
     this.sessionId = undefined;
     this.activeProtocol = undefined;
@@ -504,7 +545,7 @@ export class McpHttpClient {
           headers: {
             Accept: "application/json",
             "MCP-Session-Id": sessionId,
-            "MCP-Protocol-Version": LEGACY_MCP_PROTOCOL_VERSION,
+            "MCP-Protocol-Version": version,
           },
           credentials: "omit",
           redirect: "error",
@@ -818,4 +859,97 @@ export class McpServerRegistry {
       return this.list();
     });
   }
+}
+
+export interface ModelToolFilterContext {
+  readonly modelId?: string;
+  readonly modelKind?: string;
+  readonly modelFamily?: string;
+  readonly space?: ModelSpaceProfile;
+}
+
+/**
+ * Filter MCP tools for a specific model or model space profile.
+ * Isolates tool schemas to prevent prompt dilution and tool hallucination:
+ * - Respects model space profile whitelists and blacklists.
+ * - Restricts image models (e.g. FLUX, SD, Midjourney, DALL-E) from receiving developer/system tools (bash, terminal, exec, file manipulation).
+ */
+export function filterMcpToolsForModel(
+  allTools: readonly McpTool[],
+  target?: ModelSpaceProfile | ModelToolFilterContext | string,
+): McpTool[] {
+  if (!target) return [...allTools];
+
+  const space: ModelSpaceProfile | undefined =
+    typeof target === "object" &&
+    "modelId" in target &&
+    "autoCompactWatermark" in target
+      ? (target as ModelSpaceProfile)
+      : typeof target === "object" && "space" in target
+        ? target.space
+        : undefined;
+
+  const modelId: string =
+    typeof target === "string"
+      ? target
+      : typeof target === "object" &&
+          "modelId" in target &&
+          typeof target.modelId === "string"
+        ? target.modelId
+        : "";
+
+  const modelKind: string | undefined =
+    typeof target === "object" &&
+    "modelKind" in target &&
+    typeof target.modelKind === "string"
+      ? target.modelKind
+      : undefined;
+
+  const modelFamily: string | undefined =
+    typeof target === "object" &&
+    "modelFamily" in target &&
+    typeof target.modelFamily === "string"
+      ? target.modelFamily
+      : undefined;
+
+  return allTools.filter((tool) => {
+    const name = tool.name;
+
+    // 1. Blacklist check
+    if (space?.mcpToolBlacklist?.includes(name)) {
+      return false;
+    }
+
+    // 2. Whitelist check
+    if (space?.mcpToolWhitelist && space.mcpToolWhitelist.length > 0) {
+      if (!space.mcpToolWhitelist.includes(name)) {
+        return false;
+      }
+    }
+
+    // 3. Image model isolation: image-focused models should not receive filesystem, bash, code execution tools
+    const isImageModel =
+      modelKind === "image" ||
+      /image|flux|diffusion|dall-?e|midjourney|ideogram|sdxl|stabilityai|cogview|imagen/i.test(
+        modelFamily || "",
+      ) ||
+      /image|flux|diffusion|dall-?e|midjourney|ideogram|sdxl|stabilityai|cogview|imagen/i.test(
+        modelId,
+      );
+
+    if (isImageModel) {
+      if (
+        /^(?:bash|exec|terminal|shell|write_file|delete_file|edit_file|run_command|git_)/i.test(
+          name,
+        ) ||
+        /(?:^|[_-])(?:run_bash|shell|eval|terminal|exec|write_file|delete_file|edit_file)(?:[_-]|$)/i.test(
+          name,
+        )
+      ) {
+        return false;
+      }
+    }
+
+    return true;
+  });
 }

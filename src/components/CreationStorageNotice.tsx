@@ -1,4 +1,4 @@
-import type { SaveState } from "../features/creation/useCreationStorage";
+import type { SaveState } from "../features/creation/index.ts";
 
 export default function CreationStorageNotice({
   state,
@@ -23,6 +23,8 @@ export default function CreationStorageNotice({
   return (
     <div
       className="start-status creation-storage-notice"
+      data-pencil-node="Zxx9F"
+      data-storage-state={state}
       role={failed ? "alert" : "status"}
     >
       {state === "loading"

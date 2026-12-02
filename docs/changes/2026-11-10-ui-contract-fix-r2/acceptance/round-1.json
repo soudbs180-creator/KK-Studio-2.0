@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "legacy-desktop-composer-height",
+      "platform": "browser",
+      "entryPoint": "历史 2.1.66 生产首页",
+      "action": "启动原仓库提交构建，进入首页并读取输入框真实边界，再执行该提交原有浏览器场景。",
+      "expected": "桌面输入框为 652 × 158，原有额外能力仍可访问。",
+      "observed": "原用例零重试通过。另从同一构建读取 652 × 158 并采集输入框原截图。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "legacy-composer-652x158.png"
+        }
+      ]
+    }
+  ]
+}

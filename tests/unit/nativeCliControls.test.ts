@@ -203,15 +203,18 @@ async function harness(options: Options = {}) {
           if (name.includes("api/core")) return { isTauri: () => true };
           if (name.includes("useSettingsBusy"))
             return { default: (busy: boolean) => busyValues.push(busy) };
-          if (name.includes("googleAgentConfig"))
+          if (name.endsWith("/agent/index.ts"))
             return {
               readGoogleCliPreference: () => ({
                 bridgeUrl: "http://127.0.0.1:1424",
               }),
+              normalizeGeminiBridgeUrl: (url: string) => url,
             };
           if (name.includes("geminiCliAdapter"))
             return { normalizeGeminiBridgeUrl: (url: string) => url };
           if (name.includes("integrations/nativeCli")) return native;
+          if (name === "./SettingsInfoHint")
+            return { default: "InfoHint", __esModule: true };
           const resolved = [".tsx", ".ts"]
             .map((extension) =>
               path.resolve(path.dirname(file), name + extension),
@@ -227,14 +230,20 @@ async function harness(options: Options = {}) {
   const exports = load(
     path.join(sourceRoot, "src/components/settings/NativeCliControls.tsx"),
   );
+  const controller = load(
+    path.join(sourceRoot, "src/components/settings/useNativeCliControls.ts"),
+  );
   let view: Element;
   function render() {
     cursor = 0;
-    view = (exports.default as (props: unknown) => Element)({
-      tool,
-      active,
-      onBusyChange: () => {},
-    });
+    const state = (
+      controller.default as (
+        tool: string,
+        active: boolean,
+        onBusyChange: (busy: boolean) => void,
+      ) => unknown
+    )(tool, active, () => {});
+    view = (exports.default as (props: unknown) => Element)({ tool, state });
     while (effects.length) effects.shift()!();
   }
   function nodes(value: unknown): Element[] {

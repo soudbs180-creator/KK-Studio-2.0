@@ -1,4 +1,10 @@
-import { safeStorage } from "../features/agent/agentConnection";
+import { safeStorage } from "../features/agent/index.ts";
+
+const CHANNEL_HINTS: Record<string, string> = {
+  codex: "画布协同 · 可读改节点",
+  google: "多模态对话与生图",
+  direct: "单次直连 · 项目 API",
+};
 
 export default function ConversationChannelSelector({
   value,
@@ -9,6 +15,7 @@ export default function ConversationChannelSelector({
   disabled: boolean;
   onChange: (value: string) => void;
 }) {
+  const hint = CHANNEL_HINTS[value] ?? CHANNEL_HINTS.codex;
   return (
     <div className="chat-agent-controls">
       <label>
@@ -27,6 +34,9 @@ export default function ConversationChannelSelector({
           <option value="direct">直接生成 · 项目 API</option>
         </select>
       </label>
+      <span className="chat-channel-mode-hint" data-mode={value}>
+        {hint}
+      </span>
     </div>
   );
 }

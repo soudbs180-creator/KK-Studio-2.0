@@ -1,0 +1,23 @@
+{
+  "round": 2,
+  "cases": [
+    {
+      "id": "inbound-mcp-packaged-http-entry",
+      "platform": "cli",
+      "entryPoint": "Windows 随包 Agent 的本机 /mcp 服务与外部 Codex 客户端",
+      "action": "启动随包 Node 运行时，接受临时项目只读授权。通过 Codex app-server 完成发现，通过 MCP SDK 调用画布读取，断开后重试。",
+      "expected": "随包入口接受绑定的外部客户端，只能读当前作用域。未授权、跨浏览器来源或授权失效时拒绝。",
+      "observed": "Codex 正常发现 3 个当前只读工具，SDK 读回绑定画布。无授权或已撤销时 401，浏览器来源及错误 Host 时 403。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "packaged-mcp-runtime.txt"
+        }
+      ]
+    }
+  ]
+}

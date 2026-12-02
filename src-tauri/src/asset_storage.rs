@@ -7,6 +7,8 @@ use std::sync::Mutex;
 
 #[path = "asset_io.rs"]
 pub(crate) mod io;
+#[path = "shared_original.rs"]
+pub(crate) mod shared;
 #[cfg(test)]
 #[path = "asset_storage_tests.rs"]
 mod tests;
@@ -64,11 +66,18 @@ impl AssetRepository {
     }
     fn verified_blob(&self, metadata: &Value) -> Result<Vec<u8>, String> {
         let sha = metadata["sha256"].as_str().unwrap();
-        let bytes = io::read(&self.blob_path(sha), validation::MAX_BYTES)?
+        let local = self.blob_path(sha);
+        let path = if local.exists() {
+            local
+        } else {
+            self.shared_path(sha)?.unwrap_or(local)
+        };
+        let bytes = io::read(&path, validation::MAX_BYTES)?
             .ok_or_else(|| "missing: 素材记录对应的原件丢失，未重置归档".to_string())?;
         if bytes.is_empty() || validation::hash(&bytes) != sha {
             return Err("corrupt: 素材原件 SHA-256 校验失败，已保留原文件".into());
         }
+        validation::original(metadata["mime"].as_str().unwrap(), &bytes)?;
         Ok(bytes)
     }
     pub fn store(&self, data_base64: String, metadata: Value) -> Result<Value, String> {
@@ -82,6 +91,7 @@ impl AssetRepository {
         if bytes.is_empty() || bytes.len() > validation::MAX_BYTES {
             return Err(validation::invalid("大小必须为 1 至 100 MiB"));
         }
+        validation::original(metadata["mime"].as_str().unwrap(), &bytes)?;
         let sha = validation::hash(&bytes);
         if metadata["sha256"] != sha {
             return Err(validation::invalid("SHA-256 与原件不匹配"));
@@ -92,7 +102,15 @@ impl AssetRepository {
             if old["sha256"] != sha {
                 return Err("conflict: 素材 ID 的完整 SHA-256 不匹配".into());
             }
-            self.verified_blob(&old)?;
+            let local = self.blob_path(&sha);
+            if io::checked_metadata(&local)?.is_none() {
+                if let Some(reference) = io::read(&self.root.join("shared").join(&sha), 65536)? {
+                    // An explicit upload owns its verified bytes even if the linked drive is offline.
+                    serde_json::from_slice::<shared::SharedOriginal>(&reference)
+                        .map_err(io::error)?;
+                    io::atomic_write(&local, &bytes, false)?;
+                }
+            }
             validation::merge(&old, &metadata)
         } else {
             if io::read(&self.blob_path(&sha), validation::MAX_BYTES)?.is_some() {
@@ -126,6 +144,16 @@ impl AssetRepository {
     }
     pub fn list(&self) -> Result<Vec<Value>, String> {
         self.list_page_internal(0, usize::MAX, true)
+    }
+
+    pub fn pdf_original(&self, asset_id: &str) -> Result<Vec<u8>, String> {
+        validation::asset_id(asset_id)?;
+        let _transaction = self.access.begin(&self.lock, || self.prepare())?;
+        let metadata = self.record(asset_id)?.ok_or("PDF 原件不可用。")?;
+        if metadata["mime"] != "application/pdf" {
+            return Err("只有归档的 PDF 可以在系统阅读器中打开。".into());
+        }
+        self.verified_blob(&metadata)
     }
 
     /// Returns a bounded metadata page without decoding every original blob.
@@ -185,7 +213,9 @@ impl AssetRepository {
                 let sha = record["sha256"]
                     .as_str()
                     .ok_or_else(|| "corrupt: 素材记录缺少 SHA-256".to_string())?;
-                if !io::original_exists(&self.blob_path(sha), validation::MAX_BYTES)? {
+                if !io::original_exists(&self.blob_path(sha), validation::MAX_BYTES)?
+                    && self.shared_path(sha)?.is_none()
+                {
                     return Err("missing: 素材记录对应的原件丢失，未重置归档".into());
                 }
             }

@@ -1,0 +1,46 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "e2e-wiring-real-canvas-and-scope",
+      "platform": "browser",
+      "entryPoint": "生产画布的分镜、拉片、蓝图与作用域记忆",
+      "action": "用真实录制媒体和原蓝图进入画布，通过受控模型协议审阅分镜，重载检查连线，另以窄视口切换记忆作用域。",
+      "expected": "媒体解码、时间线、缩略图和连线可回读；缺模型拒绝，记忆旧范围迟到结果不能进入新的作用域。",
+      "observed": "五个高级画布用例和实际 IndexedDB 的范围回归通过。保留窄屏记忆证据。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "real-scope-memory-390.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "production-canvas-and-memory.txt"
+        }
+      ]
+    },
+    {
+      "id": "e2e-wiring-native-media-and-references",
+      "platform": "cli",
+      "entryPoint": "Windows 原生项目包的文件读写",
+      "action": "导出包含媒体参数、参考角色和任务回执的项目，在隔离根重新导入并读回。",
+      "expected": "媒体参数和引用角色连同持久任务回执完整保留。",
+      "observed": "媒体参数、引用角色、回执及归档原件通过实际文件往返。证据包含同次 55 项原生文件测试的源码和日志身份。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "native-media-package.txt"
+        }
+      ]
+    }
+  ]
+}

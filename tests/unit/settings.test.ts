@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseSettings, serializeSettings } from "../../src/domain/settings.ts";
+import {
+  DEFAULT_SETTINGS,
+  parseSettings,
+  serializeSettings,
+} from "../../src/domain/settings.ts";
 import {
   getModelsEndpoint,
   parseModelProvider,
@@ -47,7 +51,7 @@ test("saved preferences restore user choices after reload", () => {
       accent: "default",
       floatingLayout: false,
       removeWatermark: false,
-      historyLimit: 20,
+      historyLimit: 50,
     },
   });
 });
@@ -199,4 +203,12 @@ test("model provider rejects non-network protocols", () => {
   );
   assert.equal(parsed.recovered, true);
   assert.equal(parsed.profile.baseUrl, "https://api.openai.com/v1");
+});
+
+test("keeps an existing 20-step undo preference", () => {
+  assert.equal(
+    parseSettings(JSON.stringify({ ...DEFAULT_SETTINGS, historyLimit: 20 }))
+      .preferences.historyLimit,
+    20,
+  );
 });

@@ -2,8 +2,12 @@
 
 - 状态：PARTIAL
 - 领域：creation
-- 最近更新：2026-10-17
+- 最近更新：2026-12-02
 - 关联任务：T5、TASK-PROV-001、TASK-PROV-005、TASK-PROV-006、EXT-PROVIDER、TASK-AGENT-001、TASK-AGENT-004、TASK-AGENT-008、TASK-CODEX-REF-20261015
+
+## 2026-12-02 桌面实测
+
+12AI 的同步图像模型收到 CSV 规划和产品图后生成 1254×1254 PNG，两个 1254×627 切片逐像素与母图一致。重启前后各保留一笔成功任务、两个切片。另一条默认连接返回余额不足。其它供应商、异步受理及实际费用待核验。 [桌面回执](../changes/2026-11-29-kvis-pen-converge/verification.md)
 
 ## 2026-10-17安全修复边界（完整本地verify与源码独审通过）
 

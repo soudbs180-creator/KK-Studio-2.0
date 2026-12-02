@@ -1,3 +1,6 @@
-# KK Studio instructions
+# KK Design — GitHub Copilot Entry
 
-Read root AGENTS.md and AI_RULES.md, then docs/engineering/SDLC.md, docs/engineering/BRANCH-POLICY.md, docs/engineering/REVIEW.md and docs/engineering/PROMPTING.md plus current docs/governance/ sources before editing. Understand the user's natural language and produce a scoped engineering brief. Use task branches, actual tests and independent review; never direct-push main, force-push or delete protected refs. Follow shared rules; summarize in concise Chinese.
+Read `RULES.md`, `AGENTS.md`, and `AI_RULES.md` first, then query slice context via `kk-dev-mcp` `kk_context_pack` (or `npm run dev:context -- <query>`) and read the target `MODULE.md`.
+Single-track only: work serially on `main` at `D:/KK Design` (max 1 active `IN_PROGRESS` task, Desktop first).
+Canonical UI truth is `design/kk-design.pen` (`01-05` user-owned, AI read-only; run `npm run pen:index && npm run pen:check`).
+Version track is strictly Release (`Vn`) <-> Dev (`V(n+1)`): pass `npm run verify:fast`, merge into `main`, refresh `开发版`, and report concise Chinese results.

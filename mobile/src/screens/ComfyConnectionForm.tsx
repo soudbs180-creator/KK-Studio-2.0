@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { router } from "expo-router";
@@ -86,7 +87,7 @@ export function ComfyConnectionForm({
             if (app.valid(ctx)) {
               setSecret("");
               exit.allow();
-              router.replace(`/comfy/${id}`);
+              router.replace(mobilePath("comfy-connection", id));
             }
           })
         }

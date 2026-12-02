@@ -1,0 +1,35 @@
+{
+  "source": "6ac48d6ce9c2867e953fe56ebf2f05fd55e475bb",
+  "reportOff": "bd66ac4f-cf4a-4a9a-bc94-df536372c20a",
+  "reportOn": "b4339b31-764c-4e7d-87f5-02481bff0475",
+  "reportOffSha256": "69a0d266db62578733a9a5f4e091f409d25f2a307c21b8fca24fef6485ba052b",
+  "reportOnSha256": "6d20b0a0155931a74099d1e2d03c0b9a4119e2dfe472f27e9a5c45d70539fb42",
+  "variants": [
+    {
+      "variant": "native",
+      "dispatchOff": 0,
+      "dispatchOn": 1,
+      "requestsEach": 1,
+      "sameWireMetadata": true,
+      "sameDomBeforeAndAfter": true,
+      "preservedTasksAfterReload": true,
+      "byteIdenticalScreenshots": {
+        "before": "a71c065aa415ec450c12260fa25e5356502066c204063bd88ac2cecba2f7efe4",
+        "after": "27e466e34036f3a73edeb43b2a3cd733849d0d3531cdb7a395b182f2c1803e2c"
+      }
+    },
+    {
+      "variant": "fallback",
+      "dispatchOff": 0,
+      "dispatchOn": 1,
+      "requestsEach": 1,
+      "sameWireMetadata": true,
+      "sameDomBeforeAndAfter": true,
+      "preservedTasksAfterReload": true,
+      "byteIdenticalScreenshots": {
+        "before": "682e1be5b3ee74206a44d328b1a351f82be2fc525b7f9801bfba88654c303cc7",
+        "after": "1df222bc5b0942ecde19fdc7036336b3fd5a26daac3bb5261919324d40ca64af"
+      }
+    }
+  ]
+}

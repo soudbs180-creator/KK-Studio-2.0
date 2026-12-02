@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import fs from "node:fs/promises";
 import { startAgentServer } from "../helpers/agentServer";
-import { openSeededProject } from "./helpers";
+import { openConversationOptions, openSeededProject } from "./helpers";
 
 test("执行过程可折叠，活动结果、审批和中断只按实际回执显示", async ({
   page,
@@ -13,6 +13,7 @@ test("执行过程可折叠，活动结果、审批和中断只按实际回执�
       agent.url,
     );
     await openSeededProject(page);
+    await openConversationOptions(page);
     await page.getByRole("button", { name: "连接 Codex", exact: true }).click();
     await expect(page.locator(".chat-agent-banner")).toContainText("已连接");
     const emit = (id: string, phase: string, fields: object = {}) =>

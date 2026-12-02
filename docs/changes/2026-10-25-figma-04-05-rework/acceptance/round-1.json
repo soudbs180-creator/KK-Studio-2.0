@@ -1,0 +1,32 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "original-shared-controls-and-media-30",
+      "platform": "browser",
+      "entryPoint": "原 04/05 同步提交的 Web 工作台",
+      "action": "从原提交重建生产站，跑共享控件、选项语义及视频参考三组，包含桌面和触控宽度。",
+      "expected": "选项、焦点、触控命中、参考上传与首尾帧角色保留。",
+      "observed": "三份原规格 30 项全部通过。实际截图保存画布工具栏与参考帧。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "canvas-controls.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "desktop-reference-frames.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "browser-and-source.txt"
+        }
+      ]
+    }
+  ]
+}

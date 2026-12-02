@@ -1,219 +1,264 @@
+import CliConnectionForm from "./CliConnectionForm";
+import { Button } from "../ui";
 import {
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
+  type RefObject,
 } from "react";
 import { useSettingsNavigationBusy } from "./useSettingsBusy";
-import { agentConnection } from "../../features/agent/agentConnection";
-import { desktopAgentLifecycle } from "../../features/agent/desktopAgentLifecycle";
-import AgentConnectionSettings from "./AgentConnectionSettings";
 import ModelAccessApiPanel from "./ModelAccessApiPanel";
 import GoogleConnectionSettings from "./GoogleConnectionSettings";
-import CodeBuddyConnectionSettings from "./CodeBuddyConnectionSettings";
 import OAuthAccessPanel from "./OAuthAccessPanel";
-import NativeCliControls from "./NativeCliControls";
 import type { LocalWorkflowAccess } from "./LocalWorkflowSettings";
+import GatewayConsole from "./GatewayConsole";
+import ChannelPanelIntro from "./ChannelPanelIntro";
+import {
+  MODEL_ACCESS_CHANNELS,
+  API_METHODS,
+  type ModelAccessChannel,
+} from "../../domain/modelAccessChannels.ts";
+import FirstRunModelAccess from "./FirstRunModelAccess.tsx";
+import type { ProviderConnection } from "../../domain/providerConnections";
+import { providerChannel } from "../../domain/modelChannels";
 
-const METHODS = [
-  ["codex", "Codex 主 Agent"],
-  ["official", "API Key（官方）"],
-  ["relay", "API Key（中转站）"],
-  ["cli", "CLI 账号"],
-  ["oauth", "OAuth"],
-  ["local", "本地"],
-] as const;
-type Method = (typeof METHODS)[number][0];
+import {
+  ApiMethodTabs,
+  ChannelSegmentedNav,
+  type ApiMethod,
+} from "./ModelAccessTabs.tsx";
 
-/** Connections belong here; specialist task roles belong to extensions. */
-export default function ModelAccessSettings({
-  onFeedback,
-  active = true,
-  initialMethod = "codex",
-  workflows,
-}: {
-  onFeedback: (message: string) => void;
-  active?: boolean;
-  initialMethod?: Method;
-  workflows: LocalWorkflowAccess;
-}) {
-  const setBusy = useSettingsNavigationBusy();
-  const [navigation, setNavigation] = useState<"methods" | "detail">(
-    initialMethod === "local" ? "detail" : "methods",
+function initialApiMethod(connection?: ProviderConnection): ApiMethod {
+  return connection && providerChannel(connection) === "relay"
+    ? "relay"
+    : "official";
+}
+
+function resolveIntroChannel(
+  currentChannel: ModelAccessChannel,
+  apiMethod: ApiMethod,
+) {
+  if (currentChannel === "api") {
+    return API_METHODS.find((entry) => entry.id === apiMethod)!;
+  }
+  return (
+    MODEL_ACCESS_CHANNELS.find((entry) => entry.id === currentChannel) ??
+    MODEL_ACCESS_CHANNELS[0]
   );
-  const agent = useSyncExternalStore(
-    agentConnection.subscribe,
-    agentConnection.getState,
-  );
-  const lifecycle = useSyncExternalStore(
-    desktopAgentLifecycle.subscribe,
-    desktopAgentLifecycle.getState,
-  );
-  const [method, setMethod] = useState<Method>(initialMethod);
-  const [apiSaving, setApiSaving] = useState(false);
-  const [googleBusy, setGoogleBusy] = useState(false);
-  const [codeBuddyBusy, setCodeBuddyBusy] = useState(false);
-  const [codexCliBusy, setCodexCliBusy] = useState(false);
-  const [nativeCliBusy, setNativeCliBusy] = useState(false);
-  const [cliTool, setCliTool] = useState<"gemini" | "codebuddy">("gemini");
-  const [codeBuddyMounted, setCodeBuddyMounted] = useState(false);
-  const [focusGoogle, setFocusGoogle] = useState(false);
-  const busy =
-    apiSaving ||
-    googleBusy ||
-    codeBuddyBusy ||
-    codexCliBusy ||
-    nativeCliBusy ||
-    agent.status === "connecting" ||
-    lifecycle.pending;
-  useLayoutEffect(() => setBusy(active && busy), [active, busy, setBusy]);
-  const accessRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (
-      navigation !== "methods" ||
-      !window.matchMedia("(max-width: 767px)").matches
-    )
-      return;
-    accessRef.current
-      ?.querySelector<HTMLButtonElement>(
-        '.model-access-methods [aria-pressed="true"]',
-      )
-      ?.focus({ preventScroll: true });
-  }, [navigation]);
-  const googlePanel = useRef<HTMLElement>(null);
+}
+
+function useGoogleOfficialFocus(
+  focusGoogle: boolean,
+  googleOfficialVisible: boolean,
+  googlePanel: RefObject<HTMLElement>,
+  clearFocus: () => void,
+) {
   useEffect(() => {
-    if (!focusGoogle || method !== "official") return;
+    if (!focusGoogle || !googleOfficialVisible) return;
     googlePanel.current?.scrollIntoView({ block: "nearest" });
     googlePanel.current
       ?.querySelector<HTMLInputElement>("#google-key")
       ?.focus({ preventScroll: true });
-    setFocusGoogle(false);
-  }, [focusGoogle, method]);
+    clearFocus();
+  }, [focusGoogle, googleOfficialVisible, googlePanel, clearFocus]);
+}
+
+function CliChannelSection({
+  seen,
+  active,
+  currentChannel,
+  initialMethod,
+  initialConnection,
+  onClose,
+  fallbackClose,
+  onFeedback,
+  onBusyChange,
+}: {
+  seen: boolean;
+  active: boolean;
+  currentChannel: ModelAccessChannel;
+  initialMethod: ModelAccessChannel;
+  initialConnection?: ProviderConnection;
+  onClose?: () => void;
+  fallbackClose: () => void;
+  onFeedback: (message: string) => void;
+  onBusyChange: (busy: boolean) => void;
+}) {
+  if (!seen) return null;
+  const isInitialCli = initialMethod === "cli";
   return (
-    <div
-      ref={accessRef}
-      className="model-access-settings"
-      data-navigation={navigation}
+    <section
+      id="channel-panel-cli"
+      role="tabpanel"
+      hidden={currentChannel !== "cli"}
+      className="channel-panel-view"
     >
-      <div className="model-access-back">
-        <button
-          type="button"
-          className="settings-action secondary"
-          disabled={busy}
-          title={busy ? "连接操作进行中，完成后可返回" : undefined}
-          onClick={() => {
-            if (!busy) setNavigation("methods");
-          }}
-        >
-          返回接入方式
-        </button>
-        <strong>{METHODS.find(([id]) => id === method)?.[1]}</strong>
-      </div>
-      <div className="model-access-methods" role="group" aria-label="接入方式">
-        {METHODS.map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            className="settings-action secondary"
-            aria-pressed={method === id}
-            disabled={busy}
-            aria-controls={`model-access-${id === "official" || id === "relay" || id === "local" ? "api" : id}`}
-            onClick={() => {
-              if (busy) return;
-              setMethod(id);
-              setNavigation("detail");
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <section
-        id="model-access-codex"
-        hidden={method !== "codex"}
-        aria-label="Codex 主 Agent 接入"
-      >
-        <AgentConnectionSettings onFeedback={onFeedback} />
-        <NativeCliControls
-          tool="codex"
-          active={active && method === "codex"}
-          onBusyChange={setCodexCliBusy}
-        />
-      </section>
-      <ModelAccessApiPanel
-        method={method}
-        active={active}
-        workflows={workflows}
-        onBusyChange={setApiSaving}
-        onOpenGoogle={() => {
-          if (busy) return;
-          setNavigation("detail");
-          setMethod("official");
-          setFocusGoogle(true);
-        }}
+      <CliConnectionForm
+        active={active && currentChannel === "cli"}
+        connection={isInitialCli ? initialConnection : undefined}
+        onClose={isInitialCli && onClose ? onClose : fallbackClose}
         onFeedback={onFeedback}
+        onBusyChange={onBusyChange}
       />
-      <section
-        id="model-access-cli"
-        hidden={method !== "cli"}
-        aria-label="CLI 账号配置"
-      >
-        <div
-          className="settings-action-group"
-          role="group"
-          aria-label="CLI 工具"
+    </section>
+  );
+}
+
+export default function ModelAccessSettings({
+  onFeedback,
+  active = true,
+  initialMethod = "api",
+  workflows,
+  initialConnection,
+  newConnection = false,
+  onClose,
+}: {
+  onFeedback: (message: string) => void;
+  active?: boolean;
+  initialMethod?: ModelAccessChannel;
+  initialConnection?: ProviderConnection;
+  newConnection?: boolean;
+  workflows: LocalWorkflowAccess;
+  onClose?: () => void;
+}) {
+  const setBusy = useSettingsNavigationBusy();
+  const [currentChannel, setCurrentChannel] = useState(initialMethod);
+  const [apiMethod, setApiMethod] = useState<ApiMethod>(() =>
+    initialApiMethod(initialConnection),
+  );
+  const [apiSaving, setApiSaving] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [cliBusy, setCliBusy] = useState(false);
+  const [focusGoogle, setFocusGoogle] = useState(false);
+  const busy = apiSaving || googleBusy || cliBusy;
+  useLayoutEffect(() => setBusy(active && busy), [active, busy, setBusy]);
+  const googlePanel = useRef<HTMLElement>(null);
+  const googleOfficialVisible =
+    currentChannel === "api" && apiMethod === "official";
+  useGoogleOfficialFocus(focusGoogle, googleOfficialVisible, googlePanel, () =>
+    setFocusGoogle(false),
+  );
+
+  const seenCli = useRef(false);
+  if (currentChannel === "cli") seenCli.current = true;
+  const previousChannel = useRef(initialMethod);
+  if (currentChannel !== "cli") previousChannel.current = currentChannel;
+  const apiVisible = currentChannel === "api" || currentChannel === "local";
+  const apiChannel = useRef<ApiMethod | "local">("official");
+  if (apiVisible)
+    apiChannel.current = currentChannel === "local" ? "local" : apiMethod;
+
+  function jumpToGoogleOfficial() {
+    if (busy) return;
+    setCurrentChannel("api");
+    setApiMethod("official");
+    setFocusGoogle(true);
+  }
+
+  return (
+    <div className="model-access-settings ccswitch-layout">
+      <div>
+        <Button
+          className="model-access-overview-back"
+          variant="ghost"
+          disabled={busy}
+          onClick={onClose}
         >
-          {(["gemini", "codebuddy"] as const).map((tool) => (
-            <button
-              type="button"
-              className="settings-action secondary"
-              key={tool}
-              aria-pressed={cliTool === tool}
-              disabled={busy}
-              onClick={() => {
-                setCliTool(tool);
-                if (tool === "codebuddy") setCodeBuddyMounted(true);
-              }}
-            >
-              {tool === "gemini" ? "Gemini CLI" : "CodeBuddy CLI"}
-            </button>
-          ))}
-        </div>
-        {codeBuddyMounted && (
-          <div hidden={cliTool !== "codebuddy"}>
-            <CodeBuddyConnectionSettings
-              onFeedback={onFeedback}
-              onBusyChange={setCodeBuddyBusy}
-            />
-          </div>
+          返回模型接入
+        </Button>
+        {active && (
+          <h2 className="settings-page-title" id="settings-section-title">
+            {initialConnection?.displayName ?? "模型接入"}
+          </h2>
         )}
-        <NativeCliControls
-          tool={cliTool}
-          active={active && method === "cli"}
-          onBusyChange={setNativeCliBusy}
+        <ChannelSegmentedNav
+          currentChannel={currentChannel}
+          busy={busy}
+          onSelect={setCurrentChannel}
         />
-      </section>
-      <section
-        ref={googlePanel}
-        hidden={
-          method !== "official" && !(method === "cli" && cliTool === "gemini")
-        }
-        aria-label="Google 账号接入"
-      >
-        <GoogleConnectionSettings
-          mode={method === "cli" ? "cli" : "api-key"}
-          active={
-            active &&
-            (method === "official" ||
-              (method === "cli" && cliTool === "gemini"))
-          }
-          onBusyChange={setGoogleBusy}
-          onFeedback={onFeedback}
-        />
-      </section>
-      <div id="model-access-oauth" hidden={method !== "oauth"}>
-        <OAuthAccessPanel hidden={method !== "oauth"} />
+        <main className="model-access-main-content">
+          <CliChannelSection
+            seen={seenCli.current}
+            active={active}
+            currentChannel={currentChannel}
+            initialMethod={initialMethod}
+            initialConnection={initialConnection}
+            onClose={onClose}
+            fallbackClose={() => setCurrentChannel(previousChannel.current)}
+            onFeedback={onFeedback}
+            onBusyChange={setCliBusy}
+          />
+          <div hidden={currentChannel === "cli"}>
+            {currentChannel === "api" && (
+              <ApiMethodTabs
+                apiMethod={apiMethod}
+                busy={busy}
+                onSelect={setApiMethod}
+              />
+            )}
+            <ChannelPanelIntro
+              channel={resolveIntroChannel(currentChannel, apiMethod)}
+            />
+            <section
+              id={`channel-panel-${currentChannel === "local" ? "local" : "api"}`}
+              hidden={!apiVisible}
+              role="tabpanel"
+              className="channel-panel-view"
+            >
+              <ModelAccessApiPanel
+                initialConnection={initialConnection}
+                newConnection={newConnection}
+                method={apiChannel.current}
+                active={active && apiVisible}
+                workflows={workflows}
+                onBusyChange={setApiSaving}
+                onOpenGoogle={jumpToGoogleOfficial}
+                onFeedback={onFeedback}
+              />
+              <section
+                ref={googlePanel}
+                hidden={!googleOfficialVisible}
+                className="google-connection-subgroup inset-grouped-card"
+                aria-label="Google API"
+              >
+                <GoogleConnectionSettings
+                  mode="api-key"
+                  active={active && googleOfficialVisible}
+                  onBusyChange={setGoogleBusy}
+                  onFeedback={onFeedback}
+                />
+              </section>
+            </section>
+            {currentChannel === "oauth" && (
+              <section
+                id="channel-panel-oauth"
+                role="tabpanel"
+                className="channel-panel-view"
+              >
+                <OAuthAccessPanel
+                  hidden={false}
+                  onOpenGoogleApi={jumpToGoogleOfficial}
+                  onOpenCli={() => {
+                    if (!busy) setCurrentChannel("cli");
+                  }}
+                  onFeedback={onFeedback}
+                />
+              </section>
+            )}
+          </div>
+        </main>
+        {currentChannel === "api" && (
+          <details className="model-access-advanced">
+            <summary>接入引导与网关</summary>
+            <FirstRunModelAccess
+              rerun
+              disabled={busy}
+              onChoose={setCurrentChannel}
+            />
+            <GatewayConsole />
+          </details>
+        )}
       </div>
     </div>
   );

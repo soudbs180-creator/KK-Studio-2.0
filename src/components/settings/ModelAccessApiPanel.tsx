@@ -1,11 +1,16 @@
+import type { ProviderConnection } from "../../domain/providerConnections";
+import { supportsComfyDevice } from "../../features/comfyui/index.ts";
 import ModelProviderSettings from "./ModelProviderSettings";
 import LocalHardwareSettings from "./LocalHardwareSettings";
 import LocalWorkflowSettings, {
   type LocalWorkflowAccess,
 } from "./LocalWorkflowSettings";
+import SettingsInfoHint from "./SettingsInfoHint";
 
 export default function ModelAccessApiPanel({
   method,
+  initialConnection,
+  newConnection,
   active,
   workflows,
   onBusyChange,
@@ -13,6 +18,8 @@ export default function ModelAccessApiPanel({
   onFeedback,
 }: {
   method: string;
+  initialConnection?: ProviderConnection;
+  newConnection?: boolean;
   active: boolean;
   workflows: LocalWorkflowAccess;
   onBusyChange: (busy: boolean) => void;
@@ -31,16 +38,25 @@ export default function ModelAccessApiPanel({
     <section id="model-access-api" hidden={!apiMethod} aria-label={label}>
       <div hidden={method !== "local"} className="settings-detail-stack">
         <LocalHardwareSettings />
-        <LocalWorkflowSettings workflows={workflows} />
-        <h3 className="settings-detail-label">已启动的本地对话服务</h3>
-        <p className="settings-section-intro">
-          连接已启动的 llama.cpp、LM Studio 或 Ollama，默认无需 API
-          Key。这里不会启动外部服务；Qwen 与 ComfyUI
-          模型包目录关联和自动启动尚未接通。
-        </p>
+        {supportsComfyDevice() && (
+          <LocalWorkflowSettings workflows={workflows} />
+        )}
+        <div className="settings-title-row">
+          <h3 className="settings-detail-label">已启动的本地对话服务</h3>
+          <SettingsInfoHint
+            id="local-chat-service"
+            label="查看本地对话服务说明"
+          >
+            连接已启动的 llama.cpp、LM Studio 或 Ollama，默认无需 API Key。
+            {supportsComfyDevice() &&
+              "ComfyUI 可在画布工作流节点选择目录启动，并在这里保存连接。"}
+          </SettingsInfoHint>
+        </div>
       </div>
       <ModelProviderSettings
         scope={scope}
+        initialConnection={initialConnection}
+        newConnection={newConnection}
         active={active && apiMethod}
         onBusyChange={onBusyChange}
         onOpenGoogle={onOpenGoogle}

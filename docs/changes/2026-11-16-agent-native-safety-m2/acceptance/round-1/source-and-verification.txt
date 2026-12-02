@@ -1,0 +1,29 @@
+{
+  "originalSource": "2adacd21d7eefedd6cd37fb8e747065a06f5e0d7",
+  "tests": [
+    {
+      "run": "m2-2",
+      "sha256": "ba8fed8c7e63fa7565e6760c9fce81409b4d06ab017eb901ea12eff7c2c5eabc"
+    },
+    {
+      "run": "m2-agent-build",
+      "sha256": "6a8e8eba0a60ca5c92bdc40df04f03906f091eb5b9a9debdc4c515e5df10bd3e"
+    },
+    {
+      "run": "m2-host-final",
+      "sha256": "7d29e9cf3027d9ba2af4c3b81838d260320c1ce734d28556ad1f96978b39624c",
+      "checksPassed": 20
+    },
+    {
+      "run": "m2-vendor-final",
+      "sha256": "5685b39600da76ad8c14d59ecae932dc3e8958f62eecf8f80638b00eb1df1404",
+      "checksPassed": 47
+    }
+  ],
+  "originalIndependentReview": {
+    "at": "2026-11-16T13:30:16.472Z",
+    "agent": "Antigravity",
+    "action": "REVIEW_PASS",
+    "note": "Candidate 2adacd21d7eefedd6cd37fb8e747065a06f5e0d7 PASS: 6 gates, npm test (3195/3195), test:agent (216/216), Rust CommandBus (45/45) verified."
+  }
+}

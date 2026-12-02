@@ -1,0 +1,45 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "memory-persisted-scope-review",
+      "platform": "browser",
+      "entryPoint": "真实 Web 工作台记忆管理",
+      "action": "切换项目与会话范围，检查原来源，编辑删除并刷新重开后恢复。再次操作走迟到读取和旧数据库迁移。",
+      "expected": "来源、作用域及 tombstone 真实持久化，跨范围记录不可见，迟到读取不能替换当前列表。",
+      "observed": "真实 IndexedDB 保存、删除后重开恢复、旧库迁移和窄窗口可达通过。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "scoped-memory-1440.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "scoped-memory-390.png"
+        }
+      ]
+    },
+    {
+      "id": "memory-mcp-fingerprint-scope",
+      "platform": "cli",
+      "entryPoint": "生产 headless 宿主的 config SDK 工具",
+      "action": "列出记忆、编辑和软删除恢复，在切换项目期间挂起写入，再用原 scope 的写入回执核对。",
+      "expected": "最新指纹可读，批准的恢复生效，切换期间旧 scope 写入拒绝。",
+      "observed": "五种实际 SDK 操作成功，旧 scope 的在途写入拒绝。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "mcp-memory-runtime.txt"
+        }
+      ]
+    }
+  ]
+}

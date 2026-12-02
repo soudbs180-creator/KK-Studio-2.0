@@ -1,0 +1,41 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "wave-k-real-target-390-and-320",
+      "platform": "cli",
+      "entryPoint": "Wave K 原生产浏览器测试",
+      "action": "仅按真实参数稳定定位复跑旧当前 390/320，再运行现行候选。",
+      "expected": "同两宽度能点击模型和参数并保留草稿。",
+      "observed": "历史两项及相邻设置通过，现行两个用例各连续三次通过。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "narrow-canvas-and-workbench-flags.txt"
+        }
+      ]
+    },
+    {
+      "id": "wave-l-explicit-workbench-feature-flags",
+      "platform": "cli",
+      "entryPoint": "工作台 flags 与默认入口",
+      "action": "执行现行默认配置和显式开关用例，核对 Planner 和 Export 的出现条件。",
+      "expected": "默认保持隐藏，显式开启的配置使对应选项可用。",
+      "observed": "定向 10 项通过，默认与显式开关都被测试覆盖。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "narrow-canvas-and-workbench-flags.txt"
+        }
+      ]
+    }
+  ]
+}

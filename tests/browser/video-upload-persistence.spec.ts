@@ -1,3 +1,4 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { truncateSync, writeFileSync } from "node:fs";
 
@@ -8,7 +9,7 @@ async function openVideoNode(page: Page): Promise<Locator> {
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await page.getByRole("button", { name: "新建项目", exact: true }).click();
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "视频", exact: true }).click();
+  await addNodeChoice(page, "视频");
   const node = page.getByTestId(/^canvas-node-added-video-/).first();
   await node.click();
   await expect(node.getByRole("button", { name: "上传视频" })).toBeVisible();
@@ -37,9 +38,9 @@ test("视频上传归档为 kk-asset 引用，刷新后恢复本地预览", asyn
       top: element.style.top,
     })),
   ).toEqual(position);
-  await expect(node.getByRole("status")).toContainText(
-    "演示生成不会上传或消费视频原件",
-  );
+  await expect(
+    page.getByTestId("video-composer").locator(".generation-feedback"),
+  ).toContainText("已保存本地视频原件");
   await expect(node.getByRole("button", { name: "上传视频" })).toHaveCount(0);
   await page.waitForFunction((id) => {
     const raw = localStorage.getItem("kk-studio-next:creation:v1");
@@ -83,16 +84,22 @@ test("视频上传拒绝空文件、超过 100 MB 和非 MP4/WebM 类型", async
     mimeType: "video/mp4",
     buffer: Buffer.alloc(0),
   });
-  await expect(node.getByRole("status")).toContainText("不能为空");
+  await expect(
+    page.getByTestId("video-composer").locator(".generation-feedback"),
+  ).toContainText("不能为空");
   const largePath = testInfo.outputPath("too-large.mp4");
   writeFileSync(largePath, Buffer.from([0]));
   truncateSync(largePath, 100 * 1024 * 1024 + 1);
   await input.setInputFiles(largePath);
-  await expect(node.getByRole("status")).toContainText("100 MB");
+  await expect(
+    page.getByTestId("video-composer").locator(".generation-feedback"),
+  ).toContainText("100 MB");
   await input.setInputFiles({
     name: "still.png",
     mimeType: "image/png",
     buffer: Buffer.from("not a video"),
   });
-  await expect(node.getByRole("status")).toContainText("MP4 或 WebM");
+  await expect(
+    page.getByTestId("video-composer").locator(".generation-feedback"),
+  ).toContainText("MP4 或 WebM");
 });

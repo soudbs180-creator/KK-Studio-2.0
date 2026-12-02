@@ -1,0 +1,30 @@
+{
+  "originals": [
+    {
+      "commit": "370356317067f864bfafb491f3bd827aaeaafd2d",
+      "path": "docs/changes/2026-10-28-figma-sync-governance/correction-review.md",
+      "sha256": "0468d67b011fc1300cf02fba11058c91c8d4478f34788cfeb11fafc2574fb57b"
+    },
+    {
+      "commit": "370356317067f864bfafb491f3bd827aaeaafd2d",
+      "path": "docs/changes/2026-10-28-figma-sync-governance/audit-03.md",
+      "sha256": "0677e4bd31423a3db6757458c7a9964ecbb22012a1eb58b3165d6a248db40e11"
+    },
+    {
+      "commit": "370356317067f864bfafb491f3bd827aaeaafd2d",
+      "path": "docs/changes/2026-10-28-figma-sync-governance/master-coverage.md",
+      "sha256": "8821a2c41df03c77feace6c9527850d9beea0569bfd9e2b9199fd4cb67ad00c1"
+    },
+    {
+      "commit": "370356317067f864bfafb491f3bd827aaeaafd2d",
+      "path": "docs/changes/2026-10-28-figma-sync-governance/risk-fix.md",
+      "sha256": "29d146daffe28e879ed2dfc84713b902ed7add137639fc3a1552053b0a919e6f"
+    },
+    {
+      "commit": "370356317067f864bfafb491f3bd827aaeaafd2d",
+      "path": "docs/changes/2026-10-28-figma-sync-governance/mobile-chat-layout.md",
+      "sha256": "25c684111af2b931e0de23375a3c6a4ea3e1ade979996cc12a3331394087d650"
+    }
+  ],
+  "restoredByteCount": 7849
+}

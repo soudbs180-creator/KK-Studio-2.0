@@ -3,7 +3,7 @@ import type { ProviderProtocolOptions } from "../domain/providerProtocol.ts";
 import {
   parseCatalogModels,
   type CatalogModel,
-} from "../features/models/modelCatalog.ts";
+} from "./providers/modelCatalogRepository.ts";
 import { discoverProviderModels } from "./providerModelDiscovery.ts";
 
 export async function checkModelProvider(
@@ -17,6 +17,24 @@ export async function checkModelProvider(
   signal.throwIfAborted();
   if (!isTauri())
     return discoverProviderModels({ baseUrl, ...options }, apiKey, signal);
+  const ids = await withNativeProviderRequest(signal, (requestId) =>
+    invoke<string[]>("provider_models_fetch", {
+      requestId,
+      baseUrl,
+      protocol: options.protocol ?? null,
+      authMode: options.authMode ?? null,
+      credentialRef: options.credentialRef ?? null,
+      secret: apiKey.trim() || null,
+    }),
+  );
+  return parseCatalogModels({ data: ids.map((id) => ({ id })) });
+}
+
+export async function withNativeProviderRequest<T>(
+  signal: AbortSignal,
+  run: (requestId: string) => Promise<T>,
+): Promise<T> {
+  signal.throwIfAborted();
   const requestId = crypto.randomUUID();
   let prepared = false;
   let cancellation: Promise<unknown> | undefined;
@@ -43,19 +61,9 @@ export async function checkModelProvider(
   try {
     await Promise.race([preparation, aborted]);
     signal.throwIfAborted();
-    const ids = await Promise.race([
-      invoke<string[]>("provider_models_fetch", {
-        requestId,
-        baseUrl,
-        protocol: options.protocol ?? null,
-        authMode: options.authMode ?? null,
-        credentialRef: options.credentialRef ?? null,
-        secret: apiKey.trim() || null,
-      }),
-      aborted,
-    ]);
+    const result = await Promise.race([run(requestId), aborted]);
     signal.throwIfAborted();
-    return parseCatalogModels({ data: ids.map((id) => ({ id })) });
+    return result;
   } finally {
     signal.removeEventListener("abort", cancel);
     if (prepared) {

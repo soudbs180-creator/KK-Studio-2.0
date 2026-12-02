@@ -1,0 +1,52 @@
+{
+  "integratedCode": "0101409cdba5175ea9cf7a527ebd684bd4a95ea2",
+  "sourceCommit": "dcb8bf8d34b3d16b73c7ef6d6cb7540873eb461f",
+  "executableSha256": "614cf65074fa8989169998949ab25af768bab943792997402310f4a064f14f27",
+  "renderedOnSource": "07fc90d83ed7f3b01614434f5e3e3cec9e116632",
+  "renderExecutableSha256": "c9ff5dff0fe2dbaffd2bdd2c27c4016d037562eb843fd17b353ba5231a8e6670",
+  "source": "Previously generated genuine ComfyUI output and original receipt imported into the isolated native asset archive",
+  "sourceProviderArtifactSha256": "27ca7127d6fa844c7483da2fec8f28bc210c933f58e59fcf059f7bcd04feae92",
+  "linkedSource": {
+    "assetId": "asset-27ca7127d6fa844c7483da2f",
+    "sha256": "27ca7127d6fa844c7483da2fec8f28bc210c933f58e59fcf059f7bcd04feae92",
+    "provider": "comfyui",
+    "model": "v1-5-pruned-emaonly.safetensors"
+  },
+  "persistedComposition": {
+    "assetRef": "asset-09c88f104627d032269bd518",
+    "width": 760,
+    "height": 460,
+    "format": "png",
+    "rendererVersion": "kk-layered-2d/1",
+    "runId": "formal-copy-e81b89b7-",
+    "templateId": "live-copy-display",
+    "templateVersion": 1,
+    "sourceAssets": [
+      "asset-27ca7127d6fa844c7483da2f"
+    ],
+    "imageSources": [
+      {
+        "assetId": "asset-27ca7127d6fa844c7483da2f",
+        "sha256": "27ca7127d6fa844c7483da2fec8f28bc210c933f58e59fcf059f7bcd04feae92",
+        "provider": "comfyui",
+        "model": "v1-5-pruned-emaonly.safetensors"
+      }
+    ],
+    "textSlots": {
+      "headline": "瓷映天蓝"
+    },
+    "textModel": "gpt-6-astra",
+    "ocr": {
+      "checkedSourceAssets": 1,
+      "recognized": "瓷映天蓝"
+    }
+  },
+  "coldReopenSha256": "09c88f104627d032269bd518ae00700fae244426ee24f20952d364b4c1eace63",
+  "coldReopenOcr": "瓷 映 天 蓝",
+  "portableProjectRestoredSameLineage": true,
+  "realCodexTurnStatus": "completed",
+  "primaryWriteRegression": "Browser storage put failed: tool rejected, no card in project or canvas, retry yields one card.",
+  "secondWriteRegression": "Agent host test starts with a durable composition receipt. A subsequent project flush would fail. The composition returns the durable receipt without invoking that later flush.",
+  "independentBrowser": "Five independently run browser checks passed on 3d915428. The same five scenarios also passed on dcb8bf8d, with a targeted retry after a preview reload failed before the assertion.",
+  "imageCache": "The content-addressed PNG may be retained as a reusable archive object after a rejected project write."
+}

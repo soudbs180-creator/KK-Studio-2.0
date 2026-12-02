@@ -1,8 +1,19 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { readFileSync as readFixture } from "node:fs";
 import type { CreationSnapshot } from "../../src/features/creation/model";
-import { openWorkspace, uploadCanvasMedia } from "./helpers";
+import {
+  openOfficialApi,
+  expandProviderAdvanced,
+  openWorkspace,
+  uploadCanvasMedia,
+} from "./helpers";
+import {
+  configureMediaNode,
+  fixtureVideo,
+  approveMediaTask,
+} from "./mediaHelpers";
 
 const creationKey = "kk-studio-next:creation:v1";
 const videoPath = "public/fixtures/demo/blue-hour-motion.webm";
@@ -16,7 +27,7 @@ async function project(page: Page) {
 
 async function addVideo(page: Page) {
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "视频", exact: true }).click();
+  await addNodeChoice(page, "视频");
   const added = page.getByTestId(/^canvas-node-added-video-/).last();
   const testId = (await added.getAttribute("data-testid"))!;
   return page.getByTestId(testId);
@@ -40,7 +51,7 @@ async function oneOutput(editor: Locator) {
     .toBe(true);
   await option.click();
   await expect(
-    editor.getByRole("group", { name: "生成数量选项", exact: true }),
+    editor.getByRole("dialog", { name: "生成数量选项", exact: true }),
   ).toBeVisible();
 }
 
@@ -67,51 +78,75 @@ async function archivedHash(page: Page, assetId: string) {
   }, assetId);
 }
 
-test("成功视频演示撤销重做不复活无执行者的等待卡片", async ({ page }) => {
+test("视频归档撤销重做不复活等待卡片或重复提交", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openWorkspace(page);
-  await addVideo(page);
-  const editor = page.getByTestId("video-composer");
-  await editor.getByLabel("视频提示词").fill("成功演示历史");
-  await oneOutput(editor);
-  await editor.getByRole("button", { name: "生成视频", exact: true }).click();
+  const source = await addVideo(page);
+  const requests = await fixtureVideo(page);
+  await configureMediaNode(page, source, "video");
+  await page
+    .getByTestId("video-composer")
+    .getByLabel("视频提示词")
+    .fill("成功任务历史");
+  await page
+    .getByTestId("video-composer")
+    .getByRole("button", { name: "生成视频", exact: true })
+    .click();
+  await approveMediaTask(page);
   await expect
-    .poll(
-      async () =>
-        (await project(page)).items.filter(
-          (item) => item.generationStatus === "ready",
-        ).length,
-    )
-    .toBe(1);
+    .poll(async () => {
+      const saved = await project(page);
+      const task = saved.tasks.at(-1);
+      const result = saved.items.find(
+        (item) =>
+          item.id === task?.resultItemId &&
+          item.kind === "video" &&
+          item.result,
+      );
+      return {
+        taskStatus: task?.status,
+        assetId: result?.assetId,
+        position: result && saved.canvas.positions[result.id],
+      };
+    })
+    .toMatchObject({
+      taskStatus: "succeeded",
+      assetId: expect.any(String),
+      position: { x: expect.any(Number), y: expect.any(Number) },
+    });
+  // Fitting changes viewport history, so exercise undo and redo first.
   await page.getByTestId("infinite-canvas").focus();
-  await page.keyboard.press("Control+Z");
-  await expect
-    .poll(
-      async () =>
-        (await project(page)).items.filter(
-          (item) => item.generationStatus === "pending",
-        ).length,
-    )
-    .toBe(0);
+  for (const shortcut of ["Control+Z", "Control+Shift+Z"]) {
+    await page.keyboard.press(shortcut);
+    await expect
+      .poll(async () => {
+        const saved = await project(page);
+        return {
+          status: saved.tasks.at(-1)?.status,
+          pending: saved.items.some(
+            (item) =>
+              item.kind === "video" && item.generationStatus === "pending",
+          ),
+        };
+      })
+      .toEqual({ status: "succeeded", pending: false });
+    await expect(
+      page.locator(
+        'article.canvas-media-card[data-generation-state="pending"]',
+      ),
+    ).toHaveCount(0);
+  }
+  await page.keyboard.press("Shift+Digit1");
   await expect(
-    page.locator('.demo-result-node[data-generation-state="pending"]'),
-  ).toHaveCount(0);
-  await page.keyboard.press("Control+Shift+Z");
-  await expect
-    .poll(
-      async () =>
-        (await project(page)).items.filter(
-          (item) => item.generationStatus === "ready",
-        ).length,
-    )
-    .toBe(1);
-  await expect(
-    page.locator('.demo-result-node[data-generation-state="pending"]'),
-  ).toHaveCount(0);
+    page.locator(
+      'article.canvas-media-card[data-source="provider"][data-kind="video"]',
+    ),
+  ).toHaveCount(1);
+  expect(requests.filter((r) => r.method === "POST")).toHaveLength(1);
 });
 
 for (const deletion of ["toolbar", "keyboard"]) {
-  test(`视频本地演示源${deletion}删除收尾等待卡片并保留原件`, async ({
+  test(`视频源${deletion}删除阻止迟到结果且保留原件与历史`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -120,6 +155,7 @@ for (const deletion of ["toolbar", "keyboard"]) {
     const sourceId = (await source.getAttribute("data-node-id"))!;
     await source.locator('input[type="file"]').last().setInputFiles(videoPath);
     await expect(source.locator(".video-placeholder video")).toBeVisible();
+    await configureMediaNode(page, source, "video");
     await expect
       .poll(
         async () =>
@@ -134,43 +170,26 @@ for (const deletion of ["toolbar", "keyboard"]) {
       .digest("hex");
     expect(await archivedHash(page, assetId)).toBe(original);
     let release!: () => void;
-    const gate = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    let requested = false;
-    let responded = false;
-    await page.route(
-      "**/fixtures/demo/blue-hour-motion.webm",
-      async (route) => {
-        requested = true;
-        await gate;
-        await route.fulfill({ path: videoPath, contentType: "video/webm" });
-        responded = true;
-      },
+    const requests = await fixtureVideo(
+      page,
+      new Promise<void>((resolve) => {
+        release = resolve;
+      }),
     );
     try {
-      const editor = page.getByTestId("video-composer");
-      await editor.getByLabel("视频提示词").fill("本地演示等待中的草稿");
-      await oneOutput(editor);
-      await editor
+      await page
+        .getByTestId("video-composer")
+        .getByLabel("视频提示词")
+        .fill("删除等待中的来源草稿");
+      await page
+        .getByTestId("video-composer")
         .getByRole("button", { name: "生成视频", exact: true })
         .click();
-      await expect.poll(() => requested).toBe(true);
-      await expect(
-        page.locator('.demo-result-node[data-generation-state="pending"]'),
-      ).toHaveCount(1);
+      await approveMediaTask(page);
       await expect
-        .poll(
-          async () =>
-            (await project(page)).items.filter(
-              (item) => item.generationStatus === "pending",
-            ).length,
-        )
+        .poll(() => requests.filter((r) => r.method === "GET").length)
         .toBe(1);
-      const pending = (await project(page)).items
-        .filter((item) => item.generationStatus === "pending")
-        .map((item) => item.id);
-      expect(pending).toHaveLength(1);
+      const taskId = (await project(page)).tasks.at(-1)!.id;
       await source.focus();
       await page.keyboard.press("Enter");
       if (deletion === "toolbar") {
@@ -180,61 +199,23 @@ for (const deletion of ["toolbar", "keyboard"]) {
         await page.getByRole("menuitem", { name: "适应视图" }).click();
         await source.focus();
         await page.keyboard.press("Enter");
-        await test.info().attach("source-toolbar-geometry", {
-          contentType: "application/json",
-          body: JSON.stringify(
-            await page.evaluate(() => ({
-              canvas: document
-                .querySelector(".infinite-canvas")
-                ?.getBoundingClientRect()
-                .toJSON(),
-              usable: (
-                document.querySelector(".infinite-canvas") as HTMLElement
-              )?.style.getPropertyValue("--canvas-usable-width"),
-              cards: [...document.querySelectorAll(".canvas-node")].map(
-                (node) => ({
-                  id: node.getAttribute("data-node-id"),
-                  selected: node.getAttribute("data-selected"),
-                  rect: node.getBoundingClientRect().toJSON(),
-                }),
-              ),
-              toolbars: [
-                ...document.querySelectorAll(".image-selection-toolbar"),
-              ].map((node) => ({
-                label: node.getAttribute("aria-label"),
-                style: node.getAttribute("style"),
-                rect: node.getBoundingClientRect().toJSON(),
-              })),
-            })),
-          ),
-        });
         await page
-          .getByRole("toolbar", { name: /^卡片操作：/ })
-          .getByRole("button", { name: /^删除/ })
+          .getByRole("toolbar", { name: /^视频操作：/ })
+          .getByRole("button", { name: "视频更多操作", exact: true })
           .click();
-      } else {
-        await source.focus();
-        await page.keyboard.press("Delete");
-      }
+        await page.getByRole("menuitem", { name: /^删除/ }).click();
+      } else await page.keyboard.press("Delete");
       await expect(source).toHaveCount(0);
-      await expect(
-        page.locator('.demo-result-node[data-generation-state="pending"]'),
-      ).toHaveCount(0);
-      await expect(page.getByTestId(`canvas-node-${pending[0]}`)).toContainText(
-        "已取消生成",
-      );
       release();
-      await expect.poll(() => responded).toBe(true);
       await expect
-        .poll(async () =>
-          (await project(page)).items
-            .filter((item) => pending.includes(item.id))
-            .map((item) => ({
-              state: item.generationStatus,
-              result: Boolean(item.result),
-            })),
+        .poll(
+          async () =>
+            (await project(page)).tasks.find((t) => t.id === taskId)?.status,
         )
-        .toEqual([{ state: "error", result: false }]);
+        .toBe("unknown");
+      await expect(
+        page.locator('article.canvas-media-card[data-source="provider"]'),
+      ).toHaveCount(0);
       expect(await archivedHash(page, assetId)).toBe(original);
       const after = await project(page);
       for (const item of before.items.filter((item) => item.id !== sourceId))
@@ -245,12 +226,6 @@ for (const deletion of ["toolbar", "keyboard"]) {
       await page.keyboard.press("Control+Z");
       await expect(source).toHaveCount(1);
       await expect(source.locator(".video-placeholder video")).toBeVisible();
-      await expect(page.getByTestId(`canvas-node-${pending[0]}`)).toContainText(
-        "已取消生成",
-      );
-      await expect(
-        page.locator('.demo-result-node[data-generation-state="pending"]'),
-      ).toHaveCount(0);
       await expect
         .poll(
           async () =>
@@ -260,30 +235,21 @@ for (const deletion of ["toolbar", "keyboard"]) {
         .toBe(assetId);
       await page.keyboard.press("Control+Shift+Z");
       await expect(source).toHaveCount(0);
-      await expect(page.getByTestId(`canvas-node-${pending[0]}`)).toContainText(
-        "已取消生成",
-      );
       await expect(
-        page.locator('.demo-result-node[data-generation-state="pending"]'),
+        page.locator(
+          'article.canvas-media-card[data-generation-state="pending"]',
+        ),
       ).toHaveCount(0);
-      expect(await archivedHash(page, assetId)).toBe(original);
-      await expect
-        .poll(async () =>
-          (await project(page)).items.some((item) => item.id === sourceId),
-        )
-        .toBe(false);
       await page.reload();
       await page.getByRole("button", { name: "项目库", exact: true }).click();
       await page
         .locator(".project-library-card")
         .filter({ hasText: "Agent 验证项目" })
         .click();
-      await expect(page.getByTestId(`canvas-node-${pending[0]}`)).toContainText(
-        "已取消生成",
-      );
-      await expect(
-        page.locator('.demo-result-node[data-generation-state="pending"]'),
-      ).toHaveCount(0);
+      expect(
+        (await project(page)).tasks.find((t) => t.id === taskId)?.status,
+      ).toBe("unknown");
+      expect(requests.filter((r) => r.method === "POST")).toHaveLength(1);
       expect(await archivedHash(page, assetId)).toBe(original);
     } finally {
       release();
@@ -291,28 +257,31 @@ for (const deletion of ["toolbar", "keyboard"]) {
   });
 }
 
-test("本地视频运行中仅锁当前节点输入和参数，取消恢复同一草稿", async ({
+test("视频任务运行中只锁当前节点，停止等待保留同一草稿与回执", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openWorkspace(page);
   const source = await addVideo(page);
+  await configureMediaNode(page, source, "video");
   let release!: () => void;
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route("**/fixtures/demo/blue-hour-motion.webm", async (route) => {
-    await gate;
-    await route.fulfill({ path: videoPath, contentType: "video/webm" });
-  });
+  const requests = await fixtureVideo(
+    page,
+    new Promise<void>((resolve) => {
+      release = resolve;
+    }),
+  );
   try {
     const editor = page.getByTestId("video-composer");
     const prompt = editor.getByLabel("视频提示词");
     await prompt.fill("取消后继续编辑这份草稿");
-    await oneOutput(editor);
     await editor.getByRole("button", { name: "生成视频", exact: true }).click();
+    await approveMediaTask(page);
+    await expect
+      .poll(() => requests.filter((r) => r.method === "GET").length)
+      .toBe(1);
     await expect(
-      editor.getByRole("button", { name: "取消本地演示" }),
+      editor.getByRole("button", { name: "取消视频生成" }),
     ).toBeEnabled();
     await expect(prompt).toBeDisabled();
     for (const label of ["画布模型", "视频参数", "生成数量", "视频声音"])
@@ -327,17 +296,21 @@ test("本地视频运行中仅锁当前节点输入和参数，取消恢复同�
       .fill("其它节点没有被冻结");
     await source.focus();
     await page.keyboard.press("Enter");
-    await expect(prompt).toHaveValue("取消后继续编辑这份草稿");
-    await editor.getByRole("button", { name: "取消本地演示" }).click();
+    await editor.getByRole("button", { name: "取消视频生成" }).click();
     await expect(prompt).toBeEnabled();
     await expect(prompt).toHaveValue("取消后继续编辑这份草稿");
     for (const label of ["画布模型", "视频参数", "生成数量", "视频声音"])
       await expect(
         editor.getByRole("button", { name: label, exact: true }),
       ).toBeEnabled();
+    await expect
+      .poll(async () => (await project(page)).tasks.at(-1)?.status)
+      .toBe("unknown");
+    release();
     await expect(
-      page.locator('.demo-result-node[data-generation-state="pending"]'),
+      page.locator('article.canvas-media-card[data-source="provider"]'),
     ).toHaveCount(0);
+    expect(requests.filter((r) => r.method === "POST")).toHaveLength(1);
   } finally {
     release();
   }
@@ -349,14 +322,13 @@ test("图片Provider本地fixture运行中锁输入和参数，保留取消", as
   await openWorkspace(page);
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
+  await expandProviderAdvanced(page);
   await page.getByLabel("接口地址").fill("https://models.example.test/v1");
   await page.getByLabel("API Key", { exact: true }).fill("fixture-key");
   await page.getByLabel("模型名称").fill("kk-image-2");
   await page.getByRole("button", { name: "保存连接", exact: true }).click();
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
@@ -391,6 +363,18 @@ test("图片Provider本地fixture运行中锁输入和参数，保留取消", as
     await editor.getByRole("button", { name: "生成图片", exact: true }).click();
     await page.getByRole("button", { name: "批准并提交", exact: true }).click();
     await expect.poll(() => posts).toBe(1);
+    const loading = editor.locator('[data-pencil-node="yMv6D"]');
+    await expect(loading).toBeVisible();
+    await loading.screenshot({
+      path: test.info().outputPath("generation-running.png"),
+    });
+    await expect(loading.locator(".local-generation-preview")).toBeVisible();
+    const progress = loading.getByRole("progressbar", { name: "生成进度" });
+    await expect(progress).toBeVisible();
+    await expect(progress).not.toHaveAttribute("aria-valuenow", /./);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(progress.locator("span")).toHaveCSS("animation-name", "none");
+    await expect(loading.locator(".local-generation-preview")).toBeVisible();
     await expect(editor.getByLabel("图片提示词")).toBeDisabled();
     await expect(
       editor.getByRole("button", { name: "画布模型", exact: true }),
@@ -476,8 +460,9 @@ test("L和G作用于画布，输入和IME不触发，快捷键帮助准确", asy
   await expect(page.getByRole("region", { name: "画布图层" })).toHaveCount(0);
   await page
     .getByRole("toolbar", { name: /^图片操作：/ })
-    .getByRole("button", { name: "编辑标签", exact: true })
+    .getByRole("button", { name: "图片更多操作", exact: true })
     .click();
+  await page.getByRole("menuitem", { name: "编辑标签", exact: true }).click();
   const tags = page.getByRole("dialog", { name: "编辑标签", exact: true });
   await tags.getByRole("button", { name: "收藏", exact: true }).focus();
   await page.keyboard.press("g");
@@ -494,24 +479,21 @@ test("L和G作用于画布，输入和IME不触发，快捷键帮助准确", asy
     ).not.toHaveAttribute("title", "此操作尚未接入当前前端");
 });
 
-test("手机视频参数菜单打开时一次点击演示真正开始并可取消", async ({ page }) => {
+test("手机视频参数菜单不吞首次生成点击，审批后可停止等待", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openWorkspace(page);
-  await addVideo(page);
+  const source = await addVideo(page);
+  await configureMediaNode(page, source, "video");
   let release!: () => void;
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  let requested = false;
-  await page.route("**/fixtures/demo/blue-hour-motion.webm", async (route) => {
-    requested = true;
-    await gate;
-    await route.fulfill({ path: videoPath, contentType: "video/webm" });
-  });
+  const requests = await fixtureVideo(
+    page,
+    new Promise<void>((resolve) => {
+      release = resolve;
+    }),
+  );
   try {
     const editor = page.getByTestId("video-composer");
     await editor.getByLabel("视频提示词").fill("参数菜单不吞第一次生成点击");
-    await oneOutput(editor);
     await editor.getByRole("button", { name: "视频参数", exact: true }).click();
     await expect(editor.locator(".parameter-menu")).toBeVisible();
     const action = editor.getByRole("button", {
@@ -523,29 +505,33 @@ test("手机视频参数菜单打开时一次点击演示真正开始并可取�
       .poll(() =>
         action.evaluate((element) => {
           const box = element.getBoundingClientRect();
-          const hit = document.elementFromPoint(
-            box.x + box.width / 2,
-            box.y + box.height / 2,
+          return element.contains(
+            document.elementFromPoint(
+              box.x + box.width / 2,
+              box.y + box.height / 2,
+            ),
           );
-          return element === hit || Boolean(hit && element.contains(hit));
         }),
       )
       .toBe(true);
     await action.click();
-    await expect.poll(() => requested).toBe(true);
-    await expect(
-      editor.getByRole("button", { name: "取消本地演示", exact: true }),
-    ).toBeEnabled();
+    await approveMediaTask(page);
+    await expect
+      .poll(() => requests.filter((r) => r.method === "GET").length)
+      .toBe(1);
     await expect(editor.locator(".parameter-menu")).toHaveCount(0);
-    await expect(
-      page.locator('.demo-result-node[data-generation-state="pending"]'),
-    ).toHaveCount(1);
     await editor
-      .getByRole("button", { name: "取消本地演示", exact: true })
+      .getByRole("button", { name: "取消视频生成", exact: true })
       .click();
+    await expect
+      .poll(async () => (await project(page)).tasks.at(-1)?.status)
+      .toBe("unknown");
     await expect(
-      page.locator('.demo-result-node[data-generation-state="pending"]'),
+      page.locator(
+        'article.canvas-media-card[data-generation-state="pending"]',
+      ),
     ).toHaveCount(0);
+    expect(requests.filter((r) => r.method === "POST")).toHaveLength(1);
   } finally {
     release();
   }

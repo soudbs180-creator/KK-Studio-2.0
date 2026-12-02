@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "gateway-s1-shared-pool-over-http",
+      "platform": "cli",
+      "entryPoint": "真实本机 /v1/chat/completions 与同进程 GatewayRuntime",
+      "action": "开始一条占用直连账号的请求，让真实 HTTP 池请求取其他账号，然后报告直连账号限流并释放两个租约。",
+      "expected": "池请求在占用与限流期间走其他账号。之前的晚完成不清除新冷却，最终租约为零。",
+      "observed": "收到两次真实 HTTP 200，实际调用顺序为直连 A、池 B 和池 B，结束后租约数为 0。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "shared-direct-and-http-runtime.txt"
+        }
+      ]
+    }
+  ]
+}

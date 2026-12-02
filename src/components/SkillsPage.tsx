@@ -1,27 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import SkillTemplates from "./SkillTemplates";
+import InstalledPluginCatalog from "./InstalledPluginCatalog";
+import { useEffect, useRef, useState } from "react";
 import {
   applySkillInstructions,
   createSkillRegistry,
+  ensureTemplates,
   searchSkillRecords,
   serializeSkill,
   type SkillRecord,
   type SkillRegistry,
-} from "../features/skills/skillRegistry";
+} from "../features/skills/index.ts";
 import SkillEditor from "./SkillEditor";
 import ConnectorCatalog from "./ConnectorCatalog";
 import SkillCollection from "./SkillCollection";
 import SkillPageControls, { type ExtensionView } from "./SkillPageControls";
-import PartnerRoles from "../features/partners/PartnerRoles";
-import { ensureTemplates } from "../features/skills/templateSkills";
-export { ensureTemplates } from "../features/skills/templateSkills";
-
-const OFFICIAL_SKILLS = [
-  ["3D 动画短片", "根据故事创意完成角色、场景、镜头规划与视频整合。"],
-  ["品牌宣传短片生成器", "基于品牌素材与推广目标，完成脚本、分镜和音画合成。"],
-  ["极简产品广告生成器", "从产品图片和广告需求出发，输出可编辑的卖点表达。"],
-  ["H3 提示词专家", "把参考素材整理成可控的多模态视频生成指令。"],
-] as const;
-
+export { ensureTemplates } from "../features/skills/index.ts";
 const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
 function downloadSkill(record: SkillRecord, format: "json" | "markdown"): void {
@@ -41,32 +34,44 @@ export default function SkillsPage({
   registry: providedRegistry,
   onApply,
   onOpenMcp,
-  onOpenModels,
-  onApplyPartner,
+  onOpenPlugins,
   defaultView = "skills",
 }: {
   registry?: SkillRegistry;
-  onApply?: (record: SkillRecord) => string | void;
+  onApply?: (record: SkillRecord) => string | Promise<string> | void;
   onOpenMcp?: () => void;
-  onOpenModels?: () => void;
-  onApplyPartner?: (instructions: string) => string | void;
-  defaultView?: ExtensionView;
+  onOpenPlugins?: () => void;
+  defaultView?: ExtensionView | "connectors";
 }) {
   const [localRegistry] = useState(createSkillRegistry);
   const registry = providedRegistry ?? localRegistry;
   const [, refresh] = useState(0);
-  const [tab, setTab] = useState<"catalog" | "mine">("catalog");
-  const [view, setView] = useState<ExtensionView>(defaultView);
+  const [tab, setTab] = useState<"catalog" | "mine">("mine");
+  const [view, setView] = useState<ExtensionView>(
+    defaultView === "connectors" ? "plugins" : defaultView,
+  );
+  const [pluginConnections, setPluginConnections] = useState(
+    defaultView === "connectors",
+  );
+  const [pluginGallery, setPluginGallery] = useState(true);
+  const [skillGallery, setSkillGallery] = useState(true);
+  const showPluginConnections = view === "plugins" && pluginConnections;
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("全部");
   const [status, setStatus] = useState("");
   const [editing, setEditing] = useState<SkillRecord | null>(null);
+  const [example, setExample] = useState<readonly [string, string]>();
   const [editorOpen, setEditorOpen] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const importSequence = useRef(0);
   const activeReader = useRef<FileReader | null>(null);
+  function openPluginConnections() {
+    setPluginConnections(true);
+    setQuery("");
+  }
   useEffect(() => {
-    setView(defaultView);
+    setView(defaultView === "connectors" ? "plugins" : defaultView);
+    setPluginConnections(defaultView === "connectors");
     setQuery("");
   }, [defaultView]);
   useEffect(() => {
@@ -95,21 +100,14 @@ export default function SkillsPage({
     [],
   );
   const records = registry.listRecords();
-  const visible = useMemo(
-    () =>
-      searchSkillRecords(
-        records.filter((record) => tab === "catalog" || record.installed),
-        query,
-        category,
-      ),
-    [records, query, category, tab],
-  );
+  const visible = searchSkillRecords(records, query, category);
   const redraw = (message: string): void => {
     setStatus(message);
     refresh((value) => value + 1);
   };
   function openCreate(): void {
     setEditing(null);
+    setExample(undefined);
     setEditorOpen(true);
     setStatus("");
   }
@@ -152,100 +150,131 @@ export default function SkillsPage({
     reader.readAsText(file);
   }
   return (
-    <section className="catalog-page catalog-page-skills" aria-label="扩展">
+    <section
+      className="catalog-page catalog-page-skills"
+      aria-label="扩展"
+      data-extension-view={view}
+      data-pencil-node={
+        view === "skills"
+          ? tab === "mine"
+            ? "KYIPR"
+            : "H4bPse"
+          : showPluginConnections
+            ? "jomEt"
+            : "vMhYV"
+      }
+    >
       <div className="extensions-page-content">
-        <SkillPageControls
-          view={view}
-          tab={tab}
-          query={query}
-          status={status}
-          fileInput={fileInput}
-          onView={(next) => {
-            setView(next);
-            setQuery("");
-            setStatus("");
-          }}
-          onTab={setTab}
-          onQuery={setQuery}
-          onCreate={openCreate}
-          onImport={importFile}
-          onOpenMcp={onOpenMcp}
-          onOpenModels={onOpenModels}
-        />
-        <div
-          id="extensions-catalog-panel"
-          role="tabpanel"
-          aria-labelledby={`extensions-catalog-tab-${view}`}
-        >
-          {view === "skills" ? (
-            <>
-              {tab === "catalog" && !query.trim() && (
-                <>
-                  <h2 className="catalog-section-title">精选示例</h2>
-                  <p className="catalog-page-subtitle">
-                    本地演示 Prototype；没有联网目录、官方安装或下载统计。
-                  </p>
-                  <div className="catalog-card-grid">
-                    {OFFICIAL_SKILLS.map(([name, description]) => (
-                      <button
-                        className="catalog-card"
-                        key={name}
-                        type="button"
-                        onClick={() => setStatus(`已选择Skill：${name}。`)}
-                      >
-                        <div className="catalog-card-image">
-                          <img
-                            src="/fixtures/demo/blue-hour.png"
-                            alt=""
-                            draggable={false}
-                          />
-                          <span>H3</span>
-                        </div>
-                        <div className="catalog-card-body">
-                          <strong>{name}</strong>
-                          <p>{description}</p>
-                          <small>
-                            KK Studio 本地演示 · Prototype · 仅本地预览
-                          </small>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </>
+        {view === "skills" && tab === "catalog" ? (
+          <>
+            <SkillTemplates
+              onBack={() => {
+                setTab("mine");
+                setStatus("");
+              }}
+              onChoose={(value) => {
+                openCreate();
+                setExample(value);
+              }}
+            />
+            {status && (
+              <p className="catalog-page-status" role="status">
+                {status}
+              </p>
+            )}
+          </>
+        ) : (
+          <>
+            <SkillPageControls
+              view={view}
+              query={query}
+              status={status}
+              category={category}
+              categories={Array.from(
+                new Set(
+                  records
+                    .filter((record) => skillGallery || record.installed)
+                    .map((record) => record.manifest.category),
+                ),
               )}
-              <SkillCollection
-                records={visible}
-                category={category}
-                tab={tab}
-                registry={registry}
-                onCategory={setCategory}
-                onApply={onApply}
-                onEdit={(value) => {
-                  setEditing(value);
-                  setEditorOpen(true);
-                }}
-                onExport={(value) => downloadSkill(value, "markdown")}
-                onStatus={redraw}
-              />
-            </>
-          ) : view === "connectors" ? (
-            <ConnectorCatalog
-              query={query}
+              onCategory={setCategory}
+              fileInput={fileInput}
+              onView={(next) => {
+                setTab("mine");
+                setPluginConnections(false);
+                setCategory("全部");
+                setView(next);
+                setQuery("");
+                setStatus("");
+              }}
+              onQuery={setQuery}
+              onCreate={openCreate}
+              onImport={importFile}
+              showGallery={view === "skills" ? skillGallery : pluginGallery}
+              showPluginConnections={showPluginConnections}
+              onShowGallery={(show) => {
+                if (view === "skills") setSkillGallery(show);
+                else setPluginGallery(show);
+                setCategory("全部");
+                setQuery("");
+                setStatus("");
+              }}
               onOpenMcp={onOpenMcp}
-              onStatus={setStatus}
+              onOpenPlugins={onOpenPlugins}
             />
-          ) : (
-            <PartnerRoles
-              query={query}
-              onApply={onApplyPartner}
-              onStatus={setStatus}
-            />
-          )}
-        </div>
+            <div
+              id="extensions-catalog-panel"
+              role="tabpanel"
+              aria-labelledby={`extensions-catalog-tab-${view}`}
+            >
+              {view === "skills" ? (
+                <>
+                  <SkillCollection
+                    records={visible}
+                    gallery={skillGallery}
+                    onTopic={setCategory}
+                    registry={registry}
+                    onApply={onApply}
+                    onEdit={(value) => {
+                      setExample(undefined);
+                      setEditing(value);
+                      setEditorOpen(true);
+                    }}
+                    onExport={(value) => downloadSkill(value, "markdown")}
+                    onStatus={redraw}
+                  />
+                  <button
+                    className="ui-button skill-browse"
+                    type="button"
+                    data-kk-action="extensions.skill-templates"
+                    onClick={() => {
+                      setTab("catalog");
+                      setStatus("");
+                      setQuery("");
+                      setCategory("全部");
+                    }}
+                  >
+                    浏览模板
+                  </button>
+                </>
+              ) : showPluginConnections || pluginGallery ? (
+                <ConnectorCatalog
+                  query={query}
+                  onOpenMcp={onOpenMcp}
+                  browse={!showPluginConnections}
+                  onOpenConnections={openPluginConnections}
+                />
+              ) : (
+                <InstalledPluginCatalog query={query} />
+              )}
+            </div>
+          </>
+        )}
       </div>
       {editorOpen && (
         <SkillEditor
           record={editing}
+          example={example}
           onClose={() => setEditorOpen(false)}
           onSave={(value) => {
             try {

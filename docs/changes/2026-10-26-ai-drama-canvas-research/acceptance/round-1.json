@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "research-original-document-provenance",
+      "platform": "cli",
+      "entryPoint": "原研究成果提交与 Git 原始文档读取入口",
+      "action": "用 Git 定位原研究文档，恢复副本并读回七项条目与证据分级段。",
+      "expected": "原文件与当前归档副本逐字节匹配。研究范围维持原静态信息。",
+      "observed": "原 Git blob 与现库内容相同，七个研究对象及证据边界可读回，记录原摘要。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-research-readback.txt"
+        }
+      ]
+    }
+  ]
+}

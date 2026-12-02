@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useDismissible } from "./useDismissible";
 import SidebarProjectGroups from "./SidebarProjectGroups";
 import AccountPopup from "./AccountPopup";
@@ -6,8 +6,18 @@ import SidebarIcon from "./SidebarIcon";
 import SidebarNavigation from "./SidebarNavigation";
 import BrandLogo from "./BrandLogo";
 import { useHiddenControlFocus } from "./useHiddenControlFocus";
-import type { CreationProject } from "../features/creation/model";
-import type { ProjectLibraryActions } from "../features/projects/projectLifecycle";
+import { matchesShortcut } from "../features/settings/index.ts";
+import type { CreationProject } from "../features/creation/index.ts";
+import type { ProjectLibraryActions } from "../features/projects/index.ts";
+import {
+  getLocalAccountProvider,
+  LOCAL_ACCOUNT_CHANGED_EVENT,
+  type AccountProfile,
+} from "../features/account/index.ts";
+
+function resolveSidebarPencilNode(collapsed: boolean): string {
+  return collapsed ? "x4PpLL" : "k0DyO";
+}
 
 export default function Sidebar({
   active,
@@ -15,6 +25,9 @@ export default function Sidebar({
   collapsed,
   narrow,
   phone = false,
+  compact = false,
+  workspacePanelOpen = false,
+  workspaceRail = false,
   onCollapse,
   projects,
   activeProjectId,
@@ -22,12 +35,17 @@ export default function Sidebar({
   onCreateProject,
   onOpenProject,
   projectActions,
+  onOpenLocalProject,
+  localProjectsAvailable = false,
 }: {
   active: string;
   onNavigate: (id: string) => void;
   collapsed: boolean;
   narrow: boolean;
   phone?: boolean;
+  compact?: boolean;
+  workspacePanelOpen?: boolean;
+  workspaceRail?: boolean;
   onCollapse: () => void;
   projects: CreationProject[];
   activeProjectId: string | null;
@@ -35,8 +53,13 @@ export default function Sidebar({
   onCreateProject: () => string;
   onOpenProject: (id: string) => void;
   projectActions: ProjectLibraryActions;
+  onOpenLocalProject?: () => void;
+  localProjectsAvailable?: boolean;
 }) {
   const [menu, setMenu] = useState<"account" | "projects" | null>(null);
+  const [profile, setProfile] = useState<AccountProfile>(() =>
+    getLocalAccountProvider().getProfile(),
+  );
   const account = menu === "account";
   const projectMenuOpen = menu === "projects";
   const root = useRef<HTMLElement>(null);
@@ -52,11 +75,21 @@ export default function Sidebar({
         ? (accountTrigger.current ?? toggle.current)
         : toggle.current,
   );
+  useEffect(() => {
+    const refresh = () => setProfile(getLocalAccountProvider().getProfile());
+    refresh();
+    window.addEventListener(LOCAL_ACCOUNT_CHANGED_EVENT, refresh);
+    return () =>
+      window.removeEventListener(LOCAL_ACCOUNT_CHANGED_EVENT, refresh);
+  }, []);
   useLayoutEffect(() => {
     if (collapsed)
       setMenu((current) => (phone || current === "projects" ? null : current));
     if (collapsed) restoreHiddenFocus();
   }, [collapsed, phone, restoreHiddenFocus]);
+  useLayoutEffect(() => {
+    if (workspacePanelOpen || compact) setMenu(null);
+  }, [workspacePanelOpen, compact]);
   function navigate(id: string): void {
     setMenu(null);
     onNavigate(id);
@@ -83,33 +116,48 @@ export default function Sidebar({
     account ? accountTrigger : projectFilterTrigger,
   );
   useDismissible(
-    narrow && !collapsed && menu === null,
+    narrow && !collapsed && menu === null && !workspacePanelOpen,
     root,
     () => {
       if (!document.querySelector("dialog[open]")) onCollapse();
     },
     toggle,
   );
+  if (compact)
+    return (
+      <SidebarNavigation
+        active={active}
+        compact
+        compactLabels
+        onNavigate={navigate}
+      />
+    );
   return (
     <aside
       ref={root}
       aria-label="工作台侧栏"
+      data-pencil-node={resolveSidebarPencilNode(collapsed)}
       className={`sidebar ${collapsed ? "is-collapsed" : ""} ${narrow ? "is-narrow" : ""}`}
+      onKeyDownCapture={(event) => {
+        const popup = account ? accountPopup : projectMenu;
+        if (
+          menu !== null &&
+          !event.defaultPrevented &&
+          !event.nativeEvent.isComposing &&
+          event.target instanceof Node &&
+          popup.current?.contains(event.target) &&
+          matchesShortcut("global.search", event.nativeEvent)
+        )
+          (account ? accountTrigger : projectFilterTrigger).current?.focus({
+            preventScroll: true,
+          });
+      }}
     >
-      <div className="brand">
+      <div className="brand" data-pencil-node="HYmm4">
         <span className="logo">
           <BrandLogo />
         </span>
-        <strong>KK Studio</strong>
-        <button
-          className="sidebar-search sidebar-control"
-          aria-label="搜索"
-          aria-keyshortcuts="Control+K Meta+K"
-          title="搜索（Ctrl / ⌘ + K）"
-          onClick={() => navigate("search")}
-        >
-          <SidebarIcon name="search" />
-        </button>
+        <strong>KK Design</strong>
         <button
           ref={toggle}
           className="sidebar-toggle sidebar-control"
@@ -126,6 +174,7 @@ export default function Sidebar({
         compactLabels={phone && collapsed}
         onNavigate={navigate}
         phone={phone}
+        workspaceRail={workspaceRail && collapsed}
       />
       <SidebarProjectGroups
         collapsed={collapsed}
@@ -145,37 +194,58 @@ export default function Sidebar({
           if (narrow && !collapsed) onCollapse();
         }}
         projectActions={projectActions}
+        onOpenLocalProject={onOpenLocalProject}
+        localProjectsAvailable={localProjectsAvailable}
       />
       {account && (
         <AccountPopup
           popupRef={accountPopup}
+          profile={profile}
           onOpenSettings={(section = "general") => {
             accountTrigger.current?.focus({ preventScroll: true });
             navigate(`settings/${section}`);
           }}
         />
       )}
-      <div className="account-row">
+      <div className="account-row" data-pencil-node="dKNG9">
         <button
-          ref={accountTrigger}
-          className="sidebar-account sidebar-control"
-          aria-label="个人信息"
-          aria-expanded={account}
-          onClick={() => setMenu(account ? null : "account")}
+          className="sidebar-search sidebar-control sidebar-footer-row"
+          aria-label="搜索"
+          aria-keyshortcuts="Control+K Meta+K"
+          title="搜索（Ctrl / ⌘ + K）"
+          onClick={() => navigate("search")}
         >
-          <span className="logo">
-            <BrandLogo />
-          </span>
-          <span className="account-name" title="本地前端预览，尚未连接真实账号">
-            Prototype
+          <SidebarIcon name="search" />
+          <span className="sidebar-footer-label" aria-hidden="true">
+            搜索
           </span>
         </button>
         <button
-          className="sidebar-settings"
+          ref={accountTrigger}
+          className="sidebar-account sidebar-control sidebar-footer-row"
+          aria-label={`${profile.displayName}，本地登录`}
+          aria-expanded={account}
+          onClick={() => setMenu(account ? null : "account")}
+        >
+          <span className="logo" aria-hidden="true">
+            <SidebarIcon name="account" />
+          </span>
+          <span
+            className="account-name"
+            title={`${profile.displayName} · 本地登录`}
+          >
+            {profile.displayName} · 本地登录
+          </span>
+        </button>
+        <button
+          className="sidebar-settings sidebar-footer-row"
           aria-label="打开设置"
           onClick={() => navigate("settings")}
         >
           <SidebarIcon name="settings" />
+          <span className="sidebar-footer-label" aria-hidden="true">
+            设置
+          </span>
         </button>
       </div>
     </aside>

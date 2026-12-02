@@ -440,59 +440,131 @@ test("MCP auto negotiation uses modern discover and keeps modern calls sessionle
   }
 });
 
-test("MCP auto negotiation falls back to legacy only when discovery is unsupported", async () => {
-  const methods: string[] = [];
-  const originalFetch = globalThis.fetch;
-  globalThis.fetch = (async (_input, init) => {
-    const body = JSON.parse(String(init?.body ?? "{}")) as {
-      method?: string;
-      id?: number;
-    };
-    methods.push(body.method ?? "");
-    if (body.method === "server/discover")
-      return new Response(null, { status: 404 });
-    if (body.method === "initialize")
-      return new Response(
-        JSON.stringify({
-          jsonrpc: "2.0",
-          id: body.id,
-          result: { protocolVersion: "2025-11-25" },
-        }),
-        {
-          headers: {
-            "Content-Type": "application/json",
-            "MCP-Session-Id": "legacy-session",
-          },
-        },
-      );
-    if (body.method === "notifications/initialized")
-      return new Response(null, { status: 202 });
-    if (body.method === "tools/list")
-      return new Response(
-        JSON.stringify({
-          jsonrpc: "2.0",
-          id: body.id,
-          result: { tools: [] },
-        }),
-        { headers: { "Content-Type": "application/json" } },
-      );
-    return new Response(null, { status: 404 });
-  }) as typeof fetch;
-  try {
-    await new McpHttpClient(server).connect();
-    assert.deepEqual(methods.slice(0, 3), [
-      "server/discover",
-      "initialize",
-      "notifications/initialized",
-    ]);
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
+for (const discovery of [
+  "unsupported",
+  "session-required",
+  "sdk-version",
+  "sdk-session",
+]) {
+  test(
+    "MCP auto negotiation initializes a legacy session: " + discovery,
+    async () => {
+      const methods: string[] = [];
+      const originalFetch = globalThis.fetch;
+      globalThis.fetch = (async (_input, init) => {
+        const body = JSON.parse(String(init?.body ?? "{}")) as {
+          method?: string;
+          id?: number;
+        };
+        methods.push(body.method ?? "");
+        if (body.method === "server/discover")
+          return discovery !== "unsupported"
+            ? Response.json(
+                {
+                  jsonrpc: "2.0",
+                  id: null,
+                  error: {
+                    code: -32000,
+                    message:
+                      discovery === "sdk-version"
+                        ? "Bad Request: Unsupported protocol version: 2026-07-28 (supported versions: 2025-11-25, 2025-06-18)"
+                        : discovery === "sdk-session"
+                          ? "Bad Request: Server not initialized"
+                          : "Missing mcp-session-id",
+                  },
+                },
+                { status: 400 },
+              )
+            : new Response(null, { status: 404 });
+        if (body.method === "initialize")
+          return new Response(
+            JSON.stringify({
+              jsonrpc: "2.0",
+              id: body.id,
+              result: { protocolVersion: "2025-11-25" },
+            }),
+            {
+              headers: {
+                "Content-Type": "application/json",
+                "MCP-Session-Id": "legacy-session",
+              },
+            },
+          );
+        if (body.method === "notifications/initialized")
+          return new Response(null, { status: 202 });
+        if (body.method === "tools/list")
+          return new Response(
+            JSON.stringify({
+              jsonrpc: "2.0",
+              id: body.id,
+              result: { tools: [] },
+            }),
+            { headers: { "Content-Type": "application/json" } },
+          );
+        return new Response(null, { status: 404 });
+      }) as typeof fetch;
+      try {
+        await new McpHttpClient(server).connect();
+        assert.deepEqual(methods.slice(0, 3), [
+          "server/discover",
+          "initialize",
+          "notifications/initialized",
+        ]);
+      } finally {
+        globalThis.fetch = originalFetch;
+      }
+    },
+  );
+}
+
+test("legacy sessions use the negotiated June version for notifications, tools and cleanup", async (t) => {
+  const version = "2025-06-18";
+  const requests: Array<[string, string | null]> = [];
+  t.mock.method(
+    globalThis,
+    "fetch",
+    async (_url: unknown, init: RequestInit) => {
+      const body = JSON.parse(String(init.body ?? "{}"));
+      const method = body.method ?? init.method;
+      requests.push([
+        method,
+        new Headers(init.headers).get("MCP-Protocol-Version"),
+      ]);
+      const reply = (result: unknown) =>
+        Response.json(
+          { jsonrpc: "2.0", id: body.id, result },
+          { headers: { "MCP-Session-Id": "test-session" } },
+        );
+      switch (method) {
+        case "initialize":
+          return reply({ protocolVersion: version });
+        case "tools/list":
+          return reply({
+            tools: [{ name: "lookup", inputSchema: { type: "object" } }],
+          });
+        case "tools/call":
+          return reply({ content: [] });
+        default:
+          return new Response(null, { status: 202 });
+      }
+    },
+  );
+  const client = new McpHttpClient(server, { protocolMode: "legacy" });
+  await client.connect();
+  await client.callTool("lookup", {}, true);
+  await client.disconnect();
+  assert.deepEqual(requests, [
+    ["initialize", null],
+    ["notifications/initialized", version],
+    ["tools/list", version],
+    ["tools/call", version],
+    ["DELETE", version],
+  ]);
 });
 
 test("MCP discovery authentication and service failures never masquerade as legacy support", async () => {
   const originalFetch = globalThis.fetch;
-  for (const status of [401, 403, 500]) {
+  for (const status of [400, 401, 403, 500]) {
     globalThis.fetch = (async () =>
       new Response(null, { status })) as typeof fetch;
     try {

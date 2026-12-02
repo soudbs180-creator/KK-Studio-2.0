@@ -1,13 +1,38 @@
-import { realpathSync } from "node:fs";
+import { realpathSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, searchForWorkspaceRoot } from "vite";
 import react from "@vitejs/plugin-react";
+import { penPreviewFreshness } from "./scripts/design-tokens/pen-preview.mjs";
+import { resolveBuildIdentity } from "./scripts/windows/desktop-release-identity.mjs";
+
+// vite preview serves dist, where process.env is empty. Snapshot the build
+// shell's KK_FF_* overrides into the bundle so feature flags stay switchable.
+const buildFeatureFlagEnv = Object.fromEntries(
+  Object.entries(process.env).filter(([key]) => key.startsWith("KK_FF_")),
+);
+const buildIdentity = resolveBuildIdentity(process.cwd());
 
 export default defineConfig({
+  define: {
+    __KK_FF_BUILD_ENV__: JSON.stringify(buildFeatureFlagEnv),
+    __KK_BUILD_IDENTITY__: JSON.stringify(buildIdentity),
+  },
   // Settings load this dependency lazily; prebundle it before the first dialog opens.
-  optimizeDeps: { include: ["@tauri-apps/api/path"] },
+  optimizeDeps: {
+    entries: ["index.html"],
+    include: ["@tauri-apps/api/path"],
+  },
   plugins: [
     react(),
+    penPreviewFreshness(),
+    {
+      name: "exclude-legacy-design-source",
+      writeBundle({ dir }) {
+        if (dir && resolve(dir) === resolve("dist")) {
+          rmSync(resolve(dir, "KK-Studio-Figma-Editable.zip"), { force: true });
+        }
+      },
+    },
     {
       name: "kk-agent-local-bridge",
       configureServer(server) {
@@ -32,6 +57,10 @@ export default defineConfig({
     // 明确目标以确保 Tauri WebView2 兼容性并获得最优输出
     target: "es2020",
     rollupOptions: {
+      input: {
+        index: resolve("index.html"),
+        director: resolve("src/components/director/director.html"),
+      },
       output: {
         /**
          * 手动分块策略：
@@ -53,6 +82,9 @@ export default defineConfig({
             return "vendor-icons";
           }
           if (id.includes("node_modules/zod/")) {
+            // Keep the contract package's validator lazy with the capability dispatcher.
+            if (id.includes("packages/creation-contracts/node_modules/"))
+              return "capability-validation";
             return "vendor-zod";
           }
           if (id.includes("node_modules/@tauri-apps/")) {

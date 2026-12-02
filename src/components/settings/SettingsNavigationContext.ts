@@ -1,4 +1,5 @@
 import { createContext, useEffect, type RefObject } from "react";
+import { WORKSPACE_NAVIGATION_EVENT } from "../WorkspacePanel";
 
 export function updateSettingsBusyOwners(
   current: ReadonlySet<symbol>,
@@ -14,6 +15,7 @@ export function updateSettingsBusyOwners(
 
 export const SettingsNavigationContext = createContext({
   busy: false,
+  providersVisit: 0,
   setBusy: (_busy: boolean, _owner: symbol) => {},
 });
 
@@ -24,7 +26,7 @@ export function useSettingsNavigationLock(
 ): void {
   useEffect(() => {
     const dialog = panel.current?.closest("dialog");
-    if (!dialog || !busy) return;
+    if (!busy) return;
     const cancel = (event: Event) => {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -32,11 +34,13 @@ export function useSettingsNavigationLock(
     const backdrop = (event: MouseEvent) => {
       if (event.target === dialog) cancel(event);
     };
-    dialog.addEventListener("cancel", cancel, true);
-    dialog.addEventListener("click", backdrop, true);
+    window.addEventListener(WORKSPACE_NAVIGATION_EVENT, cancel);
+    dialog?.addEventListener("cancel", cancel, true);
+    dialog?.addEventListener("click", backdrop, true);
     return () => {
-      dialog.removeEventListener("cancel", cancel, true);
-      dialog.removeEventListener("click", backdrop, true);
+      window.removeEventListener(WORKSPACE_NAVIGATION_EVENT, cancel);
+      dialog?.removeEventListener("cancel", cancel, true);
+      dialog?.removeEventListener("click", backdrop, true);
     };
   }, [panel, busy]);
 }

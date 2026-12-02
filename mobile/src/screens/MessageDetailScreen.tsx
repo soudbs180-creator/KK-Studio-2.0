@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
@@ -69,13 +70,17 @@ export default function MessageDetailScreen() {
         {message.editedFromId && (
           <Action
             label="查看编辑来源"
-            onPress={() => router.push(`/messages/${message.editedFromId}`)}
+            onPress={() =>
+              router.push(mobilePath("message-detail", message.editedFromId))
+            }
           />
         )}
         {message.taskId && (
           <Action
             label="查看原任务"
-            onPress={() => router.push(`/tasks/${message.taskId}`)}
+            onPress={() =>
+              router.push(mobilePath("task-detail", message.taskId))
+            }
           />
         )}
         <Action
@@ -98,7 +103,8 @@ export default function MessageDetailScreen() {
               if (app.context().accountId !== scope)
                 throw new Error("会话已变化。");
               await app.openProject(project.id);
-              if (app.getState().accountId === scope) router.push("/");
+              if (app.getState().accountId === scope)
+                router.push(mobilePath("landing"));
             })
           }
         />
@@ -112,7 +118,7 @@ export default function MessageDetailScreen() {
           onSaved={(newId) => {
             setEditing(false);
             if (app.getState().accountId === scope)
-              router.replace(`/messages/${newId}`);
+              router.replace(mobilePath("message-detail", newId));
           }}
         />
       )}

@@ -1,3 +1,4 @@
+> parent: TASK-GOV-V3-G4-MIGRATE-20261111 · owner: WorkBuddy · board: yes
 # UI、动效与持续推进实施计划
 
 > **For agentic workers:** 使用 superpowers:executing-plans 在本任务内逐项执行。保持串行写入，不另起重复任务。每个复选项对应可核查动作，功能状态只写 docs/PROGRESS.md。

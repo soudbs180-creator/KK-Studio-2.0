@@ -1,0 +1,19 @@
+{
+  "integratedCode": "0fac89ea066a6a7b5d60127a4268117cb65d0d36",
+  "sourceCommit": "3227013f341b0e06fe9c57a10d18c90874a9739c",
+  "executableSha256": "de54024bcf52415c12d1aa25acc7728e932c3e2f104df0226f019a1a586d19b0",
+  "windowsBuildIsolation": "Acceptance-only application identifier, separate data root and WebView profile; no change to product identifier",
+  "nativePath": "Settings project folder dialog → Codex CLI project switch → configure_inbound_mcp Tauri command → bundled configuration host → project .codex/config.toml",
+  "actualClient": "Bundled real Codex app-server loaded the trusted project's generated config and called canvas_get_state through the mcpServer/tool/call RPC.",
+  "onlyReadTools": 3,
+  "grantInProcessMemory": true,
+  "checks": [
+    "native settings with bundled sidecar issues and masks an ephemeral grant",
+    "Desktop project switch passed through Tauri and wrote the isolated project config without storing the grant",
+    "real external Codex client listed inspect tools and external MCP SDK read the active project",
+    "UI revoke and re-pair reject the old grant",
+    "Desktop undo through Tauri restored the exact existing config bytes"
+  ],
+  "afterDesktopClose": 0,
+  "dailyConfigAndJournalUnchanged": true
+}

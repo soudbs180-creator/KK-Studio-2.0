@@ -7,9 +7,14 @@ dist
 .DS_Store
 test-results
 *.tsbuildinfo
+*.orig
+*.tmp
+/output/
 src-tauri/target/
 .vite/
 .worktrees/
+/.superpowers/
+/.agents/
 .env
 .env.*
 !.env.example
@@ -26,6 +31,7 @@ src-tauri/target/
 /KK Studio Launcher.exe
 /KK Design Launcher.exe
 /user-data/
+*.bak
 /*.lnk.before-ui-runtime-*.bak
 /start-kk-studio.bat.before-ui-runtime-*.bak
 
@@ -46,3 +52,6 @@ src-tauri/target/
 
 # Generated desktop Agent resources; prepared with production dependencies only.
 /src-tauri/agent-runtime/
+/installed/
+__pycache__/
+*.pyc

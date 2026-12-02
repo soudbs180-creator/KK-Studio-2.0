@@ -1,6 +1,11 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { openWorkspace } from "./helpers";
+import {
+  openConversationOptions,
+  openWorkspace,
+  selectHomeConversation,
+  ensureHomeMore,
+} from "./helpers";
 
 // Account attachments deduplicate by original bytes, so layout needs distinct images.
 const pngFixtures = [
@@ -13,7 +18,7 @@ async function assertFlow(form: Locator) {
   const input = await form.locator("textarea").boundingBox();
   const attachments = await form.locator(".start-attachment-row").boundingBox();
   const actions = await form
-    .locator("[data-node-id='407:29315'], .start-composer-footer")
+    .locator(".composer-toolbar, .start-composer-footer")
     .boundingBox();
   const attachmentGap = (await form.getAttribute("class"))?.includes(
     "chat-composer",
@@ -67,7 +72,7 @@ test("short-screen model menu keeps its scroll position and opens the last actio
     await page.getByRole("button", { name: "打开对话", exact: true }).click();
   await page.getByRole("button", { name: "模型", exact: true }).click();
   const menu = page.getByRole("menu", { name: "选择模型", exact: true });
-  await menu.getByRole("tab", { name: "中转 API", exact: true }).click();
+  await menu.getByRole("tab", { name: "图像生成", exact: true }).click();
   const list = menu.locator(".kk-model-menu-list");
   expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(
     true,
@@ -83,16 +88,18 @@ test("short-screen model menu keeps its scroll position and opens the last actio
   expect(retained).toBeGreaterThan(0);
   await menu.getByRole("button", { name: "模型接入…", exact: true }).click();
   await expect(
-    page.getByRole("dialog", { name: "设置", exact: true }),
+    page.getByRole("region", { name: "设置", exact: true }),
   ).toBeVisible();
 });
 
 test("phone menus leave all composer actions reachable", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await selectHomeConversation(page);
   const form = page.locator(".start-composer");
   await form.locator("textarea").fill("菜单切换保持草稿");
   for (const name of ["模型", "扩展", /^当前模式：/]) {
+    if (name !== "模型") await ensureHomeMore(page);
     const trigger = form.getByRole("button", { name, exact: true });
     await trigger.click();
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
@@ -109,12 +116,15 @@ test("phone menus leave all composer actions reachable", async ({ page }) => {
             const box = el.getBoundingClientRect();
             return {
               name: el.getAttribute("aria-label") || el.textContent,
-              hit: el.contains(
-                document.elementFromPoint(
+              hit: (() => {
+                const target = document.elementFromPoint(
                   box.x + box.width / 2,
                   box.y + box.height / 2,
-                ),
-              ),
+                );
+                return (el as HTMLButtonElement).disabled
+                  ? Boolean(target?.contains(el))
+                  : el.contains(target);
+              })(),
             };
           }),
       );
@@ -122,6 +132,10 @@ test("phone menus leave all composer actions reachable", async ({ page }) => {
     await page.keyboard.press("Escape");
     await expect(trigger).toBeFocused();
   }
+  await page.keyboard.press("Escape");
+  await expect(
+    form.getByRole("button", { name: "更多创作选项", exact: true }),
+  ).toBeFocused();
   await expect(form.locator("textarea")).toHaveValue("菜单切换保持草稿");
 });
 
@@ -140,7 +154,7 @@ test("growing the home input keeps the discovery section below the entire form",
       buffer: pngFixtures[i],
     })),
   );
-  await expect(page.locator(".start-attachment-chip")).toHaveCount(4);
+  await expect(page.getByRole("button", { name: /^移除素材 / })).toHaveCount(4);
   const hero = (await page.locator(".start-hero").boundingBox())!;
   const discovery = (await page.locator(".start-discovery").boundingBox())!;
   expect(discovery.y).toBeGreaterThanOrEqual(hero.y + hero.height + 24);
@@ -167,6 +181,7 @@ for (const [width, height] of [
           await page
             .getByRole("button", { name: "打开对话", exact: true })
             .click();
+        await openConversationOptions(page);
         await page.getByLabel("执行方式").selectOption("direct");
       }
       const form = page.locator(`.${kind}-composer`);
@@ -247,6 +262,7 @@ for (const [width, height] of [
           await page
             .getByRole("button", { name: "打开对话", exact: true })
             .click();
+        await openConversationOptions(page);
         await page.getByLabel("执行方式").selectOption("direct");
       }
       const form = page.locator(`.${kind}-composer`);
@@ -260,7 +276,9 @@ for (const [width, height] of [
       );
       // This lookup deliberately includes the home list before the flow correction.
       const region = page.getByLabel("已添加的参考素材", { exact: true });
-      await expect(region.locator(".start-attachment-chip")).toHaveCount(4);
+      await expect(
+        region.getByRole("button", { name: /^移除素材 / }),
+      ).toHaveCount(4);
       await page.screenshot({
         path: test
           .info()
@@ -274,7 +292,9 @@ for (const [width, height] of [
           exact: true,
         })
         .click();
-      await expect(region.locator(".start-attachment-chip")).toHaveCount(3);
+      await expect(
+        region.getByRole("button", { name: /^移除素材 / }),
+      ).toHaveCount(3);
       await expect(form.locator("textarea")).toHaveValue(
         "保留多行草稿\n".repeat(5),
       );

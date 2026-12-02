@@ -97,6 +97,66 @@ fn snapshot(revision: u64) -> Value {
 }
 
 #[test]
+fn sidebar_preferences_round_trip_and_invalid_updates_preserve_original() {
+    for version in [2, 3] {
+        let root = unique_path(
+            &Path::new(env!("CARGO_MANIFEST_DIR"))
+                .parent()
+                .unwrap()
+                .join(".tmp/task-sidebar-canvas-20261018/sidebar-native"),
+            "fixture",
+        );
+        fs::create_dir_all(&root).unwrap();
+        let repo = SnapshotRepository::new(root.join("creation-v2.json"));
+        let mut value = if version == 3 {
+            crate::native_root_authority::migrated_snapshot(&snapshot(1))
+        } else {
+            snapshot(1)
+        };
+        value["activeProjectId"] = Value::Null;
+        value["projectGroups"] = json!([{"id":"g", "name":"Deleted group", "deletedAt":10}]);
+        value["projects"][0]["trashedAt"] = json!(10);
+        value["sidebarPreferences"] =
+            json!({"sortMode":"priority", "pinnedProjectIds":["p1"], "pinnedGroupIds":["g"]});
+        repo.write(value.clone(), None).unwrap();
+        let original = fs::read(&repo.path).unwrap();
+        assert_eq!(
+            SnapshotRepository::new(repo.path.clone())
+                .read()
+                .unwrap()
+                .snapshot
+                .unwrap(),
+            value
+        );
+        let revision = value["revision"].as_u64().unwrap();
+        for bad in [
+            Value::Null,
+            json!([]),
+            json!({}),
+            json!({"sortMode":"alphabetical", "pinnedProjectIds":["p1"], "pinnedGroupIds":["g"]}),
+            json!({"sortMode":"manual", "pinnedProjectIds":"p1", "pinnedGroupIds":[]}),
+            json!({"sortMode":"manual", "pinnedProjectIds":[], "pinnedGroupIds":[1]}),
+            json!({"sortMode":"manual", "pinnedProjectIds":["p1","p1"], "pinnedGroupIds":[]}),
+            json!({"sortMode":"manual", "pinnedProjectIds":[], "pinnedGroupIds":["g","g"]}),
+            json!({"sortMode":"manual", "pinnedProjectIds":["missing"], "pinnedGroupIds":[]}),
+            json!({"sortMode":"manual", "pinnedProjectIds":[], "pinnedGroupIds":["missing"]}),
+            json!({"sortMode":"manual", "pinnedProjectIds":[], "pinnedGroupIds":[], "futureSetting":true}),
+        ] {
+            let mut invalid = value.clone();
+            invalid["revision"] = json!(revision + 1);
+            invalid["sidebarPreferences"] = bad;
+            assert!(repo.write(invalid, Some(revision)).is_err());
+            assert_eq!(fs::read(&repo.path).unwrap(), original);
+        }
+        let mut stale = value.clone();
+        stale["revision"] = json!(revision + 1);
+        stale["sidebarPreferences"]["sortMode"] = json!("recent");
+        assert!(repo.write(stale, Some(revision - 1)).is_err());
+        assert_eq!(fs::read(&repo.path).unwrap(), original);
+    }
+}
+
+#[test]
 fn archive_receipts_survive_storage_and_bad_identities_never_replace_originals() {
     for version in [2, 3] {
         let f = Fixture::new();
@@ -477,6 +537,40 @@ fn malformed_canvas_main_recovers_from_valid_backup_without_erasing_original() {
             backup
         );
     }
+}
+
+#[test]
+fn comparison_ports_require_matching_canvas_nodes() {
+    let mut value = snapshot(1);
+    let project = &mut value["projects"][0];
+    project["items"].as_array_mut().unwrap().push(json!({
+        "id": "n2", "title": "compare", "description": "", "kind": "text",
+        "plugin": {"type": "kk-canvas:image-compare"}
+    }));
+    project["canvas"] = json!({
+        "version": 1,
+        "positions": {"n1": {"x": 0, "y": 0}, "n2": {"x": 1, "y": 1}},
+        "edges": [{"id": "e1", "source": "n1", "target": "n2", "compareInput": "A"}],
+        "viewport": {"x": 0, "y": 0, "scale": 1}
+    });
+    validate_snapshot_value(&value).unwrap();
+
+    let mut wrong_target = value.clone();
+    wrong_target["projects"][0]["items"][1]
+        .as_object_mut()
+        .unwrap()
+        .remove("plugin");
+    assert!(validate_snapshot_value(&wrong_target)
+        .unwrap_err()
+        .contains("compareInput"));
+
+    value["projects"][0]["canvas"]["edges"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("compareInput");
+    assert!(validate_snapshot_value(&value)
+        .unwrap_err()
+        .contains("compareInput"));
 }
 
 #[test]

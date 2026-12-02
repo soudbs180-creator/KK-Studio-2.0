@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import test from "node:test";
 import {
   inspectDesktopDependencies,
@@ -27,7 +27,7 @@ function fixture(t: { after: (cleanup: () => void) => void }) {
     "src-tauri",
     "target",
     "release",
-    "kk-studio.exe",
+    "kk-design.exe",
   );
   fs.mkdirSync(path.dirname(source), { recursive: true });
   fs.mkdirSync(path.dirname(executable), { recursive: true });
@@ -75,6 +75,73 @@ function fixture(t: { after: (cleanup: () => void) => void }) {
   return { root, source, executable };
 }
 
+// Windows entry diagnostics are printed for the console log, but the CI
+// artifact only uploads test-results/. Persisting the same payload there keeps
+// a hosted failure classifiable after the console log is gone, which is what
+// previously left TASK-WINDOWS-ENTRY-RECOVERY-003 without a root cause.
+function persistDiagnostic(diagnostic: string) {
+  // One file per test process: parallel workers appending to a shared
+  // windows-entry.jsonl can interleave and corrupt the JSONL evidence.
+  const target = path.join(
+    process.cwd(),
+    "test-results",
+    `windows-entry-${process.pid}.jsonl`,
+  );
+  try {
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.appendFileSync(target, `${diagnostic}\n`, "utf8");
+  } catch (error) {
+    // Evidence capture must never decide the test outcome, but a silent
+    // failure leaves a hosted run without the artifact it relies on.
+    console.warn(
+      `Windows entry diagnostics could not be persisted: ${String(error)}`,
+    );
+  }
+}
+
+// Requesting piped stdio makes spawnSync fail outright with EBUSY (errno
+// -4082, pid 0) on Windows hosts that refuse anonymous pipe creation, which
+// made this fixture fail before it could exercise anything. Redirecting the
+// child straight into real files keeps every observable the assertions rely on
+// (exit status, error code, timeout, captured output) without that dependency.
+function spawnSyncCaptured(
+  command: string,
+  args: readonly string[],
+  options: {
+    cwd?: string;
+    windowsHide?: boolean;
+    input?: string;
+    timeout?: number;
+  },
+  captureDirectory: string,
+) {
+  fs.mkdirSync(captureDirectory, { recursive: true });
+  const stdinPath = path.join(captureDirectory, "stdin.log");
+  const stdoutPath = path.join(captureDirectory, "stdout.log");
+  const stderrPath = path.join(captureDirectory, "stderr.log");
+  fs.writeFileSync(stdinPath, options.input ?? "", "utf8");
+  const handles = [
+    fs.openSync(stdinPath, "r"),
+    fs.openSync(stdoutPath, "w"),
+    fs.openSync(stderrPath, "w"),
+  ];
+  try {
+    const result = spawnSync(command, args, {
+      cwd: options.cwd,
+      windowsHide: options.windowsHide,
+      timeout: options.timeout,
+      stdio: handles,
+    });
+    return {
+      ...result,
+      stdout: fs.readFileSync(stdoutPath, "utf8"),
+      stderr: fs.readFileSync(stderrPath, "utf8"),
+    };
+  } finally {
+    for (const handle of handles) fs.closeSync(handle);
+  }
+}
+
 function processDiagnostic(
   phase: string,
   result: ReturnType<typeof spawnSync>,
@@ -113,6 +180,7 @@ function processDiagnostic(
       : null,
   });
   console.log(`Windows entry fixture: ${diagnostic}`);
+  persistDiagnostic(diagnostic);
   return diagnostic;
 }
 
@@ -181,6 +249,52 @@ test("current desktop release launches without another rebuild", (t) => {
   });
   assert.equal(launched, executable);
   assert.equal(result.rebuilt, false);
+});
+
+test("desktop receipts expire when only the displayed Git provenance changes", (t) => {
+  const { root } = fixture(t);
+  const git = (...args: string[]) =>
+    execFileSync(
+      "git",
+      [
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        ...args,
+      ],
+      { cwd: root, windowsHide: true },
+    );
+  git("init", "-q");
+  fs.writeFileSync(
+    path.join(root, ".gitignore"),
+    "node_modules/\nsrc-tauri/target/\n",
+  );
+  git("add", ".");
+  git("commit", "-qm", "fixture");
+  writeDesktopReleaseReceipt(root);
+  assert.equal(inspectDesktopRelease(root).reason, "current");
+
+  const inputs = fingerprintDesktopInputs(root);
+  git("commit", "--allow-empty", "-qm", "metadata only");
+  assert.equal(fingerprintDesktopInputs(root), inputs);
+  assert.equal(inspectDesktopRelease(root).reason, "unverified");
+
+  writeDesktopReleaseReceipt(root);
+  fs.writeFileSync(path.join(root, "readme.txt"), "local edit");
+  assert.equal(inspectDesktopRelease(root).reason, "unverified");
+
+  assert.throws(
+    () =>
+      runDesktopRelease(root, {
+        buildRelease: () => {
+          git("add", "readme.txt");
+          git("commit", "-qm", "concurrent metadata change");
+        },
+        launchRelease: () => assert.fail("unverified build must not launch"),
+      }),
+    /provenance changed during the build/,
+  );
 });
 
 test("desktop launch rebuilds when input content changes without a newer mtime", (t) => {
@@ -327,6 +441,80 @@ test("desktop release fingerprint changes when a tracked input changes", (t) => 
   const original = fingerprintDesktopInputs(root);
   fs.writeFileSync(source, "another source");
   assert.notEqual(fingerprintDesktopInputs(root), original);
+});
+
+test("contract source and manifests invalidate desktop releases without hashing installs", (t) => {
+  const { root } = fixture(t);
+  const contracts = path.join(root, "packages", "creation-contracts");
+  fs.mkdirSync(contracts, { recursive: true });
+  for (const [name, initial, changed] of [
+    ["MODULE.md", "# Contracts", "# Updated public interfaces"],
+    [
+      "capability.ts",
+      "export type Capability = string",
+      "export type Capability = number",
+    ],
+    [
+      "package.json",
+      '{"dependencies":{"semver":"7.8.5"}}',
+      '{"dependencies":{"semver":"7.8.6"}}',
+    ],
+    ["package-lock.json", "{}", '{"lockfileVersion":3}'],
+    ["plugin-manifest.schema.json", "{}", '{"type":"object"}'],
+    ["tsconfig.json", "{}", '{"compilerOptions":{"strict":true}}'],
+  ]) {
+    const file = path.join(contracts, name);
+    fs.writeFileSync(file, initial);
+    const before = fingerprintDesktopInputs(root);
+    fs.writeFileSync(file, changed);
+    assert.notEqual(fingerprintDesktopInputs(root), before, name);
+  }
+  const before = fingerprintDesktopInputs(root);
+  fs.mkdirSync(path.join(contracts, "node_modules"));
+  fs.writeFileSync(
+    path.join(contracts, "node_modules", "install.txt"),
+    "local install",
+  );
+  fs.writeFileSync(path.join(contracts, "debug.log"), "local log");
+  assert.equal(fingerprintDesktopInputs(root), before);
+  const added = path.join(contracts, "ports.ts");
+  fs.writeFileSync(added, "export type Port = string");
+  assert.notEqual(fingerprintDesktopInputs(root), before);
+  fs.rmSync(added);
+  assert.equal(fingerprintDesktopInputs(root), before);
+});
+
+test("desktop receipts expire when a bundled catalog changes", (t) => {
+  const { root } = fixture(t);
+  for (const name of [
+    "local-model-packages.json",
+    "modules.json",
+    "oss-attributions.json",
+  ]) {
+    const input = path.join(root, "config", name);
+    fs.writeFileSync(input, "{}");
+    writeDesktopReleaseReceipt(root);
+    assert.equal(inspectDesktopRelease(root).reason, "current");
+    const originalTime = fs.statSync(input);
+    fs.writeFileSync(input, '{"updated":true}');
+    fs.utimesSync(input, originalTime.atime, originalTime.mtime);
+    assert.equal(inspectDesktopRelease(root).reason, "unverified", name);
+  }
+});
+
+test("desktop release identity rejects linked contract sources", (t) => {
+  const { root } = fixture(t);
+  const contracts = path.join(root, "packages", "creation-contracts");
+  fs.mkdirSync(contracts, { recursive: true });
+  fs.symlinkSync(
+    path.join(root, "src"),
+    path.join(contracts, "linked.ts"),
+    "junction",
+  );
+  assert.throws(
+    () => fingerprintDesktopInputs(root),
+    /cannot be verified through a symbolic link/,
+  );
 });
 
 test("desktop release fingerprint ignores package scripts but tracks runtime metadata", (t) => {
@@ -530,6 +718,7 @@ test("desktop launch accepts node_modules aligned with the lockfile", (t) => {
 
 for (const input of [
   "dist/index.css",
+  "design/kk-design.pen",
   "vendor/canvas-agent/src/index.ts",
   "vendor/canvas-agent/agent-instructions.md",
   "scripts/agent/desktop-entry.mjs",
@@ -560,7 +749,7 @@ test(
     const { root, executable } = fixture(t);
     const checkerReceipt = path.join(root, "freshness-checked.txt");
     const compiler = path.join(
-      process.env.WINDIR ?? "C:\\Windows",
+      process.env.WINDIR ?? "C:/Windows",
       "Microsoft.NET",
       "Framework64",
       "v4.0.30319",
@@ -578,10 +767,12 @@ test(
       stub,
     ];
     const compilationStartedAt = performance.now();
-    const compiled = spawnSync(compiler, compilerArguments, {
-      windowsHide: true,
-      encoding: "utf8",
-    });
+    const compiled = spawnSyncCaptured(
+      compiler,
+      compilerArguments,
+      { windowsHide: true },
+      path.join(root, "captures", "compile"),
+    );
     const compilationDiagnostic = processDiagnostic(
       "compile-existing-executable",
       compiled,
@@ -607,13 +798,17 @@ test(
     const launcherCommand = process.env.ComSpec ?? "cmd.exe";
     const launcherArguments = ["/d", "/c", "start-kk-studio.bat"];
     const launchStartedAt = performance.now();
-    const started = spawnSync(launcherCommand, launcherArguments, {
-      cwd: root,
-      windowsHide: true,
-      encoding: "utf8",
-      input: "\r\n",
-      timeout: 10000,
-    });
+    const started = spawnSyncCaptured(
+      launcherCommand,
+      launcherArguments,
+      {
+        cwd: root,
+        windowsHide: true,
+        input: "\r\n",
+        timeout: 10000,
+      },
+      path.join(root, "captures", "freshness-success"),
+    );
     const launchDiagnostic = processDiagnostic(
       "freshness-success",
       started,
@@ -642,13 +837,17 @@ test(
       'import fs from "node:fs"; fs.writeFileSync("freshness-checked.txt", JSON.stringify({phase:"freshness-rejected",node:process.execPath,version:process.version})); process.exitCode = 23;',
     );
     const rejectionStartedAt = performance.now();
-    const failed = spawnSync(launcherCommand, launcherArguments, {
-      cwd: root,
-      windowsHide: true,
-      encoding: "utf8",
-      input: "\r\n",
-      timeout: 10000,
-    });
+    const failed = spawnSyncCaptured(
+      launcherCommand,
+      launcherArguments,
+      {
+        cwd: root,
+        windowsHide: true,
+        input: "\r\n",
+        timeout: 10000,
+      },
+      path.join(root, "captures", "freshness-rejected"),
+    );
     const rejectionDiagnostic = processDiagnostic(
       "freshness-rejected",
       failed,

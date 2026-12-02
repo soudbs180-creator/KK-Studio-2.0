@@ -1,3 +1,4 @@
+import { openOfficialApi, expandProviderAdvanced } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 import { DEFAULT_MODEL_PROVIDER } from "../../src/domain/modelProvider";
 import { credentialId } from "../../src/features/creation/providerCredentials";
@@ -123,9 +124,7 @@ async function openApi(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
   return page.getByRole("region", { name: "官方 API Key 配置" });
 }
 
@@ -166,6 +165,7 @@ test("ordinary API native conflict does not replace the existing key or publish 
     "placeholder",
     "已配置；重新输入可替换",
   );
+  await expandProviderAdvanced(profile);
   await profile
     .getByLabel("模型名称", { exact: true })
     .fill("synthetic-image-model");

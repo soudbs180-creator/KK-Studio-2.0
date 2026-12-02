@@ -328,7 +328,7 @@ test("delivery CLI binds a new package to the changed task and rejects stale bas
         encoding: "utf8",
         stdio: ["ignore", "pipe", "pipe"],
       }).trim();
-    const write = (file: string, body: string) => {
+    const write = (file: string, body: string | Buffer) => {
       fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
       fs.writeFileSync(path.join(repo, file), body);
     };
@@ -347,6 +347,8 @@ test("delivery CLI binds a new package to the changed task and rejects stale bas
     git("config", "user.email", "test@example.invalid");
     git("config", "user.name", "Delivery Test");
     for (const file of manifest) write(file, "historical record\n");
+    const draft = "docs/changes/2026-09-19-draft/";
+    write(draft + "intent.md", "intent only\n");
     write("docs/PROGRESS.md", "base\n");
     write("docs/governance/task-ledger.json", "[]\n");
     const base = commit();
@@ -370,12 +372,226 @@ test("delivery CLI binds a new package to the changed task and rejects stale bas
     assert.match(historical.stderr, /historical packages cannot/);
     for (const file of manifest)
       write(file.replace(change, current), "current record\n");
+    const roundFile = current + "acceptance/round-1.json";
+    const evidenceFile = current + "acceptance/round-1/run.log";
+    const liveCase = {
+      id: "validate-delivery",
+      platform: "cli",
+      entryPoint: "node scripts/check-delivery.mjs --base <base SHA>",
+      action: "Run the delivery CLI against a complete committed package.",
+      expected: "The CLI prints zero violations and exits with code 0.",
+      observed: "The CLI printed zero violations and exited with code 0.",
+      status: "pass",
+      requiredEvidence: ["runtime-log"],
+      evidence: [{ type: "runtime-log", file: "run.log" }],
+    };
+    const writeRound = (file: string, round: number, cases = [liveCase]) =>
+      write(file, JSON.stringify({ round, cases }));
+    const noContractHead = commit();
+    const noContract = run(base, noContractHead);
+    assert.notEqual(noContract.status, 0);
+    assert.match(noContract.stderr, /expected consecutive round-N\.json/);
+
+    for (const entryPoint of [
+      "npm test",
+      "npm run typecheck",
+      "npm run lint",
+      "npm run governance:check",
+      "npm run index:check",
+      "npm --silent run typecheck",
+      "CI workflow quality",
+      "gh run view 123456 --json conclusion",
+      "gh api repos/kkstudio/kkstudio/actions/runs/123456 --jq .conclusion",
+      "gh workflow view quality",
+      "curl https://api.github.com/repos/kkstudio/kkstudio/check-runs",
+    ]) {
+      writeRound(roundFile, 1, [{ ...liveCase, entryPoint }]);
+      const gateAsAcceptance = run(base, commit());
+      assert.notEqual(gateAsAcceptance.status, 0);
+      assert.match(gateAsAcceptance.stderr, /gates are auxiliary only/);
+      git("reset", "--hard", noContractHead);
+    }
+
+    const mobileCase = {
+      ...liveCase,
+      id: "observe-mobile-view",
+      platform: "mobile",
+      device: { model: "Pixel 7 emulator", os: "Android 15" },
+      entryPoint: "Playwright Chromium Pixel 7 emulation",
+      requiredEvidence: ["screenshot"],
+      evidence: [{ type: "screenshot", file: "pixel.png" }],
+    };
+    writeRound(roundFile, 1, [mobileCase]);
+    const emulatedMobile = run(base, commit());
+    assert.notEqual(emulatedMobile.status, 0);
+    assert.match(
+      emulatedMobile.stderr,
+      /mobile acceptance requires a physical device/,
+    );
+    git("reset", "--hard", noContractHead);
+
+    writeRound(roundFile, 1, [
+      { ...liveCase, requiredEvidence: ["runtime-log", "screenshot"] },
+    ]);
+    write(evidenceFile, "Delivery: 8 files; 0 violations.\n");
+    const incomplete = run(base, commit());
+    assert.notEqual(incomplete.status, 0);
+    assert.match(
+      incomplete.stderr,
+      /uncertain; missing valid evidence: screenshot/,
+    );
+    git("reset", "--hard", noContractHead);
+
+    writeRound(roundFile, 1);
+    write(evidenceFile, "> kk-studio@2.1.66 test\nTAP version 13\n");
+    const mislabeled = run(base, commit());
+    assert.notEqual(mislabeled.status, 0);
+    assert.match(
+      mislabeled.stderr,
+      /uncertain; missing valid evidence: runtime-log/,
+    );
+
+    git("reset", "--hard", noContractHead);
+    writeRound(roundFile, 1);
+    write(evidenceFile, '{"conclusion":"success"}\n');
+    const ciSummary = run(base, commit());
+    assert.notEqual(ciSummary.status, 0);
+    assert.match(
+      ciSummary.stderr,
+      /uncertain; missing valid evidence: runtime-log/,
+    );
+    git("reset", "--hard", noContractHead);
+
+    const physicalCase = {
+      ...mobileCase,
+      entryPoint:
+        "Safari on a physical iPhone 15 at the default phone viewport",
+      device: { model: "iPhone 15", os: "iOS 18" },
+    };
+    const npmDeliveryCase = {
+      ...liveCase,
+      entryPoint: "npm run delivery:check -- --base <base SHA>",
+    };
+    writeRound(roundFile, 1, [npmDeliveryCase, physicalCase]);
+    write(
+      current + "acceptance/round-1/pixel.png",
+      Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a73sAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    );
+    write(evidenceFile, "Delivery: 8 files; 0 violations.\n");
     const head = commit();
     const accepted = run(base, head);
     assert.equal(accepted.status, 0, accepted.stderr);
     const wrongBranch = run(base, head, "codex/TASK-OTHER");
     assert.notEqual(wrongBranch.status, 0);
     assert.match(wrongBranch.stderr, /bound.*task-ledger.*branch/);
+
+    const followup = "docs/changes/2026-09-21-followup/";
+    for (const file of manifest)
+      write(file.replace(change, followup), "follow-up record\n");
+    write("docs/PROGRESS.md", "follow-up\n");
+    write(
+      "docs/governance/task-ledger.json",
+      JSON.stringify([
+        {
+          id: "TASK-TEST-003",
+          branch: "codex/TASK-TEST-002",
+          evidence: [followup + "verification.md"],
+        },
+      ]),
+    );
+    writeRound(current + "acceptance/round-2.json", 2);
+    write(
+      current + "acceptance/round-2/run.log",
+      "Delivery rerun: 0 violations.\n",
+    );
+    writeRound(followup + "acceptance/round-1.json", 1);
+    write(
+      followup + "acceptance/round-1/run.log",
+      "Delivery follow-up: 0 violations.\n",
+    );
+    const appended = commit();
+    const appendedResult = run(head, appended);
+    assert.equal(appendedResult.status, 0, appendedResult.stderr);
+
+    write(draft + "intent.md", "updated intent only\n");
+    const planningOnly = run(head, commit());
+    assert.equal(planningOnly.status, 0, planningOnly.stderr);
+    git("reset", "--hard", appended);
+
+    write(
+      draft + "verification.md",
+      "first verification of an existing draft\n",
+    );
+    const newlyVerifiedDraft = run(head, commit());
+    assert.notEqual(newlyVerifiedDraft.status, 0);
+    assert.match(
+      newlyVerifiedDraft.stderr,
+      /2026-09-19-draft\/acceptance: expected consecutive round-N\.json/,
+    );
+    git("reset", "--hard", appended);
+
+    writeRound(change + "acceptance/round-1.json", 1);
+    const backfill = run(head, commit());
+    assert.notEqual(backfill.status, 0);
+    assert.match(
+      backfill.stderr,
+      /legacy verification packages cannot be backfilled/,
+    );
+    git("reset", "--hard", appended);
+
+    write(current + "acceptance/round-1/added-later.log", "Late proof.\n");
+    const addedLate = run(head, commit());
+    assert.notEqual(addedLate.status, 0);
+    assert.match(
+      addedLate.stderr,
+      /added-later\.log: submitted round evidence is immutable/,
+    );
+    git("reset", "--hard", appended);
+
+    writeRound(roundFile, 1, [{ ...liveCase, observed: "Different answer." }]);
+    write(evidenceFile, "Edited in place.\n");
+    const rewrittenHead = commit();
+    const rewrite = run(head, rewrittenHead);
+    assert.notEqual(rewrite.status, 0);
+    assert.match(
+      rewrite.stderr,
+      /round-1\.json: submitted round evidence is immutable/,
+    );
+    assert.match(
+      rewrite.stderr,
+      /run\.log: submitted round evidence is immutable/,
+    );
+    const samePr = run(base, rewrittenHead);
+    assert.notEqual(samePr.status, 0);
+    assert.match(
+      samePr.stderr,
+      /round-1\.json: submitted round evidence is immutable/,
+    );
+    git("reset", "--hard", head);
+
+    writeRound(roundFile, 1, [
+      { ...liveCase, observed: "Temporarily edited." },
+    ]);
+    commit();
+    git("checkout", head, "--", roundFile);
+    git(
+      "checkout",
+      appended,
+      "--",
+      followup,
+      "docs/PROGRESS.md",
+      "docs/governance/task-ledger.json",
+    );
+    const restoredRound = run(head, commit());
+    assert.notEqual(restoredRound.status, 0);
+    assert.match(
+      restoredRound.stderr,
+      /round-1\.json: submitted round evidence is immutable/,
+    );
+    git("reset", "--hard", head);
     write("docs/governance/task-ledger.json", "null\n");
     const invalid = run(base, commit());
     assert.notEqual(invalid.status, 0);

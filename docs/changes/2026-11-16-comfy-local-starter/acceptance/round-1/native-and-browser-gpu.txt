@@ -1,0 +1,61 @@
+{
+  "originalParameterRuntime": {
+    "result": "PASS",
+    "projectId": "project-mw0p0eel-u90rdlte",
+    "runtime": "Tauri release",
+    "endpoint": "http://127.0.0.1:8188",
+    "originalPort": 18188,
+    "nativeGraphNodes": 7,
+    "restoredPrompt": "a blue frosted glass sphere on a warm wooden desk, studio photography",
+    "archivedOutputs": 1,
+    "reloadedOutputs": 1,
+    "source": "native-parameters4.log with reload-library followup",
+    "exeSha256": "1287d40eaaa0189819b0b23f8e7ec5747717c1aa453df6624022c59e68dc04d8",
+    "externalComfyUnaffected": true
+  },
+  "newGpuRuntime": {
+    "engine": "0.34.1",
+    "pytorch": "2.14.0+cu130",
+    "device": "cuda:0 NVIDIA GeForce RTX 5080 : cudaMallocAsync",
+    "checkpoint": "v1-5-pruned-emaonly.safetensors",
+    "endpoint": "http://127.0.0.1:8188"
+  },
+  "windowsNative": {
+    "source": "71c9d34c3618e8d971753e55ba33003fd7093495",
+    "exeSha256": "c1a1947e609fa9b45f3cba5e609dce22b945b84ef15d307d513960470156fd0d",
+    "launches": 2,
+    "acceptedAsset": {
+      "projectId": "project-mwzvk16k-8n3dsqsu",
+      "assetId": "asset-0f3b6e88f8d4e095f38a9277",
+      "sha256": "0f3b6e88f8d4e095f38a927754e53d6b0264f159f94f8031813f9f9b96ec3e28",
+      "bytes": 336605,
+      "dimensions": [
+        512,
+        512
+      ],
+      "realOutput": true,
+      "stableEdge": true,
+      "unchangedOnReopen": true
+    },
+    "reportSha256": "1ff04449ddd9291c731d2fea6053502b8828e9aed689d9f777a5ac194bcb59be",
+    "normalExits": 2
+  },
+  "browser": {
+    "source": "fe02eaed9914613753d9957d817c9b8b5c4051cf",
+    "run": "b36d47b6-883d-4783-84a5-b49d558bd5e0",
+    "reportSha256": "fd7cdc5970dbc76e0302800ed86709da195a2ba3a69a2c24069b3b103ddcfe76",
+    "observed": {
+      "boundary": "local workflow setup, real ComfyUI inference and canvas archive through the desktop port harness",
+      "outputId": "comfy-output-d0c684c94236d90d9fa8d32c",
+      "assetId": "asset-c5892346cfd73f44e04e8353",
+      "edges": [
+        {
+          "id": "connector-comfy-output-d0c684c94236d90d9fa8d32c",
+          "source": "comfy-card",
+          "target": "comfy-output-d0c684c94236d90d9fa8d32c",
+          "kind": "result"
+        }
+      ]
+    }
+  }
+}

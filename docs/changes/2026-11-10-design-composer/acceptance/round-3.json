@@ -1,0 +1,28 @@
+{
+  "round": 3,
+  "cases": [
+    {
+      "id": "composition-real-codex-chat-writeback-after-streamed-revisions",
+      "platform": "desktop",
+      "entryPoint": "Windows 桌面聊天、真实 Codex app-server、现有画布审批和项目库",
+      "action": "先用本机 GPU Provider 生成并归档无字底图。隔离项目中由真实 Codex 在聊天中生成标题并读取修订、提交配置好的合成命令。通过现有审批后，结束回合并冷启动桌面重新打开项目。",
+      "expected": "聊天文本流改变存储修订时，稳定的画布修订允许当前命令写入，真实并发编辑仍触发修订冲突。OCR 读回合成文字，持久化 PNG 在重开后保持同一哈希。",
+      "observed": "两次真实 Codex 均生成「蓝瓷雅韵」，按原有审批实际写入一个 760×460 节点。完整回合使用画布修订 7，审批时存储修订 31，正常结束。冷启动后项目库读回同一 PNG，SHA-256 一致。回归测试同时覆盖过期的真实画布编辑。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log",
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "real-codex-desktop-turn.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "cold-reopened-result.jpg"
+        }
+      ]
+    }
+  ]
+}

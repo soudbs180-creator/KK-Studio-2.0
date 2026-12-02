@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { Asset } from "../../domain/assets";
-import { loadStoredAsset } from "../../features/creation/assetRepository";
+import { loadStoredAsset } from "../../features/creation/index.ts";
 
-export default function useAssetDetail() {
+export default function useAssetDetail(initialAsset?: Asset) {
   const [detail, setDetail] = useState<Asset | null>(null);
   const detailRequest = useRef(0);
   const opener = useRef<HTMLElement | null>(null);
@@ -36,7 +36,7 @@ export default function useAssetDetail() {
       });
   }
   async function openDetail(asset: Asset): Promise<void> {
-    if (!detail) {
+    if (detail?.id !== asset.id) {
       opener.current =
         document.activeElement instanceof HTMLElement
           ? document.activeElement
@@ -45,13 +45,17 @@ export default function useAssetDetail() {
         opener.current?.getAttribute("data-asset-key") ?? null;
     }
     const request = ++detailRequest.current;
-    setDetail(asset.sha256 ? { ...asset, src: undefined } : asset);
+    setDetail(
+      asset.sha256 || asset.storedAssetId
+        ? { ...asset, src: undefined }
+        : asset,
+    );
     setDetailError("");
     setDetailLoading(false);
-    if (asset.sha256) {
+    if (asset.sha256 || asset.storedAssetId) {
       setDetailLoading(true);
       try {
-        const original = await loadStoredAsset(asset.id);
+        const original = await loadStoredAsset(asset.storedAssetId ?? asset.id);
         if (!original) throw new Error("missing");
         if (detailRequest.current === request)
           setDetail({ ...asset, src: original.preview });
@@ -65,5 +69,9 @@ export default function useAssetDetail() {
       }
     }
   }
+  const openInitial = useRef(openDetail);
+  useEffect(() => {
+    if (initialAsset) void openInitial.current(initialAsset);
+  }, [initialAsset]);
   return { detail, detailLoading, detailError, openDetail, closeDetail };
 }

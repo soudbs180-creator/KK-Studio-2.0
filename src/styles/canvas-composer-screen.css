@@ -1,23 +1,34 @@
-/* The same node-owned editor stays in the canvas inert boundary on phones. */
+/* Pen cmpf_1 / cmpf_2h: keep the node-owned editor outside the zoomed stage. */
 .canvas-composer-screen.creation-composer {
-  position: fixed;
-  inset: auto auto
-    calc(
-      var(--kk-canvas-screen-editor-bottom) + env(safe-area-inset-bottom, 0px)
+  --canvas-expanded-text-height: calc(8 * var(--kk-line-body));
+  position: absolute;
+  inset: var(--canvas-screen-anchor-top, auto) auto
+    var(
+      --canvas-screen-anchor-bottom,
+      calc(
+        var(--kk-canvas-screen-editor-bottom) + env(safe-area-inset-bottom, 0px)
+      )
     )
-    50%;
+    var(
+      --canvas-screen-anchor-center,
+      calc(var(--canvas-usable-width, 100%) / 2)
+    );
   width: min(
     var(--kk-canvas-screen-editor-width),
-    calc(100vw - 2 * var(--kk-space-4))
+    calc(var(--canvas-usable-width, 100%) - 2 * var(--kk-workspace-gap))
   );
   height: auto;
-  max-height: var(--kk-canvas-screen-editor-max-height);
+  min-height: var(--kk-canvas-screen-editor-min-height);
+  max-height: min(
+    var(--kk-canvas-screen-editor-max-height),
+    var(--canvas-screen-available-height, 100dvh)
+  );
   transform: translateX(-50%);
   animation-name: backdrop-enter;
-  padding: var(--kk-space-4);
+  padding: var(--kk-space-3);
   display: flex;
   flex-direction: column;
-  gap: var(--kk-space-3);
+  gap: var(--kk-canvas-empty-gap);
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: auto;
@@ -32,15 +43,41 @@
 .canvas-composer-screen.expanded:has(.reference-slots) textarea {
   position: static;
   width: 100%;
-  height: calc(4 * var(--kk-line-body));
-  min-height: calc(4 * var(--kk-line-body));
+  height: var(--kk-canvas-screen-editor-text-height);
+  min-height: var(--kk-canvas-screen-editor-text-height);
   font-size: var(--kk-font-body);
   line-height: var(--kk-line-body);
   flex-shrink: 0;
+  /* Auto-fit reads scrollHeight immediately after resetting the input height. */
+  transition: none;
 }
-.canvas-composer-screen.expanded textarea,
-.canvas-composer-screen.expanded:has(.reference-slots) textarea {
-  height: calc(8 * var(--kk-line-body));
+.reference-composer.canvas-composer-screen.expanded .composer-textarea {
+  /* Keep room for the controls when the selected card is close to a viewport edge. */
+  min-height: clamp(
+    var(--kk-canvas-screen-editor-text-height),
+    calc(
+      min(
+          var(--canvas-screen-available-height, 100dvh),
+          var(--kk-canvas-screen-editor-max-height)
+        ) -
+        var(--kk-canvas-screen-editor-min-height) +
+        var(--kk-canvas-screen-editor-text-height)
+    ),
+    var(--canvas-expanded-text-height)
+  );
+}
+.canvas-composer-screen.video-composer .tokenized-composer-wrapper {
+  min-height: var(--kk-canvas-screen-editor-text-height);
+  overflow-y: auto;
+}
+.canvas-composer-screen.video-composer.expanded .tokenized-composer-wrapper {
+  flex-basis: var(--canvas-expanded-text-height);
+}
+.canvas-composer-screen.video-composer.expanded
+  .tokenized-composer-wrapper
+  .composer-textarea {
+  min-height: 100%;
+  max-height: 100%;
 }
 .canvas-composer-screen .creation-controls {
   position: static;
@@ -76,12 +113,20 @@
 }
 /* Menus stay in this scrolling shell so their actions cannot be clipped. */
 .canvas-composer-screen
-  .control-anchor:has(.kk-model-menu, .node-popover, .generation-count-panel) {
+  .control-anchor:has(
+    .kk-model-menu,
+    .node-popover,
+    .generation-count-panel,
+    .director-console
+  ) {
   flex-basis: 100%;
 }
 .canvas-composer-screen .kk-model-menu,
 .canvas-composer-screen .node-popover,
-.canvas-composer-screen .generation-count-panel {
+.canvas-composer-screen .generation-count-panel,
+.canvas-composer-screen
+  .control-anchor
+  > .director-console:not([data-embedded]) {
   position: static;
   width: 100%;
   transform: none;

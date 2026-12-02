@@ -1,0 +1,41 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "local-guards-production-test-evidence",
+      "platform": "cli",
+      "entryPoint": "原历史代码的 Playwright runner、JSON reporter 和证据目录分配",
+      "action": "执行真实 runner 的普通失败、受控取消、reporter 写失败及污染用例，复核旧文件哈希。",
+      "expected": "明确退出失败或中断，新运行隔离，旧 receipt、PNG 和 report 保持原样。",
+      "observed": "原证据模块各场景均通过，包括实际 reporter 写失败和取消。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-source-local-guards-replay.txt"
+        }
+      ]
+    },
+    {
+      "id": "local-guards-worktree-and-credential-boundaries",
+      "platform": "cli",
+      "entryPoint": "原历史代码的 Git 创建准入 CLI 与合成内存凭据 Host",
+      "action": "在隔离 Git 目录运行不可登记、越界和预算复用，另用内存凭据运行持久失败与逆序写回。",
+      "expected": "准入失败拒绝执行，合法分支保留复用。失败轮换保留旧值，迟到值按真实提交顺序。",
+      "observed": "六文件共 54 项全部通过，记录隔离 Git 和合成凭据的异常路径。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-source-local-guards-replay.txt"
+        }
+      ]
+    }
+  ]
+}

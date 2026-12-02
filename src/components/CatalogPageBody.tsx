@@ -1,8 +1,10 @@
+import ProjectWebdavActions from "./ProjectWebdavActions";
 import ProjectLibraryContent from "./ProjectLibraryContent";
-import type { ProjectLibraryActions } from "../features/projects/projectLifecycle";
-import type { CreationProject } from "../features/creation/model";
+import ProjectTrashList from "./ProjectTrashList";
+import type { ProjectLibraryActions } from "../features/projects/index.ts";
+import type { CreationProject } from "../features/creation/index.ts";
 import WorkflowCard from "./WorkflowCard";
-import type { WorkflowRecord } from "../features/comfyui/workflowRegistry";
+import type { WorkflowRecord } from "../features/comfyui/index.ts";
 import type { PageTemplateKey } from "../domain/pageTemplates";
 
 type Skill = readonly [string, string, string];
@@ -11,6 +13,8 @@ type Workflow = readonly [string, string, string, string];
 export default function CatalogPageBody({
   view,
   template,
+  projectTabPanel,
+  localProjectSearch = "",
   search,
   skills,
   workflows,
@@ -20,6 +24,10 @@ export default function CatalogPageBody({
   onSelect,
   projects = [],
   projectActions,
+  localWorkspaces = [],
+  onOpenLocalWorkspace,
+  localWorkspacesBusy = false,
+  localWorkspacesError = "",
   localWorkflows = [],
   onOpenWorkflow,
   onExportWorkflow,
@@ -28,6 +36,8 @@ export default function CatalogPageBody({
 }: {
   view: "projects" | "skills" | "comfyui";
   template: PageTemplateKey;
+  projectTabPanel?: { id: string; labelledBy: string };
+  localProjectSearch?: string;
   search: string;
   skills: readonly Skill[];
   workflows: readonly Workflow[];
@@ -37,6 +47,18 @@ export default function CatalogPageBody({
   onSelect: (label: string) => void;
   projects?: CreationProject[];
   projectActions?: ProjectLibraryActions;
+  localWorkspaces?: Array<{
+    name: string;
+    path: string;
+    updatedAt?: number;
+    cover?: string;
+  }>;
+  onOpenLocalWorkspace?: (
+    mode?: "directory" | "archive" | "known",
+    knownPath?: string,
+  ) => void;
+  localWorkspacesBusy?: boolean;
+  localWorkspacesError?: string;
   localWorkflows?: readonly WorkflowRecord[];
   onOpenWorkflow?: (workflow: WorkflowRecord) => void;
   onExportWorkflow?: (workflow: WorkflowRecord) => void;
@@ -44,29 +66,34 @@ export default function CatalogPageBody({
   onRunWorkflow?: (workflow: WorkflowRecord) => void;
 }) {
   if (view === "projects") {
-    if (tab === "共享项目") {
-      return (
-        <div
-          className="catalog-empty"
-          data-template-body={template}
-          role="status"
-        >
-          <span className="catalog-empty-mark" aria-hidden="true">
-            ⌁
-          </span>
-          <p>共享项目服务尚未接入，请先使用本地项目。</p>
-        </div>
-      );
-    }
     return (
-      <div data-template-body={template}>
-        <ProjectLibraryContent
-          projects={projects}
-          actions={projectActions}
-          search={search}
-          trash={tab === "垃圾箱"}
-          onOpen={onSelect}
-        />
+      <div
+        data-template-body={template}
+        role="tabpanel"
+        id={projectTabPanel?.id}
+        aria-labelledby={projectTabPanel?.labelledBy}
+      >
+        <div hidden={tab !== "本地项目"}>
+          <ProjectLibraryContent
+            projects={projects}
+            actions={projectActions}
+            search={localProjectSearch}
+            onOpen={onSelect}
+            localWorkspaces={localWorkspaces}
+            onOpenLocalWorkspace={onOpenLocalWorkspace}
+            localWorkspacesBusy={localWorkspacesBusy}
+            localWorkspacesError={localWorkspacesError}
+          />
+        </div>
+        {tab === "共享项目" ? (
+          <ProjectWebdavActions search={search} />
+        ) : tab === "回收站" ? (
+          <ProjectTrashList
+            projects={projects}
+            actions={projectActions}
+            search={search}
+          />
+        ) : null}
       </div>
     );
   }
@@ -131,7 +158,7 @@ export default function CatalogPageBody({
                 <strong>{title}</strong>
                 <p>{description}</p>
                 <small>
-                  KK Studio{"\u3000"}✓{"\u3000"} ↧ {downloads}
+                  KK Design{"\u3000"}✓{"\u3000"} ↧ {downloads}
                 </small>
               </div>
             </button>

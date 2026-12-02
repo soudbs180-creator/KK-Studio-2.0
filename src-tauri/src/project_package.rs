@@ -19,9 +19,16 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
+#[path = "project_package_companion.rs"]
+mod companion;
+#[cfg(test)]
+#[path = "project_package_companion_tests.rs"]
+mod companion_tests;
 #[cfg(test)]
 #[path = "project_package_failure_tests.rs"]
 mod failure_tests;
+#[path = "project_package_legacy_desktop.rs"]
+mod legacy_desktop;
 #[path = "project_package_snapshot.rs"]
 mod snapshot_schema;
 #[path = "project_package_json.rs"]
@@ -242,7 +249,27 @@ fn attachments(value: &Value, ids: &mut BTreeSet<String>) -> Result<(), String> 
     if let Some(values) = value.get("attachments").and_then(Value::as_array) {
         for attachment in values {
             let id = optional_id(attachment, "assetId", ids)?;
+            optional_id(attachment, "originalAssetId", ids)?;
             media_reference(attachment.get("dataUrl"), id.as_deref(), ids, false)?;
+        }
+    }
+    Ok(())
+}
+
+fn message_references(value: &Value, ids: &mut BTreeSet<String>) -> Result<(), String> {
+    for message in value["messages"].as_array().into_iter().flatten() {
+        attachments(message, ids)?;
+        if let Some(assets) = message.get("assetIds") {
+            for id in assets
+                .as_array()
+                .ok_or_else(|| failure("corrupt", "聊天素材引用无效"))?
+            {
+                let id = id
+                    .as_str()
+                    .ok_or_else(|| failure("corrupt", "聊天素材引用无效"))?;
+                asset_id(id)?;
+                ids.insert(id.into());
+            }
         }
     }
     Ok(())
@@ -287,26 +314,81 @@ fn collect_references(snapshot: &Value, ids: &mut BTreeSet<String>) -> Result<()
         .as_array()
         .ok_or_else(|| failure("corrupt", "项目集合无效"))?
     {
+        if let Some(refs) = project.get("projectAssetRefs") {
+            for asset in refs
+                .as_array()
+                .ok_or_else(|| failure("corrupt", "项目素材集合无效"))?
+            {
+                optional_id(asset, "id", ids)?;
+            }
+        }
+        let inputs = &project["visualInputs"];
+        for review in inputs["assetReviews"].as_array().into_iter().flatten() {
+            optional_id(&review["evaluation"], "assetId", ids)?;
+        }
+        for profile in inputs["profiles"].as_array().into_iter().flatten() {
+            optional_id(profile, "canonicalAssetId", ids)?;
+            let sku_views = profile["skus"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|sku| &sku["viewAssetIds"]);
+            for views in std::iter::once(&profile["views"]).chain(sku_views) {
+                if let Some(views) = views.as_object() {
+                    for view in views.values() {
+                        let id = view
+                            .as_str()
+                            .ok_or_else(|| failure("corrupt", "产品角度图无效"))?;
+                        asset_id(id)?;
+                        ids.insert(id.into());
+                    }
+                }
+            }
+            for state in profile["functionalStates"].as_array().into_iter().flatten() {
+                optional_id(state, "referenceAssetId", ids)?;
+            }
+            for value in profile["verifiedCorrectAssetIds"]
+                .as_array()
+                .into_iter()
+                .flatten()
+            {
+                let id = value
+                    .as_str()
+                    .ok_or_else(|| failure("corrupt", "产品成片引用无效"))?;
+                asset_id(id)?;
+                ids.insert(id.into());
+            }
+        }
+        if let Some(chats) = inputs["referencesByChat"].as_object() {
+            for refs in chats.values() {
+                for reference in refs.as_array().into_iter().flatten() {
+                    optional_id(reference, "assetId", ids)?;
+                }
+            }
+        }
+        for group in project["projectRecords"]["compositions"]
+            .as_array()
+            .into_iter()
+            .flatten()
+        {
+            for revision in group["versions"].as_array().into_iter().flatten() {
+                for member in revision["members"].as_array().into_iter().flatten() {
+                    if member["versionId"]
+                        .as_str()
+                        .is_some_and(|id| id.starts_with("asset-"))
+                    {
+                        optional_id(member, "versionId", ids)?;
+                    }
+                }
+            }
+        }
         attachments(project, ids)?;
         attachments(&project["composerDraft"], ids)?;
+        message_references(project, ids)?;
         if let Some(chats) = project["chats"].as_object() {
             for chat in chats.values() {
                 attachments(&chat["draft"], ids)?;
-                for message in chat["messages"].as_array().into_iter().flatten() {
-                    attachments(message, ids)?;
-                    if let Some(assets) = message.get("assetIds") {
-                        for id in assets
-                            .as_array()
-                            .ok_or_else(|| failure("corrupt", "聊天素材引用无效"))?
-                        {
-                            let id = id
-                                .as_str()
-                                .ok_or_else(|| failure("corrupt", "聊天素材引用无效"))?;
-                            asset_id(id)?;
-                            ids.insert(id.into());
-                        }
-                    }
-                }
+                message_references(chat, ids)?;
             }
         }
         if let Some(tasks) = project["tasks"].as_array() {
@@ -325,6 +407,32 @@ fn collect_references(snapshot: &Value, ids: &mut BTreeSet<String>) -> Result<()
                 .as_array()
                 .ok_or_else(|| failure("corrupt", "阶段计划集合无效"))?
             {
+                if let Some(visual) = plan.get("visual") {
+                    let proposal = &visual["proposal"];
+                    optional_id(&proposal["preservedContent"], "sourceAssetId", ids)?;
+                    if let Some(references) = proposal["assetBindings"]["references"].as_array() {
+                        for reference in references {
+                            optional_id(reference, "assetId", ids)?;
+                        }
+                    }
+                    if let Some(references) =
+                        proposal["assetBindings"]["confirmedInputs"]["references"].as_array()
+                    {
+                        for reference in references {
+                            optional_id(reference, "assetId", ids)?;
+                        }
+                    }
+                    if let Some(reports) = visual["reviewReports"].as_array() {
+                        for report in reports {
+                            optional_id(report, "candidateAssetId", ids)?;
+                            if let Some(findings) = report["hardChecks"].as_array() {
+                                for finding in findings {
+                                    optional_id(finding, "referenceAssetId", ids)?;
+                                }
+                            }
+                        }
+                    }
+                }
                 for stage in plan["stages"]
                     .as_array()
                     .ok_or_else(|| failure("corrupt", "阶段集合无效"))?
@@ -334,6 +442,15 @@ fn collect_references(snapshot: &Value, ids: &mut BTreeSet<String>) -> Result<()
                         .ok_or_else(|| failure("corrupt", "阶段工作项集合无效"))?
                     {
                         optional_id(work, "assetId", ids)?;
+                        if let Some(receipts) = work["visualReviewReceipts"].as_array() {
+                            for receipt in receipts {
+                                for field in
+                                    ["originalAssetId", "candidateAssetId", "previousAssetId"]
+                                {
+                                    optional_id(receipt, field, ids)?;
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -343,7 +460,40 @@ fn collect_references(snapshot: &Value, ids: &mut BTreeSet<String>) -> Result<()
             .ok_or_else(|| failure("corrupt", "节点集合无效"))?
         {
             let id = optional_id(item, "assetId", ids)?;
+            if let Some(refs) = item["commercialProductAssetIds"].as_array() {
+                for reference in refs {
+                    let id = reference
+                        .as_str()
+                        .ok_or_else(|| failure("corrupt", "产品参考素材无效"))?;
+                    asset_id(id)?;
+                    ids.insert(id.to_string());
+                }
+            }
+            optional_id(&item["commercialDelivery"], "guideAssetId", ids)?;
+            if let Some(sources) = item["designComposition"]["sourceAssets"].as_array() {
+                for source in sources {
+                    let asset = source
+                        .as_str()
+                        .ok_or_else(|| failure("corrupt", "设计来源素材无效"))?;
+                    asset_id(asset)?;
+                    ids.insert(asset.to_owned());
+                }
+            }
             edit_references(item, ids)?;
+            if let Some(scene) = item.get("layeredImage") {
+                let source = optional_id(scene, "sourceAssetId", ids)?;
+                if source.is_none() || source != id {
+                    return Err(failure("corrupt", "图层源图标识与节点不一致"));
+                }
+                for layer in scene["artboard"]["layers"]
+                    .as_array()
+                    .ok_or_else(|| failure("corrupt", "图层集合无效"))?
+                {
+                    optional_id(layer, "assetRef", ids)?;
+                    optional_id(layer, "maskAssetRef", ids)?;
+                    optional_id(layer, "replacementAssetRef", ids)?;
+                }
+            }
             optional_id(item, "parentAssetId", ids)?;
             media_reference(item.get("preview"), id.as_deref(), ids, false)?;
             if let Some(result) = item.get("result") {
@@ -660,6 +810,9 @@ fn read_and_validate(path: &Path) -> Result<ValidatedPackage, String> {
     if !path.is_absolute() {
         return Err(failure("permission", "项目包路径必须是绝对路径"));
     }
+    if let Some(root) = legacy_desktop::snapshot_root(path) {
+        return legacy_desktop::read(root);
+    }
     let file = File::open(path).map_err(|_| failure("io", "无法读取项目包"))?;
     let meta = file
         .metadata()
@@ -673,6 +826,9 @@ fn read_and_validate(path: &Path) -> Result<ValidatedPackage, String> {
         .map_err(|_| failure("io", "无法读取项目包"))?;
     if bytes.len() as u64 > MAX_TOTAL_BYTES {
         return Err(failure("quota", "项目包超过大小限制"));
+    }
+    if bytes.iter().find(|byte| !byte.is_ascii_whitespace()) == Some(&b'{') {
+        return companion::read(path, &bytes);
     }
     validate_entries(read_zip(&bytes)?)
 }
@@ -759,7 +915,7 @@ pub fn export_package_at_revision(
     expected_revision: Option<u64>,
 ) -> Result<PackageSummary, String> {
     let destination = new_target(destination)?;
-    let snapshot = snapshot_repo
+    let mut snapshot = snapshot_repo
         .read()?
         .snapshot
         .ok_or_else(|| failure("missing-asset", "当前没有可导出的项目快照"))?;
@@ -769,6 +925,12 @@ pub fn export_package_at_revision(
             "项目在选择文件期间发生变化，请保存完成后重新导出",
         ));
     }
+    legacy_desktop::normalize_previews(&mut snapshot, |id| {
+        assets_repo
+            .read(id)?
+            .map(|asset| asset.metadata)
+            .ok_or_else(|| failure("missing-asset", "项目引用的素材不存在"))
+    })?;
     let mut refs = BTreeSet::new();
     collect_references(&snapshot, &mut refs)?;
     if refs.len() >= MAX_ENTRIES {
@@ -855,6 +1017,9 @@ pub fn export_package_at_revision(
 pub fn import_package(source: &Path, target_root: &Path) -> Result<PackageSummary, String> {
     if !source.is_absolute() || !target_root.is_absolute() {
         return Err(failure("permission", "项目包路径必须是绝对路径"));
+    }
+    if let Some(root) = legacy_desktop::snapshot_root(source) {
+        require_isolated_target(target_root, root)?;
     }
     let target_root = new_target(target_root)?;
     let package = read_and_validate(source)?;
@@ -980,6 +1145,76 @@ mod tests {
     }
 
     #[test]
+    fn restore_legacy_desktop_snapshot_preserves_source_and_checks_originals() {
+        let root = fixture_root();
+        let (_repo, _assets, id, original) = seed(&root);
+        let source = root.join("projects/creation-v2.json");
+        let before = fs::read(&source).unwrap();
+        let outside = fixture_root();
+        let target = outside.join("restored");
+        let preview = preflight_package(&source).unwrap();
+        assert_eq!(preview.asset_ids, [id.clone()]);
+        assert!(import_package(&source, &root.join("nested")).is_err());
+        assert!(!root.join("nested").exists());
+        let imported = import_package(&source, &target).unwrap();
+        assert_eq!(imported.checksum, preview.checksum);
+        assert_eq!(fs::read(&source).unwrap(), before);
+        let blob = Path::new("assets/blobs").join(asset_validation::hash(&original));
+        assert_eq!(fs::read(target.join(&blob)).unwrap(), original);
+        fs::write(root.join(&blob), b"damaged").unwrap();
+        assert!(import_package(&source, &outside.join("failed"))
+            .unwrap_err()
+            .starts_with("asset-hash-mismatch"));
+        assert!(!outside.join("failed").exists());
+        fs::remove_dir_all(outside).unwrap();
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn layer_artifacts_are_collected_without_task_history() {
+        let original = "asset-000000000000000000000000";
+        let background = "asset-000000000000000000000001";
+        let foreground = "asset-000000000000000000000002";
+        let mut value = snapshot(original);
+        value["projects"][0]["tasks"] = json!([]);
+        value["projects"][0]["items"][0]["layeredImage"] = json!({
+            "sourceAssetId": original,
+            "artboard": { "layers": [
+                { "kind": "Background", "assetRef": background },
+                { "kind": "SubjectForeground", "assetRef": foreground },
+                { "kind": "LogoProtection", "assetRef": original }
+            ] }
+        });
+        let mut ids = BTreeSet::new();
+        collect_references(&value, &mut ids).unwrap();
+        assert_eq!(
+            ids,
+            [original, background, foreground]
+                .map(str::to_string)
+                .into()
+        );
+    }
+
+    #[test]
+    fn commercial_master_package_keeps_product_and_guide_references() {
+        let master = "asset-000000000000000000000001";
+        let product = "asset-000000000000000000000002";
+        let guide = "asset-000000000000000000000003";
+        let mut value = snapshot(master);
+        value["projects"][0]["tasks"] = json!([]);
+        let item = &mut value["projects"][0]["items"][0];
+        item["commercialProductAssetIds"] = json!([product]);
+        item["commercialSlices"] = json!([
+            {"title":"top","y":0,"width":1024,"height":512},
+            {"title":"bottom","y":512,"width":1024,"height":512}
+        ]);
+        item["commercialDelivery"] = json!({"guideAssetId":guide,"status":"archived"});
+        let mut ids = BTreeSet::new();
+        collect_references(&value, &mut ids).unwrap();
+        assert_eq!(ids, [master, product, guide].map(str::to_string).into());
+    }
+
+    #[test]
     fn round_trips_manifest_and_asset_entries() {
         let input = vec![
             ("manifest.json".to_string(), b"{}".to_vec()),
@@ -990,6 +1225,39 @@ mod tests {
             ),
         ];
         assert_eq!(read_zip(&make_zip(&input).unwrap()).unwrap(), input);
+    }
+
+    #[test]
+    fn local_document_original_survives_a_native_project_package() {
+        let root = tempfile::tempdir().unwrap();
+        let source = root.path().join("source");
+        let assets = AssetRepository::new(source.join("assets"));
+        let snapshots = SnapshotRepository::new(source.join("projects/creation-v2.json"));
+        fs::create_dir_all(source.join("projects")).unwrap();
+        fs::create_dir_all(source.join("assets")).unwrap();
+        let bytes = b"%PDF-1.4\n% archive original\n%%EOF\n";
+        let sha = asset_validation::hash(bytes);
+        let id = format!("asset-{}", &sha[..24]);
+        let mut metadata = json!({"assetId":id,"sha256":sha,"mime":"application/pdf","tags":["文件"],"isAiGenerated":false,"source":"upload","provenance":{"generatedAt":"2026-01-01T00:00:00Z"}});
+        let mut invalid = metadata.clone();
+        invalid["source"] = json!("provider");
+        assert!(assets.store(STANDARD.encode(bytes), invalid).is_err());
+        assets.store(STANDARD.encode(bytes), metadata.take()).unwrap();
+        assert_eq!(assets.pdf_original(&id).unwrap(), bytes);
+        let mut value = snapshot(&id);
+        value["projects"][0]["items"][0] = json!({"id":"n1","title":"brief.pdf","kind":"file","description":"","assetId":id});
+        value["projects"][0]["tasks"] = json!([]);
+        snapshots.write(value, None).unwrap();
+
+        let bundle = root.path().join("file.kkproject");
+        assert_eq!(export_package(&snapshots, &assets, &bundle).unwrap().asset_ids, [id.clone()]);
+        let restored_root = root.path().join("restored");
+        import_package(&bundle, &restored_root).unwrap();
+        let restored_assets = AssetRepository::new(restored_root.join("assets"));
+        assert_eq!(restored_assets.pdf_original(&id).unwrap(), bytes);
+        let restored = SnapshotRepository::new(restored_root.join("projects/creation-v2.json"));
+        let restored_snapshot = restored.read().unwrap().snapshot.unwrap();
+        assert_eq!(restored_snapshot["projects"][0]["items"][0]["kind"], "file");
     }
 
     #[test]
@@ -1006,6 +1274,50 @@ mod tests {
     fn rejects_entry_over_limit_before_writing() {
         let bytes = vec![0u8; 100 * 1024 * 1024 + 1];
         assert!(make_zip(&[("manifest.json".into(), bytes)]).is_err());
+    }
+
+    #[test]
+    fn sidebar_preferences_restore_to_new_root_without_changing_source() {
+        for version in [2, 3] {
+            let source = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .parent()
+                .unwrap()
+                .join(".tmp/task-sidebar-canvas-20261018")
+                .join(format!(
+                    "sidebar-package-{}-{}",
+                    std::process::id(),
+                    nonce()
+                ));
+            fs::create_dir_all(source.join("projects")).unwrap();
+            fs::create_dir_all(source.join("assets")).unwrap();
+            let (snapshots, assets, _, _) = seed(&source);
+            let mut current = snapshots.read().unwrap().snapshot.unwrap();
+            current["revision"] = json!(2);
+            current["activeProjectId"] = Value::Null;
+            current["projects"][0]["trashedAt"] = json!(10);
+            current["projectGroups"] = json!([{"id":"g", "name":"Deleted group", "deletedAt":10}]);
+            current["sidebarPreferences"] =
+                json!({"sortMode":"recent", "pinnedProjectIds":["p1"], "pinnedGroupIds":["g"]});
+            if version == 3 {
+                current = crate::native_root_authority::migrated_snapshot(&current);
+            }
+            snapshots.write(current.clone(), Some(1)).unwrap();
+            let source_snapshot = source.join("projects/creation-v2.json");
+            let source_bytes = fs::read(&source_snapshot).unwrap();
+            let package = source.join("sidebar.kkproject");
+            export_package(&snapshots, &assets, &package).unwrap();
+            preflight_package(&package).unwrap();
+            let restored_root = source.join("restored");
+            import_package(&package, &restored_root).unwrap();
+            let restored = SnapshotRepository::new(restored_root.join("projects/creation-v2.json"));
+            assert_eq!(
+                restored.read().unwrap().snapshot.unwrap()["sidebarPreferences"],
+                current["sidebarPreferences"]
+            );
+            assert_eq!(fs::read(&source_snapshot).unwrap(), source_bytes);
+            assert!(import_package(&package, &restored_root).is_err());
+            assert_eq!(fs::read(&source_snapshot).unwrap(), source_bytes);
+        }
     }
 
     #[test]
@@ -1194,13 +1506,15 @@ mod tests {
         current["projects"][0]["stagePlans"] = json!([{
             "id": "plan-1", "title": "Stage asset", "projectId": "p1", "createdBy": "agent",
             "revision": 0, "createdAt": 1, "updatedAt": 1,
+            "visual": {"chatId": "original-chat", "proposal": {"schemaVersion": 1, "planId": "plan-1", "projectId": "p1", "preservedContent": {"sourceAssetId": asset_id}}},
             "stages": [{
                 "index": 0, "name": "Generate", "goal": "Keep original", "status": "doing",
                 "approvalGate": "plan", "planApprovedAt": 1,
                 "createdAt": 1, "updatedAt": 1,
                 "workItems": [{
                     "id": "work-1", "kind": "image", "prompt": "Blue sphere", "reworkPrompt": "Blue glass sphere",
-                    "dependencies": [], "status": "succeeded", "assetId": asset_id,
+                    "visualStep": {"id": "generate:blue", "kind": "generate", "requiresAdapter": false},
+                    "dependencies": [], "status": "succeeded",
                     "createdAt": 1, "updatedAt": 1
                 }]
             }]
@@ -1219,6 +1533,14 @@ mod tests {
         let restored_assets = AssetRepository::new(target.join("assets"));
         let record = restored_assets.read(&asset_id).unwrap().unwrap();
         assert_eq!(STANDARD.decode(record.data_base64).unwrap(), original);
+        current["revision"] = Value::from(3);
+        let restored_work =
+            &mut current["projects"][0]["stagePlans"][0]["stages"][0]["workItems"][0];
+        restored_work["visualStep"]["requiresAdapter"] = json!("false");
+        snapshots.write(current, Some(2)).unwrap();
+        let invalid_package = source.join("invalid-visual-step.kkproject");
+        assert!(export_package(&snapshots, &assets, &invalid_package).is_err());
+        assert!(!invalid_package.exists());
         let _ = fs::remove_dir_all(source);
     }
 
@@ -1250,6 +1572,71 @@ mod tests {
             .unwrap_err()
             .starts_with("corrupt:"));
         assert!(!package_path.exists());
+        let _ = fs::remove_dir_all(source);
+    }
+
+    #[test]
+    fn exports_review_receipt_assets_and_retains_repair_lineage() {
+        let source = fixture_root();
+        let (snapshots, assets, asset_id, _) = seed(&source);
+        let mut current = snapshots.read().unwrap().snapshot.unwrap();
+        current["revision"] = json!(2);
+        current["projects"][0]["items"] = json!([]);
+        current["projects"][0]["tasks"] = json!([]);
+        current["projects"][0]["stagePlans"] = json!([{
+            "id": "review-plan", "title": "Repair", "projectId": "p1", "createdBy": "agent",
+            "revision": 1, "createdAt": 1, "updatedAt": 1,
+            "visual": {
+                "chatId":"chat-default", "replannedAt":2,
+                "proposal":{"schemaVersion":1,"planId":"review-plan","projectId":"p1"},
+                "referenceNodes":[{"assetId":asset_id,"nodeId":"reference","revision":2}],
+                "budgetEntries":[{"id":"56c52afe-a8c2-4800-9750-764134b94011","stageIndex":0,
+                    "workItemId":"review","connectionId":"connection-a","quotedUsd":0.08}],
+                "reviewReports":[{
+                    "schemaVersion":1,"reportId":"report-1","planId":"review-plan",
+                    "candidateAssetId":asset_id,"reviewedAt":"2026-11-27T00:00:00.000Z",
+                    "verdict":"approved","overallSoftScore":0.9,"requiresHumanJudgment":false,"summary":"审核完成",
+                    "hardChecks":[{"id":"hard.structure","category":"component_count_and_topology","status":"passed",
+                        "violatedRuleId":"structure","evidenceSummary":"结构清晰","confidence":0.96,"remediation":"none",
+                        "requiresHumanJudgment":false,"referenceAssetId":asset_id}],
+                    "softScores":[{"category":"composition_and_whitespace","score":0.9,"status":"passed",
+                        "rationale":"主体附近有留白","confidence":0.94}]
+                }]
+            },
+            "stages": [{
+                "index": 0, "name": "Review", "goal": "Verify repair", "status": "result_review",
+                "createdAt": 1, "updatedAt": 1,
+                "workItems": [{
+                    "id":"review", "kind":"text", "prompt":"Review", "dependencies":[],
+                    "status":"succeeded", "createdAt":1, "updatedAt":1,
+                    "visualStep":{"id":"review", "kind":"review", "requiresAdapter":true},
+                    "visualReviewReceipts":[{
+                        "reportId":"report-1", "originalAssetId":asset_id, "candidateAssetId":asset_id,
+                        "previousAssetId":asset_id, "sourceTaskId":"task-1", "verdict":"approved"
+                    }]
+                }]
+            }]
+        }]);
+        snapshots.write(current.clone(), Some(1)).unwrap();
+        let package = source.join("reviewed.kkproject");
+        assert_eq!(
+            export_package(&snapshots, &assets, &package)
+                .unwrap()
+                .asset_ids,
+            vec![asset_id]
+        );
+        let target = source.join("restored-review");
+        import_package(&package, &target).unwrap();
+        let restored = SnapshotRepository::new(target.join("projects").join("creation-v2.json"));
+        assert_eq!(
+            restored.read().unwrap().snapshot.unwrap(),
+            crate::native_root_authority::migrated_snapshot(&current)
+        );
+        current["revision"] = json!(3);
+        current["projects"][0]["stagePlans"][0]["stages"][0]["workItems"][0]
+            ["visualReviewReceipts"][0]["verdict"] = json!("assumed");
+        snapshots.write(current, Some(2)).unwrap();
+        assert!(export_package(&snapshots, &assets, &source.join("bad-review.kkproject")).is_err());
         let _ = fs::remove_dir_all(source);
     }
 

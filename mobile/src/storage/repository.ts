@@ -33,6 +33,7 @@ import { MobileLocalRepository } from "./localRepository.ts";
 import { initializeSnapshot } from "./initializeSnapshot.ts";
 import { RepositoryLifetime } from "./repositoryLifetime.ts";
 import { serializeSnapshot } from "./snapshotSerialization.ts";
+import type { ManualMemoryInput } from "../core/manualMemory.ts";
 
 function copy<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
@@ -94,6 +95,13 @@ export class MobileRepository {
           const tasks = p.tasks.map((t) => {
             const next = recoverInterruptedTask(t, this.options.now());
             changed ||= next !== t;
+            if (next !== t && next.status === "unknown") {
+              next.outputs = next.outputs?.map((output) =>
+                output.status === "waiting" || output.status === "running"
+                  ? { ...output, status: "unknown" }
+                  : output,
+              );
+            }
             return next;
           });
           if (tasks.some((t, i) => t !== p.tasks[i])) {
@@ -191,6 +199,37 @@ export class MobileRepository {
     if (revision !== undefined)
       invariant(p.revision === revision, "Project revision conflict");
     return p;
+  }
+  createManualMemory(input: ManualMemoryInput): Promise<MobileSnapshot> {
+    return this.mutate((snapshot) => {
+      if (input.scope !== "global") {
+        invariant(
+          input.projectId && snapshot.activeProjectId === input.projectId,
+          "当前项目已变化，请重新选择记忆范围。",
+        );
+        const project = this.project(snapshot, input.projectId);
+        if (input.scope === "session") {
+          invariant(
+            project.messages.some(
+              (message) =>
+                message.conversationId === project.id &&
+                message.deletedAt === undefined,
+            ),
+            "当前项目尚无已保存的会话。",
+          );
+        }
+      }
+      snapshot.manualMemories = [
+        {
+          ...input,
+          content: input.content.trim(),
+          id: this.options.id(),
+          createdAt: this.options.now(),
+          source: "manual_user",
+        },
+        ...(snapshot.manualMemories ?? []),
+      ];
+    });
   }
   private touch(project: MobileProject): void {
     project.revision++;

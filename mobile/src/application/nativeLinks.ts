@@ -1,3 +1,8 @@
+import {
+  LINK_ERROR_PATH,
+  WORKSPACE_GROUP,
+  allowedMobileLink,
+} from "./mobileRoutes.ts";
 import type { MobileSnapshot } from "../core/mobileModel.ts";
 export interface LinkOwnership {
   tasks: Set<string>;
@@ -27,25 +32,6 @@ export function updateLinkOwnership(snapshot?: MobileSnapshot | null): void {
     ),
   };
 }
-const routes = new Set([
-  "/",
-  "/login",
-  "/link-error",
-  "/projects",
-  "/history",
-  "/tasks",
-  "/materials",
-  "/connections",
-  "/connections/new",
-  "/settings",
-  "/search",
-  "/library",
-  "/library/new",
-  "/messages",
-  "/extensions",
-  "/comfy",
-  "/comfy/new",
-]);
 function devOrigin(url: URL): boolean {
   return (
     url.protocol === "http:" &&
@@ -70,26 +56,26 @@ export function safeNativePath(
       /[\u0000-\u0020\u007f\\]/.test(path) ||
       /%(?![0-9a-fA-F]{2})/.test(path)
     )
-      return "/link-error";
+      return LINK_ERROR_PATH;
     const launcher = path.match(
       /^(?:kkstudio-mobile|exp\+kk-studio-mobile):\/\/expo-development-client\/\?url=([^&]+)$/,
     );
     if (launcher) {
-      if (!development) return "/link-error";
+      if (!development) return LINK_ERROR_PATH;
       const target = new URL(decodeURIComponent(launcher[1]));
       return devOrigin(target) &&
         (target.pathname === "/" || target.pathname === "")
         ? "/"
-        : "/link-error";
+        : LINK_ERROR_PATH;
     }
     const decoded = decodeURIComponent(path);
     if (/[?#%\\]/.test(decoded) || /(^|\/)\.\.?(\/|$)/.test(decoded))
-      return "/link-error";
+      return LINK_ERROR_PATH;
     let route = decoded;
     if (!decoded.startsWith("/")) {
       const url = new URL(decoded);
       if (url.username || url.password || url.search || url.hash)
-        return "/link-error";
+        return LINK_ERROR_PATH;
       if (url.protocol === "kkstudio-mobile:" && !url.port)
         route = `${url.hostname ? `/${url.hostname}` : ""}${url.pathname}`;
       else if (
@@ -108,48 +94,14 @@ export function safeNativePath(
         url.pathname.startsWith("/--/")
       )
         route = url.pathname.slice(3);
-      else return "/link-error";
+      else return LINK_ERROR_PATH;
     }
-    if (route.startsWith("/(workspace)/"))
-      route = route.slice("/(workspace)".length);
+    const groupPath = "/" + WORKSPACE_GROUP;
+    if (route.startsWith(groupPath + "/"))
+      route = route.slice(groupPath.length);
     route = route.replace(/\/$/, "") || "/";
-    if (routes.has(route)) return route;
-    const comfy = route.match(
-      /^\/comfy\/(?:tasks\/)?([A-Za-z0-9._:-]{1,200})$/,
-    );
-    if (comfy)
-      return (route.startsWith("/comfy/tasks/")
-        ? owned.tasks
-        : owned.connections
-      ).has(comfy[1])
-        ? route
-        : "/link-error";
-    const local = route.match(
-      /^\/(library|messages|projects|canvas|proposals)\/([A-Za-z0-9._:-]{1,200})(\/edit)?$/,
-    );
-    if (local) {
-      if (local[3] && local[1] !== "library") return "/link-error";
-      const ownedIds =
-        local[1] === "library"
-          ? owned.library
-          : local[1] === "messages"
-            ? owned.messages
-            : owned.projects;
-      return ownedIds?.has(local[2]) ? route : "/link-error";
-    }
-    const match = route.match(
-      /^\/(tasks|materials|connections)\/([A-Za-z0-9._:-]{1,200})(\/edit)?$/,
-    );
-    if (!match) return "/link-error";
-    if (match[3] && match[1] !== "materials") return "/link-error";
-    const ids =
-      match[1] === "tasks"
-        ? owned.tasks
-        : match[1] === "materials"
-          ? owned.assets
-          : owned.connections;
-    return ids.has(match[2]) ? route : "/link-error";
+    return allowedMobileLink(route, owned) ? route : LINK_ERROR_PATH;
   } catch {
-    return "/link-error";
+    return LINK_ERROR_PATH;
   }
 }

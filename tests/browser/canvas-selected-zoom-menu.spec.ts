@@ -1,9 +1,5 @@
 import { expect, test } from "@playwright/test";
-import {
-  openWorkspace,
-  openSettingsSection,
-  panCanvasToRevealAction,
-} from "./helpers";
+import { openWorkspace, openSettingsSection } from "./helpers";
 
 test.use({ hasTouch: true });
 
@@ -14,11 +10,16 @@ for (const theme of ["light", "dark"])
     }, info) => {
       await page.setViewportSize({ width, height: 844 });
       await openWorkspace(page);
-      await openSettingsSection(page, "通用");
+      await openSettingsSection(page, "通用设置");
       await page
-        .getByRole("combobox", { name: "主题", exact: true })
-        .selectOption(theme);
-      await page.getByRole("button", { name: "关闭设置", exact: true }).tap();
+        .getByRole("radiogroup", { name: "主题外观" })
+        .getByRole("radio", {
+          name:
+            theme === "light" ? "浅色" : theme === "dark" ? "深色" : "跟随系统",
+          exact: true,
+        })
+        .check();
+      await page.getByRole("button", { name: "返回工作区", exact: true }).tap();
       await page.getByRole("button", { name: "添加资源", exact: true }).tap();
       await page.getByRole("menuitem", { name: "图片", exact: true }).tap();
       const node = page.getByTestId(/^canvas-node-added-image-/).last();
@@ -99,34 +100,59 @@ for (const theme of ["light", "dark"])
         page.getByRole("menu", { name: "画布缩放比例", exact: true }),
       ).toBeHidden();
       const actions = page.getByRole("toolbar", { name: /^图片操作：/ });
-      const preview = actions.getByRole("button", {
-        name: "放大查看参考图片",
+      const more = actions.getByRole("button", {
+        name: "图片更多操作",
         exact: true,
       });
-      await expect(preview).toBeVisible();
-      await expect(actions).toHaveCSS("overflow-x", "visible");
+      await expect(more).toBeVisible();
+      await expect(actions).toHaveCSS("overflow-x", "auto");
       await expect(canvas).toHaveCSS("overflow-x", "clip");
-      await expect
-        .poll(async () => {
-          const bar = (await actions.boundingBox())!;
-          const card = (await node.locator(".image-preview").boundingBox())!;
-          return bar.x + bar.width / 2 - (card.x + card.width / 2);
-        })
-        .toBeCloseTo(0, 0);
       expect(
         await actions.evaluate(
           (element) => element.scrollWidth - element.clientWidth,
         ),
-      ).toBe(0);
+      ).toBeGreaterThan(0);
       const bounds = (await canvas.boundingBox())!;
       const bar = (await actions.boundingBox())!;
-      expect(
-        bar.x < bounds.x || bar.x + bar.width > bounds.x + bounds.width,
-      ).toBe(true);
-      await panCanvasToRevealAction(page, preview);
+      expect(bar.x).toBeGreaterThanOrEqual(bounds.x);
+      expect(bar.x + bar.width).toBeLessThanOrEqual(bounds.x + bounds.width);
+      expect(bar.width).toBeLessThanOrEqual(
+        Math.min(380, bounds.width - 16) + 1,
+      );
+      const stage = page.getByTestId("canvas-stage");
+      const transform = await stage.evaluate(
+        (element) => element.style.transform,
+      );
+      const cdp = await page.context().newCDPSession(page);
+      const y = bar.y + bar.height / 2;
+      try {
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [{ x: bar.x + bar.width * 0.8, y }],
+        });
+        for (const offset of [0.68, 0.52, 0.36, 0.16]) {
+          await cdp.send("Input.dispatchTouchEvent", {
+            type: "touchMove",
+            touchPoints: [{ x: bar.x + bar.width * offset, y }],
+          });
+        }
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      } finally {
+        await cdp.detach();
+      }
+      await expect
+        .poll(() => actions.evaluate((element) => element.scrollLeft))
+        .toBeGreaterThan(0);
+      expect(await stage.evaluate((element) => element.style.transform)).toBe(
+        transform,
+      );
+      await more.scrollIntoViewIfNeeded();
       await expect
         .poll(() =>
-          preview.evaluate((element) => {
+          more.evaluate((element) => {
             const box = element.getBoundingClientRect();
             const hit = document.elementFromPoint(
               box.x + box.width / 2,
@@ -136,7 +162,11 @@ for (const theme of ["light", "dark"])
           }),
         )
         .toBe(true);
-      await preview.tap();
+      await more.tap();
+      await page
+        .getByRole("menu", { name: "卡片菜单：blue-hour.png", exact: true })
+        .getByRole("menuitem", { name: "预览", exact: true })
+        .tap();
       await expect(
         page.getByRole("dialog", { name: "预览参考图片", exact: true }),
       ).toBeVisible();

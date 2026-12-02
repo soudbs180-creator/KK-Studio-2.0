@@ -6,6 +6,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
+import { isCanvasDocumentMime } from "../../../packages/creation-contracts/documentAssets.ts";
 import type { Asset } from "../../domain/assets";
 import { listStoredAssets } from "./assetRepository";
 import { clearAssetPreviews, loadAssetPreview } from "./assetPreview";
@@ -21,6 +22,7 @@ export interface AssetArchiveState {
   loadPreview: (
     assetId: string,
     signal?: AbortSignal,
+    kind?: Asset["type"],
   ) => Promise<string | null>;
 }
 
@@ -50,7 +52,11 @@ export function useAssetArchive(
           return [
             ...current,
             ...stored
-              .filter((asset) => !existing.has(asset.assetId))
+              .filter(
+                (asset) =>
+                  !existing.has(asset.assetId) &&
+                  !isCanvasDocumentMime(asset.mime),
+              )
               .map((asset, index) => ({
                 id: asset.assetId,
                 name:
@@ -109,8 +115,12 @@ export function useAssetArchive(
     }
   }, [hasMore]);
   const loadPreview = useCallback(
-    (assetId: string, signal?: AbortSignal) =>
-      loadAssetPreview(assetId, mimeById.current.get(assetId) ?? "", signal),
+    (assetId: string, signal?: AbortSignal, kind?: Asset["type"]) =>
+      loadAssetPreview(
+        assetId,
+        mimeById.current.get(assetId) ?? (kind === "image" ? "image/*" : ""),
+        signal,
+      ),
     [],
   );
   return {

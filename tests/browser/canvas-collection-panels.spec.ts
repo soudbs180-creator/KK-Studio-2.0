@@ -48,10 +48,17 @@ test("顶部喜欢与独立收藏面板保持固定屏幕尺寸", async ({ page 
   await uploadCanvasMedia(page.getByTestId("canvas-node-image"), "image");
   await page.getByTestId("canvas-node-image").locator(".image-preview").click();
   const toolbar = page.getByRole("toolbar", { name: /^图片操作/ });
-  await toolbar.getByRole("button", { name: /^喜欢/ }).click();
+  const more = toolbar.getByRole("button", {
+    name: "图片更多操作",
+    exact: true,
+  });
+  await more.click();
+  await page.getByRole("menuitem", { name: "喜欢", exact: true }).click();
+  await more.click();
   await expect(
-    toolbar.getByRole("button", { name: /^取消喜欢/ }),
-  ).toHaveAttribute("aria-pressed", "true");
+    page.getByRole("menuitem", { name: "取消喜欢", exact: true }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "喜欢与标签", exact: true }).click();
   await page.getByRole("menuitem", { name: "我喜欢的", exact: true }).click();
   const likes = page.getByTestId("canvas-likes-panel");

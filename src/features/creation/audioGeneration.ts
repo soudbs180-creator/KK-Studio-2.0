@@ -1,3 +1,9 @@
+import { readProviderConnections } from "../../integrations/providers/providerStore.ts";
+import { catalogForConnection } from "../../integrations/providers/modelCatalogRepository.ts";
+import type { CatalogVoice } from "../../domain/audioVoiceCatalog.ts";
+import { providerError } from "./imageGeneration.ts";
+import { audioMediaSchema } from "../../../packages/creation-contracts/media.ts";
+import { readMediaResponse } from "./mediaResponse.ts";
 /**
  * 音频生成选项与 OpenAI 兼容 TTS 请求（移植自 infinite-canvas
  * web/src/lib/audio-generation.ts 与 web/src/services/api/audio.ts）。
@@ -23,6 +29,26 @@ export const audioVoiceOptions = [
   { value: "marin", label: "Marin" },
   { value: "cedar", label: "Cedar" },
 ];
+
+export function availableAudioVoices(
+  connectionId: string | undefined,
+  model: string,
+): CatalogVoice[] {
+  const connection =
+    connectionId &&
+    readProviderConnections().find((c) => c.id === connectionId);
+  const declared =
+    connection &&
+    catalogForConnection(connection).find((m) => m.id === model)?.voices;
+  return (
+    declared ||
+    audioVoiceOptions.map((v) => ({
+      id: v.value,
+      name: v.label,
+      languages: [],
+    }))
+  );
+}
 
 export const audioFormatOptions = [
   { value: "mp3", label: "MP3" },
@@ -89,6 +115,8 @@ export type AudioGenerationConfig = {
 };
 
 export type AudioGenerationOptions = {
+  strictMedia?: boolean;
+  fetch?: typeof fetch;
   signal?: AbortSignal;
 };
 
@@ -100,6 +128,14 @@ export async function requestAudioGeneration(
 ): Promise<Blob> {
   if (!prompt.trim()) throw new Error("请输入要朗读的文本");
   assertAudioConfig(config);
+  if (options?.strictMedia)
+    audioMediaSchema.parse({
+      kind: "audio",
+      voice: config.voice,
+      format: config.format,
+      speed: Number(config.speed),
+    });
+  options?.signal?.throwIfAborted();
   const format = normalizeAudioFormatValue(config.format || "");
   const speed = Number(normalizeAudioSpeedValue(config.speed || ""));
   const instructions = (config.instructions || "").trim();
@@ -109,8 +145,10 @@ export async function requestAudioGeneration(
     "/audio/speech",
     config.localProxyUrl,
   );
-  const response = await fetch(url, {
+  const response = await (options?.fetch ?? fetch)(url, {
     method: "POST",
+    credentials: "omit",
+    redirect: "error",
     headers: {
       Authorization: `Bearer ${config.apiKey}`,
       "Content-Type": "application/json",
@@ -118,7 +156,9 @@ export async function requestAudioGeneration(
     body: JSON.stringify({
       model: config.model,
       input: prompt,
-      voice: normalizeAudioVoiceValue(config.voice || ""),
+      voice: options?.strictMedia
+        ? config.voice
+        : normalizeAudioVoiceValue(config.voice || ""),
       response_format: format,
       speed,
       ...(instructions ? { instructions } : {}),
@@ -126,6 +166,19 @@ export async function requestAudioGeneration(
     signal: options?.signal,
   });
 
+  if (options?.strictMedia && !response.ok) {
+    await response.body?.cancel();
+    const error = providerError(response);
+    error.message = error.message.replaceAll("图片", "语音");
+    throw error;
+  }
+  if (options?.strictMedia)
+    return readMediaResponse(
+      response,
+      "audio",
+      options.signal,
+      format as "mp3" | "wav",
+    );
   if (!response.ok) {
     const text = await response.text().catch(() => "");
     throw new Error(

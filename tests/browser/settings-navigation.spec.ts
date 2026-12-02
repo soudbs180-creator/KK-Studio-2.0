@@ -1,55 +1,146 @@
 // Hierarchical navigation and fixture-only IPC cancellation boundaries.
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { expandProviderAdvanced } from "./helpers";
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-async function openApi(page: import("@playwright/test").Page): Promise<void> {
+test("Pen 窄网页设置先打开分类，通用详情独立滚动", async ({ page }, info) => {
+  await page.goto("/?view=desktop");
+  const tabs = page.getByRole("navigation", { name: "主导航" });
+  const settings = tabs.getByRole("button", { name: "设置", exact: true });
+  await settings.tap();
+  const panel = page.locator(".settings-panel");
+  const nav = panel.getByRole("navigation", { name: "设置分类" });
+  await expect(nav).toBeVisible();
+  await expect(nav).toHaveAttribute("data-pencil-node", "JoDyB");
+  await expect(settings).toHaveAttribute("aria-current", "page");
+  expect(await panel.boundingBox()).toEqual({
+    x: 12,
+    y: 12,
+    width: 366,
+    height: 744,
+  });
+  const search = panel.getByRole("searchbox", { name: "搜索设置" });
+  await expect(search).toBeVisible();
+  await expect(
+    nav.getByRole("button", { name: "快捷键", exact: true }),
+  ).toBeVisible();
+  await expect(
+    nav.getByRole("button", { name: "扩展与工具", exact: true }),
+  ).toBeVisible();
+  await page.screenshot({ path: info.outputPath("settings-categories.png") });
+  await search.fill("模型");
+  await expect(
+    nav.getByRole("button", { name: "模型接入", exact: true }),
+  ).toBeVisible();
+  await expect(
+    nav.getByRole("button", { name: "通用设置", exact: true }),
+  ).toHaveCount(0);
+  await search.clear();
+  await nav.getByRole("button", { name: "通用设置", exact: true }).tap();
+  await expect(panel.getByRole("heading", { name: "通用设置" })).toBeVisible();
+  await expect(panel).toHaveAttribute("data-pencil-node", "V5y4V");
+  const content = panel.locator(".settings-content");
+  expect(await content.boundingBox()).toEqual({
+    x: 12,
+    y: 68,
+    width: 366,
+    height: 688,
+  });
+  expect(
+    await panel
+      .getByRole("combobox", { name: "界面语言" })
+      .evaluate(
+        (control) =>
+          control.closest(".kk-inline-select")?.getBoundingClientRect().width,
+      ),
+  ).toBe(334);
+  expect(
+    (await panel.getByRole("radiogroup", { name: "主题外观" }).boundingBox())
+      ?.width,
+  ).toBe(334);
+  const theme = panel.getByRole("radio", { name: "跟随系统", exact: true });
+  await theme.check();
+  await expect(theme).toBeChecked();
+  await panel.getByRole("button", { name: "收起设置提示" }).tap();
+  await page.screenshot({ path: info.outputPath("settings-general.png") });
+  const back = panel.getByRole("button", { name: "返回设置分类" });
+  await expect(back).toHaveAttribute("data-pencil-node", "OBN8X");
+  await back.tap();
+  await expect(nav).toBeVisible();
+  await expect(nav).toHaveAttribute("data-pencil-node", "JoDyB");
+  await nav.getByRole("button", { name: "模型接入", exact: true }).tap();
+  await expect(
+    panel.getByRole("group", { name: "选择接入方式" }).getByRole("button"),
+  ).toHaveCount(4);
+});
+
+async function openApi(page: Page): Promise<void> {
   await page.goto("/");
-  await page.getByRole("button", { name: "打开设置", exact: true }).tap();
-  await page.getByRole("button", { name: "返回设置分类", exact: true }).tap();
-  await page.getByRole("button", { name: "模型接入", exact: true }).tap();
   await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
+    .getByRole("navigation", { name: "主导航" })
+    .getByRole("button", { name: "设置", exact: true })
     .tap();
-  await expect(page.getByLabel("接口地址", { exact: true })).toBeEditable();
+  await expect(
+    page.getByRole("navigation", { name: "设置分类" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "模型接入", exact: true }).tap();
+  const methods = page.getByRole("group", { name: "选择接入方式" });
+  await expect(methods.getByRole("button")).toHaveCount(4);
+  const api = methods.getByRole("button", { name: "API 服务", exact: true });
+  await expect(api).toHaveCSS("border-radius", "8px");
+  await api.tap();
+  await page.getByRole("tab", { name: "官方直连 API", exact: true }).tap();
+  const form = page.locator(".provider-form");
+  const address = form.getByLabel("接口地址", { exact: true });
+  await expect(form.getByLabel("API Key", { exact: true })).toBeVisible();
+  await expect(form.getByLabel("提供商", { exact: true })).toBeHidden();
+  await expect(address).toBeVisible();
+  await expect(address).toBeEditable();
+  await expandProviderAdvanced(page);
+  await expect(form.getByLabel("提供商", { exact: true })).toBeVisible();
 }
 
 test("手机分类与接入方式有返回层级，预设只展示一个当前步骤，草稿保留", async ({
   page,
 }) => {
   await openApi(page);
-  const dialog = page.getByRole("dialog", { name: "设置", exact: true });
+  const dialog = page.getByRole("region", { name: "设置", exact: true });
+  const channels = dialog.getByRole("tablist", {
+    name: "4 大模型接入渠道",
+  });
+  await expect(channels).toBeVisible();
+  await expect(channels.getByRole("tab")).toHaveCount(4);
+  const authorization = channels.getByRole("tab", {
+    name: "账号授权",
+    exact: true,
+  });
+  await authorization.tap();
   await expect(
-    dialog.getByRole("navigation", { name: "设置分类" }),
-  ).toBeHidden();
-  await expect(dialog.getByRole("group", { name: "接入方式" })).toBeHidden();
+    dialog.getByRole("button", { name: "开始授权", exact: true }),
+  ).toBeDisabled();
+  await channels.getByRole("tab", { name: "API 服务", exact: true }).tap();
   await dialog.getByLabel("提供商", { exact: true }).fill("导航返回保留草稿");
-  await dialog.getByRole("button", { name: "返回接入方式", exact: true }).tap();
-  await expect(dialog.getByRole("group", { name: "接入方式" })).toBeVisible();
-  await expect(dialog.getByLabel("提供商", { exact: true })).toBeHidden();
-  await dialog
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .tap();
+  await dialog.getByRole("tab", { name: "官方直连 API", exact: true }).tap();
   await expect(dialog.getByLabel("提供商", { exact: true })).toHaveValue(
     "导航返回保留草稿",
   );
-  await dialog.getByText("服务商预设与接口文档", { exact: true }).tap();
+  await dialog.getByText("服务商预设与快速填入", { exact: true }).tap();
   const presets = dialog.locator(".provider-presets");
   await presets.getByLabel("搜索服务商", { exact: true }).fill("豆包");
-  await presets.getByRole("button", { name: /^豆包/ }).tap();
-  await expect(
-    presets.getByRole("group", { name: "服务商预设", exact: true }),
-  ).toBeHidden();
-  const detail = presets.getByRole("region", { name: "预设详情", exact: true });
-  await expect(detail).toBeVisible();
-  await expect(
-    detail.getByRole("link", { name: "接口文档", exact: true }),
-  ).toHaveAttribute("href", "https://www.volcengine.com/docs/82379");
-  await detail.getByRole("button", { name: "返回服务商", exact: true }).tap();
+  const doubao = presets
+    .getByRole("listitem")
+    .filter({ hasText: "豆包（火山方舟）" });
+  await expect(doubao).toBeVisible();
+  await doubao.getByRole("button", { name: "一键填入", exact: true }).tap();
+  await expect(dialog.getByLabel("提供商", { exact: true })).toBeHidden();
+  await expandProviderAdvanced(dialog);
+  await expect(dialog.getByLabel("提供商", { exact: true })).toHaveValue(
+    "豆包（火山方舟）",
+  );
   await expect(presets.getByLabel("搜索服务商", { exact: true })).toHaveValue(
     "豆包",
   );
-  await expect(detail).toBeHidden();
   await dialog.getByRole("button", { name: "返回设置分类", exact: true }).tap();
   const nav = dialog.getByRole("navigation", { name: "设置分类" });
   await expect(nav).toBeVisible();
@@ -57,8 +148,11 @@ test("手机分类与接入方式有返回层级，预设只展示一个当前�
     await nav.evaluate((element) => element.scrollWidth - element.clientWidth),
   ).toBeLessThanOrEqual(1);
   await nav.getByRole("button", { name: "模型接入", exact: true }).tap();
+  await dialog.getByRole("button", { name: "API 服务", exact: true }).tap();
+  await dialog.getByRole("tab", { name: "官方直连 API", exact: true }).tap();
+  await expandProviderAdvanced(dialog);
   await expect(dialog.getByLabel("提供商", { exact: true })).toHaveValue(
-    "导航返回保留草稿",
+    "豆包（火山方舟）",
   );
 });
 
@@ -66,7 +160,7 @@ test("待提交凭据事务期间返回、分类、预设和关闭都不能卸�
   page,
 }) => {
   await openApi(page);
-  const dialog = page.getByRole("dialog", { name: "设置", exact: true });
+  const dialog = page.getByRole("region", { name: "设置", exact: true });
   const save = dialog.getByRole("button", { name: "保存连接", exact: true });
   await expect(save).toBeEnabled();
   await page.evaluate(() => {
@@ -115,10 +209,7 @@ test("待提交凭据事务期间返回、分类、预设和关闭都不能卸�
     dialog.getByRole("button", { name: "返回设置分类", exact: true }),
   ).toBeDisabled();
   await expect(
-    dialog.getByRole("button", { name: "返回接入方式", exact: true }),
-  ).toBeDisabled();
-  await expect(
-    dialog.getByRole("button", { name: "关闭设置", exact: true }),
+    dialog.getByRole("button", { name: "返回工作区", exact: true }),
   ).toBeDisabled();
   await expect(dialog.locator(".provider-status")).not.toContainText(
     "连接信息已保存。",
@@ -146,7 +237,7 @@ test("待提交凭据事务期间返回、分类、预设和关闭都不能卸�
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
     "fixture-navigation-key",
   );
-  await dialog.getByRole("button", { name: "关闭设置", exact: true }).tap();
+  await dialog.getByRole("button", { name: "返回工作区", exact: true }).tap();
   await expect(dialog).toBeHidden();
   await page.getByRole("button", { name: "模型", exact: true }).tap();
   await expect(

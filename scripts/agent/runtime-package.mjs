@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { build } from "esbuild";
 import { createRequire } from "node:module";
 import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -7,6 +8,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { setTimeout as wait } from "node:timers/promises";
 import { prepareProductionAgent } from "./production-install.mjs";
+import { verifyReleaseNotices } from "../windows/release-notices.mjs";
 
 const execFileAsync = promisify(execFile);
 
@@ -110,6 +112,10 @@ export async function packageAgentRuntime({
   }
   await copyFile(node, process.platform === "win32" ? "node.exe" : "node");
   await copyFile(nodeLicense, "NODE-LICENSE.txt");
+  await copyTree(
+    path.resolve(ownDirectory, "../../public/licenses"),
+    "licenses",
+  );
   await copyFile(
     path.join(ownDirectory, "desktop-entry.mjs"),
     "desktop-entry.mjs",
@@ -117,6 +123,30 @@ export async function packageAgentRuntime({
   await copyFile(
     path.join(ownDirectory, "../gemini-bridge.mjs"),
     "gemini-bridge.mjs",
+  );
+  for (const [entryName, source] of [
+    ["inbound-config-host.mjs", "inbound-config-host.mjs"],
+    ["generation-gateway.mjs", "../../src/features/generation-server/main.ts"],
+  ]) {
+    const bundle = await build({
+      entryPoints: [path.join(ownDirectory, source)],
+      bundle: true,
+      write: false,
+      platform: "node",
+      format: "esm",
+      target: "node24",
+    });
+    const entryData = bundle.outputFiles[0].contents;
+    await fs.writeFile(path.join(target, entryName), entryData);
+    files.push({
+      path: entryName,
+      size: entryData.length,
+      sha256: createHash("sha256").update(entryData).digest("hex"),
+    });
+  }
+  await copyFile(
+    path.join(ownDirectory, "../../src/features/generation-server/schema.sql"),
+    "schema.sql",
   );
   await copyTree(path.join(agent, "dist"), "agent/dist");
   await copyFile(
@@ -218,7 +248,8 @@ async function publicationDirectory(target) {
 }
 async function renamePublication(source, target, parents, rename, expected) {
   let failure;
-  for (const delay of [0, 150, 300, 600, 900]) {
+  const retryDelays = [0, 150, 300, 600, 1200, 2400, 4800];
+  for (const [index, delay] of retryDelays.entries()) {
     if (delay) await wait(delay);
     for (const directory of parents) await publicationDirectory(directory);
     const current = await publicationDirectory(source);
@@ -232,7 +263,12 @@ async function renamePublication(source, target, parents, rename, expected) {
       return;
     } catch (error) {
       if (!["EPERM", "EBUSY"].includes(error.code)) throw error;
-      failure = error;
+      failure = Object.assign(error, {
+        attempts: index + 1,
+        retryWindowMs:
+          retryDelays.at(-1) +
+          retryDelays.slice(0, -1).reduce((sum, value) => sum + value, 0),
+      });
     }
   }
   throw failure;
@@ -300,6 +336,25 @@ export async function publishAgentRuntime({
       { cause },
     );
   }
+  await pruneRuntimeBackups(
+    temporary,
+    backup ? path.basename(backup) : undefined,
+  );
+}
+
+/** Keep the backup from this publication and drop older runtime copies. */
+async function pruneRuntimeBackups(temporary, keepName) {
+  const names = await fs.readdir(temporary).catch(() => []);
+  await Promise.all(
+    names
+      .filter(
+        (name) =>
+          name.startsWith("agent-runtime-previous-") && name !== keepName,
+      )
+      .map((name) =>
+        fs.rm(path.join(temporary, name), { recursive: true, force: true }),
+      ),
+  );
 }
 
 if (
@@ -307,31 +362,46 @@ if (
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
   const root = path.resolve(ownDirectory, "../..");
+  const { codexVersion } = verifyReleaseNotices({ root });
   const staging = path.join(root, ".tmp", `agent-runtime-${randomUUID()}`);
   const agent = await prepareProductionAgent({
     agent: path.join(root, "vendor/canvas-agent"),
     temporaryRoot: path.join(root, ".tmp"),
   });
-  const manifest = await packageAgentRuntime({
-    agent,
-    target: staging,
-    node: process.execPath,
-  });
-  if (process.platform === "win32") {
-    await publishAgentRuntime({ root, staging });
-  } else {
-    const runtime = path.join(root, "src-tauri/agent-runtime");
-    if (await fs.lstat(runtime).catch(() => null)) {
-      if ((await fs.lstat(runtime)).isSymbolicLink())
-        throw Error("Runtime destination must not be a link");
-      await fs.rename(
-        runtime,
-        path.join(root, ".tmp", `agent-runtime-previous-${randomUUID()}`),
-      );
+  let published = false;
+  try {
+    const manifest = await packageAgentRuntime({
+      agent,
+      target: staging,
+      node: process.execPath,
+    });
+    const packagedCodex = JSON.parse(
+      await fs.readFile(
+        path.join(staging, "agent/node_modules/@openai/codex/package.json"),
+        "utf8",
+      ),
+    );
+    if (packagedCodex.version !== codexVersion)
+      throw Error("Codex runtime version does not match the pinned notices");
+    if (process.platform === "win32") {
+      await publishAgentRuntime({ root, staging });
+    } else {
+      const runtime = path.join(root, "src-tauri/agent-runtime");
+      if (await fs.lstat(runtime).catch(() => null)) {
+        if ((await fs.lstat(runtime)).isSymbolicLink())
+          throw Error("Runtime destination must not be a link");
+        await fs.rename(
+          runtime,
+          path.join(root, ".tmp", `agent-runtime-previous-${randomUUID()}`),
+        );
+      }
+      await fs.rename(staging, runtime);
     }
-    await fs.rename(staging, runtime);
+    published = true;
+    console.log(
+      `Agent runtime packaged: ${manifest.files.length} files, ${manifest.platform}/${manifest.arch}.`,
+    );
+  } finally {
+    if (published) await fs.rm(agent, { recursive: true, force: true });
   }
-  console.log(
-    `Agent runtime packaged: ${manifest.files.length} files, ${manifest.platform}/${manifest.arch}.`,
-  );
 }

@@ -1,17 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { executableDir } from "@tauri-apps/api/path";
-import { usesNativeAssets } from "../../features/creation/nativeAssetAdapter";
-import { readCompanionConnection } from "../../features/local-service/connection";
-import type { CreationProject } from "../../features/creation/model";
-import type { SaveState } from "../../features/creation/useCreationStorage";
+import { resourceDir } from "@tauri-apps/api/path";
+import { usesNativeAssets } from "../../features/creation/index.ts";
+import { readCompanionConnection } from "../../features/local-service/index.ts";
+import type { CreationProject } from "../../features/creation/index.ts";
+import type { SaveState } from "../../features/creation/index.ts";
 
 export default function StorageOverview({
   projects,
   saveState,
+  children,
 }: {
   projects: readonly CreationProject[];
   saveState: SaveState;
+  children: ReactNode;
 }) {
   const [revision, refresh] = useState(0);
   const [info, setInfo] = useState({
@@ -36,7 +38,7 @@ export default function StorageOverview({
         const location = await invoke<string>("get_storage_root");
         return {
           location,
-          installation: await executableDir().catch(() => "未能读取，请重试"),
+          installation: await resourceDir().catch(() => "未能读取，请重试"),
           native: true,
           usage: "未报告",
           quota: "未报告",
@@ -91,74 +93,77 @@ export default function StorageOverview({
   );
   return (
     <section
-      className="settings-detail-stack"
+      className="pen-settings-groups"
+      data-pencil-node="wbHh4"
       aria-label="数据保存与资源管理"
       aria-busy={busy}
     >
-      <h3 className="settings-detail-label">数据保存</h3>
-      <p className="settings-section-intro">
-        资源库按类型、来源和标签整理原件；喜欢记录偏好，标签管理分类，它们都不会移动或复制原件。
-      </p>
-      <div className="settings-detail-card">
-        <div>
-          <span>客户端位置</span>
-          <strong>{info.installation}</strong>
-        </div>
-        <div>
-          <span>保存位置</span>
-          <strong>{info.location}</strong>
-        </div>
-        <div>
-          <span>项目保存位置</span>
-          <strong>
-            {info.native
-              ? `${info.location.replace(/[\\/]+$/, "")}/projects`
-              : info.location}
-          </strong>
-        </div>
-        <div>
-          <span>生成原件位置</span>
-          <strong>
-            {info.native
-              ? `${info.location.replace(/[\\/]+$/, "")}/assets`
-              : "与项目共用当前本地仓库"}
-          </strong>
-        </div>
-        <div>
-          <span>下载目录</span>
-          <strong>
-            {info.native ? "独立目录选择尚未接入" : "使用浏览器下载设置"}
-          </strong>
-        </div>
-        <div>
-          <span>磁盘缓存</span>
-          <strong>独立统计与清理尚未接入</strong>
-        </div>
-        <div>
-          <span>内存占用</span>
-          <strong>进程统计与管理尚未接入</strong>
-        </div>
-        <div>
-          <span>当前项目记录</span>
-          <strong>{readable ? `${projects.length} 个` : "未读取"}</strong>
-        </div>
-        <div>
-          <span>项目引用原件</span>
-          <strong>{readable ? `${originals.size} 个` : "未读取"}</strong>
-        </div>
-        <div>
-          <span>浏览器估算占用</span>
-          <strong>{info.usage}</strong>
-        </div>
-        <div>
-          <span>浏览器估算配额</span>
-          <strong>{info.quota}</strong>
-        </div>
-      </div>
-      <p className="settings-section-intro">
-        项目引用数量不代表完整资源库大小。浏览器估算包含本站所有本地数据；桌面文件和伴随服务占用未接入统计。
-        当前尚不支持从设置更改项目、生成与下载目录，也不会自动搬移或清理原件。
-      </p>
+      <section className="pen-settings-group">
+        <h3>本地数据</h3>
+        <details className="storage-location">
+          <summary>
+            <span>保存位置</span>
+            <span className="settings-action secondary">查看位置</span>
+          </summary>
+          <div className="settings-detail-card">
+            <div>
+              <span>客户端资源位置</span>
+              <strong>{info.installation}</strong>
+            </div>
+            <div>
+              <span>保存位置</span>
+              <strong>{info.location}</strong>
+            </div>
+            <div>
+              <span>项目保存位置</span>
+              <strong>
+                {info.native
+                  ? `${info.location.replace(/[\\/]+$/, "")}/projects`
+                  : info.location}
+              </strong>
+            </div>
+            <div>
+              <span>生成原件位置</span>
+              <strong>
+                {info.native
+                  ? `${info.location.replace(/[\\/]+$/, "")}/assets`
+                  : "与项目共用当前本地仓库"}
+              </strong>
+            </div>
+          </div>
+        </details>
+        {children}
+      </section>
+      <section className="pen-settings-group">
+        <h3>空间管理</h3>
+        <details className="storage-location">
+          <summary>
+            <span>存储用量</span>
+            <span className="settings-action secondary">查看用量</span>
+          </summary>
+          <div className="settings-detail-card">
+            <div>
+              <span>当前项目记录</span>
+              <strong>{readable ? `${projects.length} 个` : "未读取"}</strong>
+            </div>
+            <div>
+              <span>项目引用原件</span>
+              <strong>{readable ? `${originals.size} 个` : "未读取"}</strong>
+            </div>
+            <div>
+              <span>浏览器估算占用</span>
+              <strong>{info.usage}</strong>
+            </div>
+            <div>
+              <span>浏览器估算配额</span>
+              <strong>{info.quota}</strong>
+            </div>
+          </div>
+          <p className="settings-field-help">
+            项目引用只统计已保存项目中的原件。浏览器用量由当前设备估算。
+          </p>
+        </details>
+      </section>
       {info.error && <p role="alert">{info.error}</p>}
       <div className="settings-action-group">
         <button

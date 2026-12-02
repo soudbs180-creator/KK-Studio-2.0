@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
@@ -39,7 +40,7 @@ export default function MaterialDetailScreen() {
       : undefined;
   async function attach() {
     await app.attachMaterialToDraft(asset!.id, ctx.accountId);
-    if (app.valid(ctx)) router.replace("/");
+    if (app.valid(ctx)) router.replace(mobilePath("landing"));
   }
   return (
     <Screen>
@@ -67,7 +68,7 @@ export default function MaterialDetailScreen() {
               label="查看父原件"
               onPress={() =>
                 router.push({
-                  pathname: "/materials/[id]",
+                  pathname: mobilePath("asset-detail"),
                   params: { id: parent.id },
                 })
               }
@@ -78,7 +79,7 @@ export default function MaterialDetailScreen() {
               label="查看来源任务"
               onPress={() =>
                 router.push({
-                  pathname: "/tasks/[id]",
+                  pathname: mobilePath("task-detail"),
                   params: { id: asset.provenance.taskId! },
                 })
               }
@@ -118,7 +119,7 @@ export default function MaterialDetailScreen() {
             }
             onPress={() =>
               router.push({
-                pathname: "/materials/[id]/edit",
+                pathname: mobilePath("asset-edit"),
                 params: { id: asset.id },
               })
             }

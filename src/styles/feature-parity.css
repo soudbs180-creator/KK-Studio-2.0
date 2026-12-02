@@ -1,65 +1,14 @@
 /* DS1.1 engineering supplement for newly connected feature controls. */
-.conversation-channel,
-.image-composer-tools,
-.agent-composer-actions,
-.agent-composer-options {
+.conversation-channel {
   display: flex;
   align-items: center;
   gap: var(--ui-space-2);
   flex-wrap: wrap;
   min-width: 0;
-}
-.conversation-channel {
   flex: 0 0 auto;
 }
 .conversation-panel > [hidden] {
   display: none;
-}
-.image-composer-tools {
-  justify-content: space-between;
-  margin-bottom: var(--ui-space-2);
-  color: var(--text-secondary);
-  font-size: var(--ui-font-caption);
-}
-.agent-composer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-2);
-  border: var(--ui-border-width) solid var(--border-subtle);
-  background: var(--bg-card);
-  border-radius: var(--ui-radius-panel);
-  padding: var(--ui-space-3);
-  min-width: 0;
-  font-size: var(--ui-font-body);
-  line-height: var(--ui-line-height-body);
-}
-.agent-composer textarea.ui-input {
-  width: 100%;
-  height: 80px;
-  min-height: 64px;
-  resize: vertical;
-  max-height: 160px;
-}
-.agent-composer-options label {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-1);
-  min-width: 0;
-}
-.agent-composer-options .settings-select {
-  max-width: 100%;
-}
-.agent-composer-note,
-.agent-composer-note p {
-  color: var(--text-secondary);
-  font-size: var(--ui-font-caption);
-  line-height: var(--ui-line-height-caption);
-}
-.agent-composer p {
-  margin: 0;
-}
-.agent-composer-actions {
-  justify-content: flex-end;
 }
 .agent-action-error {
   color: var(--text-danger);

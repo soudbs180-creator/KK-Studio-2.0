@@ -1,0 +1,108 @@
+.reference-replacement-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.4em var(--kk-conversation-panel-gap);
+}
+dialog.modal.reference-replacement-dialog {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  inline-size: min(94vw, 38rem);
+  max-block-size: 90dvh;
+  overflow: hidden;
+  background: var(--kk-dialog-bg);
+  border: thin solid var(--kk-dialog-border);
+  border-radius: var(--kk-dialog-radius);
+}
+.reference-replacement-body {
+  display: grid;
+  align-content: start;
+  gap: var(--kk-conversation-panel-gap);
+  min-block-size: 0;
+  overflow: auto;
+  padding: var(--kk-conversation-panel-gap) var(--kk-button-px-xl);
+}
+.reference-replacement-setup fieldset {
+  margin-block-start: var(--kk-control-gap-md);
+}
+.reference-replacement-dialog :is(header, footer) {
+  padding: var(--kk-card-pad) var(--kk-button-px-xl);
+}
+.reference-replacement-dialog footer {
+  justify-content: end;
+  border-block-start: thin solid var(--border-subtle);
+}
+.reference-replacement-dialog header {
+  border-block-end: thin solid var(--border-subtle);
+}
+.reference-replacement-dialog
+  :is(header p, h2, h3, .reference-replacement-row p) {
+  margin: 0;
+}
+.reference-replacement-dialog header p {
+  margin-block-start: var(--kk-control-gap-md);
+  color: var(--text-secondary);
+}
+.reference-replacement-dialog header,
+.reference-replacement-actions,
+.reference-replacement-result {
+  display: flex;
+  gap: var(--kk-control-gap-md);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.reference-replacement-dialog header {
+  justify-content: space-between;
+}
+.reference-replacement-dialog fieldset,
+.reference-replacement-row {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--kk-control-gap-md);
+  border-color: var(--border-subtle);
+}
+.reference-replacement-dialog label {
+  display: grid;
+  gap: var(--kk-control-gap-sm);
+}
+.reference-replacement-dialog .reference-replacement-choice {
+  display: flex;
+  align-items: center;
+}
+.reference-replacement-dialog :is(select, textarea, input[type="number"]) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border: thin solid var(--border-subtle);
+  border-radius: var(--kk-menu-radius);
+  padding: var(--kk-control-gap-md);
+}
+.reference-replacement-preview {
+  position: relative;
+  justify-self: start;
+  inline-size: min(100%, calc(18rem * var(--reference-preview-ratio)));
+}
+.reference-replacement-preview img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.reference-replacement-preview span {
+  position: absolute;
+  border: medium dashed var(--ui-success);
+  pointer-events: none;
+}
+.reference-replacement-preview [data-protected="true"] {
+  border-color: var(--ui-warning);
+}
+.reference-replacement-coordinates {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--kk-control-gap-md);
+}
+.reference-replacement-coordinates button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}

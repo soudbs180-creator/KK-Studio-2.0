@@ -111,8 +111,8 @@ async function fixture(page: Page) {
     });
   });
   await page.goto("/");
-  await openSettingsSection(page, "网络");
-  const dialog = page.getByRole("dialog", { name: "设置", exact: true });
+  await openSettingsSection(page, "网络与代理");
+  const dialog = page.getByRole("region", { name: "设置", exact: true });
   const companion = dialog.getByTestId("companion-settings");
   await expect(companion.locator(".settings-companion-status")).toHaveText(
     "已连接",
@@ -137,14 +137,14 @@ async function fixture(page: Page) {
 
 async function assertLocked(dialog: Locator) {
   await expect(
-    dialog.getByRole("button", { name: "关闭设置", exact: true }),
+    dialog.getByRole("button", { name: "返回工作区", exact: true }),
   ).toBeDisabled();
   await expect(
     dialog.getByRole("button", { name: "返回设置分类", exact: true }),
   ).toBeDisabled();
   await expect(
     dialog.getByRole("button", {
-      name: "通用",
+      name: "通用设置",
       exact: true,
       includeHidden: true,
     }),
@@ -198,7 +198,7 @@ test("companion check, pairing and disconnect each own the navigation lock", asy
         ).toBeDisabled();
     pending.release();
     await expect(
-      dialog.getByRole("button", { name: "关闭设置", exact: true }),
+      dialog.getByRole("button", { name: "返回工作区", exact: true }),
     ).toBeEnabled();
     expect(pending.count).toBe(1);
   }
@@ -265,7 +265,7 @@ test("child backup and restore lock parent actions and cancelled restore sends n
     companion.getByText("已取消恢复，当前项目未改动。", { exact: true }),
   ).toBeVisible();
   await expect(
-    dialog.getByRole("button", { name: "关闭设置", exact: true }),
+    dialog.getByRole("button", { name: "返回工作区", exact: true }),
   ).toBeEnabled();
   expect(restorePosts).toBe(0);
   hold("POST /v1/backups/restore");

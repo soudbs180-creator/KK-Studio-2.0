@@ -50,6 +50,7 @@ export function checkComfy(
   if (signal?.aborted) throw new Error("Comfy 请求已停止；受理状态须核对。");
 }
 export function comfyContext(host: ComfyHost, scope?: string) {
+  if (!host.app.deps.comfy) throw new Error("ComfyUI 仅在电脑端可用。");
   return localContext(host.app, scope);
 }
 export function comfyClient(host: ComfyHost, ctx: AccountContext) {

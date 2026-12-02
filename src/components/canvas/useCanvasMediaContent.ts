@@ -25,3 +25,5 @@ export function useCanvasMediaContent<
   }, [report, source]);
   return report;
 }
+
+export { useAssetMediaSource as useCanvasMediaSource } from "../../shared/useAssetMediaSource";

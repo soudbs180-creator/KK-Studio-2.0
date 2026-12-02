@@ -1,0 +1,46 @@
+{
+  "originalChatId": "01a1a0f4-55e5-7a32-91d7-3d103b704da2",
+  "commandItemId": "exec-46654858-7886-4a3e-96ba-b8baffbb81f1",
+  "originalStdoutSha256": "f60305b6eef6330f4007280909745e9b285fd055a980df115797f968ff864d55",
+  "isolatedProjectId": "project-mw0s3rue-f68dgsoz",
+  "result": "PASS",
+  "outputs": [
+    {
+      "operation": "image.layer-split",
+      "assetId": "asset-393cafedee28be3d9a063746",
+      "dimensions": [
+        512,
+        512
+      ],
+      "nodeId": "project-mw0s3rue-f68dgsoz-project-mw0s3rue-f68dgsoz-task-mw0so742-fj2uwj-result-1"
+    },
+    {
+      "operation": "image.layer-split",
+      "assetId": "asset-28e2eff8bf1f2af75ee6e8f2",
+      "dimensions": [
+        512,
+        512
+      ],
+      "nodeId": "project-mw0s3rue-f68dgsoz-project-mw0s3rue-f68dgsoz-task-mw0so742-fj2uwj-result-2"
+    }
+  ],
+  "edges": [
+    {
+      "id": "result-project-mw0s3rue-f68dgsoz-project-mw0s3rue-f68dgsoz-task-mw0so742-fj2uwj-result-1",
+      "kind": "result",
+      "source": "comfy-output-624f430eed303d5e34e105c3",
+      "target": "project-mw0s3rue-f68dgsoz-project-mw0s3rue-f68dgsoz-task-mw0so742-fj2uwj-result-1"
+    },
+    {
+      "id": "result-project-mw0s3rue-f68dgsoz-project-mw0s3rue-f68dgsoz-task-mw0so742-fj2uwj-result-2",
+      "kind": "result",
+      "source": "comfy-output-624f430eed303d5e34e105c3",
+      "target": "project-mw0s3rue-f68dgsoz-project-mw0s3rue-f68dgsoz-task-mw0so742-fj2uwj-result-2"
+    }
+  ],
+  "layers": {
+    "transparentPixels": 233771,
+    "opaquePixels": 1984,
+    "complementaryAlpha": true
+  }
+}

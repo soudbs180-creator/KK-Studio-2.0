@@ -1,0 +1,5 @@
+Actual Git-backed task coordinator at 25a1adac6e9c035457fdf1a830e09394f4d3ceba
+Two independent checkouts submitted competing claims. Winner TASK-HISTORICAL-ACCEPTANCE-RACE-B. Second claim refused with module lock held.
+Read-back from both working directories was identical and exposed exactly one writer.
+After actual RELEASE, previously refused operator acquired the module.
+Published readonly snapshot in the isolated target with two tasks. Actual coordinator commits: 6.

@@ -1,0 +1,41 @@
+{
+  "round": 2,
+  "cases": [
+    {
+      "id": "ordinary-chat-original-native-download",
+      "platform": "cli",
+      "entryPoint": "原任务的 Native 下载状态、正式归档回执和最终提交命令",
+      "action": "回读原终端记录，以任务 ID、PNG 字节数、SHA 和本次回收素材逐项核对。",
+      "expected": "能确认原任务 Downloaded 及 Archived 的正式回执，且与原素材及提交身份一致。",
+      "observed": "原 stdout 显示 Downloaded，再由真实 App 归档，1500598 字节与现行库 SHA 一致。恢复修复提交身份及复核回执已找回。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-download-and-commit-stdout.txt"
+        }
+      ]
+    },
+    {
+      "id": "ordinary-chat-fresh-native-and-quota",
+      "platform": "cli",
+      "entryPoint": "原规格的账号普通 Chat 订阅图片通道和服务端额度记录",
+      "action": "在原提交、下载和归档回执查找旧任务对应的服务端额度归属。",
+      "expected": "除原生下载归档链外，另有按图片关联的服务端额度凭据。",
+      "observed": "原下载和归档已可回放证据。原回执明确 quotaVerified=false，未取得逐图额度账本。",
+      "status": "uncertain",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-download-and-commit-stdout.txt"
+        }
+      ]
+    }
+  ]
+}

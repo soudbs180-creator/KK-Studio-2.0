@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
 import {
+  configureMediaNode,
+  fixtureVideo,
+  approveMediaTask,
+} from "./mediaHelpers";
+import {
   openWorkspace,
   showCanvasNavigation,
   uploadCanvasMedia,
@@ -12,8 +17,9 @@ test("独立喜欢面板可编辑、查找和移除，标签分类保持分开",
   await page.getByLabel("图片提示词").fill("清晨森林中的小屋");
   await page
     .getByRole("toolbar", { name: "图片操作：blue-hour.png", exact: true })
-    .getByRole("button", { name: "喜欢blue-hour.png", exact: true })
+    .getByRole("button", { name: "图片更多操作", exact: true })
     .click();
+  await page.getByRole("menuitem", { name: "喜欢", exact: true }).click();
   const library = page.getByRole("button", { name: "喜欢与标签", exact: true });
   await library.click();
   await page.getByRole("menuitem", { name: "我喜欢的", exact: true }).click();
@@ -51,8 +57,8 @@ test("独立喜欢面板可编辑、查找和移除，标签分类保持分开",
   await expect(likes.locator(".saved-like-card")).toHaveCount(1);
   await likes.getByLabel("搜索喜欢", { exact: true }).fill("");
   await page.getByRole("button", { name: "搜索", exact: true }).click();
-  const search = page.getByRole("dialog", { name: "搜索" });
-  await search.getByRole("tab", { name: "画布卡片", exact: true }).click();
+  const search = page.getByTestId("catalog-panel");
+  await search.getByRole("tab", { name: "画布", exact: true }).click();
   await search.getByLabel("搜索内容", { exact: true }).fill("森林场景");
   await expect(search.locator(".catalog-result")).toHaveCount(1);
   await expect(search.locator(".catalog-result")).toContainText("森林场景");
@@ -86,7 +92,8 @@ test("独立喜欢面板可编辑、查找和移除，标签分类保持分开",
 test("视频编辑器只在选中时出现，参数与提示词在切换后保留", async ({ page }) => {
   await openWorkspace(page);
   await expect(page.getByTestId("video-composer")).toHaveCount(0);
-  await page.locator(".video-placeholder").last().click();
+  await page.getByTestId("canvas-node-video2").focus();
+  await page.getByTestId("canvas-node-video2").press("Enter");
   const editor = page.getByTestId("video-composer");
   await expect(editor).toBeVisible();
   await page.getByLabel("视频提示词").fill("猎豹在草原上奔跑");
@@ -95,18 +102,19 @@ test("视频编辑器只在选中时出现，参数与提示词在切换后保�
     animations: "disabled",
   });
   await page.getByRole("button", { name: "视频参数", exact: true }).click();
-  await page.getByLabel("视频时长").selectOption("10");
+  await page.getByLabel("视频时长").selectOption("6");
   await page.keyboard.press("Escape");
   await expect(editor).toBeVisible();
   await page
     .getByRole("button", { name: "视频参数", exact: true })
     .press("Escape");
   await expect(editor).toHaveCount(0);
-  await page.locator(".video-placeholder").last().click();
+  await page.getByTestId("canvas-node-video2").focus();
+  await page.getByTestId("canvas-node-video2").press("Enter");
   await expect(page.getByLabel("视频提示词")).toHaveValue("猎豹在草原上奔跑");
   await expect(
     page.getByRole("button", { name: "视频参数", exact: true }),
-  ).toContainText("10S");
+  ).toContainText("6S");
   await page.getByRole("button", { name: "生成数量", exact: true }).click();
   await page.keyboard.press("Home");
   await page.keyboard.press("Escape");
@@ -125,44 +133,78 @@ test("视频编辑器只在选中时出现，参数与提示词在切换后保�
         }),
     )
     .toBe(true);
-  await page.getByRole("button", { name: "生成视频", exact: true }).click();
+  await uploadCanvasMedia(page.getByTestId("canvas-node-image"), "image");
+  const source = page.locator('.canvas-node[data-kind="video"]').last();
+  await configureMediaNode(page, source, "video");
+  await fixtureVideo(page);
+  await page
+    .getByTestId("video-composer")
+    .getByRole("button", { name: "生成视频", exact: true })
+    .click();
+  await approveMediaTask(page);
   await expect(
-    page.locator('.demo-result-node[data-kind="video"][data-source="demo"]'),
+    page.locator(
+      'article.canvas-media-card[data-kind="video"][data-source="provider"]',
+    ),
   ).toHaveCount(1);
   await expect(
-    page.locator('.demo-result-node[data-kind="video"] .demo-badge'),
-  ).toHaveText("示范素材");
+    page.locator('article.canvas-media-card[data-source="demo"]'),
+  ).toHaveCount(0);
 });
 
 test("任务面板按 Runtime / Tasks 展示卡片，滚轮和 Escape 不影响画布", async ({
   page,
 }) => {
   await openWorkspace(page);
+  await uploadCanvasMedia(page.getByTestId("canvas-node-image"), "image");
+  const source = page.getByTestId("canvas-node-video1");
+  await source.focus();
+  await page.keyboard.press("Enter");
+  await configureMediaNode(page, source, "video");
+  await fixtureVideo(page);
+  await page
+    .getByTestId("video-composer")
+    .getByLabel("视频提示词")
+    .fill("任务面板真实任务");
+  await page
+    .getByTestId("video-composer")
+    .getByRole("button", { name: "生成视频", exact: true })
+    .click();
+  await approveMediaTask(page);
+  await expect(
+    page.locator('article.canvas-media-card[data-source="provider"]'),
+  ).toHaveCount(1);
   const trigger = page.getByRole("button", { name: "打开任务列表" });
   await trigger.click();
   const panel = page.getByRole("region", { name: "任务列表" });
-  await expect(panel).toHaveAttribute("data-node-id", "396:938");
-  await expect(panel.getByText("点击查看")).toBeVisible();
-  await expect(panel.getByText("演示 · 生成中")).toBeVisible();
+  const anchor = (await trigger.boundingBox())!;
+  await expect(panel).toHaveAttribute("data-pencil-node", "YOARo");
+  await expect(
+    panel.locator(".task-card").getByText("已完成", { exact: true }),
+  ).toBeVisible();
   await expect
     .poll(() => panel.boundingBox())
-    .toEqual({
-      x: 321,
-      y: 108,
-      width: 360,
-      height: 420,
+    .toMatchObject({
+      x: anchor.x,
+      y: anchor.y + anchor.height + 8,
+      width: 412,
     });
   await expect(
     panel.getByRole("button", { name: "全部", exact: true }),
   ).toHaveCSS("min-height", "32px");
+  const panelBox = (await panel.boundingBox())!;
+  expect(panelBox.y + panelBox.height).toBeLessThanOrEqual(
+    page.viewportSize()!.height,
+  );
+  await expect(panel.locator(".task-card")).toBeInViewport();
   await panel.screenshot({
     path: test
       .info()
       .outputPath("evidence/runtime-tasks-2026-09-11/task-panel.png"),
     animations: "disabled",
   });
-  await expect(panel.locator(".task-card")).toHaveCount(2);
-  await panel.getByRole("button", { name: "查看演示任务 2026/9/5" }).click();
+  await expect(panel.locator(".task-card")).toHaveCount(1);
+  await panel.getByRole("button", { name: /^查看任务 / }).click();
   await expect(panel.getByRole("dialog", { name: "任务详情" })).toBeVisible();
   await trigger.click();
   await expect(panel).toHaveCount(0);
@@ -177,10 +219,10 @@ test("任务面板按 Runtime / Tasks 展示卡片，滚轮和 Escape 不影响�
     before!,
   );
   await panel.getByRole("button", { name: "执行中", exact: true }).click();
-  await expect(panel.locator(".task-card")).toHaveCount(1);
-  await expect(panel.getByText("演示 · 生成中")).toBeVisible();
-  await panel.getByRole("button", { name: "失败", exact: true }).click();
-  await expect(panel.getByText("暂无失败任务")).toBeVisible();
+  await expect(panel.locator(".task-card")).toHaveCount(0);
+  await expect(panel.getByText("暂无执行中任务")).toBeVisible();
+  await panel.getByRole("button", { name: "异常", exact: true }).click();
+  await expect(panel.getByText("暂无异常任务")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
   await expect(trigger).toBeFocused();
@@ -215,7 +257,7 @@ test("减少动态效果模式关闭进场动画，弹窗关闭恢复焦点", as
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openWorkspace(page);
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "设置" });
+  const dialog = page.getByRole("region", { name: "设置" });
   expect(await dialog.evaluate((e) => getComputedStyle(e).animationName)).toBe(
     "none",
   );
@@ -229,14 +271,16 @@ test("减少动态效果模式关闭进场动画，弹窗关闭恢复焦点", as
 test("窄桌面展开编辑器后，参数与生成按钮不被工具栏遮挡", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await openWorkspace(page);
-  await page.locator(".image-preview").click();
-  await page.getByRole("button", { name: "展开提示词", exact: true }).click();
+  await page.getByTestId("canvas-node-image").focus();
+  await page.getByTestId("canvas-node-image").press("Enter");
   const editor = page.getByTestId("image-composer");
+  const compactHeight = (await editor.boundingBox())!.height;
+  await editor.getByRole("button", { name: "展开提示词", exact: true }).click();
   await expect
     .poll(() =>
       editor.evaluate((element) => (element as HTMLElement).offsetHeight),
     )
-    .toBe(330);
+    .toBeGreaterThan(compactHeight);
   await expect
     .poll(async () =>
       editor.locator(".generate-button").evaluate((element) => {
@@ -292,7 +336,7 @@ for (const [width, height] of [
     }
     const panel = page.getByTestId("catalog-panel");
     await expect(page.getByLabel("搜索内容")).toBeFocused();
-    for (const name of ["全部", "画布卡片", "项目", "已加载资源"]) {
+    for (const name of ["全部", "资产", "项目", "画布", "提示词", "标签"]) {
       const tab = panel.getByRole("tab", { name, exact: true });
       await tab.click();
       await expect(tab).toHaveAttribute("aria-selected", "true");

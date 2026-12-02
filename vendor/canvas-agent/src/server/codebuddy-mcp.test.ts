@@ -10,6 +10,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 test("MCP exposes a bounded CodeBuddy consult tool and returns its real result", async (t) => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "kk-codebuddy-mcp-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(path.join(dir, "package.json"), JSON.stringify({ type: "commonjs" }));
   const cliPath = path.join(dir, "codebuddy.js");
   await writeFile(
     cliPath,
@@ -30,7 +31,7 @@ test("MCP exposes a bounded CodeBuddy consult tool and returns its real result",
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [tsx, entry, "mcp"],
-    env: { ...process.env, KK_AGENT_CONFIG_DIR: dir },
+    env: { ...process.env, KK_AGENT_CONFIG_DIR: dir, KK_AGENT_TOOL_PROFILE: "delegate" },
   });
   const client = new Client({ name: "kk-codebuddy-test", version: "1" });
   t.after(() => client.close());
@@ -57,6 +58,7 @@ test("cancelling an MCP consultation stops the CLI and frees the next call", asy
   const dir = await mkdtemp(path.join(os.tmpdir(), "kk-codebuddy-mcp-cancel-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const marker = path.join(dir, "started.txt");
+  await writeFile(path.join(dir, "package.json"), JSON.stringify({ type: "commonjs" }));
   const cliPath = path.join(dir, "codebuddy.js");
   await writeFile(
     cliPath,
@@ -84,7 +86,7 @@ test("cancelling an MCP consultation stops the CLI and frees the next call", asy
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [tsx, entry, "mcp"],
-    env: { ...process.env, KK_AGENT_CONFIG_DIR: dir },
+    env: { ...process.env, KK_AGENT_CONFIG_DIR: dir, KK_AGENT_TOOL_PROFILE: "delegate" },
   });
   const client = new Client({ name: "kk-codebuddy-cancel-test", version: "1" });
   t.after(() => client.close());

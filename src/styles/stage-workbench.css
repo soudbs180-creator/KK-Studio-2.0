@@ -1,37 +1,136 @@
 .stage-plan-panel {
   min-width: 0;
-  padding: var(--kk-space-4);
+  padding-block: var(--ui-space-5);
   display: grid;
-  gap: var(--kk-space-4);
+  gap: var(--ui-space-5);
   font-size: var(--kk-font-body);
   color: var(--text-primary);
 }
 
+.visual-inputs-entry {
+  margin-block-start: var(--ui-space-3);
+}
+
+.visual-inputs-panel,
+.visual-inputs-group {
+  display: grid;
+  gap: var(--ui-space-3);
+  min-width: 0;
+}
+
+.visual-inputs-panel {
+  gap: var(--ui-space-5);
+  font-size: var(--kk-font-body);
+}
+
+.visual-inputs-panel p,
+.visual-inputs-panel h3,
+.visual-inputs-panel h4,
+.visual-inputs-panel fieldset {
+  margin: 0;
+}
+
+.visual-inputs-panel section {
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-panel);
+  background: var(--bg-card);
+}
+
+.visual-inputs-panel fieldset {
+  border: 0;
+  padding: 0;
+}
+
+.visual-inputs-panel label {
+  display: grid;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.visual-inputs-panel select {
+  width: 100%;
+  min-height: var(--kk-hit-touch);
+  padding-inline: var(--ui-space-3);
+  border: var(--kk-border-width) solid var(--border-default);
+  border-radius: var(--ui-radius-control);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.visual-inputs-fields {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, calc(5 * var(--kk-hit-touch))), 1fr)
+  );
+  gap: var(--ui-space-3);
+}
+
+.visual-inputs-row,
+.visual-inputs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-3);
+}
+
+.visual-inputs-panel .visual-inputs-group > button {
+  justify-self: start;
+}
+
+.visual-inputs-list {
+  display: grid;
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.visual-inputs-thumbnail {
+  width: var(--kk-hit-touch);
+  height: var(--kk-hit-touch);
+  border-radius: var(--ui-radius-control);
+  object-fit: cover;
+}
+
 .stage-plan-panel p {
   margin: 0;
-  line-height: 1.6;
+  line-height: var(--kk-role-action-line);
   overflow-wrap: anywhere;
 }
 .stage-plan-panel h3,
 .stage-plan-panel h4 {
   margin: 0;
-  font-size: var(--kk-font-subtitle);
+  font-size: var(--kk-role-title-size);
+  line-height: var(--kk-role-title-line);
 }
 .stage-plan-heading,
 .stage-plan-empty,
-.stage-plan-detail {
+.stage-plan-detail,
+.stage-plan-summary {
   display: grid;
-  gap: var(--kk-space-3);
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+.stage-plan-detail {
+  gap: var(--ui-space-4);
+  padding: var(--ui-space-5);
+  border-radius: var(--ui-radius-panel);
+  background: var(--bg-card);
+}
+.stage-plan-heading h3 {
+  overflow-wrap: anywhere;
 }
 .stage-plan-heading label {
   display: grid;
-  gap: var(--kk-space-2);
+  gap: var(--ui-space-2);
 }
 .stage-plan-heading select {
   width: 100%;
-  height: var(--kk-control-h-md);
+  min-height: var(--kk-hit-touch);
   padding: 0 var(--kk-space-3);
-  border: 1px solid var(--border-default);
+  border: var(--kk-border-width) solid var(--border-default);
   border-radius: var(--kk-radius-control);
   background: var(--bg-input);
   color: var(--text-primary);
@@ -44,54 +143,103 @@
   padding: 0;
   margin: 0;
   display: grid;
-  gap: var(--kk-space-2);
+  gap: var(--ui-space-2);
 }
 .stage-plan-timeline {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
 }
 .stage-plan-timeline button {
   width: 100%;
+  height: 100%;
   text-align: left;
   display: grid;
-  gap: var(--kk-space-1);
-  padding: var(--kk-space-3);
-  border: 1px solid var(--border-default);
+  gap: var(--ui-space-1);
+  align-content: start;
+  padding: var(--ui-space-2) var(--kk-space-3);
+  min-height: var(--kk-hit-touch);
+  border: var(--kk-border-width) solid var(--border-default);
   border-radius: var(--kk-radius-control);
-  background: var(--bg-surface);
+  background: transparent;
   color: var(--text-primary);
   font: inherit;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
+.stage-plan-timeline button:hover,
 .stage-plan-timeline button[aria-pressed="true"] {
-  border-color: var(--border-accent);
+  background: var(--kk-choice-selected-bg);
+}
+.stage-plan-timeline span,
+.stage-plan-heading p {
+  font-size: var(--kk-workspace-label-font);
+  line-height: var(--kk-workspace-label-line);
 }
 .stage-plan-timeline span,
 .stage-plan-guidance,
 .stage-plan-heading p {
   color: var(--text-secondary);
 }
-.stage-work-items li {
+.stage-work-items > li {
   display: grid;
-  gap: var(--kk-space-2);
+  gap: var(--ui-space-2);
   padding: var(--kk-space-3);
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: var(--kk-border-width) solid var(--border-subtle);
 }
-.stage-work-items strong {
-  overflow-wrap: anywhere;
-  font-size: var(--kk-font-caption);
+
+.stage-direction-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--kk-space-3);
+}
+
+.stage-direction-grid > li {
+  min-width: 0;
+  align-content: start;
+  border: 0;
+  border-radius: var(--ui-radius-panel);
+  background: var(--bg-input);
+}
+
+.stage-direction-preview {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: var(--ui-radius-panel);
+  background: var(--bg-card);
+}
+
+.stage-direction-evidence {
+  display: grid;
+  gap: var(--kk-space-3);
+  padding: var(--kk-space-3);
+  min-width: 0;
+  border-radius: var(--ui-radius-panel);
+  background: var(--bg-input);
+}
+.stage-work-item-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  line-height: var(--kk-role-action-line);
+}
+.stage-work-item-heading span {
+  font-size: var(--kk-workspace-label-font);
+  color: var(--text-secondary);
+}
+.stage-plan-controls {
+  display: grid;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+.stage-plan-controls:empty {
+  display: none;
 }
 .stage-plan-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--kk-space-2);
-}
-.stage-plan-actions button {
-  min-height: var(--kk-control-h-md);
-  padding: 0 var(--kk-space-3);
-  font-size: var(--kk-font-body);
-  border-radius: var(--kk-radius-control);
+  gap: var(--ui-space-2);
 }
 .stage-plan-actions p {
   flex-basis: 100%;
@@ -100,17 +248,40 @@
 .stage-plan-error {
   color: var(--kk-text-danger);
 }
+.stage-plan-extra {
+  color: var(--text-secondary);
+}
+.stage-plan-extra > summary {
+  align-content: center;
+  min-height: var(--kk-hit-touch);
+  font-size: var(--kk-workspace-label-font);
+  line-height: var(--kk-workspace-label-line);
+  font-weight: var(--kk-settings-row-title-weight);
+  cursor: pointer;
+}
+.stage-plan-extra > div,
+.stage-visual-report {
+  display: grid;
+  gap: var(--ui-space-2);
+  padding-block: var(--ui-space-2);
+  overflow-wrap: anywhere;
+}
+.stage-plan-extra .stage-item-meta,
+.stage-visual-report .stage-item-meta {
+  padding-block: var(--ui-space-2);
+  border-top: var(--kk-border-width) solid var(--border-subtle);
+}
 .stage-rework-confirm {
   display: grid;
   gap: var(--kk-space-3);
 }
 .stage-rework-confirm label {
   display: flex;
-  gap: var(--kk-space-2);
+  gap: var(--ui-space-2);
   align-items: center;
   min-height: var(--kk-control-h-md);
 }
-.stage-plan-panel button:focus-visible {
+.stage-plan-panel :is(button, summary):focus-visible {
   outline: var(--ui-focus-width) solid var(--ui-focus);
   outline-offset: var(--ui-focus-offset);
 }
@@ -121,6 +292,9 @@
 }
 
 @media (max-width: 767px) {
+  .stage-direction-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .task-workbench:has(.stage-plan-panel) .task-workbench-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -131,6 +305,37 @@
     overflow-x: auto;
   }
   .stage-plan-panel {
-    padding: var(--kk-space-3);
+    padding-block: var(--ui-space-4);
+    gap: var(--ui-space-4);
+  }
+  .stage-plan-detail {
+    padding: var(--ui-space-4);
+  }
+  .stage-plan-timeline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stage-plan-timeline button {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stage-rework-confirm label {
+    min-height: var(--kk-hit-touch);
+  }
+}
+
+@media (max-height: 640px) {
+  .stage-plan-panel {
+    padding-block: var(--ui-space-4);
+    gap: var(--ui-space-4);
+  }
+  .stage-plan-detail {
+    padding: var(--ui-space-4);
+  }
+  .stage-work-items {
+    max-block-size: 35dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
   }
 }

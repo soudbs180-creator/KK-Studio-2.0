@@ -1,0 +1,49 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "project-trash-menu-hitbox",
+      "platform": "browser",
+      "entryPoint": "Edge 生产项目库与工作台侧栏",
+      "action": "在 390×480 和 390×844 打开项目显示与排序菜单，检查项目垃圾箱入口，使用键盘打开并返回。",
+      "expected": "垃圾箱入口位于视口内，鼠标可命中，关闭菜单后焦点回到触发按钮。",
+      "observed": "两个窄窗尺寸均通过实际命中、键盘切换和焦点断言。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "trash-menu-390-480.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "trash-menu-390-844.png"
+        }
+      ]
+    },
+    {
+      "id": "project-recovery-controls",
+      "platform": "browser",
+      "entryPoint": "Edge 生产项目库中的冲突恢复通知",
+      "action": "用隔离项目触发另一个写入造成的修订冲突，点击下载未保存草稿，再点击重新读取。",
+      "expected": "项目原件与未保存草稿各自保留，恢复通知的动作均可使用。",
+      "observed": "下载 JSON 包含内存草稿，重新读取后项目库显示已持久化的名称，页面提示仍可单独下载草稿。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "recovery-390.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "recovery-readback-390.png"
+        }
+      ]
+    }
+  ]
+}

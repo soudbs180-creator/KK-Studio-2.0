@@ -1,0 +1,31 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "settings-current-entries",
+      "entryPoint": "生产工作台设置、记忆管理和扩展插件界面",
+      "platform": "browser",
+      "action": "依次进入现行设置、记忆和插件入口，读取页面状态并检查窄屏可达、记忆回读和插件说明。",
+      "expected": "当前分类可达且保持已有错误、记忆与插件状态保护。",
+      "observed": "生产浏览器原改动覆盖范围通过，实际开发插件流程也完成发现、编辑渲染、禁用恢复和拒绝不安全远程地址。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "settings-390.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "memory-enabled-web.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "plugin-http-rejected.png"
+        }
+      ]
+    }
+  ]
+}

@@ -54,60 +54,68 @@ test(
   },
 );
 
-test(
-  "installer preflight refuses a running portable before executing any installer",
-  { skip: !windows },
-  async (t) => {
-    const root = await fs.mkdtemp(
-      path.join(os.tmpdir(), "kk-installer-guard-"),
-    );
-    const childExe = path.join(root, "kk-studio.exe");
-    await fs.copyFile(process.execPath, childExe);
-    const child = spawn(childExe, ["-e", "setInterval(() => {}, 1000)"], {
-      windowsHide: true,
-      stdio: "ignore",
-    });
-    await new Promise<void>((resolve, reject) => {
-      child.once("spawn", resolve);
-      child.once("error", reject);
-    });
-    t.after(async () => {
-      if (child.exitCode === null) {
-        child.kill();
-        await new Promise<void>((resolve) =>
-          child.once("exit", () => resolve()),
-        );
-      }
-      await fs.rm(root, { recursive: true, force: true });
-    });
-    assert(
-      probe(`nonexistent-${randomUUID()}`).some(
-        (entry: { kind: string; pid?: number }) =>
-          entry.kind === "process" && entry.pid === child.pid,
-      ),
-    );
-    const installer = path.join(root, "never-execute.exe");
-    await fs.writeFile(
-      installer,
-      "This is a synthetic package; executing it would fail.",
-    );
-    const receiptPath = path.join(root, "receipt.json");
-    await fs.writeFile(
-      receiptPath,
-      JSON.stringify({
-        installer: {
-          path: path.basename(installer),
-          ...(await fileIdentity(installer)),
-        },
-      }),
-    );
-    const result = spawnSync(
-      process.execPath,
-      ["tests/desktop/installer.mjs", receiptPath],
-      { cwd: process.cwd(), encoding: "utf8", windowsHide: true },
-    );
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /An existing installation must not be changed/);
-    assert.equal(child.exitCode, null, "Existing portable must remain running");
-  },
-);
+for (const executableName of ["kk-design.exe", "kk-studio.exe"])
+  test(
+    `installer preflight refuses a running ${executableName} portable before executing any installer`,
+    { skip: !windows },
+    async (t) => {
+      const root = await fs.mkdtemp(
+        path.join(os.tmpdir(), "kk-installer-guard-"),
+      );
+      const childExe = path.join(root, executableName);
+      await fs.copyFile(process.execPath, childExe);
+      const child = spawn(childExe, ["-e", "setInterval(() => {}, 1000)"], {
+        windowsHide: true,
+        stdio: "ignore",
+      });
+      await new Promise<void>((resolve, reject) => {
+        child.once("spawn", resolve);
+        child.once("error", reject);
+      });
+      t.after(async () => {
+        if (child.exitCode === null) {
+          child.kill();
+          await new Promise<void>((resolve) =>
+            child.once("exit", () => resolve()),
+          );
+        }
+        await fs.rm(root, { recursive: true, force: true });
+      });
+      assert(
+        probe(`nonexistent-${randomUUID()}`).some(
+          (entry: { kind: string; pid?: number }) =>
+            entry.kind === "process" && entry.pid === child.pid,
+        ),
+      );
+      const installer = path.join(root, "never-execute.exe");
+      await fs.writeFile(
+        installer,
+        "This is a synthetic package; executing it would fail.",
+      );
+      const receiptPath = path.join(root, "receipt.json");
+      await fs.writeFile(
+        receiptPath,
+        JSON.stringify({
+          installer: {
+            path: path.basename(installer),
+            ...(await fileIdentity(installer)),
+          },
+        }),
+      );
+      const result = spawnSync(
+        process.execPath,
+        ["tests/desktop/installer.mjs", receiptPath],
+        { cwd: process.cwd(), encoding: "utf8", windowsHide: true },
+      );
+      assert.notEqual(result.status, 0);
+      assert.match(
+        result.stderr,
+        /An existing installation must not be changed/,
+      );
+      assert.equal(
+        child.exitCode,
+        null,
+        "Existing portable must remain running",
+      );
+    },
+  );

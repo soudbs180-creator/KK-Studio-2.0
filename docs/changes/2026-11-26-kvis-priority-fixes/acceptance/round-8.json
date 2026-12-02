@@ -1,0 +1,34 @@
+{
+  "round": 8,
+  "cases": [
+    {
+      "id": "product-profile-and-reference-scope-persist",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan 的产品档案与参考图",
+      "action": "保存档案与构图、风格两种用途，创建试稿，再编辑配色并重开项目。",
+      "expected": "重开后保留两种参考用途，产品档案进入第 2 版，既有试稿仍固定在第 1 版。",
+      "observed": "Windows 候选保留两版档案和两条用途。审批展示旧版摘要及按用途分开的两张参考原图缩略图。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        {"type": "screenshot", "file": "setup.jpg"},
+        {"type": "screenshot", "file": "approval.jpg"},
+        {"type": "runtime-log", "file": "runtime.txt"}
+      ]
+    },
+    {
+      "id": "approved-scoped-generation-and-review",
+      "platform": "desktop",
+      "entryPoint": "任务工作台 Plan 的试稿与独立审核",
+      "action": "分别审批试稿的生成及独立审核，核对本机回环接口记录的输入。",
+      "expected": "审批前无调用。生成仅接收按用途限定的内容。审核只追加试稿原件，参考原图留在本地。",
+      "observed": "一次生成携带两条要点和第 1 版产品摘要。一次审核携带相同要点及试稿原件。两个接口的参考原图数均为零。审核报告已归档。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": [
+        {"type": "screenshot", "file": "review.jpg"},
+        {"type": "runtime-log", "file": "runtime.txt"}
+      ]
+    }
+  ]
+}

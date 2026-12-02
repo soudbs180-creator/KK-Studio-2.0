@@ -1,0 +1,13 @@
+Production React canvas profile, from run 323c4214-bbc7-4697-bcee-55ad5bc3bc4a
+{"count":100,"overview":false,"enabled":false,"metrics":{"nodes":100,"edges":99,"frameP95Ms":16.800000000000068,"updateP95Ms":5,"longTasks":0,"heapBytes":42709564}}
+{"count":100,"overview":false,"enabled":true,"metrics":{"nodes":12,"edges":8,"frameP95Ms":16.799999999999955,"updateP95Ms":0.699999988079071,"longTasks":0,"heapBytes":38870508}}
+{"count":100,"overview":true,"enabled":false,"metrics":{"nodes":100,"edges":99,"frameP95Ms":16.799999999999955,"updateP95Ms":3.2000000178813934,"longTasks":0,"heapBytes":49225174}}
+{"count":100,"overview":true,"enabled":true,"metrics":{"nodes":100,"edges":99,"frameP95Ms":16.799999999999955,"updateP95Ms":3.5,"longTasks":0,"heapBytes":62422862}}
+{"count":500,"overview":false,"enabled":false,"metrics":{"nodes":500,"edges":499,"frameP95Ms":33.30000000000018,"updateP95Ms":20,"longTasks":0,"heapBytes":104871413}}
+{"count":500,"overview":false,"enabled":true,"metrics":{"nodes":12,"edges":8,"frameP95Ms":16.799999999999727,"updateP95Ms":0.800000011920929,"longTasks":0,"heapBytes":91672057}}
+{"count":500,"overview":true,"enabled":false,"metrics":{"nodes":500,"edges":499,"frameP95Ms":16.800000000000182,"updateP95Ms":12.399999976158142,"longTasks":0,"heapBytes":152085126}}
+{"count":500,"overview":true,"enabled":true,"metrics":{"nodes":500,"edges":499,"frameP95Ms":16.800000000000182,"updateP95Ms":12,"longTasks":0,"heapBytes":177320346}}
+{"count":1000,"overview":false,"enabled":false,"metrics":{"nodes":1000,"edges":999,"frameP95Ms":33.400000000000546,"updateP95Ms":31.19999998807907,"longTasks":2,"heapBytes":223518689}}
+{"count":1000,"overview":false,"enabled":true,"metrics":{"nodes":12,"edges":8,"frameP95Ms":16.899999999999636,"updateP95Ms":0.9000000059604645,"longTasks":0,"heapBytes":214682589}}
+{"count":1000,"overview":true,"enabled":false,"metrics":{"nodes":1000,"edges":999,"frameP95Ms":33.5,"updateP95Ms":30.299999982118607,"longTasks":0,"heapBytes":102044962}}
+{"count":1000,"overview":true,"enabled":true,"metrics":{"nodes":1000,"edges":999,"frameP95Ms":33.5,"updateP95Ms":27.099999994039536,"longTasks":0,"heapBytes":264949214}}

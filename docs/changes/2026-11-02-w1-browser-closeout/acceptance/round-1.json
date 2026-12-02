@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "w1-recovered-stable-119-browser-closeout",
+      "platform": "cli",
+      "entryPoint": "原历史 71064b0e 产物的 Playwright 生产入口",
+      "action": "恢复先前明确的 119 个编号。在原源码的生产构建复跑 119 个对应用例，逐项核对报告标题和结果。",
+      "expected": "精准命中 119 个原编号。全过且无跳过、重试或重复映射；历史包本轮目标对应的四个随包插件实际装入产物。",
+      "observed": "精确 119/119 通过。114 条按原始标题逐字匹配，5 条按原 Git 历史中对应的正式改名匹配。入口 JS 哈希与历史相同。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "historical-119-indexed-replay.txt"
+        }
+      ]
+    }
+  ]
+}

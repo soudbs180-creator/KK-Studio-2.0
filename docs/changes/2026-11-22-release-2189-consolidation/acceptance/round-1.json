@@ -1,0 +1,49 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "desktop-first-run-api",
+      "platform": "desktop",
+      "entryPoint": "2.1.89 Tauri 候选，隔离数据目录，开始创作",
+      "action": "打开首次接入，选择 API 服务，填写测试地址，返回方式页，重新进入 API 表单，然后进入工作区。",
+      "expected": "四种接入方式可见，API 草稿保留，进入工作区后关闭引导。",
+      "observed": "四个入口、表单返回、草稿保留和进入工作区均通过。未向测试地址提交请求。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot"],
+      "evidence": [{ "type": "screenshot", "file": "first-run-api.png" }]
+    },
+    {
+      "id": "desktop-canvas-settings",
+      "platform": "desktop",
+      "entryPoint": "2.1.89 Tauri 候选，项目画布",
+      "action": "从新建项目的画布打开设置，再使用返回工作区关闭设置。",
+      "expected": "设置浮在当前画布上，关闭后回到同一画布。",
+      "observed": "1440px 视口下浮框宽 880px，画布继续显示，返回后设置关闭且画布可见。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot"],
+      "evidence": [{ "type": "screenshot", "file": "settings-over-canvas.png" }]
+    },
+    {
+      "id": "desktop-update-older-release",
+      "platform": "desktop",
+      "entryPoint": "2.1.89 Tauri 候选，设置浮框中的软件更新",
+      "action": "点击检查更新，读取实际发布接口的版本和页面状态。",
+      "expected": "公开版本比本机早时显示无需更新，页面没有下载入口。",
+      "observed": "接口 HTTP 200，返回 v2.1.40。页面显示「当前已是最新版本，无需更新。」，没有下载按钮。",
+      "status": "pass",
+      "requiredEvidence": ["screenshot"],
+      "evidence": [{ "type": "screenshot", "file": "software-update.png" }]
+    },
+    {
+      "id": "desktop-signed-upgrade",
+      "platform": "desktop",
+      "entryPoint": "已安装的 Windows 日用版与候选签名安装器",
+      "action": "核验安装器和回执，在保留数据的升级环境运行安装，重启并检查项目恢复与软件更新。",
+      "expected": "应用安装到 D 盘约定目录，原数据可正常恢复，检查更新状态正确。",
+      "observed": "正式签名构建和覆盖升级尚未执行。当前证据来自隔离候选。",
+      "status": "uncertain",
+      "requiredEvidence": ["screenshot", "runtime-log"],
+      "evidence": []
+    }
+  ]
+}

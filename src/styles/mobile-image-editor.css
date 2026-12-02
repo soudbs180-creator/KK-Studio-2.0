@@ -1,0 +1,155 @@
+/* Pencil YRto8 uses a full-height phone surface with a scrolling body. */
+.modal.mobile-image-editor {
+  box-sizing: border-box;
+  inset: 0;
+  margin: 0;
+  inline-size: 100vw;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  border: 0;
+  border-radius: 0;
+  padding: max(var(--kk-image-operation-control-gap), env(safe-area-inset-top))
+    var(--kk-image-operation-inset)
+    max(var(--kk-image-operation-control-gap), env(safe-area-inset-bottom));
+  color: var(--kk-text-primary);
+  background: var(--kk-bg-app);
+  overflow-y: auto;
+}
+
+.mobile-image-editor-page {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: var(--kk-image-operation-gap);
+  height: 100%;
+}
+
+.mobile-image-editor-header,
+.mobile-image-editor-detail-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--kk-image-operation-control-gap);
+}
+
+.mobile-image-editor-header > button {
+  display: grid;
+  place-items: center;
+  width: var(--kk-icon-button-xl);
+  height: var(--kk-icon-button-xl);
+  border: 0;
+  color: var(--kk-text-primary);
+  background: transparent;
+}
+
+.mobile-image-editor-page h2,
+.mobile-image-editor-detail h2 {
+  margin: 0;
+  font-size: var(--kk-role-page-title-size);
+  line-height: var(--kk-role-page-title-line);
+}
+
+.mobile-image-editor-body,
+.mobile-image-editor-detail {
+  display: grid;
+  align-content: start;
+  gap: var(--kk-image-operation-gap);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.mobile-image-editor-original {
+  margin: 0;
+  padding: var(--kk-image-operation-label-gap);
+  border-radius: var(--kk-panel-radius);
+  background: var(--kk-bg-surface);
+}
+
+.mobile-image-editor-cover {
+  display: grid;
+  place-items: center;
+  height: var(--kk-mobile-image-cover-height);
+  overflow: hidden;
+  border-radius: var(--kk-conversation-panel-radius);
+  background: var(--kk-bg-input);
+}
+
+.mobile-image-editor-cover > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mobile-image-editor-original > figcaption {
+  display: grid;
+  gap: var(--kk-image-operation-label-gap);
+  padding: var(--kk-image-operation-gap);
+}
+
+.mobile-image-editor-original > figcaption span,
+.mobile-image-editor-tools small,
+.mobile-image-editor-note {
+  margin: 0;
+  color: var(--kk-text-secondary);
+  font-size: var(--kk-workspace-caption-font);
+}
+
+.mobile-image-editor-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--kk-image-operation-control-gap);
+  border-radius: var(--kk-panel-radius);
+  background: var(--kk-bg-surface);
+}
+
+.mobile-image-editor-tools > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kk-image-operation-label-gap);
+  min-height: var(--kk-mobile-image-tool-height);
+  padding: var(--kk-image-operation-control-gap);
+  border: 0;
+  border-radius: var(--kk-icon-button-radius);
+  background: transparent;
+  color: var(--kk-text-primary);
+  text-align: start;
+}
+
+.mobile-image-editor-tools > button:disabled {
+  color: var(--kk-text-tertiary);
+}
+
+.mobile-image-editor-tools > button > span {
+  display: grid;
+  gap: var(--kk-image-operation-label-gap);
+}
+
+.mobile-image-editor-footer > button,
+.mobile-image-editor-detail-actions > :is(button, a) {
+  min-height: var(--kk-hit-touch);
+}
+
+.mobile-image-editor-footer > button {
+  width: 100%;
+}
+
+.mobile-image-editor .image-editor .image-editor-header {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.mobile-image-editor .image-editor-modes {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-content: start;
+}
+
+.mobile-image-editor .image-editor-header > button:last-child {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.mobile-image-editor .image-editor-header > button:last-child,
+.mobile-image-editor .image-editor-modes > button {
+  min-height: var(--kk-hit-touch);
+}

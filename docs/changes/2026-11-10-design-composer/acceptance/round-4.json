@@ -1,0 +1,28 @@
+{
+  "round": 4,
+  "cases": [
+    {
+      "id": "composition-durable-lineage-and-save-recovery",
+      "platform": "desktop",
+      "entryPoint": "Windows 桌面聊天、原生 OCR、项目库冷启动与浏览器保存故障回归",
+      "action": "在隔离 Windows 项目用已归档的上一轮真实本机 Provider 底图，由真实 Codex 生成文案并提交画布命令。省略 OCR 参数。冷启动后重新打开项目，逐字段比较原生已存来源、PNG 哈希和 OCR。另在 Web 注入 IndexedDB 写入失败，再重试保存。",
+      "expected": "来源与节点及位置持久化，重开读回同一结果。Windows 默认执行 OCR。写失败返回明确错误，当前画布和持久化项目均无失败节点。",
+      "observed": "原生项目冷重开后来源全字段与工具回执一致，图片哈希保持一致，OCR 读回实际文案。IndexedDB 写入失败回归确认节点未显示也未存入项目，重试后只写入一个节点。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log",
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "desktop.jpg"
+        }
+      ]
+    }
+  ]
+}

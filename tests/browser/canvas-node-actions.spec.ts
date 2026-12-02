@@ -1,6 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { CreationSnapshot } from "../../src/features/creation/model";
-import { openWorkspace, uploadCanvasMedia } from "./helpers";
+import {
+  openWorkspace,
+  uploadCanvasMedia,
+  panCanvasToRevealAction,
+} from "./helpers";
 
 test.use({ hasTouch: true });
 
@@ -23,11 +27,28 @@ async function reopenProject(page: Page) {
     .tap();
 }
 
+async function openVideoActions(
+  page: Page,
+  toolbar: Locator,
+): Promise<Locator> {
+  const more = toolbar.getByRole("button", {
+    name: "视频更多操作",
+    exact: true,
+  });
+  await panCanvasToRevealAction(page, more);
+  await more.tap();
+  return page.getByRole("menu", {
+    name: "卡片菜单：blue-hour-motion.webm",
+    exact: true,
+  });
+}
+
 async function assertPreferences(page: Page, toolbar: Locator) {
+  const menu = await openVideoActions(page, toolbar);
   await expect(
-    toolbar.getByRole("button", { name: /^取消喜欢/ }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await toolbar.getByRole("button", { name: "编辑标签", exact: true }).tap();
+    menu.getByRole("menuitem", { name: "取消喜欢", exact: true }),
+  ).toBeVisible();
+  await menu.getByRole("menuitem", { name: "编辑标签", exact: true }).tap();
   const tags = page.getByRole("dialog", { name: "编辑标签", exact: true });
   await expect(
     tags.getByRole("button", { name: "收藏", exact: true }),
@@ -104,9 +125,7 @@ test("未加载的插件卡片可通过卡片菜单删除", async ({ page }) => 
 
 for (const width of [320, 390]) {
   for (const kind of ["image", "video"]) {
-    test(`手机${width}在50%缩放以独立32px高按钮触屏上传${kind}`, async ({
-      page,
-    }) => {
+    test(`手机${width}在50%缩放保留44px触控区上传${kind}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await openWorkspace(page);
       const label = kind === "image" ? "图片" : "视频";
@@ -128,32 +147,34 @@ for (const width of [320, 390]) {
         exact: true,
       });
       await upload.scrollIntoViewIfNeeded();
+      await panCanvasToRevealAction(page, upload);
       await expect(upload).toHaveCSS("border-radius", "8px");
+      await expect(upload).toHaveCSS("height", "40px");
       await expect
         .poll(() =>
           upload.evaluate((button) => {
             const box = button.getBoundingClientRect();
-            const hit = document.elementFromPoint(
-              box.x + box.width / 2,
-              box.y + box.height / 2,
+            const centerX = box.x + box.width / 2;
+            const centerY = box.y + box.height / 2;
+            return [-21.5, 21.5].every((offset) =>
+              [
+                document.elementFromPoint(centerX + offset, centerY),
+                document.elementFromPoint(centerX, centerY + offset),
+              ].every((hit) => hit === button || button.contains(hit)),
             );
-            return {
-              widthAtLeast32: box.width >= 32,
-              height: box.height,
-              hit: button === hit || button.contains(hit),
-            };
           }),
         )
-        .toEqual({ widthAtLeast32: true, height: 32, hit: true });
-      await expect(
-        node.getByRole("button", { name: `上传${label}`, exact: true }),
-      ).toHaveCSS("border-radius", "8px");
+        .toBe(true);
       const position = await node.evaluate((element) => ({
         left: element.style.left,
         top: element.style.top,
       }));
       const chooser = page.waitForEvent("filechooser");
-      await upload.tap();
+      const box = (await upload.boundingBox())!;
+      await page.touchscreen.tap(
+        box.x + box.width / 2,
+        box.y + box.height / 2 + 18,
+      );
       await (
         await chooser
       ).setFiles(
@@ -176,7 +197,7 @@ for (const width of [320, 390]) {
   }
 }
 
-for (const deletion of ["toolbar", "keyboard"]) {
+for (const deletion of ["menu", "keyboard"]) {
   test(`草稿${deletion}删除后撤销和重载保留收藏标签与喜欢`, async ({
     page,
   }) => {
@@ -187,21 +208,32 @@ for (const deletion of ["toolbar", "keyboard"]) {
     await uploadCanvasMedia(node, "video");
     const id = (await node.getAttribute("data-node-id"))!;
     const toolbar = page.getByRole("toolbar", {
-      name: "卡片操作：blue-hour-motion.webm",
+      name: "视频操作：blue-hour-motion.webm",
       exact: true,
     });
-    await toolbar
-      .getByRole("button", { name: "喜欢blue-hour-motion.webm", exact: true })
+    await (
+      await openVideoActions(page, toolbar)
+    )
+      .getByRole("menuitem", { name: "喜欢", exact: true })
       .tap();
-    await toolbar.getByRole("button", { name: "编辑标签", exact: true }).tap();
+    await (
+      await openVideoActions(page, toolbar)
+    )
+      .getByRole("menuitem", { name: "编辑标签", exact: true })
+      .tap();
     const tags = page.getByRole("dialog", { name: "编辑标签", exact: true });
     await tags.getByRole("button", { name: "收藏", exact: true }).tap();
     await tags.getByRole("button", { name: "人物", exact: true }).tap();
     await tags.getByRole("button", { name: "关闭标签编辑", exact: true }).tap();
     await assertPreferences(page, toolbar);
-    if (deletion === "toolbar")
-      await toolbar
-        .getByRole("button", { name: "删除blue-hour-motion.webm", exact: true })
+    if (deletion === "menu")
+      await (
+        await openVideoActions(page, toolbar)
+      )
+        .getByRole("menuitem", {
+          name: "删除blue-hour-motion.webm",
+          exact: true,
+        })
         .tap();
     else {
       await node.focus();
@@ -211,7 +243,7 @@ for (const deletion of ["toolbar", "keyboard"]) {
     await page.getByTestId("infinite-canvas").focus();
     await page.keyboard.press("Control+Z");
     await expect(node).toHaveCount(1);
-    await node.locator(".video-node > span").tap();
+    await node.press("Enter");
     await assertPreferences(page, toolbar);
     await expect
       .poll(() =>
@@ -231,7 +263,7 @@ for (const deletion of ["toolbar", "keyboard"]) {
       )
       .toEqual({ exists: true, favorite: true, liked: true });
     await reopenProject(page);
-    await node.locator(".video-node > span").tap();
+    await node.press("Enter");
     await assertPreferences(page, toolbar);
   });
 }
@@ -241,7 +273,14 @@ test("资源空态清除筛选和切换分类均重置来源", async ({ page }) 
   await openWorkspace(page);
   await page.getByRole("button", { name: "资源管理", exact: true }).tap();
   const panel = page.getByTestId("asset-panel");
+  await panel
+    .getByRole("button", { name: "打开完整资产管理", exact: true })
+    .tap();
   const source = panel.getByLabel("来源筛选", { exact: true });
+  await panel
+    .locator("input[type=file]")
+    .setInputFiles("public/fixtures/demo/blue-hour.png");
+  await expect(panel.locator(".asset-feedback")).toContainText("已导入 1 项");
   await expect
     .poll(() => panel.locator(".asset-card").count())
     .toBeGreaterThan(0);
@@ -255,6 +294,10 @@ test("资源空态清除筛选和切换分类均重置来源", async ({ page }) 
   await source.selectOption("provider");
   await panel.getByRole("tab", { name: "资产", exact: true }).tap();
   await expect(source).toHaveValue("all");
+  await panel.getByRole("button", { name: "创建主体", exact: true }).tap();
+  const dialog = page.getByRole("dialog", { name: "创建主体" });
+  await dialog.getByLabel("主体名称").fill("测试主体");
+  await dialog.getByRole("button", { name: "创建主体", exact: true }).tap();
   await expect
     .poll(() => panel.locator(".asset-card").count())
     .toBeGreaterThan(0);

@@ -1,14 +1,31 @@
 import { useMemo, useState } from "react";
+import { isFeatureEntryEnabled } from "../app/featureFlags.ts";
 import type { ReviewComment } from "../domain/reviewWorkflow";
-import type { CreationProject } from "../features/creation/model";
+import type { CreationProject } from "../features/creation/index.ts";
 import { requiredApprovalGates } from "../domain/agentWorkflow";
 import TaskWorkbenchContent, {
   outputsFor,
   statusLabel,
-  type WorkbenchTab,
 } from "./TaskWorkbenchContent";
 import type { StagePlanActions } from "./TaskWorkbenchStages";
+import {
+  resolveWorkbenchTab,
+  visibleWorkbenchTabs,
+  WORKBENCH_TAB_LABELS,
+  type WorkbenchTab,
+} from "./TaskWorkbenchVisibility";
 import UiIcon from "./UiIcon";
+import { Button, Badge } from "./ui";
+import TaskStatusGroup, { taskStatusCopy } from "./TaskStatusGroup";
+import {
+  matchesTaskFilter,
+  matchesTaskQuery,
+  TASK_FILTERS,
+  type TaskOverview,
+} from "./taskOverview";
+import ProjectVisualInputs, {
+  type ProjectVisualInputActions,
+} from "./ProjectVisualInputs";
 
 export default function TaskWorkbench({
   project,
@@ -20,11 +37,17 @@ export default function TaskWorkbench({
   onResumeTask,
   onRetryTask,
   onRetryOutput,
+  overview,
+  onOverviewChange,
+  onQueryTask,
   onCommentsChange,
   onStageDecision,
+  onExecuteStage,
+  onCancelStage,
   onRetryStage,
   onRequestPlanApproval,
   stageWriteDisabledReason,
+  visualInputActions,
 }: {
   project?: CreationProject;
   onClose: () => void;
@@ -35,13 +58,30 @@ export default function TaskWorkbench({
   onResumeTask: (taskId: string) => void;
   onRetryTask: (taskId: string) => void;
   onRetryOutput: (taskId: string, outputIndex: number) => void;
+  overview: TaskOverview;
+  onOverviewChange: (overview: TaskOverview) => void;
+  onQueryTask?: (taskId: string) => Promise<void>;
   onCommentsChange: (comments: ReviewComment[]) => void;
+  visualInputActions?: ProjectVisualInputActions;
 } & StagePlanActions) {
-  const [tab, setTab] = useState<WorkbenchTab>("queue");
-  const [selectedId, setSelectedId] = useState(project?.tasks.at(-1)?.id ?? "");
-  const tasks = project?.tasks ?? [];
-  const selected = tasks.find((task) => task.id === selectedId) ?? tasks.at(-1);
-  const outputs = selected ? outputsFor(selected) : [];
+  const [tab, setTab] = useState<WorkbenchTab>(
+    overview.taskId ? "generate" : "queue",
+  );
+  const [visualInputsOpen, setVisualInputsOpen] = useState(false);
+  const [preferredPlanId, setPreferredPlanId] = useState("");
+  const allTasks = project?.tasks ?? [];
+  const comments = project?.reviewComments ?? [];
+  const reviewQueue = comments.filter((entry) => entry.reviewTaskId);
+  const tasks = allTasks.filter(
+    (task) =>
+      matchesTaskFilter(task.status, overview.filter) &&
+      matchesTaskQuery(task, statusLabel(task), overview.query),
+  );
+  const selected =
+    tasks.find((task) => task.id === overview.taskId) ?? tasks.at(-1);
+  const tabs = useMemo(() => visibleWorkbenchTabs(), []);
+  const activeTab = resolveWorkbenchTab(tab);
+  const kvisEnabled = isFeatureEntryEnabled("tasks/visual-inputs");
   const gates = useMemo(
     () =>
       selected
@@ -54,30 +94,64 @@ export default function TaskWorkbench({
     [selected],
   );
   return (
-    <section className="task-workbench" data-testid="task-workbench">
-      <header className="task-workbench-header">
+    <section
+      className="task-workbench"
+      data-testid="task-workbench"
+      data-pencil-node="plYPI"
+    >
+      <header className="task-workbench-header" data-pencil-node="l9BMu">
         <div>
-          <span className="task-workbench-eyebrow">
-            TASK WORKBENCH · PROTOTYPE
-          </span>
           <h2>任务工作台</h2>
-          <p>{project?.name ?? "尚未选择项目"} · 队列、批量结果与来源检查</p>
+          {project && <p>{project.name}</p>}
         </div>
         <button
           type="button"
           className="task-workbench-close kk-button kk-button--tertiary"
           aria-label="关闭任务工作台"
+          data-kk-action="tasks.close-workbench"
           onClick={onClose}
         >
-          <UiIcon name="close" />
+          <UiIcon name="close" size={16} />
         </button>
       </header>
+      <TaskStatusGroup />
       <div className="task-workbench-layout">
-        <aside className="task-queue" aria-label="任务队列">
+        <aside
+          className="task-queue"
+          aria-label="任务队列"
+          data-pencil-node="YOARo"
+        >
           <div className="task-queue-heading">
-            <span>Queue</span>
+            <span>任务队列</span>
             <strong>{tasks.length}</strong>
           </div>
+          {allTasks.length > 0 && (
+            <div className="task-workbench-find">
+              <input
+                type="search"
+                aria-label="搜索任务"
+                placeholder="搜索任务"
+                value={overview.query}
+                onChange={(event) =>
+                  onOverviewChange({ ...overview, query: event.target.value })
+                }
+              />
+              <select
+                aria-label="任务状态"
+                value={overview.filter}
+                onChange={(event) => {
+                  const filter = TASK_FILTERS.find(
+                    (item) => item === event.target.value,
+                  );
+                  if (filter) onOverviewChange({ ...overview, filter });
+                }}
+              >
+                {TASK_FILTERS.map((filter) => (
+                  <option key={filter}>{filter}</option>
+                ))}
+              </select>
+            </div>
+          )}
           {tasks.length ? (
             tasks.map((task) => (
               <button
@@ -85,115 +159,142 @@ export default function TaskWorkbench({
                 key={task.id}
                 className={`task-queue-item ${selected?.id === task.id ? "is-selected" : ""}`}
                 aria-pressed={selected?.id === task.id}
-                onClick={() => setSelectedId(task.id)}
+                onClick={() =>
+                  onOverviewChange({ ...overview, taskId: task.id })
+                }
               >
                 <span>{task.model || "未选模型"}</span>
-                <small>{statusLabel(task)}</small>
+                <Badge
+                  height="16px"
+                  variant={taskStatusCopy(task.status).variant}
+                >
+                  {statusLabel(task)}
+                </Badge>
               </button>
             ))
           ) : (
             <p className="task-queue-empty">
-              暂无任务。连接模型后可从画布提交。
+              {allTasks.length
+                ? "没有匹配的任务"
+                : "暂无任务。连接模型后可从画布提交。"}
             </p>
           )}
-          {!tasks.length && tab !== "plan" && (
-            <button
+          {!allTasks.length && activeTab !== "plan" && (
+            <Button
               type="button"
+              heightTier="40px"
+              variant="primary"
               className="primary-button"
               onClick={onConfigure}
             >
               配置模型连接
-            </button>
+            </Button>
           )}
-          {(project?.reviewComments ?? []).some(
-            (entry) => entry.reviewTaskId,
-          ) && (
+          {reviewQueue.length > 0 && (
             <div className="task-review-queue">
-              <h3>Review Tasks</h3>
-              {project?.reviewComments
-                ?.filter((entry) => entry.reviewTaskId)
-                .map((entry) => (
-                  <button
-                    type="button"
-                    key={entry.id}
-                    onClick={() => {
-                      setSelectedId(entry.sourceTaskId);
-                      setTab("export");
-                    }}
-                  >
-                    <strong>
-                      {entry.status === "done" ? "已完成" : "待处理"} ·{" "}
-                      {entry.assignee}
-                    </strong>
-                    <span>{entry.content}</span>
-                  </button>
-                ))}
+              <h3>审核返工</h3>
+              {reviewQueue.map((entry) => (
+                <button
+                  type="button"
+                  key={entry.id}
+                  onClick={() => {
+                    onOverviewChange({
+                      taskId: entry.sourceTaskId,
+                      filter: "全部",
+                      query: "",
+                    });
+                    setTab(
+                      isFeatureEntryEnabled("tasks/export")
+                        ? "export"
+                        : "review",
+                    );
+                  }}
+                >
+                  <strong>
+                    {entry.status === "done" ? "已完成" : "待处理"} ·{" "}
+                    {entry.assignee}
+                  </strong>
+                  <span>{entry.content}</span>
+                </button>
+              ))}
             </div>
           )}
         </aside>
-        <div className="task-workbench-main">
+        <div className="task-workbench-main" data-pencil-node="Zbjui">
           <nav
             className="task-workbench-tabs"
             role="tablist"
             aria-label="任务阶段"
           >
-            {(
-              [
-                "queue",
-                "prompt",
-                "generate",
-                "review",
-                "export",
-                "plan",
-              ] as WorkbenchTab[]
-            ).map((value) => (
-              <button
-                type="button"
-                role="tab"
-                key={value}
-                aria-selected={tab === value}
-                className={tab === value ? "is-active" : ""}
-                onClick={() => setTab(value)}
-              >
-                {value === "queue"
-                  ? "Queue"
-                  : value === "prompt"
-                    ? "Prompt"
-                    : value === "generate"
-                      ? "Generate"
-                      : value === "review"
-                        ? "Review"
-                        : value === "export"
-                          ? "Export"
-                          : "Plan"}
-              </button>
-            ))}
+            <div className="task-workbench-tab-options">
+              {tabs.map((value) => (
+                <button
+                  type="button"
+                  role="tab"
+                  key={value}
+                  aria-selected={activeTab === value}
+                  className={activeTab === value ? "is-active" : ""}
+                  onClick={() => setTab(value)}
+                >
+                  {WORKBENCH_TAB_LABELS[value]}
+                </button>
+              ))}
+            </div>
           </nav>
+          {activeTab === "plan" &&
+            kvisEnabled &&
+            project &&
+            visualInputActions && (
+              <div className="visual-inputs-entry">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  heightTier="40px"
+                  disabled={Boolean(stageWriteDisabledReason)}
+                  onClick={() => setVisualInputsOpen(true)}
+                >
+                  产品档案与参考图
+                </Button>
+              </div>
+            )}
           <TaskWorkbenchContent
+            key={preferredPlanId}
+            preferredPlanId={preferredPlanId}
             selected={selected}
-            outputs={outputs}
-            tab={tab}
+            outputs={selected ? outputsFor(selected) : []}
+            tab={activeTab}
             onPauseTask={onPauseTask}
             canPauseTask={canPauseTask}
             onCancelTask={onCancelTask}
             onResumeTask={onResumeTask}
             onRetryTask={onRetryTask}
             onRetryOutput={onRetryOutput}
+            onQueryTask={onQueryTask}
             gates={gates}
-            comments={project?.reviewComments ?? []}
+            comments={comments}
             onCommentsChange={onCommentsChange}
             project={project}
             onStageDecision={onStageDecision}
+            onExecuteStage={onExecuteStage}
+            onCancelStage={onCancelStage}
             onRetryStage={onRetryStage}
             onRequestPlanApproval={onRequestPlanApproval}
             stageWriteDisabledReason={stageWriteDisabledReason}
           />
         </div>
       </div>
-      <footer className="task-workbench-footer">
-        Prototype ·
-        成本、审批、评论与导出状态均以本地任务快照为准；真实供应商账单和公网分享尚未接入。
-      </footer>
+      {kvisEnabled && visualInputsOpen && project && visualInputActions && (
+        <ProjectVisualInputs
+          key={`${project.id}:${project.activeChatId}`}
+          project={project}
+          actions={visualInputActions}
+          onClose={() => setVisualInputsOpen(false)}
+          onDraft={(planId) => {
+            setPreferredPlanId(planId);
+            setVisualInputsOpen(false);
+          }}
+        />
+      )}
     </section>
   );
 }

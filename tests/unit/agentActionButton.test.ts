@@ -53,12 +53,16 @@ export interface AgentActionButtonProps {
   onResume: () => void;
   className?: string;
   "aria-label"?: string;
+  holdToRecord?: { start: () => void; stop: () => void; recording: boolean };
 }
 
 // ---------------------------------------------------------------------------
 // Mock Harness 1: Component Rendering Harness
 // ---------------------------------------------------------------------------
-async function createActionComponentHarness() {
+async function createActionComponentHarness(timers?: {
+  setTimeout: (callback: () => void) => number;
+  clearTimeout: (id: number) => void;
+}) {
   const componentPath = new URL(
     "../../src/components/AgentActionButton.tsx",
     import.meta.url,
@@ -108,6 +112,7 @@ async function createActionComponentHarness() {
 
   runInNewContext(compiled.outputText, {
     exports,
+    window: timers,
     require: (name: string) => {
       if (name in modules) return modules[name];
       if (name.endsWith(".css")) return {};
@@ -121,6 +126,51 @@ async function createActionComponentHarness() {
     return { tree, html };
   };
 }
+
+test("holding the send control records once and releasing never sends the draft", async () => {
+  let pending: (() => void) | undefined;
+  const render = await createActionComponentHarness({
+    setTimeout: (callback) => {
+      pending = callback;
+      return 1;
+    },
+    clearTimeout: () => {
+      pending = undefined;
+    },
+  });
+  const actions: string[] = [];
+  const { tree } = render({
+    state: "idle",
+    hasDraft: true,
+    onSend: () => actions.push("send"),
+    onPause: () => {},
+    onResume: () => {},
+    holdToRecord: {
+      recording: false,
+      start: () => actions.push("start"),
+      stop: () => actions.push("stop"),
+    },
+  });
+  const button = tree.props as {
+    onPointerDown: (event: { button: number; isPrimary: boolean }) => void;
+    onPointerUp: () => void;
+    onPointerLeave: () => void;
+    onClick: (event: { detail: number; preventDefault: () => void }) => void;
+  };
+  const press = { button: 0, isPrimary: true };
+  const click = { detail: 1, preventDefault: () => {} };
+  button.onPointerDown(press);
+  assert.ok(pending);
+  pending();
+  button.onPointerUp();
+  button.onPointerLeave();
+  button.onClick(click);
+  assert.deepEqual(actions, ["start", "stop"]);
+  button.onPointerDown(press);
+  button.onPointerUp();
+  button.onClick(click);
+  assert.deepEqual(actions, ["start", "stop", "send"]);
+});
 
 // Helper to find clickable button element in tree
 function findButton(
@@ -514,7 +564,7 @@ test("T2.2: rapid double-clicks within debounce cooldown only fire once", async 
 // Test Module 3: Geometry & Design Token Compliance
 // ===========================================================================
 
-test("T3.1: button geometry complies with 40px desktop diameter and circular radius", async () => {
+test("T3.1: button geometry complies with 44px desktop diameter and circular radius", async () => {
   const render = await createActionComponentHarness();
   const { html } = render({
     state: "idle",
@@ -524,7 +574,7 @@ test("T3.1: button geometry complies with 40px desktop diameter and circular rad
     onResume: () => {},
   });
 
-  // Must declare circular geometry class or inline style with 40px
+  // Must declare circular geometry class or inline style with 44px
   assert.match(
     html,
     /agent-action-button|chat-send-circular|chat-action-button/,
@@ -537,8 +587,8 @@ test("T3.1: button geometry complies with 40px desktop diameter and circular rad
   );
   assert.match(
     css,
-    /(?:width|height|flex-basis):\s*(?:40px|var\(--kk-control-h-lg\)|var\(--kk-control-h-xl\)|var\(--agent-action-size\))/,
-    "CSS must declare 40px or token dimension",
+    /(?:width|height|flex-basis):\s*(?:44px|var\(--kk-control-h-lg\)|var\(--kk-control-h-xl\)|var\(--agent-action-size\))/,
+    "CSS must declare 44px or token dimension",
   );
   assert.match(
     css,
@@ -556,7 +606,7 @@ test("T3.2: touch target geometry is >= 44px for touch accessibility", async () 
   assert.match(css, /44px/, "CSS must include 44px touch target specification");
 });
 
-test("T3.3: icon size is normalized to 20px glyph standard", async () => {
+test("T3.3: icon size is normalized to 28px glyph standard", async () => {
   const render = await createActionComponentHarness();
   const { html } = render({
     state: "idle",
@@ -566,11 +616,11 @@ test("T3.3: icon size is normalized to 20px glyph standard", async () => {
     onResume: () => {},
   });
 
-  // Verify icon size is 20px
+  // Verify icon size is 28px
   assert.match(
     html,
-    /data-size="20"|width="20"|height="20"|size=\{?20\}?/,
-    "Rendered icon must have 20px geometry",
+    /data-size="28"|width="28"|height="28"|size=\{?28\}?/,
+    "Rendered icon must have 28px geometry",
   );
 });
 

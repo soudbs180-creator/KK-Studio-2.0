@@ -3,15 +3,17 @@ import { openSettingsSection } from "./helpers";
 
 async function openMemorySection(page: Page) {
   await page.goto("/");
-  await openSettingsSection(page, "记忆");
-  const dialog = page.getByRole("dialog", { name: "设置" });
+  await openSettingsSection(page, "记忆管理");
+  const dialog = page.getByRole("region", { name: "设置" });
   return dialog;
 }
 
 test("记忆分区渲染标题、共享隐私说明与默认关闭的开关", async ({ page }) => {
   const dialog = await openMemorySection(page);
-  await expect(dialog.getByText("记忆服务", { exact: true })).toBeVisible();
-  await expect(dialog.getByText(/隐私：完整记忆文件仅存本机/)).toBeVisible();
+  await expect(dialog.getByText("记忆偏好", { exact: true })).toBeVisible();
+  await expect(
+    dialog.getByText(/相关片段会随请求发送给所选模型/),
+  ).toBeVisible();
   const toggle = dialog.getByRole("switch", {
     name: "记忆服务开关",
     exact: true,
@@ -35,6 +37,7 @@ test("开启记忆后显示共享状态、提炼入口与空态", async ({ page 
   });
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await dialog.getByText("共享与手动提炼", { exact: true }).click();
   await expect(dialog.getByText("共享状态", { exact: true })).toBeVisible();
   const authorize = dialog.getByRole("button", {
     name: "授权只读共享目录",
@@ -42,6 +45,7 @@ test("开启记忆后显示共享状态、提炼入口与空态", async ({ page 
   });
   await expect(authorize).toBeVisible();
   expect((await authorize.boundingBox())?.height).toBeLessThanOrEqual(40);
+  await dialog.getByText("管理记忆", { exact: true }).click();
   await expect(dialog.getByText("暂无记忆")).toBeVisible();
   // Codex 未连接时提炼按钮禁用并给出提示原因。
   const extract = dialog.getByRole("button", {
@@ -96,6 +100,7 @@ test("390 宽度下记忆设置仍可滚动访问按钮和列表", async ({ page
   await page.setViewportSize({ width: 390, height: 844 });
   const dialog = await openMemorySection(page);
   await dialog.getByRole("switch", { name: "记忆服务开关" }).click();
+  await dialog.getByText("管理记忆", { exact: true }).click();
   const content = dialog.locator(".settings-content");
   expect(
     await content.evaluate(
@@ -119,6 +124,8 @@ test("390 宽度下记忆设置仍可滚动访问按钮和列表", async ({ page
 test("记忆初始化建立独立数据库与两个对象仓库", async ({ page }) => {
   const dialog = await openMemorySection(page);
   await dialog.getByRole("switch", { name: "记忆服务开关" }).click();
+  await dialog.getByText("管理记忆", { exact: true }).click();
+  await dialog.getByText("共享与手动提炼", { exact: true }).click();
   await expect(dialog.getByText("共享状态", { exact: true })).toBeVisible();
   await expect(dialog.getByText("仅本应用（浏览器私有）")).toBeVisible();
 
@@ -174,6 +181,7 @@ test("损坏的本地记忆显示读取错误，不伪装为空列表", async ({
 
   const dialog = await openMemorySection(page);
   await dialog.getByRole("switch", { name: "记忆服务开关" }).click();
+  await dialog.getByText("管理记忆", { exact: true }).click();
   await expect(
     dialog.getByText("本地记忆读取失败，原数据已保留。"),
   ).toBeVisible();
@@ -243,6 +251,7 @@ test("旧候选数据库中的记忆迁移到独立数据库", async ({ page }) 
   });
   const dialog = await openMemorySection(page);
   await dialog.getByRole("switch", { name: "记忆服务开关" }).click();
+  await dialog.getByText("管理记忆", { exact: true }).click();
   await expect(
     dialog.getByText("以后请用日系插画风格", { exact: true }),
   ).toBeVisible();
@@ -290,6 +299,7 @@ test("清空共享记忆前需要确认，取消时原记录仍在", async ({ pa
 
   const dialog = await openMemorySection(page);
   await dialog.getByRole("switch", { name: "记忆服务开关" }).click();
+  await dialog.getByText("管理记忆", { exact: true }).click();
   await expect(
     dialog.getByText("以后请用日系插画风格", { exact: true }),
   ).toBeVisible();

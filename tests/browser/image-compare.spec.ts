@@ -1,21 +1,25 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test, type Page } from "@playwright/test";
-import { openWorkspace, showCanvasNavigation } from "./helpers";
+import {
+  openWorkspace,
+  showCanvasNavigation,
+  panCanvasToRevealAction,
+} from "./helpers";
 
-const productionOrigin = "http://127.0.0.1:1423";
-
-async function uploadImage(page: Page, node: ReturnType<Page["getByTestId"]>) {
-  await node
-    .locator('input[type="file"]')
-    .first()
-    .setInputFiles("public/fixtures/demo/blue-hour.png");
+async function uploadImage(
+  page: Page,
+  node: ReturnType<Page["getByTestId"]>,
+  file = "public/fixtures/demo/blue-hour.png",
+) {
+  await node.locator('input[type="file"]').first().setInputFiles(file);
   await expect(node.locator(".uploaded-image")).toBeVisible();
 }
 
 async function addSecondImage(page: Page) {
   await page.getByRole("button", { name: "添加资源" }).click();
-  await page.getByRole("menuitem", { name: "图片", exact: true }).click();
+  await addNodeChoice(page, "图片");
   const node = page.getByTestId(/^canvas-node-added-image-/).first();
-  await uploadImage(page, node);
+  await uploadImage(page, node, "public/design/pen/skill-cover-product-1x.png");
   return node;
 }
 
@@ -27,15 +31,56 @@ async function imageActions(page: Page, node: ReturnType<Page["getByTestId"]>) {
   return actions;
 }
 
+async function verifySliderChrome(stage: ReturnType<Page["locator"]>) {
+  await expect(stage.locator(".compare-slider-labels span")).toHaveText([
+    "版本 1",
+    "版本 2",
+  ]);
+  await expect(stage.locator(".is-overlay img")).toHaveAttribute(
+    "alt",
+    "blue-hour.png",
+  );
+  await expect(
+    stage.locator(".compare-slider-image:not(.is-overlay) img"),
+  ).toHaveAttribute("alt", "skill-cover-product-1x.png");
+  const style = await stage.evaluate((root) => {
+    const handle = root.querySelector(".compare-handle")!;
+    const labels = [...root.querySelectorAll(".compare-slider-labels span")];
+    const base = root.getBoundingClientRect();
+    const [left, right] = labels.map((label) => label.getBoundingClientRect());
+    return {
+      border: getComputedStyle(handle).borderLeftWidth,
+      fills: [handle, ...labels].map(
+        (node) => getComputedStyle(node).backgroundColor,
+      ),
+      opacity: [handle, ...labels].map(
+        (node) => getComputedStyle(node).opacity,
+      ),
+      labelGaps: [left.x - base.x, base.right - right.right],
+      centers: [
+        base.x + base.width / 2,
+        handle.getBoundingClientRect().x +
+          handle.getBoundingClientRect().width / 2,
+      ],
+    };
+  });
+  expect(style.border).toBe("0px");
+  expect(style.opacity).toEqual(["1", "1", "1"]);
+  for (const fill of style.fills) expect(fill).toMatch(/0\.55\)$/);
+  expect(style.labelGaps[0]).toBeCloseTo(style.labelGaps[1], 0);
+  expect(style.centers[0]).toBeCloseTo(style.centers[1], 0);
+}
+
 test("two canvas images open a comparison and the slider supports keyboard steps", async ({
   page,
-}) => {
+  baseURL,
+}, info) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openWorkspace(page);
   await expect(
     page.locator('[data-runtime-entry="src/main.tsx"]'),
   ).toHaveAttribute("data-runtime-mode", "production");
-  expect(new URL(page.url()).origin).toBe(productionOrigin);
+  expect(new URL(page.url()).origin).toBe(new URL(baseURL!).origin);
   const styles = await page.evaluate(() =>
     [...document.styleSheets].map((sheet) => sheet.href).filter(Boolean),
   );
@@ -55,11 +100,11 @@ test("two canvas images open a comparison and the slider supports keyboard steps
   ).toBeDisabled();
 
   const second = await addSecondImage(page);
-  await (
-    await imageActions(page, second)
-  )
-    .getByRole("button", { name: /加入对比/ })
-    .click();
+  const secondCompare = (await imageActions(page, second)).getByRole("button", {
+    name: /加入对比/,
+  });
+  await panCanvasToRevealAction(page, secondCompare);
+  await secondCompare.click();
   await expect(selection).toContainText("2/4");
   const open = selection.getByRole("button", { name: "打开对比" });
   const trayBox = (await selection.boundingBox())!;
@@ -69,7 +114,7 @@ test("two canvas images open a comparison and the slider supports keyboard steps
 
   const dialog = page.getByRole("dialog", { name: "图片对比" });
   await expect(dialog).toBeVisible();
-  await expect(dialog).toHaveCSS("background-color", "rgb(22, 22, 22)");
+  await expect(dialog).toHaveCSS("background-color", "rgb(20, 20, 22)");
   await expect
     .poll(async () => (await dialog.boundingBox())?.width ?? 0)
     .toBeGreaterThan(1000);
@@ -136,6 +181,17 @@ test("two canvas images open a comparison and the slider supports keyboard steps
   await dialog.getByRole("button", { name: "滑块" }).click();
   const slider = dialog.getByRole("slider", { name: "对比位置" });
   await expect(slider).toHaveValue("50");
+  await verifySliderChrome(dialog.locator(".compare-slider-stage"));
+  await dialog.screenshot({ path: info.outputPath("compare-slider-1440.png") });
+  await dialog.screenshot({
+    path: test.info().outputPath("comparison-slider.png"),
+  });
+  const stage = dialog.locator(".compare-slider-stage");
+  const actions = dialog.getByRole("toolbar", { name: "对比视图" });
+  await expect(stage).toHaveAttribute("data-pencil-node", "o1nBa");
+  expect((await actions.boundingBox())!.y).toBeGreaterThanOrEqual(
+    (await stage.boundingBox())!.y + (await stage.boundingBox())!.height,
+  );
   await slider.press("ArrowRight");
   await expect(slider).toHaveValue("51");
   await slider.press("Shift+ArrowRight");
@@ -171,9 +227,10 @@ test("two canvas images open a comparison and the slider supports keyboard steps
 
 test("narrow canvas keeps the comparison controls reachable and slider draggable", async ({
   browser,
-}) => {
+  baseURL,
+}, info) => {
   const context = await browser.newContext({
-    baseURL: productionOrigin,
+    baseURL,
     viewport: { width: 390, height: 844 },
     hasTouch: true,
   });
@@ -188,14 +245,16 @@ test("narrow canvas keeps the comparison controls reachable and slider draggable
     const firstCompare = (await imageActions(page, first)).getByRole("button", {
       name: /加入对比/,
     });
-    expect((await firstCompare.boundingBox())!.height).toBeCloseTo(32, 0);
+    expect((await firstCompare.boundingBox())!.height).toBeCloseTo(44, 0);
+    await panCanvasToRevealAction(page, firstCompare);
     await firstCompare.click();
     const second = await addSecondImage(page);
-    await (
-      await imageActions(page, second)
-    )
-      .getByRole("button", { name: /加入对比/ })
-      .click();
+    const secondCompare = (await imageActions(page, second)).getByRole(
+      "button",
+      { name: /加入对比/ },
+    );
+    await panCanvasToRevealAction(page, secondCompare);
+    await secondCompare.click();
     const selection = page.getByRole("region", { name: "图片对比选择" });
     await expect(
       selection.getByRole("button", { name: "打开对比" }),
@@ -229,7 +288,13 @@ test("narrow canvas keeps the comparison controls reachable and slider draggable
     await openComparison.click();
     const dialog = page.getByRole("dialog", { name: "图片对比" });
     await expect(dialog).toBeVisible();
-    for (const label of ["关闭图片对比", "并排", "滑块", "缩小", "放大"]) {
+    for (const label of [
+      "完成并关闭图片对比",
+      "并排",
+      "滑块",
+      "缩小",
+      "放大",
+    ]) {
       expect(
         (await dialog.getByRole("button", { name: label }).boundingBox())!
           .height,
@@ -240,6 +305,10 @@ test("narrow canvas keeps the comparison controls reachable and slider draggable
     expect(box.x + box.width).toBeLessThanOrEqual(390);
     await dialog.getByRole("button", { name: "滑块" }).click();
     const slider = dialog.getByRole("slider", { name: "对比位置" });
+    await verifySliderChrome(dialog.locator(".compare-slider-stage"));
+    await dialog.screenshot({
+      path: info.outputPath("compare-slider-390.png"),
+    });
     const track = (await slider.boundingBox())!;
     const y = track.y + track.height / 2;
     const startX = track.x + track.width * 0.25;

@@ -1,30 +1,31 @@
+import { agentConnection } from "../../src/features/agent/agentConnection.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { createAgentConnection } from "../../src/features/agent/agentConnection.ts";
+import { sendProjectAgentMessage } from "../../src/features/agent/homeAgentRecovery.ts";
 import {
-  sanitizeSnapshotForPersistence,
-  persistCreationSnapshotSync,
-  persistCreationSnapshotAsync,
-  loadCreationSnapshot,
-} from "../../src/features/creation/storage.ts";
-import {
-  normalizeChat,
-  emptyDraft,
   CREATION_STORAGE_KEY,
+  emptyDraft,
+  normalizeChat,
   type ChatItem,
   type ChatItemDraft,
-  type CreationSnapshot,
   type CreationProjectV3,
+  type CreationSnapshot,
 } from "../../src/features/creation/model.ts";
 import {
   chatItemSchema,
   decodeSnapshot,
 } from "../../src/features/creation/snapshotCodec.ts";
-import { useMemory } from "../../src/features/memory/useMemory.ts";
+import {
+  loadCreationSnapshot,
+  persistCreationSnapshotAsync,
+  persistCreationSnapshotSync,
+  sanitizeSnapshotForPersistence,
+} from "../../src/features/creation/storage.ts";
 import { memoryService } from "../../src/features/memory/index.ts";
-import { createAgentConnection } from "../../src/features/agent/agentConnection.ts";
-import { sendProjectAgentMessage } from "../../src/features/agent/homeAgentRecovery.ts";
+import { useMemory } from "../../src/features/memory/useMemory.ts";
 
 function createValidChat(
   id: string,
@@ -437,7 +438,7 @@ test("R2-ISO-08: useMemory blocks manual memory extraction when active chat is t
   let capturedHook: ReturnType<typeof useMemory> | null = null;
 
   function TestHarness({ isTemp }: { isTemp: boolean }): ReactElement | null {
-    capturedHook = useMemory((msg) => feedbacks.push(msg), {
+    capturedHook = useMemory((msg) => feedbacks.push(msg), agentConnection, {
       isTemporary: isTemp,
     });
     return null;
@@ -462,7 +463,7 @@ test("R2-ISO-09: extractWithCodex respects explicit temporary argument override"
   let capturedHook: ReturnType<typeof useMemory> | null = null;
 
   function TestHarness(): ReactElement | null {
-    capturedHook = useMemory((msg) => feedbacks.push(msg), {
+    capturedHook = useMemory((msg) => feedbacks.push(msg), agentConnection, {
       isTemporary: false, // Default is regular chat
     });
     return null;
@@ -484,7 +485,8 @@ test("R2-ISO-09: extractWithCodex respects explicit temporary argument override"
   );
 });
 
-test("R2-ISO-10: agentConnection blocks buildInjection and ingestMessage when isTemporary is true", async () => {
+test("R2-ISO-10: agentConnection blocks buildInjection and ingestMessage when isTemporary is true", async (t) => {
+  t.mock.method(memoryService, "isEnabled", () => true);
   let ingestCount = 0;
   let buildCount = 0;
   const origIngest = memoryService.ingestMessage;
@@ -505,7 +507,10 @@ test("R2-ISO-10: agentConnection blocks buildInjection and ingestMessage when is
         emit(e: { type: string; data: unknown }): void;
         close(): void;
       }[] = [];
-      const eventSourceFactory = () => {
+      const eventSourceFactory = (url: string) => {
+        const scope = JSON.parse(
+          new URL(url, "http://localhost").searchParams.get("scope") ?? "null",
+        );
         const source = {
           onmessage: null as
             ((e: { type: string; data: string }) => void) | null,
@@ -514,7 +519,7 @@ test("R2-ISO-10: agentConnection blocks buildInjection and ingestMessage when is
           emit(event: { type: string; data: unknown }) {
             source.onmessage?.({
               type: event.type,
-              data: JSON.stringify(event.data),
+              data: JSON.stringify({ scope, ...(event.data as object) }),
             });
           },
           close() {
@@ -644,7 +649,7 @@ test("R2-ISO-10: agentConnection blocks buildInjection and ingestMessage when is
     projectConn.disconnect();
 
     // 3. Contrast verification: invoke sendMessage with isTemporary: false -> memory is ingested and injected
-    const { conn: normalConn } = makeConnection();
+    const { conn: normalConn, sources } = makeConnection();
     await normalConn.connect();
     await new Promise((r) => setImmediate(r));
 
@@ -652,6 +657,30 @@ test("R2-ISO-10: agentConnection blocks buildInjection and ingestMessage when is
       isTemporary: false,
     });
     assert.equal(normalResult.ok, true);
+    assert.equal(ingestCount, 0, "Regular chat does not write when queued");
+    sources[0].emit({
+      type: "chat_message",
+      data: {
+        message: {
+          id: "turn-regular:user",
+          clientMessageId: normalResult.messageId,
+          threadId: "thread-1",
+          turnId: "turn-regular",
+          role: "user",
+          text: "测试常规消息",
+        },
+      },
+    });
+    sources[0].emit({
+      type: "agent_event",
+      data: {
+        type: "turn.completed",
+        threadId: "thread-1",
+        turnId: "turn-regular",
+        status: "completed",
+      },
+    });
+    await new Promise(setImmediate);
     assert.equal(
       ingestCount,
       1,

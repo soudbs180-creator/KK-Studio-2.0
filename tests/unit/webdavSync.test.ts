@@ -6,9 +6,47 @@ import {
   WEBDAV_MANIFEST_FILE_NAME,
   downloadWebdavSyncFile,
   testWebdavConnection,
+  transferProjectPackage,
   uploadWebdavSyncFile,
   type WebdavSyncConfig,
 } from "../../src/features/sync/webdav.ts";
+
+test("项目包同步拒绝登录页回包及远程明文凭据", async () => {
+  const server = createServer((_req, res) => {
+    res.writeHead(200, { "content-type": "text/html" });
+    res.end("<html>登录</html>");
+  });
+  const port = await listen(server);
+  const credentials = { username: "", password: "" };
+  try {
+    const address = "http://127.0.0.1:" + port + "/设计.kkproject";
+    await assert.rejects(
+      transferProjectPackage(address, credentials),
+      /下载内容/,
+    );
+    const file = new File(
+      [new Uint8Array([80, 75, 3, 4, 1])],
+      "test.kkproject",
+    );
+    await assert.rejects(
+      transferProjectPackage(address, credentials, {
+        file,
+        previousETag: null,
+      }),
+      /回读内容/,
+    );
+    await assert.rejects(
+      transferProjectPackage(
+        "http://example.invalid/作品.kkproject",
+        credentials,
+      ),
+      /HTTPS/,
+    );
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+});
 
 /**
  * WebDAV 同步服务（src/features/sync/webdav.ts）单元测试：

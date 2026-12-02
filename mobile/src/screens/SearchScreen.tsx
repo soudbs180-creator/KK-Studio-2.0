@@ -1,3 +1,6 @@
+import { PhoneDock, PhoneHeader, PhoneLink } from "../ui/PhoneChrome.tsx";
+import { mobilePath } from "../application/mobileRoutes.ts";
+import { ScrollView } from "react-native";
 import { useState } from "react";
 import { router } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
@@ -8,17 +11,14 @@ import {
   Content,
   Empty,
   Field,
-  Header,
-  Label,
-  Row,
   Screen,
 } from "../ui/primitives.tsx";
 import { searchLabels } from "../ui/localLabels.ts";
 import { useAction } from "../ui/useAction.ts";
+import { spacing } from "../ui/geometry.ts";
 export default function SearchScreen() {
   const { app, state } = useApplication(),
     { busy, run } = useAction(),
-    [input, setInput] = useState(""),
     [query, setQuery] = useState(""),
     [kind, setKind] = useState<SearchResult["kind"]>();
   const results = app.local.search(query),
@@ -28,31 +28,37 @@ export default function SearchScreen() {
     if (app.context().accountId !== scope) throw new Error("会话已变化。");
     if (result.kind === "project") {
       await app.openProject(result.id);
-      if (app.getState().accountId === scope) router.push("/");
-    } else if (result.kind === "asset") router.push(`/materials/${result.id}`);
-    else if (result.kind === "task") router.push(`/tasks/${result.id}`);
-    else if (result.kind === "library") router.push(`/library/${result.id}`);
-    else router.push(`/messages/${result.id}`);
+      if (app.getState().accountId === scope)
+        router.push(mobilePath("landing"));
+    } else if (result.kind === "asset")
+      router.push(mobilePath("asset-detail", result.id));
+    else if (result.kind === "task")
+      router.push(mobilePath("task-detail", result.id));
+    else if (result.kind === "library")
+      router.push(mobilePath("library-item", result.id));
+    else router.push(mobilePath("message-detail", result.id));
   }
   return (
     <Screen keyboard>
-      <Header title="搜索" back />
-      <Content>
+      <PhoneHeader title="搜索" back />
+      <Content gap={spacing.page}>
         <Field
+          hideLabel
+          leadingIcon="search"
+          placeholder="搜索项目、资产和创作记录"
           label="搜索当前账号的设备内容"
-          value={input}
-          onChangeText={setInput}
+          value={query}
+          onChangeText={setQuery}
           maxLength={256}
-          onSubmitEditing={() => setQuery(input)}
           returnKeyType="search"
+          style={{ minHeight: 48 }}
         />
-        <Action
-          primary
-          label="搜索"
-          disabled={!input.trim()}
-          onPress={() => setQuery(input)}
-        />
-        <Row>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ flexGrow: 0 }}
+          contentContainerStyle={{ gap: 8, alignItems: "center" }}
+        >
           <Action
             compact
             selected={!kind}
@@ -68,32 +74,40 @@ export default function SearchScreen() {
               onPress={() => setKind(k)}
             />
           ))}
-        </Row>
-        <Label muted small>
-          只检索此账号设备空间，最多显示 100
-          条。不会将关键词或库内容发送给服务。
-        </Label>
+        </ScrollView>
         {!visible.length && (
           <Empty
-            title={query ? "没有匹配内容" : "输入关键词开始搜索"}
-            description="项目名称、消息、任务输入和结果、素材名称与创作库内容均可定位。"
-          />
-        )}
-        {visible.map((result) => (
-          <Card key={`${result.kind}:${result.id}`}>
-            <Label title>{result.title}</Label>
-            <Label muted small>
-              {searchLabels[result.kind]}
-            </Label>
-            <Label>{result.snippet}</Label>
+            illustrated
+            title={query.trim() ? "没有匹配内容" : "搜索你的内容"}
+            description="在本机搜索项目、消息与资产，不发送给模型。"
+          >
             <Action
-              label="打开此记录"
-              busy={busy}
-              onPress={() => void run(() => locate(result))}
+              primary
+              label="浏览项目"
+              onPress={() => router.push(mobilePath("projects"))}
             />
+          </Empty>
+        )}
+        {visible.length > 0 && (
+          <Card style={{ padding: 0, gap: 0 }}>
+            {visible.map((result) => (
+              <PhoneLink
+                key={`${result.kind}:${result.id}`}
+                compact
+                title={result.title}
+                detail={[
+                  ...new Set(
+                    [searchLabels[result.kind], result.snippet].filter(Boolean),
+                  ),
+                ].join(" · ")}
+                disabled={busy}
+                onPress={() => void run(() => locate(result))}
+              />
+            ))}
           </Card>
-        ))}
+        )}
       </Content>
+      <PhoneDock />
     </Screen>
   );
 }

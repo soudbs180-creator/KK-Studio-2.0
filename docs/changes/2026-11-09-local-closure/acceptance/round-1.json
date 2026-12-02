@@ -1,0 +1,64 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "local-closure-native-storage-safety",
+      "platform": "cli",
+      "entryPoint": "Windows 的真实 Native 预检、备份导入与项目仓储",
+      "action": "在隔离资料根执行坏包、已有项目、外部备份及可恢复写失败。",
+      "expected": "准入失败保持目标和源原件。合法包发布后可完整回读，失败后可重试。",
+      "observed": "Windows 原生项目包 55 项全部通过。源原件与导入后资料按生产格式读回。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "native-project-package.txt"
+        }
+      ]
+    },
+    {
+      "id": "local-closure-companion-restart-backup",
+      "platform": "cli",
+      "entryPoint": "生产 Companion 回环 HTTP 服务",
+      "action": "配对并持久化两次修订，关闭再启动，损坏隔离快照后通过同一 HTTP 入口回读。",
+      "expected": "正常重启读回后一个修订，主快照损坏时精确回退到前一备份修订。",
+      "observed": "服务关闭和重启时保留修订 1。故障后 HTTP 返回已恢复、修订 0。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "companion-loopback-recovery.txt"
+        }
+      ]
+    },
+    {
+      "id": "local-closure-browser-write-hold",
+      "platform": "browser",
+      "entryPoint": "生产 Web 项目包、备份及旧资料入口",
+      "action": "在实际应用中检查取消、恢复失败、未知格式时的暂停和重试。",
+      "expected": "保护当前浏览器数据、不会另建空库，点恢复成功后才允许打开独立副本。",
+      "observed": "三个原有浏览器规格中的相关场景通过。Native 行为由同轮 Windows 文件专项独立证明。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "project-browser-390.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "production-format-boundary.txt"
+        }
+      ]
+    }
+  ]
+}

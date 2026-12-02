@@ -19,25 +19,36 @@ npm ci
 
 ## 命令与证明范围
 
-| 命令                                                     | 能证明什么                                                            |
-| -------------------------------------------------------- | --------------------------------------------------------------------- |
-| `npm run lint`                                           | ESLint、治理/架构、功能和现行 Markdown 文件链接检查；不是全部安全审查 |
-| `npm run typecheck`                                      | TypeScript 类型检查                                                   |
-| `npm test`                                               | 当前 Node 单测；fixture 与 live 分开                                  |
-| `npm run ui:check`                                       | 静态 UI 规则；不是视觉/交互验收                                       |
-| `npm run markdown:check`                                 | 现行 Markdown 相对文件目标；不检查外部网址或事实语义                  |
-| `npm run format:check`                                   | package script 实际覆盖范围的格式；Markdown 格式仍需定向检查          |
-| `npm run build`                                          | 当前 Web production 构建                                              |
-| `npm run test:ui`                                        | 构建后运行 Playwright production preview 回归                         |
-| `npm run client:check`                                   | Rust/Tauri 编译检查；不是原生运行验收                                 |
-| `cargo test --manifest-path src-tauri/Cargo.toml`        | Rust 单测                                                             |
-| `cargo fmt --manifest-path src-tauri/Cargo.toml --check` | Rust 格式                                                             |
-| `npm run client:build -- --no-bundle`                    | Tauri release 可执行文件；不是安装/升级验收                           |
-| `npm run version:check`                                  | 平台版本源与镜像文件一致性                                            |
-| `npm run version:consistency`                            | 嵌套 lock、Tauri 依赖、运行时版本源和活动源码版本硬编码审计           |
-| `npm run verify`                                         | package.json 定义的组合检查；不能暗示包含全部 Rust/native/live 门禁   |
+| 命令                                                     | 能证明什么                                                              |
+| -------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `npm run lint`                                           | ESLint、治理/架构、功能和现行 Markdown 文件链接检查；不是全部安全审查   |
+| `npm run typecheck`                                      | TypeScript 类型检查                                                     |
+| `npm test`                                               | 当前 Node 单测；fixture 与 live 分开                                    |
+| `npm run ui:check`                                       | 静态 UI 规则；不是视觉/交互验收                                         |
+| `npm run markdown:check`                                 | 现行 Markdown 相对文件目标；不检查外部网址或事实语义                    |
+| `npm run format:check`                                   | package script 实际覆盖范围的格式；Markdown 格式仍需定向检查            |
+| `npm run build`                                          | 当前 Web production 构建                                                |
+| `npm run test:ui`                                        | 构建后运行 Playwright production preview 回归                           |
+| `npm run client:check`                                   | Rust/Tauri 编译检查；不是原生运行验收                                   |
+| `cargo test --manifest-path src-tauri/Cargo.toml`        | Rust 单测                                                               |
+| `cargo fmt --manifest-path src-tauri/Cargo.toml --check` | Rust 格式                                                               |
+| `npm run client:build -- --no-bundle`                    | Tauri release 可执行文件；不是安装/升级验收                             |
+| `npm run pen:index`                                      | 纯只读从 `design/kk-design.pen` 导出 `design/pen-component-index.json` |
+| `npm run pen:check`                                      | 校验唯一 `.pen`、索引 SHA-256 与 50 项 Pen ↔ CSS 令牌绑定一致性         |
+| `npm run version:check`                                  | 平台版本源、双轨状态机与镜像文件一致性                                  |
+| `npm run version:consistency`                            | 嵌套 lock、Tauri 依赖、运行时版本源和活动源码版本硬编码审计             |
+| `npm run version:sync`                                   | 将 `config/platform-versions.json` 同步写入各端包与 Cargo/Tauri 镜像    |
+| `npm run version:release`                                | 将当前开发版转为同号正式版（`dev -> release`）                          |
+| `npm run version:dev`                                    | 在正式版基础上顺延一位开启下一轮开发版（`release -> dev`）              |
+| `npm run figma:audit:diff`                               | Figma↔本地分层差异（L1 结构 / L2 令牌 / L3 几何 / L4 像素）；需先有快照 |
+| `npm run test:pixel`                                     | L4 像素门禁：本地渲染 vs Figma 原稿，按容差判定                         |
+| `npm run verify`                                         | package.json 定义的组合检查；不能暗示包含全部 Rust/native/live 门禁     |
 
 以当前 `package.json`、Playwright 和 CI 配置核对上述含义。改脚本时同步本表；没有命令、依赖或真实服务时报告失败/未运行，不写预测结果。
+
+### 设计审计
+
+Figma 与本地实现的差异审计由 `scripts/figma-audit/` 承载，详见其 [README](../reference/figma-audit.md)。要点：`npm run figma:audit:pull` 需要 `FIGMA_TOKEN` 环境变量（令牌不落盘）；L1–L3 为确定性比对，L4 因渲染管线差异采用有界差异判定，不存在逐点像素相等的物理前提；未登记像素基线的状态按跳过处理，不得据此宣称通过。
 
 ## 代码健康棘轮与 Windows 不安全模式扫描
 
@@ -63,7 +74,9 @@ GitHub Actions 统一固定到 commit SHA 并附版本注释；新增 action 时
 
 启动前检查端口/进程所属 worktree。端口被占用不能自动换端口或误杀另一任务；协调串行运行，并记录无法运行的原因。Playwright 会启动自己的 1423 preview，按当前配置避免手动占用该端口。
 
-记录 `data-runtime-mode`、`data-runtime-entry`、当前 route、源码 import 链、样式加载顺序、computed style、视口及同状态截图。功能、Figma 视觉、工程补充状态和 Desktop 专属能力分别验收。源码影响产物后必须重建实际加载的 dist/release；原来的快捷方式可能仍指向另一份 EXE。
+记录 `data-runtime-mode`、`data-runtime-entry`、当前 route、源码 import 链、样式加载顺序、computed style、视口及同状态截图。功能、Pen 视觉、工程补充状态和 Desktop 专属能力分别验收。源码影响产物后必须重建实际加载的 dist/release；原来的快捷方式可能仍指向另一份 EXE。
+
+保存 `design/kk-design.pen` 后，`npm run dev:pulse` 的 `penSync.webPreview` 可立即发现过期产物。预览会拦截缺少指纹、Pen 已变更或本地 UI 源码已变更的旧构建。核对目标页面后执行 `npm run build` 并刷新。构建 HTML 记录 `kk-pen-sha256` 和 `kk-ui-source-sha256`，用于和实际加载的入口包一起核验。指纹一致只证明构建输入一致。布局以当前 Pen 页面实例为准，检查实际入口并移除已被替换的旧组件与样式，再在同平台、视口、主题和数据下逐项对照并操作主要控件。
 
 使用隔离的测试项目、数据目录和浏览器/WebView profile 验证失败、损坏和恢复；未经授权不得对真实用户数据注入破坏。
 

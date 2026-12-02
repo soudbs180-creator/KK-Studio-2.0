@@ -1,3 +1,4 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test } from "@playwright/test";
 import { openWorkspace, showCanvasNavigation } from "./helpers";
 
@@ -61,7 +62,7 @@ test("右侧添加按钮随节点移动，下游卡片和连接可用，删除�
   await page.keyboard.press("ArrowRight");
   expect((await add.boundingBox())!.x - before!.x).toBeCloseTo(8);
   await add.click();
-  await page.getByRole("menuitem", { name: "视频", exact: true }).click();
+  await addNodeChoice(page, "视频");
   const next = page.getByTestId(/^canvas-node-added-video-/).nth(0);
   await expect(next).toBeVisible();
   await expect(page.getByTestId(/^connector-added-video-/)).toHaveCount(1);
@@ -139,6 +140,10 @@ test("鼠标能从连线移动到删除按钮，键盘新增后可继续微调�
   await page.keyboard.press("Enter");
   await expect(
     page.getByRole("menuitem", { name: "文本", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(
+    page.getByRole("menuitem", { name: "表格", exact: true }),
   ).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(

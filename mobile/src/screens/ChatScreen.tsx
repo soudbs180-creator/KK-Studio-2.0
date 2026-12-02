@@ -1,60 +1,97 @@
-import { useState } from "react";
-import { FlatList, Image, Share, View } from "react-native";
+import { mobilePath } from "../application/mobileRoutes.ts";
+import {
+  FlatList,
+  Image,
+  Pressable,
+  Share,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Clipboard from "expo-clipboard";
 import { useApplication } from "../application/AppProvider.tsx";
-import {
-  Action,
-  Empty,
-  Header,
-  Label,
-  Row,
-  Screen,
-} from "../ui/primitives.tsx";
+import { Action, Content, Label, Row, Screen } from "../ui/primitives.tsx";
 import { useTheme } from "../ui/theme.tsx";
 import { useAction } from "../ui/useAction.ts";
 import { Status } from "../ui/Status.tsx";
-import { PhoneMenu } from "./PhoneMenu.tsx";
-import { Composer } from "./Composer.tsx";
+import { PhoneHeader, PhoneDock } from "../ui/PhoneChrome.tsx";
+import { PhoneCreationIntro } from "./PhoneCreationIntro.tsx";
+import { useCallback, useState } from "react";
+import { Composer, type ComposerEntry } from "./Composer.tsx";
 import { TaskOutput } from "../ui/TaskResults.tsx";
+import { CompactComposer, creationPlaceholder } from "./CompactComposer.tsx";
+import { phoneCreation as layout, spacing } from "../ui/geometry.ts";
 
 export default function ChatScreen() {
   const { app, state } = useApplication(),
     t = useTheme(),
-    { busy, run } = useAction(),
-    [menu, setMenu] = useState(false);
+    { busy, run } = useAction();
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const [entry, setEntry] = useState<ComposerEntry>();
+  const clearEntry = useCallback(() => setEntry(undefined), []);
   const project = state.snapshot?.projects.find(
     (item) => item.id === state.snapshot?.activeProjectId,
   );
-  return (
-    <Screen keyboard chat>
-      <Header
-        title={project?.name ?? "KK Studio"}
-        left={
-          <Action
-            compact
-            quiet
-            iconOnly
-            icon="menu"
-            label="打开菜单"
-            style={{ backgroundColor: t.surface, borderRadius: 24 }}
-            onPress={() => setMenu(true)}
-          />
+  const chatting = Boolean(project?.tasks.length);
+  const tall = height >= 740;
+  function begin(
+    kind: "text" | "image" | "video",
+    initialAction?: ComposerEntry,
+  ) {
+    void run(async () => {
+      const ctx = app.context();
+      if (!project) {
+        setEntry(initialAction);
+        try {
+          await app.createProject("新创作");
+        } catch (error) {
+          clearEntry();
+          throw error;
         }
-        right={
-          <Action
-            compact
-            quiet
-            iconOnly
-            icon="newChat"
-            label="新创作"
-            style={{ backgroundColor: t.surface, borderRadius: 24 }}
-            disabled={busy}
-            onPress={() => void run(() => app.createProject("新创作"))}
-          />
+      }
+      if (!app.valid(ctx)) return;
+      const snapshot = app.getState().snapshot;
+      const current = snapshot?.projects.find(
+        (p) => p.id === (project?.id ?? snapshot.activeProjectId),
+      );
+      if (current && current.composerDraft.kind !== kind)
+        await app.saveDraft(
+          current.id,
+          { ...current.composerDraft, kind, outputCount: 1 },
+          false,
+          ctx.accountId,
+        );
+    });
+  }
+  return (
+    <Screen keyboard chat={chatting} creation={!chatting}>
+      {!chatting && tall && (
+        <View
+          style={{
+            height:
+              Math.max(0, layout.safeTop - insets.top) + layout.headerOffset,
+          }}
+        />
+      )}
+      <PhoneHeader
+        title={project?.name ?? "今天，想创造什么？"}
+        creation={!chatting}
+        action={
+          height < 480 ? (
+            <Action
+              compact
+              iconOnly
+              icon="plus"
+              label="新创作"
+              busy={busy}
+              onPress={() => void run(() => app.createProject("新创作"))}
+            />
+          ) : undefined
         }
       />
-      {project ? (
+      {project && project.tasks.length > 0 ? (
         <>
           <FlatList
             data={project.tasks}
@@ -70,19 +107,6 @@ export default function ChatScreen() {
               flexGrow: 1,
             }}
             showsVerticalScrollIndicator={false}
-            ListEmptyComponent={
-              <Empty
-                title="你想创造什么？"
-                description="写下想法，开始对话或生成图片。"
-              >
-                <Action
-                  compact
-                  quiet
-                  label="选择模型连接"
-                  onPress={() => router.push("/connections")}
-                />
-              </Empty>
-            }
             renderItem={({ item: task }) => (
               <View style={{ gap: 16 }}>
                 <View
@@ -107,11 +131,11 @@ export default function ChatScreen() {
                 >
                   <Image
                     source={require("../../assets/icon.png")}
-                    accessibilityLabel="KK Studio"
+                    accessibilityLabel="KK Design"
                     style={{ width: 24, height: 24, borderRadius: 12 }}
                   />
                   <Label small style={{ fontWeight: "600" }}>
-                    KK Studio
+                    KK Design
                   </Label>
                   <Label
                     muted
@@ -180,7 +204,7 @@ export default function ChatScreen() {
                     label="任务详情"
                     onPress={() =>
                       router.push({
-                        pathname: "/tasks/[id]",
+                        pathname: mobilePath("task-detail"),
                         params: { id: task.id },
                       })
                     }
@@ -189,7 +213,7 @@ export default function ChatScreen() {
                     compact
                     quiet
                     label="消息记录"
-                    onPress={() => router.push("/messages")}
+                    onPress={() => router.push(mobilePath("messages"))}
                   />
                 </Row>
               </View>
@@ -199,19 +223,62 @@ export default function ChatScreen() {
             key={`${state.accountId!}:${project.id}`}
             project={project}
           />
+          <PhoneDock active="landing" />
         </>
       ) : (
-        <Empty title="开始一次新创作" description="让想法变成文字和图片。">
-          <Action
-            primary
-            label="新创作"
-            busy={busy}
-            icon="plus"
-            onPress={() => void run(() => app.createProject("新创作"))}
-          />
-        </Empty>
+        <>
+          <Content paddingTop={layout.bodyInset}>
+            <PhoneCreationIntro project={project} onBegin={begin} busy={busy} />
+          </Content>
+          <View
+            testID="phone-creation-dock"
+            style={{
+              width: "100%",
+              maxWidth: 720,
+              alignSelf: "center",
+              paddingHorizontal: spacing.page,
+              paddingTop: spacing.page,
+              paddingBottom: tall
+                ? Math.max(0, layout.safeBottom - insets.bottom)
+                : spacing.controls,
+              gap: height < 480 ? 0 : tall ? layout.dockGap : spacing.controls,
+              backgroundColor: t.phoneBackground,
+            }}
+          >
+            {project ? (
+              <Composer
+                key={project.id}
+                project={project}
+                compact
+                entry={entry}
+                onEntryHandled={clearEntry}
+              />
+            ) : (
+              <CompactComposer
+                mode="自动"
+                busy={busy}
+                uploadLabel="添加附件"
+                onAdd={() => begin("text", "add")}
+                onModel={() => begin("text", "models")}
+                onExtensions={() => begin("text", "extensions")}
+                onMode={() => begin("text", "parameters")}
+                onVoice={() => begin("text", "voice")}
+              >
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="开始输入创作内容"
+                  disabled={busy}
+                  onPress={() => begin("text", "input")}
+                  style={{ minHeight: 48 }}
+                >
+                  <Label muted>{creationPlaceholder}</Label>
+                </Pressable>
+              </CompactComposer>
+            )}
+            <PhoneDock active="landing" showCreate={!project} inset={false} />
+          </View>
+        </>
       )}
-      <PhoneMenu open={menu} onClose={() => setMenu(false)} />
     </Screen>
   );
 }

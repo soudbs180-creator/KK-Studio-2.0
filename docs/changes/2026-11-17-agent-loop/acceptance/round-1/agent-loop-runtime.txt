@@ -1,0 +1,8 @@
+{"event":"approval-pending","stopReason":"parked","steps":1,"spent":2,"hostActions":["read-stage"]}
+{"event":"approved-resume-in-new-process","stopReason":"done","steps":2,"spent":5,"hostActions":["write-approved-stage"]}
+{"event":"cap-zero","stopReason":"max_steps","steps":0,"spent":0,"hostActions":[]}
+{"event":"cap-one","stopReason":"max_steps","steps":1,"spent":0,"hostActions":["cap-one"]}
+{"event":"no-context","stopReason":"no_next_context","steps":1,"spent":0,"hostActions":["no-context"]}
+{"event":"runtime-budget","stopReason":"cost_limit","steps":1,"spent":2,"hostActions":["runtime-budget"]}
+{"event":"explicit-error","stopReason":"error","steps":1,"spent":0,"hostActions":["explicit-error"]}
+{"event":"interrupted","stopReason":"interrupted","steps":1,"spent":0,"hostActions":["interrupted"]}

@@ -8,6 +8,8 @@
 ## 用户可见入口
 
 - 任务工作台（TaskWorkbench：Content/Review/Export/Plan）、任务执行审批（TaskExecutionApproval）、画布任务面板（TaskPanel/Popover）、批次矩阵（BatchMatrix）。
+- Windows 桌面：画布任务按钮 → `j1zGwg` 小窗 → 点击任务卡在画布内打开 `plYPI`，查看所选批次和输出详情，右侧对话可继续输入。
+- 从工作台重试整批或单项时，继续显示发起重试的任务及其输出。
 
 ## 代码位置
 
@@ -18,6 +20,7 @@
 ## 测试与证据
 
 - 浏览器：`task-workbench`、`task-intent`
+- Pen `Zbjui/l9BMu`：桌面完整工作台为 1480 × 792，标题栏 52 高。窄窗仍由视口限制，关闭后焦点返回画布任务入口。
 - 单测：`generationQueue`、`deliveryPolicy`
 
 ## 当前能力

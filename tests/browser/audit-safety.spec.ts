@@ -4,7 +4,7 @@ import {
   emptySnapshot,
   CREATION_STORAGE_KEY,
 } from "../../src/features/creation/model";
-import { expandSidebar } from "./helpers";
+import { expandSidebar, openWorkspace } from "./helpers";
 
 for (const width of [1920, 390]) {
   test(`尚未开放的聊天入口说明原因 ${width}`, async ({ page }, testInfo) => {
@@ -22,7 +22,10 @@ for (const width of [1920, 390]) {
         exact: true,
       });
       await expect(item).toBeDisabled();
-      await expect(item).toHaveAttribute("title", /尚未完成/);
+      await expect(item).toHaveAttribute(
+        "title",
+        name === "新建窗口" ? "此桌面只使用一个工作台。" : /尚未完成/,
+      );
     }
     await page.screenshot({
       path: testInfo.outputPath("disabled-chat-entries.png"),
@@ -77,7 +80,7 @@ test("受保护历史聊天可切换查看，重开仍保留原始快照", async
     [390, 480],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.getByRole("button", { name: "个人信息", exact: true }).click();
+    await page.getByRole("button", { name: /，本地登录$/ }).click();
     await page
       .locator(".account-popup")
       .getByRole("button", { name: "查看", exact: true })
@@ -129,22 +132,80 @@ test("受保护历史聊天可切换查看，重开仍保留原始快照", async
   );
 });
 
-test("素材未接持久垃圾箱时禁用操作，保留已归档原件", async ({
+test("素材垃圾箱可移入与还原，永久删除在引用检查完成前禁用", async ({
   page,
 }, testInfo) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "文件", exact: true }).click();
-  await page.getByRole("button", { name: "资产管理", exact: true }).click();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await openWorkspace(page);
+  await page.getByRole("button", { name: "资源管理", exact: true }).click();
   const panel = page.getByTestId("asset-panel");
-  await panel
-    .locator('input[type="file"]')
-    .setInputFiles("public/fixtures/demo/blue-hour.png");
-  const action = panel.getByRole("button", { name: /移入垃圾箱/ }).first();
-  await expect(action).toBeDisabled();
-  await expect(action).toHaveAttribute("title", /持久存储/);
+  await panel.getByRole("button", { name: "打开完整资产管理" }).click();
+  const chooser = page.waitForEvent("filechooser");
+  await panel.getByRole("button", { name: "导入", exact: true }).click();
+  await (await chooser).setFiles("public/fixtures/demo/blue-hour.png");
+  const card = panel.locator(".asset-card-wrapper").first();
+  await card.getByRole("button", { name: /^选择 / }).click();
+  const action = panel.getByRole("button", { name: /移入垃圾箱/ });
+  await expect(action).toBeEnabled();
+  await action.click();
+  const dialog = panel.getByRole("dialog", { name: /将.*移入回收站/ });
+  const cancel = dialog.getByRole("button", { name: "取消", exact: true });
+  const confirm = dialog.getByRole("button", { name: "确认移入回收站" });
+  await page.mouse.move(0, 0);
+  for (const [mode, surface, raised, error, muted] of [
+    [
+      "dark",
+      "rgb(20, 20, 22)",
+      "rgb(37, 37, 41)",
+      "rgb(255, 133, 133)",
+      "rgb(160, 160, 160)",
+    ],
+    [
+      "light",
+      "rgb(244, 245, 247)",
+      "rgb(255, 255, 255)",
+      "rgb(170, 38, 59)",
+      "rgb(98, 98, 98)",
+    ],
+  ]) {
+    await page.evaluate(
+      (theme) => (document.documentElement.dataset.theme = theme),
+      mode,
+    );
+    await expect(dialog).toHaveCSS("background-color", surface);
+    await expect(cancel).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(cancel).toHaveCSS("color", muted);
+    await expect(confirm).toHaveCSS("background-color", raised);
+    await expect(confirm).toHaveCSS("color", error);
+    await page.screenshot({
+      path: testInfo.outputPath(`asset-confirm-${mode}.png`),
+    });
+  }
+  await expect(dialog).toHaveCSS("width", "440px");
+  await expect(dialog).toHaveCSS("height", "255px");
+  await expect(cancel).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(confirm).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(panel).toBeVisible();
+  await expect(action).toBeFocused();
+  await action.click();
+  await page.setViewportSize({ width: 390, height: 820 });
+  await expect(confirm).toBeInViewport();
+  await expect(dialog).toHaveCSS("width", "374px");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await confirm.click();
+  await expect(panel).toContainText("素材已移入垃圾箱");
   await panel.getByRole("tab", { name: /垃圾箱/ }).click();
-  await expect(panel).toContainText("素材垃圾箱尚未接入持久存储");
+  const trashCard = panel.locator(".asset-card-wrapper").first();
+  await trashCard.getByRole("button", { name: /^选择 / }).click();
+  const purge = panel.getByRole("button", { name: "永久删除" });
+  await expect(purge).toBeDisabled();
+  await expect(purge).toHaveAttribute("title", /引用检查/);
+  await panel.getByRole("button", { name: "还原所选" }).click();
+  await expect(panel).toContainText("素材已还原");
   await page.screenshot({
-    path: testInfo.outputPath("disabled-asset-trash.png"),
+    path: testInfo.outputPath("asset-trash-soft-delete.png"),
   });
 });

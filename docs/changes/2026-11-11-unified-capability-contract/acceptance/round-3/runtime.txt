@@ -1,0 +1,17 @@
+{
+  "integratedCode": "8481e5fc8d83e4180e69d17ac585deb36fa63d16",
+  "sourceCommit": "9bda57b0f557c57cff57bacacbb16b3a6a226aa9",
+  "executableSha256": "2787426e297074a108e1ae167d77e2717b813c85d7dbecd61084c10dd4be3441",
+  "runtime": "Windows isolated production WebView2, bundled desktop Agent and real Codex CLI app-server",
+  "checks": [
+    "native settings with bundled sidecar issues and masks an ephemeral grant",
+    "real external Codex client listed inspect tools and external MCP SDK read the active project",
+    "UI revoke and re-pair reject the old grant"
+  ],
+  "externalCodexToolCount": 3,
+  "revokedHttpStatus": 401,
+  "expiredAndRotatedUnitRegression": true,
+  "operatingSystemUserConfigUntouched": true,
+  "configurationTarget": "isolated home written by the packaged inbound configuration host",
+  "clientBearerSource": "environment variable reference only"
+}

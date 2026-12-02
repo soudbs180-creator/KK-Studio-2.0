@@ -1,0 +1,63 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "picker-mobile-directory-recovery",
+      "platform": "browser",
+      "entryPoint": "组合站 Mobile Web 的 390 宽模型面板",
+      "action": "首次打开中档，触摸搜索展开，读取成功后让受控目录返回 503，再在相同面板重试。",
+      "expected": "失败保留上次候选。重试只读目录，恢复后保存精确模型和连接。",
+      "observed": "真实面板显示上次目录，重试后无需重开。共收到 3 次 GET，回读草稿确认最后的型号与连接 ID。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "directory-retained-390.png"
+        }
+      ]
+    },
+    {
+      "id": "picker-mobile-independent-scroll",
+      "platform": "browser",
+      "entryPoint": "组合站 Mobile Web 的 320 宽模型面板",
+      "action": "展开面板并使搜索聚焦，再将视口缩至 460 高，向下滚动 40 个候选。",
+      "expected": "候选独立滚动。搜索、连接与底部管理仍留在窗口内，选中的真实型号持久化。",
+      "observed": "底部管理的边界滚动前后严格相同。末项滚入后可选，读回保存的型号与连接身份。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "directory-scroll-320.png"
+        }
+      ]
+    },
+    {
+      "id": "picker-desktop-keyboard-parity",
+      "platform": "browser",
+      "entryPoint": "生产 Edge 的共享桌面模型菜单",
+      "action": "用键盘选中型号，再移焦点到另一型号，按 Escape 关闭回焦，最后测试零结果和清除搜索。",
+      "expected": "焦点移动保留选择，Escape 回到触发器，清除后恢复同一用途的候选。",
+      "observed": "生产菜单的焦点、选中状态、回焦、筛选和清除均实测通过。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "desktop-keyboard.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "desktop-no-match.png"
+        }
+      ]
+    }
+  ]
+}

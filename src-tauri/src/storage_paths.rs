@@ -37,10 +37,8 @@ impl AppPaths {
             paths.isolated = true;
             return Ok(paths);
         }
-        let root = dirs::data_dir()
-            .ok_or_else(|| "无法确定用户应用数据目录".to_string())?
-            .join("kk-studio");
-        Self::initialize_at(&root)
+        let parent = dirs::data_dir().ok_or_else(|| "无法确定用户应用数据目录".to_string())?;
+        Self::initialize_at(&default_data_root(&parent)?)
     }
 
     /// Initialize a caller-selected root. Kept private to production callers so tests can
@@ -79,6 +77,15 @@ impl AppPaths {
             memory,
             isolated: false,
         })
+    }
+}
+
+fn default_data_root(parent: &Path) -> Result<PathBuf, String> {
+    let current = parent.join("kk-design");
+    match fs::symlink_metadata(&current) {
+        Ok(_) => Ok(current),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(parent.join("kk-studio")),
+        Err(error) => Err(format!("无法读取已有应用数据目录：{error}")),
     }
 }
 
@@ -246,5 +253,22 @@ mod tests {
             fs::read(paths_again.config).expect("read destination"),
             b"canonical"
         );
+    }
+}
+
+#[cfg(test)]
+mod default_root_compatibility {
+    use super::*;
+
+    #[test]
+    fn keeps_legacy_data_until_current_identity_exists() {
+        let data = tempfile::tempdir().unwrap();
+        let legacy = data.path().join("kk-studio");
+        let current = data.path().join("kk-design");
+        fs::create_dir(&legacy).unwrap();
+        assert_eq!(default_data_root(data.path()).unwrap(), legacy);
+        fs::create_dir(&current).unwrap();
+        assert_eq!(default_data_root(data.path()).unwrap(), current);
+        assert!(legacy.is_dir());
     }
 }

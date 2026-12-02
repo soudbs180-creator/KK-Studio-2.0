@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "image-upscale-historical-desktop-archive",
+      "platform": "cli",
+      "entryPoint": "原 Windows Tauri 生产画布与已归档实际 GPU 输出",
+      "action": "回读原 Native 高清修复成功命令的 stdout，按操作查找素材、节点、尺寸和重开结果。",
+      "expected": "实际 GPU 结果应是原图两倍尺寸。原件关联、写盘和重开后的结果连线可查。",
+      "observed": "原 512×512 得到 1024×1024，结果归档及回连原图由原 Desktop stdout 确认。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-operation-receipt.txt"
+        }
+      ]
+    }
+  ]
+}

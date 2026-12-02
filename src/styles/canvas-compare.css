@@ -96,26 +96,46 @@
 }
 
 .image-compare-header h2 {
-  margin: 0;
+  margin: 0 0 var(--kk-workspace-gap);
   font-size: 16px;
   line-height: 22px;
 }
 
-.image-compare-header p {
-  margin: 4px 0 0;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 16px;
-}
-
 .image-compare-tools {
   flex-wrap: wrap;
-  margin: 20px 0 16px;
+  margin-block-start: var(--kk-workspace-gap);
+  padding: var(--kk-workspace-gap);
+  border: var(--kk-border-width) solid var(--kk-border-default);
+  border-radius: var(--kk-canvas-compare-radius);
+  background: var(--kk-bg-card);
+}
+
+.image-compare-modes {
+  gap: var(--kk-workspace-small-gap);
+  padding: var(--kk-control-inset);
+  border-radius: var(--kk-choice-group-radius);
+  background: var(--kk-bg-input);
+}
+
+.image-compare-modes button {
+  border-color: transparent;
+  background: transparent;
 }
 
 .image-compare-modes button[aria-pressed="true"] {
-  border-color: var(--text-accent);
-  color: var(--text-accent);
+  background: var(--kk-control-selected-bg);
+  color: var(--kk-text-primary);
+}
+
+.image-compare-tools .image-compare-done {
+  margin-inline-start: auto;
+  border-radius: var(--kk-button-radius);
+  background: var(--kk-button-primary-bg);
+  color: var(--kk-button-primary-text);
+}
+
+.image-compare-tools .image-compare-done:hover {
+  background: var(--kk-button-primary-hover);
 }
 
 .image-compare-grid {
@@ -197,23 +217,31 @@
 }
 
 .compare-slider-labels {
-  margin-bottom: 8px;
-  color: var(--text-secondary);
-  font-size: 12px;
+  position: absolute;
+  z-index: 1;
+  inset: var(--kk-workspace-gap) var(--kk-workspace-gap) auto;
+  pointer-events: none;
+  font-size: var(--kk-workspace-caption-font);
 }
 
 .compare-slider-labels span {
   max-width: 45%;
+  padding: var(--kk-workspace-small-gap) var(--kk-workspace-gap);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  border-radius: var(--kk-workspace-control-radius);
+  background: var(--kk-canvas-comparison-overlay);
+  color: var(--kk-canvas-comparison-overlay-text);
 }
 
 .compare-slider-stage {
+  --compare-handle-size: var(--kk-control-h-md);
   position: relative;
   height: clamp(260px, 55dvh, 540px);
   overflow: hidden;
-  border-radius: var(--ui-radius-menu);
+  border: var(--kk-border-width) solid var(--kk-border-control);
+  border-radius: var(--kk-canvas-compare-radius);
   background: var(--bg-input);
   touch-action: none;
 }
@@ -221,8 +249,6 @@
 .compare-slider-image {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
 }
 
 .compare-slider-image.is-overlay {
@@ -244,6 +270,7 @@
 }
 
 .compare-slider-image img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -255,24 +282,41 @@
   top: 0;
   bottom: 0;
   left: var(--compare-position);
-  width: 2px;
-  background: var(--bg-accent);
-  transform: translateX(-1px);
+  width: var(--kk-border-width-focus);
+  background: var(--kk-button-primary-bg);
+  transform: translateX(-50%);
   pointer-events: none;
 }
 
 .compare-handle {
   position: absolute;
+  z-index: 1;
   top: 50%;
-  left: 50%;
+  left: clamp(
+    var(--compare-handle-size) / 2,
+    var(--compare-position),
+    100% - var(--compare-handle-size) / 2
+  );
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--ui-radius-pill);
-  background: var(--bg-accent);
-  color: var(--text-on-accent);
-  transform: translate(-50%, -50%);
+  width: var(--compare-handle-size);
+  height: var(--compare-handle-size);
+  border: none;
+  border-radius: var(--kk-button-radius);
+  background: var(--kk-canvas-comparison-overlay);
+  color: var(--kk-canvas-comparison-overlay-text);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .compare-handle {
+    transition: scale var(--kk-motion-release) var(--motion-spring-smooth);
+  }
+  .compare-slider-stage:has(.compare-range:active) .compare-handle {
+    scale: var(--kk-motion-press-scale);
+    transition-duration: var(--kk-motion-press);
+  }
 }
 
 .compare-range {
@@ -292,10 +336,8 @@
 }
 
 .compare-position-label {
-  margin: 8px 0 0;
-  color: var(--text-secondary);
-  font-size: 12px;
-  text-align: center;
+  color: var(--kk-text-secondary);
+  font-size: var(--kk-workspace-caption-font);
 }
 
 @media (min-width: 1201px) and (max-width: 1350px) {

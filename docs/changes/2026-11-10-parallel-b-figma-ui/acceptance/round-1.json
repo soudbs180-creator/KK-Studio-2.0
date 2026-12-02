@@ -1,0 +1,32 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "parallel-b-original-r2-browser",
+      "platform": "browser",
+      "entryPoint": "R2 原基线的生产设置、04/05 契约和移动 Web",
+      "action": "复跑原登记的三个文件 settings-latest-layout、figma-483-ui、mobile-web/entry。",
+      "expected": "历史登记的 23 项实际浏览器结果可在精确版重现。",
+      "observed": "总计 23 项通过，零重试，保存了 390 设置与 1440 画布的现场截图。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "original-settings-390.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "original-canvas-1440.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "browser-and-source.txt"
+        }
+      ]
+    }
+  ]
+}

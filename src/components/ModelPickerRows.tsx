@@ -1,11 +1,37 @@
+import UiIcon from "./UiIcon";
 import { useLayoutEffect, useRef, useState } from "react";
-import type { ModelKind } from "../features/models/modelCatalog";
-import { GOOGLE_CONNECTION_ID } from "../features/agent/googleAgentConfig";
+import type { ModelKind } from "../features/models/index.ts";
+import { GOOGLE_CONNECTION_ID } from "../features/agent/index.ts";
 import {
   modelSelectionId,
   type ModelSelection,
-} from "../features/models/modelSelection";
-import type { Entry } from "../features/models/modelMenuEntries";
+} from "../features/models/index.ts";
+import type { Entry } from "../features/models/index.ts";
+import {
+  getProbeMetric,
+  getLatencyTierClass,
+} from "../features/models/index.ts";
+
+function renderModelProbeBadge(item: Entry) {
+  const providerId =
+    item.selection?.connectionId ?? item.selection?.source ?? "";
+  const modelId = item.selection?.model ?? item.id;
+  const probe = getProbeMetric(providerId, modelId) ?? getProbeMetric(item.id);
+  if (!probe) return null;
+
+  return (
+    <span
+      className={`kk-model-probe-badge ${getLatencyTierClass(probe.tier)}`}
+      title={`延迟 ${probe.latencyMs}ms${probe.ttftMs ? ` · 首字 ${probe.ttftMs}ms` : ""}`}
+      aria-label={`延迟: ${probe.latencyMs}ms`}
+    >
+      <span className="kk-probe-dot" aria-hidden="true" />
+      <span className="kk-probe-val">
+        {probe.tier === "error" ? "异常" : `${probe.latencyMs}ms`}
+      </span>
+    </span>
+  );
+}
 
 export default function ModelPickerRows({
   ordered,
@@ -13,6 +39,7 @@ export default function ModelPickerRows({
   kind,
   pins,
   emptyMessage,
+  onClearSearch,
   onChoose,
   onTogglePin,
 }: {
@@ -21,6 +48,7 @@ export default function ModelPickerRows({
   kind?: ModelKind;
   pins: string[];
   emptyMessage: string;
+  onClearSearch?: () => void;
   onChoose: (item: Entry) => void;
   onTogglePin?: (id: string) => void;
 }) {
@@ -46,24 +74,26 @@ export default function ModelPickerRows({
     isDisabled(item) ? [] : [index],
   );
   const firstEnabledIndex = enabledIndexes[0] ?? -1;
-  const [activeIndex, setActiveIndex] = useState(
-    firstEnabledIndex >= 0 ? firstEnabledIndex : 0,
-  );
+  const [activeId, setActiveId] = useState<string>();
+  const activeIndex =
+    enabledIndexes.find((index) => ordered[index].item.id === activeId) ??
+    enabledIndexes.find((index) => isSelected(ordered[index].item)) ??
+    firstEnabledIndex;
   const orderedKey = ordered.map(({ item }) => item.id).join("|");
   useLayoutEffect(() => {
-    const next = firstEnabledIndex >= 0 ? firstEnabledIndex : 0;
-    setActiveIndex(next);
-    if (!focusAfterNavigation.current) return;
+    const lostRow =
+      activeId != null &&
+      !modelRefs.current[activeIndex]?.matches(":focus") &&
+      document.activeElement === document.body;
+    if (!focusAfterNavigation.current && !lostRow) return;
     focusAfterNavigation.current = false;
     const target =
-      modelRefs.current[next] ??
+      modelRefs.current[activeIndex] ??
       listRef.current
         ?.closest('[role="menu"]')
-        ?.querySelector<HTMLButtonElement>(
-          ".kk-model-menu-head button:not(:disabled)",
-        );
-    target?.focus();
-  }, [firstEnabledIndex, orderedKey]);
+        ?.querySelector<HTMLElement>(".kk-model-search");
+    target?.focus({ preventScroll: true });
+  }, [activeId, activeIndex, orderedKey]);
   return (
     <div ref={listRef} className="kk-model-menu-list">
       {ordered.map(({ item, fuzzy }, index) => (
@@ -81,12 +111,17 @@ export default function ModelPickerRows({
                 : undefined
             }
             aria-disabled={isDisabled(item) || undefined}
-            title={disabledReason(item) ?? item.detail}
+            title={
+              disabledReason(item) ??
+              (item.metadata?.isAutoRouting
+                ? "根据可用连接选择模型"
+                : item.detail)
+            }
             tabIndex={index === activeIndex ? 0 : -1}
             ref={(node) => {
               modelRefs.current[index] = node;
             }}
-            onFocus={() => setActiveIndex(index)}
+            onFocus={() => setActiveId(item.id)}
             onKeyDown={(event) => {
               if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
                 return;
@@ -107,7 +142,6 @@ export default function ModelPickerRows({
                           enabledIndexes.length) %
                           enabledIndexes.length
                       ];
-              setActiveIndex(next);
               modelRefs.current[next]?.focus();
             }}
             onClick={() => {
@@ -116,13 +150,21 @@ export default function ModelPickerRows({
               onChoose(item);
             }}
           >
+            <UiIcon
+              name={item.metadata?.isAutoRouting ? "workflow" : "package"}
+              size={16}
+            />
             <span className="kk-model-choice-name">
               {item.label}
-              {item.page ? " ›" : ""}
+              {item.page && <UiIcon name="chevron-right" size={12} />}
             </span>
+            {renderModelProbeBadge(item)}
             <small>
               {fuzzy ? "可能匹配 · " : ""}
-              {disabledReason(item) ?? item.detail}
+              {disabledReason(item) ??
+                (item.metadata?.isAutoRouting
+                  ? "根据可用连接选择模型"
+                  : item.detail)}
             </small>
             {isSelected(item) && (
               <span className="kk-model-check" aria-hidden="true">
@@ -143,7 +185,16 @@ export default function ModelPickerRows({
           )}
         </div>
       ))}
-      {!ordered.length && <p>{emptyMessage}</p>}
+      {!ordered.length && (
+        <div className="kk-model-empty">
+          <p role="status">{emptyMessage}</p>
+          {onClearSearch && (
+            <button type="button" onClick={onClearSearch}>
+              清除搜索
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

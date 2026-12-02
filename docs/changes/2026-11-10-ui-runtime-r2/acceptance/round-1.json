@@ -1,0 +1,49 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "runtime-r2-composer-current-contract",
+      "platform": "browser",
+      "entryPoint": "当前生产 Web 首页",
+      "action": "在历史入口重跑首页大小、窄窗和接入选择，读取当前 Pen 合同对应的实际运行尺寸。",
+      "expected": "当前首页基础尺寸和窄窗按当前合同布局。",
+      "observed": "当前 736 × 152 约束及对应窄窗回归通过，旧历史尺寸分歧留在原记录。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "composer-compact-1099.png"
+        }
+      ]
+    },
+    {
+      "id": "runtime-r2-settings-and-mobile-entry",
+      "platform": "browser",
+      "entryPoint": "当前生产 Web 设置与组合站 Mobile Web",
+      "action": "进入模型接入，展开官方 API 表单，并按现行渠道标签操作，再打开 Mobile Web 设置与导航。",
+      "expected": "官方 API 的字段可以显示及编辑，当前注册渠道和移动入口可见。",
+      "observed": "官方 API 字段可达，四个当前渠道可切换，Mobile Web 入口回归全部通过。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "settings-network-1920.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "four-channels-390.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "mobile-settings-390.png"
+        }
+      ]
+    }
+  ]
+}

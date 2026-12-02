@@ -119,20 +119,20 @@ test("大素材库按页读取元数据、可见缩略图与全库搜索，详�
       ),
     )
     .toBe(0);
-  await page.getByRole("button", { name: "文件", exact: true }).click();
-  await page.getByRole("button", { name: "资产管理", exact: true }).click();
+  await page.getByRole("button", { name: "搜索", exact: true }).click();
+  await page.getByRole("button", { name: "打开资产管理", exact: true }).click();
   const panel = page.getByTestId("asset-panel");
-  await expect(panel.locator(".asset-card")).toHaveCount(49);
+  await expect(panel.locator(".asset-card")).toHaveCount(40);
   const loadMore = panel.getByRole("button", {
     name: "加载更多素材",
     exact: true,
   });
   await expect(loadMore).toHaveCSS("height", "32px");
-  await expect(loadMore).toHaveCSS("border-radius", "999px");
+  await expect(loadMore).toHaveCSS("border-radius", "1000px");
   await panel
     .getByRole("button", { name: "加载更多素材", exact: true })
     .click();
-  await expect(panel.locator(".asset-card")).toHaveCount(89);
+  await expect(panel.locator(".asset-card")).toHaveCount(80);
   await panel.getByLabel("搜索文件").fill(rows.at(-1)!.sha256);
   await expect(panel.locator(".asset-card")).toHaveCount(1);
   await expect(
@@ -166,8 +166,8 @@ test("大素材库按页读取元数据、可见缩略图与全库搜索，详�
 
 test("SHA正确但无法解码的图片有可见错误与重试", async ({ page }) => {
   await seedArchive(page, 1, false);
-  await page.getByRole("button", { name: "文件", exact: true }).click();
-  await page.getByRole("button", { name: "资产管理", exact: true }).click();
+  await page.getByRole("button", { name: "搜索", exact: true }).click();
+  await page.getByRole("button", { name: "打开资产管理", exact: true }).click();
   const panel = page.getByTestId("asset-panel");
   const card = panel.getByRole("button", {
     name: "选择 AI 结果 1",
@@ -175,7 +175,7 @@ test("SHA正确但无法解码的图片有可见错误与重试", async ({ page 
   });
   await card.scrollIntoViewIfNeeded();
   await expect(card).toContainText("预览读取失败");
-  await card.dblclick();
+  await card.click();
   await expect(panel.getByRole("alert")).toContainText("素材无法解码");
   await panel
     .getByRole("button", { name: "重新读取原件", exact: true })
@@ -185,8 +185,8 @@ test("SHA正确但无法解码的图片有可见错误与重试", async ({ page 
 
 test("详情拒绝被替换为另一素材身份的索引记录", async ({ page }) => {
   const rows = await seedArchive(page, 2);
-  await page.getByRole("button", { name: "文件", exact: true }).click();
-  await page.getByRole("button", { name: "资产管理", exact: true }).click();
+  await page.getByRole("button", { name: "搜索", exact: true }).click();
+  await page.getByRole("button", { name: "打开资产管理", exact: true }).click();
   const panel = page.getByTestId("asset-panel");
   await panel.getByLabel("搜索文件").fill(rows[0].sha256);
   await expect(
@@ -256,8 +256,8 @@ test("损坏原件显示失败，恢复后可用键盘重试预览与详情", as
       { id: record.assetId, original, corrupt },
     );
   await setOriginal(true);
-  await page.getByRole("button", { name: "文件", exact: true }).click();
-  await page.getByRole("button", { name: "资产管理", exact: true }).click();
+  await page.getByRole("button", { name: "搜索", exact: true }).click();
+  await page.getByRole("button", { name: "打开资产管理", exact: true }).click();
   const panel = page.getByTestId("asset-panel");
   const card = panel.getByRole("button", {
     name: "选择 AI 结果 1",
@@ -296,8 +296,10 @@ for (const [kind, file, mime] of [
       base64: readFileSync("public/fixtures/demo/" + file).toString("base64"),
       mime,
     });
-    await page.getByRole("button", { name: "文件", exact: true }).click();
-    await page.getByRole("button", { name: "资产管理", exact: true }).click();
+    await page.getByRole("button", { name: "搜索", exact: true }).click();
+    await page
+      .getByRole("button", { name: "打开资产管理", exact: true })
+      .click();
     const panel = page.getByTestId("asset-panel");
     await panel.getByLabel("搜索文件").fill(row.sha256);
     await expect(panel.locator(".asset-card")).toHaveCount(1);

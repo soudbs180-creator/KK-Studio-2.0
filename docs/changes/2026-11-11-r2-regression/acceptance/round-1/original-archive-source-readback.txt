@@ -1,0 +1,9 @@
+{"path": "docs/changes/2026-11-10-agent-presence/intent.md", "commit": "23f34a12df6dcdb2118cb15001ed0223ce6cf1fe", "sha256": "ff45383812520c896e8d39036d51f9151c95379ba5fd5bb943f33ae36c4d7904", "bytes": 2007}
+{"path": "docs/changes/2026-11-10-agent-presence/spec.md", "commit": "23f34a12df6dcdb2118cb15001ed0223ce6cf1fe", "sha256": "0736d01e434634934d3194c92abf19ab6ec162ea7c52e698758b611856cf69f8", "bytes": 4376}
+{"path": "docs/changes/2026-11-10-agent-presence/roadmap.md", "commit": "23f34a12df6dcdb2118cb15001ed0223ce6cf1fe", "sha256": "0c9b3c8cfd6335e826b4b421b56ee8dfed549af3047d0fa70002896d8c0d8600", "bytes": 1861}
+{"path": "docs/changes/2026-11-10-onboarding-primary-agent/intent.md", "commit": "23f34a12df6dcdb2118cb15001ed0223ce6cf1fe", "sha256": "c4f4f8a1db1fdaa7f437502a51a73653f55d6d344d220d860c28bbc762f5840b", "bytes": 4677}
+{"path": "docs/changes/2026-11-10-onboarding-primary-agent/spec.md", "commit": "23f34a12df6dcdb2118cb15001ed0223ce6cf1fe", "sha256": "468d4939a34b157803418fea2fcbe36b8b058fc421baab7d81843a2c6cac5581", "bytes": 5708}
+{"path": "docs/changes/2026-11-10-onboarding-primary-agent/roadmap.md", "commit": "23f34a12df6dcdb2118cb15001ed0223ce6cf1fe", "sha256": "2cba5393bdf57230e6a9c12bfcc095035810bdef33829687b0d3494934e3f35c", "bytes": 4036}
+{"path": "docs/changes/2026-11-10-design-composer/intent.md", "commit": "23f34a12df6dcdb2118cb15001ed0223ce6cf1fe", "sha256": "b9e71d3bf76cd2254eb9e5bbc6e4d7d9cbc5d337cce1119275edc5f4cd2dea55", "bytes": 1837}
+{"path": "docs/changes/2026-11-10-design-composer/spec.md", "commit": "23f34a12df6dcdb2118cb15001ed0223ce6cf1fe", "sha256": "183a2e4b53c2dd868f2de1e6bb95fc863189be0c34229c0416e6e44c7b918fcc", "bytes": 4384}
+{"path": "docs/changes/2026-11-10-design-composer/roadmap.md", "commit": "23f34a12df6dcdb2118cb15001ed0223ce6cf1fe", "sha256": "5552dac337bae543b614deb96cf0a0fe9128c7ebbefb766d410f08272ec3e94d", "bytes": 2446}

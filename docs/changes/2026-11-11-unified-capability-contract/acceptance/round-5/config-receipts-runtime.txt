@@ -1,0 +1,12 @@
+Integrated source: 0fac89ea066a6a7b5d60127a4268117cb65d0d36
+Reviewed source: 3227013f341b0e06fe9c57a10d18c90874a9739c
+Targeted test run using the configuration host, isolated provider store, and existing MCP/HTTP/SSE regression.
+✔ all seven configuration tools have strict input envelopes and registered schemas (7.2532ms)
+✔ an uncertain durable reservation prevents a repeat after host recreation (2.2594ms)
+✔ a committed configuration action replays during a provider lease with no new writes (52.9204ms)
+✔ cancellation after the reservation persists a terminal receipt before any configuration write (5.2351ms)
+✔ real MCP / HTTP / SSE configuration roundtrip never carries the popup key (3421.6972ms)
+ℹ tests 25
+ℹ pass 25
+Cancellation is injected after saving the reservation and before the first provider write. The reopened host returns the same terminal receipt and the notification is published once.
+An active provider lease permits read-only replay and request identity conflict checking. A distinct mutation is rejected with CONFIG_BUSY and the persisted snapshots are unchanged.

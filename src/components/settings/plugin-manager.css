@@ -43,6 +43,27 @@
   gap: 8px;
   flex: 0 0 auto;
 }
+/* SL4Ho uses the accent to identify enabled plugins. */
+.plugin-manager .settings-toggle {
+  width: var(--kk-control-h-lg);
+}
+.plugin-manager .settings-toggle::before {
+  inset-inline: 0;
+}
+.plugin-manager .settings-toggle span {
+  width: var(--kk-icon-glyph-18);
+  height: var(--kk-icon-glyph-18);
+  top: calc(50% - var(--kk-icon-glyph-18) / 2);
+  left: calc((var(--kk-control-h-sm) - var(--kk-icon-glyph-18)) / 2);
+}
+.plugin-manager .settings-toggle[aria-checked="true"]::before {
+  background: var(--kk-switch-bg-on);
+}
+.plugin-manager .settings-toggle[aria-checked="true"] span {
+  background: var(--kk-bg-app);
+  transform: translateX(calc(var(--kk-control-h-lg) - var(--kk-control-h-sm)));
+}
+
 .plugin-manager-install {
   display: flex;
   gap: 8px;
@@ -53,14 +74,7 @@
   font-size: var(--ui-font-body);
   line-height: var(--ui-line-height-body);
 }
-.plugin-manager-install input {
+.plugin-manager-install > .kk-input-wrapper {
   flex: 1 1 auto;
   min-width: 0;
-  height: 32px;
-  padding: 0 10px;
-  border: var(--ui-border-width) solid var(--border-control);
-  border-radius: var(--ui-radius-control);
-  background: var(--bg-input);
-  color: var(--settings-text);
-  font-size: 12px;
 }

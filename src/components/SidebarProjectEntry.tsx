@@ -1,11 +1,31 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import UiIcon from "./UiIcon";
 import { useDismissible } from "./useDismissible";
 import ProjectEntryMenu from "./ProjectEntryMenu";
 import {
   SIDEBAR_PROJECT_DRAG_TYPE,
   SIDEBAR_PROJECT_TITLE_TYPE,
   type SidebarProjectVisual,
-} from "../features/projects/sidebarProjectModel";
+} from "../features/projects/index.ts";
+
+function ProjectThumb({ visual }: { visual?: SidebarProjectVisual }) {
+  if (!visual) return <span className="project-yellow" />;
+  return (
+    <span
+      className={`project-thumb project-thumb-${visual.kind}`}
+      style={visual.kind !== "image" ? { background: visual.color } : undefined}
+    >
+      {visual.kind === "image" && (
+        <img className="project-thumb-image-src" src={visual.src} alt="" />
+      )}
+      {visual.kind === "chat" && (
+        <span className="project-thumb-chat-icon">
+          <UiIcon name="message-square" size={16} />
+        </span>
+      )}
+    </span>
+  );
+}
 
 /**
  * 侧栏项目行（未分组项目、文件夹二级项目通用）。
@@ -35,6 +55,7 @@ export default function SidebarProjectEntry({
   onTogglePin,
   canEditProject = true,
   visual,
+  showThumbnail = true,
 }: {
   visible: boolean;
   selected: boolean;
@@ -56,12 +77,14 @@ export default function SidebarProjectEntry({
   onTogglePin?: () => void;
   canEditProject?: boolean;
   visual?: SidebarProjectVisual;
+  showThumbnail?: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const editActive = useRef(autoEdit);
   const [title, setTitle] = useState(defaultTitle ?? "未命名项目");
   const [editing, setEditing] = useState(autoEdit);
   const root = useRef<HTMLDivElement>(null);
+  const titleViewport = useRef<HTMLSpanElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
   useDismissible(
@@ -75,7 +98,6 @@ export default function SidebarProjectEntry({
   useEffect(() => {
     if (!visible) {
       setMenuOpen(false);
-
       setEditing(false);
     }
   }, [visible]);
@@ -88,6 +110,24 @@ export default function SidebarProjectEntry({
         ?.querySelector<HTMLButtonElement>('[role="menuitem"]')
         ?.focus();
   }, [menuOpen, visible]);
+  useLayoutEffect(() => {
+    const viewport = titleViewport.current;
+    if (!viewport || editing || !visible) return;
+    if (viewport.clientWidth < 8) {
+      viewport.dataset.overflow = "0";
+      viewport.style.setProperty("--kk-title-overflow", "0px");
+      return;
+    }
+    const text = viewport.querySelector<HTMLElement>(
+      ".project-link-title-text",
+    );
+    if (!text) return;
+    const overflow = Math.max(0, text.scrollWidth - viewport.clientWidth);
+    viewport.style.setProperty("--kk-title-overflow", `${overflow}px`);
+    viewport.dataset.overflow = overflow > 1 ? "1" : "0";
+    const seconds = Math.min(8, Math.max(1.2, overflow / 40));
+    viewport.style.setProperty("--kk-title-scroll-duration", `${seconds}s`);
+  }, [title, editing, selected, visible]);
   function closeMenus(): void {
     setMenuOpen(false);
   }
@@ -98,6 +138,7 @@ export default function SidebarProjectEntry({
     if (next) onRename?.(next);
     setEditing(false);
   }
+  const pinLabel = pinned ? "取消置顶项目" : "置顶项目";
   return (
     <div
       ref={root}
@@ -143,49 +184,24 @@ export default function SidebarProjectEntry({
             onNavigate("workspace");
           }}
         >
-          {visual ? (
-            <span
-              className={`project-thumb project-thumb-${visual.kind}`}
-              style={
-                visual.kind !== "image"
-                  ? { background: visual.color }
-                  : undefined
-              }
-            >
-              {visual.kind === "image" && (
-                <img
-                  className="project-thumb-image-src"
-                  src={visual.src}
-                  alt=""
-                />
-              )}
-              {visual.kind === "chat" && (
-                <img
-                  className="project-thumb-chat-icon"
-                  src="/design/figma/project-chat-glyph.svg"
-                  alt=""
-                />
-              )}
-            </span>
-          ) : (
-            <span className="project-yellow" />
-          )}
-          <span>{title}</span>
+          {showThumbnail && <ProjectThumb visual={visual} />}
+          <span className="project-link-title" ref={titleViewport}>
+            <span className="project-link-title-text">{title}</span>
+          </span>
         </button>
       )}
       {onTogglePin && !trashed && (
         <button
           className="project-pin"
-          aria-label={pinned ? "取消置顶项目" : "置顶项目"}
+          aria-label={pinLabel}
           aria-pressed={pinned}
-          title={pinned ? "取消会话置顶" : "会话内置顶，刷新恢复原顺序"}
+          title={canEditProject ? pinLabel : "项目存储尚未就绪"}
+          disabled={!canEditProject}
           onClick={onTogglePin}
         >
-          <img
-            className="project-action-container"
-            src="/design/figma/project-pin-container.svg"
-            alt=""
-          />
+          <span className="project-action-container">
+            <UiIcon name="pin" size={16} />
+          </span>
         </button>
       )}
       <button
@@ -198,11 +214,9 @@ export default function SidebarProjectEntry({
           setMenuOpen((value) => !value);
         }}
       >
-        <img
-          className="project-action-container"
-          src="/design/figma/project-more-container.svg"
-          alt=""
-        />
+        <span className="project-action-container">
+          <UiIcon name="ellipsis" size={16} />
+        </span>
       </button>
       {menuOpen && (
         <ProjectEntryMenu

@@ -15,13 +15,14 @@ export type AgentActionTransitionEvent =
   | "RESET";
 
 export const AGENT_ACTION_BUTTON_GEOMETRY = {
-  desktopDiameter: 40,
+  desktopDiameter: 44,
   minTouchTarget: 44,
-  iconSize: 20,
+  iconSize: 28,
 } as const;
 
 export const DEFAULT_DEBOUNCE_MS = 300;
 export const DEFAULT_COMPLETED_TIMEOUT_MS = 800;
+const VOICE_HOLD_MS = 500;
 
 export function transitionAgentActionState(
   current: AgentActionState,
@@ -69,7 +70,9 @@ export interface AgentActionButtonProps {
   onCompleted?: () => void;
   className?: string;
   size?: number;
+  holdToRecord?: { start: () => void; stop: () => void; recording: boolean };
   "aria-label"?: string;
+  title?: string;
 }
 
 export default function AgentActionButton({
@@ -84,9 +87,26 @@ export default function AgentActionButton({
   onResume,
   onCompleted,
   className = "",
+  holdToRecord,
   "aria-label": customAriaLabel,
+  title,
 }: AgentActionButtonProps): ReactElement {
   const lastClickRef = useRef<number>(0);
+  const pressTimer = useRef<number | undefined>();
+  const held = useRef(false);
+  const ignoreHoldClick = useRef(false);
+  const canRecord = state === "idle" && holdToRecord !== undefined;
+  const stopRecording = holdToRecord?.stop;
+  useEffect(
+    () => () => {
+      window.clearTimeout(pressTimer.current);
+      if (held.current) {
+        held.current = false;
+        stopRecording?.();
+      }
+    },
+    [canRecord, stopRecording],
+  );
 
   // Auto-reset completed state back to idle after duration
   useEffect(() => {
@@ -106,6 +126,10 @@ export default function AgentActionButton({
     disabled || isIdleDisabled || isPausingOrResuming || isCompleted;
 
   const handleClick = (e?: React.MouseEvent<HTMLButtonElement>) => {
+    if ((ignoreHoldClick.current && e?.detail) || isButtonDisabled) {
+      e?.preventDefault();
+      return;
+    }
     const now = Date.now();
     if (shouldDebounceClick(lastClickRef.current, now, debounceMs)) {
       e?.preventDefault?.();
@@ -178,12 +202,44 @@ export default function AgentActionButton({
       type={state === "idle" && !onSend ? "submit" : "button"}
       className={`agent-action-button ${className}`.trim()}
       data-state={state}
+      data-recording={holdToRecord?.recording || undefined}
       aria-label={getAriaLabel()}
       aria-busy={isPausingOrResuming}
-      disabled={isButtonDisabled}
+      disabled={isButtonDisabled && !canRecord}
+      aria-disabled={isButtonDisabled && canRecord ? true : undefined}
+      title={title ?? (canRecord ? "单击发送，按住语音输入" : undefined)}
+      onPointerDown={
+        canRecord
+          ? (event) => {
+              if (event.button !== 0 || !event.isPrimary) return;
+              ignoreHoldClick.current = false;
+              pressTimer.current = window.setTimeout(() => {
+                held.current = true;
+                ignoreHoldClick.current = true;
+                holdToRecord.start();
+              }, VOICE_HOLD_MS);
+            }
+          : undefined
+      }
+      onPointerUp={canRecord ? finishHold : undefined}
+      onPointerCancel={canRecord ? finishHold : undefined}
+      onPointerLeave={canRecord ? finishHold : undefined}
+      onContextMenu={canRecord ? (event) => event.preventDefault() : undefined}
       onClick={handleClick}
     >
-      {renderIcon()}
+      {holdToRecord?.recording ? (
+        <UiIcon name="mic" size={AGENT_ACTION_BUTTON_GEOMETRY.iconSize} />
+      ) : (
+        renderIcon()
+      )}
     </button>
   );
+
+  function finishHold() {
+    window.clearTimeout(pressTimer.current);
+    if (held.current) {
+      held.current = false;
+      stopRecording?.();
+    }
+  }
 }

@@ -1,0 +1,14 @@
+{
+  "integratedCode": "0101409cdba5175ea9cf7a527ebd684bd4a95ea2",
+  "sourceWithPenMapping": "8d3e8072fc6b7a1ce603a68b55c0df85d9f6fea5",
+  "appSha256": "614cf65074fa8989169998949ab25af768bab943792997402310f4a064f14f27",
+  "checks": [
+    "native settings with bundled sidecar issues and masks an ephemeral grant",
+    "real external Codex client listed inspect tools and external MCP SDK read the active project",
+    "UI revoke and re-pair reject the old grant"
+  ],
+  "externalCodexTools": 3,
+  "localConfig": "Packaged configuration host wrote only the URL and bearer environment variable name under an isolated home. Windows settings opened through the native bridge; the Codex configuration toggle's native write was not exercised.",
+  "expiredAndDisconnected": "Covered by CanvasSession unit tests; production settings revoke returns 401 and desktop closes the listener.",
+  "independentReview": "Desktop MCP pairing PASS. Pen master C3d5GZ states vhWl6 and vaHTf map to the two inbound settings components."
+}

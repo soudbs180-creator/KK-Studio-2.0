@@ -1,0 +1,15 @@
+{
+  "source": "9d8d51708499b702b5cc6aa3a8dda2f9a576e7e3",
+  "sourceGitBlob": "99acf5c80fc7fbd14022cfe36216c0b0ab3fba08",
+  "mapSha256": "2c3ba8010b016562017cfb84ae1f1ff1272a756b9dec17460e53e8015728f5b0",
+  "desktopPairedScenes": 81,
+  "uniqueInstances": 162,
+  "variantIds": [
+    "1164:16172",
+    "1164:16197"
+  ],
+  "currentStatus": [
+    "设计待修",
+    "设计待修"
+  ]
+}

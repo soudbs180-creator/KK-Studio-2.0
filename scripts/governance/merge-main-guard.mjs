@@ -188,7 +188,7 @@ async function main() {
     const result = await pauseAfterMainFailure({ api, evidence, health });
     if (!result.paused) {
       console.error(
-        `[KK Studio main guard] failed to pause auto-merge: ${result.pauseError}`,
+        `[KK Design main guard] failed to pause auto-merge: ${result.pauseError}`,
       );
       process.exitCode = 1;
     }
@@ -200,7 +200,7 @@ if (
   import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
 ) {
   main().catch((error) => {
-    console.error(`[KK Studio main guard] ${error.message}`);
+    console.error(`[KK Design main guard] ${error.message}`);
     process.exitCode = 1;
   });
 }

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>KK Design · 导演台</title>
+    <link rel="stylesheet" href="./stage.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>导演台</strong><button id="undo">撤销</button
+        ><button id="redo">重做</button
+        ><label
+          >打开场景
+          <input
+            type="file"
+            id="open"
+            accept=".kkstage,application/json" /></label
+        ><button id="save">导出场景</button
+        ><button id="capture">导出当前机位 PNG</button>
+        <button id="phone">连接手机取景</button>
+        <details id="phonePairing" hidden>
+          <summary>手机配对</summary>
+          <img id="phoneCode" alt="手机浏览器配对二维码" /><a
+            id="phoneLink"
+            target="_blank"
+            rel="noreferrer"
+            hidden
+          ></a
+          ><button id="copyPhone">复制配对链接</button>
+        </details>
+      </header>
+      <section id="viewport" aria-label="三维舞台"></section>
+      <aside aria-label="舞台设置">
+        <label
+          >添加到舞台
+          <select id="kind">
+            <option value="male">成年男性素体</option>
+            <option value="female">成年女性素体</option>
+            <option value="child">儿童素体</option>
+            <option value="box">立方道具</option>
+          </select></label
+        ><button id="add">添加对象</button>
+        <label
+          >导入三维模型及贴图
+          <input
+            id="models"
+            type="file"
+            multiple
+            accept=".glb,.gltf,.bin,.png,.jpg,.jpeg,.webp"
+        /></label>
+        <label
+          >场景对象
+          <select id="object"></select></label
+        ><label>对象名称 <input id="name" maxlength="80" /></label>
+        <label
+          >控制部位
+          <select id="joint"></select
+        ></label>
+        <div id="transform">
+          <label
+            >变换
+            <select id="mode">
+              <option value="position">位置</option>
+              <option value="rotation">旋转角度</option>
+              <option value="scale">大小</option>
+            </select></label
+          >
+          <div class="axes">
+            <label>X<input id="x" type="number" step=".1" /></label
+            ><label>Y<input id="y" type="number" step=".1" /></label
+            ><label>Z<input id="z" type="number" step=".1" /></label>
+          </div>
+        </div>
+        <button id="key">记录对象关键帧</button
+        ><button id="remove">移除选中对象</button>
+        <label
+          >机位
+          <select id="camera"></select></label
+        ><button id="addCamera">从当前视角新建机位</button
+        ><button id="cameraKey">记录机位关键帧</button
+        ><button id="recall">切到所选机位</button>
+        <label
+          >焦距（毫米）<input
+            id="lens"
+            type="number"
+            min="10"
+            max="200"
+            value="50"
+        /></label>
+      </aside>
+      <footer>
+        <label
+          >时长（秒）<input
+            id="duration"
+            type="number"
+            min="1"
+            max="600"
+            step="1" /></label
+        ><label
+          >播放位置（秒）<input
+            id="time"
+            type="number"
+            min="0"
+            step=".1"
+            value="0" /></label
+        ><input
+          id="scrub"
+          type="range"
+          aria-label="预演时间线"
+          min="0"
+          step=".02"
+          value="0"
+        /><button id="play">播放预演</button
+        ><output id="status" role="status" aria-live="polite"></output>
+      </footer>
+    </main>
+    <script type="module" src="/src/integrations/director/stage.js"></script>
+  </body>
+</html>

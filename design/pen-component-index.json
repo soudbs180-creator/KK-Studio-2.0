@@ -1,0 +1,6817 @@
+{
+  "schema": "kk-studio.pen-component-index/1",
+  "source": "design/kk-design.pen",
+  "sourceSha256": "e6f60f1fa196959a9a13653340aa3e68513f056e2edbde78cce11c011d20afaa",
+  "updatedAt": "2026-12-01",
+  "namespaces": [
+    "Brand",
+    "Vendor",
+    "Icon",
+    "Atom",
+    "Block",
+    "Shell",
+    "Page",
+    "Archive"
+  ],
+  "boards": [
+    {
+      "id": "pwULo",
+      "name": "00 · 对接文档"
+    },
+    {
+      "id": "U2WTOM",
+      "name": "01 · 设计系统"
+    },
+    {
+      "id": "z3Eu0",
+      "name": "02 · 统一图标与品牌库"
+    },
+    {
+      "id": "board_03_components",
+      "name": "03 · 基础组件与业务组合"
+    },
+    {
+      "id": "board_04_pages",
+      "name": "04 · 页面模板与响应式对照"
+    },
+    {
+      "id": "fe1ew",
+      "name": "05 · UI交互与界面状态"
+    }
+  ],
+  "uiComponentCount": 260,
+  "componentCount": 640,
+  "components": [
+    {
+      "id": "X3hx5D",
+      "layer": "Brand",
+      "domain": "KK Studio · 40",
+      "name": "KK Studio · 40",
+      "fullName": "Brand / KK Studio · 40"
+    },
+    {
+      "id": "JZ44z",
+      "layer": "Brand",
+      "domain": "KK Studio · 24",
+      "name": "KK Studio · 24",
+      "fullName": "Brand / KK Studio · 24"
+    },
+    {
+      "id": "vcol_1",
+      "layer": "Vendor",
+      "domain": "Color · Codex · 24",
+      "name": "Color · Codex · 24",
+      "fullName": "Vendor / Color · Codex · 24"
+    },
+    {
+      "id": "vcol_7",
+      "layer": "Vendor",
+      "domain": "Color · Gemini · 24",
+      "name": "Color · Gemini · 24",
+      "fullName": "Vendor / Color · Gemini · 24"
+    },
+    {
+      "id": "vcol_f",
+      "layer": "Vendor",
+      "domain": "Color · Nano Banana · 24",
+      "name": "Color · Nano Banana · 24",
+      "fullName": "Vendor / Color · Nano Banana · 24"
+    },
+    {
+      "id": "vcol_p",
+      "layer": "Vendor",
+      "domain": "Color · 腾讯混元 · 24",
+      "name": "Color · 腾讯混元 · 24",
+      "fullName": "Vendor / Color · 腾讯混元 · 24"
+    },
+    {
+      "id": "vcol_y",
+      "layer": "Vendor",
+      "domain": "Color · 豆包 · 24",
+      "name": "Color · 豆包 · 24",
+      "fullName": "Vendor / Color · 豆包 · 24"
+    },
+    {
+      "id": "vcol_16",
+      "layer": "Vendor",
+      "domain": "Color · MiniMax · 24",
+      "name": "Color · MiniMax · 24",
+      "fullName": "Vendor / Color · MiniMax · 24"
+    },
+    {
+      "id": "vcol_1b",
+      "layer": "Vendor",
+      "domain": "Color · Mistral · 24",
+      "name": "Color · Mistral · 24",
+      "fullName": "Vendor / Color · Mistral · 24"
+    },
+    {
+      "id": "vcol_1k",
+      "layer": "Vendor",
+      "domain": "Color · Meta",
+      "name": "Llama · 24",
+      "fullName": "Vendor / Color · Meta / Llama · 24"
+    },
+    {
+      "id": "vcol_24",
+      "layer": "Vendor",
+      "domain": "Color · Sora · 24",
+      "name": "Color · Sora · 24",
+      "fullName": "Vendor / Color · Sora · 24"
+    },
+    {
+      "id": "vcol_2e",
+      "layer": "Vendor",
+      "domain": "Color · Kling",
+      "name": "可灵 · 24",
+      "fullName": "Vendor / Color · Kling / 可灵 · 24"
+    },
+    {
+      "id": "vcol_2m",
+      "layer": "Vendor",
+      "domain": "Color · Luma · 24",
+      "name": "Color · Luma · 24",
+      "fullName": "Vendor / Color · Luma · 24"
+    },
+    {
+      "id": "vcol_2w",
+      "layer": "Vendor",
+      "domain": "Color · Google",
+      "name": "Lyria · 24",
+      "fullName": "Vendor / Color · Google / Lyria · 24"
+    },
+    {
+      "id": "vcol_34",
+      "layer": "Vendor",
+      "domain": "Color · 阶跃星辰 · 24",
+      "name": "Color · 阶跃星辰 · 24",
+      "fullName": "Vendor / Color · 阶跃星辰 · 24"
+    },
+    {
+      "id": "vcol_39",
+      "layer": "Vendor",
+      "domain": "Color · 讯飞星火 · 24",
+      "name": "Color · 讯飞星火 · 24",
+      "fullName": "Vendor / Color · 讯飞星火 · 24"
+    },
+    {
+      "id": "vcol_3g",
+      "layer": "Vendor",
+      "domain": "Color · Azure OpenAI · 24",
+      "name": "Color · Azure OpenAI · 24",
+      "fullName": "Vendor / Color · Azure OpenAI · 24"
+    },
+    {
+      "id": "vcol_3o",
+      "layer": "Vendor",
+      "domain": "Color · Upstage · 24",
+      "name": "Color · Upstage · 24",
+      "fullName": "Vendor / Color · Upstage · 24"
+    },
+    {
+      "id": "vcol_3u",
+      "layer": "Vendor",
+      "domain": "Color · AIHubMix · 24",
+      "name": "Color · AIHubMix · 24",
+      "fullName": "Vendor / Color · AIHubMix · 24"
+    },
+    {
+      "id": "vcol_40",
+      "layer": "Vendor",
+      "domain": "Color · 12ai · 24",
+      "name": "Color · 12ai · 24",
+      "fullName": "Vendor / Color · 12ai · 24"
+    },
+    {
+      "id": "vcol_44",
+      "layer": "Vendor",
+      "domain": "Color · Jan · 24",
+      "name": "Color · Jan · 24",
+      "fullName": "Vendor / Color · Jan · 24"
+    },
+    {
+      "id": "vllm_4i",
+      "layer": "Vendor",
+      "domain": "Codex · 24",
+      "name": "Codex · 24",
+      "fullName": "Vendor / Codex · 24"
+    },
+    {
+      "id": "vllm_4n",
+      "layer": "Vendor",
+      "domain": "Claude · 24",
+      "name": "Claude · 24",
+      "fullName": "Vendor / Claude · 24"
+    },
+    {
+      "id": "vllm_4s",
+      "layer": "Vendor",
+      "domain": "Gemini · 24",
+      "name": "Gemini · 24",
+      "fullName": "Vendor / Gemini · 24"
+    },
+    {
+      "id": "vllm_4x",
+      "layer": "Vendor",
+      "domain": "DeepSeek · 24",
+      "name": "DeepSeek · 24",
+      "fullName": "Vendor / DeepSeek · 24"
+    },
+    {
+      "id": "vllm_52",
+      "layer": "Vendor",
+      "domain": "Kimi · 24",
+      "name": "Kimi · 24",
+      "fullName": "Vendor / Kimi · 24"
+    },
+    {
+      "id": "vllm_58",
+      "layer": "Vendor",
+      "domain": "Qwen",
+      "name": "通义千问 · 24",
+      "fullName": "Vendor / Qwen / 通义千问 · 24"
+    },
+    {
+      "id": "vllm_5d",
+      "layer": "Vendor",
+      "domain": "腾讯混元 · 24",
+      "name": "腾讯混元 · 24",
+      "fullName": "Vendor / 腾讯混元 · 24"
+    },
+    {
+      "id": "vllm_5i",
+      "layer": "Vendor",
+      "domain": "豆包 · 24",
+      "name": "豆包 · 24",
+      "fullName": "Vendor / 豆包 · 24"
+    },
+    {
+      "id": "vllm_5q",
+      "layer": "Vendor",
+      "domain": "Mistral · 24",
+      "name": "Mistral · 24",
+      "fullName": "Vendor / Mistral · 24"
+    },
+    {
+      "id": "vllm_5v",
+      "layer": "Vendor",
+      "domain": "Meta",
+      "name": "Llama · 24",
+      "fullName": "Vendor / Meta / Llama · 24"
+    },
+    {
+      "id": "vllm_60",
+      "layer": "Vendor",
+      "domain": "ByteDance",
+      "name": "Seed · 24",
+      "fullName": "Vendor / ByteDance / Seed · 24"
+    },
+    {
+      "id": "vllm_68",
+      "layer": "Vendor",
+      "domain": "智谱 GLM · 24",
+      "name": "智谱 GLM · 24",
+      "fullName": "Vendor / 智谱 GLM · 24"
+    },
+    {
+      "id": "vllm_6d",
+      "layer": "Vendor",
+      "domain": "阶跃星辰 · 24",
+      "name": "阶跃星辰 · 24",
+      "fullName": "Vendor / 阶跃星辰 · 24"
+    },
+    {
+      "id": "vllm_6i",
+      "layer": "Vendor",
+      "domain": "百川智能 · 24",
+      "name": "百川智能 · 24",
+      "fullName": "Vendor / 百川智能 · 24"
+    },
+    {
+      "id": "vllm_6n",
+      "layer": "Vendor",
+      "domain": "讯飞星火 · 24",
+      "name": "讯飞星火 · 24",
+      "fullName": "Vendor / 讯飞星火 · 24"
+    },
+    {
+      "id": "vllm_6t",
+      "layer": "Vendor",
+      "domain": "商汤日日新 · 24",
+      "name": "商汤日日新 · 24",
+      "fullName": "Vendor / 商汤日日新 · 24"
+    },
+    {
+      "id": "vllm_73",
+      "layer": "Vendor",
+      "domain": "Cohere · 24",
+      "name": "Cohere · 24",
+      "fullName": "Vendor / Cohere · 24"
+    },
+    {
+      "id": "vllm_7a",
+      "layer": "Vendor",
+      "domain": "Perplexity · 24",
+      "name": "Perplexity · 24",
+      "fullName": "Vendor / Perplexity · 24"
+    },
+    {
+      "id": "vllm_7f",
+      "layer": "Vendor",
+      "domain": "Upstage · 24",
+      "name": "Upstage · 24",
+      "fullName": "Vendor / Upstage · 24"
+    },
+    {
+      "id": "vllm_7u",
+      "layer": "Vendor",
+      "domain": "360 智脑 · 24",
+      "name": "360 智脑 · 24",
+      "fullName": "Vendor / 360 智脑 · 24"
+    },
+    {
+      "id": "vllm_83",
+      "layer": "Vendor",
+      "domain": "OpenAI GPT · 24",
+      "name": "OpenAI GPT · 24",
+      "fullName": "Vendor / OpenAI GPT · 24"
+    },
+    {
+      "id": "vllm_89",
+      "layer": "Vendor",
+      "domain": "Claude Code · 24",
+      "name": "Claude Code · 24",
+      "fullName": "Vendor / Claude Code · 24"
+    },
+    {
+      "id": "vllm_8e",
+      "layer": "Vendor",
+      "domain": "GLM · 24",
+      "name": "GLM · 24",
+      "fullName": "Vendor / GLM · 24"
+    },
+    {
+      "id": "vllm_8j",
+      "layer": "Vendor",
+      "domain": "Grok · 24",
+      "name": "Grok · 24",
+      "fullName": "Vendor / Grok · 24"
+    },
+    {
+      "id": "vllm_8p",
+      "layer": "Vendor",
+      "domain": "Moonshot",
+      "name": "Kimi · 24",
+      "fullName": "Vendor / Moonshot / Kimi · 24"
+    },
+    {
+      "id": "vllm_8u",
+      "layer": "Vendor",
+      "domain": "零一万物 · 24",
+      "name": "零一万物 · 24",
+      "fullName": "Vendor / 零一万物 · 24"
+    },
+    {
+      "id": "vllm_90",
+      "layer": "Vendor",
+      "domain": "Anthropic · 24",
+      "name": "Anthropic · 24",
+      "fullName": "Vendor / Anthropic · 24"
+    },
+    {
+      "id": "vllm_95",
+      "layer": "Vendor",
+      "domain": "xAI (Grok) · 24",
+      "name": "xAI (Grok) · 24",
+      "fullName": "Vendor / xAI (Grok) · 24"
+    },
+    {
+      "id": "vllm_9a",
+      "layer": "Vendor",
+      "domain": "AI21 Labs · 24",
+      "name": "AI21 Labs · 24",
+      "fullName": "Vendor / AI21 Labs · 24"
+    },
+    {
+      "id": "vmed_9n",
+      "layer": "Vendor",
+      "domain": "Nano Banana · 24",
+      "name": "Nano Banana · 24",
+      "fullName": "Vendor / Nano Banana · 24"
+    },
+    {
+      "id": "vmed_9s",
+      "layer": "Vendor",
+      "domain": "Stability AI · 24",
+      "name": "Stability AI · 24",
+      "fullName": "Vendor / Stability AI · 24"
+    },
+    {
+      "id": "vmed_9y",
+      "layer": "Vendor",
+      "domain": "Sora · 24",
+      "name": "Sora · 24",
+      "fullName": "Vendor / Sora · 24"
+    },
+    {
+      "id": "vmed_a7",
+      "layer": "Vendor",
+      "domain": "Kling",
+      "name": "可灵 · 24",
+      "fullName": "Vendor / Kling / 可灵 · 24"
+    },
+    {
+      "id": "vmed_ac",
+      "layer": "Vendor",
+      "domain": "Vidu · 24",
+      "name": "Vidu · 24",
+      "fullName": "Vendor / Vidu · 24"
+    },
+    {
+      "id": "vmed_ah",
+      "layer": "Vendor",
+      "domain": "Luma · 24",
+      "name": "Luma · 24",
+      "fullName": "Vendor / Luma · 24"
+    },
+    {
+      "id": "vmed_an",
+      "layer": "Vendor",
+      "domain": "海螺 · 24",
+      "name": "海螺 · 24",
+      "fullName": "Vendor / 海螺 · 24"
+    },
+    {
+      "id": "vmed_as",
+      "layer": "Vendor",
+      "domain": "Udio · 24",
+      "name": "Udio · 24",
+      "fullName": "Vendor / Udio · 24"
+    },
+    {
+      "id": "vmed_ay",
+      "layer": "Vendor",
+      "domain": "DALL·E · 24",
+      "name": "DALL·E · 24",
+      "fullName": "Vendor / DALL·E · 24"
+    },
+    {
+      "id": "vmed_b7",
+      "layer": "Vendor",
+      "domain": "ComfyUI · 24",
+      "name": "ComfyUI · 24",
+      "fullName": "Vendor / ComfyUI · 24"
+    },
+    {
+      "id": "u2exj3",
+      "layer": "Vendor",
+      "domain": "ComfyUI · 16",
+      "name": "ComfyUI · 16",
+      "fullName": "Vendor / ComfyUI · 16"
+    },
+    {
+      "id": "vmed_bc",
+      "layer": "Vendor",
+      "domain": "FLUX · 24",
+      "name": "FLUX · 24",
+      "fullName": "Vendor / FLUX · 24"
+    },
+    {
+      "id": "vmed_bi",
+      "layer": "Vendor",
+      "domain": "Midjourney · 24",
+      "name": "Midjourney · 24",
+      "fullName": "Vendor / Midjourney · 24"
+    },
+    {
+      "id": "vmed_bn",
+      "layer": "Vendor",
+      "domain": "Ideogram · 24",
+      "name": "Ideogram · 24",
+      "fullName": "Vendor / Ideogram · 24"
+    },
+    {
+      "id": "vmed_bs",
+      "layer": "Vendor",
+      "domain": "Recraft · 24",
+      "name": "Recraft · 24",
+      "fullName": "Vendor / Recraft · 24"
+    },
+    {
+      "id": "vmed_by",
+      "layer": "Vendor",
+      "domain": "Runway · 24",
+      "name": "Runway · 24",
+      "fullName": "Vendor / Runway · 24"
+    },
+    {
+      "id": "vmed_c3",
+      "layer": "Vendor",
+      "domain": "Pika · 24",
+      "name": "Pika · 24",
+      "fullName": "Vendor / Pika · 24"
+    },
+    {
+      "id": "vmed_c9",
+      "layer": "Vendor",
+      "domain": "Suno · 24",
+      "name": "Suno · 24",
+      "fullName": "Vendor / Suno · 24"
+    },
+    {
+      "id": "vmed_ce",
+      "layer": "Vendor",
+      "domain": "ElevenLabs · 24",
+      "name": "ElevenLabs · 24",
+      "fullName": "Vendor / ElevenLabs · 24"
+    },
+    {
+      "id": "vinf_cu",
+      "layer": "Vendor",
+      "domain": "阿里百炼 (DashScope) · 24",
+      "name": "阿里百炼 (DashScope) · 24",
+      "fullName": "Vendor / 阿里百炼 (DashScope) · 24"
+    },
+    {
+      "id": "vinf_d0",
+      "layer": "Vendor",
+      "domain": "百度千帆 · 24",
+      "name": "百度千帆 · 24",
+      "fullName": "Vendor / 百度千帆 · 24"
+    },
+    {
+      "id": "vinf_d7",
+      "layer": "Vendor",
+      "domain": "Azure OpenAI · 24",
+      "name": "Azure OpenAI · 24",
+      "fullName": "Vendor / Azure OpenAI · 24"
+    },
+    {
+      "id": "vinf_de",
+      "layer": "Vendor",
+      "domain": "AWS Bedrock · 24",
+      "name": "AWS Bedrock · 24",
+      "fullName": "Vendor / AWS Bedrock · 24"
+    },
+    {
+      "id": "vinf_dj",
+      "layer": "Vendor",
+      "domain": "Together AI · 24",
+      "name": "Together AI · 24",
+      "fullName": "Vendor / Together AI · 24"
+    },
+    {
+      "id": "vinf_dq",
+      "layer": "Vendor",
+      "domain": "DeepInfra · 24",
+      "name": "DeepInfra · 24",
+      "fullName": "Vendor / DeepInfra · 24"
+    },
+    {
+      "id": "vinf_dw",
+      "layer": "Vendor",
+      "domain": "Cerebras · 24",
+      "name": "Cerebras · 24",
+      "fullName": "Vendor / Cerebras · 24"
+    },
+    {
+      "id": "vinf_e2",
+      "layer": "Vendor",
+      "domain": "SambaNova · 24",
+      "name": "SambaNova · 24",
+      "fullName": "Vendor / SambaNova · 24"
+    },
+    {
+      "id": "vinf_ea",
+      "layer": "Vendor",
+      "domain": "Lepton AI · 24",
+      "name": "Lepton AI · 24",
+      "fullName": "Vendor / Lepton AI · 24"
+    },
+    {
+      "id": "vinf_eh",
+      "layer": "Vendor",
+      "domain": "Cloudflare Workers AI · 24",
+      "name": "Cloudflare Workers AI · 24",
+      "fullName": "Vendor / Cloudflare Workers AI · 24"
+    },
+    {
+      "id": "vinf_en",
+      "layer": "Vendor",
+      "domain": "OpenRouter · 24",
+      "name": "OpenRouter · 24",
+      "fullName": "Vendor / OpenRouter · 24"
+    },
+    {
+      "id": "vinf_es",
+      "layer": "Vendor",
+      "domain": "New API · 24",
+      "name": "New API · 24",
+      "fullName": "Vendor / New API · 24"
+    },
+    {
+      "id": "vinf_ez",
+      "layer": "Vendor",
+      "domain": "AIHubMix · 24",
+      "name": "AIHubMix · 24",
+      "fullName": "Vendor / AIHubMix · 24"
+    },
+    {
+      "id": "vinf_f4",
+      "layer": "Vendor",
+      "domain": "vLLM · 24",
+      "name": "vLLM · 24",
+      "fullName": "Vendor / vLLM · 24"
+    },
+    {
+      "id": "vinf_fa",
+      "layer": "Vendor",
+      "domain": "Groq · 24",
+      "name": "Groq · 24",
+      "fullName": "Vendor / Groq · 24"
+    },
+    {
+      "id": "vinf_ff",
+      "layer": "Vendor",
+      "domain": "Fireworks AI · 24",
+      "name": "Fireworks AI · 24",
+      "fullName": "Vendor / Fireworks AI · 24"
+    },
+    {
+      "id": "vinf_fl",
+      "layer": "Vendor",
+      "domain": "Novita AI · 24",
+      "name": "Novita AI · 24",
+      "fullName": "Vendor / Novita AI · 24"
+    },
+    {
+      "id": "vinf_fq",
+      "layer": "Vendor",
+      "domain": "Replicate · 24",
+      "name": "Replicate · 24",
+      "fullName": "Vendor / Replicate · 24"
+    },
+    {
+      "id": "vinf_fv",
+      "layer": "Vendor",
+      "domain": "GitHub Models · 24",
+      "name": "GitHub Models · 24",
+      "fullName": "Vendor / GitHub Models · 24"
+    },
+    {
+      "id": "vinf_g0",
+      "layer": "Vendor",
+      "domain": "SiliconFlow · 24",
+      "name": "SiliconFlow · 24",
+      "fullName": "Vendor / SiliconFlow · 24"
+    },
+    {
+      "id": "vinf_g5",
+      "layer": "Vendor",
+      "domain": "One API · 24",
+      "name": "One API · 24",
+      "fullName": "Vendor / One API · 24"
+    },
+    {
+      "id": "vinf_gj",
+      "layer": "Vendor",
+      "domain": "Sub2API · 24",
+      "name": "Sub2API · 24",
+      "fullName": "Vendor / Sub2API · 24"
+    },
+    {
+      "id": "vinf_gp",
+      "layer": "Vendor",
+      "domain": "Opencode Zen · 24",
+      "name": "Opencode Zen · 24",
+      "fullName": "Vendor / Opencode Zen · 24"
+    },
+    {
+      "id": "vinf_gu",
+      "layer": "Vendor",
+      "domain": "LM Studio · 24",
+      "name": "LM Studio · 24",
+      "fullName": "Vendor / LM Studio · 24"
+    },
+    {
+      "id": "vinf_h1",
+      "layer": "Vendor",
+      "domain": "llama.cpp · 24",
+      "name": "llama.cpp · 24",
+      "fullName": "Vendor / llama.cpp · 24"
+    },
+    {
+      "id": "vinf_ha",
+      "layer": "Vendor",
+      "domain": "LocalAI · 24",
+      "name": "LocalAI · 24",
+      "fullName": "Vendor / LocalAI · 24"
+    },
+    {
+      "id": "vinf_ik",
+      "layer": "Vendor",
+      "domain": "Packy API · 24",
+      "name": "Packy API · 24",
+      "fullName": "Vendor / Packy API · 24"
+    },
+    {
+      "id": "vinf_it",
+      "layer": "Vendor",
+      "domain": "Ollama · 24",
+      "name": "Ollama · 24",
+      "fullName": "Vendor / Ollama · 24"
+    },
+    {
+      "id": "lii7n",
+      "layer": "Vendor",
+      "domain": "Codex · 12",
+      "name": "Codex · 12",
+      "fullName": "Vendor / Codex · 12"
+    },
+    {
+      "id": "y7SDrg",
+      "layer": "Vendor",
+      "domain": "Gemini · 12",
+      "name": "Gemini · 12",
+      "fullName": "Vendor / Gemini · 12"
+    },
+    {
+      "id": "R0Orn",
+      "layer": "Vendor",
+      "domain": "Nano Banana · 12",
+      "name": "Nano Banana · 12",
+      "fullName": "Vendor / Nano Banana · 12"
+    },
+    {
+      "id": "Y8OG1",
+      "layer": "Vendor",
+      "domain": "Google",
+      "name": "Lyria · 12",
+      "fullName": "Vendor / Google / Lyria · 12"
+    },
+    {
+      "id": "ZcwPM",
+      "layer": "Brand",
+      "domain": "KK Studio · 12",
+      "name": "KK Studio · 12",
+      "fullName": "Brand / KK Studio · 12"
+    },
+    {
+      "id": "akwBn",
+      "layer": "Icon",
+      "domain": "arrow-down-wide-narrow · 16",
+      "name": "arrow-down-wide-narrow · 16",
+      "fullName": "Icon / arrow-down-wide-narrow · 16"
+    },
+    {
+      "id": "OTKDK",
+      "layer": "Icon",
+      "domain": "arrow-down-wide-narrow · 24",
+      "name": "arrow-down-wide-narrow · 24",
+      "fullName": "Icon / arrow-down-wide-narrow · 24"
+    },
+    {
+      "id": "Y2bZVl",
+      "layer": "Icon",
+      "domain": "arrow-left · 16",
+      "name": "arrow-left · 16",
+      "fullName": "Icon / arrow-left · 16"
+    },
+    {
+      "id": "YBPDS",
+      "layer": "Icon",
+      "domain": "arrow-left · 24",
+      "name": "arrow-left · 24",
+      "fullName": "Icon / arrow-left · 24"
+    },
+    {
+      "id": "u4nQpH",
+      "layer": "Icon",
+      "domain": "arrow-up · 24",
+      "name": "arrow-up · 24",
+      "fullName": "Icon / arrow-up · 24"
+    },
+    {
+      "id": "WPGXM",
+      "layer": "Icon",
+      "domain": "arrow-up · 28",
+      "name": "arrow-up · 28",
+      "fullName": "Icon / arrow-up · 28"
+    },
+    {
+      "id": "uzCe6",
+      "layer": "Icon",
+      "domain": "check · 16",
+      "name": "check · 16",
+      "fullName": "Icon / check · 16"
+    },
+    {
+      "id": "q10x3",
+      "layer": "Icon",
+      "domain": "check · 20",
+      "name": "check · 20",
+      "fullName": "Icon / check · 20"
+    },
+    {
+      "id": "kYxSc",
+      "layer": "Icon",
+      "domain": "check · 24",
+      "name": "check · 24",
+      "fullName": "Icon / check · 24"
+    },
+    {
+      "id": "nPUqj",
+      "layer": "Icon",
+      "domain": "chevron-down · 8",
+      "name": "chevron-down · 8",
+      "fullName": "Icon / chevron-down · 8"
+    },
+    {
+      "id": "ZUHUG",
+      "layer": "Icon",
+      "domain": "chevron-down · 12",
+      "name": "chevron-down · 12",
+      "fullName": "Icon / chevron-down · 12"
+    },
+    {
+      "id": "y24rhT",
+      "layer": "Icon",
+      "domain": "chevron-down · 14",
+      "name": "chevron-down · 14",
+      "fullName": "Icon / chevron-down · 14"
+    },
+    {
+      "id": "gSHZ5",
+      "layer": "Icon",
+      "domain": "chevron-down · 16",
+      "name": "chevron-down · 16",
+      "fullName": "Icon / chevron-down · 16"
+    },
+    {
+      "id": "ZbjWb",
+      "layer": "Icon",
+      "domain": "chevron-down · 24",
+      "name": "chevron-down · 24",
+      "fullName": "Icon / chevron-down · 24"
+    },
+    {
+      "id": "NDbKe",
+      "layer": "Icon",
+      "domain": "chevron-down · 28",
+      "name": "chevron-down · 28",
+      "fullName": "Icon / chevron-down · 28"
+    },
+    {
+      "id": "ToSeM",
+      "layer": "Icon",
+      "domain": "chevron-right · 16",
+      "name": "chevron-right · 16",
+      "fullName": "Icon / chevron-right · 16"
+    },
+    {
+      "id": "hfqkG",
+      "layer": "Icon",
+      "domain": "chevron-right · 24",
+      "name": "chevron-right · 24",
+      "fullName": "Icon / chevron-right · 24"
+    },
+    {
+      "id": "fZ1y4",
+      "layer": "Icon",
+      "domain": "chevron-right · 20",
+      "name": "chevron-right · 20",
+      "fullName": "Icon / chevron-right · 20"
+    },
+    {
+      "id": "hc1dV",
+      "layer": "Icon",
+      "domain": "ellipsis · 16",
+      "name": "ellipsis · 16",
+      "fullName": "Icon / ellipsis · 16"
+    },
+    {
+      "id": "eubC8",
+      "layer": "Icon",
+      "domain": "ellipsis · 24",
+      "name": "ellipsis · 24",
+      "fullName": "Icon / ellipsis · 24"
+    },
+    {
+      "id": "Ghd5z",
+      "layer": "Icon",
+      "domain": "ellipsis-vertical · 16",
+      "name": "ellipsis-vertical · 16",
+      "fullName": "Icon / ellipsis-vertical · 16"
+    },
+    {
+      "id": "c9WyKD",
+      "layer": "Icon",
+      "domain": "ellipsis-vertical · 24",
+      "name": "ellipsis-vertical · 24",
+      "fullName": "Icon / ellipsis-vertical · 24"
+    },
+    {
+      "id": "RXFUw",
+      "layer": "Icon",
+      "domain": "grip · 16",
+      "name": "grip · 16",
+      "fullName": "Icon / grip · 16"
+    },
+    {
+      "id": "W0lAq",
+      "layer": "Icon",
+      "domain": "grip · 24",
+      "name": "grip · 24",
+      "fullName": "Icon / grip · 24"
+    },
+    {
+      "id": "c0W6V",
+      "layer": "Icon",
+      "domain": "maximize-2 · 16",
+      "name": "maximize-2 · 16",
+      "fullName": "Icon / maximize-2 · 16"
+    },
+    {
+      "id": "q6TXs",
+      "layer": "Icon",
+      "domain": "maximize-2 · 24",
+      "name": "maximize-2 · 24",
+      "fullName": "Icon / maximize-2 · 24"
+    },
+    {
+      "id": "N48kJ0",
+      "layer": "Icon",
+      "domain": "message-square · 18",
+      "name": "message-square · 18",
+      "fullName": "Icon / message-square · 18"
+    },
+    {
+      "id": "V7uIsd",
+      "layer": "Icon",
+      "domain": "message-square · 20",
+      "name": "message-square · 20",
+      "fullName": "Icon / message-square · 20"
+    },
+    {
+      "id": "vSGQR",
+      "layer": "Icon",
+      "domain": "message-square · 24",
+      "name": "message-square · 24",
+      "fullName": "Icon / message-square · 24"
+    },
+    {
+      "id": "kCeKG",
+      "layer": "Icon",
+      "domain": "minus · 16",
+      "name": "minus · 16",
+      "fullName": "Icon / minus · 16"
+    },
+    {
+      "id": "A1iR7",
+      "layer": "Icon",
+      "domain": "minus · 24",
+      "name": "minus · 24",
+      "fullName": "Icon / minus · 24"
+    },
+    {
+      "id": "txL4F",
+      "layer": "Icon",
+      "domain": "panel-left-open · 16",
+      "name": "panel-left-open · 16",
+      "fullName": "Icon / panel-left-open · 16"
+    },
+    {
+      "id": "TcWZH",
+      "layer": "Icon",
+      "domain": "panel-left-open · 24",
+      "name": "panel-left-open · 24",
+      "fullName": "Icon / panel-left-open · 24"
+    },
+    {
+      "id": "Te4x2",
+      "layer": "Icon",
+      "domain": "panel-right-close · 16",
+      "name": "panel-right-close · 16",
+      "fullName": "Icon / panel-right-close · 16"
+    },
+    {
+      "id": "DiEFp",
+      "layer": "Icon",
+      "domain": "panel-right-close · 24",
+      "name": "panel-right-close · 24",
+      "fullName": "Icon / panel-right-close · 24"
+    },
+    {
+      "id": "NEeGY",
+      "layer": "Icon",
+      "domain": "plus · 12",
+      "name": "plus · 12",
+      "fullName": "Icon / plus · 12"
+    },
+    {
+      "id": "GsDtY",
+      "layer": "Icon",
+      "domain": "plus · 16",
+      "name": "plus · 16",
+      "fullName": "Icon / plus · 16"
+    },
+    {
+      "id": "sZluD",
+      "layer": "Icon",
+      "domain": "plus · 24",
+      "name": "plus · 24",
+      "fullName": "Icon / plus · 24"
+    },
+    {
+      "id": "JUoAc",
+      "layer": "Icon",
+      "domain": "plus · 24 · 兼容来源",
+      "name": "plus · 24 · 兼容来源",
+      "fullName": "Icon / plus · 24 · 兼容来源"
+    },
+    {
+      "id": "yyz7v",
+      "layer": "Icon",
+      "domain": "plus · 28",
+      "name": "plus · 28",
+      "fullName": "Icon / plus · 28"
+    },
+    {
+      "id": "o1jz1A",
+      "layer": "Icon",
+      "domain": "return-to-content · 16",
+      "name": "return-to-content · 16",
+      "fullName": "Icon / return-to-content · 16"
+    },
+    {
+      "id": "paUsV",
+      "layer": "Icon",
+      "domain": "return-to-content · 24",
+      "name": "return-to-content · 24",
+      "fullName": "Icon / return-to-content · 24"
+    },
+    {
+      "id": "HN3F2",
+      "layer": "Icon",
+      "domain": "square · 16",
+      "name": "square · 16",
+      "fullName": "Icon / square · 16"
+    },
+    {
+      "id": "F5jeOT",
+      "layer": "Icon",
+      "domain": "square · 20",
+      "name": "square · 20",
+      "fullName": "Icon / square · 20"
+    },
+    {
+      "id": "o03Nn",
+      "layer": "Icon",
+      "domain": "square · 24",
+      "name": "square · 24",
+      "fullName": "Icon / square · 24"
+    },
+    {
+      "id": "RBqkV",
+      "layer": "Icon",
+      "domain": "square · 18",
+      "name": "square · 18",
+      "fullName": "Icon / square · 18"
+    },
+    {
+      "id": "lJfPG",
+      "layer": "Icon",
+      "domain": "x · 16",
+      "name": "x · 16",
+      "fullName": "Icon / x · 16"
+    },
+    {
+      "id": "P0gOH8",
+      "layer": "Icon",
+      "domain": "x · 20",
+      "name": "x · 20",
+      "fullName": "Icon / x · 20"
+    },
+    {
+      "id": "SHFDD",
+      "layer": "Icon",
+      "domain": "x · 24",
+      "name": "x · 24",
+      "fullName": "Icon / x · 24"
+    },
+    {
+      "id": "kTXis",
+      "layer": "Icon",
+      "domain": "arrow-right-left · 16",
+      "name": "arrow-right-left · 16",
+      "fullName": "Icon / arrow-right-left · 16"
+    },
+    {
+      "id": "o1yyb",
+      "layer": "Icon",
+      "domain": "arrow-right-left · 24",
+      "name": "arrow-right-left · 24",
+      "fullName": "Icon / arrow-right-left · 24"
+    },
+    {
+      "id": "kSpN9",
+      "layer": "Icon",
+      "domain": "audio-lines · 16",
+      "name": "audio-lines · 16",
+      "fullName": "Icon / audio-lines · 16"
+    },
+    {
+      "id": "zwMJh",
+      "layer": "Icon",
+      "domain": "audio-lines · 24",
+      "name": "audio-lines · 24",
+      "fullName": "Icon / audio-lines · 24"
+    },
+    {
+      "id": "tAv5r",
+      "layer": "Icon",
+      "domain": "audio-lines · 28",
+      "name": "audio-lines · 28",
+      "fullName": "Icon / audio-lines · 28"
+    },
+    {
+      "id": "eOHiF",
+      "layer": "Icon",
+      "domain": "blocks · 28",
+      "name": "blocks · 28",
+      "fullName": "Icon / blocks · 28"
+    },
+    {
+      "id": "J1oVl",
+      "layer": "Icon",
+      "domain": "blocks · 24",
+      "name": "blocks · 24",
+      "fullName": "Icon / blocks · 24"
+    },
+    {
+      "id": "nzXFO",
+      "layer": "Icon",
+      "domain": "brush · 12",
+      "name": "brush · 12",
+      "fullName": "Icon / brush · 12"
+    },
+    {
+      "id": "d8DH6g",
+      "layer": "Icon",
+      "domain": "brush · 16",
+      "name": "brush · 16",
+      "fullName": "Icon / brush · 16"
+    },
+    {
+      "id": "h3J7yN",
+      "layer": "Icon",
+      "domain": "brush · 24",
+      "name": "brush · 24",
+      "fullName": "Icon / brush · 24"
+    },
+    {
+      "id": "pX1Di",
+      "layer": "Icon",
+      "domain": "clipboard-list · 16",
+      "name": "clipboard-list · 16",
+      "fullName": "Icon / clipboard-list · 16"
+    },
+    {
+      "id": "zKBPv",
+      "layer": "Icon",
+      "domain": "clipboard-list · 24",
+      "name": "clipboard-list · 24",
+      "fullName": "Icon / clipboard-list · 24"
+    },
+    {
+      "id": "H6dM65",
+      "layer": "Icon",
+      "domain": "crop · 12",
+      "name": "crop · 12",
+      "fullName": "Icon / crop · 12"
+    },
+    {
+      "id": "lnAtv",
+      "layer": "Icon",
+      "domain": "crop · 24",
+      "name": "crop · 24",
+      "fullName": "Icon / crop · 24"
+    },
+    {
+      "id": "wksbw",
+      "layer": "Icon",
+      "domain": "crop · 16",
+      "name": "crop · 16",
+      "fullName": "Icon / crop · 16"
+    },
+    {
+      "id": "zGbVB",
+      "layer": "Icon",
+      "domain": "grid-2x2 · 16",
+      "name": "grid-2x2 · 16",
+      "fullName": "Icon / grid-2x2 · 16"
+    },
+    {
+      "id": "op90a",
+      "layer": "Icon",
+      "domain": "grid-2x2 · 24",
+      "name": "grid-2x2 · 24",
+      "fullName": "Icon / grid-2x2 · 24"
+    },
+    {
+      "id": "cHnli",
+      "layer": "Icon",
+      "domain": "grid-2x2 · 18",
+      "name": "grid-2x2 · 18",
+      "fullName": "Icon / grid-2x2 · 18"
+    },
+    {
+      "id": "T0FaCb",
+      "layer": "Icon",
+      "domain": "hand · 18",
+      "name": "hand · 18",
+      "fullName": "Icon / hand · 18"
+    },
+    {
+      "id": "X6B3M",
+      "layer": "Icon",
+      "domain": "hand · 24",
+      "name": "hand · 24",
+      "fullName": "Icon / hand · 24"
+    },
+    {
+      "id": "AbJvh",
+      "layer": "Icon",
+      "domain": "history · 16",
+      "name": "history · 16",
+      "fullName": "Icon / history · 16"
+    },
+    {
+      "id": "F7eYSx",
+      "layer": "Icon",
+      "domain": "history · 24",
+      "name": "history · 24",
+      "fullName": "Icon / history · 24"
+    },
+    {
+      "id": "KERr1",
+      "layer": "Icon",
+      "domain": "image · 12",
+      "name": "image · 12",
+      "fullName": "Icon / image · 12"
+    },
+    {
+      "id": "Z88s4O",
+      "layer": "Icon",
+      "domain": "image · 16",
+      "name": "image · 16",
+      "fullName": "Icon / image · 16"
+    },
+    {
+      "id": "oR59F",
+      "layer": "Icon",
+      "domain": "image · 20",
+      "name": "image · 20",
+      "fullName": "Icon / image · 20"
+    },
+    {
+      "id": "Wb1MI",
+      "layer": "Icon",
+      "domain": "image · 24",
+      "name": "image · 24",
+      "fullName": "Icon / image · 24"
+    },
+    {
+      "id": "XXq60",
+      "layer": "Icon",
+      "domain": "image · 32",
+      "name": "image · 32",
+      "fullName": "Icon / image · 32"
+    },
+    {
+      "id": "ypyA4",
+      "layer": "Icon",
+      "domain": "image · 28",
+      "name": "image · 28",
+      "fullName": "Icon / image · 28"
+    },
+    {
+      "id": "fhgMT",
+      "layer": "Icon",
+      "domain": "image-off · 28",
+      "name": "image-off · 28",
+      "fullName": "Icon / image-off · 28"
+    },
+    {
+      "id": "xezVq",
+      "layer": "Icon",
+      "domain": "image-off · 24",
+      "name": "image-off · 24",
+      "fullName": "Icon / image-off · 24"
+    },
+    {
+      "id": "KtIoi",
+      "layer": "Icon",
+      "domain": "layers · 16",
+      "name": "layers · 16",
+      "fullName": "Icon / layers · 16"
+    },
+    {
+      "id": "IwCMc",
+      "layer": "Icon",
+      "domain": "layers · 20",
+      "name": "layers · 20",
+      "fullName": "Icon / layers · 20"
+    },
+    {
+      "id": "l2ntZ",
+      "layer": "Icon",
+      "domain": "layers · 28",
+      "name": "layers · 28",
+      "fullName": "Icon / layers · 28"
+    },
+    {
+      "id": "dRQcr",
+      "layer": "Icon",
+      "domain": "layers · 24",
+      "name": "layers · 24",
+      "fullName": "Icon / layers · 24"
+    },
+    {
+      "id": "oW7OQ",
+      "layer": "Icon",
+      "domain": "layout-grid · 16",
+      "name": "layout-grid · 16",
+      "fullName": "Icon / layout-grid · 16"
+    },
+    {
+      "id": "YgVrM",
+      "layer": "Icon",
+      "domain": "layout-grid · 20",
+      "name": "layout-grid · 20",
+      "fullName": "Icon / layout-grid · 20"
+    },
+    {
+      "id": "FbmHx",
+      "layer": "Icon",
+      "domain": "layout-grid · 24",
+      "name": "layout-grid · 24",
+      "fullName": "Icon / layout-grid · 24"
+    },
+    {
+      "id": "h8fQhR",
+      "layer": "Icon",
+      "domain": "loading · 16",
+      "name": "loading · 16",
+      "fullName": "Icon / loading · 16"
+    },
+    {
+      "id": "B86GG",
+      "layer": "Icon",
+      "domain": "loading · 20",
+      "name": "loading · 20",
+      "fullName": "Icon / loading · 20"
+    },
+    {
+      "id": "iLUmg",
+      "layer": "Icon",
+      "domain": "loading · 24",
+      "name": "loading · 24",
+      "fullName": "Icon / loading · 24"
+    },
+    {
+      "id": "X8O3K",
+      "layer": "Icon",
+      "domain": "map · 16",
+      "name": "map · 16",
+      "fullName": "Icon / map · 16"
+    },
+    {
+      "id": "D5eH5",
+      "layer": "Icon",
+      "domain": "map · 20",
+      "name": "map · 20",
+      "fullName": "Icon / map · 20"
+    },
+    {
+      "id": "eGXco",
+      "layer": "Icon",
+      "domain": "map · 24",
+      "name": "map · 24",
+      "fullName": "Icon / map · 24"
+    },
+    {
+      "id": "evITN",
+      "layer": "Icon",
+      "domain": "mic · 16",
+      "name": "mic · 16",
+      "fullName": "Icon / mic · 16"
+    },
+    {
+      "id": "NYlkn",
+      "layer": "Icon",
+      "domain": "mic · 24",
+      "name": "mic · 24",
+      "fullName": "Icon / mic · 24"
+    },
+    {
+      "id": "CyPQd",
+      "layer": "Icon",
+      "domain": "mouse-pointer-2 · 16",
+      "name": "mouse-pointer-2 · 16",
+      "fullName": "Icon / mouse-pointer-2 · 16"
+    },
+    {
+      "id": "lD5AU",
+      "layer": "Icon",
+      "domain": "mouse-pointer-2 · 18",
+      "name": "mouse-pointer-2 · 18",
+      "fullName": "Icon / mouse-pointer-2 · 18"
+    },
+    {
+      "id": "SgZ9s",
+      "layer": "Icon",
+      "domain": "mouse-pointer-2 · 28",
+      "name": "mouse-pointer-2 · 28",
+      "fullName": "Icon / mouse-pointer-2 · 28"
+    },
+    {
+      "id": "KdMhR",
+      "layer": "Icon",
+      "domain": "mouse-pointer-2 · 24",
+      "name": "mouse-pointer-2 · 24",
+      "fullName": "Icon / mouse-pointer-2 · 24"
+    },
+    {
+      "id": "wBAfA",
+      "layer": "Icon",
+      "domain": "pencil · 12",
+      "name": "pencil · 12",
+      "fullName": "Icon / pencil · 12"
+    },
+    {
+      "id": "ORMBY",
+      "layer": "Icon",
+      "domain": "pencil · 16",
+      "name": "pencil · 16",
+      "fullName": "Icon / pencil · 16"
+    },
+    {
+      "id": "hsypM",
+      "layer": "Icon",
+      "domain": "pencil · 24",
+      "name": "pencil · 24",
+      "fullName": "Icon / pencil · 24"
+    },
+    {
+      "id": "naaXW",
+      "layer": "Icon",
+      "domain": "pencil · 18",
+      "name": "pencil · 18",
+      "fullName": "Icon / pencil · 18"
+    },
+    {
+      "id": "up2cp",
+      "layer": "Icon",
+      "domain": "rotate-ccw · 16",
+      "name": "rotate-ccw · 16",
+      "fullName": "Icon / rotate-ccw · 16"
+    },
+    {
+      "id": "fGXbI",
+      "layer": "Icon",
+      "domain": "rotate-ccw · 24",
+      "name": "rotate-ccw · 24",
+      "fullName": "Icon / rotate-ccw · 24"
+    },
+    {
+      "id": "X0hOhM",
+      "layer": "Icon",
+      "domain": "route · 16",
+      "name": "route · 16",
+      "fullName": "Icon / route · 16"
+    },
+    {
+      "id": "Qf30j",
+      "layer": "Icon",
+      "domain": "route · 24",
+      "name": "route · 24",
+      "fullName": "Icon / route · 24"
+    },
+    {
+      "id": "Lx4m5",
+      "layer": "Icon",
+      "domain": "scan · 16",
+      "name": "scan · 16",
+      "fullName": "Icon / scan · 16"
+    },
+    {
+      "id": "K5TKI",
+      "layer": "Icon",
+      "domain": "scan · 24",
+      "name": "scan · 24",
+      "fullName": "Icon / scan · 24"
+    },
+    {
+      "id": "a3UU4S",
+      "layer": "Icon",
+      "domain": "type · 16",
+      "name": "type · 16",
+      "fullName": "Icon / type · 16"
+    },
+    {
+      "id": "S20gw",
+      "layer": "Icon",
+      "domain": "type · 20",
+      "name": "type · 20",
+      "fullName": "Icon / type · 20"
+    },
+    {
+      "id": "m7j3WX",
+      "layer": "Icon",
+      "domain": "type · 24",
+      "name": "type · 24",
+      "fullName": "Icon / type · 24"
+    },
+    {
+      "id": "FoZur",
+      "layer": "Icon",
+      "domain": "type · 18",
+      "name": "type · 18",
+      "fullName": "Icon / type · 18"
+    },
+    {
+      "id": "Rljlh",
+      "layer": "Icon",
+      "domain": "type · 28",
+      "name": "type · 28",
+      "fullName": "Icon / type · 28"
+    },
+    {
+      "id": "olfzk",
+      "layer": "Icon",
+      "domain": "video · 12",
+      "name": "video · 12",
+      "fullName": "Icon / video · 12"
+    },
+    {
+      "id": "h78VZd",
+      "layer": "Icon",
+      "domain": "video · 16",
+      "name": "video · 16",
+      "fullName": "Icon / video · 16"
+    },
+    {
+      "id": "GFiiu",
+      "layer": "Icon",
+      "domain": "video · 20",
+      "name": "video · 20",
+      "fullName": "Icon / video · 20"
+    },
+    {
+      "id": "iAsb0",
+      "layer": "Icon",
+      "domain": "video · 32",
+      "name": "video · 32",
+      "fullName": "Icon / video · 32"
+    },
+    {
+      "id": "tRS0q",
+      "layer": "Icon",
+      "domain": "video · 24",
+      "name": "video · 24",
+      "fullName": "Icon / video · 24"
+    },
+    {
+      "id": "LhbgO",
+      "layer": "Icon",
+      "domain": "video · 28",
+      "name": "video · 28",
+      "fullName": "Icon / video · 28"
+    },
+    {
+      "id": "jNN7l",
+      "layer": "Icon",
+      "domain": "archive · 16",
+      "name": "archive · 16",
+      "fullName": "Icon / archive · 16"
+    },
+    {
+      "id": "oHDGa",
+      "layer": "Icon",
+      "domain": "archive · 24",
+      "name": "archive · 24",
+      "fullName": "Icon / archive · 24"
+    },
+    {
+      "id": "wfqy7",
+      "layer": "Icon",
+      "domain": "bookmark · 16",
+      "name": "bookmark · 16",
+      "fullName": "Icon / bookmark · 16"
+    },
+    {
+      "id": "X8ghQh",
+      "layer": "Icon",
+      "domain": "bookmark · 24",
+      "name": "bookmark · 24",
+      "fullName": "Icon / bookmark · 24"
+    },
+    {
+      "id": "Iaiu5",
+      "layer": "Icon",
+      "domain": "clock-3 · 16",
+      "name": "clock-3 · 16",
+      "fullName": "Icon / clock-3 · 16"
+    },
+    {
+      "id": "hbOpA",
+      "layer": "Icon",
+      "domain": "clock-3 · 24",
+      "name": "clock-3 · 24",
+      "fullName": "Icon / clock-3 · 24"
+    },
+    {
+      "id": "n6k410",
+      "layer": "Icon",
+      "domain": "eye · 16",
+      "name": "eye · 16",
+      "fullName": "Icon / eye · 16"
+    },
+    {
+      "id": "wudRQ",
+      "layer": "Icon",
+      "domain": "eye · 24",
+      "name": "eye · 24",
+      "fullName": "Icon / eye · 24"
+    },
+    {
+      "id": "nVsBW",
+      "layer": "Icon",
+      "domain": "file-text · 16",
+      "name": "file-text · 16",
+      "fullName": "Icon / file-text · 16"
+    },
+    {
+      "id": "a1oRDn",
+      "layer": "Icon",
+      "domain": "file-text · 20",
+      "name": "file-text · 20",
+      "fullName": "Icon / file-text · 20"
+    },
+    {
+      "id": "A8Zwb",
+      "layer": "Icon",
+      "domain": "file-text · 24",
+      "name": "file-text · 24",
+      "fullName": "Icon / file-text · 24"
+    },
+    {
+      "id": "dxkD2",
+      "layer": "Icon",
+      "domain": "file-text · 28",
+      "name": "file-text · 28",
+      "fullName": "Icon / file-text · 28"
+    },
+    {
+      "id": "l9h3vG",
+      "layer": "Icon",
+      "domain": "folder · 16",
+      "name": "folder · 16",
+      "fullName": "Icon / folder · 16"
+    },
+    {
+      "id": "tshS2",
+      "layer": "Icon",
+      "domain": "folder · 20",
+      "name": "folder · 20",
+      "fullName": "Icon / folder · 20"
+    },
+    {
+      "id": "H66nZo",
+      "layer": "Icon",
+      "domain": "folder · 24",
+      "name": "folder · 24",
+      "fullName": "Icon / folder · 24"
+    },
+    {
+      "id": "Urjvf",
+      "layer": "Icon",
+      "domain": "folder-open · 16",
+      "name": "folder-open · 16",
+      "fullName": "Icon / folder-open · 16"
+    },
+    {
+      "id": "i4XfpR",
+      "layer": "Icon",
+      "domain": "folder-open · 20",
+      "name": "folder-open · 20",
+      "fullName": "Icon / folder-open · 20"
+    },
+    {
+      "id": "d3gSdw",
+      "layer": "Icon",
+      "domain": "folder-open · 24",
+      "name": "folder-open · 24",
+      "fullName": "Icon / folder-open · 24"
+    },
+    {
+      "id": "wL0AG",
+      "layer": "Icon",
+      "domain": "folder-plus · 16",
+      "name": "folder-plus · 16",
+      "fullName": "Icon / folder-plus · 16"
+    },
+    {
+      "id": "eexgb",
+      "layer": "Icon",
+      "domain": "folder-plus · 24",
+      "name": "folder-plus · 24",
+      "fullName": "Icon / folder-plus · 24"
+    },
+    {
+      "id": "WMaBZ",
+      "layer": "Icon",
+      "domain": "heart · 16",
+      "name": "heart · 16",
+      "fullName": "Icon / heart · 16"
+    },
+    {
+      "id": "ypN29",
+      "layer": "Icon",
+      "domain": "heart · 24",
+      "name": "heart · 24",
+      "fullName": "Icon / heart · 24"
+    },
+    {
+      "id": "iYCHm",
+      "layer": "Icon",
+      "domain": "heart-filled · 16",
+      "name": "heart-filled · 16",
+      "fullName": "Icon / heart-filled · 16"
+    },
+    {
+      "id": "m7PgY",
+      "layer": "Icon",
+      "domain": "heart-filled · 24",
+      "name": "heart-filled · 24",
+      "fullName": "Icon / heart-filled · 24"
+    },
+    {
+      "id": "VuoTc",
+      "layer": "Icon",
+      "domain": "list · 16",
+      "name": "list · 16",
+      "fullName": "Icon / list · 16"
+    },
+    {
+      "id": "VPQW6",
+      "layer": "Icon",
+      "domain": "list · 24",
+      "name": "list · 24",
+      "fullName": "Icon / list · 24"
+    },
+    {
+      "id": "Oy8QS",
+      "layer": "Icon",
+      "domain": "lock · 16",
+      "name": "lock · 16",
+      "fullName": "Icon / lock · 16"
+    },
+    {
+      "id": "l5lPCb",
+      "layer": "Icon",
+      "domain": "lock · 24",
+      "name": "lock · 24",
+      "fullName": "Icon / lock · 24"
+    },
+    {
+      "id": "W5Qds",
+      "layer": "Icon",
+      "domain": "lock-open · 16",
+      "name": "lock-open · 16",
+      "fullName": "Icon / lock-open · 16"
+    },
+    {
+      "id": "wPTfp",
+      "layer": "Icon",
+      "domain": "lock-open · 24",
+      "name": "lock-open · 24",
+      "fullName": "Icon / lock-open · 24"
+    },
+    {
+      "id": "xdeGT",
+      "layer": "Icon",
+      "domain": "pin · 16",
+      "name": "pin · 16",
+      "fullName": "Icon / pin · 16"
+    },
+    {
+      "id": "zgOto",
+      "layer": "Icon",
+      "domain": "pin · 24",
+      "name": "pin · 24",
+      "fullName": "Icon / pin · 24"
+    },
+    {
+      "id": "jv4dv",
+      "layer": "Icon",
+      "domain": "search · 12",
+      "name": "search · 12",
+      "fullName": "Icon / search · 12"
+    },
+    {
+      "id": "zVAuG",
+      "layer": "Icon",
+      "domain": "search · 14",
+      "name": "search · 14",
+      "fullName": "Icon / search · 14"
+    },
+    {
+      "id": "gRg6b",
+      "layer": "Icon",
+      "domain": "search · 16",
+      "name": "search · 16",
+      "fullName": "Icon / search · 16"
+    },
+    {
+      "id": "u7r5E",
+      "layer": "Icon",
+      "domain": "search · 20",
+      "name": "search · 20",
+      "fullName": "Icon / search · 20"
+    },
+    {
+      "id": "NlMeH",
+      "layer": "Icon",
+      "domain": "search · 24",
+      "name": "search · 24",
+      "fullName": "Icon / search · 24"
+    },
+    {
+      "id": "FxM3K",
+      "layer": "Icon",
+      "domain": "search · 28",
+      "name": "search · 28",
+      "fullName": "Icon / search · 28"
+    },
+    {
+      "id": "Enruo",
+      "layer": "Icon",
+      "domain": "tag · 16",
+      "name": "tag · 16",
+      "fullName": "Icon / tag · 16"
+    },
+    {
+      "id": "X0dIL",
+      "layer": "Icon",
+      "domain": "tag · 28",
+      "name": "tag · 28",
+      "fullName": "Icon / tag · 28"
+    },
+    {
+      "id": "Bv8Fb",
+      "layer": "Icon",
+      "domain": "tag · 24",
+      "name": "tag · 24",
+      "fullName": "Icon / tag · 24"
+    },
+    {
+      "id": "sDYM7",
+      "layer": "Icon",
+      "domain": "tags · 16",
+      "name": "tags · 16",
+      "fullName": "Icon / tags · 16"
+    },
+    {
+      "id": "I7gRl3",
+      "layer": "Icon",
+      "domain": "tags · 24",
+      "name": "tags · 24",
+      "fullName": "Icon / tags · 24"
+    },
+    {
+      "id": "S9oS0",
+      "layer": "Icon",
+      "domain": "trash-2 · 16",
+      "name": "trash-2 · 16",
+      "fullName": "Icon / trash-2 · 16"
+    },
+    {
+      "id": "MrW9y",
+      "layer": "Icon",
+      "domain": "trash-2 · 24",
+      "name": "trash-2 · 24",
+      "fullName": "Icon / trash-2 · 24"
+    },
+    {
+      "id": "DkPYO",
+      "layer": "Icon",
+      "domain": "trash-2 · 18",
+      "name": "trash-2 · 18",
+      "fullName": "Icon / trash-2 · 18"
+    },
+    {
+      "id": "RGzqJ",
+      "layer": "Icon",
+      "domain": "upload · 16",
+      "name": "upload · 16",
+      "fullName": "Icon / upload · 16"
+    },
+    {
+      "id": "dtGq7",
+      "layer": "Icon",
+      "domain": "upload · 24",
+      "name": "upload · 24",
+      "fullName": "Icon / upload · 24"
+    },
+    {
+      "id": "h02mya",
+      "layer": "Icon",
+      "domain": "upload · 28",
+      "name": "upload · 28",
+      "fullName": "Icon / upload · 28"
+    },
+    {
+      "id": "zFTvY",
+      "layer": "Icon",
+      "domain": "circle-help · 16",
+      "name": "circle-help · 16",
+      "fullName": "Icon / circle-help · 16"
+    },
+    {
+      "id": "kGc3F",
+      "layer": "Icon",
+      "domain": "circle-help · 28",
+      "name": "circle-help · 28",
+      "fullName": "Icon / circle-help · 28"
+    },
+    {
+      "id": "q7fpX",
+      "layer": "Icon",
+      "domain": "circle-help · 24",
+      "name": "circle-help · 24",
+      "fullName": "Icon / circle-help · 24"
+    },
+    {
+      "id": "dJcon",
+      "layer": "Icon",
+      "domain": "globe · 16",
+      "name": "globe · 16",
+      "fullName": "Icon / globe · 16"
+    },
+    {
+      "id": "o7nPQ",
+      "layer": "Icon",
+      "domain": "globe · 24",
+      "name": "globe · 24",
+      "fullName": "Icon / globe · 24"
+    },
+    {
+      "id": "nYtfw",
+      "layer": "Icon",
+      "domain": "hard-drive · 24",
+      "name": "hard-drive · 24",
+      "fullName": "Icon / hard-drive · 24"
+    },
+    {
+      "id": "eB5Zb",
+      "layer": "Icon",
+      "domain": "key-round · 24",
+      "name": "key-round · 24",
+      "fullName": "Icon / key-round · 24"
+    },
+    {
+      "id": "Ud5OB",
+      "layer": "Icon",
+      "domain": "keyboard · 18",
+      "name": "keyboard · 18",
+      "fullName": "Icon / keyboard · 18"
+    },
+    {
+      "id": "EKJMK",
+      "layer": "Icon",
+      "domain": "keyboard · 24",
+      "name": "keyboard · 24",
+      "fullName": "Icon / keyboard · 24"
+    },
+    {
+      "id": "XgB9S",
+      "layer": "Icon",
+      "domain": "package · 24",
+      "name": "package · 24",
+      "fullName": "Icon / package · 24"
+    },
+    {
+      "id": "JEi5B",
+      "layer": "Icon",
+      "domain": "plug · 16",
+      "name": "plug · 16",
+      "fullName": "Icon / plug · 16"
+    },
+    {
+      "id": "WyO5F",
+      "layer": "Icon",
+      "domain": "plug · 24",
+      "name": "plug · 24",
+      "fullName": "Icon / plug · 24"
+    },
+    {
+      "id": "VZLTo",
+      "layer": "Icon",
+      "domain": "puzzle · 24",
+      "name": "puzzle · 24",
+      "fullName": "Icon / puzzle · 24"
+    },
+    {
+      "id": "pAMwE",
+      "layer": "Icon",
+      "domain": "puzzle · 16",
+      "name": "puzzle · 16",
+      "fullName": "Icon / puzzle · 16"
+    },
+    {
+      "id": "rWrxr",
+      "layer": "Icon",
+      "domain": "reference-at · 20",
+      "name": "reference-at · 20",
+      "fullName": "Icon / reference-at · 20"
+    },
+    {
+      "id": "i9eO0O",
+      "layer": "Icon",
+      "domain": "reference-at · 24",
+      "name": "reference-at · 24",
+      "fullName": "Icon / reference-at · 24"
+    },
+    {
+      "id": "WzHlY",
+      "layer": "Icon",
+      "domain": "settings · 16",
+      "name": "settings · 16",
+      "fullName": "Icon / settings · 16"
+    },
+    {
+      "id": "Q2bKS",
+      "layer": "Icon",
+      "domain": "settings · 20",
+      "name": "settings · 20",
+      "fullName": "Icon / settings · 20"
+    },
+    {
+      "id": "mQW9G",
+      "layer": "Icon",
+      "domain": "settings · 24",
+      "name": "settings · 24",
+      "fullName": "Icon / settings · 24"
+    },
+    {
+      "id": "h5koqj",
+      "layer": "Icon",
+      "domain": "settings-2 · 16",
+      "name": "settings-2 · 16",
+      "fullName": "Icon / settings-2 · 16"
+    },
+    {
+      "id": "XF84l",
+      "layer": "Icon",
+      "domain": "settings-2 · 24",
+      "name": "settings-2 · 24",
+      "fullName": "Icon / settings-2 · 24"
+    },
+    {
+      "id": "x2qrE",
+      "layer": "Icon",
+      "domain": "shield-check · 16",
+      "name": "shield-check · 16",
+      "fullName": "Icon / shield-check · 16"
+    },
+    {
+      "id": "KnDuB",
+      "layer": "Icon",
+      "domain": "shield-check · 20",
+      "name": "shield-check · 20",
+      "fullName": "Icon / shield-check · 20"
+    },
+    {
+      "id": "n2fG1",
+      "layer": "Icon",
+      "domain": "shield-check · 24",
+      "name": "shield-check · 24",
+      "fullName": "Icon / shield-check · 24"
+    },
+    {
+      "id": "G8Htd",
+      "layer": "Icon",
+      "domain": "sliders-horizontal · 24",
+      "name": "sliders-horizontal · 24",
+      "fullName": "Icon / sliders-horizontal · 24"
+    },
+    {
+      "id": "R8wnf",
+      "layer": "Icon",
+      "domain": "sliders-horizontal · 16",
+      "name": "sliders-horizontal · 16",
+      "fullName": "Icon / sliders-horizontal · 16"
+    },
+    {
+      "id": "p5dQE",
+      "layer": "Icon",
+      "domain": "terminal · 24",
+      "name": "terminal · 24",
+      "fullName": "Icon / terminal · 24"
+    },
+    {
+      "id": "RamoK",
+      "layer": "Icon",
+      "domain": "user-round · 20",
+      "name": "user-round · 20",
+      "fullName": "Icon / user-round · 20"
+    },
+    {
+      "id": "D4NAE",
+      "layer": "Icon",
+      "domain": "user-round · 24",
+      "name": "user-round · 24",
+      "fullName": "Icon / user-round · 24"
+    },
+    {
+      "id": "IV4Ww",
+      "layer": "Icon",
+      "domain": "columns-2 · 24",
+      "name": "columns-2 · 24",
+      "fullName": "Icon / columns-2 · 24"
+    },
+    {
+      "id": "uuQqR",
+      "layer": "Icon",
+      "domain": "columns-2 · 16",
+      "name": "columns-2 · 16",
+      "fullName": "Icon / columns-2 · 16"
+    },
+    {
+      "id": "f9qLe",
+      "layer": "Icon",
+      "domain": "message-square-plus · 24",
+      "name": "message-square-plus · 24",
+      "fullName": "Icon / message-square-plus · 24"
+    },
+    {
+      "id": "Fdb2z",
+      "layer": "Icon",
+      "domain": "message-square-plus · 16",
+      "name": "message-square-plus · 16",
+      "fullName": "Icon / message-square-plus · 16"
+    },
+    {
+      "id": "yr39r",
+      "layer": "Icon",
+      "domain": "pin-off · 24",
+      "name": "pin-off · 24",
+      "fullName": "Icon / pin-off · 24"
+    },
+    {
+      "id": "VDXrk",
+      "layer": "Icon",
+      "domain": "pin-off · 16",
+      "name": "pin-off · 16",
+      "fullName": "Icon / pin-off · 16"
+    },
+    {
+      "id": "gGZBB",
+      "layer": "Icon",
+      "domain": "replace · 24",
+      "name": "replace · 24",
+      "fullName": "Icon / replace · 24"
+    },
+    {
+      "id": "PxWvT",
+      "layer": "Icon",
+      "domain": "replace · 16",
+      "name": "replace · 16",
+      "fullName": "Icon / replace · 16"
+    },
+    {
+      "id": "d0KbM",
+      "layer": "Icon",
+      "domain": "download · 24",
+      "name": "download · 24",
+      "fullName": "Icon / download · 24"
+    },
+    {
+      "id": "s1fuL",
+      "layer": "Icon",
+      "domain": "download · 16",
+      "name": "download · 16",
+      "fullName": "Icon / download · 16"
+    },
+    {
+      "id": "aeYzY",
+      "layer": "Icon",
+      "domain": "download · 14",
+      "name": "download · 14",
+      "fullName": "Icon / download · 14"
+    },
+    {
+      "id": "p0ozco",
+      "layer": "Icon",
+      "domain": "copy · 24",
+      "name": "copy · 24",
+      "fullName": "Icon / copy · 24"
+    },
+    {
+      "id": "IT5JY",
+      "layer": "Icon",
+      "domain": "copy · 16",
+      "name": "copy · 16",
+      "fullName": "Icon / copy · 16"
+    },
+    {
+      "id": "RtRAM",
+      "layer": "Icon",
+      "domain": "scissors · 24",
+      "name": "scissors · 24",
+      "fullName": "Icon / scissors · 24"
+    },
+    {
+      "id": "UXaLq",
+      "layer": "Icon",
+      "domain": "scissors · 16",
+      "name": "scissors · 16",
+      "fullName": "Icon / scissors · 16"
+    },
+    {
+      "id": "tNoCA",
+      "layer": "Icon",
+      "domain": "copy-plus · 24",
+      "name": "copy-plus · 24",
+      "fullName": "Icon / copy-plus · 24"
+    },
+    {
+      "id": "JBUk8",
+      "layer": "Icon",
+      "domain": "copy-plus · 16",
+      "name": "copy-plus · 16",
+      "fullName": "Icon / copy-plus · 16"
+    },
+    {
+      "id": "i3eMXh",
+      "layer": "Icon",
+      "domain": "clipboard-paste · 24",
+      "name": "clipboard-paste · 24",
+      "fullName": "Icon / clipboard-paste · 24"
+    },
+    {
+      "id": "T0yENk",
+      "layer": "Icon",
+      "domain": "clipboard-paste · 16",
+      "name": "clipboard-paste · 16",
+      "fullName": "Icon / clipboard-paste · 16"
+    },
+    {
+      "id": "rxypJ",
+      "layer": "Icon",
+      "domain": "group · 24",
+      "name": "group · 24",
+      "fullName": "Icon / group · 24"
+    },
+    {
+      "id": "l18qw",
+      "layer": "Icon",
+      "domain": "group · 16",
+      "name": "group · 16",
+      "fullName": "Icon / group · 16"
+    },
+    {
+      "id": "tHPTd",
+      "layer": "Icon",
+      "domain": "ungroup · 24",
+      "name": "ungroup · 24",
+      "fullName": "Icon / ungroup · 24"
+    },
+    {
+      "id": "M5J9W",
+      "layer": "Icon",
+      "domain": "ungroup · 16",
+      "name": "ungroup · 16",
+      "fullName": "Icon / ungroup · 16"
+    },
+    {
+      "id": "hr3SF",
+      "layer": "Icon",
+      "domain": "focus · 24",
+      "name": "focus · 24",
+      "fullName": "Icon / focus · 24"
+    },
+    {
+      "id": "Oe9Ed",
+      "layer": "Icon",
+      "domain": "focus · 16",
+      "name": "focus · 16",
+      "fullName": "Icon / focus · 16"
+    },
+    {
+      "id": "D4Z85",
+      "layer": "Icon",
+      "domain": "undo-2 · 24",
+      "name": "undo-2 · 24",
+      "fullName": "Icon / undo-2 · 24"
+    },
+    {
+      "id": "bsZNS",
+      "layer": "Icon",
+      "domain": "undo-2 · 16",
+      "name": "undo-2 · 16",
+      "fullName": "Icon / undo-2 · 16"
+    },
+    {
+      "id": "INluU",
+      "layer": "Icon",
+      "domain": "undo-2 · 18",
+      "name": "undo-2 · 18",
+      "fullName": "Icon / undo-2 · 18"
+    },
+    {
+      "id": "OeXNj",
+      "layer": "Icon",
+      "domain": "redo-2 · 24",
+      "name": "redo-2 · 24",
+      "fullName": "Icon / redo-2 · 24"
+    },
+    {
+      "id": "nfTxK",
+      "layer": "Icon",
+      "domain": "redo-2 · 16",
+      "name": "redo-2 · 16",
+      "fullName": "Icon / redo-2 · 16"
+    },
+    {
+      "id": "QBJ1Q",
+      "layer": "Icon",
+      "domain": "redo-2 · 18",
+      "name": "redo-2 · 18",
+      "fullName": "Icon / redo-2 · 18"
+    },
+    {
+      "id": "S1zDmU",
+      "layer": "Icon",
+      "domain": "film · 24",
+      "name": "film · 24",
+      "fullName": "Icon / film · 24"
+    },
+    {
+      "id": "ine9S",
+      "layer": "Icon",
+      "domain": "film · 16",
+      "name": "film · 16",
+      "fullName": "Icon / film · 16"
+    },
+    {
+      "id": "MgyOM",
+      "layer": "Icon",
+      "domain": "play · 24",
+      "name": "play · 24",
+      "fullName": "Icon / play · 24"
+    },
+    {
+      "id": "xioDh",
+      "layer": "Icon",
+      "domain": "play · 16",
+      "name": "play · 16",
+      "fullName": "Icon / play · 16"
+    },
+    {
+      "id": "hunnS",
+      "layer": "Icon",
+      "domain": "circle · 24",
+      "name": "circle · 24",
+      "fullName": "Icon / circle · 24"
+    },
+    {
+      "id": "ETcB4",
+      "layer": "Icon",
+      "domain": "circle · 18",
+      "name": "circle · 18",
+      "fullName": "Icon / circle · 18"
+    },
+    {
+      "id": "p9Hvp",
+      "layer": "Icon",
+      "domain": "arrow-up-right · 24",
+      "name": "arrow-up-right · 24",
+      "fullName": "Icon / arrow-up-right · 24"
+    },
+    {
+      "id": "YydkH",
+      "layer": "Icon",
+      "domain": "arrow-up-right · 18",
+      "name": "arrow-up-right · 18",
+      "fullName": "Icon / arrow-up-right · 18"
+    },
+    {
+      "id": "r0UT9",
+      "layer": "Icon",
+      "domain": "chevron-left · 24",
+      "name": "chevron-left · 24",
+      "fullName": "Icon / chevron-left · 24"
+    },
+    {
+      "id": "P87DP",
+      "layer": "Icon",
+      "domain": "chevron-left · 20",
+      "name": "chevron-left · 20",
+      "fullName": "Icon / chevron-left · 20"
+    },
+    {
+      "id": "fwYCG",
+      "layer": "Icon",
+      "domain": "move-horizontal · 24",
+      "name": "move-horizontal · 24",
+      "fullName": "Icon / move-horizontal · 24"
+    },
+    {
+      "id": "MKSJ0",
+      "layer": "Icon",
+      "domain": "move-horizontal · 16",
+      "name": "move-horizontal · 16",
+      "fullName": "Icon / move-horizontal · 16"
+    },
+    {
+      "id": "t5z4a",
+      "layer": "Icon",
+      "domain": "table · 24",
+      "name": "table · 24",
+      "fullName": "Icon / table · 24"
+    },
+    {
+      "id": "KuUci",
+      "layer": "Icon",
+      "domain": "table · 28",
+      "name": "table · 28",
+      "fullName": "Icon / table · 28"
+    },
+    {
+      "id": "bqjmY",
+      "layer": "Icon",
+      "domain": "box · 24",
+      "name": "box · 24",
+      "fullName": "Icon / box · 24"
+    },
+    {
+      "id": "ekR5G",
+      "layer": "Icon",
+      "domain": "box · 28",
+      "name": "box · 28",
+      "fullName": "Icon / box · 28"
+    },
+    {
+      "id": "Z3xkL",
+      "layer": "Icon",
+      "domain": "trees · 24",
+      "name": "trees · 24",
+      "fullName": "Icon / trees · 24"
+    },
+    {
+      "id": "OoZfS",
+      "layer": "Icon",
+      "domain": "trees · 28",
+      "name": "trees · 28",
+      "fullName": "Icon / trees · 28"
+    },
+    {
+      "id": "mecee",
+      "layer": "Icon",
+      "domain": "link · 24",
+      "name": "link · 24",
+      "fullName": "Icon / link · 24"
+    },
+    {
+      "id": "QK38t",
+      "layer": "Icon",
+      "domain": "link · 16",
+      "name": "link · 16",
+      "fullName": "Icon / link · 16"
+    },
+    {
+      "id": "mmYmK",
+      "layer": "Icon",
+      "domain": "ratio-auto · 16",
+      "name": "ratio-auto · 16",
+      "fullName": "Icon / ratio-auto · 16"
+    },
+    {
+      "id": "Q50O7e",
+      "layer": "Icon",
+      "domain": "ratio-auto · 24",
+      "name": "ratio-auto · 24",
+      "fullName": "Icon / ratio-auto · 24"
+    },
+    {
+      "id": "T4yPXL",
+      "layer": "Icon",
+      "domain": "ratio-auto · 12",
+      "name": "ratio-auto · 12",
+      "fullName": "Icon / ratio-auto · 12"
+    },
+    {
+      "id": "WMZdU",
+      "layer": "Icon",
+      "domain": "image-upscale · 16",
+      "name": "image-upscale · 16",
+      "fullName": "Icon / image-upscale · 16"
+    },
+    {
+      "id": "a5UmN",
+      "layer": "Icon",
+      "domain": "image-upscale · 24",
+      "name": "image-upscale · 24",
+      "fullName": "Icon / image-upscale · 24"
+    },
+    {
+      "id": "admCe",
+      "layer": "Icon",
+      "domain": "image-upscale · 12",
+      "name": "image-upscale · 12",
+      "fullName": "Icon / image-upscale · 12"
+    },
+    {
+      "id": "Sn0Kc",
+      "layer": "Icon",
+      "domain": "nodes-arrange · 16",
+      "name": "nodes-arrange · 16",
+      "fullName": "Icon / nodes-arrange · 16"
+    },
+    {
+      "id": "x4EGj",
+      "layer": "Icon",
+      "domain": "nodes-arrange · 24",
+      "name": "nodes-arrange · 24",
+      "fullName": "Icon / nodes-arrange · 24"
+    },
+    {
+      "id": "Xa8v0",
+      "layer": "Icon",
+      "domain": "workflow · 16",
+      "name": "workflow · 16",
+      "fullName": "Icon / workflow · 16"
+    },
+    {
+      "id": "nH2IC",
+      "layer": "Icon",
+      "domain": "workflow · 24",
+      "name": "workflow · 24",
+      "fullName": "Icon / workflow · 24"
+    },
+    {
+      "id": "NJE95",
+      "layer": "Icon",
+      "domain": "cpu · 16",
+      "name": "cpu · 16",
+      "fullName": "Icon / cpu · 16"
+    },
+    {
+      "id": "jIVTs",
+      "layer": "Icon",
+      "domain": "cpu · 24",
+      "name": "cpu · 24",
+      "fullName": "Icon / cpu · 24"
+    },
+    {
+      "id": "x7JEQ",
+      "layer": "Icon",
+      "domain": "expand · 16",
+      "name": "expand · 16",
+      "fullName": "Icon / expand · 16"
+    },
+    {
+      "id": "U8dZxo",
+      "layer": "Icon",
+      "domain": "expand · 24",
+      "name": "expand · 24",
+      "fullName": "Icon / expand · 24"
+    },
+    {
+      "id": "O8Bdb",
+      "layer": "Icon",
+      "domain": "expand · 12",
+      "name": "expand · 12",
+      "fullName": "Icon / expand · 12"
+    },
+    {
+      "id": "SZdUa",
+      "layer": "Icon",
+      "domain": "frame-capture · 16",
+      "name": "frame-capture · 16",
+      "fullName": "Icon / frame-capture · 16"
+    },
+    {
+      "id": "O22pL",
+      "layer": "Icon",
+      "domain": "frame-capture · 24",
+      "name": "frame-capture · 24",
+      "fullName": "Icon / frame-capture · 24"
+    },
+    {
+      "id": "QNRfS",
+      "layer": "Icon",
+      "domain": "audio-extract · 16",
+      "name": "audio-extract · 16",
+      "fullName": "Icon / audio-extract · 16"
+    },
+    {
+      "id": "eHUFg",
+      "layer": "Icon",
+      "domain": "audio-extract · 24",
+      "name": "audio-extract · 24",
+      "fullName": "Icon / audio-extract · 24"
+    },
+    {
+      "id": "FtoyD",
+      "layer": "Icon",
+      "domain": "layers-split · 16",
+      "name": "layers-split · 16",
+      "fullName": "Icon / layers-split · 16"
+    },
+    {
+      "id": "Oe3cu",
+      "layer": "Icon",
+      "domain": "layers-split · 24",
+      "name": "layers-split · 24",
+      "fullName": "Icon / layers-split · 24"
+    },
+    {
+      "id": "b2eUyA",
+      "layer": "Icon",
+      "domain": "layers-split · 12",
+      "name": "layers-split · 12",
+      "fullName": "Icon / layers-split · 12"
+    },
+    {
+      "id": "b6SiiB",
+      "layer": "Icon",
+      "domain": "scan-search · 16",
+      "name": "scan-search · 16",
+      "fullName": "Icon / scan-search · 16"
+    },
+    {
+      "id": "plZxZ",
+      "layer": "Icon",
+      "domain": "scan-search · 24",
+      "name": "scan-search · 24",
+      "fullName": "Icon / scan-search · 24"
+    },
+    {
+      "id": "HKLM6",
+      "layer": "Icon",
+      "domain": "refresh-cw · 16",
+      "name": "refresh-cw · 16",
+      "fullName": "Icon / refresh-cw · 16"
+    },
+    {
+      "id": "itgWQ",
+      "layer": "Icon",
+      "domain": "refresh-cw · 24",
+      "name": "refresh-cw · 24",
+      "fullName": "Icon / refresh-cw · 24"
+    },
+    {
+      "id": "gfrPZ",
+      "layer": "Icon",
+      "domain": "captions · 16",
+      "name": "captions · 16",
+      "fullName": "Icon / captions · 16"
+    },
+    {
+      "id": "l8pPZ",
+      "layer": "Icon",
+      "domain": "captions · 24",
+      "name": "captions · 24",
+      "fullName": "Icon / captions · 24"
+    },
+    {
+      "id": "LYibP",
+      "layer": "Icon",
+      "domain": "pause · 16",
+      "name": "pause · 16",
+      "fullName": "Icon / pause · 16"
+    },
+    {
+      "id": "P7BvE",
+      "layer": "Icon",
+      "domain": "pause · 24",
+      "name": "pause · 24",
+      "fullName": "Icon / pause · 24"
+    },
+    {
+      "id": "FpWkg",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "BottomToolbar · 画布底部工具栏",
+      "fullName": "Block / Canvas / BottomToolbar · 画布底部工具栏"
+    },
+    {
+      "id": "u1v3jd",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "PointerHandMenu · 选择与抓手切换",
+      "fullName": "Block / Canvas / PointerHandMenu · 选择与抓手切换"
+    },
+    {
+      "id": "YQdD7",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "HelpMenu · 画布帮助菜单",
+      "fullName": "Block / Canvas / HelpMenu · 画布帮助菜单"
+    },
+    {
+      "id": "AJPbt",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "AddNodeMenu · 添加节点菜单",
+      "fullName": "Block / Canvas / AddNodeMenu · 添加节点菜单"
+    },
+    {
+      "id": "Hmgum",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "ImageTopToolbar · 图片选中悬浮栏",
+      "fullName": "Block / Canvas / ImageTopToolbar · 图片选中悬浮栏"
+    },
+    {
+      "id": "NHe1B",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "AnnotateAction · 标注修改触发器",
+      "fullName": "Block / Canvas / AnnotateAction · 标注修改触发器"
+    },
+    {
+      "id": "qASdf",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "SendToAgentAction · 添加到对话触发器",
+      "fullName": "Block / Canvas / SendToAgentAction · 添加到对话触发器"
+    },
+    {
+      "id": "e65Ho",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "NodeContextMenu · 节点右键菜单",
+      "fullName": "Block / Canvas / NodeContextMenu · 节点右键菜单"
+    },
+    {
+      "id": "m8ksnP",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "StageContextMenu · 画布空白右键菜单",
+      "fullName": "Block / Canvas / StageContextMenu · 画布空白右键菜单"
+    },
+    {
+      "id": "WPQ1I",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "CustomToolbar · 自定义悬浮栏",
+      "fullName": "Block / Canvas / CustomToolbar · 自定义悬浮栏"
+    },
+    {
+      "id": "l6JR4",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "EmptyUploadSlot · 卡片空态上传槽",
+      "fullName": "Block / Canvas / EmptyUploadSlot · 卡片空态上传槽"
+    },
+    {
+      "id": "xKrgi",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "FileNodeStates · 文件节点未就绪状态",
+      "fullName": "Block / Canvas / FileNodeStates · 文件节点未就绪状态"
+    },
+    {
+      "id": "PwdAj",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "ImageNode · 图片节点卡",
+      "fullName": "Block / Canvas / ImageNode · 图片节点卡"
+    },
+    {
+      "id": "ZrUy7",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "VideoNode · 视频节点卡",
+      "fullName": "Block / Canvas / VideoNode · 视频节点卡"
+    },
+    {
+      "id": "lvNhX",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "VideoToolbar · 视频选中悬浮栏",
+      "fullName": "Block / Canvas / VideoToolbar · 视频选中悬浮栏"
+    },
+    {
+      "id": "QBdP4",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "AudioNode · 音频节点卡",
+      "fullName": "Block / Canvas / AudioNode · 音频节点卡"
+    },
+    {
+      "id": "KALHg",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "AudioToolbar · 音频选中悬浮栏",
+      "fullName": "Block / Canvas / AudioToolbar · 音频选中悬浮栏"
+    },
+    {
+      "id": "xbkrQ",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "TextNode · 文本创作节点卡",
+      "fullName": "Block / Canvas / TextNode · 文本创作节点卡"
+    },
+    {
+      "id": "z3PRDO",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "StoryboardFlow · 漫剧分镜工作流卡",
+      "fullName": "Block / Canvas / StoryboardFlow · 漫剧分镜工作流卡"
+    },
+    {
+      "id": "La2AB",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "ComfyWorkflow · ComfyUI 原生界面入口",
+      "fullName": "Block / Canvas / ComfyWorkflow · ComfyUI 原生界面入口"
+    },
+    {
+      "id": "tbZIJ",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "FileNode · 文件节点卡",
+      "fullName": "Block / Canvas / FileNode · 文件节点卡"
+    },
+    {
+      "id": "Vlujp",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "ConnectedGraphStage · 多节点连线画布场景",
+      "fullName": "Block / Canvas / ConnectedGraphStage · 多节点连线画布场景"
+    },
+    {
+      "id": "foRa2",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "HudMinimap · 右上角 HUD 与小地图",
+      "fullName": "Block / Canvas / HudMinimap · 右上角 HUD 与小地图"
+    },
+    {
+      "id": "fyLo3",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "ZoomArrangeBar · 缩放与画布整理栏",
+      "fullName": "Block / Canvas / ZoomArrangeBar · 缩放与画布整理栏"
+    },
+    {
+      "id": "Ce44p",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "MultiSelectionBar · 多选操作栏",
+      "fullName": "Block / Canvas / MultiSelectionBar · 多选操作栏"
+    },
+    {
+      "id": "CDpVj",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "DisconnectEdge · 连线悬停剪断",
+      "fullName": "Block / Canvas / DisconnectEdge · 连线悬停剪断"
+    },
+    {
+      "id": "cmpf_1",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "ComposerCanvasWide · 画布宽版输入框 (652w)",
+      "fullName": "Block / Chat / ComposerCanvasWide · 画布宽版输入框 (652w)"
+    },
+    {
+      "id": "cmpf_2h",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "ComposerCanvasNarrow · 画布窄版输入框 (358w)",
+      "fullName": "Block / Chat / ComposerCanvasNarrow · 画布窄版输入框 (358w)"
+    },
+    {
+      "id": "BRgoG",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "ComposerUpload · 上传按钮",
+      "fullName": "Atom / Common / ComposerUpload · 上传按钮"
+    },
+    {
+      "id": "TTKkc",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "ComposerUpload / Default",
+      "fullName": "Atom / Common / ComposerUpload / Default"
+    },
+    {
+      "id": "nV3bB",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "ComposerUpload / Hover",
+      "fullName": "Atom / Common / ComposerUpload / Hover"
+    },
+    {
+      "id": "FQMH5",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "ComposerUpload / Active",
+      "fullName": "Atom / Common / ComposerUpload / Active"
+    },
+    {
+      "id": "d5Zfq",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "ModelParamsMenu · 通用模型参数面板",
+      "fullName": "Block / Canvas / ModelParamsMenu · 通用模型参数面板"
+    },
+    {
+      "id": "YMJGv",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "AspectRatioPicker · 15 档画幅比例组",
+      "fullName": "Block / Canvas / AspectRatioPicker · 15 档画幅比例组"
+    },
+    {
+      "id": "MQNsV",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "ToolEntry · 图片工具入口",
+      "fullName": "Block / ImageEdit / ToolEntry · 图片工具入口"
+    },
+    {
+      "id": "QtvQf",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "ModelPicker · 画布生成模型选择器",
+      "fullName": "Block / Canvas / ModelPicker · 画布生成模型选择器"
+    },
+    {
+      "id": "XKFP1",
+      "layer": "Atom",
+      "domain": "Canvas",
+      "name": "ParamOption · 文字选项 (32)",
+      "fullName": "Atom / Canvas / ParamOption · 文字选项 (32)"
+    },
+    {
+      "id": "neo6o",
+      "layer": "Atom",
+      "domain": "Canvas",
+      "name": "AspectOption · 比例选项 (56)",
+      "fullName": "Atom / Canvas / AspectOption · 比例选项 (56)"
+    },
+    {
+      "id": "KZjuE",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "ReversePromptBar · 图像反推提示词面板",
+      "fullName": "Block / Canvas / ReversePromptBar · 图像反推提示词面板"
+    },
+    {
+      "id": "kZl7O",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "MobileParamsPanel · 手机网页参数面板（346w）",
+      "fullName": "Block / Canvas / MobileParamsPanel · 手机网页参数面板（346w）"
+    },
+    {
+      "id": "siRNc",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "ComposerQuantityMenu · 生成数量",
+      "fullName": "Block / Canvas / ComposerQuantityMenu · 生成数量"
+    },
+    {
+      "id": "i12ABy",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "EditViewBar · 图片编辑查看工具栏",
+      "fullName": "Block / ImageEdit / EditViewBar · 图片编辑查看工具栏"
+    },
+    {
+      "id": "u6sUYy",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "InpaintSelectionBar · 局部重绘选区栏",
+      "fullName": "Block / ImageEdit / InpaintSelectionBar · 局部重绘选区栏"
+    },
+    {
+      "id": "comp_outpaint_1i",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "OutpaintBar · 扩图比例与填充栏",
+      "fullName": "Block / ImageEdit / OutpaintBar · 扩图比例与填充栏"
+    },
+    {
+      "id": "vySZd",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "InpaintMoreMenu · 选区更多菜单",
+      "fullName": "Block / ImageEdit / InpaintMoreMenu · 选区更多菜单"
+    },
+    {
+      "id": "K3N2W3",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "BlendSlider · 融合度滑块 (44)",
+      "fullName": "Block / ImageEdit / BlendSlider · 融合度滑块 (44)"
+    },
+    {
+      "id": "O05cx",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "EditModelFilter · 处理模型筛选",
+      "fullName": "Block / ImageEdit / EditModelFilter · 处理模型筛选"
+    },
+    {
+      "id": "kS9qv",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "CropPreview · 等比裁切预览示意",
+      "fullName": "Block / ImageEdit / CropPreview · 等比裁切预览示意"
+    },
+    {
+      "id": "U0NVUO",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "ResultStrip · 已生成结果条",
+      "fullName": "Block / ImageEdit / ResultStrip · 已生成结果条"
+    },
+    {
+      "id": "ucjWp",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "MobileToolGrid · 手机编辑工具六项",
+      "fullName": "Block / ImageEdit / MobileToolGrid · 手机编辑工具六项"
+    },
+    {
+      "id": "F9jIt5",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "ComparePicker · 对比图片选择器",
+      "fullName": "Block / ImageEdit / ComparePicker · 对比图片选择器"
+    },
+    {
+      "id": "PTZpR",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "ImageLightbox · 图片双击灯箱",
+      "fullName": "Block / ImageEdit / ImageLightbox · 图片双击灯箱"
+    },
+    {
+      "id": "G8Ukj",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "StateUpscale · 原位高清修复",
+      "fullName": "Block / ImageEdit / StateUpscale · 原位高清修复"
+    },
+    {
+      "id": "WvINu",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "StateOutpaint · 原位扩图",
+      "fullName": "Block / ImageEdit / StateOutpaint · 原位扩图"
+    },
+    {
+      "id": "Z9iRgt",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "StateInpaint · 原位局部重绘蒙版",
+      "fullName": "Block / ImageEdit / StateInpaint · 原位局部重绘蒙版"
+    },
+    {
+      "id": "pQUeT",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "StateLayerSplit · 原位图层拆分",
+      "fullName": "Block / ImageEdit / StateLayerSplit · 原位图层拆分"
+    },
+    {
+      "id": "Y87bfG",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "StateGridSplit · 原位宫格切分",
+      "fullName": "Block / ImageEdit / StateGridSplit · 原位宫格切分"
+    },
+    {
+      "id": "c77VI",
+      "layer": "Block",
+      "domain": "ImageEdit",
+      "name": "StateCompare · 原位双图对比",
+      "fullName": "Block / ImageEdit / StateCompare · 原位双图对比"
+    },
+    {
+      "id": "vrZfK",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "ImageMoreMenu · 图片更多菜单",
+      "fullName": "Block / Canvas / ImageMoreMenu · 图片更多菜单"
+    },
+    {
+      "id": "TvV8I",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "VideoMoreMenu · 视频更多菜单",
+      "fullName": "Block / Canvas / VideoMoreMenu · 视频更多菜单"
+    },
+    {
+      "id": "eIBMj",
+      "layer": "Block",
+      "domain": "Canvas",
+      "name": "AudioMoreMenu · 音频更多菜单",
+      "fullName": "Block / Canvas / AudioMoreMenu · 音频更多菜单"
+    },
+    {
+      "id": "C5yCOp",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "AgentSidebar · 工作台协同对话栏 (472w)",
+      "fullName": "Block / Chat / AgentSidebar · 工作台协同对话栏 (472w)"
+    },
+    {
+      "id": "LYmMd",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "ChatHeader · 会话顶栏（历史/新建/更多）",
+      "fullName": "Block / Chat / ChatHeader · 会话顶栏（历史/新建/更多）"
+    },
+    {
+      "id": "VEpGo",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "AgentPromptHints · 对话快捷引导词",
+      "fullName": "Block / Chat / AgentPromptHints · 对话快捷引导词"
+    },
+    {
+      "id": "oND4o",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "DirectChatComposer · 侧栏对话紧凑版",
+      "fullName": "Block / Chat / DirectChatComposer · 侧栏对话紧凑版"
+    },
+    {
+      "id": "rSh1J",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "AttachmentAnnotator · 附件标注修改器",
+      "fullName": "Block / Chat / AttachmentAnnotator · 附件标注修改器"
+    },
+    {
+      "id": "cmpf_3y",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "ComposerAgent · Agent 对话紧凑版",
+      "fullName": "Block / Chat / ComposerAgent · Agent 对话紧凑版"
+    },
+    {
+      "id": "c27Fq7",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "CompactComposer · 对话紧凑版",
+      "fullName": "Block / Chat / CompactComposer · 对话紧凑版"
+    },
+    {
+      "id": "Z1PxBJ",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "RefAssetCard · 会话参考素材卡",
+      "fullName": "Block / Chat / RefAssetCard · 会话参考素材卡"
+    },
+    {
+      "id": "an9LY",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "RefThumb · 参考缩略图 (72×72)",
+      "fullName": "Block / Chat / RefThumb · 参考缩略图 (72×72)"
+    },
+    {
+      "id": "jwpyH",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "NewChatEmpty · 新建会话引导态",
+      "fullName": "Block / Chat / NewChatEmpty · 新建会话引导态"
+    },
+    {
+      "id": "A69JRv",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "AddRefMenu · 添加参考来源菜单",
+      "fullName": "Block / Chat / AddRefMenu · 添加参考来源菜单"
+    },
+    {
+      "id": "YMVAK",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "RefSourcePicker · 画布与本地参考选择器",
+      "fullName": "Block / Chat / RefSourcePicker · 画布与本地参考选择器"
+    },
+    {
+      "id": "dnGcb",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "VoiceTranscriptDraft · 语音转写草稿条",
+      "fullName": "Block / Chat / VoiceTranscriptDraft · 语音转写草稿条"
+    },
+    {
+      "id": "LMrTs",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "AgentModelPicker · 对话模型选择器",
+      "fullName": "Block / Chat / AgentModelPicker · 对话模型选择器"
+    },
+    {
+      "id": "kYfJ0",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "DesktopRefSlot · 桌面参考素材槽",
+      "fullName": "Block / Chat / DesktopRefSlot · 桌面参考素材槽"
+    },
+    {
+      "id": "sRNTM",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "ComposerSkillsMenu · 对话技能选择",
+      "fullName": "Block / Chat / ComposerSkillsMenu · 对话技能选择"
+    },
+    {
+      "id": "MGxNe",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "AgentSessionAuth · Agent 会话与权限流",
+      "fullName": "Block / Chat / AgentSessionAuth · Agent 会话与权限流"
+    },
+    {
+      "id": "amdIY",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "AstraResearchCard · Astra 视觉调研助手卡",
+      "fullName": "Block / Chat / AstraResearchCard · Astra 视觉调研助手卡"
+    },
+    {
+      "id": "cmpf_5d",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "ComposerHome · 对话桌面版",
+      "fullName": "Block / Chat / ComposerHome · 对话桌面版"
+    },
+    {
+      "id": "K6PXB",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "HomeComposerInline · 首页单行输入",
+      "fullName": "Block / Chat / HomeComposerInline · 首页单行输入"
+    },
+    {
+      "id": "opwLH",
+      "layer": "Block",
+      "domain": "Project",
+      "name": "ProjectCard · 标准项目卡",
+      "fullName": "Block / Project / ProjectCard · 标准项目卡"
+    },
+    {
+      "id": "kQVlO",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "InspirationCard · 首页灵感卡",
+      "fullName": "Block / Common / InspirationCard · 首页灵感卡"
+    },
+    {
+      "id": "QdLdX",
+      "layer": "Block",
+      "domain": "Asset",
+      "name": "AssetCard · 素材缩略卡",
+      "fullName": "Block / Asset / AssetCard · 素材缩略卡"
+    },
+    {
+      "id": "ufoNk",
+      "layer": "Block",
+      "domain": "Asset",
+      "name": "AssetRow · 素材列表行",
+      "fullName": "Block / Asset / AssetRow · 素材列表行"
+    },
+    {
+      "id": "q4eiN",
+      "layer": "Block",
+      "domain": "Asset",
+      "name": "AssetDetail · 选中素材详情栏",
+      "fullName": "Block / Asset / AssetDetail · 选中素材详情栏"
+    },
+    {
+      "id": "OHh2i",
+      "layer": "Block",
+      "domain": "Asset",
+      "name": "TagManager · 标签管理面板",
+      "fullName": "Block / Asset / TagManager · 标签管理面板"
+    },
+    {
+      "id": "zh8nk",
+      "layer": "Block",
+      "domain": "Asset",
+      "name": "InlineTagEditor · 卡片内联标签编辑",
+      "fullName": "Block / Asset / InlineTagEditor · 卡片内联标签编辑"
+    },
+    {
+      "id": "CwdCG",
+      "layer": "Block",
+      "domain": "Asset",
+      "name": "ScopeMenu · 资源范围切换菜单",
+      "fullName": "Block / Asset / ScopeMenu · 资源范围切换菜单"
+    },
+    {
+      "id": "TeUuy",
+      "layer": "Block",
+      "domain": "Asset",
+      "name": "TypeFilterMenu · 资产类型筛选菜单",
+      "fullName": "Block / Asset / TypeFilterMenu · 资产类型筛选菜单"
+    },
+    {
+      "id": "j1r4A",
+      "layer": "Block",
+      "domain": "Asset",
+      "name": "TagFilterMenu · 资产标签筛选菜单",
+      "fullName": "Block / Asset / TagFilterMenu · 资产标签筛选菜单"
+    },
+    {
+      "id": "CUSuY",
+      "layer": "Block",
+      "domain": "Asset",
+      "name": "CanvasAssetDock · 画布与资产面板",
+      "fullName": "Block / Asset / CanvasAssetDock · 画布与资产面板"
+    },
+    {
+      "id": "s8JuFZ",
+      "layer": "Block",
+      "domain": "Asset",
+      "name": "CategoryTree · 分类与主体目录",
+      "fullName": "Block / Asset / CategoryTree · 分类与主体目录"
+    },
+    {
+      "id": "K85fub",
+      "layer": "Block",
+      "domain": "Asset",
+      "name": "CompactAssetBrowser · 紧凑资产浏览栏",
+      "fullName": "Block / Asset / CompactAssetBrowser · 紧凑资产浏览栏"
+    },
+    {
+      "id": "j7FfuS",
+      "layer": "Block",
+      "domain": "Asset",
+      "name": "AssetDetailWorkspace · 素材详情工作区",
+      "fullName": "Block / Asset / AssetDetailWorkspace · 素材详情工作区"
+    },
+    {
+      "id": "L2tmx",
+      "layer": "Block",
+      "domain": "Asset",
+      "name": "PromptDetailCard · 提示词详情卡",
+      "fullName": "Block / Asset / PromptDetailCard · 提示词详情卡"
+    },
+    {
+      "id": "UueyU",
+      "layer": "Block",
+      "domain": "Asset",
+      "name": "AssetGrid · 六项网格",
+      "fullName": "Block / Asset / AssetGrid · 六项网格"
+    },
+    {
+      "id": "s7PZlK",
+      "layer": "Atom",
+      "domain": "Asset",
+      "name": "SelectionCheck · 多选勾选热区（44）",
+      "fullName": "Atom / Asset / SelectionCheck · 多选勾选热区（44）"
+    },
+    {
+      "id": "ijHrh",
+      "layer": "Block",
+      "domain": "Asset",
+      "name": "DeleteConfirm · 资产删除确认",
+      "fullName": "Block / Asset / DeleteConfirm · 资产删除确认"
+    },
+    {
+      "id": "AjVj5",
+      "layer": "Block",
+      "domain": "Asset",
+      "name": "SearchEmptyState · 搜索无结果空态",
+      "fullName": "Block / Asset / SearchEmptyState · 搜索无结果空态"
+    },
+    {
+      "id": "oeZK7",
+      "layer": "Block",
+      "domain": "Search",
+      "name": "ResultList · 全部搜索结果",
+      "fullName": "Block / Search / ResultList · 全部搜索结果"
+    },
+    {
+      "id": "MozLs",
+      "layer": "Block",
+      "domain": "Project",
+      "name": "FolderDirectory · 项目文件夹目录",
+      "fullName": "Block / Project / FolderDirectory · 项目文件夹目录"
+    },
+    {
+      "id": "Capdy",
+      "layer": "Block",
+      "domain": "Home",
+      "name": "CompactBody · 窄窗首页完整内容",
+      "fullName": "Block / Home / CompactBody · 窄窗首页完整内容"
+    },
+    {
+      "id": "xCIOt",
+      "layer": "Block",
+      "domain": "Project",
+      "name": "CompactBody · 窄窗项目库完整内容",
+      "fullName": "Block / Project / CompactBody · 窄窗项目库完整内容"
+    },
+    {
+      "id": "PxbYw",
+      "layer": "Block",
+      "domain": "Search",
+      "name": "MobileCategoryFilters · 手机搜索类型",
+      "fullName": "Block / Search / MobileCategoryFilters · 手机搜索类型"
+    },
+    {
+      "id": "comp_tstat_1",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "TaskStatusGroup / 统一任务九态徽章",
+      "fullName": "Atom / Common / TaskStatusGroup / 统一任务九态徽章"
+    },
+    {
+      "id": "K90Vg",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "AgentDispatchBudgetCard · 编排派发与预算门卡",
+      "fullName": "Block / Chat / AgentDispatchBudgetCard · 编排派发与预算门卡"
+    },
+    {
+      "id": "OOVDf",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "PlanApprovalCard · 任务计划与审批卡",
+      "fullName": "Block / Chat / PlanApprovalCard · 任务计划与审批卡"
+    },
+    {
+      "id": "g4S421",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "ApprovalActions · 审批操作按钮组",
+      "fullName": "Block / Chat / ApprovalActions · 审批操作按钮组"
+    },
+    {
+      "id": "tHtdj",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "InlinePlanEditor · 页内计划编辑器",
+      "fullName": "Block / Chat / InlinePlanEditor · 页内计划编辑器"
+    },
+    {
+      "id": "EaTKL",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "TaskRunDetail · 任务执行详情卡",
+      "fullName": "Block / Chat / TaskRunDetail · 任务执行详情卡"
+    },
+    {
+      "id": "ZxOBs",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "DataTransferApproval · 数据传输审批卡",
+      "fullName": "Block / Chat / DataTransferApproval · 数据传输审批卡"
+    },
+    {
+      "id": "l47wi9",
+      "layer": "Block",
+      "domain": "Chat",
+      "name": "AgentStepRow · Agent 执行阶段行",
+      "fullName": "Block / Chat / AgentStepRow · Agent 执行阶段行"
+    },
+    {
+      "id": "YOARo",
+      "layer": "Block",
+      "domain": "Task",
+      "name": "TaskNavigation · 完整态分类导航",
+      "fullName": "Block / Task / TaskNavigation · 完整态分类导航"
+    },
+    {
+      "id": "k9VIw",
+      "layer": "Block",
+      "domain": "Task",
+      "name": "TaskPopover · 任务小窗",
+      "fullName": "Block / Task / TaskPopover · 任务小窗"
+    },
+    {
+      "id": "Zbjui",
+      "layer": "Block",
+      "domain": "Task",
+      "name": "TaskDetail · 单个任务展开",
+      "fullName": "Block / Task / TaskDetail · 单个任务展开"
+    },
+    {
+      "id": "gt0uJ",
+      "layer": "Block",
+      "domain": "Task",
+      "name": "TaskResults · 当前任务图像",
+      "fullName": "Block / Task / TaskResults · 当前任务图像"
+    },
+    {
+      "id": "t9ub7t",
+      "layer": "Block",
+      "domain": "Task",
+      "name": "MobileListCard · 手机任务与历史卡",
+      "fullName": "Block / Task / MobileListCard · 手机任务与历史卡"
+    },
+    {
+      "id": "BnwUr",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "SettingsNav · 设置分组侧栏",
+      "fullName": "Block / Settings / SettingsNav · 设置分组侧栏"
+    },
+    {
+      "id": "drHgD",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "DefaultModelPicker · 默认模型选择器",
+      "fullName": "Block / Settings / DefaultModelPicker · 默认模型选择器"
+    },
+    {
+      "id": "SyzG7",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "MemoryPolicyCard · 记忆服务与范围卡",
+      "fullName": "Block / Settings / MemoryPolicyCard · 记忆服务与范围卡"
+    },
+    {
+      "id": "arKp0",
+      "layer": "Block",
+      "domain": "Memory",
+      "name": "CreateDialog · 新建记忆",
+      "fullName": "Block / Memory / CreateDialog · 新建记忆"
+    },
+    {
+      "id": "F0fMLS",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "MemoryScopeMenu · 记忆作用范围菜单",
+      "fullName": "Block / Settings / MemoryScopeMenu · 记忆作用范围菜单"
+    },
+    {
+      "id": "GCDqf",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "MobileSettingRow · 手机分组设置项 (64)",
+      "fullName": "Block / Settings / MobileSettingRow · 手机分组设置项 (64)"
+    },
+    {
+      "id": "nBXGc",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "ModelOptionRow · 模型候选行",
+      "fullName": "Block / Common / ModelOptionRow · 模型候选行"
+    },
+    {
+      "id": "kKk2I",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "GeneralPanel · 通用设置面板 (680w)",
+      "fullName": "Block / Settings / GeneralPanel · 通用设置面板 (680w)"
+    },
+    {
+      "id": "R87pE",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "AssistLink · 配置助手链接",
+      "fullName": "Block / Settings / AssistLink · 配置助手链接"
+    },
+    {
+      "id": "gpP98",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "ScopeTierBar · 通用设置生效范围",
+      "fullName": "Block / Settings / ScopeTierBar · 通用设置生效范围"
+    },
+    {
+      "id": "n6gXFS",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "ProfilePanel · 个人资料面板",
+      "fullName": "Block / Settings / ProfilePanel · 个人资料面板"
+    },
+    {
+      "id": "e2Zfw",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "UsageQuotaPanel · 套餐与用量面板",
+      "fullName": "Block / Settings / UsageQuotaPanel · 套餐与用量面板"
+    },
+    {
+      "id": "J3SeF",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "ShortcutsPanel · 快捷键管理面板",
+      "fullName": "Block / Settings / ShortcutsPanel · 快捷键管理面板"
+    },
+    {
+      "id": "KDVbq",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "ShortcutConflictAlert · 快捷键冲突提示",
+      "fullName": "Block / Settings / ShortcutConflictAlert · 快捷键冲突提示"
+    },
+    {
+      "id": "zfaxe",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "MemoryPanel · 记忆管理面板",
+      "fullName": "Block / Settings / MemoryPanel · 记忆管理面板"
+    },
+    {
+      "id": "I9rjj",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "ExtensionsMcpPanel · 扩展与 MCP 面板",
+      "fullName": "Block / Settings / ExtensionsMcpPanel · 扩展与 MCP 面板"
+    },
+    {
+      "id": "v26Qv",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "NetworkProxyPanel · 网络与代理面板",
+      "fullName": "Block / Settings / NetworkProxyPanel · 网络与代理面板"
+    },
+    {
+      "id": "BpAQr",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "ManualProxyForm · 手动代理配置表单",
+      "fullName": "Block / Settings / ManualProxyForm · 手动代理配置表单"
+    },
+    {
+      "id": "wbHh4",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "StorageBackupPanel · 数据与存储面板",
+      "fullName": "Block / Settings / StorageBackupPanel · 数据与存储面板"
+    },
+    {
+      "id": "g22cg0",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "SecurityPrivacyPanel · 安全与隐私面板",
+      "fullName": "Block / Settings / SecurityPrivacyPanel · 安全与隐私面板"
+    },
+    {
+      "id": "pQjSj",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "AppUpdatePanel · 软件更新面板",
+      "fullName": "Block / Settings / AppUpdatePanel · 软件更新面板"
+    },
+    {
+      "id": "T0onf",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "OpenSourceCredits · 开源致谢面板",
+      "fullName": "Block / Settings / OpenSourceCredits · 开源致谢面板"
+    },
+    {
+      "id": "qXGm9",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "CreditRow · 开源致谢条目",
+      "fullName": "Block / Settings / CreditRow · 开源致谢条目"
+    },
+    {
+      "id": "nYXv4",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "AssistComposer · 配置助手输入",
+      "fullName": "Block / Settings / AssistComposer · 配置助手输入"
+    },
+    {
+      "id": "RLd83",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "ConnectionMethodPicker · 选择接入方式",
+      "fullName": "Block / Settings / ConnectionMethodPicker · 选择接入方式"
+    },
+    {
+      "id": "ee2p7",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "AgentAccountStatus · 主 Agent 账号状态",
+      "fullName": "Block / Settings / AgentAccountStatus · 主 Agent 账号状态"
+    },
+    {
+      "id": "S0tP2",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "ConnectionsPanel · 连接与供应商空状态 (680w)",
+      "fullName": "Block / Settings / ConnectionsPanel · 连接与供应商空状态 (680w)"
+    },
+    {
+      "id": "MBCIS",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "AddService · 添加服务",
+      "fullName": "Block / Settings / AddService · 添加服务"
+    },
+    {
+      "id": "j9vkPy",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "StepApiConfig · API 密钥接入步骤",
+      "fullName": "Block / Settings / StepApiConfig · API 密钥接入步骤"
+    },
+    {
+      "id": "fLQih",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "StepLocalRuntime · 本地模型接入步骤",
+      "fullName": "Block / Settings / StepLocalRuntime · 本地模型接入步骤"
+    },
+    {
+      "id": "IjwHd",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "StepOAuthLogin · OAuth 账号接入步骤",
+      "fullName": "Block / Settings / StepOAuthLogin · OAuth 账号接入步骤"
+    },
+    {
+      "id": "xwfhh",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "ConnectedList · 连接与供应商",
+      "fullName": "Block / Settings / ConnectedList · 连接与供应商"
+    },
+    {
+      "id": "yHGkq",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "ConnectionDetail · 连接详情与模型开关",
+      "fullName": "Block / Settings / ConnectionDetail · 连接详情与模型开关"
+    },
+    {
+      "id": "XL1Gj",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "ProviderPresets · 服务商",
+      "fullName": "Block / Settings / ProviderPresets · 服务商"
+    },
+    {
+      "id": "yZAv0",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "EnabledModelsGroup · 已启用模型分组",
+      "fullName": "Block / Settings / EnabledModelsGroup · 已启用模型分组"
+    },
+    {
+      "id": "bIgHz",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "StepCliConfig · CLI 原生接入步骤",
+      "fullName": "Block / Settings / StepCliConfig · CLI 原生接入步骤"
+    },
+    {
+      "id": "s2Lmvj",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "ConnectionStatusBanner · 连接状态反馈条",
+      "fullName": "Block / Settings / ConnectionStatusBanner · 连接状态反馈条"
+    },
+    {
+      "id": "yGl97",
+      "layer": "Block",
+      "domain": "Settings",
+      "name": "MobileConnectionIntro · 手机首次连接 AI",
+      "fullName": "Block / Settings / MobileConnectionIntro · 手机首次连接 AI"
+    },
+    {
+      "id": "isFJI",
+      "layer": "Block",
+      "domain": "Extension",
+      "name": "SkillCard · 标准内容卡",
+      "fullName": "Block / Extension / SkillCard · 标准内容卡"
+    },
+    {
+      "id": "b24v9P",
+      "layer": "Block",
+      "domain": "Extension",
+      "name": "CompactSkillCard · 无装饰图标紧凑卡",
+      "fullName": "Block / Extension / CompactSkillCard · 无装饰图标紧凑卡"
+    },
+    {
+      "id": "ormWo",
+      "layer": "Block",
+      "domain": "Extension",
+      "name": "SkillDetail · 技能详情与添加",
+      "fullName": "Block / Extension / SkillDetail · 技能详情与添加"
+    },
+    {
+      "id": "BWhZT",
+      "layer": "Block",
+      "domain": "Extension",
+      "name": "FeaturedSkillCard · 精选技能卡",
+      "fullName": "Block / Extension / FeaturedSkillCard · 精选技能卡"
+    },
+    {
+      "id": "kMYAv",
+      "layer": "Block",
+      "domain": "Extension",
+      "name": "TemplateCard · 密度双档",
+      "fullName": "Block / Extension / TemplateCard · 密度双档"
+    },
+    {
+      "id": "O2e5Yw",
+      "layer": "Block",
+      "domain": "Extension",
+      "name": "TemplateCard · 宽卡",
+      "fullName": "Block / Extension / TemplateCard · 宽卡"
+    },
+    {
+      "id": "o6k4i",
+      "layer": "Block",
+      "domain": "Extension",
+      "name": "TemplateCard · 紧凑卡",
+      "fullName": "Block / Extension / TemplateCard · 紧凑卡"
+    },
+    {
+      "id": "X8uaGU",
+      "layer": "Block",
+      "domain": "Extension",
+      "name": "SkillsLibrary · 扩展与技能库 (1200w)",
+      "fullName": "Block / Extension / SkillsLibrary · 扩展与技能库 (1200w)"
+    },
+    {
+      "id": "H4bPse",
+      "layer": "Block",
+      "domain": "Extension",
+      "name": "SkillTemplates · 技能模板浏览",
+      "fullName": "Block / Extension / SkillTemplates · 技能模板浏览"
+    },
+    {
+      "id": "PCz3A",
+      "layer": "Block",
+      "domain": "Extension",
+      "name": "ConnectorsCatalog · 插件目录",
+      "fullName": "Block / Extension / ConnectorsCatalog · 插件目录"
+    },
+    {
+      "id": "Q5NpE",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button / 40 · 主操作反色 · 胶囊",
+      "fullName": "Atom / Common / Button / 40 · 主操作反色 · 胶囊"
+    },
+    {
+      "id": "arLXx",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button / 32 · 主操作反色 · 胶囊",
+      "fullName": "Atom / Common / Button / 32 · 主操作反色 · 胶囊"
+    },
+    {
+      "id": "quL5R",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button / 40 · 主操作反色 · 圆角",
+      "fullName": "Atom / Common / Button / 40 · 主操作反色 · 圆角"
+    },
+    {
+      "id": "R9Jozl",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button / 32 · 主操作反色 · 圆角",
+      "fullName": "Atom / Common / Button / 32 · 主操作反色 · 圆角"
+    },
+    {
+      "id": "l0aZLK",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button · 40 · 主操作禁用 · 胶囊",
+      "fullName": "Atom / Common / Button · 40 · 主操作禁用 · 胶囊"
+    },
+    {
+      "id": "wJe4s",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button / 40 · 中性 · 胶囊",
+      "fullName": "Atom / Common / Button / 40 · 中性 · 胶囊"
+    },
+    {
+      "id": "o0TCkt",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button / 32 · 中性 · 胶囊",
+      "fullName": "Atom / Common / Button / 32 · 中性 · 胶囊"
+    },
+    {
+      "id": "IQ2sd",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button / 40 · 中性 · 圆角",
+      "fullName": "Atom / Common / Button / 40 · 中性 · 圆角"
+    },
+    {
+      "id": "Y9tqW",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button / 32 · 中性 · 圆角",
+      "fullName": "Atom / Common / Button / 32 · 中性 · 圆角"
+    },
+    {
+      "id": "uc7qT",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button · 40 · 中性禁用 · 圆角",
+      "fullName": "Atom / Common / Button · 40 · 中性禁用 · 圆角"
+    },
+    {
+      "id": "AkZc4",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button · 32 · 中性禁用 · 胶囊",
+      "fullName": "Atom / Common / Button · 32 · 中性禁用 · 胶囊"
+    },
+    {
+      "id": "oU4ny",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button / 40 · 描边 · 胶囊",
+      "fullName": "Atom / Common / Button / 40 · 描边 · 胶囊"
+    },
+    {
+      "id": "Q46rrQ",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button / 32 · 描边 · 胶囊",
+      "fullName": "Atom / Common / Button / 32 · 描边 · 胶囊"
+    },
+    {
+      "id": "QmWMl",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button / 32 · 描边 · 圆角",
+      "fullName": "Atom / Common / Button / 32 · 描边 · 圆角"
+    },
+    {
+      "id": "c91Vfu",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button · 40 · 描边默认 · 圆角",
+      "fullName": "Atom / Common / Button · 40 · 描边默认 · 圆角"
+    },
+    {
+      "id": "PV2TB",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button / 40 · 无底 · 胶囊",
+      "fullName": "Atom / Common / Button / 40 · 无底 · 胶囊"
+    },
+    {
+      "id": "OHbc4",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button / 32 · 无底顶栏 · 左对齐",
+      "fullName": "Atom / Common / Button / 32 · 无底顶栏 · 左对齐"
+    },
+    {
+      "id": "hUW4H",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button / 32 · 无底紧凑 · 胶囊",
+      "fullName": "Atom / Common / Button / 32 · 无底紧凑 · 胶囊"
+    },
+    {
+      "id": "Ho5jx",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button · 32 · 无底默认 · 胶囊",
+      "fullName": "Atom / Common / Button · 32 · 无底默认 · 胶囊"
+    },
+    {
+      "id": "Kkjgz",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button · 40 · 无底默认 · 圆角",
+      "fullName": "Atom / Common / Button · 40 · 无底默认 · 圆角"
+    },
+    {
+      "id": "F5l9fb",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Button / 40 · 危险 · 胶囊",
+      "fullName": "Atom / Common / Button / 40 · 危险 · 胶囊"
+    },
+    {
+      "id": "gI9Eh",
+      "layer": "Atom",
+      "domain": "Mobile",
+      "name": "Button · 次要操作 (44)",
+      "fullName": "Atom / Mobile / Button · 次要操作 (44)"
+    },
+    {
+      "id": "Ayeju",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Tab / 32 · 页签 · 默认",
+      "fullName": "Atom / Common / Tab / 32 · 页签 · 默认"
+    },
+    {
+      "id": "iQUSy",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Tab / 32 · 页签 · 选中",
+      "fullName": "Atom / Common / Tab / 32 · 页签 · 选中"
+    },
+    {
+      "id": "UZL07",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "IconBtn / 32 · 无底 · 圆角",
+      "fullName": "Atom / Common / IconBtn / 32 · 无底 · 圆角"
+    },
+    {
+      "id": "HQvfy",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "IconBtn / 32 · 中性 · 圆角",
+      "fullName": "Atom / Common / IconBtn / 32 · 中性 · 圆角"
+    },
+    {
+      "id": "yQ88Z",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "IconBtn / 32 · 无底 · 圆形",
+      "fullName": "Atom / Common / IconBtn / 32 · 无底 · 圆形"
+    },
+    {
+      "id": "TXosn",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "IconBtn / 32 · 中性 · 圆形",
+      "fullName": "Atom / Common / IconBtn / 32 · 中性 · 圆形"
+    },
+    {
+      "id": "BkQIh",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "IconBtn / 32 · 描边 · 圆形",
+      "fullName": "Atom / Common / IconBtn / 32 · 描边 · 圆形"
+    },
+    {
+      "id": "USzeg",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "IconBtn / 44 · 无底 · 圆角",
+      "fullName": "Atom / Common / IconBtn / 44 · 无底 · 圆角"
+    },
+    {
+      "id": "Y5quhK",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "IconBtn / 44 · 描边 · 圆形",
+      "fullName": "Atom / Common / IconBtn / 44 · 描边 · 圆形"
+    },
+    {
+      "id": "yywSl",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "IconBtn / 44 · 反色主发送 · 圆形",
+      "fullName": "Atom / Common / IconBtn / 44 · 反色主发送 · 圆形"
+    },
+    {
+      "id": "SB2X0",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "IconBtn / 44 · 无底 · 圆形(Ref)",
+      "fullName": "Atom / Common / IconBtn / 44 · 无底 · 圆形(Ref)"
+    },
+    {
+      "id": "J5pii",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "IconBtn / 32 · 中性 · 禁用",
+      "fullName": "Atom / Common / IconBtn / 32 · 中性 · 禁用"
+    },
+    {
+      "id": "Xe9Cv",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "IconBtn / 32 · 态·悬停",
+      "fullName": "Atom / Common / IconBtn / 32 · 态·悬停"
+    },
+    {
+      "id": "P46Zs",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "IconBtn / 32 · 态·按下",
+      "fullName": "Atom / Common / IconBtn / 32 · 态·按下"
+    },
+    {
+      "id": "sN7e3",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "IconBtn / 32 · 态·焦点",
+      "fullName": "Atom / Common / IconBtn / 32 · 态·焦点"
+    },
+    {
+      "id": "LKYWi",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "IconBtn / 32 · 态·禁用",
+      "fullName": "Atom / Common / IconBtn / 32 · 态·禁用"
+    },
+    {
+      "id": "Dq8o5",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "IconBtn / 44 · 态·触控命中",
+      "fullName": "Atom / Common / IconBtn / 44 · 态·触控命中"
+    },
+    {
+      "id": "y2MNiL",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Input / 40 · 单行输入",
+      "fullName": "Atom / Common / Input / 40 · 单行输入"
+    },
+    {
+      "id": "F4kNp",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "SearchBar / 32 · 默认",
+      "fullName": "Atom / Common / SearchBar / 32 · 默认"
+    },
+    {
+      "id": "O4QUN",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Select / 32 · 下拉触发器",
+      "fullName": "Atom / Common / Select / 32 · 下拉触发器"
+    },
+    {
+      "id": "KI3i7",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Select / 40 · 模型选择器",
+      "fullName": "Atom / Common / Select / 40 · 模型选择器"
+    },
+    {
+      "id": "i6LC2",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Select / 40 · 下拉触发器",
+      "fullName": "Atom / Common / Select / 40 · 下拉触发器"
+    },
+    {
+      "id": "iFfQf",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Input · 32 · 已填写",
+      "fullName": "Atom / Common / Input · 32 · 已填写"
+    },
+    {
+      "id": "IKypk",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "SearchBar · 40 · 默认",
+      "fullName": "Atom / Common / SearchBar · 40 · 默认"
+    },
+    {
+      "id": "BgkKt",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "SelectField · 40 · 圆角",
+      "fullName": "Atom / Common / SelectField · 40 · 圆角"
+    },
+    {
+      "id": "fdYxn",
+      "layer": "Atom",
+      "domain": "Settings",
+      "name": "SecretField · 40 · 密钥显隐",
+      "fullName": "Atom / Settings / SecretField · 40 · 密钥显隐"
+    },
+    {
+      "id": "T2uhZ",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Textarea / 96 · 多行输入",
+      "fullName": "Atom / Common / Textarea / 96 · 多行输入"
+    },
+    {
+      "id": "RqM76",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Switch / 标准开关",
+      "fullName": "Atom / Common / Switch / 标准开关"
+    },
+    {
+      "id": "VzDdI",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Switch / 44 · 触控开",
+      "fullName": "Atom / Common / Switch / 44 · 触控开"
+    },
+    {
+      "id": "B56ewd",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Switch / 44 · 触控关",
+      "fullName": "Atom / Common / Switch / 44 · 触控关"
+    },
+    {
+      "id": "VK5ql",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Switch · 桌面关闭",
+      "fullName": "Atom / Common / Switch · 桌面关闭"
+    },
+    {
+      "id": "AvpJ7",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "MenuItem / 40 · 图文菜单项",
+      "fullName": "Atom / Common / MenuItem / 40 · 图文菜单项"
+    },
+    {
+      "id": "jh9iU",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "StatusTag / 默认",
+      "fullName": "Atom / Common / StatusTag / 默认"
+    },
+    {
+      "id": "YAxVA",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "StatusSummary / 双行摘要",
+      "fullName": "Atom / Common / StatusSummary / 双行摘要"
+    },
+    {
+      "id": "z9RB4A",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "TaskBadge / 任务与保存入口",
+      "fullName": "Atom / Common / TaskBadge / 任务与保存入口"
+    },
+    {
+      "id": "x0DH3s",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "RefChip / 参考引用触发",
+      "fullName": "Atom / Common / RefChip / 参考引用触发"
+    },
+    {
+      "id": "m6NLi",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "RefGlyph / @ · 12px",
+      "fullName": "Atom / Common / RefGlyph / @ · 12px"
+    },
+    {
+      "id": "FaE9i",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "RefGlyph / @ · 14px",
+      "fullName": "Atom / Common / RefGlyph / @ · 14px"
+    },
+    {
+      "id": "Fgrwf",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "RefBase / 引用圆形底板",
+      "fullName": "Atom / Common / RefBase / 引用圆形底板"
+    },
+    {
+      "id": "Sd6IQ",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "StatusSummary · 部分完成",
+      "fullName": "Atom / Common / StatusSummary · 部分完成"
+    },
+    {
+      "id": "p3Cyc",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "StatusSummary · 待处理",
+      "fullName": "Atom / Common / StatusSummary · 待处理"
+    },
+    {
+      "id": "n3aiTS",
+      "layer": "Atom",
+      "domain": "Mobile",
+      "name": "MenuItem · 44 · 触控默认",
+      "fullName": "Atom / Mobile / MenuItem · 44 · 触控默认"
+    },
+    {
+      "id": "g30KZ",
+      "layer": "Atom",
+      "domain": "Mobile",
+      "name": "MenuItem · 44 · 触控危险",
+      "fullName": "Atom / Mobile / MenuItem · 44 · 触控危险"
+    },
+    {
+      "id": "MRnAs",
+      "layer": "Atom",
+      "domain": "Asset",
+      "name": "KeywordTag · 关键词标签 (24)",
+      "fullName": "Atom / Asset / KeywordTag · 关键词标签 (24)"
+    },
+    {
+      "id": "cLtU2",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "OptionBtn · 选项按钮轻量 (40)",
+      "fullName": "Atom / Common / OptionBtn · 选项按钮轻量 (40)"
+    },
+    {
+      "id": "gwSuD",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "OptionBtn · 选项按钮 (40)",
+      "fullName": "Atom / Common / OptionBtn · 选项按钮 (40)"
+    },
+    {
+      "id": "iUxK0",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "MenuItem · 40 · 危险操作",
+      "fullName": "Atom / Common / MenuItem · 40 · 危险操作"
+    },
+    {
+      "id": "enl2a",
+      "layer": "Atom",
+      "domain": "Common",
+      "name": "Keycap · 快捷键键帽 (16)",
+      "fullName": "Atom / Common / Keycap · 快捷键键帽 (16)"
+    },
+    {
+      "id": "bxry6",
+      "layer": "Shell",
+      "domain": "Desktop",
+      "name": "TopBar · 桌面应用顶栏 (1440×52)",
+      "fullName": "Shell / Desktop / TopBar · 桌面应用顶栏 (1440×52)"
+    },
+    {
+      "id": "EHtjP",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "AppMenu · 顶栏应用菜单",
+      "fullName": "Block / Common / AppMenu · 顶栏应用菜单"
+    },
+    {
+      "id": "Gm4ZJ",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "AppMenuFile · 文件菜单组",
+      "fullName": "Block / Common / AppMenuFile · 文件菜单组"
+    },
+    {
+      "id": "XpHST",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "AppMenuItem · 菜单操作项",
+      "fullName": "Block / Common / AppMenuItem · 菜单操作项"
+    },
+    {
+      "id": "Y6wKP",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "AppMenuEdit · 编辑菜单组",
+      "fullName": "Block / Common / AppMenuEdit · 编辑菜单组"
+    },
+    {
+      "id": "kUOfY",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "AppMenuWindow · 窗口菜单组",
+      "fullName": "Block / Common / AppMenuWindow · 窗口菜单组"
+    },
+    {
+      "id": "c8rqhw",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "AppMenuHelp · 帮助菜单组",
+      "fullName": "Block / Common / AppMenuHelp · 帮助菜单组"
+    },
+    {
+      "id": "Lk9QN",
+      "layer": "Shell",
+      "domain": "Common",
+      "name": "CompactNav · 窄屏共享底部导航（64）",
+      "fullName": "Shell / Common / CompactNav · 窄屏共享底部导航（64）"
+    },
+    {
+      "id": "x4PpLL",
+      "layer": "Shell",
+      "domain": "Desktop",
+      "name": "SidebarCollapsed · 收起侧栏 (72w)",
+      "fullName": "Shell / Desktop / SidebarCollapsed · 收起侧栏 (72w)"
+    },
+    {
+      "id": "vSREV",
+      "layer": "Shell",
+      "domain": "Web",
+      "name": "Sidebar · 网页侧栏（同桌面72w）",
+      "fullName": "Shell / Web / Sidebar · 网页侧栏（同桌面72w）"
+    },
+    {
+      "id": "k0DyO",
+      "layer": "Shell",
+      "domain": "Desktop",
+      "name": "SidebarExpanded · 展开侧栏 (292w)",
+      "fullName": "Shell / Desktop / SidebarExpanded · 展开侧栏 (292w)"
+    },
+    {
+      "id": "HYmm4",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "SidebarBrandBar · 品牌与收起栏",
+      "fullName": "Block / Common / SidebarBrandBar · 品牌与收起栏"
+    },
+    {
+      "id": "opoKL",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "PrimaryNav · 主导航列表",
+      "fullName": "Block / Common / PrimaryNav · 主导航列表"
+    },
+    {
+      "id": "dKNG9",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "SidebarFooter · 侧栏底部入口",
+      "fullName": "Block / Common / SidebarFooter · 侧栏底部入口"
+    },
+    {
+      "id": "qJ119",
+      "layer": "Block",
+      "domain": "Project",
+      "name": "SidebarProjects · 侧栏项目目录",
+      "fullName": "Block / Project / SidebarProjects · 侧栏项目目录"
+    },
+    {
+      "id": "BaKkj",
+      "layer": "Block",
+      "domain": "Project",
+      "name": "ProjectRow · 项目列表行 (44)",
+      "fullName": "Block / Project / ProjectRow · 项目列表行 (44)"
+    },
+    {
+      "id": "X4sMGS",
+      "layer": "Block",
+      "domain": "Project",
+      "name": "ProjectActionMenu · 项目操作菜单",
+      "fullName": "Block / Project / ProjectActionMenu · 项目操作菜单"
+    },
+    {
+      "id": "Zxx9F",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "OfflineLocalBanner · 离线与本机伴随降级条",
+      "fullName": "Block / Common / OfflineLocalBanner · 离线与本机伴随降级条"
+    },
+    {
+      "id": "yMv6D",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "LoadingSkeletonCard · 统一生成加载骨架卡",
+      "fullName": "Block / Common / LoadingSkeletonCard · 统一生成加载骨架卡"
+    },
+    {
+      "id": "HA246",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "Toast · 统一反馈",
+      "fullName": "Block / Common / Toast · 统一反馈"
+    },
+    {
+      "id": "NhDTC",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "Alert · 统一反馈",
+      "fullName": "Block / Common / Alert · 统一反馈"
+    },
+    {
+      "id": "QHHJR",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "Popconfirm · 统一反馈",
+      "fullName": "Block / Common / Popconfirm · 统一反馈"
+    },
+    {
+      "id": "HMrUC",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "Modal · 统一反馈",
+      "fullName": "Block / Common / Modal · 统一反馈"
+    },
+    {
+      "id": "CWxAY",
+      "layer": "Block",
+      "domain": "Common",
+      "name": "Tooltip · 统一反馈",
+      "fullName": "Block / Common / Tooltip · 统一反馈"
+    }
+  ],
+  "featureAnchors": [
+    {
+      "feature": "FEAT-001",
+      "entries": [
+        {
+          "row": "WzwHM",
+          "design": "03 母版：图片节点卡 [PwdAj]；多节点连线 [Vlujp]；底部工具栏 [FpWkg]；缩放栏 [fyLo3]；工具选择 [u1v3jd]；添加节点 [AJPbt]；文件卡 [tbZIJ] 与状态 [xKrgi]；画布输入 652 / 358 [cmpf_1 / cmpf_2h]；共用上传 [BRgoG]。",
+          "nodes": [
+            {
+              "id": "PwdAj",
+              "board": "03"
+            },
+            {
+              "id": "Vlujp",
+              "board": "03"
+            },
+            {
+              "id": "FpWkg",
+              "board": "03"
+            },
+            {
+              "id": "fyLo3",
+              "board": "03"
+            },
+            {
+              "id": "u1v3jd",
+              "board": "03"
+            },
+            {
+              "id": "AJPbt",
+              "board": "03"
+            },
+            {
+              "id": "tbZIJ",
+              "board": "03"
+            },
+            {
+              "id": "xKrgi",
+              "board": "03"
+            },
+            {
+              "id": "cmpf_1",
+              "board": "03"
+            },
+            {
+              "id": "cmpf_2h",
+              "board": "03"
+            },
+            {
+              "id": "BRgoG",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "zUkxs",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]；创作工作台（多节点连线） [RaSpm]；窄窗完整画布 [ZhsU5]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            },
+            {
+              "id": "RaSpm",
+              "board": "04"
+            },
+            {
+              "id": "ZhsU5",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "TWzHZ",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]；文件上传、重试与移除 [R9TARV]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            },
+            {
+              "id": "R9TARV",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-002",
+      "entries": [
+        {
+          "row": "Fcjz8",
+          "design": "03 母版：图片节点卡 [PwdAj]；通用模型参数面板 [d5Zfq]；画布生成模型选择器 [QtvQf]",
+          "nodes": [
+            {
+              "id": "PwdAj",
+              "board": "03"
+            },
+            {
+              "id": "d5Zfq",
+              "board": "03"
+            },
+            {
+              "id": "QtvQf",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "k0b53A",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "Ukv2P",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-003",
+      "entries": [
+        {
+          "row": "k05Afh",
+          "design": "03 母版：15 档画幅比例组 [YMJGv / neo6o]；按卡片类型筛选模型 [QtvQf / cXtLT]；媒体参数及独立数量 [hxcNO]；手机参数 [kZl7O]。",
+          "nodes": [
+            {
+              "id": "YMJGv",
+              "board": "03"
+            },
+            {
+              "id": "neo6o",
+              "board": "03"
+            },
+            {
+              "id": "QtvQf",
+              "board": "03"
+            },
+            {
+              "id": "cXtLT",
+              "board": "03"
+            },
+            {
+              "id": "hxcNO",
+              "board": "03"
+            },
+            {
+              "id": "kZl7O",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "EAqsz",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "kdQl0",
+          "design": "05 UI交互：参数面板上展 [VaSuh]；模型和数量上展 [o60LX]；输入状态 [wMlgN]。",
+          "nodes": [
+            {
+              "id": "VaSuh",
+              "board": "05"
+            },
+            {
+              "id": "o60LX",
+              "board": "05"
+            },
+            {
+              "id": "wMlgN",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-004",
+      "entries": [
+        {
+          "row": "QHVrh",
+          "design": "03 母版：ComfyUI 原生界面入口 [La2AB]",
+          "nodes": [
+            {
+              "id": "La2AB",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "ftKet",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "Udj8b",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-005",
+      "entries": [
+        {
+          "row": "mZkUn",
+          "design": "03 母版：ComfyUI 原生界面入口 [La2AB]",
+          "nodes": [
+            {
+              "id": "La2AB",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "fDAQG",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "g7ynTB",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-006",
+      "entries": [
+        {
+          "row": "PMkIB",
+          "design": "03 母版：视频节点卡 [ZrUy7]；视频选中悬浮栏 [lvNhX]",
+          "nodes": [
+            {
+              "id": "ZrUy7",
+              "board": "03"
+            },
+            {
+              "id": "lvNhX",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "NAMpU",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "K4Kagx",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-007",
+      "entries": [
+        {
+          "row": "i2pS3",
+          "design": "03 母版：音频节点卡 [QBdP4]；音频选中悬浮栏 [KALHg]",
+          "nodes": [
+            {
+              "id": "QBdP4",
+              "board": "03"
+            },
+            {
+              "id": "KALHg",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "T9BetO",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "qT6uK",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-008",
+      "entries": [
+        {
+          "row": "ROPyY",
+          "design": "03 母版：文本创作节点卡 [xbkrQ]",
+          "nodes": [
+            {
+              "id": "xbkrQ",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "a6TVtf",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "g8UBu",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-043",
+      "entries": [
+        {
+          "row": "M9fJhX",
+          "design": "03 母版：节点右键菜单 [e65Ho]；画布空白右键菜单 [m8ksnP]；自定义悬浮栏 [WPQ1I]；图片、视频、音频更多菜单 [vrZfK / TvV8I / eIBMj]。",
+          "nodes": [
+            {
+              "id": "e65Ho",
+              "board": "03"
+            },
+            {
+              "id": "m8ksnP",
+              "board": "03"
+            },
+            {
+              "id": "WPQ1I",
+              "board": "03"
+            },
+            {
+              "id": "vrZfK",
+              "board": "03"
+            },
+            {
+              "id": "TvV8I",
+              "board": "03"
+            },
+            {
+              "id": "eIBMj",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "F1APu",
+          "design": "04 页面/状态：创作工作台（多节点连线） [RaSpm]；创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "RaSpm",
+              "board": "04"
+            },
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "w4GqP8",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-044",
+      "entries": [
+        {
+          "row": "Fkwkn",
+          "design": "03 母版：漫剧分镜工作流卡 [z3PRDO]",
+          "nodes": [
+            {
+              "id": "z3PRDO",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "ByBZQ",
+          "design": "04 页面/状态：创作工作台（多节点连线） [RaSpm]",
+          "nodes": [
+            {
+              "id": "RaSpm",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "v8OUq",
+          "design": "05 UI交互：画布选择、工具栏、查看与编辑 [q7iTs]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-045",
+      "entries": [
+        {
+          "row": "Av7Zq",
+          "design": "03 母版：图像反推提示词面板 [KZjuE]",
+          "nodes": [
+            {
+              "id": "KZjuE",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "BOM8G",
+          "design": "04 页面/状态：创作工作台（画布 + 协同对话） [H4PEvk]",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "YpbPQ",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-046",
+      "entries": [
+        {
+          "row": "A00kTS",
+          "design": "03 母版：图像反推提示词面板 [KZjuE]",
+          "nodes": [
+            {
+              "id": "KZjuE",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "YQO5n",
+          "design": "04 页面/状态：—（本项暂无专属锚点）",
+          "nodes": []
+        },
+        {
+          "row": "EUUUx",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-035",
+      "entries": [
+        {
+          "row": "M50iWf",
+          "design": "03 母版：局部重绘选区栏 [u6sUYy]；手机编辑工具六项 [ucjWp]；局部重绘蒙版原位状态母版 [Z9iRgt]。",
+          "nodes": [
+            {
+              "id": "u6sUYy",
+              "board": "03"
+            },
+            {
+              "id": "ucjWp",
+              "board": "03"
+            },
+            {
+              "id": "Z9iRgt",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "kuxle",
+          "design": "04 页面/状态：手机图片编辑 [YRto8]",
+          "nodes": [
+            {
+              "id": "YRto8",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "NSQH7",
+          "design": "05 UI交互：画布查看与编辑 [q7iTs]；图片原位编辑 [kRUeR]；局部重绘蒙版 [mql4D]",
+          "nodes": [
+            {
+              "id": "q7iTs",
+              "board": "05"
+            },
+            {
+              "id": "kRUeR",
+              "board": "05"
+            },
+            {
+              "id": "mql4D",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-036",
+      "entries": [
+        {
+          "row": "i5CvT7",
+          "design": "03 母版：图片编辑查看工具栏 [i12ABy]；生成结果条 [U0NVUO]。双图对比状态见05；原位对比、灯箱与对比选择器母版 [c77VI / PTZpR / F9jIt5]。",
+          "nodes": [
+            {
+              "id": "i12ABy",
+              "board": "03"
+            },
+            {
+              "id": "U0NVUO",
+              "board": "03"
+            },
+            {
+              "id": "c77VI",
+              "board": "03"
+            },
+            {
+              "id": "PTZpR",
+              "board": "03"
+            },
+            {
+              "id": "F9jIt5",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "EL1lm",
+          "design": "04 页面/状态：默认工作台 [H4PEvk]；手机图片编辑 [YRto8]。桌面原位对比见05。",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            },
+            {
+              "id": "YRto8",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "MebsZ",
+          "design": "05 UI交互：原位对比 [A2iObz]；灯箱内的对比图片选择器 [U3tTed]；原位编辑整页状态 [kRUeR]。",
+          "nodes": [
+            {
+              "id": "A2iObz",
+              "board": "05"
+            },
+            {
+              "id": "U3tTed",
+              "board": "05"
+            },
+            {
+              "id": "kRUeR",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-040",
+      "entries": [
+        {
+          "row": "cUkMs",
+          "design": "03 母版：扩图比例与填充栏 [comp_outpaint_1i]；图片编辑查看工具栏 [i12ABy]；扩图原位状态母版 [WvINu]。",
+          "nodes": [
+            {
+              "id": "comp_outpaint_1i",
+              "board": "03"
+            },
+            {
+              "id": "i12ABy",
+              "board": "03"
+            },
+            {
+              "id": "WvINu",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "g6LNfu",
+          "design": "04 页面/状态：默认工作台 [H4PEvk]；手机图片编辑 [YRto8]。",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            },
+            {
+              "id": "YRto8",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "rPt7a",
+          "design": "05 UI交互：原位扩图 [VqFq9]；原位编辑整页状态 [kRUeR]。",
+          "nodes": [
+            {
+              "id": "VqFq9",
+              "board": "05"
+            },
+            {
+              "id": "kRUeR",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-041",
+      "entries": [
+        {
+          "row": "dwSOr",
+          "design": "03 母版：图片选中悬浮栏 [Hmgum]；图片编辑查看工具栏 [i12ABy]；高清修复原位状态母版 [G8Ukj]。",
+          "nodes": [
+            {
+              "id": "Hmgum",
+              "board": "03"
+            },
+            {
+              "id": "i12ABy",
+              "board": "03"
+            },
+            {
+              "id": "G8Ukj",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "liEio",
+          "design": "04 页面/状态：默认工作台 [H4PEvk]；手机图片编辑 [YRto8]。",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            },
+            {
+              "id": "YRto8",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "VpDwD",
+          "design": "05 UI交互：原位高清修复 [D7VVn]；原位编辑整页状态 [kRUeR]。",
+          "nodes": [
+            {
+              "id": "D7VVn",
+              "board": "05"
+            },
+            {
+              "id": "kRUeR",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-042",
+      "entries": [
+        {
+          "row": "C49i0",
+          "design": "03 母版：图片工具入口 [MQNsV]；图片编辑查看工具栏 [i12ABy]。专属拆分状态见05；图层拆分原位状态母版 [pQUeT]。",
+          "nodes": [
+            {
+              "id": "MQNsV",
+              "board": "03"
+            },
+            {
+              "id": "i12ABy",
+              "board": "03"
+            },
+            {
+              "id": "pQUeT",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "Fx9zQ",
+          "design": "04 页面/状态：默认工作台 [H4PEvk]；手机图片编辑 [YRto8]。",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            },
+            {
+              "id": "YRto8",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "vayqT",
+          "design": "05 UI交互：原位图层拆分 [evpcX]；原位编辑整页状态 [kRUeR]。",
+          "nodes": [
+            {
+              "id": "evpcX",
+              "board": "05"
+            },
+            {
+              "id": "kRUeR",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-009",
+      "entries": [
+        {
+          "row": "D7pmev",
+          "design": "03 母版：工作台协同对话 [C5yCOp]；首页首屏、单行输入与侧栏对话 [cmpf_5d / K6PXB / oND4o]；Agent 可调用模型与技能 [dGaf6]。",
+          "nodes": [
+            {
+              "id": "C5yCOp",
+              "board": "03"
+            },
+            {
+              "id": "cmpf_5d",
+              "board": "03"
+            },
+            {
+              "id": "K6PXB",
+              "board": "03"
+            },
+            {
+              "id": "oND4o",
+              "board": "03"
+            },
+            {
+              "id": "dGaf6",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "jZADA",
+          "design": "04 页面/状态：桌面首页对话输入 [BdD4P]；同源新对话：电脑窄窗与手机 [p3CB8C / U2TkpG]。",
+          "nodes": [
+            {
+              "id": "BdD4P",
+              "board": "04"
+            },
+            {
+              "id": "p3CB8C",
+              "board": "04"
+            },
+            {
+              "id": "U2TkpG",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "PVq3n",
+          "design": "05 UI交互：输入、引用与草稿反馈 [hyD6b]；首页上滑后桌面和窄窗单行输入 [J09wMg / q07GZo]；自动／询问 [Oil3h]；上传、模型与技能上展 [I29Hz]。",
+          "nodes": [
+            {
+              "id": "hyD6b",
+              "board": "05"
+            },
+            {
+              "id": "J09wMg",
+              "board": "05"
+            },
+            {
+              "id": "q07GZo",
+              "board": "05"
+            },
+            {
+              "id": "Oil3h",
+              "board": "05"
+            },
+            {
+              "id": "I29Hz",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-010",
+      "entries": [
+        {
+          "row": "eqmXn",
+          "design": "03 母版：语音转写草稿条 [dnGcb]；侧栏对话输入 [oND4o]。",
+          "nodes": [
+            {
+              "id": "dnGcb",
+              "board": "03"
+            },
+            {
+              "id": "oND4o",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "J843x",
+          "design": "04 页面/状态：电脑窄窗与手机共用新对话 [p3CB8C / U2TkpG]。",
+          "nodes": [
+            {
+              "id": "p3CB8C",
+              "board": "04"
+            },
+            {
+              "id": "U2TkpG",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "PLPlq",
+          "design": "05 UI交互：录音、转写与取消 [N806hR]；发送与模式切换 [b7H2d6]。同一个按钮的录音中与草稿可发送状态见 03 [dGaf6]。",
+          "nodes": [
+            {
+              "id": "N806hR",
+              "board": "05"
+            },
+            {
+              "id": "b7H2d6",
+              "board": "05"
+            },
+            {
+              "id": "dGaf6",
+              "board": "03"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-027",
+      "entries": [
+        {
+          "row": "k6KH5",
+          "design": "03 母版：Astra 视觉调研助手卡 [amdIY]",
+          "nodes": [
+            {
+              "id": "amdIY",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "PiauN",
+          "design": "04 页面/状态：—（本项暂无专属锚点）",
+          "nodes": []
+        },
+        {
+          "row": "P4UZy",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-015",
+      "entries": [
+        {
+          "row": "H6ohj2",
+          "design": "03 母版：侧栏项目目录 [qJ119]；项目操作菜单 [X4sMGS]；同层级目录视口 [L827J]；整页与手机共用的项目目录母版 [MozLs]；窄窗项目正文 [xCIOt]。",
+          "nodes": [
+            {
+              "id": "qJ119",
+              "board": "03"
+            },
+            {
+              "id": "X4sMGS",
+              "board": "03"
+            },
+            {
+              "id": "L827J",
+              "board": "03"
+            },
+            {
+              "id": "MozLs",
+              "board": "03"
+            },
+            {
+              "id": "xCIOt",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "mEOtj",
+          "design": "04 页面/状态：桌面项目库 [pOZYF]；网页窄窗项目库 [Qr9wD]；手机项目列表 [Jy3B7]；手机项目详情 [F0dHRm]；项目文件夹目录原位实例 [wbC9Z]。",
+          "nodes": [
+            {
+              "id": "pOZYF",
+              "board": "04"
+            },
+            {
+              "id": "Qr9wD",
+              "board": "04"
+            },
+            {
+              "id": "Jy3B7",
+              "board": "04"
+            },
+            {
+              "id": "F0dHRm",
+              "board": "04"
+            },
+            {
+              "id": "wbC9Z",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "WeI99",
+          "design": "05 UI交互：项目库统一导入菜单 [jCNji / KP8QG]；项目与素材操作状态 [WxhiN]",
+          "nodes": [
+            {
+              "id": "jCNji",
+              "board": "05"
+            },
+            {
+              "id": "KP8QG",
+              "board": "05"
+            },
+            {
+              "id": "WxhiN",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-014",
+      "entries": [
+        {
+          "row": "B3M9Y",
+          "design": "03 母版：停靠与可移动面板对照 [pr_66]；共用资产面板 [CUSuY]；可移动承载 [j7FfuS]；分类目录 [s8JuFZ]；单项详情 [q4eiN]。",
+          "nodes": [
+            {
+              "id": "pr_66",
+              "board": "03"
+            },
+            {
+              "id": "CUSuY",
+              "board": "03"
+            },
+            {
+              "id": "j7FfuS",
+              "board": "03"
+            },
+            {
+              "id": "s8JuFZ",
+              "board": "03"
+            },
+            {
+              "id": "q4eiN",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "M9MSw",
+          "design": "04 页面/状态：可移动资产面板 [GAWUg]；工作台右侧停靠 [v0mRrz]；独立手机素材库 [ND884]。",
+          "nodes": [
+            {
+              "id": "GAWUg",
+              "board": "04"
+            },
+            {
+              "id": "v0mRrz",
+              "board": "04"
+            },
+            {
+              "id": "ND884",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "Ocs6M",
+          "design": "05 UI交互：切换面板位置、共享浏览状态与面板内操作 [YLk7X]。",
+          "nodes": [
+            {
+              "id": "YLk7X",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-029",
+      "entries": [
+        {
+          "row": "UevJu",
+          "design": "03 母版：提示词详情卡 [L2tmx]",
+          "nodes": [
+            {
+              "id": "L2tmx",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "KqlO1",
+          "design": "04 页面/状态：手机创作库 [pkqQ5]；素材与资产管理 [GAWUg]",
+          "nodes": [
+            {
+              "id": "pkqQ5",
+              "board": "04"
+            },
+            {
+              "id": "GAWUg",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "O7dMK",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-039",
+      "entries": [
+        {
+          "row": "GdKQJ",
+          "design": "03 母版：标签管理面板 [OHh2i]；卡片内联标签编辑 [zh8nk]；资产标签筛选菜单 [j1r4A]",
+          "nodes": [
+            {
+              "id": "OHh2i",
+              "board": "03"
+            },
+            {
+              "id": "zh8nk",
+              "board": "03"
+            },
+            {
+              "id": "j1r4A",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "tf34p",
+          "design": "04 页面/状态：素材与资产管理 [GAWUg]；手机素材库 [ND884]",
+          "nodes": [
+            {
+              "id": "GAWUg",
+              "board": "04"
+            },
+            {
+              "id": "ND884",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "wG2xo",
+          "design": "05 UI交互：资产选择与删除UI状态 [YLk7X]",
+          "nodes": [
+            {
+              "id": "YLk7X",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "SEARCH",
+      "entries": [
+        {
+          "row": "h6s7G",
+          "design": "03 母版：完整搜索结果列表 [oeZK7]；搜索无结果空态 [AjVj5]；手机搜索共用类型筛选 [PxbYw]。",
+          "nodes": [
+            {
+              "id": "oeZK7",
+              "board": "03"
+            },
+            {
+              "id": "AjVj5",
+              "board": "03"
+            },
+            {
+              "id": "PxbYw",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "RyF50",
+          "design": "04 页面/状态：搜索完整结果 [T678y]；手机搜索 [hj2Qz]",
+          "nodes": [
+            {
+              "id": "T678y",
+              "board": "04"
+            },
+            {
+              "id": "hj2Qz",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "szviE",
+          "design": "05 UI交互：桌面搜索浮层与对话并排 [tIfdJ]；打开、筛选和关闭在同一工作台对照；手机有结果与无匹配 [sM34t]。",
+          "nodes": [
+            {
+              "id": "tIfdJ",
+              "board": "05"
+            },
+            {
+              "id": "sM34t",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-016",
+      "entries": [
+        {
+          "row": "WuYtr",
+          "design": "03 母版：任务计划与审批卡 [OOVDf]；任务卡片小窗 [k9VIw]；单个任务展开 [Zbjui]；当前任务图像 [gt0uJ]；手机任务与历史卡 [t9ub7t]。",
+          "nodes": [
+            {
+              "id": "OOVDf",
+              "board": "03"
+            },
+            {
+              "id": "k9VIw",
+              "board": "03"
+            },
+            {
+              "id": "Zbjui",
+              "board": "03"
+            },
+            {
+              "id": "gt0uJ",
+              "board": "03"
+            },
+            {
+              "id": "t9ub7t",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "ZeTsz",
+          "design": "04 页面/状态：任务按钮打开卡片小窗 [j1zGwg]；点击卡片展开单个任务（对话常驻） [plYPI]；手机任务队列 [zzw31]。",
+          "nodes": [
+            {
+              "id": "j1zGwg",
+              "board": "04"
+            },
+            {
+              "id": "plYPI",
+              "board": "04"
+            },
+            {
+              "id": "zzw31",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "PpGUT",
+          "design": "05 UI交互：任务按钮→卡片小窗→单任务展开的两态对照 [Z6gur]；审批卡与发起条件 [iLM1r]；手机任务与生成历史有数据 [h8FG5F]。",
+          "nodes": [
+            {
+              "id": "Z6gur",
+              "board": "05"
+            },
+            {
+              "id": "iLM1r",
+              "board": "05"
+            },
+            {
+              "id": "h8FG5F",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-030",
+      "entries": [
+        {
+          "row": "pQMcg",
+          "design": "03 母版：Agent计划确认 [OOVDf]；对话内调整计划 [tHtdj]；Agent执行反馈 [EaTKL]；按需预算确认 [K90Vg]；本次外发授权 [ZxOBs]。",
+          "nodes": [
+            {
+              "id": "OOVDf",
+              "board": "03"
+            },
+            {
+              "id": "tHtdj",
+              "board": "03"
+            },
+            {
+              "id": "EaTKL",
+              "board": "03"
+            },
+            {
+              "id": "K90Vg",
+              "board": "03"
+            },
+            {
+              "id": "ZxOBs",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "L8xm5q",
+          "design": "04 页面/状态：Agent对话内计划与审批，画布仅关联任务卡和输出 [H4PEvk]。",
+          "nodes": [
+            {
+              "id": "H4PEvk",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "ipSD6",
+          "design": "05 UI交互：审批反馈 [hyD6b]；构图预览 [M6D0t]；标准图档案草稿 [eMdJl]",
+          "nodes": [
+            {
+              "id": "hyD6b",
+              "board": "05"
+            },
+            {
+              "id": "M6D0t",
+              "board": "05"
+            },
+            {
+              "id": "eMdJl",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-031",
+      "entries": [
+        {
+          "row": "l3qAxH",
+          "design": "03 母版：Atom / Common / TaskStatusGroup / 统一任务九态徽章 [comp_tstat_1]；统一生成加载骨架卡 [yMv6D]",
+          "nodes": [
+            {
+              "id": "comp_tstat_1",
+              "board": "03"
+            },
+            {
+              "id": "yMv6D",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "RtH5y",
+          "design": "04 页面/状态：任务工作台（批次与审批） [j1zGwg]",
+          "nodes": [
+            {
+              "id": "j1zGwg",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "tV1Eo",
+          "design": "05 UI交互：输入、引用与审批反馈 [hyD6b]",
+          "nodes": [
+            {
+              "id": "hyD6b",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-047",
+      "entries": [
+        {
+          "row": "M6wSMc",
+          "design": "03 母版：编排派发与预算门卡 [K90Vg]",
+          "nodes": [
+            {
+              "id": "K90Vg",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "jkGKW",
+          "design": "04 页面/状态：任务工作台（批次与审批） [j1zGwg]",
+          "nodes": [
+            {
+              "id": "j1zGwg",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "K8pOpS",
+          "design": "05 UI交互：输入、引用与审批反馈 [hyD6b]",
+          "nodes": [
+            {
+              "id": "hyD6b",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-048",
+      "entries": [
+        {
+          "row": "csW7C",
+          "design": "03 母版：数据传输审批卡 [ZxOBs]；审批操作按钮组 [g4S421]",
+          "nodes": [
+            {
+              "id": "ZxOBs",
+              "board": "03"
+            },
+            {
+              "id": "g4S421",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "l46Yvd",
+          "design": "04 页面/状态：任务工作台（批次与审批） [j1zGwg]",
+          "nodes": [
+            {
+              "id": "j1zGwg",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "r6pvxM",
+          "design": "05 UI交互：输入、引用与审批反馈 [hyD6b]",
+          "nodes": [
+            {
+              "id": "hyD6b",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-032",
+      "entries": [
+        {
+          "row": "As8PD",
+          "design": "03 母版：连接与供应商空状态 [S0tP2]；供应商列表、API 计费读数与 Codex 额度 [xwfhh]；API 密钥接入 [j9vkPy]；CLI [bIgHz]；本地模型 [fLQih]；OAuth [IjwHd]；手机首次连接 [yGl97]。",
+          "nodes": [
+            {
+              "id": "S0tP2",
+              "board": "03"
+            },
+            {
+              "id": "xwfhh",
+              "board": "03"
+            },
+            {
+              "id": "j9vkPy",
+              "board": "03"
+            },
+            {
+              "id": "bIgHz",
+              "board": "03"
+            },
+            {
+              "id": "fLQih",
+              "board": "03"
+            },
+            {
+              "id": "IjwHd",
+              "board": "03"
+            },
+            {
+              "id": "yGl97",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "t0V5d",
+          "design": "04 页面/状态：连接与供应商 [GPi92]；首次连接 AI 引导 [fU55f]；手机首次连接 AI [G2D65]",
+          "nodes": [
+            {
+              "id": "GPi92",
+              "board": "04"
+            },
+            {
+              "id": "fU55f",
+              "board": "04"
+            },
+            {
+              "id": "G2D65",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "Bw2yG",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]；聚合／直连 Prototype [oNZ4N]；手机首次连接测试与继续四态 [dNYY9]。",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            },
+            {
+              "id": "oNZ4N",
+              "board": "05"
+            },
+            {
+              "id": "dNYY9",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-038",
+      "entries": [
+        {
+          "row": "t0MRY",
+          "design": "03 母版：模型接入总面板 (680w) [S0tP2]",
+          "nodes": [
+            {
+              "id": "S0tP2",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "c2jlq",
+          "design": "04 页面/状态：设置 [GPi92]",
+          "nodes": [
+            {
+              "id": "GPi92",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "I2B42J",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-052",
+      "entries": [
+        {
+          "row": "tin9q",
+          "design": "03 母版：本地模型接入步骤 [fLQih]",
+          "nodes": [
+            {
+              "id": "fLQih",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "QXpD0",
+          "design": "04 页面/状态：设置 [GPi92]",
+          "nodes": [
+            {
+              "id": "GPi92",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "cHzbW",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-012",
+      "entries": [
+        {
+          "row": "wln5V",
+          "design": "03 母版：扩展与 MCP 面板 [I9rjj]",
+          "nodes": [
+            {
+              "id": "I9rjj",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "zUJEO",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "f0qmh",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-017",
+      "entries": [
+        {
+          "row": "lIL82",
+          "design": "03 母版：个人资料面板 [n6gXFS]",
+          "nodes": [
+            {
+              "id": "n6gXFS",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "V1ysz",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "dk1OR",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-018",
+      "entries": [
+        {
+          "row": "g0x92",
+          "design": "03 母版：套餐与用量面板 [e2Zfw]",
+          "nodes": [
+            {
+              "id": "e2Zfw",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "BYjKJ",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "rnKxX",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-019",
+      "entries": [
+        {
+          "row": "CdA9t",
+          "design": "03 母版：数据与存储面板 [wbHh4]",
+          "nodes": [
+            {
+              "id": "wbHh4",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "ZYjGt",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "wPg7F",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-020",
+      "entries": [
+        {
+          "row": "yk54C",
+          "design": "03 母版：记忆管理面板 [zfaxe]；记忆服务与范围卡 [SyzG7]；记忆作用范围菜单 [F0fMLS]",
+          "nodes": [
+            {
+              "id": "zfaxe",
+              "board": "03"
+            },
+            {
+              "id": "SyzG7",
+              "board": "03"
+            },
+            {
+              "id": "F0fMLS",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "NsxOg",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "f5cR6",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-021",
+      "entries": [
+        {
+          "row": "URJbg",
+          "design": "03 母版：网络与代理面板 [v26Qv]；手动代理配置表单 [BpAQr]",
+          "nodes": [
+            {
+              "id": "v26Qv",
+              "board": "03"
+            },
+            {
+              "id": "BpAQr",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "z9QcQE",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "ClH1A",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-022",
+      "entries": [
+        {
+          "row": "xtrAB",
+          "design": "03 母版：设置分组侧栏 [BnwUr]；通用设置面板 (680w) [kKk2I]",
+          "nodes": [
+            {
+              "id": "BnwUr",
+              "board": "03"
+            },
+            {
+              "id": "kKk2I",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "e9TUQ",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]；手机设置首页 [G7AZI]；窄窗设置分类 [JoDyB]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            },
+            {
+              "id": "G7AZI",
+              "board": "04"
+            },
+            {
+              "id": "JoDyB",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "l0I3Cw",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-050",
+      "entries": [
+        {
+          "row": "XlRxd",
+          "design": "03 母版：设置三层作用域切换 [gpP98]；通用设置面板 (680w) [kKk2I]",
+          "nodes": [
+            {
+              "id": "gpP98",
+              "board": "03"
+            },
+            {
+              "id": "kKk2I",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "pKyPp",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]；窄窗通用设置 [V5y4V]；手机通用设置 [xdzaJ]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            },
+            {
+              "id": "V5y4V",
+              "board": "04"
+            },
+            {
+              "id": "xdzaJ",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "ewiZg",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-051",
+      "entries": [
+        {
+          "row": "h5xlrn",
+          "design": "03 母版：软件更新面板 [pQjSj]",
+          "nodes": [
+            {
+              "id": "pQjSj",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "j79hvI",
+          "design": "04 页面/状态：设置中心（浮层对照） [dutBI]",
+          "nodes": [
+            {
+              "id": "dutBI",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "HvInR",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-049",
+      "entries": [
+        {
+          "row": "m2BwY",
+          "design": "03 母版：—（本项暂无专属锚点）",
+          "nodes": []
+        },
+        {
+          "row": "L4TPM",
+          "design": "04 页面/状态：—（本项暂无专属锚点）",
+          "nodes": []
+        },
+        {
+          "row": "bmHy0",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-011",
+      "entries": [
+        {
+          "row": "UHXVt",
+          "design": "03 母版：标准技能卡 [isFJI]；技能详情 [ormWo]；模板宽窄变体 [kMYAv]；技能与模板目录正文 [X8uaGU / H4bPse]。",
+          "nodes": [
+            {
+              "id": "isFJI",
+              "board": "03"
+            },
+            {
+              "id": "ormWo",
+              "board": "03"
+            },
+            {
+              "id": "kMYAv",
+              "board": "03"
+            },
+            {
+              "id": "X8uaGU",
+              "board": "03"
+            },
+            {
+              "id": "H4bPse",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "jduPF",
+          "design": "04 页面/状态：技能库 [wEMgR]；技能模板页 [l2VQD]；完整目录正文 [O2Lol / uihMR]。",
+          "nodes": [
+            {
+              "id": "wEMgR",
+              "board": "04"
+            },
+            {
+              "id": "l2VQD",
+              "board": "04"
+            },
+            {
+              "id": "O2Lol",
+              "board": "04"
+            },
+            {
+              "id": "uihMR",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "WBj1V",
+          "design": "05 UI交互：技能卡触发后的详情 [HGZOC]；添加和连接异常仍待逐项核对。",
+          "nodes": [
+            {
+              "id": "HGZOC",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-013",
+      "entries": [
+        {
+          "row": "Zvpo5",
+          "design": "03 母版：插件目录 [PCz3A]；插件连接配置见 04。",
+          "nodes": [
+            {
+              "id": "PCz3A",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "VYOEi",
+          "design": "04 页面/状态：插件连接配置 [jomEt]；插件目录原位实例 [Btzk2]。",
+          "nodes": [
+            {
+              "id": "jomEt",
+              "board": "04"
+            },
+            {
+              "id": "Btzk2",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "uG5j4",
+          "design": "05 UI交互：—（插件目录操作与失败恢复暂无独立验收展位）。",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-024",
+      "entries": [
+        {
+          "row": "p8C6Nh",
+          "design": "03 母版：统一生成加载骨架卡 [yMv6D]；任务队列侧栏 [YOARo]",
+          "nodes": [
+            {
+              "id": "yMv6D",
+              "board": "03"
+            },
+            {
+              "id": "YOARo",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "E0GPN",
+          "design": "04 页面/状态：任务工作台（批次与审批） [j1zGwg]",
+          "nodes": [
+            {
+              "id": "j1zGwg",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "Ei6BN",
+          "design": "05 UI交互：输入、引用与审批反馈 [hyD6b]",
+          "nodes": [
+            {
+              "id": "hyD6b",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-025",
+      "entries": [
+        {
+          "row": "IBq6g",
+          "design": "03 母版：离线与本机伴随降级条 [Zxx9F]",
+          "nodes": [
+            {
+              "id": "Zxx9F",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "G4l87",
+          "design": "04 页面/状态：—（本项暂无专属锚点）",
+          "nodes": []
+        },
+        {
+          "row": "pyP9U",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-026",
+      "entries": [
+        {
+          "row": "vN1J6",
+          "design": "03 母版：项目操作菜单 [X4sMGS]",
+          "nodes": [
+            {
+              "id": "X4sMGS",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "TzQL4",
+          "design": "04 页面/状态：项目库 [pOZYF]",
+          "nodes": [
+            {
+              "id": "pOZYF",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "y0lukF",
+          "design": "05 UI交互：—（本项暂无专属锚点）",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-037",
+      "entries": [
+        {
+          "row": "bRYwN",
+          "design": "03 母版：离线与本机伴随降级条 [Zxx9F]",
+          "nodes": [
+            {
+              "id": "Zxx9F",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "k0VKDh",
+          "design": "04 页面/状态：—（本项暂无专属锚点）",
+          "nodes": []
+        },
+        {
+          "row": "hRxfV",
+          "design": "05 UI交互：设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-023",
+      "entries": [
+        {
+          "row": "U1gfK",
+          "design": "03 母版：收起侧栏 (72w) [x4PpLL]；展开侧栏 (292w) [k0DyO]；窄屏共享底部导航（64） [Lk9QN]",
+          "nodes": [
+            {
+              "id": "x4PpLL",
+              "board": "03"
+            },
+            {
+              "id": "k0DyO",
+              "board": "03"
+            },
+            {
+              "id": "Lk9QN",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "zQL8Y",
+          "design": "04 页面/状态：首页与开始创作 [BdD4P]；网页宽屏首页 [otRJ7]；网页窄窗首页 [CkO8I]；独立手机首页 [PVSH3]、独立手机新创作 [U2TkpG]",
+          "nodes": [
+            {
+              "id": "BdD4P",
+              "board": "04"
+            },
+            {
+              "id": "otRJ7",
+              "board": "04"
+            },
+            {
+              "id": "CkO8I",
+              "board": "04"
+            },
+            {
+              "id": "PVSH3",
+              "board": "04"
+            },
+            {
+              "id": "U2TkpG",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "F3dqsd",
+          "design": "05 UI交互：控件状态、导航与弹层 [ixQKB]；同源控件深浅主题对照 [WrCMA]",
+          "nodes": [
+            {
+              "id": "ixQKB",
+              "board": "05"
+            },
+            {
+              "id": "WrCMA",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "FEAT-028",
+      "entries": [
+        {
+          "row": "x2CWF",
+          "design": "03 母版：窄屏共享底部导航（64） [Lk9QN]；收起侧栏 (72w) [x4PpLL]",
+          "nodes": [
+            {
+              "id": "Lk9QN",
+              "board": "03"
+            },
+            {
+              "id": "x4PpLL",
+              "board": "03"
+            }
+          ]
+        },
+        {
+          "row": "e9Eca3",
+          "design": "04 页面/状态：电脑窄窗与手机共用首页、对话、项目库、资产、设置导航 [p3CB8C / U2TkpG]；模板总览 [board_04_pages]。",
+          "nodes": [
+            {
+              "id": "p3CB8C",
+              "board": "04"
+            },
+            {
+              "id": "U2TkpG",
+              "board": "04"
+            },
+            {
+              "id": "board_04_pages",
+              "board": "04"
+            }
+          ]
+        },
+        {
+          "row": "kczNm",
+          "design": "05 UI交互：控件状态、导航与弹层 [ixQKB]；设置、保存、返回与可访问性 [wQNyh]",
+          "nodes": [
+            {
+              "id": "ixQKB",
+              "board": "05"
+            },
+            {
+              "id": "wQNyh",
+              "board": "05"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

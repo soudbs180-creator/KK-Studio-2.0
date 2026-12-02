@@ -14,6 +14,9 @@ import {
   bumpVersions,
   checkVersions,
   nextVersion,
+  promoteRelease,
+  startDevCycle,
+  syncVersions,
 } from "../../scripts/platform-versions.mjs";
 
 function fixture(withMobile = false) {
@@ -36,11 +39,11 @@ function fixture(withMobile = false) {
   );
   writeFileSync(
     join(root, "src-tauri/Cargo.toml"),
-    '[package]\nname = "kk-studio"\nversion = "2.1.9"\n',
+    '[package]\nname = "kk-design"\nversion = "2.1.9"\n',
   );
   writeFileSync(
     join(root, "src-tauri/Cargo.lock"),
-    '[[package]]\nname = "example"\nversion = "9.9.9"\n\n[[package]]\nname = "kk-studio"\nversion = "2.1.9"\n',
+    '[[package]]\nname = "example"\nversion = "9.9.9"\n\n[[package]]\nname = "kk-design"\nversion = "2.1.9"\n',
   );
   writeFileSync(
     join(root, "src-tauri/tauri.conf.json"),
@@ -108,7 +111,7 @@ test("desktop bump updates only desktop metadata and leaves Web and Mobile untou
     );
     assert.match(
       readFileSync(join(root, "src-tauri/Cargo.lock"), "utf8"),
-      /name = "kk-studio"\nversion = "2\.1\.10"/,
+      /name = "kk-design"\nversion = "2\.1\.10"/,
     );
     assert.equal(
       JSON.parse(readFileSync(join(root, "src-tauri/tauri.conf.json"), "utf8"))
@@ -292,6 +295,71 @@ test("a partial Mobile package fails closed instead of being mistaken for a plan
       before,
     );
     assert.equal(existsSync(join(root, "mobile/package.json")), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("dev/release dual track transitions 2.1.42 release -> 2.1.43 dev -> 2.1.43 release -> 2.1.44 dev and blocks daily", () => {
+  const root = fixture(true);
+  try {
+    writeFileSync(
+      join(root, "config/platform-versions.json"),
+      JSON.stringify(
+        {
+          schemaVersion: 1,
+          channel: "dev",
+          released: { desktop: "2.1.42", web: "2.1.42", mobile: "2.1.42" },
+          desktop: "2.1.43",
+          web: "2.1.43",
+          mobile: "2.1.43",
+        },
+        null,
+        2,
+      ) + "\n",
+    );
+    syncVersions(root);
+    assert.deepEqual(checkVersions(root), []);
+    assert.throws(() => bumpVersions(root, ["desktop"]), /dev\/release track/i);
+
+    const released = promoteRelease(root);
+    assert.equal(released.channel, "release");
+    assert.equal(released.desktop, "2.1.43");
+    assert.deepEqual(released.released, {
+      desktop: "2.1.43",
+      web: "2.1.43",
+      mobile: "2.1.43",
+    });
+    assert.deepEqual(checkVersions(root), []);
+
+    const nextDev = startDevCycle(root);
+    assert.equal(nextDev.channel, "dev");
+    assert.equal(nextDev.desktop, "2.1.44");
+    assert.equal(nextDev.web, "2.1.44");
+    assert.equal(nextDev.mobile, "2.1.44");
+    assert.deepEqual(nextDev.released, {
+      desktop: "2.1.43",
+      web: "2.1.43",
+      mobile: "2.1.43",
+    });
+    assert.deepEqual(checkVersions(root), []);
+
+    writeFileSync(
+      join(root, "config/platform-versions.json"),
+      JSON.stringify(
+        {
+          schemaVersion: 1,
+          channel: "daily",
+          released: { desktop: "2.1.43", web: "2.1.43", mobile: "2.1.43" },
+          desktop: "2.1.44",
+          web: "2.1.44",
+          mobile: "2.1.44",
+        },
+        null,
+        2,
+      ) + "\n",
+    );
+    assert.match(checkVersions(root).join("\n"), /invalid channel daily/i);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

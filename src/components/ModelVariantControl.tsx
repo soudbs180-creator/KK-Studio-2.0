@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import type { ModelSelection } from "../domain/modelSelection";
-import { readProviderConnections } from "../features/creation/providerRegistry";
-import { catalogForConnection } from "../features/models/modelCatalog";
+import { readProviderConnections } from "../features/creation/index.ts";
 import {
-  groupCatalogModels,
-  modelDisplay,
-} from "../features/models/modelFamilies";
+  enabledModelsForConnection,
+  subscribeCatalogPreferences,
+} from "../features/models/index.ts";
+import { groupCatalogModels, modelDisplay } from "../features/models/index.ts";
 
 export default function ModelVariantControl({
   selection,
@@ -20,14 +20,17 @@ export default function ModelVariantControl({
   useEffect(() => {
     const listener = () => update((n) => n + 1);
     window.addEventListener("kk:model-provider-changed", listener);
-    return () =>
+    const unsubscribe = subscribeCatalogPreferences(listener);
+    return () => {
+      unsubscribe();
       window.removeEventListener("kk:model-provider-changed", listener);
+    };
   }, []);
   if (selection?.source !== "api" || !selection.connectionId) return null;
   const connection = readProviderConnections().find(
     (item) => item.id === selection.connectionId,
   );
-  const models = connection ? catalogForConnection(connection) : [];
+  const models = connection ? enabledModelsForConnection(connection) : [];
   const group = groupCatalogModels(models).find((group) =>
     group.models.some((model) => model.id === selection.model),
   );

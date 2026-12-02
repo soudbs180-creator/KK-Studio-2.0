@@ -1,0 +1,23 @@
+{
+  "boot1": 1795860012503.1,
+  "firstReceipt": {
+    "action": "kk_config_apply",
+    "requestId": "formal-cross-restart-receipt",
+    "snapshotId": "config-136539ec-9085-4b2e-af1d-8160821f2232",
+    "expectedVersion": "e6eaea15d240c38d",
+    "outcome": "committed",
+    "version": "ced383c84582d2ba"
+  },
+  "snapshotsBeforeRestart": 1,
+  "boot2": 1795860015878.1,
+  "replayedReceipt": {
+    "action": "kk_config_apply",
+    "requestId": "formal-cross-restart-receipt",
+    "snapshotId": "config-136539ec-9085-4b2e-af1d-8160821f2232",
+    "expectedVersion": "e6eaea15d240c38d",
+    "outcome": "committed",
+    "version": "ced383c84582d2ba"
+  },
+  "snapshotsAfterReplay": 1,
+  "sameReceipt": true
+}

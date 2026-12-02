@@ -6,7 +6,13 @@
   "bundle": {
     "targets": ["nsis"],
     "resources": {
-      "agent-runtime/": "agent-runtime/"
+      "agent-runtime/": "agent-runtime/",
+      "../scripts/windows/install-voice-models.ps1": "install-voice-models.ps1",
+      "../integrations/comfyui/": "comfyui-addons/",
+      "media-runtime/ffmpeg-lgpl/": "ffmpeg/",
+      "media-runtime/app-crt/vcruntime140.dll": "vcruntime140.dll",
+      "media-runtime/app-crt/vcruntime140_1.dll": "vcruntime140_1.dll",
+      "media-runtime/whisper/": "whisper/"
     },
     "windows": {
       "allowDowngrades": true,
@@ -15,6 +21,7 @@
         "silent": true
       },
       "nsis": {
+        "installerHooks": "windows/installer-hooks.nsh",
         "installMode": "currentUser",
         "languages": ["SimpChinese", "English"],
         "displayLanguageSelector": false

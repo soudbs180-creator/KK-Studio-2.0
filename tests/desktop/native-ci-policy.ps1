@@ -68,7 +68,7 @@ function Test-NativePolicy {
     }
     function New-ItemProperty {
         param($LiteralPath, $Name, $Value, $PropertyType)
-        if ($Name -ne 'kk-studio.exe' -or $PropertyType -ne 'String') { throw 'Unexpected policy write contract.' }
+        if ($Name -ne 'kk-design.exe' -or $PropertyType -ne 'String') { throw 'Unexpected policy write contract.' }
         if ($script:Fixture.FailSecondWrite -and $script:Writes -eq 1) { throw 'Fixture second write failed.' }
         if ($script:Policies[$LiteralPath].ContainsKey($Name)) { throw 'Existing value must never be overwritten.' }
         $script:Policies[$LiteralPath][$Name] = $Value
@@ -90,12 +90,12 @@ function Test-NativePolicy {
         $script:Children++
         if ($env:KK_TASKHOST_ELEVATED -ne $script:Fixture.Elevated.ToString().ToLowerInvariant()) { throw 'Elevation receipt missing.' }
         if (-not $env:KK_TASKHOST_PROFILE.StartsWith('C:\isolated-fixture\kk-taskhost-profile-')) { throw 'Profile is outside the runner temporary directory.' }
-        if ($script:Fixture.Elevated -and $script:Policies[$script:ProfilePath]['kk-studio.exe'] -cne $env:KK_TASKHOST_PROFILE) { throw 'Harness and WebView2 must use the same profile.' }
+        if ($script:Fixture.Elevated -and $script:Policies[$script:ProfilePath]['kk-design.exe'] -cne $env:KK_TASKHOST_PROFILE) { throw 'Harness and WebView2 must use the same profile.' }
         if ($script:Fixture.AddSibling) { $script:Policies[$script:ProfilePath]['other-app.exe'] = 'preserve-sibling' }
-        if ($script:Fixture.ChangeOwned) { $script:Policies[$script:ProfilePath]['kk-studio.exe'] = 'concurrent-owner' }
+        if ($script:Fixture.ChangeOwned) { $script:Policies[$script:ProfilePath]['kk-design.exe'] = 'concurrent-owner' }
         if ($script:Fixture.RemoveOwned) {
-            $script:Policies[$script:ArgumentsPath].Remove('kk-studio.exe')
-            $script:Policies[$script:ProfilePath].Remove('kk-studio.exe')
+            $script:Policies[$script:ArgumentsPath].Remove('kk-design.exe')
+            $script:Policies[$script:ProfilePath].Remove('kk-design.exe')
         }
         $global:LASTEXITCODE = $script:Fixture.ChildExit
         if ($script:Fixture.ChildThrows) { throw 'Fixture child failed.' }
@@ -112,7 +112,7 @@ function Test-NativePolicy {
     }
     if ($Case.ExistingName -and $script:Policies[$script:ProfilePath][$Case.ExistingName] -cne $Case.ExistingValue) { throw 'Existing policy was changed.' }
     if ($Case.AddSibling -and $script:Policies[$script:ProfilePath]['other-app.exe'] -ne 'preserve-sibling') { throw 'Sibling policy was removed.' }
-    if ($Case.ChangeOwned -and $script:Policies[$script:ProfilePath]['kk-studio.exe'] -ne 'concurrent-owner') { throw 'Concurrent policy was removed.' }
+    if ($Case.ChangeOwned -and $script:Policies[$script:ProfilePath]['kk-design.exe'] -ne 'concurrent-owner') { throw 'Concurrent policy was removed.' }
     if ($Case.ExistingSubkey -and $script:Subkeys[$script:ProfilePath] -ne 'preserve-child-key') { throw 'Existing child registry key was removed.' }
     if ($Case.CreateRace -and $script:Policies[$script:ProfilePath]['other-app.exe'] -ne 'preserve-create-race') { throw 'Concurrent key/value was removed during creation.' }
     if ($Case.ExistingParent -and $script:Policies[$script:ParentPath]['existing-parent-value'] -ne 'preserve-parent') { throw 'Existing ancestor value was removed.' }
@@ -143,8 +143,8 @@ $cases = @(
     @{ Name = 'system-rejected'; Sid = 'S-1-5-18'; Fails = $true; Writes = 0; Removes = 0; Children = 0 },
     @{ Name = 'existing-profile-rejected'; ProfileExists = $true; Fails = $true; Writes = 0; Removes = 0; Children = 0 },
     @{ Name = 'non-elevated-no-machine-policy'; Elevated = $false; Writes = 0; Removes = 0 },
-    @{ Name = 'existing-app-policy-preserved'; ExistingName = 'kk-studio.exe'; ExistingValue = 'fixture-private-policy-value'; Fails = $true; Writes = 0; Removes = 0; Children = 0 },
-    @{ Name = 'existing-empty-policy-preserved'; ExistingName = 'kk-studio.exe'; Fails = $true; Writes = 0; Removes = 0; Children = 0 },
+    @{ Name = 'existing-app-policy-preserved'; ExistingName = 'kk-design.exe'; ExistingValue = 'fixture-private-policy-value'; Fails = $true; Writes = 0; Removes = 0; Children = 0 },
+    @{ Name = 'existing-empty-policy-preserved'; ExistingName = 'kk-design.exe'; Fails = $true; Writes = 0; Removes = 0; Children = 0 },
     @{ Name = 'existing-wildcard-policy-preserved'; ExistingName = '*'; Fails = $true; Writes = 0; Removes = 0; Children = 0 },
     @{ Name = 'existing-app-id-policy-preserved'; ExistingName = 'fixture.app.id'; Fails = $true; Writes = 0; Removes = 0; Children = 0 },
     @{ Name = 'partial-write-cleaned'; FailSecondWrite = $true; Fails = $true; Writes = 1; Removes = 1; Children = 0 },

@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { router } from "expo-router";
 import { Action, Content, Empty, Header, Screen } from "../ui/primitives.tsx";
 export default function LinkError() {
@@ -12,7 +13,7 @@ export default function LinkError() {
           <Action
             primary
             label="返回创作"
-            onPress={() => router.replace("/")}
+            onPress={() => router.replace(mobilePath("landing"))}
           />
         </Empty>
       </Content>

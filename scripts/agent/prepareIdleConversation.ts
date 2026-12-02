@@ -1,4 +1,4 @@
-/** KK Studio conditional initialization. Called inside the service mutation lock. */
+/** KK Design conditional initialization. Called inside the service mutation lock. */
 interface Conversation {
   revision: number;
   conversationId: string;

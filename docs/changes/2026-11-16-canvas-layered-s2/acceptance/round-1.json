@@ -1,0 +1,31 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "s2-editable-layers-and-source-archive",
+      "platform": "browser",
+      "entryPoint": "生产 Web 的 S2 画布、图层管理和导出",
+      "action": "在 320 与 390 编辑和排序，尝试未接入模型的拆分，运行受控拆分失败和正常归档并重新打开原项目。",
+      "expected": "原背景和 LOGO 锁定，文字可独立编辑，分层随原项目写回且可导出。",
+      "observed": "可编辑文字和图形保留，失败不覆盖原件，重开后仍可看到分层及结果。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "layers-before-320.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "layers-after-320.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "layers-after-390.png"
+        }
+      ]
+    }
+  ]
+}

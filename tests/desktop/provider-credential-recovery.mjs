@@ -26,7 +26,7 @@ const output = path.resolve(
 );
 const executable = path.resolve(
   process.env.KK_CREDENTIAL_EXE ??
-    path.join(root, "src-tauri/target/release/kk-studio.exe"),
+    path.join(root, "src-tauri/target/release/kk-design.exe"),
 );
 const port = 9417;
 let baseUrl;
@@ -466,7 +466,7 @@ async function stopOwned(check) {
 
 async function closeOwnedWindow(check = "user-close-exits-owned-process") {
   const closeSettings = page.getByRole("button", {
-    name: "关闭设置",
+    name: "返回工作区",
     exact: true,
   });
   if (await closeSettings.isVisible()) await closeSettings.click();

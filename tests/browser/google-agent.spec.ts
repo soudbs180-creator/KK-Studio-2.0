@@ -1,4 +1,10 @@
+import { chooseCliTool } from "./helpers";
 import { test, expect } from "@playwright/test";
+import {
+  openModelChannel,
+  openConversationOptions,
+  openOfficialApi,
+} from "./helpers";
 const png =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
 
@@ -50,15 +56,11 @@ test("Google key configuration, dialogue continuity, image archive and restored 
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
-  await page.getByRole("button", { name: "CLI 账号", exact: true }).click();
-  await page.getByRole("button", { name: "Gemini CLI", exact: true }).click();
+  await openOfficialApi(page);
+  await openModelChannel(page, "CLI 直连");
+  await chooseCliTool(page, "Gemini CLI");
   await page.getByRole("button", { name: "保存登录方式", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
   await page
     .getByLabel("Google 密钥", { exact: true })
     .fill("fixture-google-key");
@@ -74,15 +76,13 @@ test("Google key configuration, dialogue continuity, image archive and restored 
       exact: true,
     }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "CLI 账号", exact: true }).click();
-  await page.getByRole("button", { name: "Gemini CLI", exact: true }).click();
+  await openModelChannel(page, "CLI 直连");
+  await chooseCliTool(page, "Gemini CLI");
   await page.getByRole("button", { name: "保存登录方式", exact: true }).click();
   expect(
     await page.evaluate(() => localStorage.getItem("kk-google-login-mode")),
   ).toBe("cli");
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
   await expect(page.getByLabel("Google 密钥", { exact: true })).toHaveValue("");
   await expect(
     page.getByRole("button", { name: "保存 Google", exact: true }),
@@ -98,9 +98,10 @@ test("Google key configuration, dialogue continuity, image archive and restored 
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
     "fixture-google-key",
   );
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await page.getByRole("button", { name: "新建项目", exact: true }).click();
+  await openConversationOptions(page);
   await page.getByLabel("执行方式", { exact: true }).selectOption("google");
   await page
     .getByRole("button", { name: "连接 Google Gemini", exact: true })
@@ -108,9 +109,7 @@ test("Google key configuration, dialogue continuity, image archive and restored 
   await expect(
     page.getByText("Google Gemini · 已连接", { exact: true }),
   ).toBeVisible();
-  const input = page.getByPlaceholder(
-    "和 Google 聊天，或切换到图片模式生成图片",
-  );
+  const input = page.getByRole("textbox", { name: "对话内容", exact: true });
   await input.fill("Remember SUNFLOWER");
   await page.getByRole("button", { name: "发送消息", exact: true }).click();
   await expect(

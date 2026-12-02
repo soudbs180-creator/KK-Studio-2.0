@@ -1,9 +1,11 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { Action } from "./Action.tsx";
-import { radii, spacing, typography } from "./geometry.ts";
+import { radii, settingsGeometry, spacing, typography } from "./geometry.ts";
 import { Label } from "./Label.tsx";
-import { Icon } from "./Icon.tsx";
+import { Icon, type IconName } from "./Icon.tsx";
 import type { ReactNode } from "react";
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -22,13 +24,21 @@ export { Label } from "./Label.tsx";
 export { Action } from "./Action.tsx";
 export { Icon } from "./Icon.tsx";
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function Field({
+  label,
+  hideLabel = false,
+  leadingIcon,
+  ...props
+}: TextInputProps & { label: string; hideLabel?: boolean; leadingIcon?: IconName }) {
   const t = useTheme();
   return (
     <View style={{ gap: 8 }}>
-      <Label small muted>
-        {label}
-      </Label>
+      {!hideLabel && (
+        <Label small muted>
+          {label}
+        </Label>
+      )}
+      <View>
       <TextInput
         {...props}
         accessibilityLabel={label}
@@ -43,6 +53,7 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
             borderRadius: 12,
             paddingVertical: 12,
             paddingHorizontal: 14,
+            paddingLeft: leadingIcon ? 36 : 14,
             minHeight: touchTarget,
             ...typography.body,
             color: t.text,
@@ -51,6 +62,12 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
           props.style,
         ]}
       />
+      {leadingIcon && (
+        <View pointerEvents="none" style={{ position: "absolute", left: spacing.content, top: 0, bottom: 0, justifyContent: "center" }}>
+          <Icon name={leadingIcon} size={16} color={t.muted} />
+        </View>
+      )}
+      </View>
     </View>
   );
 }
@@ -126,7 +143,9 @@ export function Header({
             label="返回"
             style={{ backgroundColor: t.surface, borderRadius: 24 }}
             onPress={() =>
-              router.canGoBack() ? router.back() : router.replace("/")
+              router.canGoBack()
+                ? router.back()
+                : router.replace(mobilePath("landing"))
             }
           />
         ) : (
@@ -138,7 +157,7 @@ export function Header({
           title
           selectable={false}
           numberOfLines={1}
-          style={{ textAlign: "center", fontSize: 18, lineHeight: 26 }}
+          style={{ ...typography.pageTitle, textAlign: "center" }}
         >
           {title}
         </Label>
@@ -153,10 +172,12 @@ export function Screen({
   children,
   keyboard = false,
   chat = false,
+  creation = false,
 }: {
   children: ReactNode;
   keyboard?: boolean;
   chat?: boolean;
+  creation?: boolean;
 }) {
   const t = useTheme(),
     { app, state } = useApplication();
@@ -165,7 +186,7 @@ export function Screen({
       edges={["top", "left", "right", "bottom"]}
       style={{
         flex: 1,
-        backgroundColor: chat ? t.chatBackground : t.background,
+        backgroundColor: creation ? t.phoneBackground : chat ? t.chatBackground : t.background,
       }}
     >
       {Boolean(state.error || state.storageError) && (
@@ -217,18 +238,31 @@ export function Screen({
     content
   );
 }
-export function Content({ children }: { children: ReactNode }) {
+export function Content({
+  children,
+  settings = false,
+  maxWidth = 720,
+  gap = spacing.section,
+  paddingTop = spacing.page,
+}: {
+  children: ReactNode;
+  settings?: boolean;
+  maxWidth?: number;
+  gap?: number;
+  paddingTop?: number;
+}) {
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{
         padding: spacing.page,
+        paddingTop: settings ? settingsGeometry.pageTop : paddingTop,
         paddingBottom: 32,
-        gap: spacing.section,
+        gap: settings ? settingsGeometry.sectionGap : gap,
         flexGrow: 1,
         width: "100%",
-        maxWidth: 720,
+        maxWidth,
         alignSelf: "center",
       }}
     >
@@ -240,33 +274,52 @@ export function Empty({
   title,
   description,
   children,
+  illustrated = false,
+  decorativeMark = true,
 }: {
   title: string;
   description: string;
   children?: ReactNode;
+  illustrated?: boolean;
+  decorativeMark?: boolean;
 }) {
   const t = useTheme();
   return (
     <View
       style={{
-        flex: 1,
+        flex: illustrated ? undefined : 1,
         justifyContent: "center",
         alignItems: "center",
         gap: 14,
-        paddingVertical: 48,
+        paddingVertical: illustrated ? 16 : 48,
         paddingHorizontal: 16,
       }}
     >
-      <View style={{ marginBottom: 4 }}>
-        <Icon name="sparkles" size={32} color={t.text} />
-      </View>
+      {decorativeMark && (
+        <View style={{ marginBottom: 4 }}>
+          {illustrated ? (
+            <Image
+              accessible={false}
+              resizeMode="contain"
+              source={require("../../assets/pen/empty.png")}
+              style={{ width: 240, height: 176, maxWidth: "100%" }}
+            />
+          ) : (
+            <Icon name="sparkles" size={32} color={t.text} />
+          )}
+        </View>
+      )}
       <Label title style={{ textAlign: "center" }}>
         {title}
       </Label>
       <Label muted small style={{ textAlign: "center", maxWidth: 300 }}>
         {description}
       </Label>
-      {children}
+      {illustrated && children ? (
+        <View style={{ width: "100%", maxWidth: 228 }}>{children}</View>
+      ) : (
+        children
+      )}
     </View>
   );
 }

@@ -32,7 +32,7 @@ function createMockSnapshot(x: number): CanvasHistorySnapshot {
   };
 }
 
-test("clampHistoryLimit correctly clamps values between 5 and 100 with default 20", () => {
+test("clampHistoryLimit correctly clamps values between 5 and 100 with default 50", () => {
   // Lower bound clamping (< 5)
   assert.equal(clampHistoryLimit(0), 5);
   assert.equal(clampHistoryLimit(-10), 5);
@@ -57,11 +57,11 @@ test("clampHistoryLimit correctly clamps values between 5 and 100 with default 2
   // Floats are floored
   assert.equal(clampHistoryLimit(25.8), 25);
 
-  // Invalid / non-numeric fallbacks to default 20
-  assert.equal(clampHistoryLimit(NaN), 20);
-  assert.equal(clampHistoryLimit(null), 20);
-  assert.equal(clampHistoryLimit(undefined), 20);
-  assert.equal(clampHistoryLimit("invalid"), 20);
+  // Invalid / non-numeric fallbacks to default 50
+  assert.equal(clampHistoryLimit(NaN), 50);
+  assert.equal(clampHistoryLimit(null), 50);
+  assert.equal(clampHistoryLimit(undefined), 50);
+  assert.equal(clampHistoryLimit("invalid"), 50);
 
   // String numeric conversions
   assert.equal(clampHistoryLimit("45"), 45);
@@ -69,12 +69,12 @@ test("clampHistoryLimit correctly clamps values between 5 and 100 with default 2
   assert.equal(clampHistoryLimit("150"), 100);
 });
 
-test("getEffectiveLimit returns customLimit clamped or default 20", () => {
+test("getEffectiveLimit returns customLimit clamped or default 50", () => {
   assert.equal(getEffectiveLimit(30), 30);
   assert.equal(getEffectiveLimit(2), 5);
   assert.equal(getEffectiveLimit(200), 100);
-  // Undefined in Node environment without window falls back to default 20
-  assert.equal(getEffectiveLimit(undefined), 20);
+  // Undefined in Node environment without window falls back to default 50
+  assert.equal(getEffectiveLimit(undefined), 50);
 });
 
 test("truncateCanvasHistoryPast truncates history past stack when new limit is smaller", () => {

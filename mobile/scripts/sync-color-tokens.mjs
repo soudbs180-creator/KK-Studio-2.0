@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 
-// Phone colors follow their approved mobile reference independently of desktop.
+// Compile the existing native semantic source, including its current Figma provenance.
 const sourceUrl = new URL(
   "../src/ui/mobileColors.source.json",
   import.meta.url,
@@ -10,6 +10,12 @@ const outputUrl = new URL(
   import.meta.url,
 );
 const source = JSON.parse(await readFile(sourceUrl, "utf8"));
+const { variables } = JSON.parse(
+  await readFile(
+    new URL("../../design/kk-design.pen", import.meta.url),
+    "utf8",
+  ),
+);
 const keys = Object.keys(source.colors.light);
 if (!source.reference?.sha || keys.length === 0)
   throw new Error("Mobile visual reference or colors are missing.");
@@ -23,6 +29,13 @@ for (const mode of ["light", "dark"]) {
       !/^(#[a-f\d]{6}|rgba\([\d\s.,]+\))$/i.test(color)
     )
       throw new Error(`Invalid native mobile color: ${mode}.${role}`);
+  for (const [role, token] of Object.entries(source.reference.pen.roles)) {
+    const penColor = variables[token.slice(1)]?.value.find(
+      (value) => value.theme?.mode === mode,
+    )?.value;
+    if (!penColor || colors[role]?.toLowerCase() !== penColor.toLowerCase())
+      throw new Error(`Pencil mobile color drift: ${mode}.${role} (${token})`);
+  }
 }
 const output = `${JSON.stringify({ source: "mobile/src/ui/mobileColors.source.json", ...source }, null, 2)}\n`;
 if (process.argv.includes("--check")) {

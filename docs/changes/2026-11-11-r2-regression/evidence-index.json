@@ -1,0 +1,343 @@
+{
+  "baseline": "bcc5e87d989a4754f679f8d9092eb21116b3e9b7",
+  "authorities": [
+    {
+      "worktree": "D:/kk-studio/.worktrees/R2-FINAL-SUBSTANTIVE-ACCEPTANCE-20261111",
+      "branch": "audit/R2-FINAL-SUBSTANTIVE-ACCEPTANCE-20261111",
+      "headAtAudit": "981ebda7abf7825e7cb8d6dc6caea97002aebd17",
+      "role": "read-only audit evidence"
+    },
+    {
+      "worktree": "D:/kk-studio/.worktrees/TASK-INTEGRATION-CANDIDATE-R2-20261110",
+      "branch": "integration/TASK-INTEGRATION-CANDIDATE-R2-20261110",
+      "headAtAudit": "bcc5e87d989a4754f679f8d9092eb21116b3e9b7",
+      "role": "sole integration candidate"
+    },
+    {
+      "worktree": "D:/kk-studio/.worktrees/TASK-WAVE-O-BUTTON-AUDIT-20261111",
+      "branch": "audit/TASK-WAVE-O-BUTTON-AUDIT-20261111",
+      "headAtAudit": "92d54e0048ddf0a5d144a2350c43ebc76687f0ab",
+      "role": "read-only audit evidence"
+    }
+  ],
+  "originals": [
+    {
+      "original": "D:/kk-studio/output/feature-map-20261109/feature-map.md",
+      "bytes": 110626,
+      "sha256": "0be2f0287f5e2e1b91156d36b29b20f5c15fbdbf00e653277fb260c351932294",
+      "tasks": [
+        "TASK-FEAT-045-20261109",
+        "TASK-FEAT-046-20261109",
+        "TASK-FEAT-047-20261109",
+        "TASK-FEAT-048-20261109",
+        "TASK-FEAT-049-20261109",
+        "TASK-FEAT-050-20261109",
+        "TASK-FEAT-051-20261109"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/KK-Studio-2.0/docs/changes/2026-11-10-agent-presence/intent.md",
+      "bytes": 2007,
+      "sha256": "ff45383812520c896e8d39036d51f9151c95379ba5fd5bb943f33ae36c4d7904",
+      "tasks": [
+        "TASK-AGENT-PRESENCE-20261110"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/KK-Studio-2.0/docs/changes/2026-11-10-agent-presence/spec.md",
+      "bytes": 4376,
+      "sha256": "0736d01e434634934d3194c92abf19ab6ec162ea7c52e698758b611856cf69f8",
+      "tasks": [
+        "TASK-AGENT-PRESENCE-20261110"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/KK-Studio-2.0/docs/changes/2026-11-10-agent-presence/roadmap.md",
+      "bytes": 1861,
+      "sha256": "0c9b3c8cfd6335e826b4b421b56ee8dfed549af3047d0fa70002896d8c0d8600",
+      "tasks": [
+        "TASK-AGENT-PRESENCE-20261110"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/KK-Studio-2.0/docs/changes/2026-11-10-onboarding-primary-agent/intent.md",
+      "bytes": 4677,
+      "sha256": "c4f4f8a1db1fdaa7f437502a51a73653f55d6d344d220d860c28bbc762f5840b",
+      "tasks": [
+        "TASK-ONBOARD-PRIMARY-AGENT-20261110"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/KK-Studio-2.0/docs/changes/2026-11-10-onboarding-primary-agent/spec.md",
+      "bytes": 5708,
+      "sha256": "468d4939a34b157803418fea2fcbe36b8b058fc421baab7d81843a2c6cac5581",
+      "tasks": [
+        "TASK-ONBOARD-PRIMARY-AGENT-20261110"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/KK-Studio-2.0/docs/changes/2026-11-10-onboarding-primary-agent/roadmap.md",
+      "bytes": 4036,
+      "sha256": "2cba5393bdf57230e6a9c12bfcc095035810bdef33829687b0d3494934e3f35c",
+      "tasks": [
+        "TASK-ONBOARD-PRIMARY-AGENT-20261110"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/KK-Studio-2.0/docs/changes/2026-11-10-design-composer/intent.md",
+      "bytes": 1837,
+      "sha256": "b9e71d3bf76cd2254eb9e5bbc6e4d7d9cbc5d337cce1119275edc5f4cd2dea55",
+      "tasks": [
+        "TASK-DESIGN-COMPOSER-20261110"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/KK-Studio-2.0/docs/changes/2026-11-10-design-composer/spec.md",
+      "bytes": 4384,
+      "sha256": "183a2e4b53c2dd868f2de1e6bb95fc863189be0c34229c0416e6e44c7b918fcc",
+      "tasks": [
+        "TASK-DESIGN-COMPOSER-20261110"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/KK-Studio-2.0/docs/changes/2026-11-10-design-composer/roadmap.md",
+      "bytes": 2446,
+      "sha256": "5552dac337bae543b614deb96cf0a0fe9128c7ebbefb766d410f08272ec3e94d",
+      "tasks": [
+        "TASK-DESIGN-COMPOSER-20261110"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/TASK-INTEGRATION-CANDIDATE-R2-20261110/output/ui-runtime-r2-20261110/report.md",
+      "bytes": 410,
+      "sha256": "aa07c32b274ee5f518073fcb55baccec2a7e1921bacb72f8f8c36b32883c3fb7",
+      "tasks": [
+        "TASK-UI-RUNTIME-R2-20261110"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/TASK-INTEGRATION-CANDIDATE-R2-20261110/output/storage-security-lane-20261110/report.md",
+      "bytes": 1504,
+      "sha256": "4c2c4b65c583d528b615814bafe6907d77a069f8371507f202154d0c541caf46",
+      "tasks": [
+        "TASK-STORAGE-SECURITY-LANE-20261110"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/TASK-INTEGRATION-CANDIDATE-R2-20261110/output/r2-desktop-native-20261110/report.md",
+      "bytes": 1204,
+      "sha256": "df3c085615dba9a6a1dd0389125ccc55fe4794491c5c48b1a5c7f758fbe8f354",
+      "tasks": [
+        "TASK-R2-DESKTOP-NATIVE-20261110"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/output/ui-spec-20261109/spec-summary.md",
+      "bytes": 10257,
+      "sha256": "edaf7761083d6569196882382fd6d418d762f25d51131ce61c46f06e48040fd3",
+      "tasks": [
+        "TASK-UI-CONTRACT-FIX-R2-20261110"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/TASK-INTEGRATION-CANDIDATE-R2-20261110/output/wave-h-project-trash-20261111/report.md",
+      "bytes": 1443,
+      "sha256": "7d7a35bc283f768d3645eaf4fa7875be0a3d7b2442409abe9794043d8801d8cb",
+      "tasks": [
+        "TASK-WAVE-H-PROJECT-TRASH-20261111"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/TASK-INTEGRATION-CANDIDATE-R2-20261110/output/parallel-j-task-workbench-20261111/report.md",
+      "bytes": 1722,
+      "sha256": "737c2cbae74020187c45f4ccb27b9ca3a8891ef5b491c053608b19d70bfbd707",
+      "tasks": [
+        "TASK-WAVE-J-TASK-WORKBENCH-20261111"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/TASK-INTEGRATION-CANDIDATE-R2-20261110/output/wave-m-desktop-native-20261111/report.md",
+      "bytes": 1877,
+      "sha256": "160ffa71f296e3caee957b7fc8e4221398c523068ce5f673f4a391ab58ec1806",
+      "tasks": [
+        "TASK-WAVE-M-DESKTOP-NATIVE-20261111"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/TASK-INTEGRATION-CANDIDATE-R2-20261110/output/wave-m-closeout-audit-20261111/report.md",
+      "bytes": 2096,
+      "sha256": "55815265a2717c1545b2fe95b6fb1e9f8d63d2ff3695c037b2ac0c227ec90f9e",
+      "tasks": [
+        "TASK-WAVE-M-DESKTOP-NATIVE-20261111"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/TASK-INTEGRATION-CANDIDATE-R2-20261110/output/installer-r2-20261111-final-head2-receipt/installer-receipt.json",
+      "bytes": 921039,
+      "sha256": "93dc695dc9cfc344b85fc6ab07e36f73609c26887d08226806d0a47be6df0b70",
+      "tasks": [
+        "TASK-WAVE-M-DESKTOP-NATIVE-20261111"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/TASK-INTEGRATION-CANDIDATE-R2-20261110/output/installer-r2-20261111-final-head2-audit/runtime.json",
+      "bytes": 7058,
+      "sha256": "23c475f3ce2d7ec59866687a299157e23947b4a9b3c6c1ee899e440ab2b03254",
+      "tasks": [
+        "TASK-WAVE-M-DESKTOP-NATIVE-20261111"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/TASK-INTEGRATION-CANDIDATE-R2-20261110/output/wave-n-flags-canvas-20261111/report.md",
+      "bytes": 602,
+      "sha256": "dac704b294f7d9538801550fada6a3cb6ecce03b364fc006a7c9dc573c0c4a6a",
+      "tasks": [
+        "TASK-WAVE-N-FLAGS-CANVAS-20261111"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/TASK-WAVE-O-BUTTON-AUDIT-20261111/output/wave-o-buttons-20261111/report.md",
+      "bytes": 797,
+      "sha256": "989c6323a865ff947a28398fd5c802159e403f2aea751c02a3259cb403851f0b",
+      "tasks": [
+        "TASK-WAVE-O-BUTTON-AUDIT-20261111"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/R2-FINAL-SUBSTANTIVE-ACCEPTANCE-20261111/output/r2-substantive-acceptance-20261111/report.md",
+      "bytes": 4837,
+      "sha256": "4a887536fd48ac7ebb85e1fe96d557303f07150d577cbef71c277d011f1420e7",
+      "tasks": [
+        "TASK-R2-SUBSTANTIVE-ACCEPTANCE-20261111"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/R2-FINAL-SUBSTANTIVE-ACCEPTANCE-20261111/output/r2-governance-gap-conflict-audit-20261111/report.md",
+      "bytes": 9378,
+      "sha256": "1f73d91e6cb8ee720e2fcc982c38142c0403bd310ee58470146c99f3265a5997",
+      "tasks": [
+        "TASK-R2-GAP-CONFLICT-AUDIT-20261111"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/PARALLEL-F-STORAGE-SECURITY-PROVIDER-20261111/output/parallel-f-storage-security-provider-20261111/report.md",
+      "bytes": 1074,
+      "sha256": "d25c48da1ed9f11f81700dd3c0c37e268133c89507c01a5bed2f60cb5a24075d",
+      "tasks": [
+        "TASK-STORAGE-SECURITY-LANE-20261110"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/WAVE-DE-FORMAT-DESKTOP-20261111/output/wave-de-format-desktop-20261111/report.md",
+      "bytes": 1457,
+      "sha256": "87fe225a5eb3bd5b9377dda46fb5522aa5927e0b138920c56297931ae436a227",
+      "tasks": [
+        "PARALLEL-A-FORMAT-DESKTOP-20261110"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/WAVE-M-CLOSEOUT-AUDIT-20261111/output/wave-m-closeout-audit-20261111/report.md",
+      "bytes": 2096,
+      "sha256": "55815265a2717c1545b2fe95b6fb1e9f8d63d2ff3695c037b2ac0c227ec90f9e",
+      "tasks": [
+        "TASK-WAVE-M-DESKTOP-NATIVE-20261111"
+      ]
+    },
+    {
+      "original": "D:/kk-studio/.worktrees/WAVE-M-RUNTIME-MANIFEST-20261111/output/wave-m-runtime-manifest-20261111/report.md",
+      "bytes": 1742,
+      "sha256": "d1843d9f140a25d0b2efaa49dfe0cdcc9cb5868e3f39fd2ed5d80f803ba01ce9",
+      "tasks": [
+        "TASK-WAVE-M-DESKTOP-NATIVE-20261111"
+      ]
+    }
+  ],
+  "additionalWorktreeSources": [
+    {
+      "worktree": "D:/kk-studio/.worktrees/PARALLEL-F-STORAGE-SECURITY-PROVIDER-20261111",
+      "branch": "fix/PARALLEL-F-STORAGE-SECURITY-PROVIDER-20261111",
+      "head": "6b4ddd54b2e2a369799896ed10f10b3bacd1a1b4",
+      "previousTask": null,
+      "disposition": "preserved; no new integration ownership",
+      "relatedTask": "TASK-STORAGE-SECURITY-LANE-20261110"
+    },
+    {
+      "worktree": "D:/kk-studio/.worktrees/TASK-CANVAS-WIDE-PORT-20261014",
+      "branch": "audit/TASK-CANVAS-WIDE-PORT-20261014-20261110",
+      "head": "5f1c0d9e3256b8f8bd5b4eac02de4395e1913203",
+      "previousTask": null,
+      "disposition": "preserved; no new integration ownership",
+      "relatedTask": "TASK-CANVAS-WIDE-PORT-20261014"
+    },
+    {
+      "worktree": "D:/kk-studio/.worktrees/TASK-CLOSEOUT-DELIVERY-20261110",
+      "branch": "fix/TASK-CLOSEOUT-DELIVERY-20261110",
+      "head": "7889452f0e1c01ee2332405b0ff510c09d216ec1",
+      "previousTask": null,
+      "disposition": "preserved; no new integration ownership",
+      "relatedTask": "TASK-CLOSEOUT-DELIVERY-20261110"
+    },
+    {
+      "worktree": "D:/kk-studio/.worktrees/TASK-MOD-P1-G",
+      "branch": "audit/TASK-MOD-P1-G-20261110",
+      "head": "5f1c0d9e3256b8f8bd5b4eac02de4395e1913203",
+      "previousTask": null,
+      "disposition": "preserved; no new integration ownership",
+      "relatedTask": "TASK-MOD-P1-G"
+    },
+    {
+      "worktree": "D:/kk-studio/.worktrees/TASK-NATIVE-TEARDOWN-20261018",
+      "branch": "audit/TASK-NATIVE-TEARDOWN-20261018-20261110",
+      "head": "5f1c0d9e3256b8f8bd5b4eac02de4395e1913203",
+      "previousTask": null,
+      "disposition": "preserved; no new integration ownership",
+      "relatedTask": "TASK-NATIVE-TEARDOWN-20261018"
+    },
+    {
+      "worktree": "D:/kk-studio/.worktrees/TASK-SEC-AGENT-AUDIT-20261028",
+      "branch": "audit/TASK-SEC-AGENT-AUDIT-20261028-20261110",
+      "head": "5f1c0d9e3256b8f8bd5b4eac02de4395e1913203",
+      "previousTask": null,
+      "disposition": "preserved; no new integration ownership",
+      "relatedTask": "TASK-SEC-AGENT-AUDIT-20261028"
+    },
+    {
+      "worktree": "D:/kk-studio/.worktrees/TASK-WAVE-L-TASKWORKBENCH-20261111",
+      "branch": "audit/TASK-WAVE-L-TASKWORKBENCH-20261111",
+      "head": "66fda5bc561cd10f50c1c4643dabc84feab5f18d",
+      "previousTask": null,
+      "disposition": "preserved; pending changes in workbench spec; separate audit source",
+      "relatedTask": "TASK-WAVE-J-TASK-WORKBENCH-20261111"
+    },
+    {
+      "worktree": "D:/kk-studio/.worktrees/WAVE-DE-FORMAT-DESKTOP-20261111",
+      "branch": "audit/WAVE-DE-FORMAT-DESKTOP-20261111",
+      "head": "1bd6e27e9e6cb4cbab65f3d23436c2314ef03f15",
+      "previousTask": null,
+      "disposition": "preserved; no new integration ownership",
+      "relatedTask": "PARALLEL-A-FORMAT-DESKTOP-20261110"
+    },
+    {
+      "worktree": "D:/kk-studio/.worktrees/WAVE-M-CLOSEOUT-AUDIT-20261111",
+      "branch": "audit/WAVE-M-CLOSEOUT-AUDIT-20261111",
+      "head": "386d151f05c75f2465db996d1aa8fcb85d183aa6",
+      "previousTask": null,
+      "disposition": "preserved; no new integration ownership",
+      "relatedTask": "TASK-WAVE-M-DESKTOP-NATIVE-20261111"
+    },
+    {
+      "worktree": "D:/kk-studio/.worktrees/WAVE-M-RUNTIME-MANIFEST-20261111",
+      "branch": "audit/WAVE-M-RUNTIME-MANIFEST-20261111",
+      "head": "f78bf025635de3e140a320261bd90a9b40c0308c",
+      "previousTask": null,
+      "disposition": "preserved; no new integration ownership",
+      "relatedTask": "TASK-WAVE-M-DESKTOP-NATIVE-20261111"
+    }
+  ],
+  "currentHeads": {
+    "integration": "c6c876acebf327a8ca7e89520f38ac5e77348781",
+    "waveO": "78de141471536c625a84c1cd196676b8e359957d",
+    "substantive": "981ebda7abf7825e7cb8d6dc6caea97002aebd17"
+  },
+  "snapshotNote": "headAtAudit records evidence snapshots. currentHeads records the latest integration and audit refs at the time of this update."
+}

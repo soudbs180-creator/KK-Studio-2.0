@@ -16,27 +16,23 @@ const BASE_ITEMS: Array<{
   shortcut?: string;
   disabled?: boolean;
   reason?: string;
-  nodeId: string;
 }> = [
   {
     action: "upload",
     label: "上传",
     disabled: true,
     reason: "画布上传尚未接入",
-    nodeId: "172:368",
   },
-  { action: "add", label: "添加节点", nodeId: "172:370" },
+  { action: "add", label: "添加节点" },
   {
     action: "undo",
     label: "撤销",
     shortcut: "Ctrl + z",
-    nodeId: "172:373",
   },
   {
     action: "redo",
     label: "重做",
     shortcut: "Ctrl + Shift + z",
-    nodeId: "172:376",
   },
   {
     action: "paste",
@@ -44,10 +40,9 @@ const BASE_ITEMS: Array<{
     shortcut: "Ctrl + v",
     disabled: true,
     reason: "剪贴板粘贴尚未接入",
-    nodeId: "172:380",
   },
-  { action: "layers", label: "图层管理", shortcut: "L", nodeId: "172:382" },
-  { action: "snap", label: "网格吸附", shortcut: "G", nodeId: "172:384" },
+  { action: "layers", label: "图层管理", shortcut: "L" },
+  { action: "snap", label: "网格吸附", shortcut: "G" },
 ];
 
 export default function CanvasContextMenu({
@@ -131,7 +126,7 @@ export default function CanvasContextMenu({
       role="menu"
       aria-label="画布菜单"
       style={{ left: position.x, top: position.y }}
-      data-node-id="172:367"
+      data-pencil-node="m8ksnP"
       onPointerDown={(event) => event.stopPropagation()}
       onWheel={(event) => event.stopPropagation()}
       onKeyDown={(event) => {
@@ -181,7 +176,7 @@ export default function CanvasContextMenu({
           <button
             type="button"
             className="canvas-context-item"
-            data-node-id={item.nodeId}
+            data-kk-action={item.action}
             disabled={item.disabled}
             role={item.action === "snap" ? "menuitemcheckbox" : "menuitem"}
             aria-checked={item.action === "snap" ? snapEnabled : undefined}

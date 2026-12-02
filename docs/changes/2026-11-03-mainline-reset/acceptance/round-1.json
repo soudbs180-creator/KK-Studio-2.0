@@ -1,0 +1,50 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "mainline-reset-original-doc-archive",
+      "platform": "cli",
+      "entryPoint": "原 Git 主线提交和归档文件",
+      "action": "读回原进度、状态、交接三个来源与对应归档；规范化历史状态字段及迁移后的链接再比较。",
+      "expected": "三份归档保留原正文和行数。",
+      "observed": "分别保留 1,437、104、120 行。正文比对通过，前后原对象的 SHA-256 单独附录。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "archive-and-original-build.txt"
+        }
+      ]
+    },
+    {
+      "id": "mainline-reset-exact-build-responsive-entry",
+      "platform": "browser",
+      "entryPoint": "从原源码重建的 Edge 生产 Web",
+      "action": "运行原四份布局、输入、几何和侧栏用例，用 390、834、1440 等宽度回核焦点、菜单和命中。",
+      "expected": "生产 JS SHA-256 与历史收据一致。原用例全部通过且没有重试或跳过。",
+      "observed": "重建入口哈希与历史相同。原 18 项首轮全部通过，保留桌面和窄窗截图。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "original-1440-composer.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "original-390-chat.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "archive-and-original-build.txt"
+        }
+      ]
+    }
+  ]
+}

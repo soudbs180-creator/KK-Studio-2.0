@@ -1,23 +1,63 @@
-// Prevents additional console window on Windows in release, DO NOT REMOVE!!
+﻿// Prevents additional console window on Windows in release, DO NOT REMOVE!!
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 #[cfg(windows)]
 mod agent_process;
 mod agent_runtime;
 mod asset_storage;
+mod browser_runtime;
 mod cli_runtime;
+mod comfy_editor_bridge;
+mod comfy_runtime;
+mod comfy_transport;
+mod command_bus;
 mod creation_storage;
+mod ego_browser;
+mod event_bus;
+mod inbound_mcp;
+mod library_files;
 mod local_hardware;
+mod local_models;
+mod local_media;
+mod design_ocr;
+
+fn task_host_media_voice_id(id: &str) -> bool {
+    id.len() <= 120
+        && id.as_bytes().first().is_some_and(u8::is_ascii_alphanumeric)
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b':' | b'-'))
+}
+mod code_project;
+mod desktop_update;
+mod director_pairing;
+mod director_stage;
+mod minimax_archive;
+mod minimax_chat;
+mod minimax_commands;
+mod minimax_export;
+mod minimax_models;
+mod minimax_save;
+#[cfg(test)]
+mod minimax_tests;
+mod minimax_workspace;
 mod native_activation;
 mod native_repository_lock;
 mod native_root_authority;
+mod presentation_preview;
 mod project_package;
+mod provider_billing;
 mod provider_config;
 mod provider_model_requests;
 mod provider_transaction;
+mod scoped_memory;
+mod visual_dna;
 mod secret_filter;
 mod storage_paths;
+mod system_preferences;
 mod task_host;
+#[cfg(windows)]
+mod workbench_instance;
 
 use futures_util::StreamExt;
 use serde::{Deserialize, Serialize};
@@ -138,6 +178,7 @@ struct ChatMessage {
 // ========== 应用状态 ==========
 
 struct AppState {
+    library_files_path: PathBuf,
     config: Mutex<AppConfig>,
     config_path: PathBuf,
     conversations_path: PathBuf,
@@ -147,6 +188,8 @@ struct AppState {
     providers: Arc<provider_config::ProviderConfigRepository>,
     assets: Arc<asset_storage::AssetRepository>,
     task_host: Arc<task_host::TaskHost>,
+    command_bus: Arc<command_bus::CommandBus>,
+    event_bus: Arc<event_bus::EventBus>,
     restored_roots: Mutex<std::collections::HashSet<PathBuf>>,
 }
 
@@ -387,6 +430,33 @@ fn provider_models_release(
 }
 
 #[tauri::command(rename_all = "camelCase")]
+async fn provider_billing_read(
+    state: State<'_, AppState>,
+    connection_id: String,
+) -> Result<Option<[provider_billing::Reply; 2]>, String> {
+    let stored = read_provider_config(state).await?;
+    let connection = stored
+        .connections
+        .as_array()
+        .and_then(|rows| rows.iter().find(|row| row["id"].as_str() == Some(connection_id.as_str())))
+        .ok_or("未找到已保存的供应商")?;
+    if !matches!(connection["kind"].as_str(), Some("managed_api" | "user_byok"))
+        || !matches!(connection["channel"].as_str(), None | Some("relay"))
+        || connection["authMode"].as_str() == Some("none")
+    {
+        return Err("此供应商不支持 API 计费查询".into());
+    }
+    let base = provider_billing::billing_base(connection["baseUrl"].as_str().ok_or("缺少供应商地址")?)?;
+    let Some(credential_ref) = connection["credentialRef"].as_str() else {
+        return Ok(None);
+    };
+    let Some(key) = credential_get(credential_ref.to_string()).await?.map(zeroize::Zeroizing::new) else {
+        return Ok(None);
+    };
+    provider_billing::read(base, key.trim()).await.map(Some)
+}
+
+#[tauri::command(rename_all = "camelCase")]
 async fn provider_models_fetch(
     app: State<'_, AppState>,
     request_id: String,
@@ -434,6 +504,14 @@ async fn provider_models_fetch(
 #[tauri::command]
 fn provider_network_preferences(state: State<AppState>) -> Result<task_host::Preferences, String> {
     state.task_host.network.preferences().map_err(str::to_owned)
+}
+
+#[tauri::command]
+async fn provider_public_pricing(
+    state: State<'_, AppState>,
+    host: String,
+) -> Result<serde_json::Value, String> {
+    task_host::public_provider_pricing(&state.task_host.network, &host).await
 }
 
 #[tauri::command]
@@ -526,6 +604,40 @@ async fn asset_read(
     tauri::async_runtime::spawn_blocking(move || assets.read(&asset_id))
         .await
         .map_err(|_| "io: 素材读取任务中断".to_string())?
+}
+
+#[tauri::command(rename_all = "camelCase")]
+async fn asset_open_pdf(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    asset_id: String,
+) -> Result<(), String> {
+    use std::io::Write;
+    use tauri_plugin_shell::ShellExt;
+
+    let assets = Arc::clone(&state.assets);
+    let file = tauri::async_runtime::spawn_blocking(move || {
+        let bytes = assets.pdf_original(&asset_id)?;
+        let mut file = tempfile::Builder::new()
+            .prefix("kk-document-")
+            .suffix(".pdf")
+            .tempfile()
+            .map_err(|_| "无法创建临时 PDF。")?;
+        file.write_all(&bytes).map_err(|_| "无法写入临时 PDF。")?;
+        Ok::<_, String>(file.into_temp_path())
+    })
+    .await
+    .map_err(|_| "PDF 读取任务中断。")??;
+    // Only the validated archive bytes become a PDF. IPC accepts no shell path.
+    #[allow(deprecated)]
+    app.shell()
+        .open(file.to_string_lossy(), None)
+        .map_err(|_| "无法打开系统 PDF 阅读器，请下载原件。")?;
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_secs(300)).await;
+        drop(file);
+    });
+    Ok(())
 }
 
 #[tauri::command(rename_all = "camelCase")]
@@ -677,6 +789,7 @@ async fn import_project_package(
 
 #[tauri::command(rename_all = "camelCase")]
 fn open_restored_project_package(
+    app: tauri::AppHandle,
     state: State<AppState>,
     target_root: String,
 ) -> Result<(), String> {
@@ -693,7 +806,10 @@ fn open_restored_project_package(
     }
     let executable = std::env::current_exe().map_err(|_| "io: 无法定位桌面程序".to_string())?;
     let mut command = std::process::Command::new(executable);
-    command.arg("--data-dir").arg(target);
+    command
+        .arg("--data-dir")
+        .arg(target)
+        .arg("--switch-workspace");
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -702,6 +818,7 @@ fn open_restored_project_package(
     command
         .spawn()
         .map_err(|_| "io: 无法启动恢复副本窗口".to_string())?;
+    app.exit(0);
     Ok(())
 }
 // ========== 测试连接命令 ==========
@@ -830,6 +947,12 @@ struct MemoryRecord {
     source: String,
     #[serde(rename = "sourceThreadId", skip_serializing_if = "Option::is_none")]
     source_thread_id: Option<String>,
+    #[serde(rename = "sourceTurnId", skip_serializing_if = "Option::is_none")]
+    source_turn_id: Option<String>,
+    #[serde(rename = "sourceProjectId", skip_serializing_if = "Option::is_none")]
+    source_project_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    provenance: Option<String>,
     #[serde(rename = "createdAt")]
     created_at: String,
     #[serde(rename = "updatedAt")]
@@ -837,6 +960,13 @@ struct MemoryRecord {
     #[serde(rename = "lastUsedAt", skip_serializing_if = "Option::is_none")]
     last_used_at: Option<String>,
     active: bool,
+    #[serde(rename = "deletedAt", skip_serializing_if = "Option::is_none")]
+    deleted_at: Option<String>,
+    #[serde(
+        rename = "deletedWhileInactive",
+        skip_serializing_if = "Option::is_none"
+    )]
+    deleted_while_inactive: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
@@ -868,8 +998,33 @@ fn validate_memory_store(store: &MemoryStore) -> Result<(), String> {
                 record.source.as_str(),
                 "auto_rule" | "manual_codex" | "manual_user"
             )
+            && record
+                .source_turn_id
+                .as_ref()
+                .is_none_or(|id| !id.trim().is_empty())
+            && record
+                .source_project_id
+                .as_ref()
+                .is_none_or(|id| !id.trim().is_empty())
+            && record
+                .provenance
+                .as_deref()
+                .is_none_or(|value| matches!(value, "turn_receipt" | "manual_event" | "legacy"))
+            && (record.provenance.as_deref() != Some("turn_receipt")
+                || (record.source_turn_id.is_some()
+                    && record
+                        .source_thread_id
+                        .as_ref()
+                        .is_some_and(|id| !id.trim().is_empty())))
+            && record
+                .deleted_at
+                .as_ref()
+                .is_none_or(|date| !record.active && !date.trim().is_empty())
             && !record.created_at.trim().is_empty()
             && !record.updated_at.trim().is_empty()
+            && record
+                .deleted_while_inactive
+                .is_none_or(|inactive| inactive && record.deleted_at.is_some())
             && record
                 .last_used_at
                 .as_ref()
@@ -907,8 +1062,9 @@ fn seed_shared_memory(shared: &Path, legacy: &Path) -> Result<(), String> {
         if shared.exists() {
             return Ok(());
         }
-        let store = read_memory_file(legacy)?;
-        write_memory_file(shared, &store)
+        read_memory_file(legacy)?;
+        let raw = fs::read(legacy).map_err(|error| format!("无法读取记忆文件：{error}"))?;
+        creation_storage::atomic_write(shared, &raw)
     })
 }
 
@@ -923,6 +1079,14 @@ fn read_memory_file(path: &Path) -> Result<MemoryStore, String> {
     let content = fs::read_to_string(path).map_err(|error| format!("无法读取记忆文件：{error}"))?;
     let store: MemoryStore = serde_json::from_str(&content)
         .map_err(|error| format!("记忆文件格式无效，未覆盖原文件：{error}"))?;
+    if store.version == 2 {
+        scoped_memory::validate(&content, "global", false)?;
+        return Ok(MemoryStore {
+            version: MEMORY_STORE_VERSION,
+            namespace: String::new(),
+            records: store.records,
+        });
+    }
     if store.version != MEMORY_STORE_VERSION {
         return Err(format!(
             "记忆文件版本不支持（{}/{}），已保留原文件",
@@ -935,6 +1099,9 @@ fn read_memory_file(path: &Path) -> Result<MemoryStore, String> {
 
 fn write_memory_file(path: &Path, store: &MemoryStore) -> Result<(), String> {
     validate_memory_store(store)?;
+    if scoped_memory::write_legacy_v2(path, store)? {
+        return Ok(());
+    }
     let json = serde_json::to_string_pretty(store).map_err(|e| e.to_string())?;
     let parent = path
         .parent()
@@ -1407,10 +1574,15 @@ mod memory_tests {
             fingerprint: "fp-1".to_string(),
             source: "auto_rule".to_string(),
             source_thread_id: None,
+            source_turn_id: None,
+            source_project_id: None,
+            provenance: None,
             created_at: "2026-09-24T00:00:00.000Z".to_string(),
             updated_at: "2026-09-24T00:00:00.000Z".to_string(),
             last_used_at: None,
             active: true,
+            deleted_at: None,
+            deleted_while_inactive: None,
         }
     }
 
@@ -1722,6 +1894,7 @@ fn task_host_read(
     state: State<AppState>,
     task_id: String,
 ) -> Result<Vec<task_host::JobRecord>, String> {
+    state.task_host.clone().recover_comfy(&task_id)?;
     state.task_host.read(&task_id)
 }
 
@@ -1730,11 +1903,16 @@ fn task_host_get(
     state: State<AppState>,
     task_id: String,
 ) -> Result<Option<task_host::JobRecord>, String> {
+    state.task_host.clone().recover_comfy(&task_id)?;
     state.task_host.get(&task_id)
 }
 
 #[tauri::command]
 fn task_host_list(state: State<AppState>) -> Result<Vec<task_host::JobRecord>, String> {
+    let records = state.task_host.list()?;
+    for record in &records {
+        state.task_host.clone().recover_comfy(&record.task_id)?;
+    }
     state.task_host.list()
 }
 
@@ -1745,26 +1923,295 @@ fn task_host_cancel(
 ) -> Result<Option<task_host::JobRecord>, String> {
     state.task_host.cancel(&task_id)
 }
+
+#[tauri::command(rename_all = "camelCase")]
+async fn command_bus_dispatch(
+    state: State<'_, AppState>,
+    command: command_bus::Command,
+) -> Result<command_bus::CommandResult, String> {
+    state
+        .command_bus
+        .dispatch(command)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command(rename_all = "camelCase")]
+async fn event_bus_append(
+    state: State<'_, AppState>,
+    events: Option<Vec<event_bus::AppendEventInput>>,
+    event: Option<event_bus::AppendEventInput>,
+) -> Result<Vec<event_bus::EventRecord>, String> {
+    if let Some(list) = events {
+        state.event_bus.append_events_batch(list)
+    } else if let Some(single) = event {
+        let record = state.event_bus.append_event(single)?;
+        Ok(vec![record])
+    } else {
+        Ok(Vec::new())
+    }
+}
+
+#[tauri::command(rename_all = "camelCase")]
+async fn event_bus_query(
+    state: State<'_, AppState>,
+    target: Option<String>,
+    target_node_id: Option<String>,
+    since_seq: Option<i64>,
+    from_seq: Option<i64>,
+    limit: Option<usize>,
+) -> Result<Vec<event_bus::EventRecord>, String> {
+    let resolved_target = target.or(target_node_id);
+    let resolved_since = since_seq.or(from_seq);
+    state
+        .event_bus
+        .query_events(resolved_target.as_deref(), resolved_since, limit)
+}
+
+#[tauri::command(rename_all = "camelCase")]
+async fn event_bus_checkpoint(
+    state: State<'_, AppState>,
+    mode: Option<String>,
+) -> Result<event_bus::CheckpointResult, String> {
+    let checkpoint_mode = match mode.as_deref() {
+        Some("passive") => event_bus::CheckpointMode::Passive,
+        Some("full") => event_bus::CheckpointMode::Full,
+        Some("restart") => event_bus::CheckpointMode::Restart,
+        _ => event_bus::CheckpointMode::Truncate,
+    };
+    let bus = Arc::clone(&state.event_bus);
+    tokio::task::spawn_blocking(move || bus.checkpoint_with_mode(checkpoint_mode))
+        .await
+        .map_err(|e| format!("Checkpoint task error: {e}"))?
+}
+
+#[tauri::command(rename_all = "camelCase")]
+async fn event_bus_prune(
+    state: State<'_, AppState>,
+    options: Option<event_bus::PruneOptions>,
+    before_seq: Option<i64>,
+    retain_latest: Option<usize>,
+) -> Result<event_bus::PruneResult, String> {
+    let opts = options.unwrap_or_else(|| event_bus::PruneOptions {
+        before_seq,
+        retain_latest,
+        ..Default::default()
+    });
+    let bus = Arc::clone(&state.event_bus);
+    tokio::task::spawn_blocking(move || bus.prune(opts))
+        .await
+        .map_err(|e| format!("Prune task error: {e}"))?
+}
+
+// A canvas node ID cannot contain a control character.
+const AGENT_MUTATION_LOCK: &str = "\0kk:agent:creation";
+
+#[tauri::command(rename_all = "camelCase")]
+async fn agent_mutation_begin(
+    state: State<'_, AppState>,
+    expected_revision: u64,
+    owner: String,
+) -> Result<(), String> {
+    state
+        .command_bus
+        .acquire_lock(AGENT_MUTATION_LOCK, &owner, command_bus::Actor::Agent)
+        .map_err(|error| error.code)?;
+    let result = state.creation.read().and_then(|current| {
+        if current.read_only_reason.is_some()
+            || current
+                .snapshot
+                .and_then(|snapshot| snapshot["revision"].as_u64())
+                != Some(expected_revision)
+        {
+            return Err(command_bus::ERR_REV_CONFLICT.to_string());
+        }
+        Ok(())
+    });
+    if result.is_err() {
+        state
+            .command_bus
+            .release_owned_lock(AGENT_MUTATION_LOCK, &owner);
+    }
+    result
+}
+
+#[tauri::command]
+fn agent_mutation_end(state: State<'_, AppState>, owner: String) -> bool {
+    state
+        .command_bus
+        .release_owned_lock(AGENT_MUTATION_LOCK, &owner)
+}
+
+#[tauri::command(rename_all = "camelCase")]
+async fn concurrency_lock_node(
+    state: State<'_, AppState>,
+    node_id: String,
+    task_id: String,
+    actor: Option<String>,
+) -> Result<bool, String> {
+    let resolved_actor = match actor.as_deref() {
+        Some("designer") | Some("user") => command_bus::Actor::Designer,
+        Some("system") => command_bus::Actor::System,
+        _ => command_bus::Actor::Agent,
+    };
+    state
+        .command_bus
+        .acquire_lock(&node_id, &task_id, resolved_actor)
+        .map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
+#[tauri::command(rename_all = "camelCase")]
+async fn concurrency_preempt_node(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    node_id: String,
+    actor: Option<String>,
+) -> Result<bool, String> {
+    let resolved_actor = actor.unwrap_or_else(|| "designer".to_string());
+    let lock_state = state.command_bus.get_lock_state(&node_id);
+    let preempted_task_id = match lock_state {
+        command_bus::LockState::Generating { ref task_id, .. } => Some(task_id.clone()),
+        _ => None,
+    };
+
+    state.command_bus.release_lock(&node_id);
+
+    let effective_task_id = preempted_task_id.unwrap_or_default();
+    if !effective_task_id.is_empty() {
+        let _ = state.task_host.cancel(&effective_task_id);
+        let _ = state.event_bus.append_event(event_bus::AppendEventInput {
+            event_type: "agent.task.cancelled".to_string(),
+            target_node_id: node_id.clone(),
+            actor: Some("system".to_string()),
+            payload: Some(serde_json::json!({
+                "taskId": effective_task_id,
+                "targetNodeId": node_id,
+                "reason": "designer_override",
+            })),
+            ..Default::default()
+        });
+    }
+
+    let _ = state.event_bus.append_event(event_bus::AppendEventInput {
+        event_type: "canvas.node.override".to_string(),
+        target_node_id: node_id.clone(),
+        actor: Some(resolved_actor.clone()),
+        payload: Some(serde_json::json!({
+            "targetNodeId": node_id,
+            "actor": resolved_actor,
+            "taskId": effective_task_id,
+            "overriddenState": "generating",
+        })),
+        ..Default::default()
+    });
+
+    let _ = app.emit(
+        "task.cancelled",
+        serde_json::json!({
+            "taskId": effective_task_id,
+            "nodeId": node_id,
+            "actor": resolved_actor,
+        }),
+    );
+
+    Ok(true)
+}
+
+#[tauri::command(rename_all = "camelCase")]
+async fn concurrency_is_locked(
+    state: State<'_, AppState>,
+    node_id: String,
+) -> Result<bool, String> {
+    Ok(state.command_bus.is_locked(&node_id))
+}
+
 // ========== 主函数 ==========
 
-fn main() {
-    let paths = storage_paths::AppPaths::initialize().expect("KK Studio 无法初始化用户数据目录");
-    let authority = match native_root_authority::NativeRootAuthority::elect(&paths)
-        .expect("KK Studio 无法取得仓库所有权")
+fn report_fatal_startup(log_root: Option<&Path>, stage: &str, detail: &str) -> ! {
+    let message = format!("{stage}\n\n{detail}");
+    eprintln!("{stage}: {detail}");
+    if let Some(root) = log_root {
+        let log_dir = root.join("logs");
+        let _ = fs::create_dir_all(&log_dir);
+        let timestamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let line = format!("[{timestamp}] {stage}: {detail}\n");
+        let _ = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(log_dir.join("startup-error.log"))
+            .and_then(|mut file| std::io::Write::write_all(&mut file, line.as_bytes()));
+    }
+    #[cfg(target_os = "windows")]
+    if std::env::var_os("CI").is_none()
+        && std::env::var_os("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS").is_none()
+        && std::env::var_os("KK_HEADLESS_STARTUP").is_none()
     {
-        Some(authority) => authority,
-        None => {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
+        let mut title_utf16: Vec<u16> = "KK Design 启动失败".encode_utf16().collect();
+        title_utf16.push(0);
+        let mut body_utf16: Vec<u16> = message.encode_utf16().collect();
+        body_utf16.push(0);
+        unsafe {
+            MessageBoxW(
+                std::ptr::null_mut(),
+                body_utf16.as_ptr(),
+                title_utf16.as_ptr(),
+                MB_OK | MB_ICONERROR,
+            );
+        }
+    }
+    std::process::exit(1);
+}
+
+fn main() {
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--code-project")) {
+        match code_project::from_args(std::env::args_os().skip(2).collect()) {
+            Ok(result) => println!("{result}"),
+            Err(error) => {
+                eprintln!("{error}");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--edit-media")) {
+        if let Err(message) = local_media::from_args(std::env::args_os().skip(2).collect()) {
+            eprintln!("{message}");
+            std::process::exit(1);
+        }
+        return;
+    }
+    #[cfg(windows)]
+    let Some(_workbench) = (match workbench_instance::acquire(
+        std::env::args_os().any(|a| a == "--switch-workspace"),
+    ) {
+        Ok(instance) => instance,
+        Err(error) => report_fatal_startup(None, "无法激活工作台窗口", &error.to_string()),
+    }) else {
+        return;
+    };
+    let paths = match storage_paths::AppPaths::initialize() {
+        Ok(paths) => paths,
+        Err(error) => report_fatal_startup(None, "KK Design 无法初始化用户数据目录", &error),
+    };
+    let comfy_process = comfy_runtime::ComfyRuntime::with_logs(paths.root.join("logs/comfyui"));
+    let authority = match native_root_authority::NativeRootAuthority::elect(&paths) {
+        Ok(Some(authority)) => authority,
+        Ok(None) => {
             if let Err(error) =
                 tauri::async_runtime::block_on(native_activation::activate_existing(
                     &paths.root,
                     std::time::Duration::from_secs(10),
                 ))
             {
-                eprintln!("{error}");
-                std::process::exit(1);
+                report_fatal_startup(Some(&paths.root), "KK Design 无法唤醒已运行窗口", &error);
             }
             return;
         }
+        Err(error) => report_fatal_startup(Some(&paths.root), "KK Design 无法取得仓库所有权", &error),
     };
     let (memory_path, legacy_memory_path) = memory_paths(paths.memory.clone(), paths.isolated);
     let config_path = paths.config;
@@ -1772,10 +2219,45 @@ fn main() {
     let assets = Arc::clone(&authority.assets);
     // Legacy memory is validated and migrated only when enabled memory is first read.
     let task_host = Arc::clone(&authority.task_host);
-    let activation = tauri::async_runtime::block_on(native_activation::ActivationServer::start(
+    let event_bus = match event_bus::EventBus::open(&paths.root.join("events.db")) {
+        Ok(bus) => Arc::new(bus),
+        Err(error) => report_fatal_startup(
+            Some(&paths.root),
+            "KK Design 无法初始化 EventBus 数据库",
+            &error.to_string(),
+        ),
+    };
+    let idle_weak = Arc::downgrade(&event_bus);
+    tauri::async_runtime::spawn(async move {
+        let mut interval = tokio::time::interval(std::time::Duration::from_secs(30));
+        interval.tick().await;
+        loop {
+            interval.tick().await;
+            let Some(bus) = idle_weak.upgrade() else {
+                break;
+            };
+            if bus.pending_appends_count() > 0 {
+                let _ = tokio::task::spawn_blocking(move || {
+                    let _ = bus.checkpoint();
+                })
+                .await;
+            }
+        }
+    });
+    let command_bus = Arc::new(command_bus::CommandBus::new());
+    let setup_command_bus = Arc::clone(&command_bus);
+    let setup_task_host = Arc::clone(&task_host);
+    let setup_event_bus = Arc::clone(&event_bus);
+    let activation = match tauri::async_runtime::block_on(native_activation::ActivationServer::start(
         Arc::clone(&authority),
-    ))
-    .expect("KK Studio 无法启动窗口激活服务");
+    )) {
+        Ok(server) => server,
+        Err(error) => report_fatal_startup(
+            Some(&paths.root),
+            "KK Design 无法启动窗口激活服务",
+            &error,
+        ),
+    };
     let focus = Arc::clone(&activation.focus);
 
     let config = if config_path.exists() {
@@ -1791,7 +2273,10 @@ fn main() {
         AppConfig::default()
     };
 
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(windows)]
+    let builder = builder.plugin(desktop_update::plugin().expect("无法读取当前安装目录"));
+    builder
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .setup(move |app| {
@@ -1841,6 +2326,45 @@ fn main() {
                     .recv_timeout(std::time::Duration::from_secs(2))
                     .map_err(|_| "io: 窗口激活超时".to_string())?
             }))?;
+
+            let preemption_app = app.handle().clone();
+            let preemption_task_host = Arc::clone(&setup_task_host);
+            let preemption_event_bus = Arc::clone(&setup_event_bus);
+            setup_command_bus.set_preemption_hook(move |target, task_id| {
+                let _ = preemption_task_host.cancel(task_id);
+                let _ = preemption_event_bus.append_event(event_bus::AppendEventInput {
+                    event_type: "agent.task.cancelled".to_string(),
+                    target_node_id: target.to_string(),
+                    actor: Some("system".to_string()),
+                    payload: Some(serde_json::json!({
+                        "taskId": task_id,
+                        "targetNodeId": target,
+                        "reason": "designer_override",
+                    })),
+                    ..Default::default()
+                });
+                let _ = preemption_event_bus.append_event(event_bus::AppendEventInput {
+                    event_type: "canvas.node.override".to_string(),
+                    target_node_id: target.to_string(),
+                    actor: Some("designer".to_string()),
+                    payload: Some(serde_json::json!({
+                        "targetNodeId": target,
+                        "actor": "designer",
+                        "taskId": task_id,
+                        "overriddenState": "generating",
+                    })),
+                    ..Default::default()
+                });
+                let _ = preemption_app.emit(
+                    "task.cancelled",
+                    serde_json::json!({
+                        "taskId": task_id,
+                        "nodeId": target,
+                        "actor": "designer",
+                    }),
+                );
+            });
+
             Ok(())
         })
         .manage(Mutex::new(Some(activation)))
@@ -1854,7 +2378,14 @@ fn main() {
                 .join("agent"),
         ))
         .manage(provider_model_requests::ModelRequests::default())
+        .manage(Arc::new(local_models::LocalModelManager::new(
+            paths.root.join("models"),
+        )))
+        .manage(director_pairing::Pairings::default())
+        .manage(comfy_process)
+        .manage(inbound_mcp::InboundProjectRoot::default())
         .manage(AppState {
+            library_files_path: paths.creation.with_file_name("library-files.sqlite3"),
             providers: Arc::new(provider_config::ProviderConfigRepository::new(
                 config_path.with_file_name("connections.json"),
             )),
@@ -1866,20 +2397,55 @@ fn main() {
             creation: Arc::clone(&authority.snapshots),
             assets,
             task_host,
+            command_bus,
+            event_bus,
             restored_roots: Mutex::new(std::collections::HashSet::new()),
         })
         .invoke_handler(tauri::generate_handler![
+            minimax_commands::minimax_workspaces,
+            minimax_models::minimax_models,
+            minimax_commands::minimax_open,
+            minimax_save::minimax_save_source,
+            minimax_save::minimax_source_bound,
+            minimax_commands::minimax_shared_roots,
+            minimax_commands::minimax_relink,
+            minimax_export::minimax_export,
+            minimax_export::minimax_preflight_exchange,
+            minimax_export::minimax_publish_exchange,
+            minimax_export::minimax_discard_exchange,
+            minimax_export::minimax_publish_assets,
             detect_local_hardware,
+            local_models::commands::local_model_choose_directory,
+            local_models::commands::local_model_prepare_install,
+            local_models::commands::local_model_install,
+            local_models::commands::local_model_cancel,
+            local_models::commands::local_model_status,
+            local_models::commands::local_model_current,
+            local_models::commands::local_model_list_installed,
+            local_models::commands::local_model_inspect,
+            local_models::commands::local_model_associate,
+            local_models::commands::local_model_runtime_status,
+            local_models::commands::local_model_start,
+            local_models::commands::local_model_stop,
             memory_storage_info,
             agent_runtime::agent_runtime_start,
+            inbound_mcp::configure_inbound_mcp,
+            inbound_mcp::select_inbound_mcp_project,
             agent_runtime::agent_runtime_status,
             agent_runtime::agent_runtime_stop,
+            ego_browser::ego_browser_status,
+            ego_browser::ego_browser_open,
+            browser_runtime::browser_external_status,
+            browser_runtime::browser_external_open,
             credential_set,
             credential_get,
             provider_models_prepare,
             provider_models_cancel,
             provider_models_release,
             provider_models_fetch,
+            task_host::vision::provider_vision_caption,
+            provider_billing_read,
+            provider_public_pricing,
             provider_network_preferences,
             save_provider_network_preferences,
             provider_network_routes,
@@ -1898,7 +2464,23 @@ fn main() {
             write_provider_config,
             commit_provider_connection,
             asset_store,
+            library_files::store_library_file,
+            library_files::list_library_files,
+            library_files::read_library_file,
             asset_read,
+            asset_open_pdf,
+            design_ocr::recognize_design_png,
+            local_media::edit_local_media,
+            code_project::manage_code_project,
+            local_media::project::edit_clip_project,
+            presentation_preview::open_presentation_preview,
+            director_stage::open_director_stage,
+            director_pairing::director_pair,
+            director_pairing::director_pair_answer,
+            director_pairing::director_pair_close,
+            desktop_update::desktop_update_enabled,
+            system_preferences::desktop_startup,
+            system_preferences::desktop_task_awake,
             asset_list,
             get_storage_root,
             write_creation_snapshot,
@@ -1912,6 +2494,12 @@ fn main() {
             delete_conversation,
             memory_read,
             memory_write,
+            scoped_memory::memory_read_scoped,
+            scoped_memory::memory_write_scoped,
+            scoped_memory::memory_list_namespaces,
+            scoped_memory::memory_reset_scoped,
+            visual_dna::visual_dna_read,
+            visual_dna::visual_dna_write,
             memory_reset_identity,
             chat_completion,
             chat_completion_stream,
@@ -1919,18 +2507,37 @@ fn main() {
             comfyui_queue_prompt,
             comfyui_get_history,
             comfyui_scan_directory,
+            comfy_runtime::comfyui_start_process,
+            comfy_runtime::comfyui_stop_process,
+            comfy_runtime::comfyui_process_status,
+            comfy_transport::comfyui_http_json,
+            comfy_transport::comfyui_read_output,
+            comfy_editor_bridge::comfyui_install_editor_bridge,
             task_host_submit,
             task_host_read,
             task_host_get,
             task_host_list,
             task_host_cancel,
+            command_bus_dispatch,
+            agent_mutation_begin,
+            agent_mutation_end,
+            event_bus_append,
+            event_bus_query,
+            event_bus_checkpoint,
+            event_bus_prune,
+            concurrency_lock_node,
+            concurrency_preempt_node,
+            concurrency_is_locked,
         ])
         .build(tauri::generate_context!())
-        .expect("error while building kk Studio application")
+        .expect("error while building KK Design application")
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
                 app.state::<agent_runtime::AgentRuntime>().shutdown();
                 app.state::<cli_runtime::CliRuntime>().shutdown();
+                if let Some(state) = app.try_state::<AppState>() {
+                    let _ = state.event_bus.checkpoint();
+                }
                 if let Some(activation) = app
                     .state::<Mutex<Option<native_activation::ActivationServer>>>()
                     .lock()
@@ -2000,5 +2607,69 @@ mod tests {
         assert!(!result.contains("private-provider-token"));
         assert!(!result.contains("unsupported-protocol"));
         assert!(!result.is_empty());
+    }
+
+    #[test]
+    fn test_concurrency_lock_and_preemption_lifecycle() {
+        let bus = crate::command_bus::CommandBus::new();
+        let target = "node-preempt-test-1";
+        let task_id = "agent-task-99";
+
+        assert!(!bus.is_locked(target));
+
+        // Acquire lock
+        bus.acquire_lock(target, task_id, crate::command_bus::Actor::Agent)
+            .expect("lock acquire should succeed");
+        assert!(bus.is_locked(target));
+
+        // Second acquire fails
+        let second_err = bus
+            .acquire_lock(target, "another-task", crate::command_bus::Actor::Agent)
+            .expect_err("second agent lock should fail");
+        assert_eq!(second_err.code, "ERR_NODE_LOCKED");
+
+        // Release lock
+        bus.release_lock(target);
+        assert!(!bus.is_locked(target));
+    }
+
+    #[test]
+    fn test_preemption_hook_fires_and_records_cancellation() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+
+        let bus = std::sync::Arc::new(crate::command_bus::CommandBus::new());
+        let target = "node-preempt-hook-test";
+        let task_id = "agent-task-hook-42";
+        let hook_fired = std::sync::Arc::new(AtomicBool::new(false));
+
+        let hook_fired_clone = std::sync::Arc::clone(&hook_fired);
+        bus.set_preemption_hook(move |t, tid| {
+            if t == "node-preempt-hook-test" && tid == "agent-task-hook-42" {
+                hook_fired_clone.store(true, Ordering::SeqCst);
+            }
+        });
+
+        bus.acquire_lock(target, task_id, crate::command_bus::Actor::Agent)
+            .unwrap();
+        assert!(bus.is_locked(target));
+
+        // Designer dispatches command on locked node
+        let designer_cmd = crate::command_bus::Command {
+            id: "cmd-designer-move".to_string(),
+            r#type: "canvas.node.move".to_string(),
+            target: target.to_string(),
+            payload: serde_json::json!({ "x": 100, "y": 200 }),
+            actor: crate::command_bus::Actor::Designer,
+            base_rev: 0,
+            batch_id: None,
+            idempotency_key: None,
+        };
+
+        let res = bus
+            .dispatch(designer_cmd)
+            .expect("designer dispatch must succeed");
+        assert!(res.success);
+        assert!(!bus.is_locked(target));
+        assert!(hook_fired.load(Ordering::SeqCst));
     }
 }

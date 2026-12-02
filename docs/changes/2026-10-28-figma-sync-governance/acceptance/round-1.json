@@ -1,0 +1,27 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "figma-governance-original-audit-and-correction",
+      "platform": "cli",
+      "entryPoint": "原 03 审计、用户校正、母版覆盖与修复记录",
+      "action": "从原 Git 树读取校正清单，核对迁入的 Git 对象并将原字节归入轮次，同时交叉核对原审计、修复与手机分支记录。",
+      "expected": "原清单与迁入对象一致，原稿、问题与后续修复范围均可追溯。",
+      "observed": "同一 Git blob 的校正清单按原字节归档，可定位用户指出的 284×32 单行变为 284×92 两行及后续范围。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "source-and-verification.txt"
+        },
+        {
+          "type": "runtime-log",
+          "file": "original-correction-record.txt"
+        }
+      ]
+    }
+  ]
+}

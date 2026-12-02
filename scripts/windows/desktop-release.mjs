@@ -8,6 +8,7 @@ import {
   fingerprintDesktopInputs,
   hashDesktopExecutable,
   readDesktopReleaseReceipt,
+  resolveGitBuildProvenance,
   writeDesktopReleaseReceipt,
 } from "./desktop-release-identity.mjs";
 
@@ -30,6 +31,12 @@ function findNewestFile(candidatePath, current) {
     );
 }
 
+function matchesProvenance(record, current) {
+  return Object.entries(current).every(
+    ([key, value]) => (record[key] ?? null) === value,
+  );
+}
+
 export function inspectDesktopRelease(projectRoot) {
   const releaseExePath = path.join(projectRoot, RELEASE_EXECUTABLE);
   const releaseMtimeMs = fs.existsSync(releaseExePath)
@@ -46,10 +53,12 @@ export function inspectDesktopRelease(projectRoot) {
   const configuredDesktopVersion = readJson(
     path.join(projectRoot, "config", "platform-versions.json"),
   )?.desktop;
+  const provenance = resolveGitBuildProvenance(projectRoot);
   const reason =
     releaseMtimeMs === null
       ? "missing"
       : !receipt ||
+          !matchesProvenance(receipt, provenance) ||
           receipt.inputSha256 !== inputSha256 ||
           receipt.executableSha256 !== executableSha256 ||
           (configuredDesktopVersion &&
@@ -59,6 +68,7 @@ export function inspectDesktopRelease(projectRoot) {
 
   return {
     releaseExePath,
+    provenance,
     releaseMtimeMs,
     newestInputPath: newestInput.path,
     newestInputMtimeMs:
@@ -73,7 +83,7 @@ export function inspectDesktopRelease(projectRoot) {
       "src-tauri",
       "target",
       "release",
-      "kk-studio.build-receipt.json",
+      "kk-design.build-receipt.json",
     ),
     needsBuild: reason !== "current",
     reason,
@@ -213,6 +223,9 @@ export function ensureDesktopRelease(
   assertDesktopDependencyPreparationSafe(projectRoot);
   buildRelease(projectRoot);
   const afterBuild = inspectDesktopRelease(projectRoot);
+  if (!matchesProvenance(before.provenance, afterBuild.provenance)) {
+    throw new Error("Desktop build provenance changed during the build.");
+  }
   const replaced =
     beforeRelease.releaseMtimeMs === null ||
     afterBuild.releaseMtimeMs > beforeRelease.releaseMtimeMs ||
@@ -295,7 +308,7 @@ function buildDesktopRelease(projectRoot) {
   const dependencies = inspectDesktopDependencies(projectRoot);
   if (dependencies.needsInstall) {
     console.log(
-      `[KK Studio] Repairing desktop dependencies from package-lock.json: ${dependencies.mismatches
+      `[KK Design] Repairing desktop dependencies from package-lock.json: ${dependencies.mismatches
         .map(
           ({ name, expected, actual }) =>
             `${name} ${actual ?? "missing"} -> ${expected}`,
@@ -370,10 +383,10 @@ if (isMainModule()) {
     const launchArguments = parseDesktopLaunchArguments(process.argv.slice(2));
     const initial = inspectDesktopRelease(projectRoot);
     if (initial.reason === "missing") {
-      console.log("[KK Studio] Desktop release is missing; building...");
+      console.log("[KK Design] Desktop release is missing; building...");
     } else if (initial.reason === "unverified") {
       console.log(
-        "[KK Studio] Desktop release identity is unverified; rebuilding before launch...",
+        "[KK Design] Desktop release identity is unverified; rebuilding before launch...",
       );
     }
     const result = runDesktopRelease(projectRoot, {
@@ -382,11 +395,11 @@ if (isMainModule()) {
         launchDesktopRelease(executablePath, projectRoot, launchArguments),
     });
     console.log(
-      `[KK Studio] Launched ${result.rebuilt ? "rebuilt" : "current"} desktop release.`,
+      `[KK Design] Launched ${result.rebuilt ? "rebuilt" : "current"} desktop release.`,
     );
   } catch (error) {
     console.error(
-      `[KK Studio] ${error instanceof Error ? error.message : String(error)}`,
+      `[KK Design] ${error instanceof Error ? error.message : String(error)}`,
     );
     process.exitCode = 1;
   }

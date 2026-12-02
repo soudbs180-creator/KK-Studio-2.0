@@ -28,14 +28,14 @@ const state = () =>
         "-File",
         path.join(root, "tests/desktop/installer-state.ps1"),
         "-ProductName",
-        "KK Studio",
+        "KK Design",
       ],
       { encoding: "utf8", windowsHide: true },
     ),
   );
 assert.deepEqual(state(), [], "An existing installation must not be changed");
 const isolated = await fs.mkdtemp(
-  path.join(os.tmpdir(), "kk-installer-audit space-"),
+  path.join(os.tmpdir(), "kk-installer-audit space-中文-"),
 );
 const installDirectory = path.join(isolated, "app");
 const dataRoot = path.join(isolated, "data");
@@ -136,7 +136,7 @@ async function uninstall() {
     .toEqual([]);
   await expect
     .poll(() =>
-      fs.stat(path.join(installDirectory, "kk-studio.exe")).catch(() => null),
+      fs.stat(path.join(installDirectory, "kk-design.exe")).catch(() => null),
     )
     .toBeNull();
   installed = false;
@@ -152,7 +152,7 @@ const available = () =>
     .catch(() => false);
 async function launch(label) {
   assert.equal(await available(), false, "Audit debug port must be free");
-  const exe = path.join(installDirectory, "kk-studio.exe");
+  const exe = path.join(installDirectory, "kk-design.exe");
   app = spawn(exe, ["--data-dir", dataRoot], {
     cwd: installDirectory,
     stdio: "ignore",
@@ -239,12 +239,30 @@ try {
     refusedBeforeExecution: true,
   });
   await install();
+  const media = JSON.parse(
+    execFileSync(
+      process.execPath,
+      [
+        path.join(root, "tests/desktop/local-media.mjs"),
+        exe,
+        output,
+        "--bundled",
+      ],
+      { encoding: "utf8", windowsHide: true },
+    ),
+  );
+  report.checks.push({ action: "offline-media", media });
   await launch("installed");
   // Verify idle runtime ownership before a new project starts Codex preparation.
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page
     .getByRole("navigation", { name: "设置分类" })
     .getByRole("button", { name: "模型接入", exact: true })
+    .click();
+  await page.getByRole("tab", { name: /CLI 直连/ }).click();
+  await page
+    .getByRole("group", { name: "CLI 运行工具" })
+    .getByRole("button", { name: "Codex CLI \/ 主 Agent", exact: true })
     .click();
   await page.getByText("高级连接选项", { exact: true }).click();
   const service = page.getByRole("region", { name: "桌面 Agent 服务" });
@@ -274,7 +292,7 @@ try {
     healthy: agent.healthy,
     stoppedRunning: agent.stoppedRunning,
   });
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   const expand = page.getByRole("button", { name: "展开侧边栏", exact: true });
   if (await expand.isVisible()) await expand.click();
   await page

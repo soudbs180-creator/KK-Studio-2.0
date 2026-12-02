@@ -16,12 +16,14 @@ export default function ImageSelectionToolbar({
   selected,
   title,
   label,
+  pencilNode,
   children,
 }: {
   anchor: RefObject<HTMLElement>;
   selected: boolean;
   title: string;
   label?: string;
+  pencilNode?: string;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -67,6 +69,7 @@ export default function ImageSelectionToolbar({
       ref={ref}
       className="image-selection-toolbar"
       role="toolbar"
+      data-pencil-node={pencilNode}
       aria-label={label ?? `图片操作：${title}`}
       aria-orientation="horizontal"
       style={{

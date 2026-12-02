@@ -1,0 +1,9 @@
+Production gateway loopback receipt
+Source 9976efc480a336e9d9b44021adbe205155f43c97
+{"id":"first-text-before-upstream-finished","http":200,"progress":["你","你好"],"upstreamRequests":1,"done":true}
+{"id":"disconnect-after-first-chunk","upstreamAborted":true,"requests":1,"accountFailures":0}
+{"id":"post-error","http":200,"terminalDone":false,"upstreamRequests":1,"leak":false}
+{"id":"stop-truncate","http":200,"terminalDone":false,"upstreamRequests":1,"leak":false}
+{"id":"first-chunk-fence-pre-reply-fallback","http":200,"upstreamRequests":2,"done":true}
+{"id":"non-stream-json","http":200,"json":true,"leak":false}
+{"checked":["first-text-before-upstream-finished","disconnect-after-first-chunk","post-error","stop-truncate","first-chunk-fence-pre-reply-fallback","non-stream-json"],"result":"complete"}

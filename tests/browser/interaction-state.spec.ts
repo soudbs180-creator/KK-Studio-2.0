@@ -1,5 +1,7 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test } from "@playwright/test";
 import {
+  openConversationOptions,
   expandSidebar,
   openSeededProject,
   showCanvasNavigation,
@@ -13,18 +15,12 @@ test("画布背景在点和网格之间切换，且不污染对话面板", async
   const canvas = page.getByTestId("infinite-canvas");
   const pattern = page.getByRole("button", { name: "画布背景", exact: true });
   await expect(pattern).toHaveAttribute("aria-expanded", "false");
-  await expect(pattern.locator("img")).toHaveAttribute(
-    "src",
-    "/design/figma/nav-background.svg",
-  );
+  await expect(pattern.locator(".toolbar-icon")).toBeVisible();
   await pattern.click();
   await page.getByRole("button", { name: "网格背景", exact: true }).click();
   const dots = pattern;
   await expect(dots).toHaveAttribute("aria-expanded", "false");
-  await expect(dots.locator("img")).toHaveAttribute(
-    "src",
-    "/design/figma/canvas-dots.svg",
-  );
+  await expect(dots.locator(".toolbar-icon")).toBeVisible();
   await expect(canvas).toHaveClass(/canvas-pattern-grid/);
   await expect(canvas).toHaveCSS("background-image", /linear-gradient/);
   await expect(canvas).toHaveCSS("background-color", "rgb(10, 10, 10)");
@@ -38,7 +34,7 @@ test("画布背景在点和网格之间切换，且不污染对话面板", async
   expect(panelPattern).toBe("none");
 });
 
-test("视频声音默认关闭，关联连线随选中节点流动", async ({ page }) => {
+test("视频声音默认关闭，关联连线随选择高亮且无端点粒子", async ({ page }) => {
   await openWorkspace(page);
   const video = page.getByTestId("canvas-node-video1");
   await video.focus();
@@ -55,35 +51,40 @@ test("视频声音默认关闭，关联连线随选中节点流动", async ({ pa
       ".connection.is-related .canvas-connectors > path:not(.connection-hit)",
     )
     .all()) {
-    await expect(path).toHaveCSS("stroke", "rgb(58, 58, 64)");
+    await expect(path).toHaveCSS("stroke", "rgb(62, 62, 68)");
     await expect(path).toHaveCSS("stroke-width", "2px");
   }
   await expect(
-    page.locator(".connection.is-related .connection-particles circle"),
-  ).toHaveCount(6);
+    page.locator(".connection.is-related > svg.canvas-connectors circle"),
+  ).toHaveCount(0);
   await video.focus();
   await page.keyboard.press("Enter");
   await expect(page.locator(".connection.is-related")).toHaveCount(1);
   await expect(
-    page.locator(".connection.is-related .connection-particles circle"),
-  ).toHaveCount(3);
+    page.locator(".connection.is-related > svg.canvas-connectors circle"),
+  ).toHaveCount(0);
 });
 
 test("图片和视频占位图共享统一视觉尺寸", async ({ page }) => {
   await openWorkspace(page);
-  for (const selector of [
-    '[data-testid="canvas-node-image"] .image-symbol',
-    '[data-testid="canvas-node-video1"] .video-symbol',
+  for (const [nodeId, label] of [
+    ["image", "上传图片"],
+    ["video1", "上传视频"],
   ]) {
-    const icon = page.locator(selector);
-    await expect(icon).toHaveCSS("width", "56px");
-    await expect(icon).toHaveCSS("height", "56px");
-    await expect(icon).toHaveCSS("opacity", "0.72");
+    const node = page.getByTestId(`canvas-node-${nodeId}`);
+    const slot = node.locator(".canvas-empty-image-slot");
+    const body = node.locator(".image-preview, .video-placeholder");
+    await expect(body).toHaveCSS("width", "320px");
+    await expect(body).toHaveCSS("height", "180px");
+    const upload = slot.getByRole("button", { name: label });
+    await expect(upload).toBeEnabled();
+    await expect(upload).toHaveCSS("height", "40px");
   }
 });
 
 test("对话空态在消息区垂直居中，语音输入默认关闭且可用", async ({ page }) => {
   await openWorkspace(page);
+  await openConversationOptions(page);
   await page.getByLabel("执行方式").selectOption("direct");
   const messages = page.locator(".conversation-messages");
   const empty = page.locator(".conversation-empty");
@@ -107,19 +108,19 @@ test("对话空态在消息区垂直居中，语音输入默认关闭且可用",
   await expect(voice).toHaveAttribute("aria-pressed", "false");
   await expect(voice).toHaveCSS("opacity", "1");
   await expect(voice).toHaveCSS("height", "32px");
-  await expect(voice.locator("img")).toHaveCSS("width", "14px");
-  await expect(voice.locator("img")).toHaveCSS("height", "14px");
-  await expect(voice.locator("img")).toHaveAttribute(
-    "src",
-    "/design/figma/mic-off.svg",
+  await expect(voice.locator(".ui-icon")).toHaveCSS("width", "16px");
+  await expect(voice.locator(".ui-icon")).toHaveCSS("height", "16px");
+  await expect(voice.locator(".kk-icon-slot svg > *").first()).toHaveCSS(
+    "stroke-width",
+    "1px",
   );
   await expect(page.locator(".chat-composer textarea")).toHaveCSS(
     "font-size",
-    "14px",
+    "16px",
   );
   await expect(page.locator(".chat-composer textarea")).toHaveCSS(
     "line-height",
-    "20px",
+    "24px",
   );
   const mode = page.getByRole("button", { name: "AI权限模式" });
   await expect(mode).toHaveText("自动");
@@ -128,7 +129,9 @@ test("对话空态在消息区垂直居中，语音输入默认关闭且可用",
   await expect(modeMenu).toBeVisible();
   await modeMenu.getByRole("menuitemradio", { name: "自动" }).click();
   await expect(mode).toHaveText("自动");
-  await expect(page.getByRole("status")).toContainText("自动模式");
+  await expect(
+    page.getByRole("status").filter({ hasText: "自动模式" }),
+  ).toBeVisible();
 });
 
 test("画布工具栏分隔线保持竖向居中", async ({ page }) => {
@@ -139,16 +142,15 @@ test("画布工具栏分隔线保持竖向居中", async ({ page }) => {
   await expect(dividers).toHaveCount(2);
   for (const divider of await dividers.all()) {
     const box = (await divider.boundingBox())!;
-    // Figma source uses a zero-width layout slot with a 2x18px painted line
-    // centered one pixel into that slot (node 309:1774 / Line 3).
-    expect(box.width).toBe(0);
+    // Current canvas toolbar uses a 4px hit slot with a 1x20px painted line.
+    expect(box.width).toBe(4);
     expect(box.height).toBe(20);
     const line = await divider.evaluate((node) => {
       const style = getComputedStyle(node, "::before");
       return { width: style.width, height: style.height };
     });
-    expect(line.width).toBe("2px");
-    expect(line.height).toBe("18px");
+    expect(line.width).toBe("1px");
+    expect(line.height).toBe("20px");
     expect(
       Math.abs(box.y + box.height / 2 - (toolbarBox.y + toolbarBox.height / 2)),
     ).toBeLessThanOrEqual(1);
@@ -159,12 +161,12 @@ test("画布工具栏菜单使用可读的控件与菜单尺寸", async ({ page 
   await openWorkspace(page);
   const toolbar = page.getByRole("toolbar", { name: "画布工具" });
   await toolbar
-    .getByRole("button", { name: "选择画布工具", exact: true })
+    .getByRole("button", { name: "展开画布工具", exact: true })
     .click();
   const toolMenu = toolbar.locator(".canvas-tool-menu");
   await expect(toolMenu).toBeVisible();
   expect((await toolMenu.boundingBox())!).toMatchObject({
-    width: 196,
+    width: 240,
     height: 98,
   });
   await page.keyboard.press("Escape");
@@ -172,7 +174,7 @@ test("画布工具栏菜单使用可读的控件与菜单尺寸", async ({ page 
   const helpMenu = toolbar.locator(".canvas-help-menu");
   await expect(helpMenu).toBeVisible();
   expect((await helpMenu.boundingBox())!).toMatchObject({
-    width: 168,
+    width: 240,
     height: 98,
   });
 });
@@ -214,16 +216,23 @@ test("真实未分组项目可改名，删除需要确认", async ({ page }) => 
 test("文案卡四种写作方式实际更新指令", async ({ page }) => {
   await openWorkspace(page);
   await page.getByRole("button", { name: "从图片创建卡片添加下游" }).click();
-  await page.getByRole("menuitem", { name: "文本", exact: true }).click();
+  await addNodeChoice(page, "文本");
   const node = page.getByTestId(/^canvas-node-added-text-/).nth(0);
   await expect(node).toBeVisible();
   await node.focus();
   await page.keyboard.press("Enter");
-  const card = node.locator(".prompt-creation");
-  await expect(card.locator(".prompt-presets button")).toHaveCount(4);
-  await expect(
-    card.getByText("写作指令可直接编辑", { exact: true }),
-  ).toBeVisible();
-  await card.getByRole("button", { name: "剧本生成", exact: true }).click();
-  await expect(card.getByLabel("文案提示词")).toHaveValue(/请.*剧本/);
+  const editor = page.getByTestId("text-composer");
+  const mode = editor.getByRole("combobox", { name: "文案创作方式" });
+  const prompt = editor.getByLabel("文案提示词");
+  await expect(mode.getByRole("option")).toHaveCount(4);
+  await prompt.fill("海边的一天");
+  for (const [value, instruction] of [
+    ["prompt", /请.*提示词[\s\S]*海边的一天/],
+    ["script", /请.*剧本[\s\S]*海边的一天/],
+    ["plan", /请.*策划案[\s\S]*海边的一天/],
+    ["custom", /^海边的一天$/],
+  ] as const) {
+    await mode.selectOption(value);
+    await expect(prompt).toHaveValue(instruction);
+  }
 });

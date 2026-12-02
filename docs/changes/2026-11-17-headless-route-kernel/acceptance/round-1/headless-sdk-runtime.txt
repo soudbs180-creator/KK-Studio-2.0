@@ -1,0 +1,49 @@
+Production app import: createHeadlessApp and createHeadlessMcpServer
+{"action":"plan_patch_stage","transport":"MCP SDK","succeeded":true}
+{"action":"kk_document_write","transport":"MCP SDK","succeeded":true}
+{"action":"kk_document_list","transport":"MCP SDK","succeeded":true}
+{"action":"kk_document_write","transport":"MCP SDK","succeeded":true}
+{"action":"kk_document_get","transport":"MCP SDK","succeeded":true}
+{"action":"kk_composition_type_list","transport":"MCP SDK","succeeded":true}
+{"action":"kk_composition_edit","transport":"MCP SDK","succeeded":true}
+{"action":"kk_composition_get","transport":"MCP SDK","succeeded":true}
+{"action":"kk_composition_search","transport":"MCP SDK","succeeded":true}
+{"action":"kk_composition_edit","transport":"MCP SDK","succeeded":true}
+{"action":"kk_composition_edit","transport":"MCP SDK","succeeded":true}
+{"action":"kk_composition_edit","transport":"MCP SDK","succeeded":true}
+{"action":"kk_composition_search","transport":"MCP SDK","succeeded":true}
+{"action":"kk_composition_search","transport":"MCP SDK","succeeded":true}
+{"action":"kk_composition_search","transport":"MCP SDK","succeeded":true}
+{"action":"kk_composition_search","transport":"MCP SDK","succeeded":true}
+{"action":"kk_composition_type_list","transport":"MCP SDK","succeeded":true}
+{"action":"kk_agent_run_solo","transport":"MCP SDK","succeeded":true}
+{"action":"kk_agent_get_team","transport":"MCP SDK","succeeded":true}
+{"decision":"denied","outboundRequests":0}
+{"action":"kk_agent_run_solo","transport":"MCP SDK","succeeded":true}
+{"action":"kk_agent_get_team","transport":"MCP SDK","succeeded":true}
+{"action":"kk_agent_get_team","transport":"MCP SDK","succeeded":true}
+{"action":"kk_agent_run_team","transport":"MCP SDK","succeeded":true}
+{"action":"kk_agent_get_team","transport":"MCP SDK","succeeded":true}
+{"action":"kk_agent_get_team","transport":"MCP SDK","succeeded":true}
+{"operation":"solo and team","outboundRequests":3}
+{"action":"kk_agent_run_solo","transport":"MCP SDK","succeeded":true}
+{"action":"kk_agent_get_team","transport":"MCP SDK","succeeded":true}
+{"action":"kk_agent_get_team","transport":"MCP SDK","succeeded":true}
+{"action":"kk_agent_run_solo","transport":"MCP SDK","succeeded":true}
+{"action":"kk_agent_get_team","transport":"MCP SDK","succeeded":true}
+{"action":"kk_agent_get_team","transport":"MCP SDK","succeeded":true}
+{"operation":"rate-limit fallback","outboundRequests":4}
+{"action":"kk_memory_list","transport":"MCP SDK","succeeded":true}
+{"action":"kk_memory_edit","transport":"MCP SDK","succeeded":true}
+{"action":"kk_memory_list","transport":"MCP SDK","succeeded":true}
+{"action":"kk_memory_delete","transport":"MCP SDK","succeeded":true}
+{"action":"kk_memory_restore","transport":"MCP SDK","succeeded":true}
+{"action":"kk_archive_grid_split","transport":"MCP SDK","succeeded":true}
+{"action":"kk_canvas_decompose_image","transport":"MCP SDK","succeeded":true}
+{"action":"kk_vision_caption","transport":"MCP SDK","succeeded":true}
+{"action":"canvas_create_reverse_prompt_flow","transport":"MCP SDK","succeeded":true}
+{"action":"kk_creation_task_status","transport":"MCP SDK","succeeded":true}
+{"action":"kk_agent_grade_references","transport":"MCP SDK","succeeded":true}
+{"operation":"in-flight stale project receipt","rejected":true}
+{"operation":"revoked profile","availableTools":0}
+{"result":"complete","durableRevision":9,"host":"headless","modelTransport":"loopback HTTP","rasterPort":"controlled"}

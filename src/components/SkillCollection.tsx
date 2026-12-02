@@ -1,70 +1,102 @@
-import type {
-  SkillRecord,
-  SkillRegistry,
-} from "../features/skills/skillRegistry";
+import type { SkillRecord, SkillRegistry } from "../features/skills/index.ts";
 import SkillRecordCard from "./SkillRecordCard";
+
+const TOPICS = [
+  {
+    category: "分镜",
+    title: "灵感到分镜",
+    copy: "把故事想法整理成连续镜头",
+    cover: "city",
+  },
+  {
+    category: "产品",
+    title: "让产品成为主角",
+    copy: "从产品素材开始探索商业视觉",
+    cover: "product",
+  },
+] as const;
 
 export default function SkillCollection({
   records,
-  category,
-  tab,
+  gallery = false,
+  onTopic,
   registry,
-  onCategory,
   onApply,
   onEdit,
   onExport,
   onStatus,
 }: {
   records: SkillRecord[];
-  category: string;
-  tab: "catalog" | "mine";
+  gallery?: boolean;
+  onTopic?: (category: string) => void;
   registry: SkillRegistry;
-  onCategory: (value: string) => void;
-  onApply?: (record: SkillRecord) => string | void;
+  onApply?: (record: SkillRecord) => string | Promise<string> | void;
   onEdit: (record: SkillRecord) => void;
   onExport: (record: SkillRecord) => void;
   onStatus: (message: string) => void;
 }) {
-  const categories = [
-    "全部",
-    ...new Set(records.map((record) => record.manifest.category)),
-  ];
+  const installed = records.filter((record) => record.installed);
+  const available = records.filter((record) => !record.installed);
+  const renderRecord = (record: SkillRecord) => (
+    <SkillRecordCard
+      key={record.manifest.id}
+      record={record}
+      cover={
+        gallery
+          ? TOPICS.find((topic) => topic.category === record.manifest.category)
+              ?.cover
+          : undefined
+      }
+      registry={registry}
+      onApply={onApply}
+      onEdit={onEdit}
+      onExport={onExport}
+      onStatus={onStatus}
+    />
+  );
   return (
     <>
-      <div className="catalog-categories" role="group" aria-label="Skill分类">
-        {categories.map((item) => (
-          <button
-            key={item}
-            type="button"
-            className="ui-capsule"
-            aria-pressed={category === item}
-            onClick={() => onCategory(item)}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
+      {gallery && onTopic && (
+        <section className="extensions-skill-topics" aria-label="热门专题">
+          <h2 className="catalog-section-title">热门专题</h2>
+          <div>
+            {TOPICS.map((topic) => (
+              <button
+                key={topic.category}
+                type="button"
+                className="catalog-card"
+                data-kk-action="extensions.browse-skill-topic"
+                onClick={() => onTopic(topic.category)}
+              >
+                <span>
+                  <strong>{topic.title}</strong>
+                  <small>{topic.copy}</small>
+                </span>
+                <img
+                  src={`/design/pen/skill-cover-${topic.cover}-1x.png`}
+                  alt=""
+                />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
       <h2 className="catalog-section-title">
-        {tab === "mine" ? "我的 Skill" : "本地模板与已导入"}
+        {gallery ? "精选技能" : `已安装 · ${installed.length}`}
       </h2>
-      <div className="catalog-card-grid">
-        {records.map((record) => (
-          <SkillRecordCard
-            key={record.manifest.id}
-            record={record}
-            registry={registry}
-            onApply={onApply}
-            onEdit={onEdit}
-            onExport={onExport}
-            onStatus={onStatus}
-          />
-        ))}
+      <div className="skill-record-list">
+        {(gallery ? records : installed).map(renderRecord)}
       </div>
+      {!gallery && available.length > 0 && (
+        <details className="skill-available">
+          <summary>未安装 · {available.length}</summary>
+          <div className="skill-record-list">{available.map(renderRecord)}</div>
+        </details>
+      )}
       {!records.length && (
-        <div className="catalog-empty" role="status">
-          <strong>没有匹配的 Skill</strong>
-          <p>可以新建本地模板，或导入受限的 JSON / SKILL.md。</p>
-        </div>
+        <p className="catalog-empty" role="status">
+          没有匹配的技能
+        </p>
       )}
     </>
   );

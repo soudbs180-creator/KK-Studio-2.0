@@ -15,7 +15,7 @@ const modelButton = (page: Page) =>
 
 test.beforeEach(async ({ context, page, baseURL }) => {
   test.skip(
-    baseURL !== "http://127.0.0.1:1423",
+    !baseURL || new URL(baseURL).hostname !== "127.0.0.1",
     "control fixtures may only write to an isolated local browser",
   );
   expect((await context.storageState()).origins).toEqual([]);
@@ -26,7 +26,7 @@ test.beforeEach(async ({ context, page, baseURL }) => {
     const request = route.request(),
       url = new URL(request.url());
     if (
-      url.origin !== "http://127.0.0.1:1423" ||
+      url.origin !== baseURL ||
       !["GET", "HEAD"].includes(request.method()) ||
       /^\/(?:mobile\/)?(?:api|v1|gateway|kk-agent)(?:\/|$)/.test(url.pathname)
     ) {
@@ -161,8 +161,9 @@ async function addConnection(
   await button(page, "返回").tap();
   await modelButton(page).tap();
   await button(page, name).tap();
+  await button(page, "手动填写模型 ID").tap();
   await page
-    .getByRole("textbox", { name: "或手动填写模型 ID", exact: true })
+    .getByRole("textbox", { name: "手动填写模型 ID", exact: true })
     .fill(model);
   await button(page, "使用填写的模型").tap();
   await expectDraft(page, { model });
@@ -235,7 +236,7 @@ for (const viewport of [
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Mobile Safari/537.36",
     });
 
-    test("six initial controls are touchable, cancel safely and use a single round send surface", async ({
+    test("Pen compact controls are touchable, cancel safely and share one send and voice surface", async ({
       page,
     }) => {
       await openCreation(page);
@@ -243,13 +244,12 @@ for (const viewport of [
       const controls = [
         button(page, "上传"),
         modelButton(page),
-        button(page, "参数选项"),
         button(page, "扩展选择"),
-        button(page, "开启语音输入"),
+        button(page, "参数选项"),
         button(page, "发送"),
       ];
       for (const [index, control] of controls.entries())
-        await touchable(page, control, index !== 5);
+        await touchable(page, control, index !== 4);
       const geometry = await Promise.all(
         controls.map((control) =>
           control.evaluate((element) => {
@@ -264,15 +264,14 @@ for (const viewport of [
           }),
         ),
       );
-      const size = viewport.width < 360 ? 44 : 48;
-      expect(geometry).toEqual(
-        Array.from({ length: 6 }, () => ({
-          width: size,
-          height: size,
-          radius: size / 2,
-          y: geometry[0].y,
-        })),
+      expect(geometry.map((control) => control.width)).toEqual(
+        viewport.width < 360 ? [44, 80, 44, 48, 44] : [44, 100, 44, 58, 44],
       );
+      expect(geometry.map((control) => control.height)).toEqual([
+        44, 44, 44, 44, 44,
+      ]);
+      expect(new Set(geometry.map((control) => control.y)).size).toBe(1);
+      expect(geometry[4].radius).toBe(22);
       await expect(button(page, "发送")).toBeDisabled();
       await button(page, "上传").tap();
       for (const name of ["从设备上传图片", "从设备上传文件", "引用素材"])
@@ -288,13 +287,21 @@ for (const viewport of [
       await closePanel(page);
       await button(page, "参数选项").tap();
       for (const name of ["文字对话", "图片生成", "视频生成"])
-        await touchable(page, button(page, name), name !== "视频生成");
-      await expect(button(page, "视频生成")).toBeDisabled();
+        await touchable(
+          page,
+          page.getByRole("dialog").getByRole("button", { name, exact: true }),
+          name !== "视频生成",
+        );
+      await expect(
+        page
+          .getByRole("dialog")
+          .getByRole("button", { name: "视频生成", exact: true }),
+      ).toBeDisabled();
       await closePanel(page);
       await button(page, "扩展选择").tap();
       await expect(button(page, "管理创作库")).toBeVisible();
       await closePanel(page);
-      await button(page, "开启语音输入").tap();
+      await button(page, "发送").click({ force: true, delay: 650 });
       await expect(
         page.getByText("当前浏览器不支持语音识别，请使用键盘输入。", {
           exact: true,
@@ -305,7 +312,7 @@ for (const viewport of [
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(viewport.width);
       await page.screenshot({
-        path: test.info().outputPath("six-phone-controls.png"),
+        path: test.info().outputPath("compact-phone-controls.png"),
       });
     });
 
@@ -368,11 +375,14 @@ for (const viewport of [
         "https://fixture.invalid/v1",
         "fixture-image-model",
       );
-      await button(page, "切换模型：fixture-image-model").tap();
+      await modelButton(page).tap();
       await expect(button(page, "管理连接")).toBeVisible();
       await closePanel(page);
       await button(page, "参数选项").tap();
-      await button(page, "图片生成").tap();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "图片生成", exact: true })
+        .tap();
       await expect(
         page.getByText("该连接未声明指定尺寸，使用服务默认值。", {
           exact: true,
@@ -402,16 +412,20 @@ for (const viewport of [
       expect(draft(await snapshot(page))).not.toHaveProperty("imageSize");
       await button(page, "文字对话").tap();
       await expectDraft(page, { kind: "text" });
-      await button(page, "图片生成").tap();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "图片生成", exact: true })
+        .tap();
       await expect(button(page, "自适应（服务默认）")).toHaveAttribute(
         "aria-pressed",
         "true",
       );
       await button(page, "1536x1024").tap();
       await closePanel(page);
-      await button(page, "切换模型：gpt-image-2").tap();
+      await modelButton(page).tap();
+      await button(page, "手动填写模型 ID").tap();
       await page
-        .getByRole("textbox", { name: "或手动填写模型 ID", exact: true })
+        .getByRole("textbox", { name: "手动填写模型 ID", exact: true })
         .fill("gpt-image-1");
       await button(page, "使用填写的模型").tap();
       await expectDraft(page, { model: "gpt-image-1", outputCount: 3 });
@@ -440,9 +454,15 @@ for (const viewport of [
         model: "gpt-image-1",
         outputCount: 3,
       });
-      await button(page, "视频生成").tap();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "视频生成", exact: true })
+        .tap();
       await expectDraft(page, { kind: "video", outputCount: 1 });
-      await button(page, "图片生成").tap();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "图片生成", exact: true })
+        .tap();
       await expectDraft(page, { kind: "image", outputCount: 1 });
       await closePanel(page);
       const after = await snapshot(page);
@@ -466,7 +486,7 @@ for (const viewport of [
       await expectDraft(page, { prompt: original });
       await button(page, "扩展选择").tap();
       await button(page, "管理创作库").tap();
-      await button(page, "＋").tap();
+      await button(page, "新建条目").tap();
       await button(page, "Skill 指令").tap();
       await page
         .getByRole("textbox", { name: "名称（最多 200 字符）", exact: true })

@@ -109,7 +109,7 @@ export class CodexAppClient {
         if (preheat) this.pendingPreheatThreadStarts += 1;
         let threadId = "";
         try {
-            const { thread } = await this.request("thread/start", { ...threadSettings(permissionMode), ...(cwd ? { cwd } : {}), threadSource: "user", historyMode: "legacy" });
+            const { thread } = await this.request("thread/start", { ...threadSettings(permissionMode), ...(cwd ? { cwd } : {}), threadSource: "user", historyMode: "paginated" });
             if (!thread.id) throw new Error("Codex app-server 没有返回 thread id");
             threadId = thread.id;
             // Persist an empty durable thread without sending a model turn.
@@ -165,6 +165,7 @@ export class CodexAppClient {
     readThread(threadId: string, includeTurns = true) {
         return this.request("thread/read", { threadId, includeTurns });
     }
+    revertThread(threadId: string, beforeTurnId: string) { return this.request("thread/revert", { threadId, beforeTurnId }); }
 
     /** 归档指定 Codex 线程。 */
     archiveThread(threadId: string) {
@@ -789,7 +790,7 @@ function canvasAgentMcpCommand() {
 
 /** 生成 Codex app-server 使用的 MCP 配置。 */
 function codexConfig(permissionMode: AgentPermissionMode) {
-    return { model_reasoning_summary: "auto", ...(permissionMode === "automatic" ? { approvals_reviewer: "auto_review" } : {}), mcp_servers: { "infinite-canvas": { command: canvasAgentMcp.command, args: canvasAgentMcp.args, env_vars: ["CANVAS_AGENT_TOKEN", "KK_AGENT_CONFIG_DIR", "USERPROFILE", "HOME"], default_tools_approval_mode: "approve", startup_timeout_sec: 20, tool_timeout_sec: 90 } } };
+    return { model_reasoning_summary: "auto", ...(permissionMode === "automatic" ? { approvals_reviewer: "auto_review" } : {}), mcp_servers: { "infinite-canvas": { command: canvasAgentMcp.command, args: canvasAgentMcp.args, env_vars: ["CANVAS_AGENT_TOKEN", "KK_AGENT_CONFIG_DIR", "USERPROFILE", "HOME"].concat("KK_AGENT_INTERNAL_TOOL_TOKEN", "KK_AGENT_TOOL_PROFILE"), default_tools_approval_mode: "approve", startup_timeout_sec: 20, tool_timeout_sec: 90 } } };
 }
 
 function threadSettings(permissionMode: AgentPermissionMode) {

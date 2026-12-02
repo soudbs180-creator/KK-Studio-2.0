@@ -1,9 +1,13 @@
+import {
+  fitsResultTextLimit,
+  MAX_RESULT_TEXT_BYTES,
+} from "../../domain/canvasItems";
 import { useEffect, useState } from "react";
 import type {
   DemoResult,
   CanvasCollectionItem,
 } from "../../domain/canvasItems";
-import ImageLightbox from "../../features/image-edit/ImageLightbox.tsx";
+import ImageLightbox from "../image-edit/ImageLightbox.tsx";
 import Modal from "../Modal";
 import UiIcon from "../UiIcon";
 
@@ -47,7 +51,7 @@ export default function DemoMediaPreview({
       />
     ) : result.kind === "audio" ? (
       <div className="audio-preview">
-        <UiIcon name="audio" size={64} />
+        <UiIcon name="audio" size={24} />
         <audio
           key={retry}
           src={result.src}
@@ -67,7 +71,7 @@ export default function DemoMediaPreview({
       <textarea
         aria-label="编辑文案"
         value={text}
-        maxLength={32768}
+        maxLength={MAX_RESULT_TEXT_BYTES}
         onChange={(event) => setText(event.target.value)}
       />
     );
@@ -80,7 +84,11 @@ export default function DemoMediaPreview({
       <header>
         <div>
           <span className="demo-badge">
-            {result.source === "provider" ? "已生成" : "示范素材"}
+            {result.source === "provider"
+              ? "已生成"
+              : result.source === "local"
+                ? "本地素材"
+                : "示范素材"}
           </span>
           <h2>{result.title}</h2>
           <p>{result.description}</p>
@@ -140,7 +148,7 @@ export default function DemoMediaPreview({
             <button
               className="ui-button"
               onClick={() => {
-                if (new TextEncoder().encode(text).length > 32768) {
+                if (!fitsResultTextLimit(text)) {
                   setFeedback("文案超过 32 KiB 保存上限，请缩短内容后再保存。");
                   return;
                 }

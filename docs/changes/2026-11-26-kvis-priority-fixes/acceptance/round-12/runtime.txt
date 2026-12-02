@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "hash": "103bc7e01ab67be7f26afb763a1353ade55f4179a543baf0b61c9476a6377c7c",
+  "checks": [
+    "Role labels and SVG render before approval. Generation uses the compiled layout and optics. The budget-gated independent reviewer receives the original candidate.",
+    "The native editor saved two immutable product revisions and two role assignments. Reload restored both and left the existing plan pinned to version 1.",
+    "No provider request occurred before approval. Generation got only role-specific confirmed values. Independent review received the generated candidate original and zero reference originals.",
+    "Cancel sent zero requests. Malformed result saved nothing. Valid draft used only one archived original and left unknown colour blank until manual confirmation."
+  ],
+  "analysis": [
+    {
+      "verifiedOriginalHash": "ecb3e8c1ed03fbc4d550bd1e2e9b8f29a9d87038be61102e0106a1e88e7fba92",
+      "imageCount": 1
+    },
+    {
+      "verifiedOriginalHash": "ecb3e8c1ed03fbc4d550bd1e2e9b8f29a9d87038be61102e0106a1e88e7fba92",
+      "imageCount": 1
+    }
+  ],
+  "generation": [
+    {
+      "endpoint": "/v1/images/generations",
+      "forwarded": [
+        "参考图仅影响构图：主体靠左",
+        "参考图仅影响风格：低饱和影调",
+        "音量旋钮 × 1"
+      ],
+      "referenceOriginals": 0
+    }
+  ],
+  "review": [
+    {
+      "endpoint": "/v1/chat/completions",
+      "forwarded": [
+        "参考图仅影响构图：主体靠左",
+        "参考图仅影响风格：低饱和影调",
+        "音量旋钮 × 1"
+      ],
+      "candidateOriginals": 1,
+      "referenceOriginals": 0
+    }
+  ],
+  "errors": [],
+  "scripts": [
+    "http://tauri.localhost/assets/index-CNAUy9aC.js"
+  ],
+  "approvedOriginalOnly": true,
+  "guideRendered": true,
+  "promptUsesGeometryAndOptics": true,
+  "credentialCleaned": true
+}

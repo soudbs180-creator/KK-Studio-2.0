@@ -1,6 +1,7 @@
-import { radii } from "./geometry.ts";
-import type { ReactNode } from "react";
+import { radii, typography } from "./geometry.ts";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -22,7 +23,10 @@ export function Sheet({
   onClose,
   children,
   side = false,
+  centered = false,
   size = "large",
+  controls,
+  onExpand,
   footer,
 }: {
   title: string;
@@ -30,28 +34,77 @@ export function Sheet({
   onClose: () => void;
   children: ReactNode;
   side?: boolean;
+  centered?: boolean;
   size?: "compact" | "medium" | "large" | "full";
+  controls?: ReactNode;
+  onExpand?: () => void;
   footer?: ReactNode;
 }) {
   const t = useTheme(),
     insets = useSafeAreaInsets(),
     { width, height } = useWindowDimensions();
-  const available = Math.max(0, height - insets.top - 12),
+  const fixed = controls != null && !side;
+  const [viewport, setViewport] = useState<{
+    bottom: number;
+    height: number;
+  }>();
+  const grabStart = useRef(0);
+  useEffect(() => {
+    if (Platform.OS !== "web" || !open || !fixed) return;
+    const visible = window.visualViewport;
+    if (!visible) return;
+    const measure = () =>
+      setViewport(
+        visible.scale === 1
+          ? {
+              height: visible.height,
+              bottom: Math.max(
+                0,
+                document.documentElement.clientHeight -
+                  visible.height -
+                  visible.offsetTop,
+              ),
+            }
+          : undefined,
+      );
+    measure();
+    visible.addEventListener("resize", measure);
+    visible.addEventListener("scroll", measure);
+    return () => {
+      visible.removeEventListener("resize", measure);
+      visible.removeEventListener("scroll", measure);
+    };
+  }, [open, fixed]);
+  const bottom = fixed ? (viewport?.bottom ?? 0) : 0;
+  const available = Math.max(
+      0,
+      (fixed && viewport ? Math.min(height, viewport.height) : height) -
+        insets.top -
+        12,
+    ),
     ratio = { compact: 0.4, medium: 0.6, large: 0.8, full: 1 }[size];
   return (
     <Modal
       transparent
       visible={open}
       animationType="none"
-      onRequestClose={onClose}
+      onRequestClose={() => {
+        if (fixed && Keyboard.isVisible()) Keyboard.dismiss();
+        else onClose();
+      }}
     >
       <View
         style={{
           flex: 1,
           backgroundColor: t.overlay,
-          justifyContent: side ? "flex-start" : "flex-end",
+          justifyContent: side
+            ? "flex-start"
+            : centered
+              ? "center"
+              : "flex-end",
           alignItems: side ? "stretch" : "center",
           flexDirection: side ? "row" : "column",
+          paddingBottom: bottom,
         }}
       >
         <Pressable
@@ -63,32 +116,59 @@ export function Sheet({
         />
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : "height"}
+          enabled={!fixed || Platform.OS === "ios"}
           style={
             side
               ? { width: Math.min(400, width - 64), height: "100%" }
               : {
-                  maxHeight: available * ratio,
-                  width: Math.min(720, width - insets.left - insets.right),
+                  maxHeight: centered ? available - 16 : available * ratio,
+                  width: Math.min(
+                    centered ? 560 : 720,
+                    width - insets.left - insets.right - (centered ? 32 : 0),
+                  ),
+                  ...(fixed && {
+                    height: Math.min(available, height * ratio),
+                    maxHeight: available,
+                    flexShrink: 1,
+                  }),
                 }
           }
         >
           <SafeAreaView
             accessibilityViewIsModal
             onAccessibilityEscape={onClose}
-            edges={side ? ["top", "bottom", "left"] : ["bottom"]}
+            edges={
+              side ? ["top", "bottom", "left"] : centered ? [] : ["bottom"]
+            }
             style={{
-              backgroundColor: t.raised,
+              backgroundColor: fixed || centered ? t.surface : t.raised,
               borderTopLeftRadius: side ? 0 : radii.panel,
               borderTopRightRadius: side ? 0 : radii.panel,
+              ...(centered && { borderRadius: radii.card }),
               borderWidth: 1,
               borderColor: t.subtleBorder,
               flexShrink: 1,
+              ...(fixed && { flex: 1, minHeight: 0 }),
               height: side ? "100%" : undefined,
             }}
           >
-            {!side && (
-              <View
-                accessible={false}
+            {!side && !centered && (
+              <Pressable
+                accessible={onExpand != null}
+                disabled={onExpand == null}
+                accessibilityRole={onExpand ? "button" : undefined}
+                accessibilityLabel={onExpand ? "展开模型选择" : undefined}
+                hitSlop={onExpand ? { top: 12, bottom: 16 } : undefined}
+                onPress={onExpand}
+                onTouchStart={({ nativeEvent }) => {
+                  grabStart.current =
+                    nativeEvent.changedTouches[0]?.pageY ?? nativeEvent.pageY;
+                }}
+                onTouchEnd={({ nativeEvent }) => {
+                  const endY =
+                    nativeEvent.changedTouches[0]?.pageY ?? nativeEvent.pageY;
+                  if (grabStart.current - endY >= 24) onExpand?.();
+                }}
                 style={{ alignItems: "center", paddingTop: 12 }}
               >
                 <View
@@ -99,13 +179,13 @@ export function Sheet({
                     backgroundColor: t.controlBorder,
                   }}
                 />
-              </View>
+              </Pressable>
             )}
             <View
               style={{
-                paddingHorizontal: 20,
-                paddingVertical: 8,
-                minHeight: 64,
+                paddingHorizontal: fixed ? 16 : 20,
+                paddingVertical: fixed ? 2 : 8,
+                minHeight: fixed ? 48 : 64,
                 flexDirection: "row",
                 alignItems: "center",
                 gap: 10,
@@ -115,10 +195,7 @@ export function Sheet({
                 <Label
                   title
                   selectable={false}
-                  style={{
-                    fontSize: side ? 24 : 18,
-                    lineHeight: side ? 32 : 26,
-                  }}
+                  style={side ? typography.pageTitle : undefined}
                 >
                   {title}
                 </Label>
@@ -132,23 +209,25 @@ export function Sheet({
                 onPress={onClose}
               />
             </View>
+            {controls}
             <ScrollView
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{
-                gap: side ? 4 : 12,
-                paddingHorizontal: side ? 12 : 20,
-                paddingBottom: 16,
+                gap: side || fixed ? 4 : 12,
+                paddingHorizontal: side ? 12 : fixed ? 16 : 20,
+                paddingBottom: fixed ? 8 : 16,
               }}
-              style={{ flexShrink: 1 }}
+              style={fixed ? { flex: 1, minHeight: 0 } : { flexShrink: 1 }}
             >
               {children}
             </ScrollView>
             {footer && (
               <View
                 style={{
-                  padding: 16,
-                  paddingBottom: Math.max(insets.bottom, 16),
+                  paddingHorizontal: 16,
+                  paddingTop: fixed ? 4 : 16,
+                  paddingBottom: fixed ? 4 : Math.max(insets.bottom, 16),
                   borderTopWidth: 1,
                   borderColor: t.border,
                 }}

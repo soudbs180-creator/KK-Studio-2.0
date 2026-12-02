@@ -9,6 +9,7 @@ import { runCodeBuddy, validateCodeBuddyCliPath } from "./codebuddy.js";
 async function fakeCli(t: test.TestContext, source: string) {
   const dir = await mkdtemp(path.join(os.tmpdir(), "kk-codebuddy-test-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(path.join(dir, "package.json"), JSON.stringify({ type: "commonjs" }));
   const cliPath = path.join(dir, "codebuddy.js");
   await writeFile(cliPath, source);
   return cliPath;

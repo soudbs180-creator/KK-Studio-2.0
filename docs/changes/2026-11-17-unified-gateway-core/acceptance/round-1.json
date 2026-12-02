@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "gateway-preview-stale-and-readonly",
+      "platform": "cli",
+      "entryPoint": "生产 Scheduler 与候选路由公开视图",
+      "action": "用真实调度器重复规划路线及读回公开记录，变更当前注册表后提交旧预览。",
+      "expected": "同一输入预览保持只读。公开视图只含允许字段，使用旧计划应在上游派单前拒绝。",
+      "observed": "未创建会话粘性或生成随机候选，公开视图没有凭据引用。返回 STALE_ROUTE_PLAN，实际上游提交数为 0。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "route-preview-and-stale-runtime.txt"
+        }
+      ]
+    }
+  ]
+}

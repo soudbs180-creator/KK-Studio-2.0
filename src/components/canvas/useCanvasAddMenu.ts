@@ -1,10 +1,16 @@
 import { useState, type RefObject, type MouseEvent } from "react";
-import type { CanvasItemKind } from "../../domain/canvasItems";
-import { cardVisualBounds } from "../../domain/canvasGraph";
+import {
+  IMAGE_COMPARE_NODE,
+  type CanvasNodeKind,
+} from "../../domain/canvasItems";
+import {
+  cardVisualBounds,
+  type CanvasConnection,
+} from "../../domain/canvasGraph";
 import type { Point, ViewTransform } from "../../domain/canvasViewport";
 import type { AddNodeOptions } from "./useCanvasNodeActions";
 import { toSurfacePoint } from "./canvasSurface";
-import { getPluginNodeDefinition } from "../../features/plugins/nodeRegistry";
+import { getPluginNodeDefinition } from "../../features/plugins/index.ts";
 
 export interface AddMenuRequest {
   client: Point;
@@ -18,8 +24,13 @@ export interface AddMenuState extends AddMenuRequest {
 export function useCanvasAddMenu(
   container: RefObject<HTMLDivElement>,
   transform: ViewTransform,
-  add: (kind: CanvasItemKind, options?: AddNodeOptions) => string,
-  connect: (parentId: string, targetId: string) => void,
+  add: (kind: CanvasNodeKind, options?: AddNodeOptions) => string,
+  connect: (
+    parentId: string,
+    targetId: string,
+    kind?: CanvasConnection["kind"],
+    input?: CanvasConnection["compareInput"],
+  ) => void,
 ) {
   const [menu, setMenu] = useState<AddMenuState | null>(null);
   function dismiss(restoreFocus = true): void {
@@ -47,7 +58,7 @@ export function useCanvasAddMenu(
       : undefined;
     setMenu({ ...request, world });
   }
-  function choose(kind: CanvasItemKind): void {
+  function choose(kind: CanvasNodeKind): void {
     if (!menu) return;
     const visual = cardVisualBounds({
       id: "pending",
@@ -68,6 +79,7 @@ export function useCanvasAddMenu(
   /** 从已激活插件中选择一个节点类型创建。 */
   function choosePlugin(type: string): void {
     if (!menu) return;
+    if (type === IMAGE_COMPARE_NODE) return chooseComparison();
     const definition = getPluginNodeDefinition(type);
     const size = definition?.defaultSize ?? { width: 380, height: 300 };
     const position = menu.world
@@ -88,6 +100,36 @@ export function useCanvasAddMenu(
     if (menu.parentId) connect(menu.parentId, id);
     setMenu(null);
   }
+  function chooseWorkflow(): void {
+    if (!menu) return;
+    const id = add("text", {
+      parentId: menu.parentId,
+      position: menu.world
+        ? { x: menu.world.x, y: menu.world.y - 134 }
+        : undefined,
+      comfyWorkflow: {},
+      title: "ComfyUI 工作流",
+      description: "本地 ComfyUI 工作流",
+    });
+    if (menu.parentId) connect(menu.parentId, id);
+    setMenu(null);
+  }
+  function chooseComparison(): void {
+    if (!menu) return;
+    const width = 266,
+      height = 254;
+    const id = add("text", {
+      title: "图片对比",
+      description: "A 原图 · B 结果",
+      plugin: { type: IMAGE_COMPARE_NODE, width, height },
+      parentId: menu.parentId,
+      position: menu.world
+        ? { x: menu.world.x, y: menu.world.y - height / 2 }
+        : undefined,
+    });
+    if (menu.parentId) connect(menu.parentId, id, "reference", "A");
+    setMenu(null);
+  }
   function openAtPoint(
     event: MouseEvent<HTMLDivElement>,
     enabled: boolean,
@@ -106,5 +148,17 @@ export function useCanvasAddMenu(
       atPoint: true,
     });
   }
-  return { menu, open, dismiss, choose, choosePlugin, openAtPoint };
+  return {
+    menu,
+    open,
+    dismiss,
+    choose,
+    choosePlugin,
+    chooseWorkflow,
+    openAtPoint,
+    openFromToolbar(trigger: HTMLButtonElement) {
+      const box = trigger.getBoundingClientRect();
+      open({ client: { x: box.left, y: box.top }, trigger });
+    },
+  };
 }

@@ -1,0 +1,23 @@
+{
+  "round": 6,
+  "cases": [
+    {
+      "id": "config-receipt-terminal-cancel-and-busy-replay",
+      "platform": "cli",
+      "entryPoint": "隔离 Edge 的真实配置宿主、localStorage 和 Web Locks",
+      "action": "在写前记录保存完成处触发取消并重载浏览器。随后提交一项新动作，获取真实 Provider slot Web Lock，并在锁存续期间重放原请求、重放异参和尝试新写入。",
+      "expected": "取消回执在重载后同值，写入次数为零。已确认回执在忙时同值，无重复通知或写入。新动作仍受租约保护。",
+      "observed": "浏览器实际保存并重放同一取消回执，业务写零次，通知一次。复验持有 Web Lock 时已确认动作回执一致，异参返回 CONFIG_REQUEST_CONFLICT，新动作返回 CONFIG_BUSY，配置总写入一次且回执快照无额外变化。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "browser-runtime.txt"
+        }
+      ]
+    }
+  ]
+}

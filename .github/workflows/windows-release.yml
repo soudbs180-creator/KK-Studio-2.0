@@ -1,9 +1,6 @@
 name: windows-release
 
 on:
-  push:
-    tags:
-      - "v*.*.*"
   pull_request:
     paths:
       - ".gitattributes"
@@ -97,7 +94,7 @@ jobs:
           git diff --stat
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: kk-studio-windows-${{ github.event_name == 'pull_request' && 'candidate' || github.ref_name }}-${{ env.KK_INSTALLER_SOURCE }}
+          name: kk-design-windows-${{ github.event_name == 'pull_request' && 'candidate' || github.ref_name }}-${{ env.KK_INSTALLER_SOURCE }}
           path: releases/installer-${{ env.KK_INSTALLER_SOURCE }}
           if-no-files-found: error
           retention-days: 90

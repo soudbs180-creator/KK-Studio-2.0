@@ -1,0 +1,46 @@
+{
+  "round": 5,
+  "cases": [
+    {
+      "id": "inbound-mcp-project-toggle-tauri-external-codex",
+      "platform": "desktop",
+      "entryPoint": "Windows 桌面设置、项目级 Codex CLI 开关、随包 Agent 和真实外部 Codex",
+      "action": "通过原生目录对话框选择隔离项目，创建临时授权并启用 Codex CLI 项目级开关。真实 Codex 从该项目 TOML 加载配置并调用 canvas_get_state。随后撤销授权与配置。",
+      "expected": "Tauri 将正确 URL 和变量名写入指定项目，只读授权可读取活动画布，旧授权失效。撤销配置恢复原始字节。",
+      "observed": "项目级开关触发实际配置写入。真实 Codex 发现 3 个只读工具并调用 canvas_get_state 带回活动项目，MCP SDK 结果一致。撤销旧授权返回 401，轮换成功。撤销配置恢复原文件。日用配置和撤销日志哈希均未改变。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "desktop.jpg"
+        },
+        {
+          "type": "runtime-log",
+          "file": "desktop-runtime.txt"
+        }
+      ]
+    },
+    {
+      "id": "config-receipt-terminal-cancel-and-busy-replay",
+      "platform": "cli",
+      "entryPoint": "配置宿主、回执快照与 Provider 租约门禁",
+      "action": "写前快照保存后注入取消，重建宿主查询原请求。提交另一个动作后持有 Provider 租约并重放该动作。检查同 ID 异参和新动作。",
+      "expected": "明确取消前无业务写入，取消结果持久且通知一次。已经提交动作的重放不产生新写入，忙时新写入仍被拒绝。",
+      "observed": "25 项定向通过。取消的原回执与宿主重建后的结果一致，业务写入次数为零。忙时已提交回执一致，同 ID 异参被拒绝，新写返回 CONFIG_BUSY，业务写入总计一次。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "config-receipts-runtime.txt"
+        }
+      ]
+    }
+  ]
+}

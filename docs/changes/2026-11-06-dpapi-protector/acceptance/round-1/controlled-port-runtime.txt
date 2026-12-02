@@ -1,0 +1,1 @@
+{"entry":"createWindowsDpapiPort","runner":"controlled in-process adapter","operatingSystemProcessStarted":false,"operations":["protect","unprotect","unprotect"],"stdinOnly":true,"roundTrip":true,"scrubbedError":true}

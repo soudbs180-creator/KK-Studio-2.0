@@ -1,0 +1,121 @@
+{
+  "provider": {
+    "promptId": "20885b45-4db6-4f2e-9b3c-c50442a426b6",
+    "engine": "0.34.1",
+    "model": "v1-5-pruned-emaonly.safetensors",
+    "device": "cuda:0 NVIDIA GeForce RTX 5080 : cudaMallocAsync",
+    "status": "succeeded",
+    "bytes": 440050,
+    "sha256": "27ca7127d6fa844c7483da2fec8f28bc210c933f58e59fcf059f7bcd04feae92",
+    "dimensions": [
+      512,
+      320
+    ]
+  },
+  "desktopExecutableSha256": "04741fc4894d67187526799a951aedb929faee1b3521b150be462025e438dcbf",
+  "runtimeAuthentication": "ChatGPT subscription",
+  "firstActualRound": {
+    "title": "蓝瓷雅韵",
+    "turn": {
+      "threadId": "01a221bf-2a39-7ba3-8101-1f5fb83f1ef5",
+      "turnId": "01a221bf-7030-7b80-b571-f21cfd5dbcc2",
+      "readRevision": 7,
+      "requestedRevision": 7,
+      "approvalStorageRevision": 31,
+      "initialStorageRevision": 7,
+      "observedCanvasRevisions": [
+        6,
+        7
+      ],
+      "mcpStatus": "completed",
+      "applied": 1,
+      "status": "observed-tool-complete"
+    },
+    "approvalGranted": true,
+    "toolResult": {
+      "ok": true,
+      "applied": 1,
+      "rejected": []
+    },
+    "png": {
+      "assetRef": "asset-71f7f632b80218d5b6fbe52a",
+      "width": 760,
+      "height": 460,
+      "format": "png",
+      "rendererVersion": "kk-layered-2d/1",
+      "runId": "formal-copy-b001dc0d-",
+      "templateId": "live-copy-display",
+      "templateVersion": 1,
+      "sourceAssets": [
+        "asset-27ca7127d6fa844c7483da2f"
+      ],
+      "ocr": {
+        "checkedSourceAssets": 1,
+        "recognized": "蓝瓷雅韵"
+      }
+    },
+    "reopen": {
+      "projectId": "project-mx0a5xr5-2ev5cjor",
+      "cardId": "formal-autopipeline-35b6f80d-2",
+      "recognized": "蓝 瓷 雅 韵",
+      "selectedVia": "项目库",
+      "freshWebviewProfile": true
+    },
+    "reopenSha256": "71f7f632b80218d5b6fbe52a847146dbbea3dd9d634fcef3f04e230711a1437b"
+  },
+  "completedRepeat": {
+    "title": "蓝瓷雅韵",
+    "turn": {
+      "threadId": "01a221c0-e7d3-7950-aaad-8675b1c495d4",
+      "turnId": "01a221c1-2335-7520-b8e1-ddcff3099fb1",
+      "readRevision": 7,
+      "requestedRevision": 7,
+      "approvalStorageRevision": 31,
+      "initialStorageRevision": 7,
+      "observedCanvasRevisions": [
+        6,
+        7,
+        32
+      ],
+      "mcpStatus": "completed",
+      "applied": 1,
+      "status": "completed"
+    },
+    "approvalGranted": true,
+    "toolResult": {
+      "ok": true,
+      "applied": 1,
+      "rejected": []
+    },
+    "png": {
+      "assetRef": "asset-71f7f632b80218d5b6fbe52a",
+      "width": 760,
+      "height": 460,
+      "format": "png",
+      "rendererVersion": "kk-layered-2d/1",
+      "runId": "formal-copy-69910818-",
+      "templateId": "live-copy-display",
+      "templateVersion": 1,
+      "sourceAssets": [
+        "asset-27ca7127d6fa844c7483da2f"
+      ],
+      "ocr": {
+        "checkedSourceAssets": 1,
+        "recognized": "蓝瓷雅韵"
+      }
+    },
+    "reopen": {
+      "projectId": "project-mx0a8f6j-kse353jz",
+      "cardId": "formal-autopipeline-aaef6990-6",
+      "recognized": "蓝 瓷 雅 韵",
+      "selectedVia": "项目库",
+      "freshWebviewProfile": true
+    },
+    "reopenSha256": "71f7f632b80218d5b6fbe52a847146dbbea3dd9d634fcef3f04e230711a1437b"
+  },
+  "completedTurnServerLog": "2026-11-28 18:45:01 INFO Codex turn finished threadId='01a221c0-e7d3-7950-aaad-8675b1c495d4' turnId='01a221c1-2335-7520-b8e1-ddcff3099fb1'",
+  "regression": {
+    "before": "ERR_REV_CONFLICT",
+    "after": "same streamed-message scenario passes"
+  }
+}

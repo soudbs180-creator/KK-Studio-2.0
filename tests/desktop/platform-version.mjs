@@ -6,7 +6,7 @@ import path from "node:path";
 import { chromium, expect } from "@playwright/test";
 
 const root = process.cwd();
-const executable = path.join(root, "src-tauri/target/release/kk-studio.exe");
+const executable = path.join(root, "src-tauri/target/release/kk-design.exe");
 const evidence = path.join(
   root,
   "test-results/desktop/platform-version/desktop-runtime.json",
@@ -77,7 +77,7 @@ try {
     update.getByRole("link", { name: "下载 Windows 安装包", exact: true }),
   ).toHaveAttribute(
     "href",
-    `https://github.com/soudbs180-creator/KK-Studio-2.0/releases/download/v${versions.desktop}/${encodeURIComponent(`KK.Studio_${versions.desktop}_x64-setup.exe`)}`,
+    `https://github.com/soudbs180-creator/KK-Studio-2.0/releases/latest/download/KK.Design_x64-setup.exe`,
   );
   assert.deepEqual(errors, []);
   const runtime = await page.evaluate(() => ({

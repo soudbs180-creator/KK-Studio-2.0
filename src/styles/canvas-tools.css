@@ -10,12 +10,19 @@
   background: var(--bg-card);
   border: 1px solid var(--border-default);
   border-radius: var(--ui-radius-menu);
-  box-shadow: 0 10px 28px var(--kk-shadow-color-strong);
+  box-shadow: var(--kk-elevation-2);
   z-index: 5;
+}
+.canvas-tool-menu,
+.canvas-help-menu {
+  width: min(
+    var(--kk-canvas-pointer-menu-width),
+    calc(100vw - var(--kk-control-gap-md) * 2)
+  );
 }
 .canvas-tool-menu {
   left: 48px;
-  width: 196px;
+  background: var(--kk-bg-surface);
 }
 .canvas-save-menu {
   left: 120px;
@@ -23,7 +30,6 @@
 }
 .canvas-help-menu {
   right: 0;
-  width: 168px;
 }
 .canvas-tool-menu > button,
 .canvas-save-menu > button,
@@ -35,22 +41,42 @@
   height: var(--kk-control-h-lg);
   padding: 0 12px;
   border-radius: var(--ui-radius-control);
-  font-size: var(--ui-font-label);
-  font-weight: 500;
-  line-height: 1;
-  color: var(--text-primary);
+  font-size: var(--kk-font-caption);
+  font-weight: var(--kk-font-weight-toolbar);
+  line-height: var(--kk-line-toolbar);
+  color: var(--kk-control-idle-fg);
   text-align: left;
 }
-.canvas-tool-menu > button[aria-checked="true"],
-.canvas-tool-menu > button:hover,
+.canvas-tool-menu > button:hover:not([aria-checked="true"]),
 .canvas-save-menu > button:hover,
 .canvas-help-menu > button:hover {
-  background: var(--ui-neutral-selected);
+  background: var(--ui-state-hover-bg);
+}
+.canvas-tool-menu > button:focus-visible,
+.canvas-save-menu > button:focus-visible,
+.canvas-help-menu > button:focus-visible {
+  outline: 2px solid var(--kk-focus-ring);
+  outline-offset: -1px;
+}
+.canvas-tool-menu > button:focus:not(:focus-visible),
+.canvas-save-menu > button:focus:not(:focus-visible),
+.canvas-help-menu > button:focus:not(:focus-visible) {
+  outline: none;
+}
+.canvas-tool-menu > button:active,
+.canvas-save-menu > button:active,
+.canvas-help-menu > button:active {
+  background: var(--ui-state-pressed-bg);
+}
+.canvas-tool-menu > button[aria-checked="true"] {
+  background: var(--kk-control-selected-bg);
+  color: var(--kk-control-selected-fg);
+  font-weight: var(--kk-font-weight-toolbar);
 }
 .canvas-tool-menu .tool-menu-check,
 .canvas-tool-menu .tool-menu-icon {
-  width: 18px;
-  height: 18px;
+  width: var(--kk-icon-glyph-sm);
+  height: var(--kk-icon-glyph-sm);
   flex: none;
   position: static;
 }
@@ -74,8 +100,8 @@
   position: static;
 }
 .canvas-help-menu .help-menu-next {
-  width: 8px;
-  height: 12px;
+  width: var(--kk-icon-glyph-xs);
+  height: var(--kk-icon-glyph-xs);
   flex: none;
   position: static;
 }
@@ -102,15 +128,17 @@
 .canvas-toolbar > .toolbar-save:hover {
   color: var(--text-primary);
 }
-.canvas-toolbar > .toolbar-save .toolbar-icon-favorite {
+.canvas-toolbar > .toolbar-save :is(.toolbar-icon-favorite, .toolbar-icon-tag) {
   width: var(--ui-control-h-toolbar);
   height: var(--ui-control-h-toolbar);
 }
 .tool-hand-current {
-  width: 18px;
-  height: 18px;
-  background: var(--ui-tool-active);
-  mask: url("/design/figma/tool-hand.svg") center / contain no-repeat;
+  display: grid;
+  place-items: center;
+  width: var(--kk-icon-glyph-md);
+  height: var(--kk-icon-glyph-md);
+  color: var(--ui-tool-active);
+  background: none;
 }
 .toolbar-divider {
   position: relative;
@@ -144,20 +172,22 @@
 /* Figma toolbar/Default (410:74830): preserve the 244x50 source geometry.
    This component stylesheet intentionally owns the final overrides so shared
    workspace layout rules cannot introduce a one-pixel drift or reorder gap. */
+.canvas-hud .canvas-toolbar,
 .canvas-toolbar {
-  width: 244px !important;
-  padding: 4px !important;
+  padding: 4px;
 }
+.canvas-hud .canvas-toolbar > .toolbar-current-tool + .toolbar-toggle,
 .canvas-toolbar > .toolbar-current-tool + .toolbar-toggle {
-  margin-left: 0 !important;
+  margin-left: 0;
 }
+.canvas-hud .canvas-toolbar .toolbar-divider,
 .canvas-toolbar .toolbar-divider {
   position: relative;
-  width: 0 !important;
-  height: 20px !important;
-  flex: 0 0 0 !important;
+  width: 0;
+  height: 20px;
+  flex: 0 0 0;
   align-self: center;
-  background: transparent !important;
+  background: transparent;
 }
 .canvas-toolbar .toolbar-divider::before {
   content: "";
@@ -181,12 +211,13 @@
   background: color-mix(in srgb, var(--ui-selected) 12%, transparent);
   z-index: 4;
 }
-.infinite-canvas[data-tool="select"] {
-  cursor: default;
-}
+.infinite-canvas[data-tool="select"],
 .infinite-canvas[data-tool="hand"],
 .infinite-canvas[data-space-pan="true"] {
   cursor: grab;
+}
+.infinite-canvas[data-tool="select"] .canvas-node {
+  cursor: default;
 }
 .infinite-canvas[data-tool="hand"] .canvas-node,
 .infinite-canvas[data-space-pan="true"] .canvas-node {
@@ -202,4 +233,177 @@
   border: 1px solid var(--ui-selected);
   border-radius: 6px;
   background: color-mix(in srgb, var(--ui-selected) 8%, transparent);
+}
+
+/* Pencil FpWkg owns the toolbar geometry. */
+.canvas .canvas-toolbar {
+  left: calc(var(--canvas-usable-width, 100%) / 2);
+  bottom: var(--kk-control-px-md);
+  /* Pen FpWkg：外框 = 按钮44 + 上下 pad4 → 52；勿用裸 3px pad。 */
+  height: calc(
+    var(--kk-canvas-toolbar-button-h) + 2 * var(--kk-workspace-small-gap)
+  );
+  max-width: calc(100% - var(--kk-workspace-inset));
+  padding: var(--kk-workspace-small-gap);
+  gap: var(--kk-workspace-small-gap);
+  border-radius: var(--kk-radius-full);
+  background: var(--kk-bg-elevated);
+  box-shadow: var(--kk-elevation-2);
+}
+.canvas .canvas-toolbar > button {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--kk-canvas-toolbar-button-h);
+  width: var(--kk-canvas-toolbar-button-h);
+  min-width: var(--kk-canvas-toolbar-button-h);
+  height: var(--kk-canvas-toolbar-button-h);
+  padding: 0;
+  border-radius: var(--kk-radius-full);
+  color: var(--kk-control-idle-fg);
+  background: transparent;
+}
+.canvas .canvas-toolbar > button::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--kk-control-idle-bg);
+  transition: background-color var(--kk-motion-hover) ease-out;
+}
+.app[data-host="web"] .canvas .canvas-toolbar > .toolbar-add::before {
+  background-color: var(--kk-button-primary-bg);
+}
+.app[data-host="web"]
+  .canvas
+  .canvas-toolbar
+  > .toolbar-add:is(:hover, [aria-expanded="true"])::before {
+  background-color: var(--kk-button-primary-hover);
+}
+.app[data-host="desktop"] .canvas .canvas-toolbar > .toolbar-add::before {
+  background-color: var(--kk-control-hover-bg);
+}
+.canvas .canvas-toolbar > .toolbar-toggle {
+  flex-basis: 24px;
+  width: 24px;
+  min-width: 24px;
+  height: 44px;
+}
+.canvas .canvas-toolbar > .toolbar-toggle::before {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+}
+.canvas .canvas-toolbar > button:not(.toolbar-add):hover::before,
+.canvas
+  .canvas-toolbar
+  > button:not(.toolbar-add)[aria-expanded="true"]::before {
+  background-color: var(--kk-control-hover-bg);
+}
+.canvas .canvas-toolbar > button.toolbar-toggle[aria-expanded="true"]::before {
+  background-color: var(--kk-control-surface-idle);
+}
+.canvas .canvas-toolbar > .toolbar-current-tool[aria-pressed="true"]::before {
+  inset: 0;
+  background-color: var(--kk-control-selected-bg);
+}
+.canvas .canvas-toolbar > button:focus-visible {
+  outline: 2px solid var(--kk-focus-ring);
+  outline-offset: -2px;
+}
+.canvas .canvas-toolbar > .toolbar-current-tool + .toolbar-toggle {
+  margin-left: 0;
+  flex-basis: var(--kk-control-h-sm);
+  width: var(--kk-control-h-sm);
+  min-width: var(--kk-control-h-sm);
+}
+.canvas .canvas-toolbar .toolbar-divider {
+  position: relative;
+  flex: 0 0 4px;
+  width: 4px;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+}
+.canvas .canvas-toolbar .toolbar-divider::before {
+  content: "";
+  position: absolute;
+  left: 1.5px;
+  top: 0;
+  width: 1px;
+  height: 20px;
+  background: var(--kk-border-default);
+}
+.canvas .canvas-toolbar .toolbar-icon,
+.canvas .canvas-toolbar .toolbar-icon-add,
+.canvas .canvas-toolbar .tool-hand-current {
+  width: var(--kk-icon-glyph-xl);
+  height: var(--kk-icon-glyph-xl);
+}
+.canvas .canvas-toolbar .toolbar-icon-collapse {
+  width: 8px;
+  height: 8px;
+  transition: transform var(--kk-motion-release) var(--motion-spring-smooth);
+}
+.canvas
+  .canvas-toolbar
+  > .toolbar-toggle[aria-expanded="true"]
+  .toolbar-icon-collapse {
+  transform: rotate(180deg);
+}
+.canvas-tool-menu,
+.canvas-help-menu,
+.canvas-save-menu {
+  right: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.canvas .canvas-toolbar > button:active {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .canvas .canvas-toolbar > button::before,
+  .canvas .canvas-toolbar > button > :is(.toolbar-icon, .ui-icon) {
+    transition:
+      background-color var(--kk-motion-hover) ease-out,
+      scale var(--kk-motion-release) var(--motion-spring);
+  }
+  .canvas .canvas-toolbar > button > .toolbar-icon-collapse {
+    transition:
+      transform var(--kk-motion-release) var(--motion-spring-smooth),
+      scale var(--kk-motion-release) var(--motion-spring);
+  }
+  .canvas .canvas-toolbar > button:active:not(:disabled)::before,
+  .canvas
+    .canvas-toolbar
+    > button:active:not(:disabled)
+    > :is(.toolbar-icon, .ui-icon) {
+    scale: var(--kk-motion-press-scale);
+    transition-duration: var(--kk-motion-press);
+    transition-timing-function: ease-out;
+  }
+  .canvas-toolbar
+    > :is(.canvas-tool-menu, .canvas-help-menu, .canvas-save-menu),
+  .add-node-menu[data-pencil-node="AJPbt"][data-toolbar-anchored] {
+    animation: canvas-toolbar-menu-enter var(--kk-motion-menu-enter)
+      var(--motion-spring-smooth) backwards;
+  }
+}
+
+@keyframes canvas-toolbar-menu-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--kk-motion-menu-offset);
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
 }

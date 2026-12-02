@@ -1,6 +1,82 @@
+import type { LayeredCanvasImage } from "./layeredSceneModel.ts";
+import type { CanvasReference } from "../../packages/creation-contracts/index.ts";
+import type { ImageEditContext, MaskDocument } from "./imageEdit.ts";
 import type { ModelSelection } from "./modelSelection.ts";
-import type { MaskDocument, ImageEditContext } from "./imageEdit.ts";
+import type { ComfyWorkflowCardState } from "./comfyWorkflow.ts";
+import type { ImageCapabilitySpec } from "../../packages/creation-contracts/index.ts";
+import type { CameraOptics } from "./cameraOptics.ts";
+import type { CanvasPresentation } from "./canvasPresentation.ts";
+export type { CanvasReference } from "../../packages/creation-contracts/index.ts";
 export type CanvasItemKind = "image" | "video" | "audio" | "text";
+export type CanvasNodeKind = CanvasItemKind | "file";
+
+export const MAX_RESULT_TEXT_BYTES = 32 * 1024;
+
+export function fitsResultTextLimit(text: string): boolean {
+  return new TextEncoder().encode(text).length <= MAX_RESULT_TEXT_BYTES;
+}
+
+export const IMAGE_COMPARE_NODE = "kk-canvas:image-compare";
+
+export function canvasComparisonImage(
+  item?: CanvasCollectionItem,
+): string | undefined {
+  if (
+    !item ||
+    item.kind !== "image" ||
+    item.plugin ||
+    item.generationStatus === "pending" ||
+    item.generationStatus === "error"
+  )
+    return undefined;
+  return item.result?.src || item.preview;
+}
+
+export function comfyOutputSourceId(
+  item: CanvasCollectionItem,
+): string | undefined {
+  if (!/^comfy-output-[a-f0-9]{24}$/.test(item.id)) return;
+  const source =
+    typeof item.comfyWorkflowSourceId === "string"
+      ? item.comfyWorkflowSourceId
+      : typeof item.description === "string" &&
+          item.description.startsWith("ComfyUI · ")
+        ? item.description.slice("ComfyUI · ".length)
+        : undefined;
+  return source && source.length <= 160 ? source : undefined;
+}
+
+export function removeCanvasItems(
+  items: CanvasCollectionItem[],
+  removedIds: Iterable<string>,
+): CanvasCollectionItem[] {
+  const ids = new Set(removedIds);
+  const outputs = items.filter(
+    (item) => ids.has(item.id) && /^comfy-output-[a-f0-9]{24}$/.test(item.id),
+  );
+  return items
+    .filter((item) => !ids.has(item.id))
+    .map((item) => {
+      if (!item.comfyWorkflow) return item;
+      const dismissed = outputs
+        .filter((output) => comfyOutputSourceId(output) === item.id)
+        .map((output) => output.id);
+      return dismissed.length
+        ? {
+            ...item,
+            comfyWorkflow: {
+              ...item.comfyWorkflow,
+              dismissedOutputIds: [
+                ...new Set([
+                  ...(item.comfyWorkflow.dismissedOutputIds ?? []),
+                  ...dismissed,
+                ]),
+              ],
+            },
+          }
+        : item;
+    });
+}
 
 /** Stable semantic roles shared by upload, preview and canvas connections. */
 export const CANVAS_REFERENCE_SLOTS = [
@@ -12,11 +88,12 @@ export const CANVAS_REFERENCE_SLOTS = [
 ] as const;
 export type CanvasReferenceSlot = (typeof CANVAS_REFERENCE_SLOTS)[number];
 
-export const CANVAS_KIND_LABELS: Record<CanvasItemKind, string> = {
+export const CANVAS_KIND_LABELS: Record<CanvasNodeKind, string> = {
   image: "图片",
   video: "视频",
   audio: "音频",
   text: "文案",
+  file: "文件",
 };
 
 export interface DemoResult {
@@ -28,7 +105,7 @@ export interface DemoResult {
   text?: string;
   description: string;
   model?: string;
-  source: "demo" | "provider";
+  source: "demo" | "provider" | "local";
 }
 
 /** 插件节点负载：宿主以 kind=text 承载，内容/尺寸在插件元数据中。 */
@@ -43,7 +120,22 @@ export interface PluginItemPayload {
 }
 
 export interface CanvasCollectionItem {
+  commercialProductAssetIds?: string[];
+  commercialDelivery?: { guideAssetId: string; status: "archived" | "failed" };
+  commercialSlices?: import("../../packages/creation-contracts/creation.ts").CommercialGuide["slices"];
+  blueprint?: import("./blueprintNode.ts").BlueprintNode;
+  comments?: Array<{ id: string; text: string; resolved: boolean }>;
+  canvasPresentation?: CanvasPresentation;
+  comfyWorkflow?: ComfyWorkflowCardState;
+  comfyWorkflowSourceId?: string;
+  imageCapability?: ImageCapabilitySpec;
+  imageCapabilityConnectionId?: string;
+  imageCapabilityPrompt?: string;
+  /** Monotonic revision number for concurrency control and EventBus synchronization */
+  node_rev?: number;
   imageEditDraft?: MaskDocument;
+  layeredImage?: LayeredCanvasImage;
+  designComposition?: import("./designComposition.ts").DesignCompositionLineage;
   imageEditContext?: ImageEditContext;
   imageEditPrompt?: string;
   imageEditReferenceIds?: string[];
@@ -53,7 +145,7 @@ export interface CanvasCollectionItem {
   id: string;
   title: string;
   description: string;
-  kind: CanvasItemKind;
+  kind: CanvasNodeKind;
   plugin?: PluginItemPayload;
   prompt?: string;
   /** Selected model id; capability metadata is local until a provider reports it. */
@@ -62,6 +154,7 @@ export interface CanvasCollectionItem {
   assetId?: string;
   tags?: string[];
   parentAssetId?: string;
+  sourceMessageId?: string;
   preview?: string;
   /** Natural media dimensions used to keep image cards proportional. */
   mediaWidth?: number;
@@ -73,12 +166,14 @@ export interface CanvasCollectionItem {
   /** Upload-only reference cards intentionally have no prompt editor. */
   referenceOnly?: boolean;
   referenceSlot?: CanvasReferenceSlot;
+  referenceFrame?: "first" | "last";
   /** A reserved result card is visible while the local demo is loading. */
   generationStatus?: "pending" | "ready" | "error";
   generationIndex?: number;
 }
 
 export interface CanvasParameters {
+  optics?: CameraOptics;
   imageSize?: string;
   ratio: string;
   quality: string;
@@ -136,8 +231,8 @@ export const CANVAS_MODEL_CAPABILITIES: Record<
     {
       id: "minimax-h3",
       name: "MiniMax H3",
-      maxReferences: 1,
-      label: "最多 1 张参考图",
+      maxReferences: 2,
+      label: "首帧与尾帧各 1 张参考图",
     },
   ],
 };
@@ -169,16 +264,6 @@ export function modelCapabilities(
     : [];
 }
 
-export interface CanvasReference {
-  id?: string;
-  assetId?: string;
-  parentAssetId?: string;
-  title: string;
-  preview?: string;
-  /** Semantic slot from the five-slot reference workflow. */
-  slot?: CanvasReferenceSlot;
-}
-
 export interface NodeEditingProps {
   selected: boolean;
   /** Transient rendered-content state; never persisted in the project. */
@@ -202,6 +287,7 @@ export interface NodeEditingProps {
   referenceLimit?: number;
   onAddReferences?: (references: CanvasReference[]) => void;
   onRemoveReference?: (connectionId: string) => void;
+  onSwapReferenceFrames?: (firstId: string, lastId: string) => void;
 }
 
 export const BASE_CANVAS_ITEMS: CanvasCollectionItem[] = [

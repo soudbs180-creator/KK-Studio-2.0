@@ -1,3 +1,4 @@
+> parent: TASK-GOV-V3-G4-MIGRATE-20261111 · owner: WorkBuddy · board: yes
 # 2026-09-08 最新 UI 与操作纠偏
 
 演进分类：extend 已授权前端纠偏。只使用 D:\kk-studio-next，保留未提交工作；本计划不替代 PROGRESS 的实际完成状态。串行执行，不另建重复任务。用户后续消息优先于本计划及定时安排。

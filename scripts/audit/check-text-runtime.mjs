@@ -85,7 +85,7 @@ try {
     const data = await fs.mkdtemp(path.join(temp, "data-"));
     const profile = await fs.mkdtemp(path.join(temp, "profile-"));
     app = spawn(
-      path.join(repo, "src-tauri/target/release/kk-studio.exe"),
+      path.join(repo, "src-tauri/target/release/kk-design.exe"),
       ["--data-dir", data],
       {
         cwd: repo,
@@ -163,7 +163,7 @@ try {
   await page.getByLabel("API Key").fill("fixture-text-runtime");
   await page.getByLabel("默认模型").fill("gpt-text-runtime");
   await page.getByRole("button", { name: "保存供应商" }).click();
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   credentialRef = await page.evaluate((key) => {
     const connections = JSON.parse(localStorage.getItem(key));
     connections[0].concurrencyLimit = 1;

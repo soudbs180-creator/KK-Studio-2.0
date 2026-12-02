@@ -1,0 +1,49 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "reference-single-protection-and-writeback",
+      "platform": "browser",
+      "entryPoint": "生产 Web 对话中的原参考图替换",
+      "action": "主动批准分析和像素替换，核对主体、LOGO、文案保护区及重开后的原对话。",
+      "expected": "只有可替换区域改动，成品可在原任务、原画布及原对话回读。",
+      "observed": "测试消费实际 Web 适配器 HTTP 请求。原图和保护区数据保全，单图结果绑定原项目。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "single-protection.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "original-chat-result.png"
+        }
+      ]
+    },
+    {
+      "id": "reference-batch-diagnostics-and-cancel",
+      "platform": "browser",
+      "entryPoint": "生产 Web 批量替换确认列表",
+      "action": "逐项审核，重试诊断或替换失败，跳过无定位项。取消后检查已发任务与后续队列。",
+      "expected": "重试范围是指定单项，跳过项不出站，受理不明时仅留下原任务待核对。",
+      "observed": "批量与单项的出站请求、取消后的待核对状态和后续项停止均与预期相符。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "multi-confirmation.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "replacement-cancelled.png"
+        }
+      ]
+    }
+  ]
+}

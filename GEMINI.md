@@ -1,3 +1,6 @@
-# KK Studio — Gemini entry
+# KK Design — Gemini / Antigravity Entry
 
-Read AGENTS.md and AI_RULES.md before any write. Follow docs/engineering/SDLC.md, docs/engineering/BRANCH-POLICY.md, docs/engineering/REVIEW.md and docs/engineering/PROMPTING.md plus current docs/governance/ sources and task artifacts. Translate user intent into a precise engineering brief; complete authorized technical work and report concise Chinese results. This is a compatibility pointer, not a second policy.
+Read `RULES.md` (L0), `AGENTS.md`, and `AI_RULES.md` first, then call `kk-dev-mcp` `kk_context_pack` (or run `npm run dev:context -- <query>`) and read the target `MODULE.md`.
+Single-track only: work serially on `main` (max 1 active `IN_PROGRESS` task, Desktop first before Web/Mobile). Never spawn parallel agents or extra temporary ports.
+Canonical UI truth is `design/kk-design.pen` (`01-05` user-owned, AI read-only; sync index via `npm run pen:index`, verify via `npm run pen:check`).
+Version track is strictly Release (`Vn`) <-> Dev (`V(n+1)`): deliver current `开发版` cleanly to `main` after `npm run verify:fast` and report concise Chinese results without dumping commands.

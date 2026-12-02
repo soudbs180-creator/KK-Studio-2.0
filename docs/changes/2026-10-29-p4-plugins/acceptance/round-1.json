@@ -1,0 +1,32 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "p4-plugin-public-recovery",
+      "platform": "browser",
+      "entryPoint": "生产 Web 插件管理和画布恢复",
+      "action": "编辑随包插件节点并离线重开，观察迟到激活和添加菜单刷新。尝试配置无效插件地址。",
+      "expected": "只允许现有可信加载路径，插件状态刷新后节点和原内容可恢复。",
+      "observed": "真实生产页面覆盖离线回读、插件迟到加载和明文地址拒绝。生产沙箱的授权范围仍沿原规范。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "plugin-late-loaded.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "plugin-http-rejected.png"
+        },
+        {
+          "type": "runtime-log",
+          "file": "original-p4-architecture.txt"
+        }
+      ]
+    }
+  ]
+}

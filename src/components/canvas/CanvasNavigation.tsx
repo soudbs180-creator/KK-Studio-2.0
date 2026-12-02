@@ -1,13 +1,27 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { useDismissible } from "../useDismissible";
 import type { CanvasCollectionItem } from "../../domain/canvasItems";
+import type { ViewportRect } from "../../domain/canvasViewport";
 import type { Point, ViewTransform } from "./canvasModel";
 import CanvasZoomMenu from "./CanvasZoomMenu";
 import CanvasMinimap from "./CanvasMinimap";
+import ToolbarIcon from "./ToolbarIcon";
 import "../../styles/canvas-navigation.css";
+import "../../styles/local-generation.css";
 
 interface NavigationProps {
+  minimapVisible?: boolean;
+  onMinimapVisible?: (visible: boolean) => void;
   transform: ViewTransform;
+  viewport: Pick<ViewportRect, "width" | "height">;
+  canvasRef: RefObject<HTMLDivElement>;
   nodes: Record<string, Point>;
   items: CanvasCollectionItem[];
   onZoom: (scale: number) => void;
@@ -17,14 +31,20 @@ interface NavigationProps {
   onLocate: (id: string) => void;
   showConnections: boolean;
   onToggleConnections: () => void;
+  snapEnabled: boolean;
+  onToggleSnap: () => void;
   backgroundColor: string;
   onBackgroundColor: (color: string) => void;
-  backgroundPattern: "dots" | "grid";
-  onToggleBackgroundPattern: () => void;
+  backgroundPattern: "plain" | "dots" | "grid";
+  onBackgroundPattern: (value: NavigationProps["backgroundPattern"]) => void;
 }
 
 export default function CanvasNavigation({
+  minimapVisible,
+  onMinimapVisible,
   transform,
+  viewport,
+  canvasRef,
   nodes,
   items,
   onZoom,
@@ -34,27 +54,51 @@ export default function CanvasNavigation({
   onLocate,
   showConnections,
   onToggleConnections,
+  snapEnabled,
+  onToggleSnap,
   backgroundColor,
   onBackgroundColor,
   backgroundPattern,
-  onToggleBackgroundPattern,
+  onBackgroundPattern,
 }: NavigationProps) {
   const [open, setOpen] = useState<"zoom" | "map" | "background" | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
-  const dismiss = useCallback(() => setOpen(null), []);
-  useDismissible(open !== null, ref, dismiss, opener);
+  const dismiss = useCallback(() => {
+    setOpen(null);
+    onMinimapVisible?.(false);
+  }, [onMinimapVisible]);
+  useEffect(() => {
+    if (minimapVisible !== undefined)
+      setOpen((current) =>
+        minimapVisible ? "map" : current === "map" ? null : current,
+      );
+  }, [minimapVisible]);
+  useDismissible(
+    open !== null,
+    open === "map" ? canvasRef : ref,
+    dismiss,
+    opener,
+  );
   function closeAndFocus(): void {
     dismiss();
     opener.current?.focus({ preventScroll: true });
   }
   useLayoutEffect(() => {
     const menu = ref.current?.querySelector<HTMLElement>(
-      ".canvas-zoom-menu,.canvas-background-menu",
+      ".canvas-zoom-menu,.canvas-background-menu,.canvas-minimap",
     );
-    if (!menu) return;
+    const container = ref.current;
+    if (!menu || !container || !opener.current) return;
     const canvas = menu.closest(".infinite-canvas");
     const update = () => {
+      const trigger = opener.current!.getBoundingClientRect();
+      const root = container.getBoundingClientRect();
+      const left =
+        open === "map" ? root.right - menu.offsetWidth : trigger.left;
+      menu.style.right = "auto";
+      menu.style.left = `${Math.max(8, Math.min(left, window.innerWidth - menu.offsetWidth - 8)) - root.left - container.clientLeft}px`;
+      menu.style.top = `${trigger.bottom + 8 - root.top - container.clientTop}px`;
       const gap = parseFloat(getComputedStyle(menu).paddingBottom);
       const bottom = Math.min(
         window.innerHeight,
@@ -81,7 +125,7 @@ export default function CanvasNavigation({
     <div
       ref={ref}
       className="canvas-top-right"
-      data-node-id="100:16335"
+      data-pencil-node="fyLo3"
       role="group"
       aria-label="画布导航"
       onPointerDown={(e) => e.stopPropagation()}
@@ -89,7 +133,7 @@ export default function CanvasNavigation({
     >
       <button
         className="canvas-zoom-trigger"
-        data-node-id="100:16337"
+        data-kk-action="canvas-zoom"
         aria-label="画布缩放"
         title="画布缩放"
         aria-haspopup="menu"
@@ -100,9 +144,9 @@ export default function CanvasNavigation({
         }}
       >
         <span>{Math.round(transform.scale * 100)}%</span>
-        <img src="/design/figma/nav-chevron.svg" alt="" />
       </button>
-      <div className="canvas-navigation-tools" data-node-id="100:16334">
+      <span className="canvas-navigation-divider" aria-hidden="true" />
+      <div className="canvas-navigation-tools">
         <button
           className="canvas-arrange"
           onClick={() => {
@@ -112,10 +156,8 @@ export default function CanvasNavigation({
           aria-label="整理画布"
           title="整理全部卡片并适配视图"
         >
-          <img src="/design/figma/nav-arrange.svg" alt="" />
-          <span>整理</span>
+          <ToolbarIcon name="arrange" size={16} />
         </button>
-        <span className="canvas-navigation-divider" aria-hidden="true" />
         <button
           className="canvas-background"
           aria-label="画布背景"
@@ -127,13 +169,9 @@ export default function CanvasNavigation({
             setOpen(open === "background" ? null : "background");
           }}
         >
-          <img
-            src={
-              backgroundPattern === "dots"
-                ? "/design/figma/nav-background.svg"
-                : "/design/figma/canvas-dots.svg"
-            }
-            alt=""
+          <ToolbarIcon
+            name={backgroundPattern === "dots" ? "background" : "dots"}
+            size={16}
           />
         </button>
         <button
@@ -146,19 +184,35 @@ export default function CanvasNavigation({
           title={showConnections ? "隐藏连线" : "显示连线"}
           aria-pressed={showConnections}
         >
-          <img src="/design/figma/nav-lines.svg" alt="" />
+          <ToolbarIcon name="lines" size={16} />
+        </button>
+        <button
+          type="button"
+          className="canvas-snap"
+          aria-label="网格吸附"
+          title={snapEnabled ? "关闭网格吸附" : "开启网格吸附"}
+          aria-pressed={snapEnabled}
+          onClick={() => {
+            dismiss();
+            onToggleSnap();
+          }}
+        >
+          <ToolbarIcon name="snap" size={16} />
         </button>
         <button
           className="canvas-map-trigger"
+          data-kk-action="canvas-minimap"
+          data-pencil-node="I0M3ia"
           aria-label="小地图"
           title="小地图"
           aria-expanded={open === "map"}
           onClick={(event) => {
             opener.current = event.currentTarget;
             setOpen(open === "map" ? null : "map");
+            onMinimapVisible?.(open !== "map");
           }}
         >
-          <img src="/design/figma/nav-map.svg" alt="" />
+          <ToolbarIcon name="map" size={16} />
           <span>小地图</span>
         </button>
       </div>
@@ -168,17 +222,21 @@ export default function CanvasNavigation({
           role="dialog"
           aria-label="画布背景选项"
         >
-          {(["dots", "grid"] as const).map((pattern) => (
+          {(["plain", "dots", "grid"] as const).map((pattern) => (
             <button
               key={pattern}
               type="button"
               aria-pressed={backgroundPattern === pattern}
               onClick={() => {
-                if (backgroundPattern !== pattern) onToggleBackgroundPattern();
+                onBackgroundPattern(pattern);
                 closeAndFocus();
               }}
             >
-              {pattern === "dots" ? "点状背景" : "网格背景"}
+              {
+                { plain: "纯色背景", dots: "点状背景", grid: "网格背景" }[
+                  pattern
+                ]
+              }
             </button>
           ))}
           <label className="canvas-background-color">
@@ -209,6 +267,8 @@ export default function CanvasNavigation({
         <CanvasMinimap
           items={items}
           nodes={nodes}
+          transform={transform}
+          viewport={viewport}
           onLocate={(id) => {
             dismiss();
             onLocate(id);

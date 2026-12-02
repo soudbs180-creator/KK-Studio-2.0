@@ -1,7 +1,6 @@
 import { z } from "zod";
-import { BROWSER_STORAGE_KEYS } from "../runtime/storage-contract.ts";
 
-export const SETTINGS_STORAGE_KEY = BROWSER_STORAGE_KEYS.settings;
+export const SETTINGS_STORAGE_KEY = "kk-studio-next:settings:v1";
 export const ACCENT_PRESETS = [
   { id: "default", label: "默认绿色" },
   { id: "blue", label: "蓝色" },
@@ -12,6 +11,8 @@ export const ACCENT_PRESETS = [
   { id: "purple", label: "紫色" },
   { id: "white", label: "白色" },
 ] as const;
+
+export const DEFAULT_HISTORY_LIMIT = 50;
 
 export const settingsSchema = z.object({
   version: z.literal(1),
@@ -24,7 +25,15 @@ export const settingsSchema = z.object({
     .catch("default"),
   floatingLayout: z.boolean(),
   removeWatermark: z.boolean(),
-  historyLimit: z.number().int().min(5).max(100).default(20).catch(20),
+  keepRunningOnClose: z.boolean().optional(),
+  keepAwakeDuringTasks: z.boolean().optional(),
+  historyLimit: z
+    .number()
+    .int()
+    .min(5)
+    .max(100)
+    .default(DEFAULT_HISTORY_LIMIT)
+    .catch(DEFAULT_HISTORY_LIMIT),
 });
 
 export type SettingsPreferences = z.infer<typeof settingsSchema>;
@@ -36,7 +45,7 @@ export const DEFAULT_SETTINGS: SettingsPreferences = {
   accent: "default",
   floatingLayout: true,
   removeWatermark: true,
-  historyLimit: 20,
+  historyLimit: DEFAULT_HISTORY_LIMIT,
 };
 
 export function parseSettings(raw: string | null): {
@@ -58,4 +67,13 @@ export function serializeSettings(
   preferences: z.input<typeof settingsSchema>,
 ): string {
   return JSON.stringify(settingsSchema.parse(preferences), null, 2);
+}
+
+export function readCurrentSettings(): SettingsPreferences {
+  try {
+    return parseSettings(window.localStorage.getItem(SETTINGS_STORAGE_KEY))
+      .preferences;
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
 }

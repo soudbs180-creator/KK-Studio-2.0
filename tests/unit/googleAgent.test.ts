@@ -201,3 +201,45 @@ test("Google canvas writes wait for approval and send the real function result w
   );
   assert.ok(JSON.stringify(inputs[1]).includes('"call_id":"call-1"'));
 });
+
+test("Google stops at the shared round cap and reuses tool receipts for duplicate call IDs", async () => {
+  let requests = 0;
+  const h = harness(async () => ({
+    id: `round-${++requests}`,
+    status: "requires_action",
+    text: "",
+    images: [],
+    calls: [
+      {
+        id: "replayed",
+        name: "canvas_apply_ops",
+        arguments: {
+          ops: [{ type: "add_node", nodeType: "text", title: "fixture" }],
+        },
+      },
+    ],
+  }));
+  await h.store.connect();
+  h.store.setPermissionMode("full");
+  const receipt = await h.store.sendMessage("add text");
+  assert.equal(receipt.ok, false);
+  assert.equal(receipt.stopReason, "max_steps");
+  assert.equal(requests, 8);
+  assert.equal(h.ops.length, 1);
+  assert.equal(h.saved()?.status, "unknown");
+});
+
+test("Google reports error when the final ready save fails after an accepted response", async () => {
+  const h = harness(async () => completed("accepted"));
+  await h.store.connect();
+  const save = h.host.saveGoogleConversation!;
+  h.host.saveGoogleConversation = (record, id) => {
+    if (record.status === "ready") throw new Error("fixture save failure");
+    return save(record, id);
+  };
+  const receipt = await h.store.sendMessage("hello");
+  assert.equal(receipt.ok, false);
+  assert.equal(receipt.stopReason, "error");
+  assert.equal(h.saved()?.status, "unknown");
+  assert.equal(h.saved()?.previousInteractionId, "accepted");
+});

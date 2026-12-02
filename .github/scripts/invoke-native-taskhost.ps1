@@ -14,7 +14,7 @@ if ($identity.User.Value -eq "S-1-5-18") { throw "WebView2 cannot run as SYSTEM.
 $elevated = ([Security.Principal.WindowsPrincipal]::new($identity)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 $profile = Join-Path ([IO.Path]::GetFullPath($env:RUNNER_TEMP)) ('kk-taskhost-profile-' + [guid]::NewGuid().ToString('N'))
 if (Test-Path -LiteralPath $profile) { throw 'Native CI profile must be a fresh run-specific directory.' }
-$appName = 'kk-studio.exe'
+$appName = 'kk-design.exe'
 $policies = @(
     @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'; Value = '--remote-debugging-port=9349 --remote-debugging-address=127.0.0.1' },
     @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\UserDataFolder'; Value = $profile }

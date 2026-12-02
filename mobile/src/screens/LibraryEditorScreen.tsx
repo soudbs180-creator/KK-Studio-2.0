@@ -1,8 +1,10 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
 import type { MobileLibraryInput } from "../core/mobileModel.ts";
 import type { LibraryEdit } from "../application/libraryEdits.ts";
+import { skillTemplates, type SkillTemplate } from "../core/skillTemplates.ts";
 import {
   Action,
   Card,
@@ -19,25 +21,56 @@ import { useAction } from "../ui/useAction.ts";
 import { useUnsavedExit } from "../ui/useUnsavedExit.tsx";
 
 export default function LibraryEditorScreen() {
-  const { id = "new" } = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id?: string; template?: string }>();
+  const id = params.id ?? "new";
+  const example =
+    id === "new"
+      ? skillTemplates.find(({ id }) => id === params.template)
+      : undefined;
   const { state } = useApplication(),
     scope = state.accountId!;
-  return <Editor key={`${scope}/${id}`} id={id} scope={scope} />;
+  return (
+    <Editor
+      key={`${scope}/${id}/${example?.id ?? ""}`}
+      id={id}
+      scope={scope}
+      example={example}
+    />
+  );
 }
-function Editor({ id, scope }: { id: string; scope: string }) {
+function Editor({
+  id,
+  scope,
+  example,
+}: {
+  id: string;
+  scope: string;
+  example?: SkillTemplate;
+}) {
   const { app, state } = useApplication(),
     { busy, run } = useAction();
-  const [edit, setEdit] = useState(() => app.local.openLibraryEdit(id, scope));
+  const editKey = example ? `template:${example.id}` : id;
+  const [edit, setEdit] = useState(() => {
+    const retained = app.local.openLibraryEdit(editKey, scope);
+    if (!example || retained.input.name || retained.input.content)
+      return retained;
+    const input: MobileLibraryInput = {
+      kind: "skill-instruction",
+      name: example.name,
+      content: example.instruction,
+    };
+    return { input, baseline: { ...input } };
+  });
   const [comparing, setComparing] = useState(false);
   const existing = state.snapshot?.library?.find((e) => e.id === id);
   const changed = Boolean(existing && existing.revision !== edit.baseRevision);
   const dirty = JSON.stringify(edit.input) !== JSON.stringify(edit.baseline);
   const exit = useUnsavedExit(dirty, scope, () =>
-    app.local.discardLibraryEdit(id, scope),
+    app.local.discardLibraryEdit(editKey, scope),
   );
   function update(value: LibraryEdit) {
     try {
-      app.local.rememberLibraryEdit(id, value, scope);
+      app.local.rememberLibraryEdit(editKey, value, scope);
       setEdit(value);
     } catch (error) {
       app.report(error);
@@ -118,11 +151,18 @@ function Editor({ id, scope }: { id: string; scope: string }) {
           onPress={() =>
             void run(async () => {
               const asNew = id !== "new" && !existing;
-              await app.local.saveLibraryEdit(id, edit, scope, asNew);
+              await app.local.saveLibraryEdit(
+                editKey,
+                edit,
+                scope,
+                asNew || Boolean(example),
+              );
               exit.allow();
               if (app.getState().accountId === scope)
                 router.replace(
-                  id === "new" || asNew ? "/library" : `/library/${id}`,
+                  id === "new" || asNew
+                    ? mobilePath("library")
+                    : mobilePath("library-item", id),
                 );
             })
           }

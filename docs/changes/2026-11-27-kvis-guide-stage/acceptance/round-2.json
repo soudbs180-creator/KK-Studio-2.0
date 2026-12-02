@@ -1,0 +1,28 @@
+{
+  "round": 2,
+  "cases": [
+    {
+      "id": "approved-local-composition-stage",
+      "platform": "browser",
+      "entryPoint": "生产 Edge 工作台 → Plan → 视觉策略与控图准备",
+      "action": "先读取待审批方案，点击核对并执行，检查参考图与工作项，再重载项目。",
+      "expected": "审批前无参考图，归档后保留唯一参考卡，工作项引用同一素材，结果等待确认，预算和生成任务数量保持原值。",
+      "observed": "待审批时没有参考卡。执行后保存同素材 ID 的参考卡和阶段回执，进入结果审批。重载保留原结果，报价、出图和审核请求均为零。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "result-review.jpg"
+        },
+        {
+          "type": "runtime-log",
+          "file": "runtime.txt"
+        }
+      ]
+    }
+  ]
+}

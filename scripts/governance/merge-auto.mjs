@@ -385,7 +385,7 @@ async function main() {
       console.log(JSON.stringify({ gate, autoMerge }, null, 2));
     } catch (error) {
       console.error(
-        `[KK Studio auto-merge] gate denied and disable failed: ${error.message}`,
+        `[KK Design auto-merge] gate denied and disable failed: ${error.message}`,
       );
       process.exitCode = 1;
     }
@@ -402,7 +402,7 @@ if (
   import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
 ) {
   main().catch((error) => {
-    console.error(`[KK Studio auto-merge] ${error.message}`);
+    console.error(`[KK Design auto-merge] ${error.message}`);
     process.exitCode = 1;
   });
 }

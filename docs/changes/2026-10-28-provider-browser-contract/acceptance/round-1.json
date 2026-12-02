@@ -1,0 +1,53 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "provider-wait-for-archive-and-reload",
+      "platform": "browser",
+      "entryPoint": "生产 Web 画布任务与真实 IndexedDB",
+      "action": "在三个视口发起受控生成，暂缓归档，看等待状态和取消入口，再放行归档与刷新。",
+      "expected": "归档前保持 0/1，存档后变为 1/1，重新进入仍看到唯一结果。",
+      "observed": "390、1099、1920 均通过归档前等待和完成后回读。归档失败与最终快照失败的处理通过定向回归。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "saving-390.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "saving-1099.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "saving-1920.png"
+        }
+      ]
+    },
+    {
+      "id": "provider-cooldown-and-dispatch-hud",
+      "platform": "browser",
+      "entryPoint": "生产 Web 调度、任务面板及项目画布",
+      "action": "运行 429、403、5xx、租约和审批分支，检查真实任务面板点击与回焦。",
+      "expected": "身份、请求数及受理边界保持，失败状态可读且不诱发重复发单。",
+      "observed": "调度与面板测试通过。429 冷却在阻塞保存前可见，重开仍保持绑定；面板关闭后正确回焦。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "task-panel-390.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "task-panel-1920.png"
+        }
+      ]
+    }
+  ]
+}

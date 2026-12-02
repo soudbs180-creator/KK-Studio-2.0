@@ -1,3 +1,4 @@
+import { matchesShortcut } from "../../features/settings/index.ts";
 import type { Dispatch, SetStateAction, KeyboardEvent } from "react";
 import type { CanvasCollectionItem } from "../../domain/canvasItems";
 import { cardLayout, cardSelectionLayout } from "../../domain/canvasGraph";
@@ -15,6 +16,7 @@ interface CanvasViewOptions {
   items: CanvasCollectionItem[];
   selectedNode: string | null;
   composerExtraHeight: number;
+  getComposerBounds: () => { top: number; bottom: number } | undefined;
   getViewport: () => { width: number; height: number };
   setTransform: Dispatch<SetStateAction<ViewTransform>>;
 }
@@ -24,16 +26,19 @@ export function useCanvasView({
   items,
   selectedNode,
   composerExtraHeight,
+  getComposerBounds,
   getViewport,
   setTransform,
 }: CanvasViewOptions) {
   function viewportRect(): ViewportRect {
     const { width, height } = getViewport();
+    const composer = getComposerBounds();
+    const top = composer?.top ?? 70;
     return {
       x: 16,
-      y: 70,
+      y: top,
       width: Math.max(1, width - 32),
-      height: Math.max(1, height - 170),
+      height: Math.max(1, (composer?.bottom ?? height - 100) - top),
     };
   }
 
@@ -53,18 +58,12 @@ export function useCanvasView({
       const point = nodes[item.id];
       if (!point) return [];
       const selected = selectedNode === item.id;
-      const image = item.kind === "image";
       const layout = selected ? cardSelectionLayout(item) : cardLayout(item);
       return [
         {
           x: point.x + (selected ? layout.left : 0),
           y: point.y,
-          width:
-            item.result || ["audio", "text"].includes(item.kind)
-              ? layout.width
-              : image || selected
-                ? 590
-                : 370,
+          width: layout.width,
           height: selected
             ? layout.height + visibleComposerExtraHeight(composerExtraHeight)
             : layout.collapsedHeight,
@@ -75,8 +74,7 @@ export function useCanvasView({
   }
 
   function handleViewKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
-    if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey)
-      return;
+    if (event.defaultPrevented || event.nativeEvent.isComposing) return;
     if (
       event.target instanceof Element &&
       event.target.closest(
@@ -85,18 +83,14 @@ export function useCanvasView({
     )
       return;
     if (
+      !event.altKey &&
       (event.ctrlKey || event.metaKey) &&
       ["+", "=", "-"].includes(event.key)
     ) {
       event.preventDefault();
       event.stopPropagation();
       updateZoom(event.key === "-" ? 1 / 1.1 : 1.1, true);
-    } else if (
-      event.shiftKey &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      (event.key === "!" || event.code === "Digit1")
-    ) {
+    } else if (matchesShortcut("canvas.fitView", event)) {
       event.preventDefault();
       event.stopPropagation();
       fitView();

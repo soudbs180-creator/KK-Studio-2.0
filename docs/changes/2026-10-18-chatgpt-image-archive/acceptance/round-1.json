@@ -1,0 +1,41 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "ordinary-chat-original-asset-recovery",
+      "platform": "cli",
+      "entryPoint": "Windows Native 项目快照和正式素材仓库",
+      "action": "按原 verification 的图片摘要及正式任务 ID 分别查找两份原件，核对素材与画布持久记录。",
+      "expected": "原件 PNG 可完整解码，归档回执、素材身份和画布引用一致，旧任务无重复图。",
+      "observed": "找回并校验蓝球和原正式任务图片。两份原图在现行和旧数据根字节一致，两个任务各有匹配的单一画布节点。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "ordinary-chat-original-readback.txt"
+        }
+      ]
+    },
+    {
+      "id": "ordinary-chat-fresh-native-and-quota",
+      "platform": "cli",
+      "entryPoint": "原规格的账号普通 Chat 订阅图片通道和服务端额度记录",
+      "action": "核对原任务实物是否同时带有从网页发送到原生下载的完整运行回执，以及该图的额度归属。",
+      "expected": "原生自动归档完整阶段可追溯，且有与原图匹配的服务端额度凭据。",
+      "observed": "旧任务有存档凭据，未找到完整阶段日志和逐图额度凭据。本次只恢复原件。",
+      "status": "uncertain",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "ordinary-chat-original-readback.txt"
+        }
+      ]
+    }
+  ]
+}

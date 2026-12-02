@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useApplication } from "../application/AppProvider.tsx";
@@ -13,7 +14,7 @@ import {
 import { Status } from "../ui/Status.tsx";
 import { taskActions } from "../ui/policies.ts";
 import { useAction } from "../ui/useAction.ts";
-import { TaskResults } from "../ui/TaskResults.tsx";
+import { TaskBatch } from "../ui/TaskBatch.tsx";
 export default function TaskDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>(),
     { app, state } = useApplication(),
@@ -54,7 +55,7 @@ export default function TaskDetailScreen() {
             项目：{project?.name} · {task.completedOutputs}/
             {task.requestedOutputs} 已归档
           </Label>
-          <TaskResults task={task} />
+          <TaskBatch key={task.id} task={task} />
           {Boolean(task.error) && <Label danger>{task.error}</Label>}
           <Label small muted>
             提示词
@@ -94,14 +95,6 @@ export default function TaskDetailScreen() {
                   : ""}
               </Label>
             )}
-            <Label>输出明细</Label>
-            {task.outputs?.map((o) => (
-              <Label key={o.index} small>
-                {o.index + 1} · {o.status}
-                {o.assetId ? ` · ${o.assetId}` : ""}
-                {o.error ? `\n${o.error}` : ""}
-              </Label>
-            ))}
           </Card>
         )}
         {(policy.stop || details) && (
@@ -118,14 +111,6 @@ export default function TaskDetailScreen() {
                 app.report(error);
               }
             }}
-          />
-        )}
-        {comfy && (
-          <Action
-            primary
-            label="打开 ComfyUI 原作业与归档"
-            onPress={() => router.push(`/comfy/tasks/${task.id}`)}
-            reason="工作流使用独立固定回执，只核对原作业，不通过普通生成重试。"
           />
         )}
         {!comfy && Boolean(receipt?.gatewayJobId) && (liveJob || details) && (
@@ -203,7 +188,7 @@ export default function TaskDetailScreen() {
           onPress={() =>
             void run(async () => {
               await app.openProject(entry!.projectId);
-              router.replace("/");
+              router.replace(mobilePath("landing"));
             })
           }
         />

@@ -79,7 +79,7 @@ function ownedProcesses() {
       [
         "-NoProfile",
         "-Command",
-        "ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Process -Filter \"Name='kk-studio.exe'\" | Where-Object { $_.ExecutablePath -eq $env:KK_AUDIT_EXE -and ($_.CommandLine.EndsWith(' --data-dir ' + $env:KK_AUDIT_DATA_ROOT) -or $_.CommandLine.EndsWith(' --data-dir \"' + $env:KK_AUDIT_DATA_ROOT + '\"')) } | Select-Object ProcessId, CreationDate, ExecutablePath, CommandLine)",
+        "ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Process -Filter \"Name='kk-design.exe'\" | Where-Object { $_.ExecutablePath -eq $env:KK_AUDIT_EXE -and ($_.CommandLine.EndsWith(' --data-dir ' + $env:KK_AUDIT_DATA_ROOT) -or $_.CommandLine.EndsWith(' --data-dir \"' + $env:KK_AUDIT_DATA_ROOT + '\"')) } | Select-Object ProcessId, CreationDate, ExecutablePath, CommandLine)",
       ],
       {
         encoding: "utf8",
@@ -89,7 +89,7 @@ function ownedProcesses() {
           ...process.env,
           KK_AUDIT_EXE: path.join(
             root,
-            "src-tauri/target/release/kk-studio.exe",
+            "src-tauri/target/release/kk-design.exe",
           ),
           KK_AUDIT_DATA_ROOT: dataRoot,
         },

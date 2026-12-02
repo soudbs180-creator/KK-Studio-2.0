@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useEffect, useRef, useState } from "react";
 import { router } from "expo-router";
 import type { MobileAsset } from "../core/mobileModel.ts";
@@ -226,7 +227,7 @@ export function useImageDerivativeEditor(asset: MobileAsset) {
     openSaved() {
       if (saved && app.valid(ctx) && state.accountId === ctx.accountId)
         router.replace({
-          pathname: "/materials/[id]",
+          pathname: mobilePath("asset-detail"),
           params: { id: saved.id },
         });
     },

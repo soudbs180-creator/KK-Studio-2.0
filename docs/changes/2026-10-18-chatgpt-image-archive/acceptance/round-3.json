@@ -1,0 +1,64 @@
+{
+  "round": 3,
+  "cases": [
+    {
+      "id": "ordinary-chat-regular-image-download-live",
+      "platform": "desktop",
+      "entryPoint": "官方 ChatGPT 普通聊天的下载回执和 Windows 桌面项目库",
+      "action": "提交一张白底绿色透明玻璃立方体，并通过唯一生成结果的预览下载。完整解码 PNG 后在隔离 Windows 项目中按普通图片导入，重启从项目库回读。",
+      "expected": "同一官方会话只生成一图并下载一次。PNG 字节可解码，桌面重新读取的原件 SHA-256 与浏览器下载一致。",
+      "observed": "1254×1254 PNG 完整解码通过，1391348 字节。下载对话框预览与生成卡片为同图，浏览器下载事件为一次。Windows 普通导入重开后 SHA-256 一致。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log",
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "ordinary-chat-official-download.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "reopened-downloaded-image.jpg"
+        }
+      ]
+    },
+    {
+      "id": "ordinary-chat-live-account-level-usage",
+      "platform": "cli",
+      "entryPoint": "Ego Browser 命令行采集的官方账号用量回执",
+      "action": "在同一账号普通 Chat 单图生成前后查看共享用量、购买额度余额、自动充值状态和额度使用记录。",
+      "expected": "能取得同一账号的前后官方可见账户级快照，明确 Chat 模式的共享限额说明。",
+      "observed": "共享剩余用量前后均 20%，购买额度均为 0，自动充值关闭，均无额度使用记录。官方页面说明聊天模式对话不计入 Work/Codex 共享限额。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "ordinary-chat-official-usage.txt"
+        }
+      ]
+    },
+    {
+      "id": "ordinary-chat-fresh-native-and-quota",
+      "platform": "cli",
+      "entryPoint": "官方用量账户回执和原生历史下载日志",
+      "action": "检查生成后能否取得与本次图片对应的服务端扣额明细，并核对原终端留存回执。",
+      "expected": "原生自动归档完整阶段可追溯，并有可关联至同一张图片的服务端额度归属及扣额回执。",
+      "observed": "旧下载与归档日志已复核，额度字段仍为 quotaVerified=false。当前实测完成官网下载和桌面普通导入。官方用量页没有可关联本图的逐图额度明细。",
+      "status": "uncertain",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "ordinary-chat-official-usage.txt"
+        }
+      ]
+    }
+  ]
+}

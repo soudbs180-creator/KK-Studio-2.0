@@ -1,18 +1,27 @@
 import { useEffect, useRef, useState } from "react";
+import UiIcon from "../UiIcon";
+import { startImageDrag, endImageDrag } from "../../domain/canvasMediaDrag";
 import type { Asset } from "../../domain/assets";
-import type { AssetArchiveState } from "../../features/creation/useAssetArchive";
+import { getAssetTags } from "../../domain/assets";
+import type { AssetArchiveState } from "../../features/creation/index.ts";
 
 export default function AssetCard({
   asset,
   selected,
+  view = "grid",
   onSelect,
   onOpen,
+  multi = false,
+  docked,
   loadPreview,
 }: {
   asset: Asset;
   selected: boolean;
+  view?: "grid" | "list";
   onSelect: () => void;
   onOpen: () => void;
+  multi?: boolean;
+  docked?: boolean;
   loadPreview?: AssetArchiveState["loadPreview"];
 }) {
   const host = useRef<HTMLButtonElement>(null);
@@ -20,7 +29,8 @@ export default function AssetCard({
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (asset.src || !asset.sha256 || !loadPreview) return;
+    if (asset.src || !(asset.sha256 || asset.storedAssetId) || !loadPreview)
+      return;
     let request: AbortController | undefined;
     let visible = false;
     const update = (nextVisible: boolean) => {
@@ -33,7 +43,7 @@ export default function AssetCard({
       }
       const current = new AbortController();
       request = current;
-      void loadPreview(asset.id, current.signal)
+      void loadPreview(asset.id, current.signal, asset.type)
         .then((src) => {
           if (!current.signal.aborted) {
             setPreview(src ?? "");
@@ -57,33 +67,77 @@ export default function AssetCard({
       request?.abort();
       observer?.disconnect();
     };
-  }, [asset.id, asset.src, asset.sha256, attempt, loadPreview]);
+  }, [
+    asset.id,
+    asset.src,
+    asset.sha256,
+    asset.storedAssetId,
+    asset.type,
+    attempt,
+    loadPreview,
+  ]);
   const retry = () => {
     if (asset.src) setFailed(false);
     setAttempt((value) => value + 1);
   };
   const src = asset.src || preview;
+  const labels = {
+    image: "图片",
+    video: "视频",
+    audio: "音频",
+    text: "文案",
+    subject: "主体",
+  };
+  const meta = [labels[asset.type], getAssetTags(asset)[0]]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <button
       ref={host}
       className="asset-card"
+      data-pencil-node={view === "list" ? "ufoNk" : "QdLdX"}
       data-asset-key={asset.id}
+      draggable={
+        !multi &&
+        ["image", "audio", "video"].includes(asset.type) &&
+        Boolean(asset.storedAssetId || asset.sha256 || asset.src)
+      }
+      onDragStart={(e) =>
+        startImageDrag(e.dataTransfer, {
+          title: asset.name,
+          kind:
+            asset.type === "audio" || asset.type === "video"
+              ? asset.type
+              : "image",
+          assetId: asset.storedAssetId ?? (asset.sha256 ? asset.id : undefined),
+          src: asset.src,
+        })
+      }
+      onDragEnd={endImageDrag}
       aria-label={`选择 ${asset.name}`}
-      aria-pressed={selected}
+      role={multi ? "checkbox" : undefined}
+      aria-checked={multi ? selected : undefined}
+      aria-pressed={multi ? undefined : selected}
       title={failed ? "预览读取失败；点击或按 Enter 重试" : undefined}
       onClick={() => {
         onSelect();
         if (failed) retry();
       }}
-      onDoubleClick={onOpen}
+      onDoubleClick={docked ? onOpen : undefined}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
           event.preventDefault();
-          if (failed) retry();
+          if (multi) onSelect();
+          else if (failed) retry();
           else onOpen();
         }
       }}
     >
+      {multi && (
+        <span className="asset-selection-mark" aria-hidden="true">
+          {selected && <UiIcon name="check" size={16} />}
+        </span>
+      )}
       <span className="asset-thumbnail">
         {asset.isAiGenerated && <span className="asset-ai-label">AI</span>}
         {failed ? (
@@ -94,19 +148,21 @@ export default function AssetCard({
             src={src}
             alt=""
             loading="lazy"
+            draggable={false}
             onError={() => setFailed(true)}
           />
         ) : (
           asset.type !== "subject" && (
-            <img
-              className="asset-icon"
-              src="/design/figma/asset-image.svg"
-              alt=""
-            />
+            <span className="asset-icon">
+              <UiIcon name="image" size={24} />
+            </span>
           )
         )}
       </span>
-      <span className="asset-name">{asset.name}</span>
+      <span className="asset-card-label">
+        <span className="asset-name">{asset.name}</span>
+        <small>{meta}</small>
+      </span>
     </button>
   );
 }

@@ -1,11 +1,16 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test } from "@playwright/test";
-import { openWorkspace } from "./helpers";
+import {
+  openOfficialApi,
+  expandProviderAdvanced,
+  openWorkspace,
+} from "./helpers";
 
 test("删除前一个节点后，后一个节点保留自己的草稿", async ({ page }) => {
   await openWorkspace(page);
   for (const [index, draft] of ["第一张草稿", "第二张草稿"].entries()) {
     await page.getByRole("button", { name: "添加资源" }).click();
-    await page.getByRole("menuitem", { name: "图片", exact: true }).click();
+    await addNodeChoice(page, "图片");
     await expect(
       page.getByTestId(/^canvas-node-added-image-/).nth(index),
     ).toBeVisible();
@@ -29,7 +34,7 @@ for (const width of [1920, 390]) {
     await page.setViewportSize({ width, height: 1080 });
     await openWorkspace(page);
     await page.getByRole("button", { name: "添加资源" }).click();
-    await page.getByRole("menuitem", { name: "图片", exact: true }).click();
+    await addNodeChoice(page, "图片");
     expect(
       await page.getByTestId("infinite-canvas").evaluate((element) => ({
         x: element.scrollLeft,
@@ -109,9 +114,8 @@ test("模型测试拒绝 HTML 假成功并可从 HTTP 错误恢复", async ({ pa
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
+  await expandProviderAdvanced(page);
   await page.getByLabel("接口地址").fill("https://models.example.test/v1");
   await page.getByLabel("API Key", { exact: true }).fill("fixture-models-key");
   await page
@@ -158,9 +162,8 @@ test("取消、编辑配置与离线状态不会留下过期的连接成功提�
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
+  await expandProviderAdvanced(page);
   await page.getByLabel("接口地址").fill("https://models.example.test/v1");
   await page
     .getByLabel("API Key", { exact: true })
@@ -197,7 +200,9 @@ test("配置入口定位到对应设置分类，菜单支持 Escape", async ({ p
   await expect(page.getByRole("button", { name: "添加资源" })).toBeFocused();
   await page.getByRole("button", { name: "打开任务列表" }).click();
   await expect(
-    page.getByRole("region", { name: "任务列表" }).getByText("演示 · 生成中"),
+    page
+      .getByRole("region", { name: "任务列表" })
+      .getByText("暂无任务", { exact: true }),
   ).toBeVisible();
   await page
     .getByRole("region", { name: "任务列表" })
@@ -205,9 +210,8 @@ test("配置入口定位到对应设置分类，菜单支持 Escape", async ({ p
     .click();
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await openOfficialApi(page);
+  await expandProviderAdvanced(page);
   await expect(page.getByLabel("接口地址")).toBeVisible();
   await page.keyboard.press("Escape");
   await page
@@ -217,7 +221,7 @@ test("配置入口定位到对应设置分类，菜单支持 Escape", async ({ p
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await expect(
     page
-      .getByRole("dialog", { name: "设置" })
-      .getByRole("button", { name: "通用", exact: true }),
+      .getByRole("region", { name: "设置" })
+      .getByRole("button", { name: "通用设置", exact: true }),
   ).toHaveAttribute("aria-current", "page");
 });

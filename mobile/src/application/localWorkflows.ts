@@ -11,6 +11,7 @@ import {
 } from "./types.ts";
 import { searchSnapshot } from "./localSearch.ts";
 import { LibraryEditMemory, type LibraryEdit } from "./libraryEdits.ts";
+import type { ManualMemoryInput } from "../core/manualMemory.ts";
 interface LocalHost extends WorkflowHost {
   getState(): ApplicationState;
   getDraft(projectId: string): CreationDraft;
@@ -54,6 +55,12 @@ export class LocalWorkflows {
   }
   search(query: string) {
     return searchSnapshot(this.context().snapshot, query);
+  }
+  async createManualMemory(input: ManualMemoryInput, accountId: string) {
+    const captured = { ...input };
+    await this.write(this.context(accountId), (repo) =>
+      repo.createManualMemory(captured),
+    );
   }
   openLibraryEdit(id: string, expectedAccountId?: string): LibraryEdit {
     const ctx = this.context(expectedAccountId);

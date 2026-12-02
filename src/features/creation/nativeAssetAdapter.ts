@@ -52,3 +52,7 @@ export async function listNativeAssets(
   // readNativeAsset only for visible previews or operations that need bytes.
   return invoke<AssetMetadata[]>("asset_list", { offset, limit });
 }
+
+export function openNativeCanvasPdf(assetId: string): Promise<void> {
+  return invoke("asset_open_pdf", { assetId });
+}

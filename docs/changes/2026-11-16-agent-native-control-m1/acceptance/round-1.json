@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "m1-original-production-app-control",
+      "platform": "cli",
+      "entryPoint": "原 M1 构建的 Playwright 和 MCP 装载门禁",
+      "action": "运行原 App 宿主的会话附件和实时工具目录、探针、宫格归档与回写，并复跑多分片任务队列。",
+      "expected": "工具声明和动态宿主一致。实际产品根据会话作用域接收附件，同作用域归档和任务请求键保持。",
+      "observed": "挂载门禁通过。两个原生产浏览器规格 2/2，声明装载定向 2/2。Comfy 工作流由受控协议返回。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "source-and-verification.txt"
+        }
+      ]
+    }
+  ]
+}

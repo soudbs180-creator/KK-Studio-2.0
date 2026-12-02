@@ -1,29 +1,14 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
+import UiIcon from "../UiIcon";
 import { useDismissible } from "../useDismissible";
-import type { CreationTask } from "../../features/creation/model";
+import type { CreationTask } from "../../features/creation/index.ts";
+import { TaskPanelPopover, type PrototypeTask } from "./TaskPanelPopover";
 import {
-  TaskPanelPopover,
-  tasksForFilter,
-  type PrototypeTask,
-  type TaskFilter,
-} from "./TaskPanelPopover";
-
-const PROTOTYPE_TASKS: PrototypeTask[] = [
-  {
-    id: "prototype-complete",
-    status: "completed",
-    date: "2026/9/5",
-    duration: "50S",
-    image: "/design/figma/task-placeholder-complete.png",
-    previewOnLoad: true,
-  },
-  {
-    id: "prototype-running",
-    status: "running",
-    statusLabel: "演示 · 生成中",
-    image: "/design/figma/task-placeholder-running.png",
-  },
-];
+  DEFAULT_TASK_OVERVIEW,
+  matchesTaskFilter,
+  matchesTaskQuery,
+  type TaskOverview,
+} from "../taskOverview";
 
 function liveTaskCard(task: CreationTask): PrototypeTask {
   const statusLabel =
@@ -60,30 +45,44 @@ function liveTaskCard(task: CreationTask): PrototypeTask {
 
 export default function TaskPanel({
   onOpenTasks,
+  overview = DEFAULT_TASK_OVERVIEW,
+  onOverviewChange,
   tasks = [],
   onCancelTask,
   onRetryTask,
+  compactBadge = false,
+  projectStatus,
 }: {
   onConfigure: () => void;
-  onOpenTasks?: () => void;
+  onOpenTasks?: (placement?: "canvas") => void;
+  overview?: TaskOverview;
+  onOverviewChange?: (overview: TaskOverview) => void;
   tasks?: CreationTask[];
   onCancelTask?: (taskId: string) => void;
   onRetryTask?: (taskId: string) => void;
+  compactBadge?: boolean;
+  projectStatus?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<TaskFilter>("全部");
+  const [expanded, setExpanded] = useState(false);
   const [selectedTask, setSelectedTask] = useState<PrototypeTask | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const dismiss = useCallback(() => {
     setOpen(false);
+    setExpanded(false);
     setSelectedTask(null);
     ref.current
       ?.querySelector<HTMLButtonElement>(".task-button")
       ?.focus({ preventScroll: true });
   }, []);
   useDismissible(open, ref, dismiss);
-  const displayTasks = tasks.length ? tasks.map(liveTaskCard) : PROTOTYPE_TASKS;
-  const visibleTasks = tasksForFilter(displayTasks, tab);
+  const displayTasks = tasks.map(liveTaskCard);
+  const visibleTasks = displayTasks.filter(
+    (card) =>
+      card.task &&
+      matchesTaskFilter(card.task.status, overview.filter) &&
+      matchesTaskQuery(card.task, card.statusLabel ?? "", overview.query),
+  );
   const currentSelected = selectedTask
     ? (displayTasks.find((task) => task.id === selectedTask.id) ?? null)
     : null;
@@ -91,31 +90,33 @@ export default function TaskPanel({
   return (
     <div
       className="task-list-wrapper"
+      data-compact-badge={compactBadge || undefined}
+      data-pencil-node={compactBadge ? "z9RB4A" : undefined}
       ref={ref}
       onPointerDown={(event) => event.stopPropagation()}
       onWheel={(event) => event.stopPropagation()}
     >
       <button
         className="task-button"
+        data-kk-action="canvas.open-task-panel"
         onClick={() => (open ? dismiss() : setOpen(true))}
         aria-expanded={open}
         aria-label="打开任务列表"
       >
-        <img
-          className="task-button-icon"
-          src="/design/figma/task-clipboard.svg"
-          width={14}
-          height={14}
-          alt=""
-          draggable={false}
-        />
-        <span>任务列表</span>
+        <UiIcon name="clipboard-list" size={20} />
+        {!compactBadge && (
+          <span>任务列表{tasks.length > 0 ? ` (${tasks.length})` : ""}</span>
+        )}
       </button>
+      {compactBadge && projectStatus && (
+        <div className="canvas-hud-actions">{projectStatus}</div>
+      )}
       {open && (
         <TaskPanelPopover
-          demo={tasks.length === 0}
-          tab={tab}
-          setTab={setTab}
+          overview={overview}
+          onOverviewChange={onOverviewChange}
+          expanded={expanded}
+          setExpanded={setExpanded}
           visibleTasks={visibleTasks}
           selectedTask={currentSelected}
           tasks={tasks}

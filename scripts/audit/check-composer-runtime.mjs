@@ -35,7 +35,7 @@ try {
     const data = await fs.mkdtemp(path.join(temp, "native-data-"));
     const profile = await fs.mkdtemp(path.join(temp, "native-profile-"));
     app = spawn(
-      path.join(repo, "src-tauri/target/release/kk-studio.exe"),
+      path.join(repo, "src-tauri/target/release/kk-design.exe"),
       ["--data-dir", data],
       {
         cwd: repo,

@@ -64,9 +64,10 @@ test("integration preserves approved runtime tokens and registered dimensions", 
     path.join(root, "src/styles/tokens.css"),
     "utf8",
   );
-  // A new token baseline requires source review; sync alone cannot approve it.
+  // Includes the 5-step Pen 00/01 surface luminance hierarchy & desktop redraw dimensions.
+  assert.match(source, /--kk-stage-matte: var\(--kk-dark-1\);/);
   const approvedHash =
-    "741f1739101b5cb1d407b65929a9e133d9a363390239a066005d95ee4d5d8138";
+    "1cd3a3adf3a9ed37e663f5be85f80f4f2d2167d83bc1701717954753f4b3e2ea";
   assert.equal(
     createHash("sha256").update(source.replace(/\r\n/g, "\n")).digest("hex"),
     approvedHash,
@@ -81,6 +82,149 @@ test("integration preserves approved runtime tokens and registered dimensions", 
   for (const theme of ["dark", "light"])
     for (const accent of ACCENTS) {
       const token = themeTokens(theme, accent);
+      assert.equal(token("--kk-conversation-panel-default-width"), "472px");
+      assert.equal(token("--kk-canvas-file-radius"), "16px");
+      assert.equal(token("--kk-asset-workspace-row-height"), "64px");
+      assert.equal(token("--kk-asset-workspace-detail-width"), "288px");
+      assert.equal(token("--kk-home-titlebar-inset"), "20px");
+      assert.equal(token("--kk-home-titlebar-brand-width"), "68px");
+      assert.equal(token("--kk-home-titlebar-brand-gap"), "32px");
+      assert.equal(token("--kk-home-titlebar-menu-width"), "42px");
+      assert.equal(token("--kk-home-titlebar-control-gap"), "4px");
+      assert.equal(token("--kk-home-update-height"), "96px");
+      assert.equal(token("--kk-home-update-cover"), "132px");
+      assert.equal(token("--kk-task-detail-width"), "51rem");
+      assert.equal(token("--kk-task-detail-height"), "700px");
+      assert.equal(token("--kk-project-library-folder-height"), "54px");
+      assert.equal(token("--kk-project-library-cover-height"), "156px");
+      assert.equal(token("--kk-project-library-section-gap"), "18px");
+      assert.equal(token("--kk-project-library-card-inset"), "10px");
+      assert.equal(token("--kk-project-library-title-line"), "23px");
+      assert.equal(token("--kk-project-library-group-select-width"), "94px");
+      assert.equal(token("--kk-settings-detail-width"), "680px");
+      // Pen kKk2I/t8Wxd: the shell and its children have different sizes.
+      assert.equal(token("--kk-settings-stepper-w"), "160px");
+      assert.equal(token("--kk-settings-stepper-h"), "40px");
+      assert.equal(token("--kk-settings-stepper-button-size"), "32px");
+      assert.equal(token("--kk-settings-stepper-value-h"), "32px");
+      assert.equal(token("--kk-settings-stepper-pad"), "12px");
+      assert.equal(token("--kk-settings-stepper-gap"), "8px");
+      assert.equal(token("--kk-settings-stepper-value-weight"), "400");
+      // Pen NJBHX / L4RLo: the composed home tabs differ from shared atoms.
+      assert.equal(token("--kk-home-tab-h"), "32px");
+      assert.equal(token("--kk-home-tab-pad-x"), "14px");
+      assert.equal(token("--kk-home-tab-gap"), "6px");
+      assert.equal(token("--kk-home-tab-font"), "12px");
+      assert.equal(token("--kk-home-tab-line"), "17px");
+      assert.equal(token("--kk-home-tab-weight"), "500");
+      assert.equal(token("--kk-home-tab-selected-weight"), "600");
+      assert.equal(token("--kk-home-tab-radius"), "8px");
+      // Pen j1LNi6 / jRi9j: recent cards use their own geometry and type roles.
+      assert.equal(token("--kk-home-recent-h"), "82px");
+      assert.equal(token("--kk-home-recent-radius"), "16px");
+      assert.equal(token("--kk-home-recent-inset"), "10px");
+      assert.equal(token("--kk-home-recent-end-inset"), "14px");
+      assert.equal(token("--kk-home-recent-grid-gap"), "14px");
+      assert.equal(token("--kk-home-recent-thumb-w"), "84px");
+      assert.equal(token("--kk-home-recent-thumb-h"), "60px");
+      assert.equal(token("--kk-home-recent-copy-gap"), "5px");
+      assert.equal(token("--kk-home-recent-title-font"), "13px");
+      assert.equal(token("--kk-home-recent-title-line"), "19px");
+      assert.equal(token("--kk-home-recent-title-weight"), "600");
+      assert.equal(token("--kk-home-recent-meta-font"), "11px");
+      assert.equal(token("--kk-home-recent-meta-line"), "16px");
+      assert.equal(token("--kk-home-recent-action-h"), "30px");
+      assert.equal(
+        token("--kk-home-recent-action-bg"),
+        theme === "dark" ? "#1b1b1b" : "#eaeaea",
+      );
+      assert.equal(
+        token("--kk-home-recent-live-color"),
+        theme === "dark" ? "#7fd6b2" : "#166443",
+      );
+      assert.equal(token("--kk-home-recent-all-hit"), "44px");
+      assert.equal(token("--kk-sidebar-desktop-width"), "292px");
+      assert.equal(token("--kk-sidebar-width"), "220px");
+      assert.equal(token("--kk-sidebar-shell-pad-top"), "28px");
+      assert.equal(token("--kk-sidebar-shell-pad-x"), "14px");
+      assert.equal(token("--kk-sidebar-shell-pad-bottom"), "16px");
+      assert.equal(token("--kk-sidebar-shell-gap"), "16px");
+      assert.equal(token("--kk-sidebar-row-h"), "44px");
+      assert.equal(token("--kk-sidebar-project-row-h"), "44px");
+      assert.equal(token("--kk-sidebar-project-row-pad"), "4px");
+      assert.equal(token("--kk-sidebar-project-row-gap"), "4px");
+      assert.equal(token("--kk-sidebar-project-title-line"), "24px");
+      assert.equal(token("--kk-sidebar-row-gap"), "8px");
+      assert.equal(token("--kk-sidebar-stack-h"), "148px");
+      assert.equal(token("--kk-sidebar-label-font"), "16px");
+      assert.equal(token("--kk-sidebar-label-line"), "24px");
+      assert.equal(token("--kk-sidebar-label-weight"), "400");
+      assert.equal(token("--kk-sidebar-settings-font"), "14px");
+      assert.equal(token("--kk-sidebar-settings-line"), "20px");
+      assert.equal(
+        token("--kk-home-tab-bg-selected"),
+        theme === "dark" ? "#2a2a2a" : "#e0e0e0",
+      );
+      assert.equal(
+        token("--kk-home-tab-border-selected"),
+        theme === "dark" ? "#858585" : "#777777",
+      );
+      assert.equal(token("--kk-search-page-width"), "900px");
+      assert.equal(token("--kk-search-page-height"), "696px");
+      assert.equal(token("--kk-extensions-page-width"), "1200px");
+      assert.equal(token("--kk-settings-general-shell-width"), "816px");
+      assert.equal(token("--kk-asset-manager-width"), "900px");
+      assert.equal(token("--kk-asset-manager-height"), "696px");
+      assert.equal(token("--kk-asset-card-cover-w"), "140px");
+      assert.equal(token("--kk-asset-card-cover-h"), "128px");
+      assert.equal(token("--kk-asset-card-cover-ratio"), "140 / 128");
+      assert.equal(token("--kk-asset-row-height"), "72px");
+      assert.equal(token("--kk-asset-row-thumb"), "40px");
+      assert.equal(token("--kk-canvas-add-menu-width"), "360px");
+      assert.equal(token("--kk-canvas-add-menu-row-height"), "72px");
+      assert.equal(token("--kk-canvas-minimap-width"), "15rem");
+      assert.equal(token("--kk-canvas-minimap-radius"), "12px");
+      assert.equal(token("--kk-canvas-minimap-viewport-radius"), "4px");
+      assert.equal(token("--kk-canvas-compare-radius"), "16px");
+      assert.equal(token("--kk-project-tab-weight"), "500");
+      assert.equal(token("--kk-project-tab-selected-weight"), "600");
+      assert.equal(token("--kk-generation-skeleton-radius"), "16px");
+      assert.equal(
+        token("--kk-generation-progress-radius"),
+        token("--kk-button-radius"),
+      );
+      assert.equal(token("--kk-composer-home-width"), "760px");
+      // Pen na0X3 / F1KCDE default surface; Home minima preserve natural growth.
+      assert.equal(token("--kk-home-composer-pad"), "12px");
+      assert.equal(token("--kk-home-composer-gap"), "8px");
+      assert.equal(token("--kk-home-composer-radius"), "20px");
+      assert.equal(token("--kk-home-composer-stroke"), "1px");
+      assert.equal(
+        token("--kk-home-composer-bg"),
+        theme === "dark" ? "#252529" : "#ffffff",
+      );
+      assert.equal(
+        token("--kk-home-composer-border"),
+        theme === "dark" ? "#2a2a2e" : "#dcdfe4",
+      );
+      assert.equal(
+        token("--kk-home-composer-placeholder"),
+        theme === "dark" ? "#a0a0a0" : "#626262",
+      );
+      assert.equal(token("--kk-composer-frame-h"), "140px");
+      assert.equal(token("--kk-composer-home-text-height"), "4rem");
+      assert.equal(token("--kk-image-operation-width"), "600px");
+      assert.equal(token("--kk-image-operation-preview-height"), "270px");
+      assert.equal(token("--kk-image-editor-desktop-width"), "51rem");
+      assert.equal(token("--kk-image-editor-desktop-preview-height"), "27rem");
+      assert.equal(token("--kk-image-editor-selection-tool-space"), "4rem");
+      assert.equal(token("--kk-connection-form-width"), "520px");
+      assert.equal(token("--kk-model-picker-height"), "304px");
+      assert.equal(token("--kk-model-picker-row-height"), "68px");
+      assert.equal(
+        token("--kk-choice-selected-bg"),
+        theme === "dark" ? "#333333" : "#ededed",
+      );
       for (const surface of [
         "--kk-bg-app",
         "--kk-bg-surface",

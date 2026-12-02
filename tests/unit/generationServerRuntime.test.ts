@@ -139,6 +139,7 @@ async function setup() {
   return {
     r,
     worker,
+    url,
     request,
     submit,
     path,
@@ -252,6 +253,97 @@ test("unknown submit transport failure retains reservation for manual reconcilia
     );
     await s.worker.runOnce();
     assert.equal(s.calls(), 1);
+  } finally {
+    await s.cleanup();
+  }
+});
+
+test("OpenAI image requests use the owner's model and return the archived PNG", async () => {
+  const s = await setup();
+  try {
+    s.r.register(
+      {
+        id: "image-only",
+        provider: "Test image",
+        model: "kk-image",
+        kind: "user_byok",
+        displayName: "Edit",
+        baseUrl: "https://example.com/v1",
+        credentialRef: "vault-one",
+        capabilities: {
+          modalities: ["image"],
+          operations: ["generate", "edit"],
+          maxReferences: 1,
+          async: false,
+        },
+        state: "active",
+        concurrencyLimit: 2,
+      },
+      { ownerId: "alice", unitPrice: 1, costLimit: 30 },
+    );
+    assert.equal(
+      (await s.request("/v1/models", "GET", undefined, "bob")).status,
+      404,
+    );
+    const models = await (await s.request("/v1/models")).json();
+    assert.ok(models.data.some((m: { id: string }) => m.id === "kk-image"));
+    const form = new FormData();
+    form.set("model", "kk-image");
+    form.set("prompt", "blue square");
+    form.set("response_format", "b64_json");
+    form.set(
+      "image",
+      new Blob([Buffer.from(png, "base64")], { type: "image/png" }),
+      "source.png",
+    );
+    const abort = new AbortController();
+    const pending = fetch(s.url + "/v1/images/edits", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer alice-access",
+        "Idempotency-Key": "roundtrip",
+      },
+      body: form,
+      signal: abort.signal,
+    });
+    try {
+      let job;
+      for (let i = 0; i < 40; i++) {
+        job = s.r.list("alice")[0];
+        if (job) break;
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      assert.ok(job);
+      assert.equal(job.requestedOutputs, 1);
+      const worker = new PersistentGenerationWorker(
+        s.r,
+        new PrivateAssetStore(join(s.path, "..", "objects")),
+        () =>
+          ({
+            submit: async () => ({
+              providerJobId: "result-1",
+              async: false,
+              status: "succeeded",
+            }),
+            listResults: async () => [
+              {
+                providerJobId: "result-1",
+                index: 0,
+                b64Json: png,
+                mime: "image/png",
+              },
+            ],
+          }) as unknown as ReturnType<typeof createHostAdapter>,
+      );
+      await worker.runOnce();
+      const res = await pending;
+      assert.equal(res.status, 200);
+      assert.equal(res.headers.get("x-kk-job-id"), job.id);
+      assert.equal((await res.json()).data[0].b64_json, png);
+    } finally {
+      abort.abort();
+      await pending.catch(() => undefined);
+    }
   } finally {
     await s.cleanup();
   }

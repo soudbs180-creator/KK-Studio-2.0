@@ -1,32 +1,110 @@
-/* Canvas content clips naturally beneath screen-space panels and controls. */
+/* Pen Hmgum / lvNhX / KALHg / VSXbD. This shell lives outside canvas zoom. */
+.canvas:has(.model-button[aria-expanded="true"]) .image-selection-toolbar {
+  display: none;
+}
 .image-selection-toolbar {
   position: absolute;
   z-index: var(--kk-z-base);
   transform-origin: top left;
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: var(--kk-space-1);
+  gap: var(--kk-media-toolbar-gap);
   width: max-content;
-  padding: var(--kk-space-1);
-  border: var(--kk-border-width) solid var(--kk-border-default);
-  border-radius: var(--kk-radius-full);
-  background: var(--kk-bg-surface);
+  height: var(--kk-media-toolbar-height);
+  padding: var(--kk-media-toolbar-inset);
+  border: 0;
+  border-radius: var(--kk-media-toolbar-radius);
+  background: var(--kk-media-card-bg);
+  box-shadow: inset 0 0 0 var(--kk-border-width) var(--kk-media-card-border);
   color: var(--kk-text-primary);
-  box-shadow: var(--kk-elevation-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  touch-action: pan-x;
 }
-
 .image-selection-toolbar > .kk-button {
-  flex: 0 0 auto;
-  border-radius: var(--kk-radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: var(--kk-canvas-empty-gap);
+  min-width: 0;
+  min-height: var(--kk-hit-touch);
+  height: var(--kk-hit-touch);
+  padding: 0 var(--kk-canvas-empty-gap);
+  border: 0;
+  border-radius: var(--kk-canvas-empty-upload-radius);
+  background: transparent;
+  color: inherit;
+  font-size: var(--kk-media-card-text-size);
+  line-height: var(--kk-media-card-text-line);
+  font-weight: var(--kk-media-toolbar-weight);
+  white-space: nowrap;
 }
-
-.image-selection-toolbar > .ui-icon-button {
-  flex: 0 0 auto;
-  width: var(--kk-icon-button-h);
-  height: var(--kk-icon-button-h);
+.image-selection-toolbar:not([data-pencil-node]) > .kk-button {
+  padding-block: calc((var(--kk-hit-touch) - var(--kk-control-h-md)) / 2);
+  background-clip: content-box;
 }
-
+.image-selection-toolbar[data-pencil-node="lvNhX"] > .kk-button {
+  gap: var(--kk-media-control-gap);
+}
+.image-selection-toolbar [data-pencil-node="KRXNa"],
+.image-selection-toolbar [data-pencil-node="k3c4BD"],
+.image-selection-toolbar [data-pencil-node="gcPpJ"],
+.image-selection-toolbar [data-pencil-node="t844Im"],
+.image-selection-toolbar [data-pencil-node="zHJXU"] {
+  width: var(--kk-media-toolbar-image-short);
+}
+.image-selection-toolbar [data-pencil-node="nRsM6"],
+.image-selection-toolbar [data-pencil-node="w7qm0f"],
+.image-selection-toolbar > .compare-image-button {
+  width: var(--kk-media-toolbar-image-long);
+}
+.image-selection-toolbar [data-pencil-node="b7Wi2Z"],
+.image-selection-toolbar [data-pencil-node="BcQwO"] {
+  width: var(--kk-media-toolbar-video-short);
+}
+.image-selection-toolbar [data-pencil-node="leiks"] {
+  width: var(--kk-media-toolbar-video-long);
+}
+.image-selection-toolbar [data-pencil-node="yyzEN"] {
+  width: var(--kk-media-toolbar-audio-short);
+}
+.image-selection-toolbar > .kk-button:hover:not(:disabled) {
+  background: var(--kk-control-hover-bg);
+}
+.image-selection-toolbar > .kk-button:active:not(:disabled) {
+  background: var(--kk-control-selected-bg);
+}
+.image-selection-toolbar > .kk-button:focus-visible {
+  outline: var(--kk-border-width-focus) solid var(--ui-selected);
+  outline-offset: calc(-1 * var(--kk-border-width-focus));
+}
+.image-selection-toolbar > .kk-button[aria-pressed="true"],
+.image-selection-toolbar > .kk-button[aria-expanded="true"] {
+  background: var(--kk-control-selected-bg);
+}
+.image-selection-toolbar > .kk-button:disabled {
+  color: var(--kk-text-tertiary);
+}
+.image-selection-toolbar > .kk-button .kk-icon-slot {
+  flex: none;
+  width: var(--kk-icon-glyph-sm);
+  height: var(--kk-icon-glyph-sm);
+}
+.image-selection-toolbar > .kk-button.media-toolbar-icon,
+.image-selection-toolbar > .kk-button.image-selection-more {
+  width: var(--kk-hit-touch);
+  min-width: var(--kk-hit-touch);
+  padding: 0;
+}
 .uploaded-image,
 .demo-result-preview.is-image {
   cursor: inherit;
+}
+.canvas-card-menu--compact[data-pencil-node="TvV8I"],
+.canvas-card-menu--compact[data-pencil-node="eIBMj"],
+.canvas-card-menu--compact[data-pencil-node="vrZfK"] {
+  width: var(--kk-media-menu-width);
 }

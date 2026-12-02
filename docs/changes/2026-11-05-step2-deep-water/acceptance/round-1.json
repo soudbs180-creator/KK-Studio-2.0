@@ -1,0 +1,45 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "deep-water-canvas-director-and-storyboard",
+      "platform": "browser",
+      "entryPoint": "生产 Web 画布导演项与分镜审阅",
+      "action": "选择机位及预设，从真实发送链路发起受控文本任务，触发约束修复并写回单镜。",
+      "expected": "原镜号、原项目和未修改镜头保持，重开能找回编辑内容。",
+      "observed": "预设与消息持久化，四类设定处理和定向修复通过当前浏览器用例。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "director-presets.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "storyboard-repair.png"
+        }
+      ]
+    },
+    {
+      "id": "deep-water-blueprint-file",
+      "platform": "browser",
+      "entryPoint": "生产 Web 工具栏的蓝图导出",
+      "action": "从真实 UI 导出架构文件并校验可编辑结构。",
+      "expected": "真实文件包含节点、连线、位置和父子关系。",
+      "observed": "成功下载并通过既有读取器的架构结构校验。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "blueprint-export.png"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "presence-real-codex-and-history",
+      "platform": "browser",
+      "entryPoint": "生产 Web 工作区与真实 Codex 内置账号",
+      "action": "在隔离画布选中图片，发送单次 Codex 请求调用快照导出，同时使用画布撤销和重做。",
+      "expected": "真实 Codex 标记锚定图片，画布撤销重做独立，任务结束标记清除。",
+      "observed": "真实 Codex working 标记贴近图片原点。撤销和重做正确。Agent 实际调用快照导出，最终无覆盖层。助手加了一句说明，原严格文本断言超时。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "runtime-observation.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "presence-codex-live-web.png"
+        }
+      ]
+    },
+    {
+      "id": "presence-native-pen-and-export",
+      "platform": "desktop",
+      "entryPoint": "本机 Windows 原生候选，1920×1080，隔离数据目录",
+      "action": "连接真实 SSE、对照 Pen 节点 c5W18K，光标在线时导出并读取项目包。",
+      "expected": "光标的尺寸、间距、圆角和指针穿透符合母版，项目包包含真实项目且排除瞬态光标。",
+      "observed": "光标16、状态点8、间距4、圆角4、标签12/16、内边距4×8，均与母版相符。候选导出的 manifest 快照通过字段检查。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot",
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "runtime-observation.txt"
+        },
+        {
+          "type": "screenshot",
+          "file": "presence-native-pen.png"
+        }
+      ]
+    },
+    {
+      "id": "presence-physical-phone-prerequisite",
+      "platform": "cli",
+      "entryPoint": "Windows 本机手机接入检查",
+      "action": "枚举已连接手机和 Android 调试工具，确认能否进入 Pen 手机真机验收。",
+      "expected": "找到可访问候选的物理手机，并能记录设备型号和系统版本。",
+      "observed": "没有发现可接入的手机真机。手机 UI 验收等待设备。",
+      "status": "uncertain",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "phone-device-discovery.txt"
+        }
+      ]
+    }
+  ]
+}

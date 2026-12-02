@@ -1,0 +1,57 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "optical-canvas-real-viewports",
+      "platform": "browser",
+      "entryPoint": "生产 Web 画布及图片能力控制",
+      "action": "打开真实画布，在 1440、1024 和 390 宽度观察图标轮廓、中心及按钮字阶。",
+      "expected": "线宽、尺寸、位置与字阶符合共享光学 Token。",
+      "observed": "三个视口的实时 DOM 与样式量测通过，保存原截图。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "canvas-1440.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "canvas-1024.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "canvas-390.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "image-actions-390.png"
+        }
+      ]
+    },
+    {
+      "id": "optical-mobile-web-settings",
+      "platform": "browser",
+      "entryPoint": "生产组合站的 Expo Mobile Web 设置",
+      "action": "在 320 与 390 窗口访问设置，检查主题、文字及主要触控入口。",
+      "expected": "布局和对比可读，可触控目标维持原定边界。",
+      "observed": "Mobile Web 的设置与入口通过，类型检查、移动定向测试和 iOS、Android、Web 导出完成。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "phone-settings-320.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "phone-settings-390.png"
+        }
+      ]
+    }
+  ]
+}

@@ -1,22 +1,51 @@
+import { isTauri } from "@tauri-apps/api/core";
+import { ExtensionSlot } from "../features/extensions/index.ts";
 import {
   useState,
   useEffect,
   useRef,
+  useSyncExternalStore,
   type RefObject,
   type ReactNode,
 } from "react";
+
+function useCompactChatComposer() {
+  return useSyncExternalStore(
+    (onStoreChange) => {
+      const media = window.matchMedia("(max-width: 47.9375rem)");
+      const observer = new MutationObserver(onStoreChange);
+      observer.observe(document.body, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+      media.addEventListener("change", onStoreChange);
+      return () => {
+        media.removeEventListener("change", onStoreChange);
+        observer.disconnect();
+      };
+    },
+    () =>
+      window.matchMedia("(max-width: 47.9375rem)").matches &&
+      Boolean(document.querySelector(".workspace.chat-mobile")),
+    () => false,
+  );
+}
 import StartAttachmentList from "./StartAttachmentList";
-import ComposerTextarea from "./ComposerTextarea";
+import TokenizedComposerInput from "./composer/TokenizedComposerInput.tsx";
+import type { CanvasReferenceSlot } from "../domain/canvasItems.ts";
 import ConversationActions from "./ConversationActions";
 import ModelVariantControl from "./ModelVariantControl";
 import { useComposerMenus } from "./useComposerMenus";
-import type { CreationDraft } from "../features/creation/model";
-import type { ModelSelection } from "../features/models/modelSelection";
-import type { SkillRecord } from "../features/skills/skillRegistry";
+import type { CreationDraft } from "../features/creation/index.ts";
+import type { ModelSelection } from "../features/models/index.ts";
+import type { SkillRecord } from "../features/skills/index.ts";
 
 export default function ConversationComposer({
+  variant = "direct",
   input,
   onInputChange,
+  onAttachmentRoleChange,
   onSubmitMessage,
   disabled,
   modelDisabled = disabled,
@@ -28,6 +57,8 @@ export default function ConversationComposer({
   fileInput,
   onAddFiles,
   readingFiles,
+  canvasReferencePicker,
+  referenceReplacement,
   onStatus,
   currentModel,
   renderModelControl,
@@ -44,8 +75,10 @@ export default function ConversationComposer({
   onVoiceStatus,
   voiceSessionKey,
 }: {
+  variant?: "direct" | "agent";
   input: string;
   onInputChange: (value: string) => void;
+  onAttachmentRoleChange?: (id: string, slot: CanvasReferenceSlot) => void;
   onSubmitMessage: (message: string) => Promise<void>;
   disabled: boolean;
   modelDisabled?: boolean;
@@ -57,6 +90,8 @@ export default function ConversationComposer({
   fileInput: RefObject<HTMLInputElement>;
   onAddFiles: (files: FileList | null) => void;
   readingFiles: number;
+  canvasReferencePicker?: ReactNode;
+  referenceReplacement?: { disabled: boolean; open: () => void };
   onStatus: (status: string) => void;
   currentModel?: string;
   renderModelControl?: (
@@ -69,7 +104,7 @@ export default function ConversationComposer({
   onSelectModel: (model: string, selection?: ModelSelection) => void;
   onOpen: (id: string) => void;
   skills?: SkillRecord[];
-  onApplySkill?: (record: SkillRecord) => string;
+  onApplySkill?: (record: SkillRecord) => string | Promise<string>;
   approvalMode: "auto" | "ask";
   onSelectMode: (value: "auto" | "ask") => void;
   voiceEnabled: boolean;
@@ -79,7 +114,10 @@ export default function ConversationComposer({
 }) {
   const actionsRef = useRef<HTMLDivElement>(null);
   const modeMenuRef = useRef<HTMLDivElement>(null);
+  const compactChat = useCompactChatComposer();
+  const desktopComposer = isTauri() && !compactChat;
   const {
+    addMenuOpen,
     modelMenuOpen,
     skillMenuOpen,
     pluginMenuOpen,
@@ -88,35 +126,55 @@ export default function ConversationComposer({
     closeMenus,
   } = useComposerMenus(actionsRef);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submittingRef = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (modelDisabled) closeMenus();
   }, [modelDisabled, closeMenus]);
   return (
     <form
+      ref={formRef}
       className="chat-composer composer-surface"
-      data-node-id="407:29310"
+      data-chat-composer={variant}
+      data-desktop-composer={desktopComposer || undefined}
+      data-pencil-node={
+        compactChat ? "c27Fq7" : variant === "agent" ? "cmpf_3z" : "Qq6DS"
+      }
       onSubmit={async (e) => {
         e.preventDefault();
-        if (!input.trim() || isSubmitting) return;
+        if (
+          !input.trim() ||
+          submittingRef.current ||
+          disabled ||
+          submitDisabled
+        )
+          return;
         if (readingFiles) {
           onStatus("正在读取参考素材，请稍候再提交。");
           return;
         }
         try {
+          submittingRef.current = true;
           setIsSubmitting(true);
           await onSubmitMessage(input.trim());
         } finally {
+          submittingRef.current = false;
           setIsSubmitting(false);
         }
       }}
     >
-      <ComposerTextarea
-        aria-label="对话内容"
+      <TokenizedComposerInput
+        ariaLabel="对话内容"
         maxLength={7500}
         value={input}
-        onChange={(e) => onInputChange(e.target.value)}
+        onChange={onInputChange}
+        attachments={composerDraft?.attachments}
+        onReferenceSlotChange={onAttachmentRoleChange}
+        onRemoveReference={onRemoveAttachment}
+        onSubmit={() => formRef.current?.requestSubmit()}
         disabled={disabled}
         placeholder={placeholder}
+        setStatus={onStatus}
       />
       <StartAttachmentList
         attachments={composerDraft?.attachments ?? []}
@@ -130,9 +188,22 @@ export default function ConversationComposer({
         }}
       />
       <ConversationActions
+        desktopComposer={desktopComposer}
+        pencilNode={variant === "agent" ? "cmpf_45" : "mRXlS"}
         actionsRef={actionsRef}
         fileInput={fileInput}
         onAddFiles={onAddFiles}
+        attachmentMenu={
+          desktopComposer || variant === "agent" || referenceReplacement
+            ? {
+                open: addMenuOpen,
+                toggle: () => toggleMenu("add"),
+                close: closeMenus,
+                canvasReferencePicker,
+                referenceReplacement,
+              }
+            : undefined
+        }
         composerDraft={composerDraft}
         submitting={isSubmitting}
         submitDisabled={Boolean(disabled || submitDisabled || !input.trim())}
@@ -164,8 +235,8 @@ export default function ConversationComposer({
         modeMenuRef={modeMenuRef}
         modeMenuOpen={modeMenuOpen}
         skills={skills}
-        onApplySkill={(record) => {
-          const message = onApplySkill?.(record);
+        onApplySkill={async (record) => {
+          const message = await onApplySkill?.(record);
           closeMenus();
           onStatus(message ?? "当前草稿不可用，未应用 Skill。");
         }}
@@ -186,6 +257,7 @@ export default function ConversationComposer({
         voiceEnabled={voiceEnabled}
         voiceSessionKey={voiceSessionKey}
       />
+      <ExtensionSlot id="composer.below" />
     </form>
   );
 }

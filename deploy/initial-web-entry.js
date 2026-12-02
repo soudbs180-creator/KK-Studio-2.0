@@ -1,4 +1,4 @@
-function selectInitialWebEntry({ href, userAgent, width }) {
+function selectInitialWebEntry({ href, userAgent, width, platform, maxTouchPoints }) {
   let url;
   try {
     url = new URL(href);
@@ -16,7 +16,7 @@ function selectInitialWebEntry({ href, userAgent, width }) {
   const phone =
     /Android|iPhone|iPad|iPod|IEMobile|Opera Mini|webOS|BlackBerry/i.test(
       userAgent ?? "",
-    );
+    ) || (platform === "MacIntel" && maxTouchPoints > 1);
   const narrow = Number.isFinite(width) && width > 0 && width <= 767;
   return phone || narrow ? `/mobile/${url.search}${url.hash}` : null;
 }
@@ -26,6 +26,8 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
   const target = selectInitialWebEntry({
     href: window.location.href,
     userAgent: window.navigator.userAgent,
+    platform: window.navigator.platform,
+    maxTouchPoints: window.navigator.maxTouchPoints,
     width: document.documentElement.clientWidth || window.innerWidth,
   });
   if (target) window.location.replace(target);

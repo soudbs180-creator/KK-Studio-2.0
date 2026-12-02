@@ -1,49 +1,47 @@
 import { useEffect, useState } from "react";
 import UiIcon from "../UiIcon";
-import {
-  filterAssets,
-  type Asset,
-  type AssetFilter,
-} from "../../domain/assets";
+import { filterAssets } from "../../domain/assets";
 import "./assets.css";
-import CreateSubject from "./CreateSubject";
-import AssetCard from "./AssetCard";
 import useAssetImport from "./useAssetImport";
-import AssetDetail from "./AssetDetail";
 import AssetPanelNavigation, {
   type AssetPanelTab,
 } from "./AssetPanelNavigation";
 import useAssetCollections from "./useAssetCollections";
-import type { AssetArchiveState } from "../../features/creation/useAssetArchive";
 import useAssetDetail from "./useAssetDetail";
 import AssetActions from "./AssetActions";
-import AssetTrashActions, {
-  AssetSoftDeleteAction,
-  useAssetTrash,
-} from "./AssetTrashActions";
+import AssetPanelHeader from "./AssetPanelHeader";
+import AssetPanelItems from "./AssetPanelItems";
+import { AssetMultiActions } from "./AssetSelectionActions";
+import useAssetSelection from "./useAssetSelection";
+import AssetDetail from "./AssetDetail";
+import {
+  EMPTY_FILTER,
+  browseAssets,
+  collectedAssets,
+  hasAssetFilter,
+  matchesAssetSource,
+  type AssetScope,
+  type AssetSection,
+} from "./assetBrowser";
+import { useAssetTrash } from "./AssetTrashActions";
+import type { AssetPanelProps } from "./AssetPanel.types.ts";
+export type { AssetPanelProps } from "./AssetPanel.types.ts";
 
-export interface AssetPanelProps {
-  onClose: () => void;
-  assets: Asset[];
-  subjects: Asset[];
-  trashedAssets?: Asset[];
-  onAdd: (assets: Asset[], subject: boolean) => void;
-  onRestoreAsset?: (assetId: string) => void;
-  onPermanentlyDeleteAsset?: (assetId: string) => void;
-  onDeleteAsset?: (assetId: string) => void;
-  archive?: AssetArchiveState;
-}
-
-const EMPTY_FILTER: AssetFilter = {
-  query: "",
-  type: "all",
-  tag: "all",
-  days: 0,
-};
 export default function AssetPanel({
+  search,
+  onSaveReview,
+  docked,
+  onExpand,
+  onDock,
+  project,
+  projects = [],
+  libraryAssets = [],
+  onOpenStoryboard,
   onClose,
   assets,
+  archiveAssets = [],
   subjects,
+  projectScoped = false,
   trashedAssets = [],
   onAdd,
   onRestoreAsset,
@@ -51,15 +49,18 @@ export default function AssetPanel({
   onDeleteAsset,
   archive,
 }: AssetPanelProps) {
-  const [tab, setTab] = useState<AssetPanelTab>("canvas");
-  const [compact, setCompact] = useState(false);
+  const [tab, setTab] = useState<AssetPanelTab>(
+    search?.detail?.type === "subject" ? "assets" : "canvas",
+  );
+  const [scope, setScope] = useState<AssetScope>(
+    search ? "all" : docked ? "canvas" : "project",
+  );
+  const [section, setSection] = useState<AssetSection>("all");
+  const [collapsed, setCollapsed] = useState(false);
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [filter, setFilter] = useState(EMPTY_FILTER);
-  const [selected, setSelected] = useState("canvas-0");
+  const [filter, setFilter] = useState({ ...EMPTY_FILTER, ...search?.filter });
   const { detail, detailLoading, detailError, openDetail, closeDetail } =
-    useAssetDetail();
-  const [creating, setCreating] = useState(false);
-  const [name, setName] = useState("");
+    useAssetDetail(search?.detail);
   const [sourceFilter, setSourceFilter] = useState("all");
 
   const { message, setMessage, busy, input, importFiles } = useAssetImport(
@@ -69,7 +70,6 @@ export default function AssetPanel({
     },
   );
   const { collectionIds, toggleCollection } = useAssetCollections(setMessage);
-
   const {
     activeTrash,
     trashedIds,
@@ -77,6 +77,7 @@ export default function AssetPanel({
     handleRestore,
     handlePermanentDelete,
     disabledReason,
+    permanentDisabledReason,
   } = useAssetTrash({
     trashedAssets,
     onRestoreAsset,
@@ -85,34 +86,53 @@ export default function AssetPanel({
     setMessage,
   });
 
+  const browserAssets =
+    project && tab === "canvas"
+      ? browseAssets(
+          scope,
+          section,
+          project,
+          projects,
+          assets,
+          libraryAssets,
+          collectionIds,
+        )
+      : assets;
+  const localCollection = tab === "canvas" && sourceFilter === "collection";
+  const canvasAssets = localCollection
+    ? collectedAssets(archiveAssets, assets, collectionIds)
+    : browserAssets;
   const source =
     tab === "canvas"
-      ? assets.filter((a) => !trashedIds.has(a.id))
+      ? canvasAssets.filter((a) => !trashedIds.has(a.id))
       : tab === "assets"
         ? subjects.filter((a) => !trashedIds.has(a.id))
         : activeTrash;
-
-  const items = filterAssets(source, filter).filter(
-    (asset) =>
-      sourceFilter === "all" ||
-      (sourceFilter === "collection"
-        ? collectionIds.has(asset.id)
-        : sourceFilter === "provider"
-          ? asset.source === "provider"
-          : sourceFilter === "upload"
-            ? asset.source === "upload"
-            : !asset.src && !asset.sha256),
+  const items = filterAssets(source, filter).filter((asset) =>
+    matchesAssetSource(asset, sourceFilter, collectionIds),
   );
-
+  const selection = useAssetSelection(
+    items,
+    detail?.id,
+    docked,
+    openDetail,
+    closeDetail,
+  );
+  const visibleDetail =
+    detail && (docked || selection.picked.some(({ id }) => id === detail.id))
+      ? detail
+      : null;
+  const resourcePacks = Array.from(
+    new Set(source.map((asset) => asset.resourcePackId).filter(Boolean)),
+  ) as string[];
+  const filtered = hasAssetFilter(filter, sourceFilter);
+  const globalScope = !projectScoped || scope === "all";
   const searchingArchive =
+    (localCollection
+      ? canvasAssets.length < collectionIds.size
+      : globalScope) &&
     tab === "canvas" &&
-    Boolean(
-      filter.query.trim() ||
-      filter.type !== "all" ||
-      filter.tag !== "all" ||
-      filter.days ||
-      sourceFilter !== "all",
-    ) &&
+    (filtered || section !== "all") &&
     Boolean(archive?.hasMore);
 
   useEffect(() => {
@@ -128,161 +148,152 @@ export default function AssetPanel({
   function switchTab(value: AssetPanelTab): void {
     setTab(value);
     clearFilters();
-    closeDetail(false);
-    setSelected(
-      value === "canvas"
-        ? (assets[0]?.id ?? "")
-        : value === "assets"
-          ? (subjects[0]?.id ?? "")
-          : (activeTrash[0]?.id ?? ""),
-    );
+    selection.endMulti();
     setMessage("");
-  }
-
-  function createSubject(event: React.FormEvent): void {
-    event.preventDefault();
-    const title = name.trim();
-    if (!title) return;
-    onAdd(
-      [
-        {
-          id: crypto.randomUUID(),
-          name: title,
-          type: "subject",
-          tag: "人物",
-          createdAt: new Date().toISOString(),
-        },
-      ],
-      true,
-    );
-    setCreating(false);
-    setName("");
-    setSelected(title);
-    setMessage("主体已创建 · 本次会话可用");
   }
 
   return (
     <section
-      className={`asset-panel ${compact ? "compact" : ""}`}
+      className="asset-panel"
       data-testid="asset-panel"
+      data-pencil-node={docked ? "CUSuY" : "j7FfuS"}
+      data-collapsed={docked && collapsed}
     >
-      <AssetPanelNavigation
-        compact={compact}
-        tab={tab}
-        view={view}
-        filter={filter}
-        sourceFilter={sourceFilter}
-        source={source}
-        selected={selected}
+      <AssetPanelHeader
+        browser={docked ? { section, scope } : undefined}
+        collapsed={collapsed}
+        onToggle={docked ? () => setCollapsed(!collapsed) : undefined}
+        onOpenStoryboard={docked ? undefined : onOpenStoryboard}
         onClose={onClose}
-        onToggleCompact={() => setCompact(!compact)}
-        onTab={switchTab}
-        onView={setView}
-        onFilter={(patch) => setFilter({ ...filter, ...patch })}
-        onSource={setSourceFilter}
-        onOpen={(asset) => {
-          setSelected(asset.id);
-          void openDetail(asset);
-        }}
       />
-      <div className={`asset-content ${view}`}>
-        {detail ? (
-          <AssetDetail
-            backIcon={<UiIcon name="undo" size={16} />}
-            detail={detail}
-            assets={assets}
-            loading={detailLoading}
-            error={detailError}
-            onBack={() => closeDetail()}
-            onRetry={() => void openDetail(detail)}
-            inCollection={collectionIds.has(detail.id)}
-            onToggleCollection={() => toggleCollection(detail.id)}
+      <div className="asset-panel-body">
+        <AssetPanelNavigation
+          docked={docked}
+          browser={
+            project
+              ? {
+                  scope,
+                  section,
+                  onScope: (value) => {
+                    setScope(value);
+                    selection.reset();
+                  },
+                  onSection: (value) => {
+                    setSection(value);
+                    selection.reset();
+                  },
+                }
+              : undefined
+          }
+          tab={tab}
+          view={view}
+          filter={filter}
+          sourceFilter={sourceFilter}
+          source={source}
+          resultCount={items.length}
+          resourcePacks={resourcePacks}
+          onTab={switchTab}
+          onView={setView}
+          onFilter={(patch) => setFilter({ ...filter, ...patch })}
+          onSource={setSourceFilter}
+          multi={selection.multi}
+          onStartMulti={selection.startMulti}
+        />
+        {!docked && selection.multi && (
+          <AssetMultiActions
+            resultCount={items.length}
+            selectedCount={selection.picked.length}
+            onSelectAll={selection.selectAll}
+            onClear={selection.deselectAll}
+            onDone={selection.endMulti}
           />
-        ) : items.length ? (
-          items.map((asset) => (
-            <div
-              key={asset.id}
-              className="asset-card-wrapper"
-              style={{ display: "flex", flexDirection: "column" }}
-            >
-              <AssetCard
-                asset={asset}
-                selected={selected === asset.id}
-                onSelect={() => setSelected(asset.id)}
-                onOpen={() => void openDetail(asset)}
-                loadPreview={archive?.loadPreview}
-              />
-              {tab === "trash" ? (
-                <AssetTrashActions
-                  asset={asset}
-                  onRestore={handleRestore}
-                  onPermanentlyDelete={handlePermanentDelete}
-                  disabledReason={disabledReason}
-                />
-              ) : (
-                <AssetSoftDeleteAction
-                  asset={asset}
-                  onDelete={handleSoftDelete}
-                  disabledReason={disabledReason}
-                />
-              )}
-            </div>
-          ))
-        ) : (
-          <div className="asset-empty">
-            <img className="asset-icon" src="/design/figma/search.svg" alt="" />
-            <h3>
-              {tab === "trash"
-                ? "垃圾箱为空"
-                : searchingArchive
-                  ? "正在搜索本地素材库…"
-                  : "没有找到匹配的资产"}
-            </h3>
-            <p>
-              {tab === "trash"
-                ? (disabledReason ?? "已删除的素材会显示在这里，可随时还原。")
-                : searchingArchive
-                  ? "正在读取其余素材信息。"
-                  : "试试其他关键词，或清除筛选条件。"}
-            </p>
-            {tab !== "trash" && (
-              <button className="primary-button" onClick={clearFilters}>
-                清除筛选
-              </button>
-            )}
-          </div>
         )}
+        <AssetPanelItems
+          detail={
+            visibleDetail && (
+              <AssetDetail
+                reviewProject={project}
+                saveReview={tab === "trash" ? undefined : onSaveReview}
+                detail={visibleDetail}
+                assets={source}
+                loading={detailLoading}
+                error={detailError}
+                onBack={selection.back}
+                onRetry={() => void openDetail(visibleDetail)}
+                inCollection={collectionIds.has(visibleDetail.id)}
+                onToggleCollection={() => toggleCollection(visibleDetail.id)}
+                backIcon={<UiIcon name="undo" size={16} />}
+              />
+            )
+          }
+          items={items}
+          selectedIds={selection.selectedIds}
+          multi={!docked && selection.multi}
+          view={docked ? "list" : view}
+          docked={docked}
+          trash={tab === "trash"}
+          searchingArchive={searchingArchive}
+          filtered={filtered}
+          section={section}
+          disabledReason={
+            tab === "trash"
+              ? (disabledReason ?? permanentDisabledReason)
+              : undefined
+          }
+          loadPreview={archive?.loadPreview}
+          onSelect={selection.select}
+          onOpen={(asset) => void openDetail(asset)}
+          onClearFilters={clearFilters}
+          pagination={globalScope && tab === "canvas" ? archive : undefined}
+        />
       </div>
-      {!detail && tab === "canvas" && archive?.hasMore && (
+      {docked && (
         <button
-          className="kk-button kk-button--secondary asset-load-more"
-          type="button"
-          disabled={archive.loading}
-          onClick={archive.loadMore}
+          className="kk-button kk-button--secondary asset-expand"
+          onClick={onExpand}
         >
-          {archive.loading ? "正在读取…" : "加载更多素材"}
+          <UiIcon name="archive" size={16} /> 打开完整资产管理
         </button>
       )}
       <AssetActions
+        showImport={!docked && tab !== "trash"}
         showSubjectActions={tab === "assets"}
         busy={busy}
-        onCreate={() => {
-          setCreating(true);
-          setMessage("");
+        onCreate={(subject) => {
+          onAdd([subject], true);
+          void openDetail(subject);
+          setMessage("主体已创建 · 本次会话可用");
         }}
         input={input}
         onImportFiles={importFiles}
         message={message}
         archive={archive}
+        selection={
+          docked
+            ? undefined
+            : {
+                selected: selection.picked,
+                trash: tab === "trash",
+                disabledReason,
+                permanentDisabledReason,
+                onRestore: handleRestore,
+                onRemove: (asset, mode) =>
+                  mode === "purge"
+                    ? void handlePermanentDelete(asset.id)
+                    : void handleSoftDelete(asset),
+                onApplied: selection.reset,
+              }
+        }
+        onDock={
+          !docked && onDock
+            ? () => {
+                selection.endMulti();
+                if (tab !== "canvas") switchTab("canvas");
+                onDock();
+              }
+            : undefined
+        }
       />
-      {creating && (
-        <CreateSubject
-          name={name}
-          setName={setName}
-          onClose={() => setCreating(false)}
-          onSubmit={createSubject}
-        />
-      )}
     </section>
   );
 }

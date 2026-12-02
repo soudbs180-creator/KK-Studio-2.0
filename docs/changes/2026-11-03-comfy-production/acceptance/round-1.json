@@ -1,0 +1,31 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "comfy-production-recovered-native-gpu",
+      "platform": "cli",
+      "entryPoint": "ComfyUI 生产集成的原 Windows 应用结果",
+      "action": "从原聊天恢复本机真实任务成功回执与原像素比对，交叉核对工作流参数、素材和结果边。",
+      "expected": "至少三能力四个结果能从旧实际终态查到，扩图保留原画，两个拆层结果拥有原项目和来源。",
+      "observed": "原 stdout 保留四个归档终态，1024×1024 超分、640×640 扩图和两张拆层 PNG。另有原桌面参数 7 节点回读、归档与重开回执。",
+      "status": "pass",
+      "requiredEvidence": [
+        "runtime-log"
+      ],
+      "evidence": [
+        {
+          "type": "runtime-log",
+          "file": "original-app-artifact-command.txt"
+        },
+        {
+          "type": "runtime-log",
+          "file": "original-outpaint-pixels.txt"
+        },
+        {
+          "type": "runtime-log",
+          "file": "historical-command-identity.txt"
+        }
+      ]
+    }
+  ]
+}

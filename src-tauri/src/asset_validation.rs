@@ -110,7 +110,7 @@ fn provenance(value: &Value) -> Result<(), String> {
         &[
             ("provider", 80),
             ("model", 120),
-            ("providerRequestId", 200),
+            ("providerRequestId", 240),
             ("connectionId", 160),
         ],
     )?;
@@ -131,6 +131,8 @@ fn origin_fields(value: &Value) -> Result<(), String> {
     )?;
     provenance(&value["provenance"])
 }
+const XLSX_MIME: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
 pub fn metadata(value: &Value) -> Result<(), String> {
     keys(
         value,
@@ -155,8 +157,10 @@ pub fn metadata(value: &Value) -> Result<(), String> {
     if !hex(sha, 64) || id != format!("asset-{}", &sha[..24]) {
         return Err(invalid("sha256/assetId"));
     }
-    let mime = text(&value["mime"], 40, "mime")?.to_ascii_lowercase();
-    if ![
+    let mime = text(&value["mime"], 96, "mime")?.to_ascii_lowercase();
+    let document = matches!(mime.as_str(), "application/pdf" | "text/plain" | XLSX_MIME);
+    let local_document = document && value["source"] == "upload" && value["isAiGenerated"] == false;
+    if !local_document && ![
         "image/png",
         "image/jpeg",
         "image/webp",
@@ -205,6 +209,43 @@ pub fn metadata(value: &Value) -> Result<(), String> {
     Ok(())
 }
 
+pub fn original(mime: &str, bytes: &[u8]) -> Result<(), String> {
+    if mime == XLSX_MIME {
+        if bytes.len() > 4 * 1024 * 1024 {
+            return Err(invalid("工作簿过大"));
+        }
+        let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(|_| invalid("无效的工作簿"))?;
+        if !zip.file_names().any(|n| n == "xl/workbook.xml") || !zip.file_names().any(|n| n == "[Content_Types].xml") {
+            return Err(invalid("工作簿缺少必要文件"));
+        }
+        if zip.len() > 4096 {
+            return Err(invalid("工作簿条目过多"));
+        }
+        let mut total = 0u64;
+        for index in 0..zip.len() {
+            let entry = zip.by_index_raw(index).map_err(|_| invalid("无效的工作簿条目"))?;
+            total = total.saturating_add(entry.size());
+            if total > 32 * 1024 * 1024 {
+                return Err(invalid("工作簿展开后超限"));
+            }
+        }
+        return Ok(());
+    }
+    if !matches!(mime, "application/pdf" | "text/plain") {
+        return Ok(());
+    }
+    let pdf = bytes.starts_with(b"%PDF-");
+    let valid = if mime == "application/pdf" {
+        pdf
+    } else {
+        !pdf && !bytes.contains(&0) && std::str::from_utf8(bytes).is_ok()
+    };
+    if !valid || bytes.is_empty() || bytes.len() > 32 * 1024 * 1024 {
+        return Err(invalid("文件原件格式或大小无效"));
+    }
+    Ok(())
+}
+
 pub fn decode_record(bytes: &[u8], expected_id: &str) -> Result<Value, String> {
     let value: Value = serde_json::from_slice(bytes)
         .map_err(|_| "corrupt: 素材记录 JSON 损坏，已保留原文件".to_string())?;
@@ -234,17 +275,29 @@ fn origin(value: &Value) -> Value {
     Value::Object(result)
 }
 pub fn merge(old: &Value, incoming: &Value) -> Value {
-    let mut origins = old
-        .get("origins")
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_else(|| vec![origin(old)]);
+    let mut origins = vec![origin(old)];
+    for value in [old, incoming] {
+        if let Some(entries) = value.get("origins").and_then(Value::as_array) {
+            origins.extend(entries.iter().cloned());
+        }
+    }
     origins.push(origin(incoming));
     let mut unique: Vec<Value> = Vec::new();
     for entry in origins {
         if !unique.iter().any(|item| {
             item.get("sourceJobId") == entry.get("sourceJobId")
                 && item.get("promptHash") == entry.get("promptHash")
+                && item.get("parentId") == entry.get("parentId")
+                && [
+                    "provider",
+                    "model",
+                    "providerRequestId",
+                    "connectionId",
+                    "c2paPresent",
+                    "synthIdSignal",
+                ]
+                .iter()
+                .all(|field| item["provenance"].get(field) == entry["provenance"].get(field))
         }) {
             unique.push(entry);
         }
@@ -266,4 +319,27 @@ pub fn merge(old: &Value, incoming: &Value) -> Value {
     canonical["origins"] = Value::Array(unique);
     canonical["tags"] = Value::Array(tags);
     canonical
+}
+
+#[cfg(test)]
+mod workbook_tests {
+    use super::original;
+    use std::io::{Cursor, Write};
+    use zip::{write::SimpleFileOptions, ZipWriter};
+
+    #[test]
+    fn workbook_original_requires_workbook_and_content_types() {
+        const MIME: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        for complete in [true, false] {
+            let mut archive = ZipWriter::new(Cursor::new(Vec::new()));
+            archive.start_file("[Content_Types].xml", SimpleFileOptions::default()).unwrap();
+            archive.write_all(b"<Types/>").unwrap();
+            if complete {
+                archive.start_file("xl/workbook.xml", SimpleFileOptions::default()).unwrap();
+                archive.write_all(b"<workbook/>").unwrap();
+            }
+            let bytes = archive.finish().unwrap().into_inner();
+            assert_eq!(original(MIME, &bytes).is_ok(), complete);
+        }
+    }
 }

@@ -1,7 +1,13 @@
+import { addNodeChoice } from "../support/addNodeChoice.mjs";
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { type Page } from "@playwright/test";
 import type { CreationSnapshot } from "../../src/features/creation/model";
+import {
+  openOfficialApi,
+  expandModelCatalog,
+  expandProviderAdvanced,
+} from "./helpers";
 type StorageTestWindow = Window & {
   storageTest: {
     reads: number;
@@ -46,6 +52,7 @@ test("原生连续保存更新 CAS，删除等待异步确认且取消保留项�
             state.saved = args.snapshot!;
             return;
           }
+          if (command === "list_library_files") return [];
           if (command === "plugin:dialog|message") {
             state.confirmations++;
             return new Promise<string>((resolve) => {
@@ -199,6 +206,23 @@ test("读取失败后的重试和编辑不会写入空项目", async ({ page }) 
   });
   await page.goto("/");
   await page.getByRole("button", { name: /重新读取|重试保存/ }).click();
+  await page.getByRole("button", { name: "搜索", exact: true }).click();
+  const search = page.getByTestId("catalog-panel");
+  await search.getByLabel("搜索内容").fill("不匹配的项目");
+  await expect(search.getByRole("alert")).toBeVisible();
+  await expect(search.getByText("没有找到结果", { exact: true })).toHaveCount(
+    0,
+  );
+  const readCount = () =>
+    page.evaluate(
+      () => (window as unknown as StorageTestWindow).storageTest.reads,
+    );
+  const previousReads = await readCount();
+  await search.getByRole("button", { name: "重新读取" }).click();
+  await expect.poll(readCount).toBeGreaterThan(previousReads);
+  await expect(search.getByLabel("搜索内容")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(search).toBeHidden();
   await page.getByLabel("创作提示词").fill("保留我的未保存草稿");
   await expect(page.getByRole("alert")).toContainText(/读取|保护/);
   await expect
@@ -361,8 +385,8 @@ test("重新读取同一项目后搜索与改名使用新原件", async ({ page 
   await page.getByRole("button", { name: "重新读取", exact: true }).click();
   await expect(page.getByTestId("canvas-node-added-text-remote")).toBeVisible();
   await page.getByRole("button", { name: "搜索", exact: true }).click();
-  const search = page.getByRole("dialog", { name: "搜索" });
-  await search.getByRole("tab", { name: "画布卡片", exact: true }).click();
+  const search = page.getByTestId("catalog-panel");
+  await search.getByRole("tab", { name: "画布", exact: true }).click();
   await search.getByLabel("搜索内容", { exact: true }).fill("远端新名称");
   await expect(search.locator(".catalog-result")).toHaveCount(1);
   await search.getByLabel("搜索内容", { exact: true }).fill("旧名称");
@@ -540,28 +564,30 @@ test("画布参数不会在重开项目后回到默认值", async ({ page }) => 
   await page.goto("/");
   await page.getByRole("button", { name: "打开设置", exact: true }).click();
   await page.getByRole("button", { name: "模型接入", exact: true }).click();
-  await page
-    .getByRole("button", { name: "API Key（官方）", exact: true })
-    .click();
+  await page.getByRole("button", { name: "API 服务", exact: true }).click();
+  await openOfficialApi(page);
+  await expandProviderAdvanced(page);
   await page.getByLabel("接口地址").fill("https://models.example.test/v1");
   await page.getByLabel("模型名称").fill("image-test");
   await page.getByRole("button", { name: "保存连接", exact: true }).click();
+  await expandModelCatalog(page);
   await page.getByLabel("当前模型用途").selectOption("image");
   await page.getByLabel("支持的图片尺寸").fill("1024x1024, 1536x1024");
   await page
-    .getByRole("button", { name: "保存此模型能力", exact: true })
+    .getByRole("button", { name: "保存此模型参数声明", exact: true })
     .click();
-  await page.getByRole("button", { name: "关闭设置", exact: true }).click();
+  await page.getByRole("button", { name: "返回工作区", exact: true }).click();
   await page.getByRole("button", { name: "项目库", exact: true }).click();
   await page.getByRole("button", { name: "新建项目", exact: true }).click();
   await expect(page.locator(".canvas-node")).toHaveCount(0);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "图片", exact: true }).click();
+  await addNodeChoice(page, "图片");
   const node = page.locator("[data-testid^='canvas-node-added-image-']");
   await node.focus();
   await node.press("Enter");
-  await node.getByTitle("使用当前模型声明支持的尺寸").click();
-  await node
+  const editor = page.getByTestId("image-composer");
+  await editor.getByTitle("使用当前模型声明支持的尺寸").click();
+  await editor
     .getByRole("button", { name: "1536x1024 · 3:2", exact: true })
     .click();
   await node.press("Escape");
@@ -574,9 +600,9 @@ test("画布参数不会在重开项目后回到默认值", async ({ page }) => 
     .click();
   await node.focus();
   await node.press("Enter");
-  await expect(
-    node.getByRole("button", { name: "1536x1024 · 3:2" }),
-  ).toBeVisible();
+  await expect(editor.getByTitle("使用当前模型声明支持的尺寸")).toHaveText(
+    "3:2 · 1536x1024 · 最小",
+  );
 });
 
 test("画布位置与新增身份在保存重开后保持", async ({ page }) => {
@@ -585,7 +611,7 @@ test("画布位置与新增身份在保存重开后保持", async ({ page }) => 
   await page.getByRole("button", { name: "新建项目", exact: true }).click();
   await expect(page.locator(".canvas-node")).toHaveCount(0);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "图片", exact: true }).click();
+  await addNodeChoice(page, "图片");
   const node = page
     .locator("[data-testid^='canvas-node-added-image-']")
     .first();
@@ -596,7 +622,7 @@ test("画布位置与新增身份在保存重开后保持", async ({ page }) => 
   for (let index = 0; index < 8; index++) await node.press("ArrowRight");
   await expect(node).toHaveCSS("left", `${initialLeft + 64}px`);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "图片", exact: true }).click();
+  await addNodeChoice(page, "图片");
   await expect(page.locator(".project-save-state")).toContainText("已保存");
   await page.reload();
   await page.getByRole("button", { name: "项目库", exact: true }).click();
@@ -606,7 +632,7 @@ test("画布位置与新增身份在保存重开后保持", async ({ page }) => 
     .click();
   await expect(node).toHaveCSS("left", `${initialLeft + 64}px`);
   await page.getByRole("button", { name: "添加资源", exact: true }).click();
-  await page.getByRole("menuitem", { name: "图片", exact: true }).click();
+  await addNodeChoice(page, "图片");
   const ids = await page
     .locator("[data-node-id]")
     .evaluateAll((nodes) =>

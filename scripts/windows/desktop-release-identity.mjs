@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -6,20 +7,20 @@ export const RELEASE_EXECUTABLE = path.join(
   "src-tauri",
   "target",
   "release",
-  "kk-studio.exe",
+  "kk-design.exe",
 );
 
 export const RELEASE_RECEIPT = path.join(
   "src-tauri",
   "target",
   "release",
-  "kk-studio.build-receipt.json",
+  "kk-design.build-receipt.json",
 );
 
-export const RELEASE_INPUTS = [
+export const RENDERER_INPUTS = [
   "src",
+  path.join("packages", "creation-contracts"),
   "public",
-  "dist",
   "index.html",
   "package.json",
   "package-lock.json",
@@ -27,7 +28,19 @@ export const RELEASE_INPUTS = [
   "tsconfig.app.json",
   "tsconfig.node.json",
   "vite.config.ts",
+  path.join("scripts", "build-presentation.mjs"),
+  path.join("scripts", "design-tokens", "pen-preview.mjs"),
+  path.join("scripts", "windows", "desktop-release-identity.mjs"),
+  path.join("config", "local-model-packages.json"),
+  path.join("config", "modules.json"),
+  path.join("config", "oss-attributions.json"),
   path.join("config", "platform-versions.json"),
+];
+
+export const RELEASE_INPUTS = [
+  ...RENDERER_INPUTS,
+  "dist",
+  path.join("design", "kk-design.pen"),
   path.join("vendor", "canvas-agent", "src"),
   path.join("vendor", "canvas-agent", "agent-instructions.md"),
   path.join("vendor", "canvas-agent", "package.json"),
@@ -53,18 +66,89 @@ function sha256(value) {
   return crypto.createHash("sha256").update(value).digest("hex");
 }
 
-function configuredDesktopVersion(projectRoot) {
+function readPlatformConfig(projectRoot) {
   try {
-    const config = JSON.parse(
+    return JSON.parse(
       fs.readFileSync(
         path.join(projectRoot, "config", "platform-versions.json"),
         "utf8",
       ),
     );
-    return typeof config.desktop === "string" ? config.desktop : null;
-  } catch {
+  } catch (error) {
+    void error;
     return null;
   }
+}
+
+function configuredDesktopVersion(projectRoot) {
+  const config = readPlatformConfig(projectRoot);
+  return typeof config?.desktop === "string" ? config.desktop : null;
+}
+
+function configuredReleaseChannel(projectRoot) {
+  const channel = readPlatformConfig(projectRoot)?.channel;
+  return channel === "release" ? "release" : channel === "dev" ? "dev" : null;
+}
+
+function hashFileIfExists(filePath) {
+  if (!fs.existsSync(filePath)) return null;
+  try {
+    return sha256(fs.readFileSync(filePath));
+  } catch (error) {
+    void error;
+    return null;
+  }
+}
+
+export function resolveGitBuildProvenance(projectRoot) {
+  const penSha256 = hashFileIfExists(
+    path.join(projectRoot, "design", "kk-design.pen"),
+  );
+  const channel = configuredReleaseChannel(projectRoot);
+  if (!fs.existsSync(path.join(projectRoot, ".git"))) {
+    return {
+      channel,
+      gitBranch: null,
+      gitCommitSha: null,
+      gitDirty: null,
+      penSha256,
+    };
+  }
+  const runGit = (args) =>
+    execFileSync("git", args, {
+      cwd: projectRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  try {
+    const gitBranch = runGit(["rev-parse", "--abbrev-ref", "HEAD"]) || null;
+    const gitCommitSha = runGit(["rev-parse", "HEAD"]) || null;
+    const gitDirty = runGit(["status", "--porcelain"]).length > 0;
+    return { channel, gitBranch, gitCommitSha, gitDirty, penSha256 };
+  } catch (error) {
+    void error;
+    return {
+      channel,
+      gitBranch: null,
+      gitCommitSha: null,
+      gitDirty: null,
+      penSha256,
+    };
+  }
+}
+
+export function resolveBuildIdentity(projectRoot) {
+  const provenance = resolveGitBuildProvenance(projectRoot);
+  const commitSha = provenance.gitCommitSha ?? "";
+  const penSha256 = provenance.penSha256 ?? "";
+  return {
+    branch: provenance.gitBranch ?? "unknown",
+    commitSha,
+    shortSha: commitSha ? commitSha.slice(0, 12) : "dev",
+    dirty: Boolean(provenance.gitDirty),
+    penShortSha: penSha256 ? penSha256.slice(0, 12) : "",
+    builtAt: new Date().toISOString(),
+  };
 }
 
 function normalizedPath(relativePath) {
@@ -121,16 +205,33 @@ function appendInputEntries(projectRoot, relativePath, entries) {
 
   entries.push(`directory\0${normalized}`);
   for (const entry of fs.readdirSync(absolutePath).sort()) {
+    if (
+      normalized === "packages/creation-contracts" &&
+      !entry.endsWith(".ts") &&
+      ![
+        "package.json",
+        "package-lock.json",
+        "MODULE.md",
+        "plugin-manifest.schema.json",
+        "tsconfig.json",
+      ].includes(entry)
+    ) {
+      continue;
+    }
     appendInputEntries(projectRoot, path.join(relativePath, entry), entries);
   }
 }
 
-export function fingerprintDesktopInputs(projectRoot) {
+export function fingerprintInputs(projectRoot, inputs) {
   const entries = [];
-  for (const relativePath of RELEASE_INPUTS) {
+  for (const relativePath of inputs) {
     appendInputEntries(projectRoot, relativePath, entries);
   }
   return sha256(entries.join("\n"));
+}
+
+export function fingerprintDesktopInputs(projectRoot) {
+  return fingerprintInputs(projectRoot, RELEASE_INPUTS);
 }
 
 export function hashDesktopExecutable(projectRoot) {
@@ -171,6 +272,7 @@ export function writeDesktopReleaseReceipt(projectRoot) {
   }
   const receiptPath = path.join(projectRoot, RELEASE_RECEIPT);
   const desktopVersion = configuredDesktopVersion(projectRoot);
+  const provenance = resolveGitBuildProvenance(projectRoot);
   fs.mkdirSync(path.dirname(receiptPath), { recursive: true });
   fs.writeFileSync(
     receiptPath,
@@ -179,6 +281,16 @@ export function writeDesktopReleaseReceipt(projectRoot) {
         schemaVersion: RECEIPT_SCHEMA_VERSION,
         executableRelativePath: normalizedPath(RELEASE_EXECUTABLE),
         ...(desktopVersion ? { desktopVersion } : {}),
+        ...(provenance.channel ? { channel: provenance.channel } : {}),
+        ...(provenance.gitBranch ? { gitBranch: provenance.gitBranch } : {}),
+        ...(provenance.gitCommitSha
+          ? { gitCommitSha: provenance.gitCommitSha }
+          : {}),
+        ...(provenance.gitDirty !== null
+          ? { gitDirty: provenance.gitDirty }
+          : {}),
+        ...(provenance.penSha256 ? { penSha256: provenance.penSha256 } : {}),
+        builtAt: new Date().toISOString(),
         inputSha256: fingerprintDesktopInputs(projectRoot),
         executableSha256,
       },

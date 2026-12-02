@@ -1,3 +1,4 @@
+import { mobilePath } from "../application/mobileRoutes.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard, type TextInput, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
@@ -5,7 +6,6 @@ import type { CreationDraft } from "@kk-studio/creation-contracts";
 import type { MobileAsset, MobileProject } from "../core/mobileModel.ts";
 import { useApplication } from "../application/AppProvider.tsx";
 import { Label } from "../ui/primitives.tsx";
-import { useTheme } from "../ui/theme.tsx";
 import { composerUnavailable } from "../ui/policies.ts";
 import {
   isTwelveAiConnection,
@@ -18,23 +18,37 @@ import { importImage, importDocument } from "../storage/media";
 import { ModelPicker } from "./ModelPicker.tsx";
 import { DraftRecovery } from "./DraftRecovery.tsx";
 import { ComposerAttachments, ComposerPanels } from "./ComposerPanels.tsx";
-import { ComposerToolbar } from "./ComposerToolbar.tsx";
-import { ComposerInput } from "./ComposerInput.tsx";
+import { ComposerSurface } from "./ComposerInput.tsx";
 function signature(draft: CreationDraft) {
   return JSON.stringify({ ...draft, updatedAt: 0 });
 }
 
-export function Composer({ project }: { project: MobileProject }) {
+export type ComposerEntry =
+  "input" | "add" | "models" | "parameters" | "extensions" | "voice";
+export function Composer({
+  project,
+  entry,
+  onEntryHandled,
+  compact = false,
+}: {
+  project: MobileProject;
+  entry?: ComposerEntry;
+  compact?: boolean;
+  onEntryHandled?: () => void;
+}) {
   const { app, state } = useApplication(),
-    t = useTheme(),
     { busy, run } = useAction();
   const [draft, setDraft] = useState(() => app.getDraft(project.id)),
     [interacting, setInteracting] = useState(false),
     [expanded, setExpanded] = useState(false),
-    [picker, setPicker] = useState(false),
+    [picker, setPicker] = useState(entry === "models"),
     [panel, setPanel] = useState<
       "add" | "parameters" | "materials" | "extensions" | null
-    >(null);
+    >(
+      entry === "add" || entry === "extensions" || entry === "parameters"
+        ? entry
+        : null,
+    );
   const [voiceStatus, setVoiceStatus] = useState("");
   const [imageSize, setImageSize] = useState<string>();
   const latest = useRef(draft),
@@ -106,6 +120,13 @@ export function Composer({ project }: { project: MobileProject }) {
     sessionKey: `${accountId}:${project.id}`,
   });
   const cancelVoice = voice.cancel;
+  const toggleVoice = voice.toggle;
+  useEffect(() => {
+    if (!entry) return;
+    if (entry === "input") input.current?.focus();
+    if (entry === "voice") toggleVoice();
+    onEntryHandled?.();
+  }, [entry, onEntryHandled, toggleVoice]);
   useFocusEffect(
     useCallback(
       () => () => {
@@ -151,7 +172,7 @@ export function Composer({ project }: { project: MobileProject }) {
       setPanel(null);
     }
   }
-  function navigate(path: "/library" | "/extensions" | `/library/${string}`) {
+  function navigate(path: string) {
     voice.cancel();
     void run(async () => {
       await saving.current;
@@ -177,61 +198,54 @@ export function Composer({ project }: { project: MobileProject }) {
       ],
     });
   }
+  const attachments = draft.attachments.length > 0 && (
+    <ComposerAttachments
+      attachments={draft.attachments}
+      onRemove={(id) =>
+        change((current) => ({
+          ...current,
+          attachments: current.attachments.filter((item) => item.id !== id),
+        }))
+      }
+    />
+  );
   return (
     <View
-      style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8, gap: 8 }}
+      style={{
+        paddingHorizontal: compact ? 0 : 16,
+        paddingVertical: compact ? 0 : 8,
+        gap: 8,
+      }}
     >
-      <View
-        style={{
-          backgroundColor: t.input,
-          borderRadius: 32,
-          paddingHorizontal: active ? 8 : 4,
-          paddingVertical: active ? 12 : 4,
-          borderWidth: 1,
-          borderColor: t.subtleBorder,
-          boxShadow: "0px 2px 4px rgba(0,0,0,0.06)",
-          gap: 8,
+      <ComposerSurface
+        compact={compact}
+        attachments={attachments}
+        inputRef={input}
+        input={{
+          draft,
+          active,
+          expanded,
+          onChange: (prompt) => change({ ...latest.current, prompt }),
+          onFocus: () => setInteracting(true),
+          onModel: openPicker,
+          onExpand: () => setExpanded(!expanded),
         }}
-      >
-        {draft.attachments.length > 0 && (
-          <ComposerAttachments
-            attachments={draft.attachments}
-            onRemove={(id) =>
-              change((current) => ({
-                ...current,
-                attachments: current.attachments.filter(
-                  (item) => item.id !== id,
-                ),
-              }))
-            }
-          />
-        )}
-        <ComposerInput
-          draft={draft}
-          input={input}
-          active={active}
-          expanded={expanded}
-          onChange={(prompt) => change({ ...latest.current, prompt })}
-          onFocus={() => setInteracting(true)}
-          onModel={openPicker}
-          onExpand={() => setExpanded(!expanded)}
-        />
-        <ComposerToolbar
-          kind={draft.kind}
-          model={draft.model}
-          onModel={openPicker}
-          onAdd={() => openPanel("add")}
-          onParameters={() => openPanel("parameters")}
-          onExtensions={() => openPanel("extensions")}
-          onVoice={voice.toggle}
-          voiceState={voice.state}
-          voiceDisabled={Boolean(state.storageError)}
-          running={Boolean(running)}
-          blocked={blocked}
-          busy={busy}
-          onSend={() => (running ? stop() : submit())}
-        />
-      </View>
+        toolbar={{
+          kind: draft.kind,
+          model: draft.model,
+          onModel: openPicker,
+          onAdd: () => openPanel("add"),
+          onParameters: () => openPanel("parameters"),
+          onExtensions: () => openPanel("extensions"),
+          onVoice: toggleVoice,
+          voiceState: voice.state,
+          voiceDisabled: Boolean(state.storageError),
+          running: Boolean(running),
+          blocked,
+          busy,
+          onSend: () => (running ? stop() : submit()),
+        }}
+      />
       {Boolean(voiceStatus) && (
         <View accessibilityLiveRegion="polite">
           <Label small muted>
@@ -268,6 +282,21 @@ export function Composer({ project }: { project: MobileProject }) {
       <ComposerPanels
         panel={panel}
         onClose={() => setPanel(null)}
+        compactControls={
+          compact
+            ? {
+                expanded,
+                onExpand: () => setExpanded(!expanded),
+                onVoice:
+                  running || busy || state.storageError
+                    ? undefined
+                    : () => {
+                        setPanel(null);
+                        toggleVoice();
+                      },
+              }
+            : undefined
+        }
         onOpen={openPanel}
         draft={draft}
         onChange={change}
@@ -278,9 +307,9 @@ export function Composer({ project }: { project: MobileProject }) {
         onImport={(image) => void run(() => upload(image))}
         importing={busy}
         library={state.snapshot?.library}
-        onLibrary={(id) => navigate(`/library/${id}`)}
-        onLibraryManager={() => navigate("/library")}
-        onExtensionsManager={() => navigate("/extensions")}
+        onLibrary={(id) => navigate(mobilePath("library-item", id))}
+        onLibraryManager={() => navigate(mobilePath("library"))}
+        onExtensionsManager={() => navigate(mobilePath("skills"))}
         imageSizes={connection?.capabilities?.imageSizes}
         imageSize={imageSize}
         onImageSize={setImageSize}

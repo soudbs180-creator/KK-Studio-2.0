@@ -36,7 +36,10 @@ runInNewContext(compiled.outputText, {
 });
 const asset = { id: "synthetic", name: "原始素材", type: "image" } as Asset;
 
-function loadComponent<T>(file: URL): T {
+function loadComponent<T>(
+  file: URL,
+  reactOverride?: Record<string, unknown>,
+): T {
   const compiled = ts.transpileModule(readFileSync(file, "utf8"), {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,
@@ -47,7 +50,11 @@ function loadComponent<T>(file: URL): T {
   runInNewContext(compiled.outputText, {
     exports,
     require: (name: string) => {
-      if (!name.startsWith(".")) return createRequire(file)(name);
+      if (name === "react" && reactOverride) {
+        return { ...createRequire(file)(name), ...reactOverride };
+      }
+      if (!name.startsWith(".") || name.endsWith(".ts"))
+        return createRequire(file)(name);
       const extension = existsSync(new URL(`${name}.tsx`, file))
         ? ".tsx"
         : ".ts";
@@ -96,16 +103,55 @@ test("real trash hook and controls refuse operations without durable ports", asy
     ),
   );
   assert.deepEqual(Array.from(trash!.trashedIds), []);
+  const { default: SelectionActions } = loadComponent<
+    typeof import("../../src/components/assets/AssetSelectionActions.tsx")
+  >(
+    new URL(
+      "../../src/components/assets/AssetSelectionActions.tsx",
+      import.meta.url,
+    ),
+  );
   const controls = renderToStaticMarkup(
-    createElement(exports.AssetSoftDeleteAction, {
-      asset,
-      onDelete: trash!.handleSoftDelete,
-      disabledReason: (trash! as typeof trash & { disabledReason?: string })
-        .disabledReason,
+    createElement(SelectionActions, {
+      selected: [asset],
+      trash: false,
+      onRemove: trash!.handleSoftDelete,
+      onRestore: trash!.handleRestore,
+      onApplied: () => {},
+      disabledReason: trash!.disabledReason,
     }),
   );
   assert.match(controls, /disabled=""/);
   assert.match(controls, /持久/);
+});
+
+test("soft delete and restore unlock without permanent purge port", async () => {
+  const messages: string[] = [];
+  const deleted: string[] = [];
+  const restored: string[] = [];
+  let trash: ReturnType<typeof exports.useAssetTrash>;
+  function Harness() {
+    trash = exports.useAssetTrash({
+      onDeleteAsset: (id) => {
+        deleted.push(id);
+      },
+      onRestoreAsset: (id) => {
+        restored.push(id);
+      },
+      setMessage: (message) => messages.push(message),
+    });
+    return null;
+  }
+  renderToStaticMarkup(createElement(Harness));
+  assert.equal(trash!.disabledReason, undefined);
+  assert.match(trash!.permanentDisabledReason ?? "", /引用检查/);
+  await trash!.handleSoftDelete(asset);
+  await trash!.handleRestore(asset.id);
+  await trash!.handlePermanentDelete(asset.id);
+  assert.deepEqual(deleted, [asset.id]);
+  assert.deepEqual(restored, [asset.id]);
+  assert.equal(messages.at(-1)?.includes("彻底"), false);
+  assert.match(messages.at(-1)!, /引用检查|暂不可用/);
 });
 
 test("real trash hook waits for the persistence acknowledgement and reports failed writes", async () => {
@@ -137,7 +183,7 @@ test("real trash hook waits for the persistence acknowledgement and reports fail
   assert.deepEqual(Array.from(trash!.trashedIds), []);
 });
 
-test("asset navigation preserves accessible state, filters and file-opening callbacks", () => {
+test("asset navigation preserves accessible state, filters and view callbacks without duplicating the file list", () => {
   const { default: Navigation } = loadComponent<
     typeof import("../../src/components/assets/AssetPanelNavigation.tsx")
   >(
@@ -187,15 +233,10 @@ test("asset navigation preserves accessible state, filters and file-opening call
     markup,
     /<option value="collection" selected="">本地集合<\/option>/,
   );
-  assert.equal((markup.match(/<span class="file-square"/g) ?? []).length, 4);
-  assert.doesNotMatch(markup, /素材 4/);
-  assert.match(
-    markup,
-    /aria-pressed="true"><span class="file-square"><\/span>素材 1/,
-  );
+  assert.doesNotMatch(markup, /asset-file-nav|file-square/);
 
   const tree = Navigation(props);
-  for (const label of ["展开资产管理", "关闭资产管理", "垃圾箱", "网格视图"])
+  for (const label of ["垃圾箱", "网格视图"])
     findElement(
       tree,
       (element) => element.props["aria-label"] === label,
@@ -206,22 +247,47 @@ test("asset navigation preserves accessible state, filters and file-opening call
   )!.props.onChange({
     target: { value: "新查询" },
   });
-  const fileNav = findElement(
-    tree,
-    (element) => element.props.className === "asset-file-nav",
-  )!;
-  const fileButton = Children.toArray(fileNav.props.children)[1];
-  assert.ok(isValidElement(fileButton));
-  fileButton.props.onClick();
-  assert.deepEqual(events.slice(0, 4), ["compact", "close", "trash", "grid"]);
-  assert.equal((events[4] as { query: string }).query, "新查询");
-  assert.equal(events[5], "asset-1");
+  assert.deepEqual(events.slice(0, 2), ["trash", "grid"]);
+  assert.equal((events[2] as { query: string }).query, "新查询");
+  const { default: Header } = loadComponent<
+    typeof import("../../src/components/assets/AssetPanelHeader.tsx")
+  >(
+    new URL(
+      "../../src/components/assets/AssetPanelHeader.tsx",
+      import.meta.url,
+    ),
+  );
+  const toggle = {
+    onToggle: () => events.push("toggle"),
+    collapsed: true,
+    onClose: props.onClose,
+  };
+  const header = renderToStaticMarkup(createElement(Header, toggle));
+  assert.match(header, /aria-expanded="false" aria-label="展开资产面板"/);
+  assert.match(header, /aria-label="关闭资产管理"/);
+  const expanded = renderToStaticMarkup(
+    createElement(Header, { ...toggle, collapsed: false }),
+  );
+  assert.match(expanded, /aria-expanded="true" aria-label="收起资产面板"/);
+  findElement(
+    Header(toggle),
+    (element) => element.props["aria-label"] === "展开资产面板",
+  )!.props.onClick();
+  assert.equal(events.at(-1), "toggle");
 });
 
 test("asset footer retains import controls and archive loading, failure and retry feedback", async () => {
+  let creating = false;
   const { default: Actions } = loadComponent<
     typeof import("../../src/components/assets/AssetActions.tsx")
-  >(new URL("../../src/components/assets/AssetActions.tsx", import.meta.url));
+  >(new URL("../../src/components/assets/AssetActions.tsx", import.meta.url), {
+    useState: () => [
+      creating,
+      (value: boolean) => {
+        creating = value;
+      },
+    ],
+  });
   const events: string[] = [];
   const props = {
     showSubjectActions: false,
@@ -264,14 +330,22 @@ test("asset footer retains import controls and archive loading, failure and retr
     (element) => element.props.type === "file",
   )!.props.onChange({ target: { files: null } });
   const subjectActions = Actions({ ...props, showSubjectActions: true });
-  for (const className of [
-    "kk-button kk-button--primary",
-    "kk-button kk-button--secondary",
-  ])
-    findElement(
-      subjectActions,
-      (element) => element.props.className === className,
-    )!.props.onClick();
+  findElement(
+    subjectActions,
+    (element) => element.props.className === "kk-button kk-button--primary",
+  )!.props.onClick();
+  const creationDialog = findElement(
+    Actions({ ...props, showSubjectActions: true }),
+    (element) =>
+      typeof element.props.onCreate === "function" &&
+      typeof element.props.onClose === "function",
+  );
+  assert.ok(creationDialog, "主体创建按钮应打开实际编辑器");
+  creationDialog.props.onCreate(asset);
+  findElement(
+    subjectActions,
+    (element) => element.props["data-kk-action"] === "asset-import",
+  )!.props.onClick();
   assert.deepEqual(events, ["retry", "cancel", "create", "import"]);
   const loading = renderToStaticMarkup(
     createElement(Actions, {

@@ -1,0 +1,45 @@
+{
+  "round": 1,
+  "cases": [
+    {
+      "id": "issue68-main-model-settings",
+      "platform": "browser",
+      "entryPoint": "受保护合并后的主线生产页面与模型接入",
+      "action": "在发布候选浏览器中保存测试模型连接并回读当前登记项。",
+      "expected": "连接保存后可见，网页凭据仍限于当前会话，不随连接写入浏览器或项目。",
+      "observed": "合后原始截图显示连接保存提示、登记模型和凭据保留提示。同一提交原始浏览器报告为 827 项通过。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "settings-model-provider.png"
+        }
+      ]
+    },
+    {
+      "id": "issue68-main-native-durable-recovery",
+      "platform": "desktop",
+      "entryPoint": "主线 Windows 候选的任务与保存回执",
+      "action": "启动原 Windows 候选，用隔离环境执行归档、持久意图和正常重开，再核对受理不明结果。",
+      "expected": "已返回结果进入保存流程，重开后已受理任务保持身份，受理不明结果不可普通重试。",
+      "observed": "原始 Windows 收据的实际应用持久意图与重开、受理不明且无普通重试均通过，11 项通过且凭据清理完成。",
+      "status": "pass",
+      "requiredEvidence": [
+        "screenshot"
+      ],
+      "evidence": [
+        {
+          "type": "screenshot",
+          "file": "native-ui-success.png"
+        },
+        {
+          "type": "screenshot",
+          "file": "native-unknown-recovery.png"
+        }
+      ]
+    }
+  ]
+}

@@ -46,11 +46,11 @@ function fixtureRoot() {
   );
   write(
     "src-tauri/Cargo.toml",
-    `[package]\nname = "kk-studio"\nversion = "${version}"\n`,
+    `[package]\nname = "kk-design"\nversion = "${version}"\n`,
   );
   write(
     "src-tauri/Cargo.lock",
-    `[[package]]\nname = "kk-studio"\nversion = "${version}"\n`,
+    `[[package]]\nname = "kk-design"\nversion = "${version}"\n`,
   );
   write("src-tauri/tauri.conf.json", JSON.stringify({ version }));
   write(

@@ -6,7 +6,7 @@
 npm ci
 npm run client:installer
 New-Item -ItemType Directory -Path releases -Force | Out-Null
-npm run client:installer:receipt -- "src-tauri/target/release/bundle/nsis/KK Studio_<desktop-version>_x64-setup.exe" "releases/installer-<commit>"
+npm run client:installer:receipt -- "src-tauri/target/release/bundle/nsis/KK Design_<desktop-version>_x64-setup.exe" "releases/installer-<commit>"
 npm run client:installer:verify -- "releases/installer-<commit>/installer-receipt.json"
 npm run client:installer:test -- "releases/installer-<commit>/installer-receipt.json"
 # 在目标环境安装后，按收据校验安装器和已安装文件的内容身份
@@ -21,7 +21,7 @@ npm run client:installed:verify -- "releases/installer-<commit>/installer-receip
 
 安装器以当前用户安装，含 Agent 运行时及 WebView2 离线安装器，普通用户无需 Node/Rust。配置依据 [Tauri 官方 Windows 文档](https://v2.tauri.app/distribute/windows-installer/)；不改变原应用/用户数据身份。项目保存在 APPDATA/kk-studio，安装路径移动不会迁移项目。
 
-自动验收拒绝已有 KK Studio 安装，以随机临时目录和隔离 profile/data-dir 测试真实安装、Agent、同版本重装、损坏资源修复和卸载再装。测试不创建快捷方式，不删除用户数据。环境有已有安装时，应在另一台受控机器运行，不能先卸载用户的程序来让测试通过。
+自动验收拒绝已有 KK Design 安装，以随机临时目录和隔离 profile/data-dir 测试真实安装、Agent、同版本重装、损坏资源修复和卸载再装。测试不创建快捷方式，不删除用户数据。环境有已有安装时，应在另一台受控机器运行，不能先卸载用户的程序来让测试通过。
 
 原生报告和截图默认写入 worktree 的 `.tmp/installer-audits/<随机目录>`，可用 `KK_DESKTOP_AUDIT_OUTPUT` 指定新目录。不要放进 Playwright 的 `test-results`：浏览器测试开始时会清理该目录。交付前将本轮原始报告/截图复制到对应 change package 的 evidence，保留收据 commit、构建 commit 和安装器 hash。
 

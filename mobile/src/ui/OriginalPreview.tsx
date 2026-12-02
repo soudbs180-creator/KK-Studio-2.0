@@ -8,13 +8,29 @@ import { imageEventRatio } from "./imageDimensions.ts";
 import { originalImageResource } from "./originalImageResource.ts";
 import { createLocalPreviewSource } from "./MediaOriginalPreviewSource";
 import type { LocalPreviewSource } from "./MediaOriginalPreviewResource.ts";
-export function OriginalPreview({ asset }: { asset: MobileAsset }) {
+export function OriginalPreview({
+  asset,
+  cover = false,
+}: {
+  asset: MobileAsset;
+  cover?: boolean;
+}) {
   const { state } = useApplication();
   return (
-    <OriginalReader key={`${state.accountId}:${asset.id}`} asset={asset} />
+    <OriginalReader
+      key={`${state.accountId}:${asset.id}`}
+      asset={asset}
+      cover={cover}
+    />
   );
 }
-function OriginalReader({ asset }: { asset: MobileAsset }) {
+function OriginalReader({
+  asset,
+  cover,
+}: {
+  asset: MobileAsset;
+  cover: boolean;
+}) {
   const { app, state } = useApplication(),
     [uri, setUri] = useState<string>(),
     [text, setText] = useState<string>(),
@@ -69,12 +85,17 @@ function OriginalReader({ asset }: { asset: MobileAsset }) {
     );
   if (!uri) return <ActivityIndicator accessibilityLabel="正在读取原件" />;
   return (
-    <View style={{ width: "100%" }}>
+    <View style={{ width: "100%", height: cover ? "100%" : undefined }}>
       <Image
         accessibilityLabel={asset.name}
         source={{ uri }}
-        style={{ width: "100%", aspectRatio: ratio, borderRadius: radii.card }}
-        resizeMode="contain"
+        style={{
+          width: "100%",
+          height: cover ? "100%" : undefined,
+          aspectRatio: cover ? undefined : ratio,
+          borderRadius: cover ? undefined : radii.card,
+        }}
+        resizeMode={cover ? "cover" : "contain"}
         fadeDuration={0}
         onLoad={(e) => {
           const nextRatio = imageEventRatio(e);
