@@ -37,7 +37,7 @@ export default function ExtensionsSettings({
             data-kk-action="settings.extensions.mcp"
             onClick={() => onDetailChange("mcp")}
           >
-            <UiIcon name="link" size={18} />
+            <UiIcon name="link" size={16} />
           </button>
         </header>
         <p className="settings-section-intro">

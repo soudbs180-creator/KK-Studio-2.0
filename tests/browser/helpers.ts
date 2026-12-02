@@ -25,6 +25,22 @@ export async function openWorkspace(
   await openSeededProject(page, chats);
 }
 
+export async function cardHeaderDragPoint(node: Locator) {
+  return node.locator(".canvas-card-header").evaluate((header) => {
+    const rect = header.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const hit = document.elementFromPoint(x, y);
+    if (
+      !hit ||
+      !header.closest("[data-canvas-node]")?.contains(hit) ||
+      hit.closest("button,input,textarea")
+    )
+      throw new Error("The card header is not reachable for dragging");
+    return { x, y };
+  });
+}
+
 export async function importGalleryImages(panel: Locator, count = 1) {
   const images = await panel.evaluate((_, count) => {
     const canvas = document.createElement("canvas");
@@ -151,10 +167,7 @@ export async function expandSidebar(page: Page): Promise<void> {
   await expect(sidebar).not.toHaveClass(/is-collapsed/);
 }
 
-export async function openSettingsSection(
-  page: Page,
-  name: string,
-): Promise<void> {
+export async function openSettings(page: Page): Promise<void> {
   const openSettings = page.getByRole("button", {
     name: "打开设置",
     exact: true,
@@ -164,6 +177,13 @@ export async function openSettingsSection(
     : page.getByRole("button", { name: "设置", exact: true });
   await expect(settings).toHaveCount(1);
   await settings.click();
+}
+
+export async function openSettingsSection(
+  page: Page,
+  name: string,
+): Promise<void> {
+  await openSettings(page);
   await selectSettingsSection(page, name);
   if (name === "模型接入") {
     const api = page

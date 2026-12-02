@@ -65,6 +65,19 @@
     calc(8 * var(--kk-line-body))
   );
 }
+.canvas-composer-screen.video-composer .tokenized-composer-wrapper {
+  min-height: var(--kk-canvas-screen-editor-text-height);
+  overflow-y: auto;
+}
+.canvas-composer-screen.video-composer.expanded .tokenized-composer-wrapper {
+  flex-basis: calc(8 * var(--kk-line-body));
+}
+.canvas-composer-screen.video-composer.expanded
+  .tokenized-composer-wrapper
+  .composer-textarea {
+  min-height: 100%;
+  max-height: 100%;
+}
 .canvas-composer-screen .creation-controls {
   position: static;
   height: auto;

@@ -1,4 +1,4 @@
-import { chooseCliTool } from "./helpers";
+import { openSettings, chooseCliTool } from "./helpers";
 import { expect, test } from "@playwright/test";
 import {
   openModelChannel,
@@ -12,7 +12,7 @@ import {
 test("窄屏设置分类逐行展示，并保留触屏命中区", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  await openSettings(page);
   const nav = await showSettingsCategories(page);
   await expect(nav).toBeVisible();
   await expect(
@@ -70,6 +70,20 @@ test("手机扩展管理按钮保留触屏命中区", async ({ page }) => {
   for (const name of ["管理技能", "管理插件", "配置 MCP 连接"]) {
     const entry = page.getByRole("button", { name, exact: true });
     const box = (await entry.boundingBox())!;
+    const hit = await entry.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const x = box.left + box.width / 2,
+        y = box.top + box.height / 2;
+      return [
+        [21, 0],
+        [-21, 0],
+        [0, 21],
+        [0, -21],
+      ].every(([dx, dy]) =>
+        el.contains(document.elementFromPoint(x + dx, y + dy)),
+      );
+    });
+    expect(hit, name).toBe(true);
     expect(box.height).toBeGreaterThanOrEqual(32);
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(390);
@@ -146,7 +160,7 @@ for (const viewport of [
   }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");
-    await page.getByRole("button", { name: "打开设置", exact: true }).click();
+    await openSettings(page);
     const dialog = page.getByRole("region", { name: "设置" });
     const content = dialog.locator(".settings-content");
     await dialog
@@ -186,7 +200,7 @@ for (const viewport of [
 test("手机设置分类可纵向滚动，详情返回当前分类", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 480 });
   await page.goto("/");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  await openSettings(page);
   const dialog = page.getByRole("region", { name: "设置" });
   const nav = await showSettingsCategories(page);
   const sidebar = dialog.locator(".settings-sidebar");
@@ -237,7 +251,7 @@ test("资产列表隐藏滚动条后仍可滚动，浮岛设置作用于整个�
     .poll(() => assets.evaluate((el) => el.scrollTop))
     .toBeGreaterThan(0);
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  await openSettings(page);
   await page.getByRole("button", { name: "创作偏好", exact: true }).click();
   await page.getByRole("switch", { name: "浮岛布局" }).click();
   await expect(page.locator(".workspace-content")).toHaveCSS(

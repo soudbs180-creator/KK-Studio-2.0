@@ -13,12 +13,15 @@
   box-shadow: var(--kk-elevation-2);
   z-index: 5;
 }
-.canvas-tool-menu {
-  left: 48px;
+.canvas-tool-menu,
+.canvas-help-menu {
   width: min(
     var(--kk-canvas-pointer-menu-width),
     calc(100vw - var(--kk-control-gap-md) * 2)
   );
+}
+.canvas-tool-menu {
+  left: 48px;
   background: var(--kk-bg-surface);
 }
 .canvas-save-menu {
@@ -27,7 +30,6 @@
 }
 .canvas-help-menu {
   right: 0;
-  width: 168px;
 }
 .canvas-tool-menu > button,
 .canvas-save-menu > button,

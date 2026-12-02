@@ -66,8 +66,8 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
       );
       const controls = trigger.current?.getBoundingClientRect();
       if (!controls) return;
-      const above = Math.max(0, controls.top - top - 8);
-      const below = Math.max(0, bottom - controls.bottom - 8);
+      const above = Math.max(0, Math.min(controls.top - 8, bottom) - top);
+      const below = Math.max(0, bottom - Math.max(controls.bottom + 8, top));
       const scrollTop = popover.scrollTop;
       popover.style.maxWidth = `${Math.max(0, right - left)}px`;
       popover.style.translate = "none";
@@ -90,14 +90,18 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
       const rect = popover.getBoundingClientRect();
       const x =
         Math.max(left, Math.min(controls.left, right - rect.width)) - rect.left;
-      const y =
-        (down ? controls.bottom + 8 : controls.top - 8 - rect.height) -
-        rect.top;
-      popover.style.translate = `${x}px ${y}px`;
+      const preferredTop = down
+        ? controls.bottom + 8
+        : controls.top - 8 - rect.height;
+      const placedTop = Math.max(
+        top,
+        Math.min(preferredTop, bottom - rect.height),
+      );
+      popover.style.translate = `${x}px ${placedTop - rect.top}px`;
       popover.scrollTop = scrollTop;
       if (home) {
         // The outer and nested popovers reserve their own space below the composer.
-        const end = down ? controls.bottom + 8 + rect.height : 0;
+        const end = down ? placedTop + rect.height : 0;
         const reserve = Math.max(
           0,
           Math.ceil(end - home.getBoundingClientRect().bottom),
@@ -113,6 +117,15 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
         return;
       place();
     };
+    const onViewportResize = () => {
+      // Keep the active control reachable when pinch zoom or a keyboard shrinks the viewport.
+      trigger.current?.scrollIntoView({
+        block: "nearest",
+        inline: "nearest",
+        behavior: "instant",
+      });
+      place();
+    };
     place();
     const observer = new ResizeObserver(place);
     observer.observe(popover);
@@ -121,14 +134,14 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
     if (trigger.current) observer.observe(trigger.current);
     window.addEventListener("resize", place);
     window.addEventListener("scroll", onScroll, true);
-    viewport?.addEventListener("resize", place);
+    viewport?.addEventListener("resize", onViewportResize);
     viewport?.addEventListener("scroll", place);
     return () => {
       observer.disconnect();
       home?.style.removeProperty(clearance);
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", onScroll, true);
-      viewport?.removeEventListener("resize", place);
+      viewport?.removeEventListener("resize", onViewportResize);
       viewport?.removeEventListener("scroll", place);
     };
   }, [boundary, menu, restoreHiddenFocus]);

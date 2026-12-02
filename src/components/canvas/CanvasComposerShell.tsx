@@ -97,9 +97,22 @@ const CanvasComposerShell = forwardRef<
       const minCenter = inset + halfWidth;
       const maxCenter = Math.max(minCenter, usableWidth - inset - halfWidth);
       const aboveEnd = local(0, card.top).y - gap;
-      const minHeight = parseFloat(
+      const shellMinimum = parseFloat(
         style.getPropertyValue("--kk-canvas-screen-editor-min-height"),
       );
+      const videoInput = editor.matches(".video-composer")
+        ? editor.querySelector<HTMLElement>(".tokenized-composer-wrapper")
+        : null;
+      // The video reference strip and wrapped controls need room beyond the
+      // common card minimum. Keep the generate action in the visible shell.
+      const minHeight = videoInput
+        ? Math.max(
+            shellMinimum,
+            editor.scrollHeight -
+              videoInput.offsetHeight +
+              parseFloat(getComputedStyle(videoInput).minHeight),
+          )
+        : shellMinimum;
       const bodyEnd = local(0, card.bottom).y;
       const toolbarHeight = parseFloat(
         style.getPropertyValue("--kk-media-toolbar-height"),

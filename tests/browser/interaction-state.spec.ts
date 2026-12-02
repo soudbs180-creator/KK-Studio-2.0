@@ -67,14 +67,18 @@ test("视频声音默认关闭，关联连线随选择高亮且无端点粒子",
 
 test("图片和视频占位图共享统一视觉尺寸", async ({ page }) => {
   await openWorkspace(page);
-  for (const selector of [
-    '[data-testid="canvas-node-image"] .image-symbol',
-    '[data-testid="canvas-node-video1"] .video-symbol',
+  for (const [nodeId, label] of [
+    ["image", "上传图片"],
+    ["video1", "上传视频"],
   ]) {
-    const icon = page.locator(selector);
-    await expect(icon).toHaveCSS("width", "56px");
-    await expect(icon).toHaveCSS("height", "56px");
-    await expect(icon).toHaveCSS("opacity", "0.72");
+    const node = page.getByTestId(`canvas-node-${nodeId}`);
+    const slot = node.locator(".canvas-empty-image-slot");
+    const body = node.locator(".image-preview, .video-placeholder");
+    await expect(body).toHaveCSS("width", "320px");
+    await expect(body).toHaveCSS("height", "180px");
+    const upload = slot.getByRole("button", { name: label });
+    await expect(upload).toBeEnabled();
+    await expect(upload).toHaveCSS("height", "40px");
   }
 });
 
@@ -162,7 +166,7 @@ test("画布工具栏菜单使用可读的控件与菜单尺寸", async ({ page 
   const toolMenu = toolbar.locator(".canvas-tool-menu");
   await expect(toolMenu).toBeVisible();
   expect((await toolMenu.boundingBox())!).toMatchObject({
-    width: 196,
+    width: 240,
     height: 98,
   });
   await page.keyboard.press("Escape");
@@ -170,7 +174,7 @@ test("画布工具栏菜单使用可读的控件与菜单尺寸", async ({ page 
   const helpMenu = toolbar.locator(".canvas-help-menu");
   await expect(helpMenu).toBeVisible();
   expect((await helpMenu.boundingBox())!).toMatchObject({
-    width: 168,
+    width: 240,
     height: 98,
   });
 });
@@ -217,11 +221,18 @@ test("文案卡四种写作方式实际更新指令", async ({ page }) => {
   await expect(node).toBeVisible();
   await node.focus();
   await page.keyboard.press("Enter");
-  const card = node.locator(".prompt-creation");
-  await expect(card.locator(".prompt-presets button")).toHaveCount(4);
-  await expect(
-    card.getByText("写作指令可直接编辑", { exact: true }),
-  ).toBeVisible();
-  await card.getByRole("button", { name: "剧本生成", exact: true }).click();
-  await expect(card.getByLabel("文案提示词")).toHaveValue(/请.*剧本/);
+  const editor = page.getByTestId("text-composer");
+  const mode = editor.getByRole("combobox", { name: "文案创作方式" });
+  const prompt = editor.getByLabel("文案提示词");
+  await expect(mode.getByRole("option")).toHaveCount(4);
+  await prompt.fill("海边的一天");
+  for (const [value, instruction] of [
+    ["prompt", /请.*提示词[\s\S]*海边的一天/],
+    ["script", /请.*剧本[\s\S]*海边的一天/],
+    ["plan", /请.*策划案[\s\S]*海边的一天/],
+    ["custom", /^海边的一天$/],
+  ] as const) {
+    await mode.selectOption(value);
+    await expect(prompt).toHaveValue(instruction);
+  }
 });
