@@ -276,12 +276,13 @@ function checkLocalResidueStaysUntracked(root) {
     );
 }
 
-const DAILY_TERM_PATTERN = /日常版|日常版本|本机日常|桌面日常/;
+const DAILY_TERM_PATTERN = /日[常用]版|本机日常|桌面日常/;
 const DAILY_TERM_GUARDED_FILES = Object.freeze([
   "RULES.md",
   "AGENTS.md",
   "AI_RULES.md",
   ...COMPATIBILITY_ENTRIES,
+  "docs/PROGRESS.md",
   "docs/governance/PROJECT_STATE.md",
   "docs/governance/AI_HANDOFF.md",
 ]);
