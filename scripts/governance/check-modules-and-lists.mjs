@@ -299,15 +299,12 @@ function validateModuleCard(root, mod, id, ctx) {
     ctx.issues.push(`${cardRel}: missing MODULE.md for module ${id}`);
     return;
   }
-  const rawBuf = fs.readFileSync(cardFull);
-  const text = rawBuf.toString("utf8");
-  const lfBytes = Buffer.byteLength(text.replace(/\r\n/g, "\n"), "utf8");
-  if (
-    rawBuf.length > MODULE_CARD_MAX_BYTES ||
-    lfBytes > MODULE_CARD_MAX_BYTES
-  ) {
+  const text = fs.readFileSync(cardFull, "utf8").replace(/\r\n/g, "\n");
+  const lfBytes = Buffer.byteLength(text, "utf8");
+  const crlfBytes = Buffer.byteLength(text.replace(/\n/g, "\r\n"), "utf8");
+  if (crlfBytes > MODULE_CARD_MAX_BYTES) {
     ctx.issues.push(
-      `${cardRel}: ${rawBuf.length}B (LF ${lfBytes}B) exceeds ${MODULE_CARD_MAX_BYTES} byte budget`,
+      `${cardRel}: ${crlfBytes}B CRLF (LF ${lfBytes}B) exceeds ${MODULE_CARD_MAX_BYTES} byte budget`,
     );
   }
   for (const heading of REQUIRED_MODULE_HEADINGS) {

@@ -1,6 +1,6 @@
 # 创作生成与任务宿主（module: creation）
 
-> kind · status · interface 以 config/modules.json 为准；进行中任务：`npm run task -- list --module creation`
+> 模块定义见 `config/modules.json`。任务查询用 `npm run task -- list --module creation`。
 
 ## 定位
 

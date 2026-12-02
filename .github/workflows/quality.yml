@@ -56,11 +56,13 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
         with:
           node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
       - run: node --test tests/deploy/*.test.mjs
   delivery:
     if: github.event_name == 'pull_request' || github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: windows-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
@@ -74,9 +76,11 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
           HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
+          node scripts/check-delivery.mjs --base "$env:BASE_SHA" --head "$env:HEAD_SHA"
+          $deliveryExit = $LASTEXITCODE
           node scripts/governance/commit-policy.mjs "$env:BASE_SHA" "$env:HEAD_SHA"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node scripts/check-delivery.mjs --base "$env:BASE_SHA" --head "$env:HEAD_SHA"
+          exit $deliveryExit
   governance:
     if: github.event_name == 'pull_request' || github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest

@@ -342,7 +342,15 @@ test("Pen 项目与素材的手机页面入口共用保留数据", async ({ page
     await field.fill(projectName);
     await button(page, "项目").tap();
     await button(page, projectName).tap();
-    await expect(page.getByText(projectName, { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/mobile\/?$/);
+    await expect(field).toBeHidden();
+    await expect(
+      page.getByText(projectName, { exact: true }).filter({ visible: true }),
+    ).toBeVisible();
+    const saved = await savedSnapshot(page);
+    expect(
+      saved.projects.find((p) => p.id === saved.activeProjectId)?.name,
+    ).toBe(projectName);
   });
 });
 
@@ -541,7 +549,7 @@ test("Pen 手机模板同一批卡片重排并保存成可编辑技能", async (
   ]);
 });
 
-test("Pen 手机画布任务三档保留筛选，批次明细保持真实输出状态", async ({
+test("手机画布链接恢复项目，任务筛选和批次明细保留真实输出状态", async ({
   page,
 }, info) => {
   await page.goto("/mobile/");
@@ -619,33 +627,36 @@ test("Pen 手机画布任务三档保留筛选，批次明细保持真实输出�
   };
   await savedSnapshot(page, parseSnapshot(JSON.stringify(snapshot)));
   await page.goto("/mobile/canvas/pen-mobile-project");
-  await button(page, "任务列表").tap();
-  const sheet = page.getByRole("dialog");
-  await expect(
-    sheet.getByRole("button", { name: "展开批次列表" }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/mobile\/?$/);
+  await expect(page.getByText("任务验收项目", { exact: true })).toBeVisible();
+  await button(page, "打开菜单").tap();
+  await button(page, "任务").tap();
+  await expect(page).toHaveURL(/\/mobile\/tasks$/);
   await page.screenshot({
     path: info.outputPath("mobile-task-summary.png"),
     animations: "disabled",
   });
-  await sheet.getByRole("button", { name: "展开批次列表" }).tap();
+  await button(page, "状态筛选").tap();
+  const sheet = page.getByRole("dialog");
   await sheet.getByRole("button", { name: "异常", exact: true }).tap();
-  await sheet.getByRole("textbox", { name: "搜索任务" }).fill("partial");
+  await page.getByRole("textbox", { name: "搜索任务或模型" }).fill("partial");
   await expect(
-    sheet.getByRole("button", { name: "验收 partial" }),
+    page.getByText("离线验收 · 1/2 已保存", { exact: true }),
   ).toBeVisible();
+  await expect(button(page, "查看详情")).toHaveCount(1);
   await page.screenshot({
     path: info.outputPath("mobile-task-batch.png"),
     animations: "disabled",
   });
-  await sheet.getByRole("button", { name: "打开任务工作台" }).tap();
   await expect(
     page.getByRole("textbox", { name: "搜索任务或模型" }),
   ).toHaveValue("partial");
   await expect(button(page, "异常")).toHaveAttribute("aria-pressed", "true");
   await button(page, "查看详情").tap();
   await expect(
-    page.getByText("已归档的局部结果", { exact: true }),
+    page
+      .getByText("已归档的局部结果", { exact: true })
+      .filter({ visible: true }),
   ).toBeVisible();
   await button(page, "输出 02 · 待核对").tap();
   await expect(

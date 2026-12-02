@@ -1,14 +1,14 @@
 # 画布增强能力（module: canvas）
 
-> kind · status · interface 以 config/modules.json 为准；进行中任务：`npm run task -- list --module canvas`
+> 模块定义见 `config/modules.json`。任务查询用 `npm run task -- list --module canvas`。
 
 ## 定位（≤3 行）
 
-画布纯契约和适配器。渲染器在 `src/components/canvas`，状态真值在 `src/domain/canvas*`。
+画布契约与适配器。渲染见 `src/components/canvas`，状态见 `src/domain/canvas*`。
 
 ## 对外接口
 
-- `FloorplanCanvasAdapter` + 类型 `FloorplanNode`（floorplanAdapter.ts，zod strict 校验、children ≤ 500）。
+- `floorplanAdapter.ts`：`FloorplanCanvasAdapter`、`FloorplanNode`（Zod strict，children ≤ 500）。
 - `exportCanvasImage(state)`（exportCanvas.ts，不执行 HTML，按真实素材绘制）；`bindDirectorBridge`、`autoLayoutCanvas`。
 - `computeCanvasRenderVisibility`：按 CSS 视口裁剪渲染 ID，保留未知边界和活跃交互。
 - 文件与体积：`MAX_FLOORPLAN_BYTES`、`serializeFloorplanFile`（floorplanFile.ts）。

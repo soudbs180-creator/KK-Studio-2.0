@@ -1,10 +1,10 @@
 # 应用组装壳（module: app-shell）
 
-> kind · status · interface 以 config/modules.json 为准；进行中任务：`npm run task -- list --module app-shell`
+> 模块定义见 `config/modules.json`。任务查询用 `npm run task -- list --module app-shell`。
 
 ## 定位（≤3 行）
 
-应用组装层（路径 `src/app`、`src/runtime`、`src/shared`），把 domain / features / integrations 的具体实现注入 UI 与运行时。包含特性开关、Port 组装、Agent 桥、应用级 hooks、日志/存储键契约与共享 UI 原语。
+`src/app`、`src/runtime`、`src/shared` 把 domain、features、integrations 注入 UI 与运行时，提供特性开关、Port、Agent 桥、应用 hooks、日志、存储键和共享 UI。
 
 ## 对外接口
 

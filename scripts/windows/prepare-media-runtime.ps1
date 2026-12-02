@@ -8,12 +8,25 @@ $Cache = [System.IO.Path]::GetFullPath($Cache)
 $ff = Join-Path $Output 'ffmpeg-lgpl'
 $whisper = Join-Path $Output 'whisper'
 New-Item -ItemType Directory -Force -Path $Cache,(Join-Path $ff 'bin'),$whisper | Out-Null
+function Get-MediaSha256([string]$File) {
+  $stream = [System.IO.File]::OpenRead($File)
+  try {
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+      return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '')
+    } finally {
+      $sha.Dispose()
+    }
+  } finally {
+    $stream.Dispose()
+  }
+}
 function Get-VerifiedFile($Uri, $File, $Digest) {
-  if ((Test-Path -LiteralPath $File) -and (Get-FileHash -LiteralPath $File).Hash -eq $Digest) { return }
+  if ((Test-Path -LiteralPath $File) -and (Get-MediaSha256 $File) -eq $Digest) { return }
   $part = "$File.$([guid]::NewGuid()).partial"
   try {
     Invoke-WebRequest -Uri $Uri -OutFile $part -UseBasicParsing
-    if ((Get-FileHash -LiteralPath $part).Hash -ne $Digest) { throw "SHA-256 mismatch for $Uri" }
+    if ((Get-MediaSha256 $part) -ne $Digest) { throw "SHA-256 mismatch for $Uri" }
     Move-Item -LiteralPath $part -Destination $File -Force
   } finally {
     if (Test-Path -LiteralPath $part) { Remove-Item -LiteralPath $part }

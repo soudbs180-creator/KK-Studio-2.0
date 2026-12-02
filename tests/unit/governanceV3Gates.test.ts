@@ -88,6 +88,20 @@ test("governance v3 gates pass on compliant module registry, cards, and plans", 
   );
 });
 
+test("module byte budgets include CRLF on both Linux and Windows checkouts", (t) => {
+  const root = createFixture(t);
+  const card = path.join(root, "src/features/demo/MODULE.md");
+  const lf = VALID_CARD + "x".repeat(4000 - Buffer.byteLength(VALID_CARD));
+  for (const content of [lf, lf.replace(/\n/g, "\r\n")]) {
+    writeFileSync(card, content);
+    assert.ok(
+      checkModules(root).some((issue) =>
+        issue.includes("exceeds 4000 byte budget"),
+      ),
+    );
+  }
+});
+
 test("checkModules rejects oversized MODULE.md, missing headings, uncovered dirs, and overlapping paths", (t) => {
   const root = createFixture(t);
   writeFileSync(
