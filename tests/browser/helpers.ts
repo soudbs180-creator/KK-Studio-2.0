@@ -211,7 +211,8 @@ export async function selectSettingsSection(
   name: string,
 ): Promise<void> {
   const nav = await showSettingsCategories(page);
-  await nav.getByRole("button", { name, exact: true }).click();
+  const label = name === "快捷键管理" ? /^(快捷键管理|快捷键)$/ : name;
+  await nav.getByRole("button", { name: label, exact: true }).click();
 }
 
 export async function chooseCliTool(scope: Page | Locator, label: string) {

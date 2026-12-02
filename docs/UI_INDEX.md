@@ -11,6 +11,8 @@
 | 04 | `board_04_pages` | 完整页面、组件组合和响应式对照 |
 | 05 | `fe1ew` | 操作触发、界面变化、业务状态及恢复路径 |
 
+窄窗桌面和 Web 共用底部导航 `Lk9QN`。按当前实例 `kFpgC` 和 `I8ehP`，五项依次为首页、对话、项目库、资产、设置。资产使用 `oR59F` 图片图标，打开完整资产管理页，关闭后返回原工作区。
+
 当前执行顺序见[收敛任务计划](changes/2026-11-29-kvis-pen-converge/plan.md)，运行证据见[核验记录](changes/2026-11-29-kvis-pen-converge/verification.md)。`design/figma-component-map.json` 保留兼容文件名；原37条绑定未完成六态验收前保持 LOCAL_PENDING。
 
 ## 历史 Figma 迁移资料

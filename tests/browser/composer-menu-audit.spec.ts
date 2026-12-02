@@ -98,7 +98,7 @@ test("工作台四种菜单互斥且打开、切换、关闭都不移动动作�
   await openSeededProject(page);
   await page.evaluate(() => document.fonts.ready);
   const panel = page.locator(".conversation-panel");
-  const actions = panel.locator('[data-node-id="407:29315"]');
+  const actions = panel.locator(".chat-composer .composer-toolbar");
   const baseline = await controlRects(actions);
   const triggers = workspaceTriggers(panel);
 
@@ -175,7 +175,7 @@ test("长模型名不会挤出工作台动作区，模型菜单仍完整可操�
   await page.getByLabel("执行方式").selectOption("direct");
   await page.evaluate(() => document.fonts.ready);
   const panel = page.locator(".conversation-panel");
-  const actions = panel.locator('[data-node-id="407:29315"]');
+  const actions = panel.locator(".chat-composer .composer-toolbar");
   const model = panel.getByRole("button", { name: "模型", exact: true });
   // The configured model remains visible in the bounded control and is also
   // available through the button title and the menu.

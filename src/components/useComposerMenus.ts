@@ -31,7 +31,8 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
     );
     if (!popover) return;
     const home = boundary.current?.closest<HTMLElement>(".start-composer");
-    const clearance = boundary.current?.closest(".start-compact-popover")
+    const parentPopover = boundary.current?.closest(".start-compact-popover");
+    const clearance = parentPopover
       ? "--kk-home-nested-menu-clearance"
       : "--kk-home-menu-clearance";
     const viewport = window.visualViewport;
@@ -66,8 +67,21 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
       );
       const controls = trigger.current?.getBoundingClientRect();
       if (!controls) return;
-      const above = Math.max(0, Math.min(controls.top - 8, bottom) - top);
-      const below = Math.max(0, bottom - Math.max(controls.bottom + 8, top));
+      // Nested options must leave both their parent and the main composer usable.
+      const parent = parentPopover?.getBoundingClientRect();
+      const composer = parent && home?.getBoundingClientRect();
+      const upperEdge = Math.min(
+        controls.top,
+        parent?.top ?? controls.top,
+        composer?.top ?? controls.top,
+      );
+      const lowerEdge = Math.max(
+        controls.bottom,
+        parent?.bottom ?? controls.bottom,
+        composer?.bottom ?? controls.bottom,
+      );
+      const above = Math.max(0, Math.min(upperEdge - 8, bottom) - top);
+      const below = Math.max(0, bottom - Math.max(lowerEdge + 8, top));
       const scrollTop = popover.scrollTop;
       popover.style.maxWidth = `${Math.max(0, right - left)}px`;
       popover.style.translate = "none";
@@ -90,9 +104,7 @@ export function useComposerMenus(boundary: RefObject<HTMLElement>) {
       const rect = popover.getBoundingClientRect();
       const x =
         Math.max(left, Math.min(controls.left, right - rect.width)) - rect.left;
-      const preferredTop = down
-        ? controls.bottom + 8
-        : controls.top - 8 - rect.height;
+      const preferredTop = down ? lowerEdge + 8 : upperEdge - 8 - rect.height;
       const placedTop = Math.max(
         top,
         Math.min(preferredTop, bottom - rect.height),

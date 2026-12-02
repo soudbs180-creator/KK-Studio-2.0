@@ -3,6 +3,51 @@ import { openSeededProject, waitForConversationPanelSettled } from "./helpers";
 
 test.use({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });
 
+for (const width of [320, 390, 760]) {
+  test(`窄窗 ${width}px 的五项导航可打开资产并保留首页草稿`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "主导航" });
+    const buttons = nav.getByRole("button");
+    await expect(buttons).toHaveText([
+      "首页",
+      "对话",
+      "项目库",
+      "资产",
+      "设置",
+    ]);
+    for (const button of await buttons.all()) {
+      expect(
+        await button.evaluate((el) => {
+          const { x, y, width, height } = el.getBoundingClientRect();
+          return (
+            width >= 44 &&
+            height >= 44 &&
+            el.contains(
+              document.elementFromPoint(x + width / 2, y + height / 2),
+            )
+          );
+        }),
+      ).toBe(true);
+    }
+    const draft = page.getByRole("textbox", { name: "创作提示词" });
+    await draft.fill("从资产库回来继续编辑");
+    const assets = nav.getByRole("button", { name: "资产", exact: true });
+    await assets.click();
+    const panel = page.getByTestId("asset-panel");
+    await expect(panel).toHaveAttribute("data-pencil-node", "j7FfuS");
+    await expect(assets).toHaveAttribute("aria-current", "page");
+    await panel.getByRole("button", { name: "关闭资产管理" }).click();
+    await expect(nav.getByRole("button", { name: "首页" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(draft).toHaveValue("从资产库回来继续编辑");
+  });
+}
+
 test("CkO8I 窄网页首页输入独立停靠，正文滚动时保持可用", async ({
   page,
 }, info) => {

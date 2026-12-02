@@ -34,6 +34,7 @@ const COMPACT_ITEMS: { id: string; label: string; icon: UiIconName }[] = [
   { id: "landing", label: "首页", icon: "layout-grid" },
   { id: "chat", label: "对话", icon: "message-square" },
   { id: "projects", label: "项目库", icon: "folder" },
+  { id: "assets", label: "资产", icon: "image" },
   { id: "settings", label: "设置", icon: "settings" },
 ];
 
